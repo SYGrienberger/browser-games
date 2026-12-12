@@ -19,12 +19,12 @@ export const LIMITS = {
   rounds: 20,
   perRound: 30,
   total: 300,
-  teams: [1, 6],
+  teams: [1, 4],
   wait: [0, 30],
   text: 100_000,
 };
 
-export const DEFAULTS = { title: "Pubquiz", maxTeams: 2, wait: 3 };
+export const DEFAULTS = { title: "Pubquiz", maxTeams: 4, wait: 3 };
 
 const KEYS = {
   titel: "title", title: "title",
@@ -166,7 +166,7 @@ export const HELP = `# ── Zo werkt dit bestand ─────────�
 # Regels die met # beginnen zijn uitleg; die slaat de quiz over.
 #
 # Titel:     de naam van je quiz (staat op de tv)
-# Teams:     hoeveel teams er mee kunnen doen (1 t/m 6)
+# Teams:     hoeveel teams er mee kunnen doen (1 t/m 4)
 # Wachttijd: na hoeveel seconden de quiz doorgaat als alle teams
 #            geantwoord hebben (0 = alleen met de knop)
 #
@@ -179,7 +179,7 @@ export const HELP = `# ── Zo werkt dit bestand ─────────�
 export const TEMPLATE = `${HELP}
 
 Titel: Mijn pubquiz
-Teams: 2
+Teams: 4
 Wachttijd: 3
 
 

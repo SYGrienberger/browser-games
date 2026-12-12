@@ -97,7 +97,7 @@ Handmatig kan ook: `npm run deploy -- pubquiz` (na `npx wrangler login`).
 ## Zo werkt het
 
 1. Open **pubquiz.grienberger.net/tv** in de browser van de tv. Je krijgt een roomcode van 4 cijfers.
-2. Elk team opent **pubquiz.grienberger.net** op de telefoon, vult de code in en kiest een teamnaam (de standaardquiz heeft 2 teams, een eigen quiz maximaal 6).
+2. Elk team opent **pubquiz.grienberger.net** op de telefoon, vult de code in en kiest een teamnaam (maximaal 4 teams; in een eigen quiz kun je dat lager zetten).
 3. Start de quiz met de knop op de tv (Enter op de afstandsbediening) of op een telefoon.
 4. 10 rondes van 10 vragen, elke ronde één onderwerp. De vraag staat op de tv en de telefoons; teams typen hun antwoord. Hebben alle teams geantwoord, dan gaat de quiz na 3 seconden vanzelf door (instelbaar per quiz). De knop *Volgende vraag* slaat een vraag over.
 5. Na vraag 10 staan alle antwoorden met een korte uitleg op de tv. Elk team geeft op de telefoon per vraag aan of het goed of fout was en drukt op *Klaar*.
@@ -111,7 +111,7 @@ Op **pubquiz.grienberger.net/maak** (of via *Andere quiz of zelf maken* op de tv
 
 ```text
 Titel: Quiz bij Sanne
-Teams: 4          # 1 t/m 6
+Teams: 4          # 1 t/m 4
 Wachttijd: 3      # seconden tot de volgende vraag als iedereen geantwoord heeft; 0 = alleen met de knop
 
 Ronde: Muziek

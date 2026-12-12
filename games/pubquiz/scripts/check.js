@@ -15,7 +15,7 @@ ROUNDS.forEach((r, i) => {
 });
 
 // standaardquiz -> tekst -> quiz moet precies hetzelfde opleveren
-const std = { title: "Pubquiz", maxTeams: 2, wait: 3, rounds: ROUNDS };
+const std = { title: "Pubquiz", maxTeams: 4, wait: 3, rounds: ROUNDS };
 const back = parseQuiz(quizToText(std));
 if (back.errors.length) fail(`Standaardquiz als tekst geeft fouten: ${JSON.stringify(back.errors.slice(0, 3))}`);
 else if (JSON.stringify(back.quiz) !== JSON.stringify(std)) fail("Standaardquiz komt niet hetzelfde terug uit het tekstformaat");
@@ -31,6 +31,7 @@ const cases = [
   ["Ronde: R\nV: zonder antwoord\n\nV: tweede\nA: x", 1],
   ["Ronde: R\nA: los antwoord", 2], // los antwoord + lege ronde
   ["Teams: 9\nV: a\nA: b", 1],
+  ["Teams: 5\nV: a\nA: b", 1],
   ["Hallo daar\nV: a\nA: b", 1],
   ["Ronde: leeg\nRonde: R\nV: a\nA: b", 1],
   ["", 1],

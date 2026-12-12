@@ -67,6 +67,16 @@
     .rcard .rt { display: flex; gap: 1vw; margin-top: 0.25em; font-size: 0.8rem; flex-wrap: wrap; }
     .rcard .rt > span { border-left: 4px solid var(--team); padding-left: 0.4em; }
     .mark { font-weight: 900; }
+    .rcard .rq, .rcard .re { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pill.sm { font-size: 1.3rem; }
+    footer > span, footer button { white-space: nowrap; }
+    footer > #cd { white-space: normal; flex: 1; min-width: 0; text-align: center; }
+    /* 3 of 4 teams: alles iets compacter */
+    body.many .status { flex-wrap: nowrap; gap: 0.6vw; }
+    body.many .pill { font-size: 1.2rem; padding: 0.45em 0.9em; }
+    body.many .pill.sm { font-size: 1.05rem; }
+    body.many .rcard .rt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8vw; flex-wrap: nowrap; }
+    body.many .rcard .rt > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .grid.big .rcard { padding: 1vh 1.5vw; }
     .grid.big .rcard .rq { font-size: 1.4rem; }
     .grid.big .rcard .ra { font-size: 2.4rem; margin: 0.15em 0; }
@@ -113,7 +123,7 @@
     let sentRef = null;
     let quizWarning = "";
 
-    function teamClass(i) { return `team-${i % 6}`; }
+    function teamClass(i) { return `team-${i % 4}`; }
 
     // De quiz die op /maak gekozen is. Heeft hij nog fouten, dan spelen we de standaardquiz.
     function chosenQuiz() {
@@ -188,6 +198,7 @@
     function render() {
       const s = state;
       clearInterval(countdownTimer);
+      document.body.classList.toggle("many", s.teams.length > 2);
       $("#hdr").textContent = s.phase === "lobby" ? "" : s.code;
       $("#scorebar").classList.toggle("many", s.teams.length > 3);
       $("#scorebar").innerHTML = s.phase === "lobby" ? "" : s.teams.map((t, i) =>
@@ -251,7 +262,9 @@
             const ans = t.answers?.[qi];
             const m = t.marks?.[qi];
             const mark = m === true ? `<span class="mark good">✓</span>` : m === false ? `<span class="mark bad">✗</span>` : `<span class="muted">?</span>`;
-            return `<span class="${teamClass(i)}">${esc(t.name)}: <i>${ans ? esc(ans) : "—"}</i> ${mark}</span>`;
+            // bij 3 of 4 teams alleen het antwoord; de kleur (zelfde als in de stand bovenin) zegt welk team
+            const who = s.teams.length > 2 ? "" : `${esc(t.name)}: `;
+            return `<span class="${teamClass(i)}" title="${esc(t.name)}">${who}<i>${ans ? esc(ans) : "—"}</i> ${mark}</span>`;
           }).join("");
           return `<div class="rcard">
             <div class="rq"><b>${qi + 1}.</b> ${esc(item.q)}</div>
@@ -265,7 +278,7 @@
         const rows = n <= 5 ? n : Math.max(5, Math.ceil(n / cols));
         main.innerHTML = `<div class="rtitle">Antwoorden ronde ${s.round + 1}: <span>${esc(s.topic)}</span></div><div class="grid ${n <= 6 ? "big" : ""}" style="--cols:${cols};--rows:${rows}">${cards}</div>`;
         const pills = s.teams.map((t, i) =>
-          `<span class="pill ${teamClass(i)} ${t.reviewDone ? "ok" : ""}" style="font-size:1.3rem">${esc(t.name)} ${t.reviewDone ? "klaar ✓" : `${t.markedCount}/${s.perRound}`}</span>`).join("");
+          `<span class="pill sm ${teamClass(i)} ${t.reviewDone ? "ok" : ""}">${esc(t.name)} ${t.reviewDone ? "klaar ✓" : `${t.markedCount}/${s.perRound}`}</span>`).join("");
         footer.innerHTML = `
           <div class="status">${pills}</div>
           <span class="muted">Kijk na op je telefoon</span>

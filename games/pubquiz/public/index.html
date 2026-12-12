@@ -151,7 +151,7 @@
       const s = state;
       const idx = s.teams.findIndex((t) => t.id === s.you);
       const me = s.teams[idx];
-      document.body.className = `team-${idx % 6}`;
+      document.body.className = `team-${idx % 4}`;
       const top = `<div class="top"><span>Room ${esc(s.code)}</span><span class="tname">${esc(me.name)}</span><span>${me.score} pt</span></div>`;
 
       if (s.phase === "question") {
@@ -230,7 +230,7 @@
       else if (s.phase === "scores" || s.phase === "end") {
         const lines = [...s.teams].sort((a, b) => b.score - a.score).map((t) => {
           const i = s.teams.indexOf(t);
-          return `<div class="scoreline team-${i % 6}"><span class="n">${esc(t.name)}</span><span>${s.phase === "scores" ? `<span class="good">+${t.lastRoundScore}</span> · ` : ""}<b>${t.score}</b></span></div>`;
+          return `<div class="scoreline team-${i % 4}"><span class="n">${esc(t.name)}</span><span>${s.phase === "scores" ? `<span class="good">+${t.lastRoundScore}</span> · ` : ""}<b>${t.score}</b></span></div>`;
         }).join("");
         let head;
         if (s.phase === "scores") head = `<div class="meta">Na ronde ${s.round + 1} van ${s.totalRounds}</div><h1>Tussenstand</h1>`;
