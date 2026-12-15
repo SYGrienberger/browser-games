@@ -1,5 +1,6 @@
 // Tekent een regex als spoorlijn: wagons op een spoor, wissels voor |, lussen voor herhalingen,
 // stations voor ^ $ \b. Met een "show" laat hij zien welke wagon welke letters pakte.
+import { LOCO_PARTS } from "./Loco.jsx";
 import { describe, times } from "./engine.js";
 
 const FONT = '600 15px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
@@ -167,7 +168,12 @@ export default function Diagram({ ast, show }) {
       <path className="track" d={`M${PAD + 34} ${y}H${PAD + S}`} />
       <path className="track" d={`M${PAD + S + L.w} ${y}H${W - PAD - 24}`} />
       <g className="terminal"><rect x={PAD} y={y - 14} width="36" height="28" rx="6" /><text x={PAD + 18} y={y + 5}>start</text></g>
-      <text x={W - PAD - 12} y={y + 8} className="finish">🏁</text>
+      <g className="finish" transform={`translate(${W - PAD - 10} ${y - 18})`} aria-label="eindstation">
+        <path d="M2 1V26" className="pole" />
+        <rect x="2" y="1" width="16" height="10" className="flag-w" />
+        <path d="M2 1h4v5H2zM10 1h4v5h-4zM6 6h4v5H6zM14 6h4v5h-4z" className="flag-b" />
+        <rect x="2" y="1" width="16" height="10" className="flag-edge" />
+      </g>
 
       {parts.map((p, i) => {
         switch (p.kind) {
@@ -209,7 +215,9 @@ export default function Diagram({ ast, show }) {
         return null;
       })}
 
-      <text className="train" style={{ transform: `translate(${trainX}px, ${trainY - 22}px)` }} x="0" y="0">🚂</text>
+      <g className="train" style={{ transform: `translate(${trainX}px, ${trainY - 46}px)` }}>
+        <svg width="32" height="25" viewBox="0 0 36 28" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round">{LOCO_PARTS}</svg>
+      </g>
     </svg>
   );
 }

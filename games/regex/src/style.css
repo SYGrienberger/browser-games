@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; }
 .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 12px; }
 .logo { text-decoration: none; font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; }
 .logo b { color: var(--brand); }
-.loco { display: inline-block; transform: scaleX(-1); }
+.loco { display: inline-block; vertical-align: -5px; color: var(--ink); }
 .total { white-space: nowrap; font-weight: 700; color: var(--gold); background: var(--paper); border: 2px solid var(--line); padding: .25em .8em; border-radius: 999px; }
 .top-right { display: flex; align-items: center; gap: 12px; }
 .acct {
@@ -187,7 +187,10 @@ a.tile:hover { transform: translateY(-2px); border-color: var(--ink); }
 .diagram .arrow.hit { stroke: var(--ok); }
 .diagram .terminal rect { fill: var(--station); }
 .diagram .terminal text { fill: #fff; font: 700 11px system-ui, sans-serif; text-anchor: middle; }
-.diagram .finish { font-size: 22px; }
+.diagram .finish .pole { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.diagram .finish .flag-w { fill: #fff; }
+.diagram .finish .flag-b { fill: #1f2430; }
+.diagram .finish .flag-edge { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .diagram .note { font: 600 12px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
 
 .diagram .wagon rect { fill: var(--lit); stroke: color-mix(in srgb, var(--lit) 70%, #000); stroke-width: 2; transition: all .2s; }
@@ -216,7 +219,7 @@ a.tile:hover { transform: translateY(-2px); border-color: var(--ink); }
 .diagram .frame .ftitle { font: 700 12px system-ui, sans-serif; fill: var(--ref); }
 .diagram .frame.look .ftitle { fill: var(--cls); } .diagram .frame.look.neg .ftitle { fill: var(--no); }
 .diagram .frame.fail rect { stroke-width: 3; stroke: var(--no); }
-.diagram .train { font-size: 24px; transition: transform .4s ease; }
+.diagram .train { color: var(--ink); transition: transform .4s ease; }
 
 .explain { margin: 6px 0 8px; }
 .explain summary { cursor: pointer; font-weight: 700; color: var(--muted); }

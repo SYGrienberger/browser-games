@@ -131,7 +131,9 @@ const TRACK = [
   { kind: "fail", text: "Rode wagon met ✗: hier ontspoorde de trein. Daaronder staat welk teken hij niet kon pakken." },
 ];
 
-const SWATCH = { lit: "var(--lit)", any: "var(--any)", class: "var(--cls)", ref: "var(--ref)", station: "var(--station)", rep: "var(--rail)", group: "var(--ref)", look: "var(--cls)", neg: "var(--no)" };
+const SWATCH = { lit: "var(--lit)", any: "var(--any)", class: "var(--cls)", ref: "var(--ref)", station: "var(--station)", rep: "var(--rail)", group: "var(--ref)", look: "var(--cls)", neg: "var(--w-neg, var(--no))" };
+// Op lichte stations en sporen (donkere modus) komt donkere tekst, anders wit.
+const TOK_INK = { station: "var(--paper)", rep: "var(--paper)" };
 
 export default function Legend({ parsed, pattern, onInsert, onClose }) {
   const u = usage(parsed, pattern);
@@ -152,7 +154,7 @@ export default function Legend({ parsed, pattern, onInsert, onClose }) {
                 <li key={it.tok}>
                   <button className={`lg-item ${on ? "on" : ""}`} onClick={() => it.ins && onInsert?.(it.ins, it.caret ?? it.ins.length)}
                     disabled={!it.ins} title={it.ins ? `Voeg ${it.ins} in` : undefined}>
-                    <span className="lg-tok" style={{ "--sw": SWATCH[it.kind] }}>{it.tok}</span>
+                    <span className="lg-tok" style={{ "--sw": SWATCH[it.kind], "--tok-ink": TOK_INK[it.kind] }}>{it.tok}</span>
                     <span className="lg-body">
                       <span className="lg-name"><b>{it.name}</b>{on && <span className="lg-used">in jouw regex</span>}</span>
                       <span className="lg-text"><Rich text={it.text} /></span>

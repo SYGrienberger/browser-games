@@ -6,9 +6,10 @@
   --bg: #fff4e0; --paper: #ffffff; --ink: #111111; --muted: #4c4a55; --line: #111111;
   --edge: #111111;                     /* lijnen en harde schaduwen */
   --m-pink: #ff6b9d; --m-teal: #2ec4b6; --m-yellow: #ffd23f; --m-purple: #7b5cff;
-  --brand: #ff6b9d; --brand-dark: #e0245e;
-  --ok: #0e9e8e; --ok-bg: #d4f5f0; --no: #e0245e; --no-bg: #ffe0ea; --gold: #ffd23f;
-  --lit: #3a7bff; --any: #7b5cff; --cls: #0eb5a2; --ref: #ff8a3d;
+  --brand: #ff6b9d; --brand-dark: #c2185b;
+  /* tekstkleuren en wagons halen minstens 4.5:1 contrast (wit op wagon, kleur op papier) */
+  --ok: #0a7466; --ok-bg: #d4f5f0; --no: #c4134f; --no-bg: #ffe0ea; --gold: #ffd23f;
+  --lit: #2456d0; --any: #6a3fe0; --cls: #08776b; --ref: #b5470a; --w-neg: #c4134f;
   --station: #111111; --rail: #111111; --radius: 0px;
   --display: "Righteous", system-ui, sans-serif;
   --pattern: url("./memphis.svg");
@@ -99,3 +100,18 @@ a.tile:hover { border-color: var(--edge); transform: translate(-2px, -2px); }
 }
 
 .stars { color: color-mix(in srgb, var(--ink) 22%, transparent); }
+
+/* ---------- contrast */
+.logo b { color: var(--brand-dark); }
+.stars .on { -webkit-text-stroke: .9px #111; paint-order: stroke fill; }
+.lg-tok { color: var(--tok-ink, #fff); }
+.diagram .terminal text { fill: var(--paper); }
+@media (prefers-color-scheme: dark) {
+  .logo b { color: var(--m-pink); }
+  .stars .on { -webkit-text-stroke: 0; }
+  .diagram .frame .ftitle { fill: #ff9a5c; }
+  .diagram .frame.look .ftitle { fill: #5ee0d0; }
+  .diagram .frame.look.neg .ftitle { fill: #ff8fb4; }
+  .diagram .wagon:not(.hit):not(.fail):not(.active) rect { stroke: var(--edge); }
+  .diagram .wagon.fail rect { fill: var(--w-neg); }
+}

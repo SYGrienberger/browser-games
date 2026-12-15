@@ -1,3 +1,4 @@
+import Loco from "./Loco.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LEVELS, TIERS, judge, par, stars } from "./levels.js";
 import { parse, run, collect, describe, RegexError } from "./engine.js";
@@ -105,7 +106,7 @@ const Stars = ({ n, size = "" }) => (
 );
 
 function Logo() {
-  return <a href="#/" className="logo"><span className="loco">🚂</span> Regex <b>Express</b></a>;
+  return <a href="#/" className="logo"><Loco size={30} /> Regex <b>Express</b></a>;
 }
 
 // ------------------------------------------------------------------ levelkaart
