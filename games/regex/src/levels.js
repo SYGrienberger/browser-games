@@ -10,6 +10,7 @@ export const TIERS = [
   { id: "basis", title: "Basis", sub: "Van losse letters tot postcodes" },
   { id: "expert", title: "Expert", sub: "Woordgrenzen, terugverwijzen en vooruitkijken" },
   { id: "advanced", title: "Advanced", sub: "Echte patronen uit de praktijk" },
+  { id: "recherche", title: "Advanced · Recherche", sub: "Echte zaken: logbestanden, fraude en speurwerk" },
 ];
 
 export const LEVELS = [
@@ -295,8 +296,228 @@ export const LEVELS = [
     solution: "^#([\\da-fA-F]{3}){1,2}$",
     hint: "Een groep van drie hex-tekens, en die groep één of twee keer.",
   },
+  // ------------------------------------------------------------ advanced · recherche
+  {
+    tier: "recherche", title: "Het serverlog", concept: "ERROR|FATAL",
+    intro: [
+      "🕵️ Zaak: de webshop lag er vannacht uit. In het logbestand staan duizenden regels; jij moet de echte foutmeldingen eruit vissen.",
+      "Het niveau staat altijd als los woord in hoofdletters na de tijd: ERROR of FATAL. Een regel waarin alleen het woordje “error” in de tekst voorkomt, telt niet.",
+    ],
+    match: ["2024-05-01 03:12:09 ERROR database timeout", "2024-05-01 03:12:11 FATAL schijf vol", "2024-05-01 03:14:00 ERROR betaling mislukt"],
+    skip: ["2024-05-01 03:12:10 WARN error rate stijgt", "2024-05-01 03:12:12 INFO no errors found", "2024-05-01 03:13:00 DEBUG ERRORS=0", "2024-05-01 03:13:30 INFO FATALE fout? nee"],
+    solution: " (ERROR|FATAL) ",
+    hint: "Een wissel tussen de twee woorden, met een spatie ervoor en erachter zodat ERRORS en FATALE afvallen.",
+  },
+  {
+    tier: "recherche", title: "De getuige", concept: "K?-999-?",
+    intro: [
+      "🕵️ Zaak: een vluchtauto. De getuige weet nog: “Het kenteken begon met een K, in het midden stonden drie cijfers, en het eindigde op een letter.”",
+      "Nederlandse kentekens van dit type zien er zo uit: twee letters, streepje, drie cijfers, streepje, één letter. Alleen hoofdletters.",
+    ],
+    match: ["KL-345-B", "KX-901-Z", "KT-112-D"],
+    skip: ["PL-345-B", "KL-34-BB", "KL-345-9", "kl-345-b", "XKL-345-B", "KL-345-BB"],
+    solution: "^K[A-Z]-\\d{3}-[A-Z]$",
+    hint: "K, één hoofdletter, streepje, `\\d{3}`, streepje, één hoofdletter. Begin- en eindstation erbij.",
+  },
+  {
+    tier: "recherche", title: "De export", concept: "[^;]*;",
+    intro: [
+      "🕵️ Zaak: de klantenservice heeft een export gemaakt met puntkomma's tussen de kolommen: nummer;naam;status;datum.",
+      "Vind alle regels waarvan de derde kolom (de status) precies “open” is. Pas op: “open” kan ook in een naam staan.",
+    ],
+    match: ["1023;Jansen;open;2024-01-02", "1031;De Vries;open;2024-02-11", "1040;Open Haard BV;open;2024-03-01"],
+    skip: ["1024;Open Haard BV;gesloten;2024-01-05", "1025;Bakker;heropend;2024-01-09", "1026;open;gesloten;2024-01-10", "1027;Smit;opening;2024-01-12"],
+    solution: "^([^;]*;){2}open;",
+    hint: "Een kolom is `[^;]*;`: tekens die geen puntkomma zijn, en dan de puntkomma. Sla er twee over en eis dan precies “open;”.",
+  },
+  {
+    tier: "recherche", title: "Camerabeelden", concept: "CAM0[37]",
+    intro: [
+      "🕵️ Zaak: het schilderij verdween op 12 mei 2024 tussen 23:00 en 23:59. Alleen camera 3 en camera 7 hangen in de zaal.",
+      "De bestanden heten CAMnn_jjjjmmdd_uumm.mp4. Vind precies de video's die je moet bekijken, en niets anders (geen foto's of back-ups).",
+    ],
+    match: ["CAM03_20240512_2315.mp4", "CAM07_20240512_2359.mp4", "CAM03_20240512_2300.mp4"],
+    skip: ["CAM03_20240512_2215.mp4", "CAM13_20240512_2315.mp4", "CAM03_20240521_2315.mp4", "CAM07_20240512_2315.mp4.bak", "CAM03_20240512_2315.jpg", "CAM05_20240512_2330.mp4"],
+    solution: "^CAM0[37]_20240512_23\\d\\d\\.mp4$",
+    hint: "Bijna alles is vaste tekst. Alleen het cameranummer is een keuze `[37]` en de minuten zijn `\\d\\d`. Vergeet de backslash voor de punt niet.",
+  },
+  {
+    tier: "recherche", title: "Grote bedragen", concept: "€ 1.250,00",
+    intro: [
+      "🕵️ Zaak: de fraudeafdeling wil alle overboekingen van duizend euro of meer zien.",
+      "De bank schrijft bedragen als € 1.250,00: een punt tussen elke drie cijfers en twee cijfers achter de komma. Een spatie na het €-teken mag, maar hoeft niet.",
+    ],
+    match: ["overboeking € 1.250,00 aan J. Smit", "€12.000,50 naar rekening 44", "terugbetaling € 1.000.000,00 (!)"],
+    skip: ["overboeking € 999,99 aan J. Smit", "€ 50,00 boodschappen", "€ 1.25 fooi", "huisnummer 1.250", "tank van 1.250,00 liter"],
+    solution: "€ ?\\d{1,3}(\\.\\d{3})+,\\d\\d",
+    hint: "€, een optionele spatie, 1 tot 3 cijfers, en dan één of meer keer “punt + drie cijfers”. Sluit af met een komma en twee cijfers.",
+  },
+  {
+    tier: "recherche", title: "Spamfilter", concept: "SCHREEUW",
+    intro: [
+      "🕵️ Zaak: de mailbox loopt vol met spam. Spammers schreeuwen: minstens drie woorden in HOOFDLETTERS achter elkaar.",
+      "Afkortingen zoals HR, NS of ABN AMRO komen ook in gewone mails voor, maar nooit drie op een rij.",
+    ],
+    match: ["GRATIS GELD VOOR JOU", "Nu: WIN EEN IPHONE vandaag", "Laatste kans!! KLIK HIER NU"],
+    skip: ["Vergadering met HR om 10:00", "Uw NS-kaart verloopt", "PDF van je ABN AMRO rekening", "WIN een prijs NU"],
+    solution: "([A-Z]{2,} ){2}[A-Z]{2,}",
+    hint: "Een hoofdletterwoord met een spatie erachter, twee keer, en dan nog een hoofdletterwoord.",
+  },
+  {
+    tier: "recherche", title: "Nachtelijke login", concept: "(23|0[01])",
+    intro: [
+      "🕵️ Zaak: iemand logde 's nachts in op het boekhoudsysteem. Het verdachte tijdvak loopt van 23:00 tot 01:59.",
+      "Vind alle regels met “login” in dat tijdvak. Een “logout” of een login overdag telt niet.",
+    ],
+    match: ["[23:14] login sanne", "[00:02] login admin", "[01:47] login piet"],
+    skip: ["[22:59] login jan", "[02:00] login admin", "[00:30] logout admin", "[13:00] login kees", "[11:15] login eva"],
+    solution: "^\\[(23|0[01]):\\d\\d\\] login",
+    hint: "Het uur is 23 óf 00/01. Let op: `[` is speciaal, dus een echt blokhaakje schrijf je als `\\[`.",
+  },
+  {
+    tier: "recherche", title: "Amsterdam", concept: "1000–1109",
+    intro: [
+      "🕵️ Zaak: alle aangiftes uit Amsterdam moeten naar de juiste afdeling. Amsterdamse postcodes lopen van 1000 tot en met 1109.",
+      "De postcode staat ergens in het adres: vier cijfers, misschien een spatie, twee hoofdletters.",
+    ],
+    match: ["Damrak 1, 1012 LG Amsterdam", "Kalverstraat 92, 1012PH", "Bijlmerdreef 101, 1102 AB Amsterdam", "IJburglaan 2, 1087 AA"],
+    skip: ["Hoofdweg 3, 1110 AB Diemen", "Stationsplein 1, 2011 LR Haarlem", "Kantoor 1050, tweede etage", "Ringweg 12, 11012 AB", "Dorp 4, 0999 ZZ"],
+    solution: "\\b1(0\\d|10)\\d ?[A-Z]{2}\\b",
+    hint: "1000-1099 is “1, 0, cijfer, cijfer”. 1100-1109 is “1, 10, cijfer”. Zet die twee in een wissel na de 1.",
+  },
+  {
+    tier: "recherche", title: "Gelekte wachtwoorden", concept: "naam+jaar",
+    intro: [
+      "🕵️ Zaak: er is een lijst met wachtwoorden gelekt. De meest gekraakte vorm is een woord met een geboortejaar erachter (1950 t/m 2029), soms met een ! aan het eind.",
+      "Vind die zwakke wachtwoorden, zodat die mensen een mail krijgen.",
+    ],
+    match: ["Sanne1987", "voetbal2024!", "Rotterdam1999", "Max2005"],
+    skip: ["S@nne#87x", "2024voetbal", "Sanne12345", "kat2031", "pizza1949", "Sanne1987!!"],
+    solution: "^[A-Za-z]+(19[5-9]|20[0-2])\\d!?$",
+    hint: "Letters, dan een jaartal: 19 met 5-9 óf 20 met 0-2, en dan nog één cijfer. Daarna een optioneel uitroepteken.",
+  },
+  {
+    tier: "recherche", title: "Het telefoonnummer", concept: "+31 / 06",
+    intro: [
+      "🕵️ Zaak: in de getuigenverklaringen staan mobiele nummers op allerlei manieren: 06-12345678, 06 12345678, +31612345678, +31 6 12345678 of 0031 6 12345678.",
+      "Vind ze allemaal. Een vast nummer, een Belgisch nummer of een nummer met te veel of te weinig cijfers telt niet.",
+    ],
+    match: ["bel me op 06-12345678", "nummer: 06 87654321", "+31612345678", "app naar +31 6 12345678", "0031 6 11223344"],
+    skip: ["bel me op 06-1234567", "kantoor 020-1234567", "+32 6 12345678", "06-123456789", "zaaknummer 2006-12345678x"],
+    solution: "(\\+31|0031|0) ?6[ -]?\\d{8}\\b",
+    hint: "Het begin is +31, 0031 of 0 (een wissel), dan misschien een spatie, de 6, misschien een spatie of streepje, en acht cijfers. Een `\\b` aan het eind voorkomt een negende cijfer.",
+  },
+  {
+    tier: "recherche", title: "De kluiscode", concept: "\\3\\2\\1",
+    intro: [
+      "🕵️ Zaak: de kluiskraker liet een briefje met mogelijke codes achter. Hij vertelde in het verhoor: “Mijn codes zijn altijd zes cijfers, en je leest ze van voor naar achter en van achter naar voor hetzelfde.”",
+      "Vind de codes die hij echt gebruikt kan hebben.",
+    ],
+    match: ["123321", "908809", "555555", "100001"],
+    skip: ["123123", "12321", "1233210", "123312", "12aa21"],
+    solution: "^(\\d)(\\d)(\\d)\\3\\2\\1$",
+    hint: "Onthoud drie cijfers in drie groepen, en vraag ze daarna in omgekeerde volgorde terug met `\\3\\2\\1`.",
+  },
+  {
+    tier: "recherche", title: "Schrijfstijl", concept: "(?=…)(?=…)",
+    intro: [
+      "🕵️ Zaak: een anonieme dreigbrief. De verdachte heeft twee gewoontes: na een punt typt hij altijd twee spaties, en hij schrijft “ff” in plaats van “even”.",
+      "Vind de berichten waarin beide gewoontes voorkomen. Met twee vooruitblikken aan het begin kun je twee eisen stellen, in willekeurige volgorde.",
+    ],
+    match: ["Ben ff weg.  Tot zo", "Klopt.  Ik kom ff langs", "Ff wachten.  Ik bel ff terug"],
+    skip: ["Ben ff weg. Tot zo", "Klopt.  Ik kom even langs", "Koffie.  Effe niet", "ff.dus. ok", "Ben ffs weg.  Tot zo"],
+    solution: "^(?=.*\\.  )(?=.*\\bff\\b)",
+    hint: "`(?=.*\\.  )`: ergens een punt met twee spaties. `(?=.*\\bff\\b)`: ergens “ff” als los woord. Let op: Ff met hoofdletter hoeft niet.",
+  },
+  {
+    tier: "recherche", title: "Kapotte HTML", concept: "</\\1>",
+    intro: [
+      "🕵️ Zaak: de nieuwsbrief ziet er raar uit. Ergens is een tag niet goed afgesloten.",
+      "Vind de stukjes waarbij de sluittag precies dezelfde naam heeft als de openingstag, zoals `<b>vet</b>`. Gebruik een terugverwijzing.",
+    ],
+    match: ["<b>vet</b>", "<em>schuin</em>", "zie <p>hallo</p> hier", "<h2>Kop</h2>"],
+    skip: ["<b>vet</i>", "<p>hallo<p>", "<em>schuin</e>", "<h2>Kop</h3>", "b>vet</b>"],
+    solution: "<(\\w+)>[^<]*</\\1>",
+    hint: "Onthoud de tagnaam in een groep, pak de tekst ertussen met `[^<]*` en vraag de naam terug met `\\1` in de sluittag.",
+  },
+  {
+    tier: "recherche", title: "Dubbel betaald", concept: "(…).*\\1",
+    intro: [
+      "🕵️ Zaak: sommige facturen zijn twee keer betaald. In de bankomschrijving staat dan hetzelfde factuurnummer twee keer.",
+      "Een factuurnummer is jjjj-nnnn, bijvoorbeeld 2024-0193. Een nummer dat toevallig ín een ander nummer zit, telt niet.",
+    ],
+    match: ["betaling 2024-0193 en 2024-0193", "2023-1111 / 2023-1111", "fact. 2024-0007 herinnering 2024-0007 voldaan"],
+    skip: ["betaling 2024-0193 en 2024-0194", "2024-0193 en 12024-0193", "2024-01931 en 2024-0193", "2024-0193"],
+    solution: "\\b(\\d{4}-\\d{4})\\b.*\\b\\1\\b",
+    hint: "Pak een factuurnummer in een groep, met woordgrenzen eromheen. Dan `.*` en weer `\\b\\1\\b`.",
+  },
+  {
+    tier: "recherche", title: "Het IBAN", concept: "IBAN",
+    intro: [
+      "🕵️ Zaak: een oplichter vraagt mensen geld over te maken. Zoek alle Nederlandse rekeningnummers in de chatberichten.",
+      "Een Nederlands IBAN is NL, twee cijfers, vier hoofdletters (de bank) en tien cijfers. Mensen schrijven het aan elkaar of in blokjes van vier: NL91 ABNA 0417 1643 00.",
+    ],
+    match: ["NL91ABNA0417164300", "NL91 ABNA 0417 1643 00", "NL20INGB0001234567", "NL02 RABO 0123 4567 89"],
+    skip: ["NL91 ABNA 0417 1643 0", "nl91abna0417164300", "BE68539007547034", "NL91ABN0417164300", "NL91ABNA04171643001"],
+    solution: "^NL\\d\\d ?[A-Z]{4}( ?\\d{4}){2} ?\\d\\d$",
+    hint: "Na de bankcode komen twee blokjes van vier cijfers, elk met een optionele spatie ervoor, en dan nog een optionele spatie en twee cijfers.",
+  },
+  {
+    tier: "recherche", title: "Versienummers", concept: "1.14.3-beta",
+    intro: [
+      "🕵️ Zaak: de app crasht op sommige telefoons. In de crashrapporten staan versienummers, maar ook allerlei rommel die erop lijkt.",
+      "Een geldig versienummer is drie getallen met punten ertussen, zonder voorloopnullen (wel een losse 0). Daarna mag een label komen, zoals -beta.2.",
+    ],
+    match: ["1.0.0", "2.14.3", "3.0.0-beta.2", "0.9.12", "10.20.30-rc1"],
+    skip: ["1.0", "v1.0.0", "1.0.0.0", "01.0.0", "1.02.3", "1.0.0-"],
+    solution: "^(0|[1-9]\\d*)(\\.(0|[1-9]\\d*)){2}(-[\\w.]+)?$",
+    hint: "Eén getal is `(0|[1-9]\\d*)`: een losse 0, of een cijfer behalve 0 met daarachter wat je wilt. Daarna twee keer “punt + getal”, en een optioneel label `(-[\\w.]+)?`.",
+  },
+  {
+    tier: "recherche", title: "Tijdstempels", concept: "ISO 8601",
+    intro: [
+      "🕵️ Zaak: twee systemen schrijven tijden in hetzelfde log. Alleen de ISO 8601-tijden zijn betrouwbaar voor de tijdlijn.",
+      "Zo'n tijd is jjjj-mm-ddTuu:mm:ss, misschien met milliseconden (.123), en altijd een tijdzone: Z of +01:00 / -05:00.",
+    ],
+    match: ["2024-03-15T14:30:00Z", "2024-03-15T14:30:00.123Z", "2024-12-01T08:00:00+01:00", "2023-07-04T23:59:59-05:00"],
+    skip: ["2024-03-15 14:30:00", "2024-3-15T14:30:00Z", "2024-03-15T14:30Z", "2024-03-15T14:30:00", "2024-03-15T14:30:00+0100"],
+    solution: "^\\d{4}(-\\d\\d){2}T\\d\\d(:\\d\\d){2}(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$",
+    hint: "Datum, T, tijd, dan optioneel `(\\.\\d+)?`, en tot slot een wissel: Z óf een plus/min met uu:mm.",
+  },
+  {
+    tier: "recherche", title: "Het IP-adres", concept: "0-255",
+    intro: [
+      "🕵️ Zaak: de hacker liet sporen na in het firewall-log. Daar staan IP-adressen, maar ook versienummers en kapotte regels die erop lijken.",
+      "Een IPv4-adres is vier getallen van 0 tot en met 255, met punten ertussen. 256 of hoger kan niet.",
+    ],
+    match: ["192.168.1.1", "10.0.0.255", "8.8.8.8", "172.16.254.3"],
+    skip: ["256.1.1.1", "192.168.1", "1.2.3.4.5", "192.168.1.300", "10.0.0.2555", "1.2.3.a"],
+    solution: "^((25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1?\\d?\\d)$",
+    hint: "Een getal tot 255 is: `25[0-5]`, `2[0-4]\\d` of `1?\\d?\\d`. Zet dat met een punt in een groep, drie keer, en daarna nog één getal.",
+  },
+  {
+    tier: "recherche", title: "Phishing", concept: "(?!ing.nl)",
+    intro: [
+      "🕵️ Zaak: klanten krijgen mails die van de ING lijken te komen. Vind alle links waarvan het domein “ing” bevat maar níet echt van ing.nl is.",
+      "Het domein is alles tussen // en de eerste /. Echte links zijn ing.nl of een subdomein zoals mijn.ing.nl. Een link naar een andere bank met “ing” in het pad is gewoon veilig.",
+    ],
+    match: ["https://ing-veilig.nl/inloggen", "https://ing.nl.inlog-check.com/", "http://mijn-ing.com/pas", "https://www.ing.nl-beveiliging.net/x"],
+    skip: ["https://ing.nl/inloggen", "https://mijn.ing.nl/internetbankieren", "https://www.rabobank.nl/betaling", "https://www.ing.nl"],
+    solution: "//(?!([\\w-]+\\.)*ing\\.nl(/|$))[^/]*ing",
+    hint: "Na `//` kijk je vooruit: komt hier (sub.)ing.nl gevolgd door / of het einde? Dan níet. Anders: zoek “ing” vóór de eerste /, met `[^/]*ing`.",
+  },
+  {
+    tier: "recherche", title: "Het meesterbrein", concept: "uniek",
+    intro: [
+      "🕵️ Laatste zaak: het meesterbrein gebruikt een eigen wachtwoordregel. Minstens acht tekens, en geen enkel teken komt twee keer voor (hoofdletters en kleine letters tellen als verschillend).",
+      "Vind zijn wachtwoorden tussen de rest. Combineer een negatieve vooruitblik met een terugverwijzing: “er bestaat géén teken dat later nog eens terugkomt”.",
+    ],
+    match: ["Fietsbak", "zebra!42X", "Kwartsj9", "Pubqiz17"],
+    skip: ["Wachtwoord", "Abc123", "Pubquiz1", "zebra!42Xz", "Kampvuur"],
+    solution: "^(?!.*(.).*\\1).{8,}$",
+    hint: "`(?!.*(.).*\\1)`: kijk vooruit of er ergens een teken is dat later weer voorkomt; zo ja, dan niet. Daarna `.{8,}` voor de lengte.",
+  },
 ];
-
 LEVELS.forEach((l, i) => (l.n = i + 1));
 export const par = (l) => l.solution.length;
 

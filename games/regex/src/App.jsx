@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LEVELS, TIERS, judge, par, stars } from "./levels.js";
 import { parse, run, collect, describe, RegexError } from "./engine.js";
 import Diagram from "./Diagram.jsx";
+import Legend from "./Legend.jsx";
 
 // ------------------------------------------------------------------ voortgang
 
@@ -137,9 +138,10 @@ function MapScreen({ progress }) {
               return open ? (
                 <a key={l.n} href={`#/level/${l.n}`} className={`tile ${best != null ? "done" : "open"}`}>
                   <span className="num">{l.n}</span>
-                  <span className="concept">{l.concept}</span>
+                  <span className={`concept ${l.concept.length > 9 ? "long" : ""}`}>{l.concept}</span>
                   <span className="ttl">{l.title}</span>
                   {best != null ? <Stars n={stars(l, best)} /> : <span className="new">nieuw</span>}
+                  <span className="tpar">par {par(l)}{best != null && <> · jij {best}</>}</span>
                 </a>
               ) : (
                 <div key={l.n} className="tile locked" aria-disabled="true">
@@ -155,6 +157,50 @@ function MapScreen({ progress }) {
   );
 }
 
+// ------------------------------------------------------------------ legenda naast het spel
+
+const WIDE = "(min-width: 1180px)";
+function useLegend() {
+  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
+  const [open, setOpen] = useState(() => {
+    const v = localStorage.getItem("regex-legend");
+    return v == null ? matchMedia(WIDE).matches : v === "1";
+  });
+  useEffect(() => {
+    const mq = matchMedia(WIDE);
+    const f = () => setWide(mq.matches);
+    mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, []);
+  const set = (v) => { setOpen(v); try { localStorage.setItem("regex-legend", v ? "1" : "0"); } catch {} };
+  return { open, wide, set };
+}
+
+// Zet tekst op de plek van de cursor in het invoerveld.
+function inserter(inputRef, value, onChange) {
+  return (text, caret) => {
+    const el = inputRef.current;
+    const a = el?.selectionStart ?? value.length, b = el?.selectionEnd ?? value.length;
+    onChange(value.slice(0, a) + text + value.slice(b));
+    requestAnimationFrame(() => { if (el) { el.focus(); el.setSelectionRange(a + caret, a + caret); } });
+  };
+}
+
+function WithLegend({ legend, parsed, pattern, onInsert, children }) {
+  const { open, wide, set } = legend;
+  return (
+    <div className={`with-legend ${open && wide ? "side" : ""}`}>
+      <div className="main-col">{children}</div>
+      {open && (
+        <div className={wide ? "legend-side" : "legend-drawer"} onClick={wide ? undefined : (e) => e.target === e.currentTarget && set(false)}>
+          <Legend parsed={parsed} pattern={pattern} onInsert={(t, c) => { onInsert(t, c); if (!wide) set(false); }} onClose={() => set(false)} />
+        </div>
+      )}
+      {!open && <button className="legend-fab" onClick={() => set(true)}>📖 Legenda</button>}
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------ één level
 
 function LevelScreen({ level, progress, update }) {
@@ -162,6 +208,8 @@ function LevelScreen({ level, progress, update }) {
   const [hint, setHint] = useState(0);
   const [selected, setSelected] = useState(null);
   const [introOpen, setIntroOpen] = useState(progress.best[level.n] == null);
+  const [showPar, setShowPar] = useState(false);
+  const legend = useLegend();
   const input = useRef(null);
   useEffect(() => { input.current?.focus(); }, []);
 
@@ -189,6 +237,7 @@ function LevelScreen({ level, progress, update }) {
   const next = LEVELS[level.n];
 
   return (
+    <WithLegend legend={legend} parsed={parsed} pattern={pattern} onInsert={inserter(input, pattern, setPattern)}>
     <div className="page level">
       <header className="top">
         <Logo />
@@ -202,7 +251,9 @@ function LevelScreen({ level, progress, update }) {
           <h1>{level.title}</h1>
         </div>
         <div className="par">
-          <span>Par <b>{par(level)}</b> tekens</span>
+          <button className="parlink" onClick={() => document.querySelector(".parbox")?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+            🎯 Par <b>{par(level)}</b> tekens · bekijk
+          </button>
           {best != null && <span>Jouw beste: <b>{best}</b> <Stars n={stars(level, best)} /></span>}
         </div>
       </div>
@@ -243,10 +294,43 @@ function LevelScreen({ level, progress, update }) {
       <div className="help">
         {hint === 0 && <button className="btn small" onClick={() => setHint(1)}>💡 Hint</button>}
         {hint >= 1 && <p className="hint">💡 <Rich text={level.hint} /></p>}
-        {hint === 1 && <button className="btn small ghost" onClick={() => setHint(2)}>Laat een oplossing zien</button>}
-        {hint === 2 && <p className="hint">Een oplossing: <Code>{level.solution}</Code></p>}
       </div>
+
+      <ParBox level={level} open={showPar || solved || best != null} onOpen={() => setShowPar(true)} mine={solved ? pattern : null} />
     </div>
+    </WithLegend>
+  );
+}
+
+// Par: hoe lang onze oplossing is, en (als je wilt) de oplossing zelf met uitleg per stukje.
+function ParBox({ level, open, onOpen, mine }) {
+  const p = par(level);
+  const parsed = useMemo(() => { try { return parse(level.solution); } catch { return null; } }, [level]);
+  const parts = parsed ? collect(parsed.ast).filter((n) => n.type !== "seq") : [];
+  return (
+    <section className="parbox">
+      <div className="parbox-head">
+        <h2>🎯 Par: {p} tekens</h2>
+        <span className="muted">Zo lang is onze oplossing. ★★★ bij {p} of minder, ★★ tot {Math.ceil(p * 1.5)}.</span>
+      </div>
+      {!open ? (
+        <button className="btn small" onClick={onOpen}>👁 Laat de par-oplossing zien</button>
+      ) : (
+        <>
+          <div className="par-solution"><Code>{level.solution}</Code></div>
+          {mine != null && (
+            <p className="par-compare">
+              Jouw oplossing is {mine.length} tekens: {mine.length < p ? `${p - mine.length} korter dan par. Knap!` : mine.length === p ? "precies par." : `${mine.length - p} langer dan par.`}
+              {mine === level.solution && " Je vond zelfs precies dezelfde."}
+            </p>
+          )}
+          <details className="explain par-explain">
+            <summary>Zo werkt de par-oplossing, stukje voor stukje</summary>
+            <ul>{parts.map((n) => <li key={n.id}><Code>{level.solution.slice(n.from, n.to)}</Code> {describe(n)}</li>)}</ul>
+          </details>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -403,13 +487,16 @@ function Playground() {
   const lines = text.split("\n");
   const rows = lines.map((w) => { const m = re?.exec(w); return { w, m: m ? { start: m.index, end: m.index + m[0].length } : null }; });
   const sel = selected != null && selected < lines.length ? selected : 0;
+  const legend = useLegend();
+  const input = useRef(null);
 
   return (
+    <WithLegend legend={legend} parsed={parsed} pattern={pattern} onInsert={inserter(input, pattern, setPattern)}>
     <div className="page level">
       <header className="top"><Logo /><span className="top-right"><a href="#/" className="back">← Alle levels</a><AccountButton /></span></header>
       <div className="level-head"><div className="badge">🛝</div><div><div className="lvl">Vrij spelen</div><h1>Speeltuin</h1></div></div>
       <p className="muted">Typ een regex en een paar regels tekst. Klik op een regel om de trein te zien rijden.</p>
-      <PatternInput value={pattern} onChange={setPattern} error={error} />
+      <PatternInput value={pattern} onChange={setPattern} error={error} inputRef={input} />
       <div className="play-grid">
         <label className="textarea">
           <span>Teksten (één per regel)</span>
@@ -430,5 +517,6 @@ function Playground() {
       </div>
       <Track parsed={parsed} word={lines[sel]} pattern={pattern} />
     </div>
+    </WithLegend>
   );
 }
