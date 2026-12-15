@@ -1,0 +1,126 @@
+/* 8-bit arcadekast: de jaren-80-laag over de pubquiz. Zwart scherm, pixelletters voor koppen,
+   knoppen, teamnamen en de roomcode; vragen en antwoorden blijven in een gewone, goed leesbare letter. */
+@font-face { font-family: "Press Start 2P"; src: url("/fonts/press-start-2p.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --bg: #000; --bg2: #07071c; --card: #000; --line: #2121de; --text: #fff; --muted: #a9a9ff;
+  --gold: #ffe600; --good: #3cff6a; --bad: #ff3b5c;
+  --t1: #00e5ff; --t2: #ff70c8; --t3: #3cff6a; --t4: #ffb852;
+  --radius: 0px; --red: #ff0040; --red-dark: #7a0020; --maze: #2121de;
+  --pixel: "Press Start 2P", ui-monospace, monospace;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+html, body { background: #000; }
+body::before { /* sterrenveld */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .55;
+  background-image: radial-gradient(2px 2px at 10% 20%, #fff, transparent), radial-gradient(2px 2px at 30% 80%, #ffe600, transparent),
+    radial-gradient(2px 2px at 55% 35%, #fff, transparent), radial-gradient(2px 2px at 80% 60%, #00e5ff, transparent),
+    radial-gradient(2px 2px at 92% 12%, #fff, transparent);
+  background-size: 400px 300px;
+}
+body::after { /* beeldlijnen */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100;
+  background: repeating-linear-gradient(#0000 0 3px, #0000002e 3px 4px);
+}
+
+h1, h2, h3, .brand, label { font-family: var(--pixel); font-weight: 400; letter-spacing: 0; line-height: 1.4; }
+
+button {
+  font-family: var(--pixel); font-weight: 400; letter-spacing: 0; line-height: 1.4;
+  background: var(--red); color: #fff; box-shadow: 4px 4px 0 var(--red-dark);
+  transition: transform .06s, box-shadow .06s;
+}
+button:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--red-dark); }
+button.ghost { background: #000; color: #fff; border: 4px double var(--maze); box-shadow: none; font-weight: 400; }
+button.ghost:hover { border-color: var(--gold); color: var(--gold); }
+button:focus-visible { outline: 3px solid var(--gold); }
+input { background: #000; border: 3px solid var(--maze); }
+input:focus { border-color: var(--gold); }
+
+/* ---------------------------------------------------------------- telefoon */
+[data-page="phone"] h1 { font-size: 20px; color: var(--gold); text-shadow: 3px 3px 0 var(--red); }
+[data-page="phone"] h1 .brand { color: var(--gold); }
+[data-page="phone"] .top { font-family: var(--pixel); font-size: 9px; line-height: 1.6; }
+[data-page="phone"] .card { background: #000; border: 4px double var(--maze); }
+[data-page="phone"] label { font-size: 10px; color: var(--t1); }
+[data-page="phone"] input { font-family: var(--pixel); font-size: 14px; line-height: 1.5; }
+[data-page="phone"] input.codeinput { font-size: 28px; color: var(--gold); letter-spacing: .3em; }
+[data-page="phone"] button { font-size: 13px; }
+[data-page="phone"] .full { font-size: 14px; padding: 1.1em 1em; }
+[data-page="phone"] .meta { font-family: var(--pixel); font-weight: 400; font-size: 10px; line-height: 1.7; }
+[data-page="phone"] .question { font-size: 21px; }
+[data-page="phone"] .big { font-family: var(--pixel); font-weight: 400; font-size: 15px; line-height: 1.6; color: var(--gold); }
+[data-page="phone"] .ritem { background: #000; border: 3px solid var(--maze); }
+[data-page="phone"] .ritem.yes { border-color: var(--good); }
+[data-page="phone"] .ritem.no { border-color: var(--bad); }
+[data-page="phone"] .ritem .btns button { font-size: 11px; background: #000; box-shadow: none; }
+[data-page="phone"] .ritem .btns button.on.g { background: var(--good); color: #000; }
+[data-page="phone"] .ritem .btns button.on.f { background: var(--bad); color: #fff; }
+[data-page="phone"] .sticky { background: linear-gradient(transparent, #000 30%); }
+[data-page="phone"] .scoreline { font-family: var(--pixel); font-size: 13px; line-height: 1.5; border-bottom: 3px dotted var(--maze); }
+[data-page="phone"] .scoreline .n { font-weight: 400; }
+[data-page="phone"] .tvlink { font-family: var(--pixel); font-size: 10px; line-height: 1.6; }
+
+/* ---------------------------------------------------------------- tv */
+[data-page="tv"] button { font-size: 1.05rem; padding: 1em 1.4em; }
+[data-page="tv"] header .brand { color: var(--gold); font-size: 1.1rem; }
+[data-page="tv"] header .reset { font-size: .8rem; box-shadow: none; }
+[data-page="tv"] .lobby .join { font-family: var(--pixel); font-size: 1.2rem; line-height: 1.6; color: var(--t1); }
+[data-page="tv"] .lobby .url { font-family: var(--pixel); font-weight: 400; font-size: 1.9rem; line-height: 1.5; }
+[data-page="tv"] .bigcode { font-family: var(--pixel); font-weight: 400; font-size: 10rem; letter-spacing: .06em; color: var(--gold); text-shadow: .07em .07em 0 var(--red); line-height: 1.15; }
+[data-page="tv"] .bigcode.many { font-size: 8rem; }
+[data-page="tv"] .quizname { font-size: 1.1rem; }
+[data-page="tv"] .teamcard { background: #000; border: 6px double var(--team, var(--maze)); font-family: var(--pixel); font-weight: 400; font-size: 1.5rem; line-height: 1.5; }
+[data-page="tv"] .teamcard.empty { border-style: dashed; border-width: 3px; font-size: .9rem; color: var(--muted); animation: blink 1.4s steps(1) infinite; }
+[data-page="tv"] .teams.many .teamcard { font-size: 1.05rem; }
+[data-page="tv"] .teams.many .teamcard.empty { font-size: .8rem; }
+[data-page="tv"] .teamcard .x { font-size: .7rem; box-shadow: none; padding: .5em .7em; }
+[data-page="tv"] .teams:has(.empty)::after {
+  content: "INSERT COIN"; flex-basis: 100%; margin-top: 2vh; font-family: var(--pixel); font-size: 1.1rem;
+  color: var(--red); animation: blink 1.2s steps(1) infinite;
+}
+
+[data-page="tv"] .sb { border-radius: 0; background: #000; border-width: 3px; font-family: var(--pixel); font-weight: 400; font-size: 1rem; }
+[data-page="tv"] .sb b { font-weight: 400; font-size: 1.3rem; }
+[data-page="tv"] .scorebar.many .sb { font-size: .8rem; }
+[data-page="tv"] .scorebar.many .sb b { font-size: 1rem; }
+
+[data-page="tv"] .qmeta { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; line-height: 1.5; }
+[data-page="tv"] .qnum { font-family: var(--pixel); font-size: .95rem; }
+[data-page="tv"] .progress span { border-radius: 0; height: 1.2vh; background: #111; }
+[data-page="tv"] .progress span.done { background: var(--gold); box-shadow: 0 0 0 2px var(--red) inset; }
+[data-page="tv"] .pill { border-radius: 0; background: #000; border-width: 3px; font-family: var(--pixel); font-size: .95rem; line-height: 1.5; }
+[data-page="tv"] .pill.ok { background: var(--team); color: #000; font-weight: 400; }
+[data-page="tv"] .pill.sm { font-size: .8rem; }
+[data-page="tv"] body.many .pill { font-size: .75rem; }
+[data-page="tv"] body.many .pill.sm { font-size: .65rem; }
+
+[data-page="tv"] .rtitle { font-family: var(--pixel); font-weight: 400; font-size: 1.3rem; line-height: 1.5; }
+[data-page="tv"] .rcard { background: #000; border: 3px solid var(--maze); }
+[data-page="tv"] .mark { font-family: var(--pixel); font-weight: 400; font-size: .85em; }
+
+[data-page="tv"] .scores h1 { font-size: 2.6rem; color: var(--gold); text-shadow: .08em .08em 0 var(--red); }
+[data-page="tv"] .srow { font-family: var(--pixel); font-weight: 400; font-size: 1.5rem; line-height: 1.4; }
+[data-page="tv"] .scores.many .srow { font-size: 1.15rem; }
+[data-page="tv"] .srow .plus { font-size: .9rem; font-weight: 400; }
+[data-page="tv"] .bar { border-radius: 0; background: #000; border: 3px solid var(--maze); }
+[data-page="tv"] .bar div { background: repeating-linear-gradient(90deg, var(--team) 0 1.3vw, transparent 1.3vw 1.6vw); }
+[data-page="tv"] .winner { font-family: var(--pixel); font-weight: 400; font-size: 3.2rem; line-height: 1.4; text-shadow: .08em .08em 0 var(--red); }
+[data-page="tv"] .start-screen h1 { font-size: 4.2rem; text-shadow: .08em .08em 0 var(--red); }
+
+/* ---------------------------------------------------------------- quiz maken */
+[data-page="maak"] .top h1 { font-size: 18px; }
+[data-page="maak"] .top h1 a { color: var(--gold); text-shadow: 2px 2px 0 var(--red); }
+[data-page="maak"] button { font-size: 11px; }
+[data-page="maak"] button.small, [data-page="maak"] .row button, [data-page="maak"] .qcard .btns button { font-size: 10px; }
+[data-page="maak"] .qcard { background: #000; border: 4px double var(--maze); }
+[data-page="maak"] .qcard.on { border-color: var(--gold); }
+[data-page="maak"] .qcard h2 { font-size: 13px; line-height: 1.6; }
+[data-page="maak"] .qcard .badge { border-radius: 0; font-family: var(--pixel); font-weight: 400; font-size: 9px; }
+[data-page="maak"] .ed textarea { background: var(--bg2); border: 3px solid var(--maze); }
+[data-page="maak"] .ed textarea:focus { border-color: var(--gold); }
+[data-page="maak"] .panel { background: #000; border: 3px solid var(--maze); }
+[data-page="maak"] .panel h3 { font-size: 11px; color: var(--t1); }
+[data-page="maak"] .errs li { border-radius: 0; }
+[data-page="maak"] .toast { border-radius: 0; font-family: var(--pixel); font-weight: 400; font-size: 11px; }

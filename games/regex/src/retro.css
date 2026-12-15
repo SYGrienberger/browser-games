@@ -1,0 +1,101 @@
+/* Memphis '86: de jaren-80-laag over het spoor-thema. Crèmekleurig papier, pastelkleuren,
+   dikke lijnen en harde schaduwen. 's Avonds (donkere modus) hetzelfde op nachtpaars papier. */
+@font-face { font-family: "Righteous"; src: url("./fonts/righteous.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --bg: #fff4e0; --paper: #ffffff; --ink: #111111; --muted: #4c4a55; --line: #111111;
+  --edge: #111111;                     /* lijnen en harde schaduwen */
+  --m-pink: #ff6b9d; --m-teal: #2ec4b6; --m-yellow: #ffd23f; --m-purple: #7b5cff;
+  --brand: #ff6b9d; --brand-dark: #e0245e;
+  --ok: #0e9e8e; --ok-bg: #d4f5f0; --no: #e0245e; --no-bg: #ffe0ea; --gold: #ffd23f;
+  --lit: #3a7bff; --any: #7b5cff; --cls: #0eb5a2; --ref: #ff8a3d;
+  --station: #111111; --rail: #111111; --radius: 0px;
+  --display: "Righteous", system-ui, sans-serif;
+  --pattern: url("./memphis.svg");
+  --wash: #fff4e0d9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1832; --paper: #29223f; --ink: #fff4e0; --muted: #bcb3d0; --line: #fff4e0; --edge: #fff4e0;
+    --ok: #3ad6c4; --ok-bg: #133a3a; --no: #ff6b9d; --no-bg: #401a33; --brand-dark: #ff8fb4;
+    --station: #fff4e0; --rail: #fff4e0;
+    --pattern: url("./memphis-dark.svg");
+    --wash: #1d1832e0;
+  }
+}
+
+body { background: linear-gradient(var(--wash), var(--wash)), var(--pattern) var(--bg); background-size: auto, 320px; background-attachment: fixed; }
+h1, h2, .logo, .badge, .btn, .total, .tile .ttl, .legend-fab { font-family: var(--display); font-weight: 400; letter-spacing: .01em; }
+
+/* knoppen: dik omrand, harde schaduw, indrukken bij klikken */
+.btn, .acct, .legend-fab, .total {
+  border: 3px solid var(--edge) !important; border-radius: 0; box-shadow: 4px 4px 0 var(--edge);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:hover, .acct:hover { border-color: var(--edge); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--edge); }
+.btn:active, .acct:active, .legend-fab:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge); }
+.btn.primary { background: var(--m-pink); color: #111; }
+.btn.primary:hover { background: var(--m-pink); }
+.btn.ghost { background: var(--paper); }
+.total { background: var(--m-yellow); color: #111; }
+.legend-fab { background: var(--m-yellow); color: #111; }
+.legend-fab:hover { background: var(--m-pink); color: #111; }
+
+/* kop en logo */
+.logo b { color: var(--m-pink); }
+.hero h1 { font-size: clamp(2.2rem, 5.5vw, 3.4rem); }
+.hero h1 .ok, .hero h1 .no { -webkit-text-stroke: 0; }
+
+/* panelen: wit papier, zwarte lijn, gekleurde harde schaduw */
+.tile, .intro, .track-panel, .wordlist, .legend, .parbox, .textarea textarea {
+  border: 3px solid var(--edge); border-radius: 0; box-shadow: 7px 7px 0 var(--edge);
+}
+.tile:nth-child(4n+1) { box-shadow: 7px 7px 0 var(--m-teal); }
+.tile:nth-child(4n+2) { box-shadow: 7px 7px 0 var(--m-yellow); }
+.tile:nth-child(4n+3) { box-shadow: 7px 7px 0 var(--m-pink); }
+.tile:nth-child(4n)   { box-shadow: 7px 7px 0 var(--m-purple); }
+a.tile:hover { border-color: var(--edge); transform: translate(-2px, -2px); }
+.tile.done { border-color: var(--edge); }
+.tile .concept { color: var(--brand-dark); }
+.tile .new { border-radius: 0; background: #111; color: var(--m-yellow); transform: rotate(4deg); }
+.wordlist.ok { box-shadow: 7px 7px 0 var(--m-teal); }
+.wordlist.no { box-shadow: 7px 7px 0 var(--m-pink); }
+.parbox { box-shadow: 7px 7px 0 var(--m-yellow); }
+.legend { box-shadow: 7px 7px 0 var(--m-purple); }
+.legend-drawer .legend { box-shadow: none; border-width: 0 0 0 3px; }
+
+/* niveaukoppen als zwarte stickers */
+.tier-head { border-bottom: 4px solid var(--edge); }
+.tier-head::after { display: none; }
+.tier-head h2 { font-family: var(--display); font-weight: 400; background: #111; color: var(--m-yellow) !important; padding: .1em .55em; transform: rotate(-1.5deg); }
+.tier.advanced h2 { color: var(--m-teal) !important; }
+.tier.expert h2 { color: var(--m-pink) !important; }
+.tier.recherche h2 { color: #c3b2ff !important; }
+
+/* level */
+.badge { background: var(--m-yellow); color: #111; border: 3px solid var(--edge); border-radius: 0; box-shadow: 5px 5px 0 var(--edge); font-family: var(--mono); font-weight: 800; }
+.level-head h1 { font-size: 2.1rem; }
+.pattern { border-radius: 0; border-color: var(--edge); box-shadow: 6px 6px 0 var(--m-teal), 6px 6px 0 3px var(--edge); }
+.pattern.err { border-color: var(--no); box-shadow: 6px 6px 0 var(--no); }
+.status.won { border: 3px solid var(--edge); border-radius: 0; background: var(--ok-bg); box-shadow: 7px 7px 0 var(--m-teal); }
+.chip { border-radius: 0; border-width: 2px; }
+.chip.good { border-color: var(--ok); }
+.chip.sel { outline-color: var(--edge); }
+.code { border-radius: 0; }
+.intro-toggle { color: var(--brand-dark); }
+.hint { border-radius: 0; border-width: 3px; box-shadow: 4px 4px 0 var(--edge); }
+.letters span { border-radius: 0; }
+
+/* legenda */
+.lg-item { border-radius: 0; }
+.lg-item.on { border-color: var(--edge); background: color-mix(in srgb, var(--m-yellow) 30%, var(--paper)); }
+.lg-tok { border-radius: 0; }
+.lg-used { border-radius: 0; background: #111; color: var(--m-yellow); }
+
+@media (prefers-color-scheme: dark) {
+  .tier-head h2, .tile .new, .lg-used { background: #fff4e0; color: #1d1832 !important; }
+  .tier.advanced h2, .tier.expert h2, .tier.recherche h2 { color: #1d1832 !important; }
+  .tier.advanced h2 { background: var(--m-teal); } .tier.expert h2 { background: var(--m-pink); } .tier.recherche h2 { background: #c3b2ff; }
+}
+
+.stars { color: color-mix(in srgb, var(--ink) 22%, transparent); }
