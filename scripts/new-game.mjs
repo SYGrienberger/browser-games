@@ -29,6 +29,7 @@ fs.writeFileSync(path.join(dir, "public", "index.html"), `<!doctype html>
 <html lang="nl">
 <head>
   <meta charset="utf-8" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${name}</title>
   <style>
@@ -45,6 +46,11 @@ fs.writeFileSync(path.join(dir, "public", "index.html"), `<!doctype html>
   </div>
 </body>
 </html>
+`);
+// niet in zoekmachines
+fs.writeFileSync(path.join(dir, "public", "_headers"), `# Niet in zoekmachines: deze games zijn voor vrienden, niet voor Google.
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive
 `);
 fs.mkdirSync(path.join(dir, "showcase"));
 fs.writeFileSync(path.join(dir, "showcase", "game.json"), `{

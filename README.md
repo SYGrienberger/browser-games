@@ -53,6 +53,10 @@ Zet een `"build": { "command": "…" }` in de `wrangler.jsonc` van de game; wran
 
 Snel ontwikkelen met live herladen: `npx vite --config games/regex/vite.config.js`.
 
+### Niet in zoekmachines
+
+Elke game heeft `public/_headers` met `X-Robots-Tag: noindex` (en een `<meta name="robots" content="noindex">` in de html), zodat Google en co. de games niet opnemen. `npm run new-game` maakt dat vanzelf aan en `npm run check` controleert het. Er staat bewust géén `robots.txt` met `Disallow`: dan zou een zoekmachine de noindex niet kunnen lezen.
+
 ### Op het overzicht (games.grienberger.net)
 
 Elke game verschijnt vanzelf op https://games.grienberger.net. Titel, tekst en foto's komen uit `games/<naam>/showcase/`:

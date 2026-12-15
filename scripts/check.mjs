@@ -10,6 +10,10 @@ let failed = 0;
 for (const g of games) {
   const problems = fs.existsSync(path.join(GAMES_DIR, g)) ? validateGame(g) : ["map bestaat niet"];
   if (!problems.length) problems.push(...readShowcase(g).problems);
+  // geen zoekmachines: elke game heeft public/_headers met X-Robots-Tag: noindex
+  const hdr = path.join(GAMES_DIR, g, "public", "_headers");
+  if (!problems.length && !(fs.existsSync(hdr) && /X-Robots-Tag:\s*noindex/i.test(fs.readFileSync(hdr, "utf8"))))
+    problems.push("public/_headers met 'X-Robots-Tag: noindex' ontbreekt (zie npm run new-game)");
   const own = path.join(GAMES_DIR, g, "scripts", "check.js");
   if (!problems.length && fs.existsSync(own)) {
     try { execFileSync(process.execPath, [own], { stdio: "inherit" }); }
