@@ -1,60 +1,62 @@
 // De legenda: alle regex-regels op een rij, met uitleg en een voorbeeld.
 // Wat je in je huidige regex gebruikt, licht op. Klik op een regel om hem in te voegen.
+import { useState } from "react";
 import { collect } from "./engine.js";
 
 // kind = kleur van de wagon op het spoor (zelfde kleuren als in het diagram)
+// lv   = het level waarin deze regel wordt uitgelegd (null: komt in geen level aan bod, alleen bij "Alles")
 export const LEGEND = [
   {
     title: "Tekens",
     items: [
-      { tok: "abc", kind: "lit", name: "Gewone tekens", text: "Pakken precies deze tekens, in deze volgorde.", ex: "`kat` vindt “kat” in “kater”", ins: "", use: (u) => u.lit },
-      { tok: ".", kind: "any", name: "Joker", text: "Pakt één willekeurig teken.", ex: "`b.l` → bal, bel, b3l", ins: ".", use: (u) => u.any },
-      { tok: "\\.", kind: "lit", name: "Gewoon maken", text: "Een \\ voor een speciaal teken maakt het weer gewoon: `\\.` is een echte punt, `\\[` een echt blokhaakje, `\\+` een plus.", ex: "`3\\.5` → “3.5”, niet “375”", ins: "\\", use: (u) => u.escaped },
+      { tok: "abc", lv: 1, kind: "lit", name: "Gewone tekens", text: "Pakken precies deze tekens, in deze volgorde.", ex: "`kat` vindt “kat” in “kater”", ins: "", use: (u) => u.lit },
+      { tok: ".", lv: 2, kind: "any", name: "Joker", text: "Pakt één willekeurig teken.", ex: "`b.l` → bal, bel, b3l", ins: ".", use: (u) => u.any },
+      { tok: "\\.", lv: 21, kind: "lit", name: "Gewoon maken", text: "Een \\ voor een speciaal teken maakt het weer gewoon: `\\.` is een echte punt, `\\[` een echt blokhaakje, `\\+` een plus.", ex: "`3\\.5` → “3.5”, niet “375”", ins: "\\", use: (u) => u.escaped },
     ],
   },
   {
     title: "Keuzevakjes (één teken)",
     items: [
-      { tok: "[abc]", kind: "class", name: "Eén van deze", text: "Pakt één teken, en dat moet een van de tekens tussen de blokhaken zijn.", ex: "`p[ao]t` → pat, pot", ins: "[]", caret: 1, use: (u) => u.cls },
-      { tok: "[a-z]", kind: "class", name: "Van … tot", text: "Een streepje maakt een bereik. Combineren mag: `[a-zA-Z0-9]`.", ex: "`[0-9]` → elk cijfer", ins: "[-]", caret: 1, use: (u) => u.range },
-      { tok: "[^abc]", kind: "class", name: "Alles behalve", text: "Een ^ direct na [ draait het om: één teken dat níet in de lijst staat.", ex: "`[^;]*` → alles tot de eerste ;", ins: "[^]", caret: 2, use: (u) => u.negcls },
-      { tok: "\\d", kind: "class", name: "Cijfer", text: "Eén cijfer, hetzelfde als `[0-9]`. `\\D` is juist geen cijfer.", ex: "`\\d\\d` → 42", ins: "\\d", use: (u) => u.esc.d || u.esc.D },
-      { tok: "\\w", kind: "class", name: "Woordteken", text: "Een letter, cijfer of _. `\\W` is juist geen woordteken.", ex: "`\\w+` → “hallo_2”", ins: "\\w", use: (u) => u.esc.w || u.esc.W },
-      { tok: "\\s", kind: "class", name: "Witruimte", text: "Een spatie, tab of nieuwe regel. `\\S` is juist geen witruimte.", ex: "`a\\sb` → “a b”", ins: "\\s", use: (u) => u.esc.s || u.esc.S },
+      { tok: "[abc]", lv: 5, kind: "class", name: "Eén van deze", text: "Pakt één teken, en dat moet een van de tekens tussen de blokhaken zijn.", ex: "`p[ao]t` → pat, pot", ins: "[]", caret: 1, use: (u) => u.cls },
+      { tok: "[a-z]", lv: 6, kind: "class", name: "Van … tot", text: "Een streepje maakt een bereik. Combineren mag: `[a-zA-Z0-9]`.", ex: "`[0-9]` → elk cijfer", ins: "[-]", caret: 1, use: (u) => u.range },
+      { tok: "[^abc]", lv: 7, kind: "class", name: "Alles behalve", text: "Een ^ direct na [ draait het om: één teken dat níet in de lijst staat.", ex: "`[^;]*` → alles tot de eerste ;", ins: "[^]", caret: 2, use: (u) => u.negcls },
+      { tok: "\\d", lv: 8, kind: "class", name: "Cijfer", text: "Eén cijfer, hetzelfde als `[0-9]`. `\\D` is juist geen cijfer.", ex: "`\\d\\d` → 42", ins: "\\d", use: (u) => u.esc.d || u.esc.D },
+      { tok: "\\w", lv: 8, kind: "class", name: "Woordteken", text: "Een letter, cijfer of _. `\\W` is juist geen woordteken.", ex: "`\\w+` → “hallo_2”", ins: "\\w", use: (u) => u.esc.w || u.esc.W },
+      { tok: "\\s", lv: 8, kind: "class", name: "Witruimte", text: "Een spatie, tab of nieuwe regel. `\\S` is juist geen witruimte.", ex: "`a\\sb` → “a b”", ins: "\\s", use: (u) => u.esc.s || u.esc.S },
     ],
   },
   {
     title: "Herhalen (achter iets)",
     items: [
-      { tok: "?", kind: "rep", name: "Misschien", text: "Het stuk ervoor 0 of 1 keer.", ex: "`kleurs?` → kleur, kleurs", ins: "?", use: (u) => u.opt },
-      { tok: "*", kind: "rep", name: "Nul of meer", text: "Het stuk ervoor zo vaak als je wilt, ook nul keer.", ex: "`bo*k` → bk, bok, book", ins: "*", use: (u) => u.star },
-      { tok: "+", kind: "rep", name: "Eén of meer", text: "Het stuk ervoor minstens één keer.", ex: "`hm+` → hm, hmmm", ins: "+", use: (u) => u.plus },
-      { tok: "{n}", kind: "rep", name: "Precies n keer", text: "`{4}` precies 4 keer, `{2,4}` 2 tot 4 keer, `{2,}` 2 of meer keer.", ex: "`\\d{4}` → 2024", ins: "{}", caret: 1, use: (u) => u.count },
-      { tok: "*?", kind: "rep", name: "Zo weinig mogelijk", text: "Een ? achter *, + of {…} maakt de herhaling “lui”: hij pakt zo weinig mogelijk.", ex: "`<.+?>` → alleen “<b>” in “<b>x</b>”", ins: "?", use: (u) => u.lazy },
+      { tok: "?", lv: 11, kind: "rep", name: "Misschien", text: "Het stuk ervoor 0 of 1 keer.", ex: "`kleurs?` → kleur, kleurs", ins: "?", use: (u) => u.opt },
+      { tok: "*", lv: 10, kind: "rep", name: "Nul of meer", text: "Het stuk ervoor zo vaak als je wilt, ook nul keer.", ex: "`bo*k` → bk, bok, book", ins: "*", use: (u) => u.star },
+      { tok: "+", lv: 9, kind: "rep", name: "Eén of meer", text: "Het stuk ervoor minstens één keer.", ex: "`hm+` → hm, hmmm", ins: "+", use: (u) => u.plus },
+      { tok: "{n}", lv: 12, kind: "rep", name: "Precies n keer", text: "`{4}` precies 4 keer, `{2,4}` 2 tot 4 keer, `{2,}` 2 of meer keer.", ex: "`\\d{4}` → 2024", ins: "{}", caret: 1, use: (u) => u.count },
+      { tok: "*?", lv: null, kind: "rep", name: "Zo weinig mogelijk", text: "Een ? achter *, + of {…} maakt de herhaling “lui”: hij pakt zo weinig mogelijk.", ex: "`<.+?>` → alleen “<b>” in “<b>x</b>”", ins: "?", use: (u) => u.lazy },
     ],
   },
   {
     title: "Stations (pakken geen teken)",
     items: [
-      { tok: "^", kind: "station", name: "Begin", text: "Hier moet de tekst beginnen.", ex: "`^st` → start, níet kast", ins: "^", use: (u) => u.anchor.start },
-      { tok: "$", kind: "station", name: "Eind", text: "Hier moet de tekst ophouden.", ex: "`er$` → bakker, níet erwt", ins: "$", use: (u) => u.anchor.end },
-      { tok: "\\b", kind: "station", name: "Woordgrens", text: "De plek tussen een woordteken en iets anders (spatie, leesteken, begin of eind). `\\B` is juist géén woordgrens.", ex: "`\\bkat\\b` → “de kat”, níet “kater”", ins: "\\b", use: (u) => u.anchor.word || u.anchor.notword },
+      { tok: "^", lv: 3, kind: "station", name: "Begin", text: "Hier moet de tekst beginnen.", ex: "`^st` → start, níet kast", ins: "^", use: (u) => u.anchor.start },
+      { tok: "$", lv: 4, kind: "station", name: "Eind", text: "Hier moet de tekst ophouden.", ex: "`er$` → bakker, níet erwt", ins: "$", use: (u) => u.anchor.end },
+      { tok: "\\b", lv: 17, kind: "station", name: "Woordgrens", text: "De plek tussen een woordteken en iets anders (spatie, leesteken, begin of eind). `\\B` is juist géén woordgrens.", ex: "`\\bkat\\b` → “de kat”, níet “kater”", ins: "\\b", use: (u) => u.anchor.word || u.anchor.notword },
     ],
   },
   {
     title: "Groepen en wissels",
     items: [
-      { tok: "( )", kind: "group", name: "Groep", text: "Maakt van een paar wagons één geheel, en onthoudt wat erin past (groep 1, 2, …). Een herhaling erachter geldt voor de hele groep.", ex: "`(ha)+` → haha", ins: "()", caret: 1, use: (u) => u.group },
-      { tok: "|", kind: "group", name: "Wissel", text: "Het ene spoor óf het andere. Zet haakjes eromheen als de rest voor alle sporen geldt.", ex: "`^(kat|hond)$`", ins: "|", use: (u) => u.alt },
-      { tok: "(?: )", kind: "group", name: "Groep zonder nummer", text: "Een groep die niets onthoudt: handig als je alleen wilt herhalen of een wissel wilt afbakenen.", ex: "`(?:ab)+` → abab", ins: "(?:)", caret: 3, use: (u) => u.nc },
-      { tok: "\\1", kind: "ref", name: "Terugverwijzing", text: "Nog een keer precies wat groep 1 pakte (\\2 voor groep 2, enz.).", ex: "`(.)\\1` → “oo” in boot", ins: "\\1", use: (u) => u.backref },
+      { tok: "( )", lv: 13, kind: "group", name: "Groep", text: "Maakt van een paar wagons één geheel, en onthoudt wat erin past (groep 1, 2, …). Een herhaling erachter geldt voor de hele groep.", ex: "`(ha)+` → haha", ins: "()", caret: 1, use: (u) => u.group },
+      { tok: "|", lv: 14, kind: "group", name: "Wissel", text: "Het ene spoor óf het andere. Zet haakjes eromheen als de rest voor alle sporen geldt.", ex: "`^(kat|hond)$`", ins: "|", use: (u) => u.alt },
+      { tok: "(?: )", lv: null, kind: "group", name: "Groep zonder nummer", text: "Een groep die niets onthoudt: handig als je alleen wilt herhalen of een wissel wilt afbakenen.", ex: "`(?:ab)+` → abab", ins: "(?:)", caret: 3, use: (u) => u.nc },
+      { tok: "\\1", lv: 18, kind: "ref", name: "Terugverwijzing", text: "Nog een keer precies wat groep 1 pakte (\\2 voor groep 2, enz.).", ex: "`(.)\\1` → “oo” in boot", ins: "\\1", use: (u) => u.backref },
     ],
   },
   {
     title: "Vooruitkijken (pakt niets)",
     items: [
-      { tok: "(?= )", kind: "look", name: "Hierna moet …", text: "Kijkt vooruit: wat erin staat moet hierna komen, maar de trein rijdt niet verder. Handig voor meerdere eisen tegelijk.", ex: "`^(?=.*\\d)` → er zit ergens een cijfer in", ins: "(?=)", caret: 3, use: (u) => u.ahead },
-      { tok: "(?! )", kind: "neg", name: "Hierna mag níet …", text: "Kijkt vooruit en eist dat het er níet komt.", ex: "`^(?!.*test)` → nergens “test”", ins: "(?!)", caret: 3, use: (u) => u.notahead },
+      { tok: "(?= )", lv: 20, kind: "look", name: "Hierna moet …", text: "Kijkt vooruit: wat erin staat moet hierna komen, maar de trein rijdt niet verder. Handig voor meerdere eisen tegelijk.", ex: "`^(?=.*\\d)` → er zit ergens een cijfer in", ins: "(?=)", caret: 3, use: (u) => u.ahead },
+      { tok: "(?! )", lv: 21, kind: "neg", name: "Hierna mag níet …", text: "Kijkt vooruit en eist dat het er níet komt.", ex: "`^(?!.*test)` → nergens “test”", ins: "(?!)", caret: 3, use: (u) => u.notahead },
     ],
   },
 ];
@@ -135,28 +137,52 @@ const SWATCH = { lit: "var(--lit)", any: "var(--any)", class: "var(--cls)", ref:
 // Op lichte stations en sporen (donkere modus) komt donkere tekst, anders wit.
 const TOK_INK = { station: "var(--paper)", rep: "var(--paper)" };
 
-export default function Legend({ parsed, pattern, onInsert, onClose }) {
+const MODE_KEY = "regex-legend-mode";
+
+// level: het level waar je nu bent (of null in de speeltuin); solved(n): heb je level n al opgelost?
+export default function Legend({ parsed, pattern, onInsert, onClose, level = null, solved = () => false }) {
   const u = usage(parsed, pattern);
+  const [mode, setModeState] = useState(() => localStorage.getItem(MODE_KEY) === "alles" ? "alles" : "kent");
+  const setMode = (m) => { setModeState(m); try { localStorage.setItem(MODE_KEY, m); } catch {} };
+  const known = (it) => it.lv != null && (it.lv === level || solved(it.lv));
+  const all = LEGEND.flatMap((g) => g.items);
+  const nKnown = all.filter(known).length, nLater = all.length - nKnown;
+  const groups = LEGEND.map((g) => ({ ...g, items: g.items.filter((it) => mode === "alles" || known(it) || it.use(u)) }))
+    .filter((g) => g.items.length);
   return (
     <aside className="legend" aria-label="Legenda">
       <div className="legend-head">
         <h2>📖 Legenda</h2>
         {onClose && <button className="btn small ghost" onClick={onClose} aria-label="Legenda sluiten">✕</button>}
       </div>
-      <p className="legend-tip">Wat je regex gebruikt, licht op. Klik op een regel om hem in te voegen.</p>
-      {LEGEND.map((g) => (
+      <div className="lg-mode" role="group" aria-label="Welke regels laten zien">
+        <button className={mode === "kent" ? "on" : ""} aria-pressed={mode === "kent"} onClick={() => setMode("kent")}>Al gehad <span>{nKnown}</span></button>
+        <button className={mode === "alles" ? "on" : ""} aria-pressed={mode === "alles"} onClick={() => setMode("alles")}>Laat alles zien <span>{all.length}</span></button>
+      </div>
+      <p className="legend-tip">
+        {mode === "kent" ? "De regels die je in de levels al hebt gehad en uitgelegd kreeg. " : "Alle regels, ook die je nog tegenkomt. "}
+        Wat je regex gebruikt, licht op. Klik op een regel om hem in te voegen.
+      </p>
+      {mode === "kent" && nKnown === 0 && !groups.length && <p className="lg-empty">Je hebt nog geen regels gehad. Begin bij level 1, of kies <b>Laat alles zien</b>.</p>}
+      {groups.map((g) => (
         <section key={g.title} className="lg-group">
           <h3>{g.title}</h3>
           <ul>
             {g.items.map((it) => {
               const on = !!it.use(u);
+              const isNew = it.lv != null && it.lv === level;
+              const later = !known(it);
               return (
                 <li key={it.tok}>
-                  <button className={`lg-item ${on ? "on" : ""}`} onClick={() => it.ins && onInsert?.(it.ins, it.caret ?? it.ins.length)}
+                  <button className={`lg-item ${on ? "on" : ""} ${later ? "later" : ""}`} onClick={() => it.ins && onInsert?.(it.ins, it.caret ?? it.ins.length)}
                     disabled={!it.ins} title={it.ins ? `Voeg ${it.ins} in` : undefined}>
                     <span className="lg-tok" style={{ "--sw": SWATCH[it.kind], "--tok-ink": TOK_INK[it.kind] }}>{it.tok}</span>
                     <span className="lg-body">
-                      <span className="lg-name"><b>{it.name}</b>{on && <span className="lg-used">in jouw regex</span>}</span>
+                      <span className="lg-name"><b>{it.name}</b>
+                        {isNew && <span className="lg-new">nieuw in dit level</span>}
+                        {on && <span className="lg-used">in jouw regex</span>}
+                        {later && <span className="lg-later">{it.lv != null ? `komt in level ${it.lv}` : "extra"}</span>}
+                      </span>
                       <span className="lg-text"><Rich text={it.text} /></span>
                       <span className="lg-ex">Voorbeeld: <Rich text={it.ex} /></span>
                     </span>
@@ -167,6 +193,9 @@ export default function Legend({ parsed, pattern, onInsert, onClose }) {
           </ul>
         </section>
       ))}
+      {mode === "kent" && nLater > 0 && (
+        <p className="lg-more">Nog {nLater} {nLater === 1 ? "regel" : "regels"} die je later tegenkomt. <button className="parlink" onClick={() => setMode("alles")}>Laat alles zien</button></p>
+      )}
       <section className="lg-group">
         <h3>Op het spoor</h3>
         <ul className="lg-track">

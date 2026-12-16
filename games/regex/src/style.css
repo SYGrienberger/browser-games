@@ -294,3 +294,15 @@ a.tile:hover { transform: translateY(-2px); border-color: var(--ink); }
 .lg-track li { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; font-size: .88rem; line-height: 1.35; }
 .diagram.mini { overflow: visible; }
 .tile .concept.long { font-size: .98rem; }
+
+/* ---------- legenda: alleen wat je al gehad hebt, of alles */
+.lg-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 10px 0 4px; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.lg-mode button { border: 0; background: var(--paper); color: var(--ink); font: 700 .88rem system-ui, sans-serif; padding: .5em .4em; cursor: pointer; }
+.lg-mode button + button { border-left: 2px solid var(--ink); }
+.lg-mode button span { display: inline-block; min-width: 1.6em; margin-left: 4px; font-size: .75rem; border-radius: 999px; background: var(--bg); color: var(--ink); padding: 0 6px; }
+.lg-mode button.on { background: var(--ink); color: var(--paper); }
+.lg-mode button.on span { background: var(--gold); color: #1f2430; }
+.lg-new, .lg-later { display: inline-block; margin-left: 6px; font-size: .7rem; font-weight: 800; border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
+.lg-new { background: var(--ok); color: #fff; }
+.lg-later { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.lg-more, .lg-empty { margin: 14px 0 4px; font-size: .88rem; color: var(--muted); }

@@ -87,7 +87,7 @@ export default function App() {
   const m = /^#\/level\/(\d+)/.exec(hash);
   if (m && LEVELS[+m[1] - 1] && unlocked(progress, +m[1]))
     return <LevelScreen key={m[1]} level={LEVELS[+m[1] - 1]} progress={progress} update={update} />;
-  if (hash === "#/speeltuin") return <Playground />;
+  if (hash === "#/speeltuin") return <Playground progress={progress} />;
   return <MapScreen progress={progress} />;
 }
 
@@ -187,14 +187,14 @@ function inserter(inputRef, value, onChange) {
   };
 }
 
-function WithLegend({ legend, parsed, pattern, onInsert, children }) {
+function WithLegend({ legend, parsed, pattern, onInsert, level = null, progress, children }) {
   const { open, wide, set } = legend;
   return (
     <div className={`with-legend ${open && wide ? "side" : ""}`}>
       <div className="main-col">{children}</div>
       {open && (
         <div className={wide ? "legend-side" : "legend-drawer"} onClick={wide ? undefined : (e) => e.target === e.currentTarget && set(false)}>
-          <Legend parsed={parsed} pattern={pattern} onInsert={(t, c) => { onInsert(t, c); if (!wide) set(false); }} onClose={() => set(false)} />
+          <Legend parsed={parsed} pattern={pattern} level={level} solved={(n) => progress?.best[n] != null} onInsert={(t, c) => { onInsert(t, c); if (!wide) set(false); }} onClose={() => set(false)} />
         </div>
       )}
       {!open && <button className="legend-fab" onClick={() => set(true)}>📖 Legenda</button>}
@@ -238,7 +238,7 @@ function LevelScreen({ level, progress, update }) {
   const next = LEVELS[level.n];
 
   return (
-    <WithLegend legend={legend} parsed={parsed} pattern={pattern} onInsert={inserter(input, pattern, setPattern)}>
+    <WithLegend legend={legend} parsed={parsed} pattern={pattern} level={level.n} progress={progress} onInsert={inserter(input, pattern, setPattern)}>
     <div className="page level">
       <header className="top">
         <Logo />
@@ -478,7 +478,7 @@ function nodeType(parsed, id) {
 
 // ------------------------------------------------------------------ speeltuin
 
-function Playground() {
+function Playground({ progress }) {
   const [pattern, setPattern] = useState("^(\\d{4}) ?([A-Z]{2})$");
   const [text, setText] = useState("1234 AB\n3512JK\n123 AB\nhallo");
   const [selected, setSelected] = useState(null);
@@ -492,7 +492,7 @@ function Playground() {
   const input = useRef(null);
 
   return (
-    <WithLegend legend={legend} parsed={parsed} pattern={pattern} onInsert={inserter(input, pattern, setPattern)}>
+    <WithLegend legend={legend} parsed={parsed} pattern={pattern} progress={progress} onInsert={inserter(input, pattern, setPattern)}>
     <div className="page level">
       <header className="top"><Logo /><span className="top-right"><a href="#/" className="back">← Alle levels</a><AccountButton /></span></header>
       <div className="level-head"><div className="badge">🛝</div><div><div className="lvl">Vrij spelen</div><h1>Speeltuin</h1></div></div>

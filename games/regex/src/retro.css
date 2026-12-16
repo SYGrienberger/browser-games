@@ -115,3 +115,14 @@ a.tile:hover { border-color: var(--edge); transform: translate(-2px, -2px); }
   .diagram .wagon:not(.hit):not(.fail):not(.active) rect { stroke: var(--edge); }
   .diagram .wagon.fail rect { fill: var(--w-neg); }
 }
+
+/* legenda-schakelaar */
+.lg-mode { border: 3px solid var(--edge); border-radius: 0; box-shadow: 4px 4px 0 var(--edge); }
+.lg-mode button { font-family: var(--display); font-weight: 400; font-size: .92rem; }
+.lg-mode button + button { border-left: 3px solid var(--edge); }
+.lg-mode button.on { background: var(--m-yellow); color: #111; }
+.lg-mode button.on span { background: #111; color: var(--m-yellow); }
+.lg-mode button span { border-radius: 0; }
+.lg-new, .lg-later { border-radius: 0; }
+.lg-new { background: var(--ok); color: #fff; }
+@media (prefers-color-scheme: dark) { .lg-new { color: #111; } }
