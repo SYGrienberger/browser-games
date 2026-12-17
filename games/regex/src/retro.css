@@ -130,3 +130,11 @@ a.tile:hover { border-color: var(--edge); transform: translate(-2px, -2px); }
 /* spoor in Memphis-stijl: stationsdak in roze met zwarte lijn */
 .diagram .station .roof { fill: var(--m-pink); }
 .diagram .buffer rect { fill: var(--m-pink); }
+
+/* wissels en tekstband in Memphis-stijl */
+.diagram .tape .cell rect { rx: 0; stroke: var(--edge); stroke-width: 2; }
+.diagram .tape .cell.in rect { fill: var(--m-yellow); }
+.diagram .tape .cell.in text { fill: #111; }
+.diagram .cursor path { fill: var(--m-pink); stroke: var(--edge); }
+.diagram .laneno circle { stroke: var(--edge); }
+.diagram .sname { font-family: var(--display); font-weight: 400; font-size: 11.5px; }

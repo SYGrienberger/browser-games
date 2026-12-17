@@ -416,20 +416,21 @@ function Track({ parsed, word, want, pattern }) {
       for (const t of done) spans[t.id] = spans[t.id] ? [Math.min(spans[t.id][0], t.start), Math.max(spans[t.id][1], t.end)] : [t.start, t.end];
       const cur = leaves[step];
       const finished = step >= leaves.length;
-      show = { s: word, spans, activeId: cur?.id, failId: finished && r.ok === false ? r.fail.id : null, failPos: r.fail?.pos, done: finished, ok: r.ok };
+      show = { s: word, spans, activeId: cur?.id, failId: finished && r.ok === false ? r.fail.id : null, failPos: r.fail?.pos, done: finished, ok: r.ok,
+        pos: cur ? cur.end : null, match: leaves.length ? [leaves[0].start, (cur ?? leaves[leaves.length - 1]).end] : null };
       hi = cur ? [cur.start, cur.end] : null;
     } else if (r.ok) {
-      show = { s: word, spans: r.spans };
+      show = { s: word, spans: r.spans, match: [r.start, r.end] };
       hi = [r.start, r.end];
     } else if (r.ok === false) {
       const spans = {};
-      for (const t of r.fail.trace) spans[t.id] = [t.start, t.end];
-      show = { s: word, spans, failId: r.fail.id, failPos: r.fail.pos };
+      for (const t of r.fail.trace) { const o = spans[t.id]; spans[t.id] = o ? [Math.min(o[0], t.start), Math.max(o[1], t.end)] : [t.start, t.end]; }
+      show = { s: word, spans, failId: r.fail.id, failPos: r.fail.pos, match: [r.fail.start, r.fail.pos] };
       hi = [r.fail.start, r.fail.pos];
     }
     msg = r.ok === null ? "Deze regex is te ingewikkeld om na te spelen."
       : r.ok ? <>De trein komt aan: hij vindt <mark>{word.slice(r.start, r.end) || "(niets, lengte 0)"}</mark>{r.start > 0 && <> vanaf teken {r.start + 1}</>}.{want === false && <b className="warn"> Maar dit woord had je níet mogen vinden.</b>}</>
-      : <>{want === true && <b className="warn">Dit woord moet je wel vinden. </b>}De trein ontspoort. Hij probeert elk startpunt; het verst kwam hij vanaf teken {r.fail.start + 1}, en strandde bij {r.fail.pos >= word.length ? "het einde van het woord" : <>teken {r.fail.pos + 1} (<Code>{word[r.fail.pos]}</Code>)</>}.</>;
+      : <>{want === true && <b className="warn">Dit woord moet je wel vinden. </b>}De trein ontspoort. Hij probeert elk startpunt; het verst kwam hij vanaf teken {r.fail.start + 1}, en strandde bij {r.fail.pos >= word.length ? "het einde van het woord" : <>teken {r.fail.pos + 1} (<Code>{word[r.fail.pos] === " " ? "␣" : word[r.fail.pos]}</Code>)</>}.</>;
   }
 
   const nodes = parsed.ast ? collect(parsed.ast).filter((n) => n.type !== "seq") : [];
@@ -454,7 +455,8 @@ function Track({ parsed, word, want, pattern }) {
       {parsed.ast ? (
         <>
           <div className="diagram-scroll"><Diagram ast={parsed.ast} show={show} /></div>
-          {msg && <p className="ride-msg">{msg}</p>}
+          {step != null && <RideStep parsed={parsed} pattern={pattern} word={word} leaves={leaves} step={step} r={r} />}
+          {msg && step == null && <p className="ride-msg">{msg}</p>}
           <details className="explain" open>
             <summary>Wat betekent elk stukje?</summary>
             <ul>
@@ -469,6 +471,23 @@ function Track({ parsed, word, want, pattern }) {
       )}
     </section>
   );
+}
+
+// Vertelt tijdens de rit wat de trein op dit moment doet.
+function RideStep({ parsed, pattern, word, leaves, step, r }) {
+  const nodes = parsed._nodes ??= Object.fromEntries(collect(parsed.ast).map((n) => [n.id, n]));
+  const cur = leaves[step];
+  let text;
+  if (!cur) text = r.ok ? <>Aangekomen bij de finish: de trein vond <mark>{word.slice(r.start, r.end) || "(niets)"}</mark>.</>
+    : <>Ontspoord: {r.fail.pos >= word.length ? "het woord was op" : <>teken {r.fail.pos + 1} (<Code>{word[r.fail.pos] === " " ? "␣" : word[r.fail.pos]}</Code>) past niet</>}.</>;
+  else {
+    const n = nodes[cur.id], src = <Code>{pattern.slice(n.from, n.to)}</Code>;
+    const got = word.slice(cur.start, cur.end);
+    if (n.type === "anchor") text = <>Station {src}: {describe(n).replace(" (pakt geen teken)", "")} klopt hier, bij positie {cur.start + 1}.</>;
+    else if (n.type === "look") text = <>Kijkt vooruit met {src}: dat klopt, de trein blijft staan.</>;
+    else text = <>Wagon {src} pakt <mark>{got || "(niets)"}</mark>{got.length > 1 ? ` (teken ${cur.start + 1}–${cur.end})` : ` (teken ${cur.start + 1})`}.</>;
+  }
+  return <p className="ride-msg ride-step"><b>Stap {Math.min(step + 1, leaves.length)} van {leaves.length}</b> · {text}</p>;
 }
 
 function nodeType(parsed, id) {

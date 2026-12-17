@@ -188,7 +188,9 @@ export function run(parsed, s) {
   let start = 0;
 
   const fail = (n, pos) => {
-    if (pos > far.pos || (pos === far.pos && far.id === null)) far = { pos, id: n.id, start, trace: trace.slice() };
+    // "het verst" = de meeste tekens gepakt vanaf het startpunt, daarna de meeste stukjes spoor afgelegd
+    const got = pos - start, had = far.pos - far.start;
+    if (far.id === null || got > had || (got === had && trace.length > far.trace.length)) far = { pos, id: n.id, start, trace: trace.slice() };
     return false;
   };
   const hit = (n, a, b, k) => {

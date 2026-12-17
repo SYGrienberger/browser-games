@@ -1,7 +1,7 @@
 // Tekent een regex als spoorlijn: wagons op een spoor, wissels voor |, lussen voor herhalingen,
 // stations voor ^ $ \b. Met een "show" laat hij zien welke wagon welke letters pakte.
 import { LOCO_PARTS } from "./Loco.jsx";
-import { describe, times } from "./engine.js";
+import { describe, times, collect } from "./engine.js";
 
 const FONT = '600 15px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 let ctx;
@@ -68,7 +68,7 @@ export function WagonShape({ x, y, w, t, cls = "", children, title }) {
 }
 
 // Een stationnetje naast het spoor, met het teken op de gevel.
-export function StationShape({ x, y, w, t, cls = "", children, title }) {
+export function StationShape({ x, y, w, t, name, cls = "", children, title }) {
   return (
     <g className={`station ${cls}`}>
       {title && <title>{title}</title>}
@@ -76,6 +76,7 @@ export function StationShape({ x, y, w, t, cls = "", children, title }) {
       <rect className="house" x={x + 4} y={y - 42} width={w - 8} height="26" rx="2" />
       <path className="roof" d={`M${x - 1} ${y - 41}L${x + w / 2} ${y - 56}L${x + w + 1} ${y - 41}Z`} />
       <text x={x + w / 2} y={y - 24} className="wl">{t}</text>
+      {name && <text x={x + w / 2} y={y - 61} className="sname">{name}</text>}
       {children}
     </g>
   );
@@ -92,7 +93,7 @@ function layout(n) {
     case "anchor": {
       const t = label(n);
       const w = Math.max(44, textW(t) + 24);
-      return { w, up: 58, down: BELOW, draw: (x, y, out) => out.push({ kind: "station", n, x, y, w, t }) };
+      return { w, up: 72, down: BELOW, draw: (x, y, out) => out.push({ kind: "station", n, x, y, w, t }) };
     }
     case "seq": {
       if (!n.items.length) return { w: 30, up: 4, down: 4, draw: (x, y, out) => out.push({ kind: "track", d: `M${x} ${y}H${x + 30}` }) };
@@ -111,25 +112,23 @@ function layout(n) {
       };
     }
     case "alt": {
-      const A = 42, GAP = 12;
+      const A = 46, GAP = 14;
       const ls = n.options.map(layout);
       const W = Math.max(...ls.map((l) => l.w));
       const ys = [0];
       for (let i = 1; i < ls.length; i++) ys.push(ys[i - 1] + ls[i - 1].down + GAP + ls[i].up);
       return {
-        w: W + 2 * A, up: ls[0].up, down: ys[ys.length - 1] + ls[ls.length - 1].down,
+        w: W + 2 * A, up: Math.max(ls[0].up, 72), down: ys[ys.length - 1] + ls[ls.length - 1].down,
         draw: (x, y, out) => {
           ls.forEach((l, i) => {
             const yy = y + ys[i], xr = x + A + W + A;
-            out.push({ kind: "track", d: i === 0
-              ? `M${x} ${y}H${x + A}`
-              : `M${x} ${y}C${x + A * 0.7} ${y} ${x + A * 0.3} ${yy} ${x + A} ${yy}` });
+            const d = (i === 0 ? `M${x} ${y}H${x + A}` : `M${x} ${y}C${x + A * 0.7} ${y} ${x + A * 0.3} ${yy} ${x + A} ${yy}`)
+              + `M${x + A + l.w} ${yy}H${x + A + W}` + (i === 0 ? `H${xr}` : `C${xr - A * 0.3} ${yy} ${xr - A * 0.7} ${y} ${xr} ${y}`);
+            out.push({ kind: "lane", d, n, opt: n.options[i], i });
             l.draw(x + A, yy, out);
-            out.push({ kind: "track", d: `M${x + A + l.w} ${yy}H${x + A + W}` + (i === 0
-              ? `H${xr}`
-              : `C${xr - A * 0.3} ${yy} ${xr - A * 0.7} ${y} ${xr} ${y}`) });
+            out.push({ kind: "laneno", x: x + A - 15, y: yy + 16, i, n, opt: n.options[i] });
           });
-          out.push({ kind: "switch", x: x + 6, y, n });
+          out.push({ kind: "switch", x: x + 3, y, n, count: ls.length });
         },
       };
     }
@@ -176,25 +175,32 @@ function layout(n) {
   return { w: 0, up: 0, down: 0, draw: () => {} };
 }
 
-// show: { s, spans, failId, failPos, activeId, done, ok }
+const STATION_NAME = { start: "begin", end: "einde", word: "grens", notword: "geen grens" };
+
+// show: { s, spans, failId, failPos, activeId, done, ok, match: [van, tot], pos }
 const LOCO_W = 54, LOCO_H = 42;
 export default function Diagram({ ast, show }) {
   if (!ast) return null;
   const L = layout(ast);
   const S = 86, E = 92, PAD = 14;
-  const W = S + L.w + E + 2 * PAD;
+  const s = show?.s ?? null;
+  const CW = 26, TH = 30;                         // cel van de tekstband
+  const tapeX = PAD + S;
+  const W = Math.max(S + L.w + E + 2 * PAD, s != null ? tapeX + s.length * CW + 110 : 0);
   const y = PAD + Math.max(L.up, LOCO_H + 4);
-  const H = y + L.down + PAD;
+  const tapeY = y + L.down + 46;
+  const H = s != null ? tapeY + TH + 40 : y + L.down + PAD;
   const parts = [];
   L.draw(PAD + S, y, parts);
 
-  const s = show?.s ?? "";
   const spanOf = (id) => show?.spans?.[id];
-  const taken = (id) => { const sp = spanOf(id); return sp ? s.slice(sp[0], sp[1]) : null; };
+  const taken = (id) => { const sp = spanOf(id); return sp && s != null ? s.slice(sp[0], sp[1]) : null; };
   const state = (id) => (show?.activeId === id ? "active" : show?.failId === id ? "fail" : spanOf(id) ? "hit" : "");
   const pos = {};
   for (const p of parts) if (p.n && (p.kind === "wagon" || p.kind === "station" || p.kind === "frame")) pos[p.n.id] ??= p;
   const failAt = show?.failId != null ? (show.failPos >= s.length ? "einde" : visible(s[show.failPos])) : null;
+  const used = (node) => collect(node).some((k) => spanOf(k.id));
+  const laneState = (p) => (used(p.opt) ? "taken" : p.n.options.some(used) ? "skip" : "");
 
   // De locomotief rijdt over het spoor: in het depot, vóór de wagon die nu aan de beurt is,
   // vóór de wagon waar hij ontspoorde, of aan het eind bij de stootblok.
@@ -229,7 +235,53 @@ export default function Diagram({ ast, show }) {
       {/* zijsporen (lussen en omleidingen) onder het hoofdspoor */}
       {parts.map((p, i) => (p.kind === "loop" || p.kind === "bypass") &&
         <Rail key={i} d={p.d} className={`branch ${p.kind} ${state(p.n.id)}`} />)}
+      {parts.map((p, i) => p.kind === "lane" && <Rail key={`l${i}`} d={p.d} className={`lane ${laneState(p)}`} />)}
       <Rail d={main} />
+
+      {/* draadjes van elke wagon naar de letters die hij pakte */}
+      {s != null && parts.map((p, i) => {
+        if (p.kind !== "wagon" && p.kind !== "station") return null;
+        const sp = spanOf(p.n.id); if (!sp) return null;
+        const sx = p.x + p.w / 2, sy = p.y + 32, ty = tapeY - 9;
+        const tx = tapeX + ((sp[0] + sp[1]) / 2) * CW;
+        const my = (sy + ty) / 2;
+        const cls = `link ${p.kind === "station" ? "st" : p.n.type} ${state(p.n.id)}`;
+        return (
+          <g key={`k${i}`} className={cls}>
+            <path className="wire" d={`M${sx} ${sy}C${sx} ${my} ${tx} ${my} ${tx} ${ty}`} />
+            {sp[1] > sp[0]
+              ? <path className="brace" d={`M${tapeX + sp[0] * CW + 3} ${tapeY - 3}V${tapeY - 9}H${tapeX + sp[1] * CW - 3}V${tapeY - 3}`} />
+              : <path className="tick" d={`M${tx} ${tapeY - 9}V${tapeY + TH + 5}`} />}
+          </g>
+        );
+      })}
+
+      {/* de tekstband: het woord, letter voor letter */}
+      {s != null && (
+        <g className="tape" aria-label={`Het woord: ${s}`}>
+          <text className="tape-end" x={tapeX - 10} y={tapeY + 19} textAnchor="end">begin ▸</text>
+          {[...s].map((c, k) => {
+            const inM = show.match && k >= show.match[0] && k < show.match[1];
+            const isFail = show.failId != null && k === show.failPos;
+            return (
+              <g key={k} className={`cell ${inM ? "in" : ""} ${isFail ? "fail" : ""}`}>
+                <rect x={tapeX + k * CW + 1} y={tapeY} width={CW - 2} height={TH} rx="4" />
+                <text x={tapeX + k * CW + CW / 2} y={tapeY + 20}>{visible(c)}</text>
+                <text className="idx" x={tapeX + k * CW + CW / 2} y={tapeY + TH + 12}>{k + 1}</text>
+              </g>
+            );
+          })}
+          {!s.length && <text className="tape-empty" x={tapeX + 4} y={tapeY + 19}>(leeg woord)</text>}
+          <text className="tape-end" x={tapeX + (s.length || 4) * CW + 10} y={tapeY + 19}>◂ einde</text>
+          {show.failId != null && show.failPos >= s.length && <text className="miss" x={tapeX + s.length * CW + 4} y={tapeY - 14}>✗</text>}
+          {show.pos != null && (
+            <g className="cursor" style={{ transform: `translateX(${tapeX + show.pos * CW}px)` }}>
+              <path d={`M0 ${tapeY + TH + 16}l-6 8h12z`} />
+              <text x="0" y={tapeY + TH + 36}>trein</text>
+            </g>
+          )}
+        </g>
+      )}
 
       {/* depot en eindpunt */}
       <g className="buffer" transform={`translate(${PAD} ${y})`}>
@@ -250,11 +302,25 @@ export default function Diagram({ ast, show }) {
         switch (p.kind) {
           case "arrow": return <path key={i} className={`arrow ${state(p.n.id)}`} d={`M${p.x + 5} ${p.y - 6}L${p.x - 3} ${p.y}L${p.x + 5} ${p.y + 6}`} />;
           case "note": return <text key={i} className="note" x={p.x} y={p.y}>{p.t}</text>;
+          case "laneno": return (
+            <g key={i} className={`laneno ${laneState(p)}`}><circle cx={p.x} cy={p.y} r="8.5" /><text x={p.x} y={p.y + 4}>{p.i + 1}</text></g>);
+          case "switch": {
+            const any = p.n.options.some(used);
+            return (
+              <g key={i} className={`signal ${any ? "set" : ""}`}>
+                <title>{`Wissel: de trein kiest één van de ${p.count} sporen`}</title>
+                <path className="post" d={`M${p.x} ${p.y - 6}V${p.y - 40}`} />
+                <rect className="head" x={p.x - 7} y={p.y - 58} width="14" height="22" rx="4" />
+                <circle className="lamp" cx={p.x} cy={p.y - 47} r="4" />
+                <text className="sname" x={p.x} y={p.y - 63}>wissel</text>
+              </g>
+            );
+          }
           case "wagon": {
             const st = state(p.n.id), got = taken(p.n.id);
             return (
               <WagonShape key={i} x={p.x} y={p.y} w={p.w} t={p.t} cls={`${p.n.type} ${st}`} title={describe(p.n)}>
-                {got != null && <text x={p.x + p.w / 2} y={p.y + 26} className="got">{fit(visible(got), p.w) || "∅"}<title>{got}</title></text>}
+                {got != null && st !== "fail" && <text x={p.x + p.w / 2} y={p.y + 26} className="got">{fit(visible(got), p.w) || "∅"}<title>{got}</title></text>}
                 {st === "fail" && <text x={p.x + p.w / 2} y={p.y + 26} className="miss">✗ {failAt}</text>}
               </WagonShape>
             );
@@ -262,7 +328,7 @@ export default function Diagram({ ast, show }) {
           case "station": {
             const st = state(p.n.id);
             return (
-              <StationShape key={i} x={p.x} y={p.y} w={p.w} t={p.t} cls={st} title={describe(p.n)}>
+              <StationShape key={i} x={p.x} y={p.y} w={p.w} t={p.t} name={STATION_NAME[p.n.kind]} cls={st} title={describe(p.n)}>
                 {st === "hit" && <text x={p.x + p.w / 2} y={p.y + 26} className="got">✓</text>}
                 {st === "fail" && <text x={p.x + p.w / 2} y={p.y + 26} className="miss">✗</text>}
               </StationShape>

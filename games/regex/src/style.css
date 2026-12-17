@@ -335,3 +335,38 @@ a.tile:hover { transform: translateY(-2px); border-color: var(--ink); }
   .diagram .wagon .coupler { stroke: #8d84a8; }
   .diagram .wheel { fill: #514868; stroke: #e6e0f0; }
 }
+
+/* ---------- wissels: seinpaal, genummerde sporen, gekozen spoor licht op */
+.diagram .rail.lane { transition: opacity .25s; }
+.diagram .rail.lane.taken .steel { stroke: var(--ok); }
+.diagram .rail.lane.skip { opacity: .3; }
+.diagram .laneno circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.diagram .laneno text { font: 800 11px system-ui, sans-serif; fill: var(--ink); text-anchor: middle; }
+.diagram .laneno.taken circle { fill: var(--ok); stroke: var(--ok); } .diagram .laneno.taken text { fill: #fff; }
+.diagram .laneno.skip { opacity: .45; }
+.diagram .signal .post { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.diagram .signal .head { fill: #2b2540; stroke: var(--ink); stroke-width: 1.5; }
+.diagram .signal .lamp { fill: #c4134f; transition: fill .25s; }
+.diagram .signal.set .lamp { fill: #3cff6a; filter: drop-shadow(0 0 4px #3cff6a); }
+.diagram .sname { font: 700 10.5px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; letter-spacing: .04em; text-transform: uppercase; }
+
+/* ---------- tekstband met draadjes */
+.diagram .link path { fill: none; }
+.diagram .link { --lc: var(--lit); opacity: .75; transition: opacity .2s; }
+.diagram .link.any { --lc: var(--any); } .diagram .link.class { --lc: var(--cls); } .diagram .link.backref { --lc: var(--ref); } .diagram .link.st { --lc: var(--ink); }
+.diagram .link .wire { stroke: var(--lc); stroke-width: 2; stroke-dasharray: 1 4; stroke-linecap: round; }
+.diagram .link .brace { stroke: var(--lc); stroke-width: 2.5; stroke-linejoin: round; }
+.diagram .link .tick { stroke: var(--lc); stroke-width: 3; stroke-linecap: round; }
+.diagram .link.active { opacity: 1; } .diagram .link.active .wire { stroke-width: 3; stroke-dasharray: none; stroke: var(--gold); }
+.diagram .link.fail { --lc: var(--no); }
+.diagram .tape .cell rect { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.diagram .tape .cell text { font: 700 15px var(--mono); fill: var(--ink); text-anchor: middle; white-space: pre; }
+.diagram .tape .cell .idx { font: 600 9.5px system-ui, sans-serif; fill: var(--muted); }
+.diagram .tape .cell.in rect { fill: color-mix(in srgb, var(--gold) 55%, var(--paper)); stroke: var(--ink); }
+.diagram .tape .cell.fail rect { fill: var(--no-bg); stroke: var(--no); stroke-width: 2.5; }
+.diagram .tape-end, .diagram .tape-empty { font: 700 11px system-ui, sans-serif; fill: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.diagram .cursor { transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.diagram .cursor path { fill: var(--brand); stroke: var(--ink); stroke-width: 1.2; }
+.diagram .cursor text { font: 700 10px system-ui, sans-serif; fill: var(--ink); text-anchor: middle; }
+.ride-step { min-height: 1.6em; }
+@media (prefers-reduced-motion: reduce) { .diagram .cursor { transition: none; } }
