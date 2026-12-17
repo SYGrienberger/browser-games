@@ -125,7 +125,9 @@ function layout(n) {
             const yy = y + ys[i], xr = x + A + W + A;
             const d = (i === 0 ? `M${x} ${y}H${x + A}` : `M${x} ${y}C${x + A * 0.7} ${y} ${x + A * 0.3} ${yy} ${x + A} ${yy}`)
               + `M${x + A + l.w} ${yy}H${x + A + W}` + (i === 0 ? `H${xr}` : `C${xr - A * 0.3} ${yy} ${xr - A * 0.7} ${y} ${xr} ${y}`);
-            out.push({ kind: "lane", d, n, opt: n.options[i], i });
+            out.push({ kind: "lane", d, n, opt: n.options[i], i, x, y, yy, xa: x + A, xo: x + A + W, xr,
+              ind: i ? `M${x} ${y}C${x + A * 0.7} ${y} ${x + A * 0.3} ${yy} ${x + A} ${yy}` : null,
+              outd: i ? `M${x + A + W} ${yy}C${xr - A * 0.3} ${yy} ${xr - A * 0.7} ${y} ${xr} ${y}` : null });
             l.draw(x + A, yy, out);
             out.push({ kind: "laneno", x: x + A - 15, y: yy + 16, i, n, opt: n.options[i] });
           });
@@ -166,7 +168,7 @@ function layout(n) {
       return {
         w: c.w + 2 * P + 8, up: c.up + P + H, down: c.down + P,
         draw: (x, y, out) => {
-          out.push({ kind: "frame", n, x, y: y - c.up - P - H, w: c.w + 2 * P + 8, h: c.up + c.down + 2 * P + H });
+          out.push({ kind: "frame", n, x, ty: y, y: y - c.up - P - H, w: c.w + 2 * P + 8, h: c.up + c.down + 2 * P + H });
           out.push({ kind: "track", d: `M${x} ${y}H${x + P + 4}M${x + P + 4 + c.w} ${y}H${x + c.w + 2 * P + 8}` });
           c.draw(x + P + 4, y, out);
         },
@@ -191,7 +193,7 @@ export default function Diagram({ ast, show }) {
   useLayoutEffect(() => {
     const g = trainRef.current, path = routeRef.current;
     if (!g) return;
-    if (show?.step !== last.current.step) last.current = { step: show?.step ?? null, front: out.front, id: show?.activeId ?? null, route };
+    if (show?.step !== last.current.step) last.current = { step: show?.step ?? null, front: out.front, ty: out.ty, id: show?.activeId ?? null, route };
     const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!route || !path || reduce) { g.style.transition = ""; g.style.transform = staticT; return; }
     const total = path.getTotalLength();
@@ -242,41 +244,67 @@ function draw(L, show, prev) {
 
   // De locomotief rijdt over het spoor: in het depot, vóór de wagon die nu aan de beurt is,
   // vóór de wagon waar hij ontspoorde, of aan het eind bij de stootblok.
+  // Op een zijspoor van een wissel staat hij op de hoogte van dat zijspoor.
   const stopBefore = (id) => pos[id] ? pos[id].x - LOCO_W - 4 : null;
+  const trackY = (id) => (pos[id] ? pos[id].ty ?? pos[id].y : y);
   const xEnd = W - PAD - 14 - LOCO_W;
-  let lx = PAD + 10, moving = false;
-  if (show?.activeId != null) { lx = stopBefore(show.activeId) ?? lx; moving = true; }
+  let lx = PAD + 10, ty = y, moving = false, at = null;
+  if (show?.activeId != null) { at = show.activeId; moving = true; }
+  else if (show?.done && !show.ok && show.failId != null) at = show.failId;
+  if (at != null && pos[at]) { lx = stopBefore(at); ty = trackY(at); }
   else if (show?.done && show.ok) lx = xEnd;
-  else if (show?.done && show.failId != null) lx = stopBefore(show.failId) ?? lx;
   lx = Math.max(PAD + 10, Math.min(lx, xEnd));
   const front = lx + LOCO_W;
-  const staticT = `translate(${lx}px, ${y - LOCO_H - 1.5}px)`;
+  const staticT = `translate(${lx}px, ${ty - LOCO_H - 1.5}px)`;
 
-  // De route sinds de vorige stap: een rondje over een lus (nog een keer), of over omleidingen (0 keer).
+  // De route sinds de vorige stap, als die over iets anders gaat dan rechtdoor:
+  // een wissel op of af, een omleiding (0 keer), of een rondje over een lus (nog een keer).
   const tail = (d) => d.replace(/^M[^C]*/, "");
+  const inside = (node, id) => id != null && collect(node).some((k) => k.id === id);
+  const lanes = parts.filter((p) => p.kind === "lane" && p.i > 0);
+  // Van (x0, y0) bij `fromId` vooruit naar (x1, y1) bij `toId`. Geeft het padstuk zonder M, of null.
+  const forward = (x0, y0, fromId, x1, y1, toId) => {
+    const ev = [
+      ...lanes.filter((p) => inside(p.opt, fromId) && !inside(p.opt, toId) && p.xo <= x1 + 2).map((p) => ({ at: p.xo, y: p.yy, d: p.outd, to: p.y, end: p.xr })),
+      ...lanes.filter((p) => inside(p.opt, toId) && !inside(p.opt, fromId) && p.x >= x0 - LOCO_W - 2).map((p) => ({ at: p.x, y: p.y, d: p.ind, to: p.yy, end: p.xa })),
+      ...parts.filter((p) => p.kind === "bypass" && p.x >= x0 - 2 && p.xe <= x1 + 2).map((p) => ({ at: p.x, y: p.y, d: p.d, to: p.y, end: p.xe, by: true })),
+    ].sort((a, b) => a.at - b.at || (a.y === b.y ? 0 : a.y > b.y ? -1 : 1));
+    let d = "", cx = x0, cy = y0, end = -Infinity;
+    for (const e of ev) {
+      if (Math.abs(e.y - cy) > 0.5 || (e.by && e.at < end)) continue;
+      if (e.at > cx) d += `H${e.at}`;
+      d += tail(e.d); cy = e.to; cx = e.end;
+      if (e.by) end = e.end;
+    }
+    if (Math.abs(cy - y1) > 0.5) return null;
+    if (x1 > cx) d += `H${x1}`;
+    return d;
+  };
   let route = null;
   const riding = show?.activeId != null || show?.done;
   if (show?.step != null && show.step === prev.step) route = prev.route;
   else if (riding && show?.step != null && (prev.step != null ? show.step === prev.step + 1 && prev.front != null : show.step === 0)) {
-    const F0 = prev.step != null ? prev.front : PAD + 10 + LOCO_W, a = prev.step != null ? pos[prev.id] : null, b = pos[show.activeId];
-    if (a && b && b.x <= a.x) {
-      const lp = parts.filter((p) => p.kind === "loop" && p.y === y && p.xl <= b.x && a.x < p.xr).sort((p, q) => (p.xr - p.xl) - (q.xr - q.xl))[0];
-      if (lp) route = `M${F0 - LOCO_W} ${y}H${Math.max(lp.xr, F0)}${tail(lp.d)}`;
+    const first = prev.step == null;
+    const F0 = first ? PAD + 10 + LOCO_W : prev.front, Y0 = first ? y : prev.ty, fromId = first ? null : prev.id;
+    const a = fromId != null ? pos[fromId] : null, b = pos[at];
+    const lp = a && b && b.x <= a.x && parts.filter((p) => p.kind === "loop" && inside(p.n, fromId) && inside(p.n, at))
+      .sort((p, q) => (p.xr - p.xl) - (q.xr - q.xl))[0];
+    let body = null;
+    if (lp) {
+      const go = forward(F0, Y0, fromId, lp.xr, lp.y, null), back = forward(lp.xl, lp.y, null, front, ty, at);
+      if (go != null && back != null) body = go + tail(lp.d) + back;
     } else if (front > F0 + 1) {
-      const bs = parts.filter((p) => p.kind === "bypass" && p.y === y && p.x >= F0 - 2 && p.xe <= front + 2).sort((p, q) => p.x - q.x);
-      if (bs.length) {
-        let d = `M${F0 - LOCO_W} ${y}`, end = -Infinity;
-        for (const p of bs) { if (p.x < end) continue; d += `H${p.x}${tail(p.d)}`; end = p.xe; }
-        route = d + `H${front}`;
-      }
+      const d = forward(F0, Y0, fromId, front, ty, at);
+      if (d != null && /C/.test(d)) body = d;
     }
+    if (body) route = `M${F0 - LOCO_W} ${Y0}H${F0}` + body;
   }
 
   const main = [`M${PAD + 4} ${y}H${PAD + S}`, `M${PAD + S + L.w} ${y}H${W - PAD - 6}`,
     ...parts.filter((p) => p.kind === "track").map((p) => p.d),
-    ...parts.filter((p) => p.kind === "station").map((p) => `M${p.x} ${y}H${p.x + p.w}`)].join("");
+    ...parts.filter((p) => p.kind === "station").map((p) => `M${p.x} ${p.y}H${p.x + p.w}`)].join("");
 
-  return { route, staticT, front, render: (trainRef, routeRef) => (
+  return { route, staticT, front, ty, render: (trainRef, routeRef) => (
     <svg className="diagram" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="De regex als spoorlijn">
 
       {/* frames eerst, zodat de rest erover valt */}
