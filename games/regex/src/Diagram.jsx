@@ -1,5 +1,6 @@
 // Tekent een regex als spoorlijn: wagons op een spoor, wissels voor |, lussen voor herhalingen,
 // stations voor ^ $ \b. Met een "show" laat hij zien welke wagon welke letters pakte.
+import { useLayoutEffect, useRef } from "react";
 import { LOCO_PARTS } from "./Loco.jsx";
 import { describe, times, collect } from "./engine.js";
 
@@ -147,13 +148,13 @@ function layout(n) {
           const txt = times(n) + (n.lazy ? " (lui)" : "");
           if (loop) {
             const ly = y + c.down + 8;
-            out.push({ kind: "loop", n, d: `M${xr} ${y}C${xe} ${y} ${xe} ${ly} ${xr} ${ly}H${xl}C${x} ${ly} ${x} ${y} ${xl} ${y}` });
+            out.push({ kind: "loop", n, y, xl, xr, d: `M${xr} ${y}C${xe} ${y} ${xe} ${ly} ${xr} ${ly}H${xl}C${x} ${ly} ${x} ${y} ${xl} ${y}` });
             out.push({ kind: "arrow", x: (xl + xr) / 2, y: ly, n });
             out.push({ kind: "note", x: (xl + xr) / 2, y: ly + 25, t: txt, n });
           }
           if (bypass) {
             const by = y - c.up - 12;
-            out.push({ kind: "bypass", n, d: `M${x} ${y}C${x + A} ${y} ${x} ${by} ${xl} ${by}H${xr}C${xe} ${by} ${xr + A - A} ${y} ${xe} ${y}` });
+            out.push({ kind: "bypass", n, y, x, xe, d: `M${x} ${y}C${x + A} ${y} ${x} ${by} ${xl} ${by}H${xr}C${xe} ${by} ${xr + A - A} ${y} ${xe} ${y}` });
             if (!loop) out.push({ kind: "note", x: (xl + xr) / 2, y: by - 13, t: txt, n });
           }
         },
@@ -180,8 +181,45 @@ const STATION_NAME = { start: "begin", end: "einde", word: "grens", notword: "ge
 // show: { s, spans, failId, failPos, activeId, done, ok, match: [van, tot], pos }
 const LOCO_W = 54, LOCO_H = 42;
 export default function Diagram({ ast, show }) {
+  const trainRef = useRef(null), routeRef = useRef(null), last = useRef({ step: null, front: null, id: null, route: null });
+  // (hooks staan bovenaan; tekenen alleen als er een regex is)
+  const out = ast ? draw(layout(ast), show, last.current) : null;
+  const route = out?.route ?? null, staticT = out?.staticT ?? "";
+
+  // Rijdt de trein een rondje over een lus of over een omleiding? Dan volgt hij dat spoor
+  // echt, met de neus vooruit. Anders schuift hij gewoon (CSS-overgang) naar de volgende stop.
+  useLayoutEffect(() => {
+    const g = trainRef.current, path = routeRef.current;
+    if (!g) return;
+    if (show?.step !== last.current.step) last.current = { step: show?.step ?? null, front: out.front, id: show?.activeId ?? null, route };
+    const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!route || !path || reduce) { g.style.transition = ""; g.style.transform = staticT; return; }
+    const total = path.getTotalLength();
+    const dur = Math.max(300, Math.min(520, total / 0.55));
+    const place = (len) => {
+      const f = path.getPointAtLength(Math.min(len, total)), r = path.getPointAtLength(Math.max(0, len - LOCO_W));
+      const ang = (Math.atan2(f.y - r.y, f.x - r.x) * 180) / Math.PI, flip = Math.abs(ang) > 90;
+      g.style.transform = `translate(${(f.x + r.x) / 2}px, ${(f.y + r.y) / 2}px) rotate(${flip ? ang - 180 : ang}deg)${flip ? " scaleX(-1)" : ""} translate(${-LOCO_W / 2}px, ${-LOCO_H - 1.5}px)`;
+    };
+    g.style.transition = "none";
+    place(LOCO_W);
+    const t0 = performance.now();
+    let raf;
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      place(LOCO_W + (total - LOCO_W) * e);
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else { g.style.transition = ""; g.style.transform = staticT; }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); g.style.transition = ""; };
+  }, [route, staticT, show?.step]);
+
   if (!ast) return null;
-  const L = layout(ast);
+  return out.render(trainRef, routeRef);
+}
+
+function draw(L, show, prev) {
   const S = 86, E = 92, PAD = 14;
   const s = show?.s ?? null;
   const CW = 26, TH = 30;                         // cel van de tekstband
@@ -211,12 +249,34 @@ export default function Diagram({ ast, show }) {
   else if (show?.done && show.ok) lx = xEnd;
   else if (show?.done && show.failId != null) lx = stopBefore(show.failId) ?? lx;
   lx = Math.max(PAD + 10, Math.min(lx, xEnd));
+  const front = lx + LOCO_W;
+  const staticT = `translate(${lx}px, ${y - LOCO_H - 1.5}px)`;
+
+  // De route sinds de vorige stap: een rondje over een lus (nog een keer), of over omleidingen (0 keer).
+  const tail = (d) => d.replace(/^M[^C]*/, "");
+  let route = null;
+  const riding = show?.activeId != null || show?.done;
+  if (show?.step != null && show.step === prev.step) route = prev.route;
+  else if (riding && show?.step != null && (prev.step != null ? show.step === prev.step + 1 && prev.front != null : show.step === 0)) {
+    const F0 = prev.step != null ? prev.front : PAD + 10 + LOCO_W, a = prev.step != null ? pos[prev.id] : null, b = pos[show.activeId];
+    if (a && b && b.x <= a.x) {
+      const lp = parts.filter((p) => p.kind === "loop" && p.y === y && p.xl <= b.x && a.x < p.xr).sort((p, q) => (p.xr - p.xl) - (q.xr - q.xl))[0];
+      if (lp) route = `M${F0 - LOCO_W} ${y}H${Math.max(lp.xr, F0)}${tail(lp.d)}`;
+    } else if (front > F0 + 1) {
+      const bs = parts.filter((p) => p.kind === "bypass" && p.y === y && p.x >= F0 - 2 && p.xe <= front + 2).sort((p, q) => p.x - q.x);
+      if (bs.length) {
+        let d = `M${F0 - LOCO_W} ${y}`, end = -Infinity;
+        for (const p of bs) { if (p.x < end) continue; d += `H${p.x}${tail(p.d)}`; end = p.xe; }
+        route = d + `H${front}`;
+      }
+    }
+  }
 
   const main = [`M${PAD + 4} ${y}H${PAD + S}`, `M${PAD + S + L.w} ${y}H${W - PAD - 6}`,
     ...parts.filter((p) => p.kind === "track").map((p) => p.d),
     ...parts.filter((p) => p.kind === "station").map((p) => `M${p.x} ${y}H${p.x + p.w}`)].join("");
 
-  return (
+  return { route, staticT, front, render: (trainRef, routeRef) => (
     <svg className="diagram" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="De regex als spoorlijn">
 
       {/* frames eerst, zodat de rest erover valt */}
@@ -338,10 +398,11 @@ export default function Diagram({ ast, show }) {
         return null;
       })}
 
-      <g className={`train ${moving ? "moving" : ""}`} style={{ transform: `translate(${lx}px, ${y - LOCO_H - 1.5}px)` }}>
+      <path ref={routeRef} d={route ?? "M0 0"} fill="none" stroke="none" />
+      <g ref={trainRef} className={`train ${moving ? "moving" : ""}`}>
         <ellipse className="shadow" cx={LOCO_W / 2} cy={LOCO_H + 1} rx={LOCO_W / 2 - 2} ry="2.4" />
         <svg width={LOCO_W} height={LOCO_H} viewBox="0 0 36 28" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round">{LOCO_PARTS}</svg>
       </g>
     </svg>
-  );
+  ) };
 }

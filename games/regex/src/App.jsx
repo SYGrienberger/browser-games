@@ -416,7 +416,7 @@ function Track({ parsed, word, want, pattern }) {
       for (const t of done) spans[t.id] = spans[t.id] ? [Math.min(spans[t.id][0], t.start), Math.max(spans[t.id][1], t.end)] : [t.start, t.end];
       const cur = leaves[step];
       const finished = step >= leaves.length;
-      show = { s: word, spans, activeId: cur?.id, failId: finished && r.ok === false ? r.fail.id : null, failPos: r.fail?.pos, done: finished, ok: r.ok,
+      show = { s: word, spans, step, activeId: cur?.id, failId: finished && r.ok === false ? r.fail.id : null, failPos: r.fail?.pos, done: finished, ok: r.ok,
         pos: cur ? cur.end : null, match: leaves.length ? [leaves[0].start, (cur ?? leaves[leaves.length - 1]).end] : null };
       hi = cur ? [cur.start, cur.end] : null;
     } else if (r.ok) {
