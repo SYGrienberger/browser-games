@@ -3,15 +3,16 @@
 // en met training en betere uitrusting uit het kamp lukt dat wel.
 import { maakStrijder, maakGevecht, doe, kiesActie } from "../src/gevecht.js";
 import { TEGENSTANDERS, tegenstander } from "../src/tegenstanders.js";
-import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs } from "../src/winkel.js";
+import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, uitrustingLook } from "../src/winkel.js";
+import { bosman } from "../src/verhaal.js";
 
 let seed = 1;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 let fout = 0;
 const faal = (m) => { console.error("✗ " + m); fout++; };
 
-function winkans(save, n, N = 1500) {
-  const me = vechtwaarden(save), t = tegenstander(n);
+function winkans(save, n, N = 1500, naakt = false) {
+  const me = vechtwaarden(save, naakt ? {} : save.aan), t = n === "bos" ? bosman(save, uitrustingLook) : tegenstander(n);
   let winst = 0;
   for (let i = 0; i < N; i++) {
     const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), maakStrijder({ naam: t.naam, kant: "b", wapen: t.uitrusting.wapen.id, ...t.stats, x: 7 }), rnd);
@@ -27,6 +28,11 @@ function winkans(save, n, N = 1500) {
 for (const i of ITEMS) if (!i.slot || !i.look) faal(`item ${i.id} mist slot of look`);
 const nieuw = vulAan({});
 for (const id of Object.values(nieuw.aan)) if (!nieuw.bezit.includes(id)) faal(`startitem ${id} is niet in bezit`);
+
+// het eerste gevecht in het bos (naakt, vuisten) moet een nieuwe strijder meestal winnen
+const bos = winkans(nieuw, "bos", 1500, true);
+console.log(`  naakte nieuwe strijder tegen ${bosman(nieuw, uitrustingLook).naam}: ${bos}%`);
+if (bos < 75 || bos > 97) faal("het gevecht in het bos is niet goed in balans");
 
 const kansen = TEGENSTANDERS.map((t, n) => winkans(nieuw, n));
 TEGENSTANDERS.forEach((t, n) => console.log(`  nieuwe strijder tegen ${t.naam}: ${kansen[n]}%`));

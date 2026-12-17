@@ -1,9 +1,10 @@
 {
   "title": "Arena van Noviomagus",
   "emoji": "⚔️",
-  "tagline": "Maak je eigen Batavier en vecht je een naam bij elkaar in de Romeinse arena van Nijmegen. Het publiek is de derde speler: speel spectaculair en het draagt je naar de overwinning. Met je sestertii koop je in het kamp betere uitrusting en word je sterker.",
+  "tagline": "Je wordt naakt wakker in het bos en vecht met blote vuisten je kleren terug. Daarna vecht je een naam bij elkaar in de Romeinse arena van Nijmegen. Het publiek is de derde speler: speel spectaculair en het draagt je naar de overwinning. Met je sestertii koop je in het kamp betere uitrusting en word je sterker.",
   "order": 4,
   "photos": [
+    { "file": "0-bos.jpg", "caption": "Het begin: naakt wakker in het bos, en een kale man loopt rond in jouw kleren" },
     { "file": "1-treffer.jpg", "caption": "Raak! Wie het publiek meekrijgt, slaat harder" },
     { "file": "2-overwinning.jpg", "caption": "Overwinning: sestertii voor jou, extra van het publiek" },
     { "file": "3-kamp.jpg", "caption": "Het kamp: koop wapens en pantser bij de smid, kleding bij de kleermaker, en train je strijder" },
