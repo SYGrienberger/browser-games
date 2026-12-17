@@ -27,3 +27,16 @@ export const TEGENSTANDERS = [
     stats: { hp: 80, sta: 65, kracht: 6, beh: 6, pantser: 2, charisma: 3 }, beloning: 70,
   },
 ];
+
+const BLOK = { scutum: 0.3, rond: 0.45, geen: 0.75 };
+// Tegenstander nummer n (0, 1, 2, …). Na de laatste komen ze terug voor een revanche, steeds sterker.
+export function tegenstander(n) {
+  const t = TEGENSTANDERS[n % TEGENSTANDERS.length], ronde = Math.floor(n / TEGENSTANDERS.length);
+  const k = 1 + ronde * 0.25, st = t.stats;
+  return {
+    ...t, naam: ronde ? `${t.naam} ${["", "II", "III", "IV", "V"][Math.min(ronde, 4)] || ronde + 1}` : t.naam,
+    titel: ronde ? `${t.titel}: revanche` : t.titel,
+    stats: { ...st, hp: Math.round(st.hp * k), sta: Math.round(st.sta * k), kracht: st.kracht + ronde, beh: st.beh + ronde, blok: BLOK[t.uitrusting.schild?.id ?? "geen"] },
+    beloning: Math.round(t.beloning * k),
+  };
+}

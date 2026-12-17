@@ -1,28 +1,47 @@
-// Speelt duizenden gevechten tussen twee computerspelers en controleert de spelregels:
-// elk gevecht eindigt, de eerste tegenstander is te verslaan en de laatste is zwaarder.
+// Speelt duizenden gevechten tussen twee computerspelers en controleert de balans:
+// elk gevecht eindigt, de eerste tegenstander is te verslaan, de laatste niet zonder meer,
+// en met training en betere uitrusting uit het kamp lukt dat wel.
 import { maakStrijder, maakGevecht, doe, kiesActie } from "../src/gevecht.js";
-import { START, TEGENSTANDERS } from "../src/tegenstanders.js";
+import { TEGENSTANDERS, tegenstander } from "../src/tegenstanders.js";
+import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs } from "../src/winkel.js";
 
 let seed = 1;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 let fout = 0;
-for (const [i, t] of TEGENSTANDERS.entries()) {
-  let winst = 0, rondes = 0;
-  const N = 2000;
-  for (let n = 0; n < N; n++) {
-    const a = maakStrijder({ naam: "Speler", kant: "a", wapen: "framea", ...START.stats, x: 1 });
-    const b = maakStrijder({ naam: t.naam, kant: "b", wapen: t.uitrusting.wapen.id, ...t.stats, x: 7 });
-    const g = maakGevecht(a, b, rnd);
+const faal = (m) => { console.error("✗ " + m); fout++; };
+
+function winkans(save, n, N = 1500) {
+  const me = vechtwaarden(save), t = tegenstander(n);
+  let winst = 0;
+  for (let i = 0; i < N; i++) {
+    const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), maakStrijder({ naam: t.naam, kant: "b", wapen: t.uitrusting.wapen.id, ...t.stats, x: 7 }), rnd);
     let stappen = 0;
-    while (!g.klaar && stappen++ < 400) doe(g, kiesActie(g, g.beurt));
-    if (!g.klaar) { console.error(`✗ gevecht tegen ${t.naam} eindigt niet`); fout++; break; }
+    while (!g.klaar && stappen++ < 600) doe(g, kiesActie(g, g.beurt));
+    if (!g.klaar) { faal(`gevecht tegen ${t.naam} eindigt niet`); return 0; }
     if (g.klaar === "a") winst++;
-    rondes += g.ronde;
   }
-  const pct = Math.round((winst / N) * 100);
-  console.log(`  ${t.naam}: speler wint ${pct}% (gemiddeld ${Math.round(rondes / N)} rondes)`);
-  if (i === 0 && pct < 55) { console.error("✗ eerste tegenstander is te zwaar"); fout++; }
-  if (i === TEGENSTANDERS.length - 1 && pct > 50) { console.error("✗ laatste tegenstander is te makkelijk"); fout++; }
+  return Math.round((winst / N) * 100);
 }
+
+// alle items bestaan in de juiste lagen en de startuitrusting is gratis
+for (const i of ITEMS) if (!i.slot || !i.look) faal(`item ${i.id} mist slot of look`);
+const nieuw = vulAan({});
+for (const id of Object.values(nieuw.aan)) if (!nieuw.bezit.includes(id)) faal(`startitem ${id} is niet in bezit`);
+
+const kansen = TEGENSTANDERS.map((t, n) => winkans(nieuw, n));
+TEGENSTANDERS.forEach((t, n) => console.log(`  nieuwe strijder tegen ${t.naam}: ${kansen[n]}%`));
+if (kansen[0] < 55) faal("eerste tegenstander is te zwaar voor een nieuwe strijder");
+if (kansen.at(-1) > 40) faal("laatste tegenstander is te makkelijk voor een nieuwe strijder");
+
+// Een strijder die ~400 sestertii heeft uitgegeven (zo'n 8 overwinningen) moet de centurio aankunnen.
+const ervaren = vulAan({});
+Object.assign(ervaren.aan, { pantser: "leer", helm: "kap" });
+ervaren.training = { kracht: 3, hp: 2, beh: 1 };
+const kosten = ["leer", "kap"].reduce((s, id) => s + ITEM[id].prijs, 0) + [3, 2, 1].reduce((s, n) => s + Array.from({ length: n }, (_, i) => trainPrijs(i)).reduce((a, b) => a + b, 0), 0);
+const k = winkans(ervaren, TEGENSTANDERS.length - 1);
+console.log(`  ervaren strijder (${kosten} sestertii uitgegeven) tegen ${TEGENSTANDERS.at(-1).naam}: ${k}%`);
+if (k < 40) faal("training en uitrusting helpen te weinig");
+const r = winkans(ervaren, TEGENSTANDERS.length);
+console.log(`  ervaren strijder tegen ${tegenstander(TEGENSTANDERS.length).naam}: ${r}%`);
 if (fout) process.exit(1);
-console.log("OK: gevechten eindigen en de moeilijkheid loopt op");
+console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

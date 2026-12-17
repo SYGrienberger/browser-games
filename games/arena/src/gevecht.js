@@ -21,8 +21,9 @@ export const AANVALLEN = {
   zwaar: { naam: "Zwaar", kans: 0.5, maal: 1.7, kost: 24 },
 };
 
-export function maakStrijder({ naam, kant, wapen = "framea", hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, x }) {
-  return { naam, kant, wapen, hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, x, verdedigt: false };
+export function maakStrijder({ naam, kant, wapen = "framea", hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, blok = 0.45, x }) {
+  // blok: welk deel van de schade nog doorkomt als je verdedigt (hangt af van je schild)
+  return { naam, kant, wapen, hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, verdedigt: false };
 }
 
 export function maakGevecht(speler, tegen, rnd = Math.random) {
@@ -87,7 +88,7 @@ export function doe(g, actie) {
       let s = (W.schade[0] + R() * (W.schade[1] - W.schade[0])) * A.maal + me.kracht * 0.5 - hij.pantser;
       s *= 1 + 0.3 * Math.max(0, gunst(g, w));
       if (gunst(g, w) >= 1) { e.crit = true; s *= 1.6; g.publiek = w === "a" ? 50 : -50; }
-      if (hij.verdedigt) { e.geblokt = true; s *= 0.45; }
+      if (hij.verdedigt) { e.geblokt = true; s *= hij.blok; }
       e.schade = Math.max(1, Math.round(s));
       hij.hp = Math.max(0, hij.hp - e.schade);
       ev.push(e);
