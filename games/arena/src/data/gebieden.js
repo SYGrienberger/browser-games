@@ -1,0 +1,33 @@
+// Alle gebieden van het spel. De plek op de reiskaart (positie, naam, tekst, nummer) staat in
+// data/kaart.js onder hetzelfde id; hier staat de spellogica. Een nieuw gebied toevoegen:
+//   1. zet het op de kaart: een plek in PLEKKEN en een pad in PADEN (data/kaart.js);
+//   2. maak data/gebied/<id>.js (kopieer woud.js of noviomagus.js) en haal het uit later.js;
+//   3. zet het in de lijst GEBIEDEN hieronder;
+//   4. hoort er een getal bij in save.voortgang, zet dan een standaard in kern/opslag.js (migreer).
+//
+// Een gebied:
+//   id                             zelfde als in PLEKKEN
+//   open(save) / klaar(save)       mag je erheen / heb je het uitgespeeld
+//   slot                           tekst op de kaart als het nog dicht is
+//   later                          true = staat al op de kaart, maar is nog niet speelbaar
+// Speelbare gebieden hebben ook:
+//   thema "hout" | "vaandel"       stijl van de HUD (ui/hud.js)
+//   sfeer                          sfeergeluid (public/audio/<sfeer>.mp3)
+//   publiek, echtPubliek           naam boven de publieksmeter; false = geen gejuich (het woud)
+//   publiekTekst()                 (optioneel) eigen tekst in de ticker als het publiek reageert
+//   bg(n)                          achtergrond voor gevecht n
+//   tegen(save, n)                 de tegenstander (naam, titel, ch, haar, baard, uitrusting, stats, beloning,
+//                                  optioneel: intro [regels voor de verteller], baas, naakt, vakken {a, b})
+//   ladder(save)                   gevechten voor het kaartpaneel: [{ n, naam, status: "gehad"|"nu"|"dicht", baas, knop }]
+//   volgende(save)                 nummer van het volgende gevecht (null als er geen is)
+//   intro(ctx)                     (optioneel) eigen opening; anders ctx.standaardIntro() (zie schermen/gevecht.js)
+//   uitslag(ctx, gewonnen)         beloning, voortgang en wat er daarna gebeurt
+import woud from "./gebied/woud.js";
+import noviomagus from "./gebied/noviomagus.js";
+import { LATER } from "./gebied/later.js";
+
+export const GEBIEDEN = [woud, noviomagus, ...LATER];
+export const GEBIED = Object.fromEntries(GEBIEDEN.map((g) => [g.id, g]));
+
+// Het gebied waar het verhaal nu is: het eerste open gebied dat nog niet klaar is.
+export const huidigGebied = (save) => GEBIEDEN.find((g) => !g.later && g.open(save) && !g.klaar(save)) ?? GEBIEDEN.filter((g) => !g.later && g.open(save)).at(-1);

@@ -1,0 +1,134 @@
+// De voortgang van de speler: lokaal in localStorage en (op de achtergrond) op de server van
+// arena.grienberger.net, zodat je met een exportcode op een ander apparaat verder kunt.
+//
+// Opbouw van een save (versie 2):
+//   ch                  het karakter (naam, huid, lengte, …)
+//   goud, winst, verlies
+//   bezit, aan, verf, training   zie spel/winkel.js
+//   verhaal             "bos" (proloog bezig) of "klaar"
+//   voortgang           per gebied een getal, bv. { woud: 2, noviomagus: 5 } (zie data/gebieden.js)
+//   plek                waar je figuurtje op de reiskaart staat
+//   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
+import { vulAan } from "../spel/winkel.js";
+
+const KEY = "arena.v1";
+const CODE_KEY = "arena.code";
+export const VERSIE = 2;
+export const DEMO = new URLSearchParams(location.search).has("demo");   // ?demo: niets opslaan
+
+// Oude saves bijwerken naar de huidige opbouw. Voeg hier een stap toe als de opbouw verandert.
+export function migreer(s) {
+  if (!s?.ch) return null;
+  if ((s.v ?? 1) < 2) {
+    s.verhaal ??= "klaar";
+    s.voortgang = { woud: s.woud ?? (s.verhaal === "klaar" ? 4 : 1), noviomagus: s.tegen ?? 0 };
+    delete s.woud; delete s.tegen;
+    s.v = 2;
+  }
+  s.voortgang ??= {};
+  s.voortgang.woud ??= 1;
+  s.voortgang.noviomagus ??= 0;
+  s.plek ??= "kamp";
+  return vulAan(s);
+}
+
+export let save = (() => { try { return migreer(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } })();
+
+const luisteraars = { bewaard: [], vervangen: [] };
+export const bijBewaren = (f) => luisteraars.bewaard.push(f);
+// als de save van buitenaf verandert (server nieuwer, of een code van een ander apparaat)
+export const bijVervangen = (f) => luisteraars.vervangen.push(f);
+
+export function zetSave(s) { save = s; }
+export function nieuweSave(ch) { save = migreer({ v: VERSIE, ch, verhaal: "bos" }); return save; }
+
+export function bewaar() {
+  if (!save) return;
+  for (const f of luisteraars.bewaard) f(save);
+  if (DEMO) return;
+  save.t = Date.now();
+  localStorage.setItem(KEY, JSON.stringify(save));
+  wolk.later();
+}
+
+// ------------------------------------------------------------------ de server (exportcode)
+
+const CODE_RE = /^([0-9a-f]{10})\.([0-9a-f]{32})$/;
+export const leesCode = (tekst) => { const c = String(tekst ?? "").trim().toLowerCase().replace(/[\s"'“”]/g, ""); return CODE_RE.test(c) ? c : null; };
+
+async function api(pad, { methode = "GET", code, data } = {}) {
+  const r = await fetch(`/api/${pad}`, {
+    method: methode,
+    headers: { ...(code ? { "X-Code": code } : {}), ...(data ? { "Content-Type": "application/json" } : {}) },
+    body: data ? JSON.stringify(data) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.fout ?? `Fout ${r.status}`);
+  return j;
+}
+
+export const wolk = {
+  code: () => localStorage.getItem(CODE_KEY),
+  status: "",            // "", "bezig", "ok", "offline"
+  timer: null,
+
+  // Een code aanmaken (eenmalig) en meteen de voortgang uploaden.
+  async maakCode() {
+    if (wolk.code()) return wolk.code();
+    const { code } = await api("nieuw", { methode: "POST" });
+    localStorage.setItem(CODE_KEY, code);
+    await wolk.upload();
+    return code;
+  },
+
+  later() {
+    clearTimeout(wolk.timer);
+    wolk.timer = setTimeout(() => wolk.upload().catch(() => {}), 1500);
+  },
+
+  async upload() {
+    if (DEMO || !save) return;
+    if (!wolk.code()) return wolk.maakCode();
+    wolk.status = "bezig";
+    try { await api("spel", { methode: "PUT", code: wolk.code(), data: { data: save } }); wolk.status = "ok"; }
+    catch (e) { wolk.status = "offline"; throw e; }
+  },
+
+  // Bij het opstarten: is de versie op de server nieuwer (ander apparaat), neem die dan over.
+  async ophalen() {
+    if (DEMO) return;
+    if (!wolk.code()) { if (save) wolk.later(); return; }   // bestaande spelers krijgen ongemerkt een code
+    try {
+      const { data } = await api("spel", { code: wolk.code() });
+      const s = migreer(data);
+      if (s && (s.t ?? 0) > (save?.t ?? 0)) vervang(s);
+      else if (save && (save.t ?? 0) > (s?.t ?? 0)) wolk.later();
+      wolk.status = "ok";
+    } catch { wolk.status = "offline"; }
+  },
+
+  // Een code van een ander apparaat: haal die voortgang op en ga daarmee verder.
+  async importeer(tekst) {
+    const code = leesCode(tekst);
+    if (!code) throw new Error("Dat is geen geldige code.");
+    const { data } = await api("spel", { code });
+    const s = migreer(data);
+    if (!s) throw new Error("Bij deze code hoort nog geen strijder.");
+    localStorage.setItem(CODE_KEY, code);
+    vervang(s);
+    return s;
+  },
+};
+
+function vervang(s) {
+  save = s;
+  localStorage.setItem(KEY, JSON.stringify(save));
+  for (const f of luisteraars.vervangen) f(save);
+}
+
+// Helemaal opnieuw beginnen op dit apparaat (de code en de serverkopie blijven bestaan).
+export function wis() {
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(CODE_KEY);
+  save = null;
+}

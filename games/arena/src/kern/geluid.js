@@ -1,11 +1,12 @@
 // Geluid: ingesproken verhaalregels, geluidseffecten en sfeergeluid (bos of arena).
-// Alles via Web Audio. Het geluid start pas na een tik of toets (regels van de browser);
-// aan/uit wordt bewaard in localStorage.
-import STEMMEN from "./stemmen.json";
+// Alles via Web Audio. Het geluid start pas na een tik of toets (regels van de browser).
+// Aan/uit staat in instellingen.js: "geluid" is alles, "stemmen" alleen de ingesproken regels.
+import STEMMEN from "../data/stemmen.json";
+import { instelling, zet as zetInstelling, opWijziging } from "./instellingen.js";
 
 const STEM = new Set(STEMMEN);
-const SLEUTEL = "arena.geluid";
-let ctx = null, uit = localStorage.getItem(SLEUTEL) === "uit";
+let ctx = null;
+const uit = () => !instelling("geluid");
 let meester, sfeerBus, effectBus, stemBus;
 const buffers = {};
 let stemNu = null, sfeerNu = null, sfeerNaam = null;
@@ -18,7 +19,7 @@ function maakCtx() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   ctx = new AC();
-  meester = ctx.createGain(); meester.gain.value = uit ? 0 : 1; meester.connect(ctx.destination);
+  meester = ctx.createGain(); meester.gain.value = uit() ? 0 : 1; meester.connect(ctx.destination);
   sfeerBus = ctx.createGain(); sfeerBus.gain.value = 0.35; sfeerBus.connect(meester);
   effectBus = ctx.createGain(); effectBus.gain.value = 0.8; effectBus.connect(meester);
   stemBus = ctx.createGain(); stemBus.gain.value = 1; stemBus.connect(meester);
@@ -38,7 +39,7 @@ function laad(pad) {
   return (buffers[pad] ??= fetch(pad).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
     .then((b) => new Promise((ok, nee) => ctx.decodeAudioData(b, ok, nee))).catch(() => null));
 }
-const klaar = () => ctx && ctx.state === "running" && !uit;
+const klaar = () => ctx && ctx.state === "running" && !uit();
 
 // Geluidseffect: speel("vuist", { vol: 0.8, toon: 1.1 }).
 export async function speel(naam, { vol = 1, toon = 1, wacht = false } = {}) {
@@ -56,7 +57,7 @@ export async function speel(naam, { vol = 1, toon = 1, wacht = false } = {}) {
 export async function zeg(tekst) {
   stil();
   const k = tekstSleutel(tekst);
-  if (!STEM.has(k) || !klaar()) return false;
+  if (!STEM.has(k) || !klaar() || !instelling("stemmen")) return false;
   const buf = await laad(`/audio/stem/${k}.mp3`);
   if (!buf || !klaar()) return false;
   const bron = ctx.createBufferSource();
@@ -85,21 +86,19 @@ export async function sfeer(naam) {
   sfeerNu = { bron, g };
 }
 
-export const geluidAan = () => !uit;
-export function zetGeluid(aan) {
-  uit = !aan; localStorage.setItem(SLEUTEL, uit ? "uit" : "aan");
-  ontgrendel();
-  if (meester) meester.gain.setTargetAtTime(uit ? 0 : 1, ctx.currentTime, 0.05);
-  if (uit) stil();
-}
+// aan/uit vanuit het Meer-scherm of de knop: meteen dempen of weer aanzetten
+opWijziging((k, v) => {
+  if (k === "geluid") { ontgrendel(); if (meester) meester.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.05); if (!v) stil(); }
+  if (k === "stemmen" && !v) stil();
+});
 
-// Een klein knopje rechtsboven in beeld om het geluid aan en uit te zetten.
+// Een klein knopje bovenin beeld om het geluid snel aan en uit te zetten.
 export function geluidKnop() {
   const b = document.createElement("button");
   b.className = "geluidknop";
-  const zet = () => { b.textContent = uit ? "🔇" : "🔊"; b.title = uit ? "Geluid aan" : "Geluid uit"; };
-  b.onclick = (e) => { e.stopPropagation(); zetGeluid(uit); zet(); };
-  zet();
+  const toon = () => { b.textContent = uit() ? "🔇" : "🔊"; b.title = uit() ? "Geluid aan" : "Geluid uit"; };
+  b.onclick = (e) => { e.stopPropagation(); zetInstelling("geluid", uit()); toon(); };
+  toon();
   return b;
 }
 

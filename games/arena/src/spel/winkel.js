@@ -1,6 +1,6 @@
 // Het kamp: wat je kunt kopen (smid en kleermaker), training, en hoe je uitrusting
 // je vechtkracht bepaalt. Geen graphics hier, zodat scripts/check.js het kan testen.
-import { START } from "./tegenstanders.js";
+import { START } from "../data/tegenstanders.js";
 
 // bonus: hp (leven), sta (uithouding), kracht, beh (behendigheid), pantser, charisma
 // look: wat de laag in figuur.js tekent; kleur: of je het mag verven
@@ -62,13 +62,12 @@ export const trainPrijs = (niveau) => 20 + niveau * 15;
 
 // Een nieuwe opslag, en oudere opslag aanvullen met wat later is bijgekomen.
 export function vulAan(save) {
-  save.goud ??= 0; save.winst ??= 0; save.verlies ??= 0; save.tegen ??= 0;
+  save.goud ??= 0; save.winst ??= 0; save.verlies ??= 0;
   save.bezit ??= ITEMS.filter((i) => i.prijs === 0).map((i) => i.id);
   for (const i of ITEMS) if (i.prijs === 0 && !save.bezit.includes(i.id)) save.bezit.push(i.id);
   save.aan ??= { wapen: "framea", schild: "rond", pantser: "geen-pantser", helm: "geen-helm", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "geen-mantel", sieraad: "geen-sieraad" };
   save.verf ??= { boven: "#3f8f46", trim: "#d9b44a", onder: "#d9b44a", mantel: "#7a4a26", schild: "#3f8f46", schild2: "#d9b44a", patroon: "half" };
   save.training ??= {};
-  save.woud ??= 1;      // volgende tegenstander in het woud (gebied 1); WOUD.length = baas verslagen, arena open
   return save;
 }
 

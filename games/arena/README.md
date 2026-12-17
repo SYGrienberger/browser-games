@@ -1,21 +1,40 @@
 # Arena van Noviomagus
 
-Een Batavier vecht zich een naam bij elkaar in de Romeinse arena van Nijmegen.
+Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud, dan de Romeinse arena van Nijmegen, en daarna steeds meer gebieden op de reiskaart.
 
-- `src/figuur.js`: de figuren. Een 3D-model (three.js) dat als pixel-art wordt getekend: lage resolutie, harde schaduwen, donkere omlijning. Een basislichaam met vaste keuzes (10 huidskleuren, 3 lengtes, 3 buiken, 3 schouderbreedtes) en lagen eroverheen: kapsel (10), baard, helm, kleding, pantser, mantel, schoenen, sieraden, wapen, schild. Elke laag leest de maten van het lichaam, dus alles past op alle 27 lichamen. Onder een helm geen kapsel.
-- `src/gevecht.js`: de spelregels, los van de graphics. Het publiek is de derde speler: een meter van -100 tot +100.
-- `src/tegenstanders.js`: startwaarden en tegenstanders; na de laatste komen ze sterker terug voor een revanche.
-- `src/winkel.js`: het kamp. Alles wat smid en kleermaker verkopen (prijs, bonus, laag in figuur.js), training, en `vechtwaarden()`: start + training + uitrusting.
-- `src/hud.js`: HUD en knoppen op het podium. Houten borden met hartjes in het woud, vaandels met een amfora in de arena. Links lopen, rechts AANVAL en OVERIG die als lijstje openklappen. Op een telefoon alleen liggend.
-- `src/verhaal.js`: het verhaal en gebied 1, het woud (vier tegenstanders, de laatste is de baas). Pas na de baas opent gebied 2, de arena. Alle teksten van de verteller (om later in te spreken), de kale man die jouw kleren draagt en de Romeinse ronselaar.
-- `src/main.js`: titelscherm, proloog (wakker worden in het bos), karaktermaker, kamp (smid, kleermaker, training) en gevecht met animaties.
-- `scripts/check.js`: speelt duizenden gevechten tussen computerspelers en controleert dat ze eindigen en dat de moeilijkheid oploopt.
+## Opbouw
 
-Ontwikkelen: `npx vite --config games/arena/vite.config.js`. Snel een gevecht zien: `?demo=0` (of 1, 2) achter de url; `?demo=0&kamp` opent het kamp met 400 sestertii, `?demo=0&verhaal` start het verhaal en `?demo=0&bos` meteen het gevecht in het bos, `?demo=0&woud=3` de baas (met `&sterk` win je makkelijk). Demo slaat niets op.
+`src/main.js` start alleen het spel. De rest staat in mappen; schermen kennen elkaar alleen bij naam (`ga("kamp")`), dus er zijn geen kringverwijzingen.
 
-## Geluid en de reiskaart
+- `src/kern/`: wat elk scherm gebruikt.
+  - `schermen.js`: de router. `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen) en `hier()` (is dit scherm nog open?).
+  - `opslag.js`: de save (versie 2, met `voortgang` per gebied), `migreer()` voor oude saves, `bewaar()`, en `wolk`: de exportcode en de kopie op de server.
+  - `instellingen.js`: geluid, stemmen en trillen (per apparaat, niet in de save).
+  - `geluid.js`: Web Audio. Effecten (`speel`), sfeer (`sfeer("bos"|"arena")`) en ingesproken regels (`zeg`).
+  - `podium.js`: het 640×360 podium (geschaald), figuren, poses, portretjes. Op een computer kan er een balk onder voor de knoppen.
+  - `verteller.js`: de verteltekst onderin beeld, gelijk met de stem.
+  - `dom.js`: kleine hulpjes (`el`, `tween`, …).
+- `src/spel/`: zonder graphics-afhankelijkheden waar het kan.
+  - `regels.js`: de spelregels van een gevecht. Het publiek is de derde speler: een meter van -100 tot +100.
+  - `winkel.js`: smid, kleermaker, training en `vechtwaarden()`.
+  - `figuur.js`: de 3D-pixelfiguren (three.js): lichaam met vaste keuzes en lagen eroverheen.
+- `src/data/`: inhoud.
+  - `gebieden.js`: de lijst met gebieden en hoe een gebied eruitziet. **Een nieuw gebied**: zie de uitleg bovenin dat bestand.
+  - `gebied/woud.js` (gebied 1, met de proloog en de baas), `gebied/noviomagus.js` (gebied 2, de arena), `gebied/later.js` (staan al op de kaart).
+  - `kaart.js`: plekken en paden op `/bg/kaart.webp`.
+  - `verhaal.js`: alle verteltekst. Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst.
+  - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug.
+- `src/schermen/`: titel, proloog, maker, kamp, reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag) en meer.
+- `src/ui/hud.js`: de HUD tijdens een gevecht. Houten borden met hartjes in het woud, vaandels met een amfora in de arena; leven en uithouding altijd als getal. Op een telefoon staan de knoppen in beeld (alleen liggend), op een computer in een balk eronder.
+- `worker/index.js`: de server. Bewaart de save bij een exportcode (een Durable Object per speler, alleen een hash van de code). `POST /api/nieuw`, `GET/PUT /api/spel` met header `X-Code`.
+- `scripts/check.js`: speelt duizenden gevechten en controleert de balans, en of elk gebied op de kaart staat.
 
-- `src/geluid.js`: Web Audio. Effecten (`speel`), sfeer (`sfeer("bos"|"arena")`) en de ingesproken verhaalregels (`zeg`). Het geluid start na de eerste tik; de knop 🔊 zet het aan of uit (bewaard in localStorage).
-- `public/audio/`: effecten (ElevenLabs), `public/audio/stem/<hash>.mp3`: elke regel uit `verhaal.js`, per tekst-hash (zie `tekstSleutel`). `src/stemmen.json` zegt welke regels een opname hebben. Een gewijzigde regel heeft dus een nieuwe opname nodig; zonder opname valt de verteller terug op alleen tekst.
-- `src/kaart.js`: plekken en paden op `/bg/kaart.webp`. Gebied 1 (het woud) en 2 (Noviomagus) zijn speelbaar, de rest staat er al en komt later.
-- Demo: `?demo=0&kaart` toont de reiskaart.
+## Opslag
+
+De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de eerste keer opslaan krijg je ongemerkt een code; die staat in **Meer** (☰) met een kopieerknop. Op een ander apparaat voer je hem in onder "Code van een ander apparaat invoeren". Bij het opstarten wint de nieuwste versie.
+
+## Ontwikkelen
+
+- Alleen de site: `npx vite --config games/arena/vite.config.js` (zonder `/api`: de code werkt dan niet).
+- Met de server: `npx wrangler dev -c games/arena/wrangler.jsonc`.
+- Demo (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp`, `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen).

@@ -1,10 +1,12 @@
 // HUD en besturing tijdens een gevecht, in twee stijlen:
 //  - "hout"    (het woud): houten borden, hartjes (1 hartje = 10 leven) en een duim-meter
 //  - "vaandel" (de arena): rode vaandels, een amfora met wijn als leven en gezichtjes als publiek
-// Alles staat óp het podium (640×360), zodat het op een liggende telefoon ook past.
+// Leven en uithouding staan er altijd als getal bij (bv. 44/60).
+// De knoppen staan óp het podium (640×360), zodat het op een liggende telefoon past. Geef je een
+// knoplaag mee (de balk onder het podium op een computer), dan komen ze daar.
 // Links lopen, rechts AANVAL (klapt snel/normaal/zwaar open) en OVERIG (verdedig/uitdagen/rust).
 
-import { AANVALLEN } from "./gevecht.js";
+import { AANVALLEN } from "../spel/regels.js";
 
 // ---------------------------------------------------------------- pixel-iconen
 const PAL = { K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc", E: "#4a2e28", e: "#2f1e1a", Y: "#f2c84a", S: "#e9b48a", s: "#b8805a", G: "#e8b830", N: "#5fbf5a" };
@@ -55,17 +57,20 @@ const el = (tag, cls, html = "") => { const e = document.createElement(tag); if 
 const OVERIG = [["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)}`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
 const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
 
-export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies }) {
+export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null }) {
   const laag = el("div", `spelhud t-${thema}`);
   stage.append(laag);
+  // waar de knoppen komen: op het podium, of in een eigen laag in de balk eronder
+  const kl = knoplaag ? el("div", `spelhud t-${thema} knoplaag`) : laag;
+  if (knoplaag) knoplaag.append(kl);
   const hout = thema === "hout";
 
   // per kant: portret (hout) of vaandel met amfora
   const kant = (w) => {
     const h = el("div", `zij ${w} ${hout ? "plank" : "vaandel"}`);
     h.innerHTML = hout
-      ? `<div class="kader"><canvas class="portret"></canvas></div><div class="info"><div class="naam o"></div><div class="rij hp"></div><div class="rij sta"></div></div>`
-      : `<div class="naam o"></div><div class="vrij"><div class="kruik"></div><div class="info"><div class="getal o"></div><div class="rij sta"></div></div></div>`;
+      ? `<div class="kader"><canvas class="portret"></canvas></div><div class="info"><div class="naam o"></div><div class="rij hp"><span class="tekens"></span><b class="nr o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div></div>`
+      : `<div class="naam o"></div><div class="vrij"><div class="kruik"></div><div class="info"><div class="rij hp"><span class="tekens">${px("hart", 1)}</span><b class="nr dik o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div></div></div>`;
     laag.append(h); return h;
   };
   const Z = { a: kant("a"), b: kant("b") };
@@ -75,7 +80,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies }) {
   laag.append(pub);
 
   // knoppen
-  const knop = (cls, html, id) => { const b = el("button", `kn ${cls}`, html); b.dataset.id = id ?? ""; laag.append(b); return b; };
+  const knop = (cls, html, id) => { const b = el("button", `kn ${cls}`, html); b.dataset.id = id ?? ""; kl.append(b); return b; };
   const pijl = (flip) => px("links", 2.2, { flip, map: hout ? {} : { W: "#c8323a" } });
   const K = {
     terug: knop("loop l", pijl(false), "terug"),
@@ -83,7 +88,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies }) {
     overig: knop("meer", `${px("meer", 2.2, { map: hout ? {} : { W: "#c8323a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
     aanval: knop("aanval", `${px("vuist", 2.2)}<span class="o">AANVAL</span>`),
   };
-  const lijst = (naam) => { const l = el("div", `lijst lijst-${naam} ${hout ? "" : "rol"}`); laag.append(l); return l; };
+  const lijst = (naam) => { const l = el("div", `lijst lijst-${naam} ${hout ? "" : "rol"}`); kl.append(l); return l; };
   const L = { aanval: lijst("aanval"), overig: lijst("overig") };
   let open = null, magKiezen = false, opties = {};
   const toon = (m) => { open = open === m ? null : m; for (const k of ["aanval", "overig"]) { L[k].classList.toggle("open", open === k); K[k].classList.toggle("on", open === k); } };
@@ -104,8 +109,15 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies }) {
     L.overig.replaceChildren(...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), rechts, opties[id])));
   }
 
+  // het getal (44/60) met een korte flits als het verandert: rood omlaag, groen omhoog
+  function zetGetal(e, nu, max, voor) {
+    e.innerHTML = `${nu}<small>/${max}</small>`;
+    e.classList.toggle("laag", nu <= max * 0.25);
+    if (voor == null || voor === nu) return;
+    e.classList.remove("min", "plus"); void e.offsetWidth; e.classList.add(nu < voor ? "min" : "plus");
+  }
   let laatst = {};
-  laag.classList.add("wacht");
+  laag.classList.add("wacht"); kl.classList.add("wacht");
   return {
     laag,
     // portretten: een canvas per kant dat main.js vult
@@ -113,15 +125,17 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies }) {
     bij(g) {
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w];
-        const hp = hout ? harten(s.hp, s.maxHp, 1.2) : amfora(s.hp / s.maxHp, 2);
-        const sta = bliksems(s.sta, s.maxSta, hout ? 0.9 : 0.95);
-        const sleutel = `${s.naam}|${hp.length}|${s.hp}|${s.sta}`;
+        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}`;
         if (laatst[w] === sleutel) continue;
+        const voor = laatst[w]?.split("|").map(Number);
         laatst[w] = sleutel;
         z.querySelector(".naam").textContent = s.naam.toUpperCase();
-        if (hout) z.querySelector(".hp").innerHTML = hp;
-        else { z.querySelector(".kruik").innerHTML = hp; z.querySelector(".getal").textContent = `${s.hp}/${s.maxHp}`; }
-        z.querySelector(".sta").innerHTML = sta;
+        // hout: een hartje per 10 leven; vaandel: de amfora loopt leeg
+        if (hout) z.querySelector(".hp .tekens").innerHTML = harten(s.hp, s.maxHp, 1.2);
+        else z.querySelector(".kruik").innerHTML = amfora(s.hp / s.maxHp, 2);
+        z.querySelector(".sta .tekens").innerHTML = bliksems(s.sta, s.maxSta, hout ? 0.9 : 0.8);
+        zetGetal(z.querySelector(".hp .nr"), s.hp, s.maxHp, voor?.[1]);
+        zetGetal(z.querySelector(".sta .nr"), s.sta, s.maxSta, voor?.[3]);
       }
       const p = g.publiek;
       if (hout) {
@@ -135,7 +149,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies }) {
     },
     knoppen(aan, o) {
       magKiezen = aan; opties = o ?? opties;
-      laag.classList.toggle("wacht", !aan);
+      laag.classList.toggle("wacht", !aan); kl.classList.toggle("wacht", !aan);
       if (!aan) toon(null);
       if (o) vulLijsten();
       K.terug.disabled = !aan || !o?.terug.mag; K.vooruit.disabled = !aan || !o?.vooruit.mag;

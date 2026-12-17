@@ -1,10 +1,12 @@
 // Speelt duizenden gevechten tussen twee computerspelers en controleert de balans:
 // elk gevecht eindigt, de eerste tegenstander is te verslaan, de laatste niet zonder meer,
 // en met training en betere uitrusting uit het kamp lukt dat wel.
-import { maakStrijder, maakGevecht, doe, kiesActie } from "../src/gevecht.js";
-import { TEGENSTANDERS, tegenstander } from "../src/tegenstanders.js";
-import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, uitrustingLook } from "../src/winkel.js";
-import { bosman, WOUD, woudTegen } from "../src/verhaal.js";
+import fs from "node:fs";
+import { maakStrijder, maakGevecht, doe, kiesActie } from "../src/spel/regels.js";
+import { TEGENSTANDERS, tegenstander } from "../src/data/tegenstanders.js";
+import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, uitrustingLook } from "../src/spel/winkel.js";
+import { bosman, WOUD, woudTegen } from "../src/data/verhaal.js";
+import { PLEKKEN, route } from "../src/data/kaart.js";
 
 let seed = 1;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -23,6 +25,14 @@ function winkans(save, n, N = 1500, naakt = false) {
   }
   return Math.round((winst / N) * 100);
 }
+
+// elk gebied in data/gebieden.js heeft een plek op de kaart, en elke plek is bereikbaar vanaf het kamp
+const gebieden = fs.readFileSync(new URL("../src/data/gebieden.js", import.meta.url), "utf8");
+const ids = [...gebieden.matchAll(/from "\.\/gebied\/(\w+)\.js"/g)].map((m) => m[1]).filter((id) => id !== "later");
+const later = [...fs.readFileSync(new URL("../src/data/gebied/later.js", import.meta.url), "utf8").matchAll(/"(\w+)"/g)].map((m) => m[1]);
+for (const id of [...ids, ...later]) if (!PLEKKEN[id]) faal(`gebied ${id} staat niet op de kaart (data/kaart.js)`);
+for (const id of Object.keys(PLEKKEN)) if (id !== "kamp" && !route("kamp", id).length) faal(`${id} is niet bereikbaar vanaf het kamp`);
+for (const id of Object.keys(PLEKKEN)) if (id !== "kamp" && ![...ids, ...later].includes(id)) faal(`plek ${id} hoort bij geen gebied`);
 
 // alle items bestaan in de juiste lagen en de startuitrusting is gratis
 for (const i of ITEMS) if (!i.slot || !i.look) faal(`item ${i.id} mist slot of look`);

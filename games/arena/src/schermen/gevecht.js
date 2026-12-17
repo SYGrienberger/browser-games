@@ -1,0 +1,214 @@
+// Een gevecht, in welk gebied dan ook. Het gebied (data/gebied/<id>.js) bepaalt de tegenstander,
+// de achtergrond, de stijl van de HUD, de opening (intro) en wat er na afloop gebeurt (uitslag).
+// Die krijgen een ctx mee met alles wat ze nodig hebben: zie maakCtx onderaan.
+import { el, esc, wait, tween, ease, rnd, app } from "../kern/dom.js";
+import { registreer, hier, bijVertrek } from "../kern/schermen.js";
+import { save } from "../kern/opslag.js";
+import { tril } from "../kern/instellingen.js";
+import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTegen, portret, knoppenOnder, GROND } from "../kern/podium.js";
+import { verteller } from "../kern/verteller.js";
+import { POSES, blendPose } from "../spel/figuur.js";
+import { maakStrijder, maakGevecht, doe, kiesActie, opties } from "../spel/regels.js";
+import { vechtwaarden } from "../spel/winkel.js";
+import { GEBIED } from "../data/gebieden.js";
+import { maakHud } from "../ui/hud.js";
+import * as S from "../kern/geluid.js";
+
+// vak → x op het podium; elke strijder staat een stukje terug in zijn vak, zodat ze elkaar niet overlappen
+const vakX = (v, w = "a") => 64 + v * 64 + (w === "a" ? -14 : 14);
+const ROEP = ["Kom maar op!", "Voor de Bataven!", "Is dat alles, Romein?", "Hoor ze juichen!", "Noviomagus kijkt mee!"];
+const TOETSEN = { a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust" };
+
+registreer("gevecht", async (gebiedId, n) => {
+  const actief = hier();
+  const G = GEBIED[gebiedId];
+  n ??= G.volgende(save) ?? 0;
+  const T = G.tegen(save, n);
+  const echt = G.echtPubliek;
+  save.plek = gebiedId;
+  const vak = T.vakken ?? { a: 1, b: 7 };
+  const g = maakGevecht(
+    maakStrijder({ naam: save.ch.naam, kant: "a", ...vechtwaarden(save, T.naakt ? {} : save.aan), x: vak.a }),
+    maakStrijder({ naam: T.naam, kant: "b", wapen: T.uitrusting.wapen.id, ...T.stats, x: vak.b }));
+  const onder = knoppenOnder();
+  const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder });
+  wrap.classList.add(`thema-${G.thema}`);
+  const F = { a: figuur(stage, T.naakt ? lookVan(save.ch, {}) : lookSpeler(), -60, 62), b: figuur(stage, lookTegen(T), 700, -62) };
+  const figs = [F.a, F.b];
+  startLoop(() => figs);
+  const V = verteller(stage, scherm);
+  S.sfeer(G.sfeer);
+  S.vooraf(["zwaai", "vuist", "snee", "blok", "auw", "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
+
+  // HUD (ui/hud.js): op een computer staan de knoppen in de balk onder het beeld
+  let wachten = null;
+  const H = maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies: (a) => wachten?.(a), knoplaag: balk });
+  const ticker = el("div", { className: "ticker" }), banner = el("div", { className: "banner" }), groot = el("div", { className: "groot" });
+  const menu = el("div", { className: "stagemenu" }), overslaan = el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() });
+  stage.append(ticker, banner, groot, menu);
+  const hudBij = () => H.bij(g);
+  if (H.portret("a")) { portret(H.portret("a"), F.a.look, 28); portret(H.portret("b"), F.b.look, -28); }
+  let tickerT;
+  const roep = (tekst) => { ticker.textContent = tekst; ticker.classList.add("aan"); clearTimeout(tickerT); tickerT = setTimeout(() => ticker.classList.remove("aan"), 1800); };
+  const fx = (x, y, tekst, kleur) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${x}px`; e.style.top = `${y}px`; stage.append(e); setTimeout(() => e.remove(), 950); };
+  function vonken(x, y, kleuren, aantal = 10, kracht = 1) {
+    for (let i = 0; i < aantal; i++) {
+      const v = el("div", { className: "vonk" }); v.style.background = kleuren[i % kleuren.length]; stage.append(v);
+      const a = Math.random() * Math.PI * 2, s = (20 + Math.random() * 30) * kracht;
+      tween(380 + Math.random() * 200, (t) => { v.style.left = `${x + Math.cos(a) * s * t}px`; v.style.top = `${y + Math.sin(a) * s * t + 30 * t * t}px`; v.style.opacity = 1 - t; }).then(() => v.remove());
+    }
+  }
+  function confetti(aantal) {
+    const kleuren = G.thema === "hout" ? ["#5f8f3a", "#8ab04a", "#a8742a", "#c9a040"] : ["#e8b830", "#e4dcc6", "#b8323a", "#5fbf5a"];
+    for (let i = 0; i < aantal; i++) {
+      const v = el("div", { className: "vonk" }); v.style.background = kleuren[i % 4]; stage.append(v);
+      const x = 30 + Math.random() * 580, y0 = 40 + Math.random() * 40, dx = (Math.random() - 0.5) * 30;
+      tween(1200 + Math.random() * 800, (t) => { v.style.left = `${x + dx * t + Math.sin(t * 9 + i) * 4}px`; v.style.top = `${y0 + t * 190}px`; v.style.opacity = t > 0.8 ? (1 - t) * 5 : 1; }).then(() => v.remove());
+    }
+  }
+  const schud = () => { stage.classList.remove("schud"); void stage.offsetWidth; stage.classList.add("schud"); };
+  const rustPose = (w) => (g[w].verdedigt ? "verdedig" : g[w].sta < g[w].maxSta * 0.2 ? "uitpuffen" : "staan");
+
+  // knoppen en toetsen
+  app().replaceChildren(wrap);
+  const knoppen = (aan) => H.knoppen(aan, opties(g, "a"));
+  const opToets = (e) => { const a = TOETSEN[e.key.toLowerCase()]; if (a && wachten && opties(g, "a")[a].mag) { e.preventDefault(); wachten(a); } };
+  addEventListener("keydown", opToets);
+  bijVertrek(() => removeEventListener("keydown", opToets));
+  const kiesSpeler = () => new Promise((res) => { knoppen(true); wachten = (a) => { wachten = null; knoppen(false); res(a); }; });
+
+  // ---- animaties per gebeurtenis (zie spel/regels.js: doe)
+  async function speel(ev) {
+    for (const e of ev) {
+      if (!actief()) return;
+      if (e.type === "lopen") { const f = F[e.wie]; await loop_(f, vakX(e.naar, e.wie), 380); f.x = vakX(e.naar, e.wie); }
+      else if (e.type === "aanval") await aanval(e);
+      else if (e.type === "verdedig") { const f = F[e.wie]; await naarPose(f, "verdedig", 240); vonken(f.x + Math.sign(f.yaw) * 24, GROND - 110, ["#fff", "#e8e8f0"], 5, 0.4); fx(f.x, GROND - 175, "VERDEDIGT", "grijs"); }
+      else if (e.type === "uitdagen") {
+        const f = F[e.wie]; fx(f.x, GROND - 190, `"${ROEP[rnd(ROEP.length)]}"`, "geel");
+        S.speel(echt ? "ooh" : "ritsel", { vol: echt ? 0.6 : 0.5 });
+        await naarPose(f, Math.random() < 0.5 ? "juich" : "borst", 260);
+        for (let i = 0; i < 2; i++) { await tween(160, (t) => { f.dy = Math.sin(t * Math.PI) * 0.07; }); }
+        await wait(200); await naarPose(f, rustPose(e.wie), 260);
+      }
+      else if (e.type === "rust") { const f = F[e.wie]; await naarPose(f, "uitpuffen", 300); fx(f.x, GROND - 170, `+${e.erbij} ⚡`, "groen"); await wait(350); await naarPose(f, rustPose(e.wie), 300); }
+      else if (e.type === "publiek") { publiekGeluid(e); roep(G.publiekTekst?.() ?? e.tekst); if (Math.abs(e.delta) >= 10 || e.tekst.includes("Kritieke")) confetti(Math.min(60, 10 + Math.abs(e.delta) * 2)); }
+      else if (e.type === "ko") await ko(e);
+      hudBij();
+    }
+  }
+  function publiekGeluid(e) {
+    if (!echt) { if (Math.random() < 0.5) S.speel("ritsel", { vol: 0.45 }); return; }
+    const sterk = Math.min(1, 0.35 + Math.abs(e.delta) / 25);
+    if (e.tekst.includes("Kritieke") || e.delta > 0) S.speel("juich", { vol: sterk });
+    else if (e.delta < 0) S.speel(Math.random() < 0.5 ? "boe" : "ooh", { vol: sterk * 0.8 });
+  }
+  async function aanval(e) {
+    const f = F[e.wie], d = F[e.wie === "a" ? "b" : "a"], dir = e.wie === "a" ? 1 : -1;
+    const snel = { snel: 0.6, normaal: 1, zwaar: 1.6 }[e.soort];
+    const [aan, slag] = e.wapen === "slag" ? ["klap", "slag"] : ["stoot_aan", "stoot"];
+    f.canvas.style.zIndex = 3; d.canvas.style.zIndex = 2;
+    const x0 = f.x;
+    await naarPose(f, aan, 230 * snel);
+    if (e.soort === "zwaar") await wait(120);
+    S.speel("zwaai", { vol: 0.5, toon: 1.25 / snel ** 0.4 });
+    const lunge = 26 + (e.soort === "zwaar" ? 10 : 0);
+    await tween(110 * Math.sqrt(snel), (t) => { f.pose = blendPose(POSES[aan], POSES[slag], ease(t)); f.x = x0 + dir * lunge * t; });
+    const hx = d.x - dir * 14, hy = GROND - 120;
+    if (e.raak && !e.geblokt) {
+      d.flits = 1; tween(260, (t) => { d.flits = 1 - t; });
+      const vuist = g[e.wie].wapen === "geen";
+      S.speel(vuist ? "vuist" : "snee", { vol: e.crit || e.soort === "zwaar" ? 1 : 0.8, toon: e.soort === "zwaar" ? 0.85 : 1 });
+      // auw als jij geraakt wordt, een grom als de tegenstander geraakt wordt
+      wait(90).then(() => S.speel(e.wie === "b" ? "auw" : "grom", { vol: 0.9, toon: e.wie === "b" ? 1 : 0.9 + Math.random() * 0.25 }));
+      if (e.wie === "b") tril(e.crit || e.soort === "zwaar" ? 120 : 60);
+      fx(d.x, GROND - 185, `-${e.schade}`, e.crit ? "geel" : "rood");
+      if (e.crit) fx(d.x, GROND - 215, "KRITIEK!", "geel");
+      vonken(hx, hy, ["#fff", "#ffd84a", "#ff8a4a"], e.crit ? 22 : 12, e.crit ? 1.6 : 1);
+      if (e.soort === "zwaar" || e.crit) schud();
+      const dx0 = d.x;
+      naarPose(d, "raak", 90);
+      await tween(160, (t) => { d.x = dx0 + dir * 14 * Math.sin(t * Math.PI * 0.5); });
+      await wait(120);
+      tween(220, (t) => { d.x = dx0 + dir * 14 * (1 - t); });
+    } else if (e.geblokt) {
+      naarPose(d, "verdedig", 80);
+      S.speel("blok", { vol: 0.9 });
+      if (e.wie === "b") tril(30);
+      vonken(hx, hy, ["#fff", "#c3cbd4", "#ffd84a"], 10, 0.8);
+      fx(d.x, GROND - 185, `-${e.schade}`, "rood"); fx(d.x, GROND - 205, "GEBLOKT", "grijs");
+      await wait(200);
+    } else {
+      fx(d.x, GROND - 185, "MIS", "grijs");
+      const dx0 = d.x;
+      await tween(140, (t) => { d.x = dx0 + dir * 18 * Math.sin(t * Math.PI * 0.5); d.pose = blendPose(POSES[rustPose(e.wie === "a" ? "b" : "a")], POSES.raak, 0.4 * t); });
+      tween(240, (t) => { d.x = dx0 + dir * 18 * (1 - t); });
+    }
+    hudBij();
+    await tween(240, (t) => { f.x = x0 + dir * lunge * (1 - ease(t)); });
+    f.x = x0;
+    await Promise.all([naarPose(f, rustPose(e.wie), 220), g[e.wie === "a" ? "b" : "a"].hp > 0 ? naarPose(d, rustPose(e.wie === "a" ? "b" : "a"), 260) : null]);
+  }
+  async function ko(e) {
+    const f = F[e.wie], w = F[e.winnaar];
+    f.adem = false;
+    await naarPose(f, "raak", 120);
+    if (e.wie === "a") { S.speel("auw", { toon: 0.8 }); tril([80, 60, 160]); }
+    await tween(700, (t) => { const b = t < 0.75 ? (t / 0.75) ** 2 : 1 - Math.sin(((t - 0.75) / 0.25) * Math.PI) * 0.06; f.val = b; });
+    S.speel("ko");
+    if (echt) S.speel(e.winnaar === "a" ? "juich" : "boe", { vol: 1 });
+    vonken(f.x - Math.sign(f.yaw) * 40, GROND - 6, ["#d9b46a", "#b8955a"], 16, 1);
+    await wait(300);
+    await naarPose(w, "juich", 300);
+    for (let i = 0; i < 3; i++) await tween(260, (t) => { w.dy = Math.sin(t * Math.PI) * 0.1; });
+  }
+
+  // ---- wat een gebied kan gebruiken
+  const ctx = {
+    save, gebied: G, n, T, g, F, V, stage, vakX, overslaan,
+    wacht: wait, loop: loop_, naarPose, vonken, confetti, roep,
+    figuur: (look, x, yaw) => { const f = figuur(stage, look, x, yaw); figs.push(f); return f; },
+    // de HUD wegschuiven voor een stukje verhaal (met een knop om het over te slaan), en weer terug
+    verberg() { stage.classList.add("verborgen"); stage.append(overslaan); },
+    toon() { V.weg(); stage.classList.remove("verborgen"); overslaan.remove(); },
+    groot(html, grootte = "") { groot.innerHTML = html; groot.style.fontSize = grootte; },
+    async aankondiging(titel, sub, ms, feest = 20, grootte = "") {
+      ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`, grootte); confetti(feest);
+      await wait(ms); ctx.groot("");
+    },
+    // de standaard opening: beiden lopen het beeld in, de verteller leest de intro van de tegenstander
+    async standaardIntro() {
+      ctx.verberg();
+      const binnen = Promise.all([loop_(F.a, vakX(g.a.x, "a"), 1300), wait(900).then(() => loop_(F.b, vakX(g.b.x, "b"), 1500))]);
+      for (const r of T.intro ?? []) await V.zeg(r);
+      await binnen; F.a.x = vakX(g.a.x, "a"); F.b.x = vakX(g.b.x, "b");
+      ctx.toon();
+      await ctx.aankondiging(T.baas ? (G.baasTitel ?? "DE BAAS") : "VECHT!", `${esc(T.naam)} · ${esc(T.titel)}`, 1400, 20, T.baas ? "16px" : "");
+    },
+    // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]
+    uitslag({ titel, sub, feest = 0, knoppen = [] }) {
+      if (titel) ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`);
+      if (feest) confetti(feest);
+      menu.replaceChildren(...knoppen.filter(Boolean).map(([tekst, actie, hoofd]) => el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: actie })));
+    },
+  };
+
+  // ---- verloop
+  hudBij();
+  await (G.intro ? G.intro(ctx) : ctx.standaardIntro());
+  while (!g.klaar && actief()) {
+    banner.textContent = "JOUW BEURT";
+    const a = await kiesSpeler();
+    banner.textContent = "";
+    await speel(doe(g, a));
+    if (g.klaar || !actief()) break;
+    banner.textContent = `${T.naam.toUpperCase()} IS AAN ZET`;
+    await wait(450);
+    await speel(doe(g, kiesActie(g, "b")));
+  }
+  if (!actief()) return;
+  banner.textContent = "";
+  const gewonnen = g.klaar === "a";
+  wait(900).then(() => S.speel(gewonnen ? "winst" : "verlies", { vol: 0.8 }));
+  await G.uitslag(ctx, gewonnen);
+});
