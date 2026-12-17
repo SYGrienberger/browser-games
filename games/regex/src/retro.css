@@ -11,6 +11,7 @@
   --ok: #0a7466; --ok-bg: #d4f5f0; --no: #c4134f; --no-bg: #ffe0ea; --gold: #ffd23f;
   --lit: #2456d0; --any: #6a3fe0; --cls: #08776b; --ref: #b5470a; --w-neg: #c4134f;
   --station: #111111; --rail: #111111; --radius: 0px;
+  --ballast: #e6d9bf; --sleeper: #9a6b4b; --steel: #3d3a48; --platform: #fff;
   --display: "Righteous", system-ui, sans-serif;
   --pattern: url("./memphis.svg");
   --wash: #fff4e0d9;
@@ -20,6 +21,7 @@
     --bg: #1d1832; --paper: #29223f; --ink: #fff4e0; --muted: #bcb3d0; --line: #fff4e0; --edge: #fff4e0;
     --ok: #3ad6c4; --ok-bg: #133a3a; --no: #ff6b9d; --no-bg: #401a33; --brand-dark: #ff8fb4;
     --station: #fff4e0; --rail: #fff4e0;
+    --ballast: #3a3256; --sleeper: #7b6158; --steel: #d9d2e6; --platform: #29223f;
     --pattern: url("./memphis-dark.svg");
     --wash: #1d1832e0;
   }
@@ -105,15 +107,13 @@ a.tile:hover { border-color: var(--edge); transform: translate(-2px, -2px); }
 .logo b { color: var(--brand-dark); }
 .stars .on { -webkit-text-stroke: .9px #111; paint-order: stroke fill; }
 .lg-tok { color: var(--tok-ink, #fff); }
-.diagram .terminal text { fill: var(--paper); }
 @media (prefers-color-scheme: dark) {
   .logo b { color: var(--m-pink); }
   .stars .on { -webkit-text-stroke: 0; }
   .diagram .frame .ftitle { fill: #ff9a5c; }
   .diagram .frame.look .ftitle { fill: #5ee0d0; }
   .diagram .frame.look.neg .ftitle { fill: #ff8fb4; }
-  .diagram .wagon:not(.hit):not(.fail):not(.active) rect { stroke: var(--edge); }
-  .diagram .wagon.fail rect { fill: var(--w-neg); }
+  .diagram .wagon:not(.hit):not(.fail):not(.active) .body { stroke: var(--edge); }
 }
 
 /* legenda-schakelaar */
@@ -126,3 +126,7 @@ a.tile:hover { border-color: var(--edge); transform: translate(-2px, -2px); }
 .lg-new, .lg-later { border-radius: 0; }
 .lg-new { background: var(--ok); color: #fff; }
 @media (prefers-color-scheme: dark) { .lg-new { color: #111; } }
+
+/* spoor in Memphis-stijl: stationsdak in roze met zwarte lijn */
+.diagram .station .roof { fill: var(--m-pink); }
+.diagram .buffer rect { fill: var(--m-pink); }

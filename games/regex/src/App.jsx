@@ -403,7 +403,7 @@ function Track({ parsed, word, want, pattern }) {
   const leaves = trace.filter((t) => ["lit", "any", "class", "anchor", "backref", "look"].includes(nodeType(parsed, t.id)));
   useEffect(() => {
     if (step == null) return;
-    if (step >= leaves.length) { const t = setTimeout(() => setStep(null), 900); return () => clearTimeout(t); }
+    if (step >= leaves.length) { const t = setTimeout(() => setStep(null), 1800); return () => clearTimeout(t); }
     const t = setTimeout(() => setStep(step + 1), 520);
     return () => clearTimeout(t);
   }, [step, leaves.length]);
@@ -416,7 +416,7 @@ function Track({ parsed, word, want, pattern }) {
       for (const t of done) spans[t.id] = spans[t.id] ? [Math.min(spans[t.id][0], t.start), Math.max(spans[t.id][1], t.end)] : [t.start, t.end];
       const cur = leaves[step];
       const finished = step >= leaves.length;
-      show = { s: word, spans, activeId: cur?.id, failId: finished && r.ok === false ? r.fail.id : null, failPos: r.fail?.pos };
+      show = { s: word, spans, activeId: cur?.id, failId: finished && r.ok === false ? r.fail.id : null, failPos: r.fail?.pos, done: finished, ok: r.ok };
       hi = cur ? [cur.start, cur.end] : null;
     } else if (r.ok) {
       show = { s: word, spans: r.spans };

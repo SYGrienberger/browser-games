@@ -2,6 +2,7 @@
 // Wat je in je huidige regex gebruikt, licht op. Klik op een regel om hem in te voegen.
 import { useState } from "react";
 import { collect } from "./engine.js";
+import { Rail, WagonShape, StationShape } from "./Diagram.jsx";
 
 // kind = kleur van de wagon op het spoor (zelfde kleuren als in het diagram)
 // lv   = het level waarin deze regel wordt uitgelegd (null: komt in geen level aan bod, alleen bij "Alles")
@@ -104,23 +105,17 @@ function Rich({ text }) {
 
 // Kleine plaatjes van het spoor, met dezelfde stijl als het grote diagram.
 function Mini({ kind }) {
-  const box = (cls, label) => (
-    <g className={`wagon ${cls}`}>
-      <rect x="6" y="6" width="44" height="20" rx="5" />
-      <circle cx="15" cy="27" r="3" className="wheel" /><circle cx="41" cy="27" r="3" className="wheel" />
-      <text x="28" y="20.5" className="wl" style={{ fontSize: 11 }}>{label}</text>
-    </g>
-  );
+  const rail = <Rail d="M0 48H84" />;
   let body;
-  if (kind === "wagon") body = <><path className="track" d="M2 30H54" />{box("lit", "abc")}</>;
-  else if (kind === "station") body = <><path className="track" d="M2 30H54" /><g className="station"><rect x="14" y="6" width="28" height="16" rx="4" /><text x="28" y="18" className="wl" style={{ fontSize: 11 }}>^</text></g></>;
-  else if (kind === "loop") body = <><path className="track" d="M2 30H54" /><path className="track loop" d="M44 30 C56 30 56 8 28 8 C0 8 0 30 12 30" /><path className="arrow" d="M17 25L11 30L17 35" /></>;
-  else if (kind === "bypass") body = <><path className="track" d="M2 18H54" /><path className="track bypass" d="M6 18 C12 34 44 34 50 18" /></>;
-  else if (kind === "group") body = <g className="frame group"><rect x="3" y="4" width="50" height="28" rx="8" /></g>;
-  else if (kind === "look") body = <g className="frame look"><rect x="3" y="4" width="50" height="28" rx="8" /></g>;
-  else if (kind === "neg") body = <g className="frame look neg"><rect x="3" y="4" width="50" height="28" rx="8" /></g>;
-  else if (kind === "fail") body = <><path className="track" d="M2 30H54" /><g className="wagon fail"><rect x="6" y="6" width="44" height="20" rx="5" /></g><text x="28" y="21" className="wl" style={{ fontSize: 11, fill: "#fff", textAnchor: "middle", fontWeight: 700 }}>✗</text></>;
-  return <svg className="diagram mini" viewBox="0 0 56 38" width="56" height="38" aria-hidden="true">{body}</svg>;
+  if (kind === "wagon") body = <>{rail}<WagonShape x={14} y={48} w={56} t="abc" cls="lit" /></>;
+  else if (kind === "station") body = <>{rail}<StationShape x={20} y={48} w={44} t="^" /></>;
+  else if (kind === "loop") body = <><Rail d="M64 48C82 48 82 18 42 18C2 18 2 48 20 48" className="branch loop" />{rail}<path className="arrow" d="M38 12L46 18L38 24" /></>;
+  else if (kind === "bypass") body = <><Rail d="M4 36C16 58 68 58 80 36" className="branch bypass" /><Rail d="M0 36H84" /></>;
+  else if (kind === "group") body = <g className="frame group"><rect x="4" y="6" width="76" height="48" rx="10" /></g>;
+  else if (kind === "look") body = <g className="frame look"><rect x="4" y="6" width="76" height="48" rx="10" /></g>;
+  else if (kind === "neg") body = <g className="frame look neg"><rect x="4" y="6" width="76" height="48" rx="10" /></g>;
+  else if (kind === "fail") body = <>{rail}<WagonShape x={14} y={48} w={56} t="✗" cls="lit fail" /></>;
+  return <svg className="diagram mini" viewBox="0 0 84 60" width="56" height="40" aria-hidden="true">{body}</svg>;
 }
 
 const TRACK = [

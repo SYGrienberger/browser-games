@@ -17,6 +17,7 @@
   --cls: #179a8a;          /* keuzevakjes */
   --ref: #e07a1f;          /* terugverwijzing */
   --station: #4a5160;
+  --ballast: #ddd2bd; --sleeper: #8b6347; --steel: #5d6170; --platform: #e8e2d6;
   --rail: #5b4a3a;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --radius: 14px;
@@ -25,6 +26,7 @@
   :root {
     --bg: #171a21; --paper: #20242e; --ink: #ece8df; --muted: #9a9eab; --line: #343a48;
     --ok-bg: #173527; --no-bg: #3a1d1b; --rail: #a89580; --station: #b9bfcc;
+    --ballast: #343a48; --sleeper: #6b5848; --steel: #b8bdc9; --platform: #2b303c;
   }
 }
 
@@ -180,38 +182,61 @@ a.tile:hover { transform: translateY(-2px); border-color: var(--ink); }
 .ride-msg mark { background: color-mix(in srgb, var(--gold) 55%, transparent); color: inherit; font-family: var(--mono); font-weight: 700; padding: 0 3px; border-radius: 3px; white-space: pre; }
 
 .diagram { display: block; overflow: visible; font-family: var(--mono); }
-.diagram .track { fill: none; stroke: var(--rail); stroke-width: 4; stroke-linecap: round; }
-.diagram .track.loop, .diagram .track.bypass { stroke-width: 3; stroke-dasharray: 2 6; color: var(--rail); }
-.diagram .track.loop.hit, .diagram .track.bypass.hit { stroke: var(--ok); }
-.diagram .arrow { fill: none; stroke: var(--rail); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* spoor: ballastbed, dwarsliggers en twee rails */
+.diagram .rail path { fill: none; }
+.diagram .rail .ballast { stroke: var(--ballast); stroke-width: 18; stroke-linecap: round; }
+.diagram .rail .ties { stroke: var(--sleeper); stroke-width: 14; stroke-dasharray: 3.5 6; }
+.diagram .rail .steel { stroke: var(--steel); stroke-width: 8; }
+.diagram .rail .gauge { stroke: var(--ballast); stroke-width: 4; }
+.diagram .rail .ties.inner { stroke-width: 4; }
+.diagram .rail.branch { opacity: .62; }
+.diagram .rail.branch .ballast { stroke-width: 16; }
+.diagram .rail.branch.hit { opacity: 1; }
+.diagram .rail.branch.hit .steel { stroke: var(--ok); }
+.diagram .arrow { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .diagram .arrow.hit { stroke: var(--ok); }
-.diagram .terminal rect { fill: var(--station); }
-.diagram .terminal text { fill: #fff; font: 700 11px system-ui, sans-serif; text-anchor: middle; }
+.diagram .buffer rect { fill: var(--brand); stroke: var(--ink); stroke-width: 1.5; }
+.diagram .buffer .stripe { fill: #fff; stroke: none; }
 .diagram .finish .pole { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
 .diagram .finish .flag-w { fill: #fff; }
 .diagram .finish .flag-b { fill: #1f2430; }
 .diagram .finish .flag-edge { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .diagram .note { font: 600 12px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
 
-.diagram .wagon rect { fill: var(--lit); stroke: color-mix(in srgb, var(--lit) 70%, #000); stroke-width: 2; transition: all .2s; }
-.diagram .wagon.any rect { fill: var(--any); stroke: color-mix(in srgb, var(--any) 70%, #000); }
-.diagram .wagon.class rect { fill: var(--cls); stroke: color-mix(in srgb, var(--cls) 70%, #000); }
-.diagram .wagon.backref rect { fill: var(--ref); stroke: color-mix(in srgb, var(--ref) 70%, #000); }
+/* wagons */
+.diagram .wagon { --wc: var(--lit); }
+.diagram .wagon.any { --wc: var(--any); } .diagram .wagon.class { --wc: var(--cls); } .diagram .wagon.backref { --wc: var(--ref); }
+.diagram .wagon .body { fill: var(--wc); stroke: color-mix(in srgb, var(--wc) 60%, #000); stroke-width: 2; transition: fill .2s, stroke .2s; }
+.diagram .wagon .roof { fill: color-mix(in srgb, var(--wc) 62%, #000); stroke: color-mix(in srgb, var(--wc) 45%, #000); stroke-width: 1.2; }
+.diagram .wagon .chassis { fill: #3a3350; }
+.diagram .wagon .coupler { stroke: #3a3350; stroke-width: 3; stroke-linecap: round; }
+.diagram .wheel { fill: #3a3350; stroke: #1b1726; stroke-width: 1.5; }
+.diagram .hub { fill: #ffd23f; }
 .diagram .wagon .wl { fill: #fff; font: 700 15px var(--mono); text-anchor: middle; white-space: pre; }
-.diagram .wheel { fill: #2b2b2b; stroke: #888; stroke-width: 1.5; }
 .diagram .got { fill: var(--ok); font: 700 14px var(--mono); text-anchor: middle; white-space: pre; }
 .diagram .miss { fill: var(--no); font: 700 13px var(--mono); text-anchor: middle; white-space: pre; }
-.diagram .wagon.hit rect { stroke: var(--ok); stroke-width: 3; }
-.diagram .wagon.fail rect { stroke: var(--no); stroke-width: 4; fill: var(--no); }
-.diagram .wagon.active rect, .diagram .station.active rect { stroke: var(--gold); stroke-width: 4; filter: drop-shadow(0 0 6px var(--gold)); }
-.diagram .wagon.fail { animation: derail .5s ease; transform-box: fill-box; transform-origin: center; }
+.diagram .wagon.hit .body { stroke: var(--ok); stroke-width: 3; }
+.diagram .wagon.fail { --wc: var(--w-neg, var(--no)); }
+.diagram .wagon.fail .body { stroke: var(--no); stroke-width: 3; }
+.diagram .wagon.active .body, .diagram .station.active .house { stroke: var(--gold); stroke-width: 4; filter: drop-shadow(0 0 6px var(--gold)); }
+.diagram .wagon.fail { animation: derail .5s ease; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes derail { 25% { transform: rotate(-4deg); } 60% { transform: rotate(3deg); } }
 
-.diagram .station line { stroke: var(--station); stroke-width: 3; }
-.diagram .station rect { fill: #fff; stroke: var(--station); stroke-width: 2.5; }
+/* stations */
+.diagram .station .platform { fill: var(--platform); stroke: var(--station); stroke-width: 1.5; }
+.diagram .station .house { fill: #fff; stroke: var(--station); stroke-width: 2.5; }
+.diagram .station .roof { fill: var(--brand); stroke: var(--station); stroke-width: 2; stroke-linejoin: round; }
 .diagram .station .wl { fill: var(--station); font: 800 14px var(--mono); text-anchor: middle; }
-@media (prefers-color-scheme: dark) { .diagram .station rect { fill: var(--paper); } }
-.diagram .station.hit rect { stroke: var(--ok); } .diagram .station.fail rect { stroke: var(--no); fill: var(--no-bg); }
+@media (prefers-color-scheme: dark) { .diagram .station .house { fill: var(--paper); } }
+.diagram .station.hit .house { stroke: var(--ok); } .diagram .station.fail .house { stroke: var(--no); fill: var(--no-bg); }
+
+/* de locomotief rijdt over het spoor */
+.diagram .train { color: var(--ink); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.diagram .train .shadow { fill: #0003; }
+.diagram .train.moving .puff { animation: puff .52s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.diagram .train.moving .puff + .puff { animation-delay: .26s; }
+@keyframes puff { from { transform: translate(0, 2px) scale(.6); opacity: .9; } to { transform: translate(-3px, -3px) scale(1.25); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .diagram .train { transition: none; } .diagram .train.moving .puff { animation: none; } }
 
 .diagram .frame rect { fill: color-mix(in srgb, var(--ref) 7%, transparent); stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 5; }
 .diagram .frame.look rect { fill: color-mix(in srgb, var(--cls) 8%, transparent); stroke: var(--cls); }
@@ -219,7 +244,6 @@ a.tile:hover { transform: translateY(-2px); border-color: var(--ink); }
 .diagram .frame .ftitle { font: 700 12px system-ui, sans-serif; fill: var(--ref); }
 .diagram .frame.look .ftitle { fill: var(--cls); } .diagram .frame.look.neg .ftitle { fill: var(--no); }
 .diagram .frame.fail rect { stroke-width: 3; stroke: var(--no); }
-.diagram .train { color: var(--ink); transition: transform .4s ease; }
 
 .explain { margin: 6px 0 8px; }
 .explain summary { cursor: pointer; font-weight: 700; color: var(--muted); }
@@ -306,3 +330,8 @@ a.tile:hover { transform: translateY(-2px); border-color: var(--ink); }
 .lg-new { background: var(--ok); color: #fff; }
 .lg-later { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
 .lg-more, .lg-empty { margin: 14px 0 4px; font-size: .88rem; color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  .diagram .wagon .chassis { fill: #8d84a8; }
+  .diagram .wagon .coupler { stroke: #8d84a8; }
+  .diagram .wheel { fill: #514868; stroke: #e6e0f0; }
+}
