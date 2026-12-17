@@ -4,6 +4,7 @@
   "tagline": "Zoek plekken op een satellietkaart zonder namen en grenzen. 30 levels, van toerist tot bosatlas.",
   "order": 2,
   "photos": [
+    { "file": "nachtrit.jpg", "caption": "Waar ligt het Naviduct Enkhuizen? Prik op de kaart en zie hoe ver je ernaast zat" },
     { "file": "levels.jpg", "caption": "Kies je level: basis, expert of advanced" },
     { "file": "levels-telefoon.jpg", "caption": "Ook te spelen op je telefoon" }
   ]
