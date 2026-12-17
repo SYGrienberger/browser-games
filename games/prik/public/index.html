@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sign-yellow);ou
 
 .side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
 .top{display:flex;align-items:center;gap:12px}
+.side>.top{padding-right:46px} /* ruimte voor het accountknopje rechtsboven (account.grienberger.net/sdk.js) */
 .brand{font:700 26px/1 var(--f-sign);flex:1;min-width:0}
 .brand small{display:block;font:500 13.5px var(--f-body);color:var(--muted);margin-top:5px}
 .hecto{background:var(--hecto);color:#fff;border-radius:4px 4px 2px 2px;padding:5px 9px 6px;text-align:center;font:600 13px/1.05 var(--f-sign);min-width:44px}
@@ -180,6 +181,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sign-yellow);ou
   .timer .clock{font-size:34px}
   .card{padding:18px}.card h1{font-size:34px}
   .mapchips{max-width:50%}
+  /* telefoon: hele scherm benutten (ook naast de notch en de adresbalk), kaart zo groot mogelijk */
+  .app{height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+  .mapwrap{min-height:200px}
+  .brand{font-size:23px}.brand small{font-size:12.5px;margin-top:3px}
+  .panel{padding:10px 12px;gap:8px}.big{font-size:28px}.btn{padding:12px 14px;font-size:17px}
+  .leaflet-control-attribution{font-size:9.5px;line-height:1.3;max-width:100%}
+  .btn,.layers button,.linkbtn{touch-action:manipulation}
+  /* overlays beginnen onder het accountknopje rechtsboven */
+  .overlay{padding:calc(58px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));place-items:start center}
+  .card{max-height:none}
+}
+/* lage telefoons (iPhone SE e.d.): alles compacter zodat kaart én knop passen */
+@media (max-width:760px) and (max-height:720px){
+  .app{gap:8px}
+  .mapwrap{min-height:160px}
+  .sign{padding:10px 12px 12px}.sign h2{font-size:20px;margin:2px 0 4px}.sign p{font-size:13px;line-height:1.3}
+  .hecto{padding:3px 7px 4px}.hecto b{font-size:18px}
+  .big{font-size:24px}.btn{padding:10px 12px;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.bar span,.opt .sw,.opt .sw::after{transition:none}}
 .acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}

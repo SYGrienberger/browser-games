@@ -47,6 +47,13 @@ ander apparaat om daar verder te spelen. Het account zit in een cookie op `.grie
 
 Zie `games/account/public/sdk.js` voor de details, en Prik en RegExpress als voorbeeld.
 
+### Navigatie: het accountknopje rechtsboven
+
+Elke pagina die `sdk.js` laadt, krijgt standaard rechtsboven een rond accountknopje (ook zonder `GGAccount.init`). Een klik opent een klein menu met **Mijn account** (account.grienberger.net) en **Alle games** (games.grienberger.net). `npm run new-game` zet de SDK er meteen in.
+
+- Zorg dat er rechtsboven ~46px vrij is, of verschuif het knopje met CSS: `#gg-account { --gg-nav-top: 70px; --gg-nav-right: 16px; }`.
+- Geen knopje: `<script async src="https://account.grienberger.net/sdk.js" data-nav="off"></script>` of `GGAccount.nav(false)`.
+
 ### Een game met React (of een andere build)
 
 Zet een `"build": { "command": "…" }` in de `wrangler.jsonc` van de game; wrangler draait dat vóór elke deploy, vanuit de root van de repo. `games/regex` doet dit met Vite: `npx vite build --config games/regex/vite.config.js` bouwt naar `games/regex/dist/`, en `"assets": { "directory": "./dist" }` deployt dat. React en Vite staan in de `package.json` in de root, dus `npm install` is genoeg.

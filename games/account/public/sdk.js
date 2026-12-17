@@ -15,13 +15,20 @@
  *   GGAccount.onStatus(s => ...);          // { id, code, syncing, lastSync, error }
  * De SDK laadt async: wacht zo nodig op het event "ggaccount:ready".
  *
+ * Navigatie: rechtsboven staat standaard een rond accountknopje (ook zonder init). Een klik opent een
+ * klein menu met "Mijn account" en "Alle games". Aanpassen:
+ *   <script async src="…/sdk.js" data-nav="off"></script>   // geen knopje (of GGAccount.nav(false))
+ *   #gg-account { --gg-nav-top: 70px; --gg-nav-right: 16px; } // ergens anders neerzetten (CSS van de game)
+ *
  * Samenvoegen: bij het laden, bij terugkomen in het tabblad, na het plakken van een code en vóór
  * elke upload haalt de SDK eerst de serverversie op en laat de game die samenvoegen. Zo raak je
  * nooit voortgang kwijt als je op twee apparaten speelt.
  */
 (() => {
   if (window.GGAccount) return;
-  const BASE = new URL(document.currentScript?.src || "https://account.grienberger.net/sdk.js").origin;
+  const script = document.currentScript;
+  const BASE = new URL(script?.src || "https://account.grienberger.net/sdk.js").origin;
+  const HUB = "https://games.grienberger.net";
 
   let cfg = null, lastPushed = null, timer = null, busy = null, joining = null;
   const status = { id: null, code: null, checking: true, syncing: false, lastSync: null, error: null };
@@ -118,6 +125,7 @@
   // ---------------------------------------------------------------- UI (in een shadow root)
 
   let host, root, dialogOpen = false, entering = false, msg = "", msgOk = false, copied = false, badgeOn = true;
+  let navOn = script?.dataset.nav !== "off", menuOpen = false;
 
   const CSS = `
     :host { all: initial; }
@@ -155,7 +163,31 @@
       .card { background: #20242e; color: #ece8df; } p, .foot { color: #a4a8b4; } .state { color: #d5d8e0; }
       input { background: #171a21; color: #ece8df; border-color: #3a4152; } input:focus { border-color: #ece8df; }
       .warn { background: #3a2f12; color: #f2d48a; }
+    }
+    /* navigatie rechtsboven: neutraal, zodat het bij elke game past */
+    .nav { position: fixed; top: calc(var(--gg-nav-top, 12px) + env(safe-area-inset-top, 0px)); right: calc(var(--gg-nav-right, 12px) + env(safe-area-inset-right, 0px)); z-index: 2147483000; }
+    .me { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
+      background: #ffffffeb; color: #3d4250; border: 1px solid #0000001f; box-shadow: 0 2px 8px #0000002e; }
+    .me:hover, .me[aria-expanded="true"] { background: #fff; color: #1f2430; }
+    .me svg { width: 20px; height: 20px; display: block; }
+    .menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 200px; padding: 6px; border-radius: 12px;
+      background: #fff; color: #1f2430; border: 1px solid #0000001a; box-shadow: 0 10px 30px #00000033; }
+    .menu a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: inherit;
+      text-decoration: none; font-size: 14px; font-weight: 500; line-height: 1.2; }
+    .menu a:hover, .menu a:focus-visible { background: #f0f1f4; outline: none; }
+    .menu svg { width: 16px; height: 16px; flex: none; color: #6b6f7b; }
+    .menu .sub { display: block; font-size: 12px; color: #6b6f7b; font-weight: 400; margin-top: 2px; }
+    .menu .sep { height: 1px; background: #0000000f; margin: 4px 6px; }
+    @media (prefers-color-scheme: dark) {
+      .me { background: #2a2e38eb; color: #c9ccd4; border-color: #ffffff1f; }
+      .me:hover, .me[aria-expanded="true"] { background: #343946; color: #fff; }
+      .menu { background: #262a33; color: #eceef2; border-color: #ffffff1a; }
+      .menu a:hover, .menu a:focus-visible { background: #323743; }
+      .menu svg, .menu .sub { color: #9aa0ad; } .menu .sep { background: #ffffff14; }
     }`;
+
+  const ICON_USER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+  const ICON_GRID = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const time = (d) => d ? d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -171,8 +203,28 @@
     document.body.appendChild(host);
     root.addEventListener("click", onClick);
     root.addEventListener("submit", onSubmit);
-    root.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (menuOpen) toggleMenu(false, true); else close(); } });
+    // klik ergens anders: menu dicht
+    document.addEventListener("pointerdown", (e) => { if (menuOpen && !e.composedPath().includes(host)) toggleMenu(false); });
     render();
+  }
+
+  function navHtml() {
+    if (!navOn) return "";
+    const here = location.hostname;
+    const links = [
+      here !== new URL(BASE).hostname && `<a href="${BASE}" role="menuitem">${ICON_USER}<span>Mijn account<span class="sub">Je code en opgeslagen voortgang</span></span></a>`,
+      here !== new URL(HUB).hostname && `<a href="${HUB}" role="menuitem">${ICON_GRID}<span>Alle games<span class="sub">${esc(new URL(HUB).host)}</span></span></a>`,
+    ].filter(Boolean);
+    if (!links.length) return "";
+    return `<div class="nav"><button class="me" data-act="menu" aria-haspopup="menu" aria-expanded="${menuOpen}" aria-label="Account en games" title="Account en games">${ICON_USER}</button>
+      ${menuOpen ? `<div class="menu" role="menu">${links.join('<div class="sep"></div>')}</div>` : ""}</div>`;
+  }
+
+  function toggleMenu(on = !menuOpen, refocus = false) {
+    menuOpen = on; render();
+    if (on) setTimeout(() => root.querySelector(".menu a")?.focus(), 0);
+    else if (refocus) root.querySelector(".me")?.focus();
   }
 
   function dialogHtml() {
@@ -203,7 +255,7 @@
     const vals = {};
     root.querySelectorAll("input").forEach((i) => (vals[i.name] = i.value));
     const badge = badgeOn && cfg ? `<button class="badge" data-act="open" title="${esc(stateText())}"><span class="dot ${dotCls()}"></span>💾 Voortgang</button>` : "";
-    root.innerHTML = `<style>${CSS}</style>${badge}${dialogHtml()}`;
+    root.innerHTML = `<style>${CSS}</style>${navHtml()}${badge}${dialogHtml()}`;
     root.querySelectorAll("input").forEach((i) => { if (vals[i.name]) i.value = vals[i.name]; });
     const f = focused ? root.querySelector(`input[name="${focused}"]`) : null;
     if (f) f.focus();
@@ -223,7 +275,8 @@
     if (!t) return;
     const a = t.dataset.act;
     if (a === "backdrop" && e.target !== t) return;
-    if (a === "open") open();
+    if (a === "menu") toggleMenu();
+    else if (a === "open") open();
     else if (a === "close" || a === "backdrop") close();
     else if (a === "enter") { entering = true; msg = ""; render(); setTimeout(() => root.querySelector("input")?.focus(), 0); }
     else if (a === "copy") {
@@ -253,18 +306,21 @@
   // ---------------------------------------------------------------- publiek
 
   const ready = refresh();
+  const mountSoon = () => { if (document.body) mount(); else addEventListener("DOMContentLoaded", mount, { once: true }); };
+  if (navOn) mountSoon();
 
   window.GGAccount = {
     init(options) {
       cfg = { merge: () => undefined, ...options };
       badgeOn = options.badge !== false;
-      if (document.body) mount(); else addEventListener("DOMContentLoaded", mount);
+      mountSoon();
       return ready.then(() => sync());
     },
     changed,
     sync,
     open,
     importCode,
+    nav(on = true) { navOn = !!on; menuOpen = false; if (navOn) mountSoon(); render(); },
     onStatus(cb) { listeners.add(cb); cb({ ...status }); return () => listeners.delete(cb); },
     get status() { return { ...status }; },
   };

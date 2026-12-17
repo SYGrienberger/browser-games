@@ -32,6 +32,8 @@ fs.writeFileSync(path.join(dir, "public", "index.html"), `<!doctype html>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${name}</title>
+  <!-- accountknopje rechtsboven (Mijn account / Alle games) en voortgang bewaren; zie README -->
+  <script async src="https://account.grienberger.net/sdk.js"></script>
   <style>
     html, body { height: 100%; margin: 0; }
     body { display: grid; place-items: center; background: #14121f; color: #f2f1fa; font-family: system-ui, sans-serif; }
