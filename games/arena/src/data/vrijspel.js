@@ -5,7 +5,8 @@
 // save.vrij[gebied] = { w: overwinningen, p: gespeelde gevechten }. De tegenstander hangt alleen
 // af van het gebied en p: zo zie je op de kaart dezelfde tegenstander als waar je tegen vecht.
 import { VERF } from "../spel/winkel.js";
-import { HAIRCOLORS } from "../spel/figuur.js";
+// zelfde haarkleuren als spel/figuur.js (niet importeren: dat trekt three.js mee in scripts/check.js)
+const HAIRCOLORS = ["#2e2624", "#5a3a24", "#8a5a30", "#c0581e", "#e8c060", "#b8b4ae"];
 
 const NAMEN = {
   woud: {
