@@ -195,17 +195,9 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .groot { z-index: 12; }
 .stagemenu { position: absolute; left: 0; right: 0; top: 150px; z-index: 21; display: flex; justify-content: center; gap: 8px; }
 .stagemenu button { font-size: 7px; padding: 8px 11px; border-width: 2px; }
-.overslaan { position: absolute; top: 8px; right: 8px; z-index: 22; font-size: 6px !important; padding: 5px 7px !important; border-width: 2px !important; opacity: 0.85; }
+.overslaan { position: absolute; top: 8px; right: 34px; z-index: 22; font-size: 6px !important; padding: 5px 7px !important; border-width: 2px !important; opacity: 0.85; }
 
 /* de kaart in het kamp */
-.gebied { margin-top: 12px; }
-.gebied > b { font: 8px PS2P, monospace; color: #e8b830; display: block; margin-bottom: 4px; }
-.gebied.dicht { opacity: 0.65; }
-.stap { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px; margin-top: 6px; background: #3a2620; border: 2px solid #2b1b17; border-radius: 4px; }
-.stap.nu { border-color: #e8b830; }
-.stap.gehad { opacity: 0.75; }
-.stap .nr { width: 32px; height: 32px; display: grid; place-items: center; background: #2b1b17; color: #e8b830; font: 15px system-ui, sans-serif; border-radius: 3px; }
-.stap.baas .nr { background: #8a1e24; color: #fff; }
 
 /* telefoon: alleen liggend, en dan vult het podium het scherm */
 .draai { display: none; }
@@ -219,3 +211,53 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
   #app { padding: 0 0 20px; }
   .wrap { width: min(100%, calc(100dvh * 16 / 9)); margin: 0 auto; border: 0; border-radius: 0; }
 }
+
+/* ---- geluidsknop */
+.geluidknop { position: absolute; left: 67%; top: 4px; z-index: 20; width: 26px; height: 26px; padding: 0; font-size: 13px; line-height: 1; background: rgba(20, 12, 10, 0.55); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; color: #fff; }
+.geluidknop:hover { background: rgba(20, 12, 10, 0.8); }
+
+/* ---- de reiskaart (podium-pixels) */
+.reis .paden { position: absolute; inset: 0; width: 640px; height: 360px; pointer-events: none; }
+.reis .pad { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 7; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); }
+.reis .pad.dicht { stroke: #d8d0c0; stroke-opacity: 0.75; stroke-dasharray: 0.1 9; }
+.speld { position: absolute; width: 24px; height: 30px; margin: -30px 0 0 -12px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 4; }
+.speld::before { content: ""; position: absolute; left: 1px; top: 0; width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e8b830; border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); box-sizing: border-box; }
+.speld .kop { position: absolute; left: 0; top: 4px; width: 24px; text-align: center; font: 8px PS2P, monospace; color: #2b1b17; }
+.speld.thuis::before { background: #c8742a; }
+.speld.thuis .kop, .speld.dicht .kop { font: 10px system-ui, sans-serif; top: 4px; }
+.speld.klaar::before { background: #5f9f3a; }
+.speld.klaar .kop { color: #fff; font: 11px system-ui, sans-serif; }
+.speld.open::before { animation: wip 1.2s ease-in-out infinite; }
+.speld.dicht::before { background: #6c7a86; border-color: #d8dde2; }
+@keyframes wip { 50% { transform: rotate(-45deg) translate(2px, -2px); } }
+.speld:hover::before { filter: brightness(1.2); }
+.plaats { position: absolute; z-index: 3; font: 7px PS2P, monospace; color: #fff; white-space: nowrap; pointer-events: none;
+  text-shadow: 1px 0 0 #1a1410, -1px 0 0 #1a1410, 0 1px 0 #1a1410, 0 -1px 0 #1a1410, 1px 1px 0 #1a1410; transform: translate(14px, -24px); }
+.plaats.l { transform: translate(calc(-100% - 14px), -24px); }
+.ik { position: absolute; z-index: 5; width: 30px; height: 30px; margin: -46px 0 0 -15px; border-radius: 50%; background: #e4dcc6; border: 2px solid #2b1b17; box-shadow: 0 0 0 2px #e8b830; overflow: hidden; pointer-events: none; animation: hup 0.5s ease-in-out infinite alternate; }
+.ik canvas { width: 34px; height: 34px; margin: -3px 0 0 -4px; image-rendering: pixelated; }
+.ik.links canvas { transform: scaleX(-1); }
+@keyframes hup { to { margin-top: -49px; } }
+.kaarttitel { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 6; padding: 6px 14px 5px; font: 9px PS2P, monospace; color: #f4e6c0; text-align: center; background: linear-gradient(#8a5a32, #6a4224); border: 2px solid #2b1b17; border-radius: 3px; box-shadow: inset 0 0 0 2px #a8742a, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
+.kaarttitel small { display: block; margin-top: 3px; font-size: 6px; color: #e8c890; }
+.kaartgeld { position: absolute; right: 36px; top: 9px; z-index: 6; font: 9px PS2P, monospace; color: #fff; text-shadow: 1px 1px 0 #1a1410, -1px 0 0 #1a1410, 0 -1px 0 #1a1410; padding-right: 18px; pointer-events: none; }
+.kaartgeld::after { content: ""; position: absolute; right: 0; top: -2px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe680, #e8b830 55%, #a8742a); border: 1px solid #5a3a10; }
+.kaartkamp { position: absolute; left: 6px; top: 6px; z-index: 6; padding: 6px 9px; font: 8px PS2P, monospace; }
+.reispaneel { position: absolute; z-index: 8; left: 14px; bottom: 12px; width: 300px; display: none; grid-template-columns: 80px 1fr; gap: 9px; padding: 9px; background: rgba(24, 20, 18, 0.9); border: 2px solid #4a3a30; border-radius: 4px; box-shadow: 0 3px 0 rgba(0,0,0,0.4); color: #e4dcc6; }
+.reispaneel.rechts { left: auto; right: 14px; }
+.reispaneel.aan { display: grid; animation: paneelin 0.18s ease-out; }
+@keyframes paneelin { from { transform: translateY(8px); opacity: 0; } }
+.reispaneel .plaatje { width: 80px; height: 80px; border: 2px solid #8a6a40; border-radius: 3px; background: url(/bg/kaart.webp) no-repeat; background-size: 1280px 720px; }
+.reispaneel .info > b { display: block; font: 8px PS2P, monospace; color: #e8b830; line-height: 1.4; padding-right: 14px; }
+.reispaneel p { margin: 5px 0 6px; font: 11px/1.35 system-ui, sans-serif; }
+.reispaneel p.slot { color: #b8b0a0; }
+.reispaneel .row { display: flex; gap: 6px; }
+.reispaneel button { font-size: 8px; padding: 6px 8px; }
+.reispaneel .sluit { position: absolute; right: 4px; top: 4px; padding: 2px 5px; font: 10px system-ui, sans-serif; background: none; border: 0; color: #b8b0a0; }
+.reispaneel .stap { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; margin-top: 3px; min-height: 22px; background: #2e2420; border: 1px solid #1a1410; border-radius: 3px; font: 10px system-ui, sans-serif; }
+.reispaneel .stap.nu { border-color: #e8b830; }
+.reispaneel .stap.gehad { opacity: 0.7; }
+.reispaneel .stap .inaam { font: 10px system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reispaneel .stap .nr { width: 18px; height: 18px; display: grid; place-items: center; background: #1a1410; color: #e8b830; border-radius: 2px; font-size: 10px; }
+.reispaneel .stap.baas .nr { background: #8a1e24; color: #fff; }
+.reispaneel .stap button { padding: 4px 6px; font-size: 7px; }

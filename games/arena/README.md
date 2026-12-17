@@ -12,3 +12,10 @@ Een Batavier vecht zich een naam bij elkaar in de Romeinse arena van Nijmegen.
 - `scripts/check.js`: speelt duizenden gevechten tussen computerspelers en controleert dat ze eindigen en dat de moeilijkheid oploopt.
 
 Ontwikkelen: `npx vite --config games/arena/vite.config.js`. Snel een gevecht zien: `?demo=0` (of 1, 2) achter de url; `?demo=0&kamp` opent het kamp met 400 sestertii, `?demo=0&verhaal` start het verhaal en `?demo=0&bos` meteen het gevecht in het bos, `?demo=0&woud=3` de baas (met `&sterk` win je makkelijk). Demo slaat niets op.
+
+## Geluid en de reiskaart
+
+- `src/geluid.js`: Web Audio. Effecten (`speel`), sfeer (`sfeer("bos"|"arena")`) en de ingesproken verhaalregels (`zeg`). Het geluid start na de eerste tik; de knop 🔊 zet het aan of uit (bewaard in localStorage).
+- `public/audio/`: effecten (ElevenLabs), `public/audio/stem/<hash>.mp3`: elke regel uit `verhaal.js`, per tekst-hash (zie `tekstSleutel`). `src/stemmen.json` zegt welke regels een opname hebben. Een gewijzigde regel heeft dus een nieuwe opname nodig; zonder opname valt de verteller terug op alleen tekst.
+- `src/kaart.js`: plekken en paden op `/bg/kaart.webp`. Gebied 1 (het woud) en 2 (Noviomagus) zijn speelbaar, de rest staat er al en komt later.
+- Demo: `?demo=0&kaart` toont de reiskaart.
