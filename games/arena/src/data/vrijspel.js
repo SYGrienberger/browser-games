@@ -28,7 +28,8 @@ const KIES = {
   pantser: [null, null, "leer", "malien", "lorica"],
   mantel: [null, null, null, "mantel", "vel"],
   sieraad: [null, null, "armbanden", "torques", "beide"],
-  wapen: ["gladius", "knots", "bijl", "framea"],
+  // wapens: wat er in de winkels van dat gebied te koop is
+  wapen: { woud: ["framea", "ever", "seax", "knots", "hamer", "bijl"], noviomagus: ["gladius", "spatha", "pugio", "hasta", "pilum", "vleugel", "knots", "bijl"] },
   schild: [null, "rond", "rond", "scutum"],
 };
 const BLOK = { scutum: 0.3, rond: 0.45, geen: 0.75 };
@@ -53,7 +54,7 @@ export function vrijTegen(save, G) {
   const schild = pak(KIES.schild);
   const uitrusting = {
     boven: { id: pak(KIES.boven), kleur: pak(VERF), trim: pak(VERF) }, onder: stuk("onder", true), schoenen: stuk("schoenen"),
-    pantser: stuk("pantser"), helm: stuk("helm"), mantel: stuk("mantel", true), sieraad: stuk("sieraad"), wapen: { id: pak(KIES.wapen) },
+    pantser: stuk("pantser"), helm: stuk("helm"), mantel: stuk("mantel", true), sieraad: stuk("sieraad"), wapen: { id: pak(KIES.wapen[G.id] ?? KIES.wapen.noviomagus) },
     ...(schild ? { schild: { id: schild, patroon: pak(["effen", "half", "kruis", "ring", "zon"]), kleur: pak(VERF), kleur2: pak(VERF) } } : {}),
   };
   for (const s of Object.keys(uitrusting)) if (!uitrusting[s]) delete uitrusting[s];

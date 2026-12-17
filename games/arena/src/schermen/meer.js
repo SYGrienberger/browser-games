@@ -9,7 +9,10 @@ import { GEBIEDEN } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 
 const UITLEG = [
-  ["Gebieden en kampen", "Elk gebied op de kaart heeft een eigen kamp met een smid, kleermaker en training, en een verhaal van vier mensen: drie uitdagers en een baas. Versla de baas en er gaat een nieuw gebied open."],
+  ["Gebieden en kampen", "Elk gebied op de kaart heeft een eigen kamp met een smid, een kleermaakster, een restaurant (nog dicht) en training, en een verhaal van vier mensen: drie uitdagers en een baas. Versla de baas en er gaat een nieuw gebied open."],
+  ["Winkels", "Klik in het kamp op een bordje om een winkel in te gaan. Elke winkel heeft een eigen verkoper. In het woud is het spul eenvoudig, in de stad koop je echte Romeinse wapens en pantser."],
+  ["Wapens", "Speren raken van 2 vakken ver. Zwaarden en messen doen meer schade, maar pantser houdt snijwerk goed tegen. Knotsen doen minder schade, maar gaan door pantser heen, slopen het en slaan beter door een schild. Elk wapen heeft een kans op een kritieke treffer en op verdoven: dan slaat de ander een beurt over."],
+  ["Pantser", "Pantser en helmen hebben bedekking (hoe vaak een klap erop valt), stevigheid (hoeveel het tegenhoudt), zit (hoe goed het blijft zitten) en duurzaamheid. Elke treffer slijt het; op 0 valt het eraf. De smid repareert het voor geld."],
   ["Vrij spel", "Na je eerste overwinning in een gebied kun je daar eindeloos vrij vechten, tegen steeds andere tegenstanders. Ze zijn ongeveer zo sterk als de baas van het vorige gebied en worden met elke overwinning iets sterker. Goed om geld te verdienen en te trainen."],
   ["Lopen en rennen", "Met de pijlen loop je een vak naar voren of achteren. Met de dubbele pijlen ren je tot 3 vakken in één beurt, maar dat kost meer uithouding. Een speer (framea) raakt van 2 vakken ver, een zwaard of vuist alleen van dichtbij. In grotere arena's is de baan langer."],
   ["Schoppen", "Sta je vlak bij de ander, dan trap je hem 2 vakken weg (1 als hij verdedigt). Handig met een speer: dan heb je weer afstand. Tegen de muur doet het extra pijn."],

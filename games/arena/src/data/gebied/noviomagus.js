@@ -18,7 +18,7 @@ export default {
   kamp: {
     bg: "/bg/stad1.webp", sfeer: "arena", x: 420,
     naam: () => "NOVIOMAGUS · DE MARKT", kop: "WELKOM IN NOVIOMAGUS",
-    borden: { smid: [104, 150], training: [312, 140], kleermaker: [548, 118] },
+    borden: { smid: [104, 150], training: [312, 140], kleermaker: [548, 118], restaurant: [412, 116] },
   },
   verhaal: STAD, stand: v,
   open: (save) => save.voortgang.woud >= 4,

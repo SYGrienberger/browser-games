@@ -3,7 +3,7 @@
 // zodat die niet over het plaatje heen vallen. Op een telefoon staan ze in beeld.
 // Bovenin staat altijd een menuknop (kern/menu.js); geef extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, buildFigure, applyPose, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
-import { uitrustingLook } from "../spel/winkel.js";
+import { uitrustingLook, heelAan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
@@ -37,14 +37,17 @@ export function podium(bg, { onder = false, menu = [] } = {}) {
 // ------------------------------------------------------------------ uiterlijk
 
 export const lookVan = (ch, uitrusting) => ({ ...uitrusting, ch, haar: { id: ch.kapsel, kleur: HAIRCOLORS[ch.haarkleur] }, baard: { id: ch.baard } });
-export const lookSpeler = (s = save, aan = s.aan) => lookVan(s.ch, uitrustingLook(aan, s.verf));
+export const lookSpeler = (s = save, aan = heelAan(s)) => lookVan(s.ch, uitrustingLook(aan, s.verf));
 export const lookTegen = (t) => ({ ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
 
 // ------------------------------------------------------------------ figuren
 
-export function figuur(stage, look, x, yaw) {
-  const f = { rig: buildFigure(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, adem: true, look };
+// grond: y van de voeten (standaard GROND); schaal: kleiner tekenen (verder weg, achter een toonbank)
+export function figuur(stage, look, x, yaw, { grond = GROND, schaal = 1, schaduw = true } = {}) {
+  const f = { rig: buildFigure(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, adem: true, look, grond, schaal };
   f.schaduw = el("div", { className: "shadow" }); f.canvas = el("canvas", { className: "fig" });
+  if (schaal !== 1) { f.canvas.style.transformOrigin = `180px ${VOET}px`; f.canvas.style.transform = `scale(${schaal})`; }
+  if (!schaduw) f.schaduw.style.display = "none";
   stage.append(f.schaduw, f.canvas);
   return f;
 }
@@ -56,9 +59,10 @@ function tekenFiguur(f, now) {
   applyPose(f.rig, p, f.dy);
   f.rig.root.rotation.x = -f.val * 1.45;
   R.draw(f.rig.root, f.canvas, f.yaw, f.flits);
-  f.canvas.style.left = `${Math.round(f.x - 180)}px`; f.canvas.style.top = `${GROND - VOET}px`;
-  f.schaduw.style.left = `${Math.round(f.x - 35 - f.val * 30 * Math.sign(-f.yaw))}px`; f.schaduw.style.top = `${GROND - 7}px`;
-  f.schaduw.style.width = `${70 + f.val * 70}px`;
+  const k = f.schaal ?? 1, gr = f.grond ?? GROND;
+  f.canvas.style.left = `${Math.round(f.x - 180)}px`; f.canvas.style.top = `${gr - VOET}px`;
+  f.schaduw.style.left = `${Math.round(f.x - (35 + f.val * 30 * Math.sign(-f.yaw)) * k)}px`; f.schaduw.style.top = `${gr - 7 * k}px`;
+  f.schaduw.style.width = `${(70 + f.val * 70) * k}px`;
 }
 
 // Tekent de figuren elke frame tot je naar een ander scherm gaat. figs() geeft de lijst.
@@ -82,4 +86,12 @@ export function portret(canvas, look, yaw) {
   const rig = buildFigure(look), h = LENGTE[look.ch?.lengte ?? 1]?.height ?? 1;
   const r = (PORTRET[h] ??= makeRenderer(44, 44, 0.5, 1.6 * h));
   applyPose(rig, POSES.staan); r.draw(rig.root, canvas, yaw);
+}
+
+// Plaatje van een item in de winkel: het hele figuur (of alleen het hoofd voor een helm).
+const PLAATJE = {};
+export function plaatje(canvas, look, hoofd = false) {
+  const rig = buildFigure(look), h = LENGTE[look.ch?.lengte ?? 1]?.height ?? 1;
+  const r = hoofd ? (PLAATJE["h" + h] ??= makeRenderer(64, 64, 0.62, 1.58 * h)) : (PLAATJE[h] ??= makeRenderer(96, 64, 2.25 * h, 0.98 * h));
+  applyPose(rig, POSES.staan); r.draw(rig.root, canvas, 34);
 }

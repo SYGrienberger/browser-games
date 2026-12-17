@@ -5,11 +5,11 @@ import { el, esc, wait, tween, ease, rnd, app } from "../kern/dom.js";
 import { registreer, hier, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { tril } from "../kern/instellingen.js";
-import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTegen, portret, knoppenOnder, GROND } from "../kern/podium.js";
+import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTegen, portret, knoppenOnder, wisselLook, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { POSES, blendPose } from "../spel/figuur.js";
-import { maakStrijder, maakGevecht, doe, kiesActie, opties, BAAN } from "../spel/regels.js";
-import { vechtwaarden } from "../spel/winkel.js";
+import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, opties, BAAN } from "../spel/regels.js";
+import { vechtwaarden, heelAan, naGevecht } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { vrijStand } from "../data/vrijspel.js";
 import { maakHud } from "../ui/hud.js";
@@ -35,12 +35,16 @@ registreer("gevecht", async (gebiedId, n) => {
   const baan = G.baan?.(save, n) ?? BAAN;
   const BREED_W = 64 * (baan + 1);                    // breedte van de wereld in podiumpixels
   const vak = T.vakken ?? { a: 1, b: baan - 2 };
+  const aan = T.naakt ? {} : heelAan(save);
   const g = maakGevecht(
-    maakStrijder({ naam: save.ch.naam, kant: "a", ...vechtwaarden(save, T.naakt ? {} : save.aan), x: vak.a }),
-    maakStrijder({ naam: T.naam, kant: "b", wapen: T.uitrusting.wapen.id, ...T.stats, x: vak.b }), Math.random, baan);
+    maakStrijder({ naam: save.ch.naam, kant: "a", ...vechtwaarden(save, aan), x: vak.a }),
+    tegenStrijder(T, vak.b), Math.random, baan);
+  // wat er van je pantser over is, gaat mee terug naar het kamp (de smid kan het repareren)
+  let bijgewerkt = false;
+  const slijtage = () => { if (!bijgewerkt && !T.naakt) { bijgewerkt = true; naGevecht(save, g.a, aan); bewaar(); } };
   const onder = knoppenOnder();
   // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
-  const opgeven = () => { save.verlies++; if (n === "vrij") vrijStand(save, gebiedId).p++; bewaar(); ga("kamp", gebiedId); };
+  const opgeven = () => { slijtage(); save.verlies++; if (n === "vrij") vrijStand(save, gebiedId).p++; bewaar(); ga("kamp", gebiedId); };
   const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
   // de wereld (achtergrond + figuren + vonken) hangt onder een camera
@@ -49,6 +53,12 @@ registreer("gevecht", async (gebiedId, n) => {
   Object.assign(bg.style, { inset: "auto", left: "0px", top: `${GROND - GROND * k}px`, width: `${BREED_W}px`, height: `${360 * k}px` });
   wereld.append(bg); stage.prepend(wereld);
   const F = { a: figuur(wereld, T.naakt ? lookVan(save.ch, {}) : lookSpeler(), -60, 62), b: figuur(wereld, lookTegen(T), BREED_W + 60, -62) };
+  // wat er in het gevecht is afgevallen (pantser, helm), per kant
+  const weg = { a: [], b: [] };
+  const lookZonder = (w) => {
+    if (w === "a") return T.naakt ? lookVan(save.ch, {}) : lookSpeler(save, { ...aan, ...Object.fromEntries(weg.a.map((p) => [p, `geen-${p}`])) });
+    const l = lookTegen(T); for (const p of weg.b) delete l[p]; return l;
+  };
   const figs = [F.a, F.b];
   const cam = { s: 640 / BREED_W, x: BREED_W / 2 };
   function camera() {
@@ -124,6 +134,9 @@ registreer("gevecht", async (gebiedId, n) => {
       else if (e.type === "rust") { const f = F[e.wie]; await naarPose(f, "uitpuffen", 300); fx(f.x, GROND - 170, `+${e.erbij} ⚡`, "groen"); await wait(350); await naarPose(f, rustPose(e.wie), 300); }
       else if (e.type === "publiek") { publiekGeluid(e); roep(G.publiekTekst?.() ?? e.tekst); if (Math.abs(e.delta) >= 10 || e.tekst.includes("Kritieke")) confetti(Math.min(60, 10 + Math.abs(e.delta) * 2)); }
       else if (e.type === "ko") await ko(e);
+      else if (e.type === "pantserweg") await pantserWeg(e);
+      else if (e.type === "verdoofd") { const f = F[e.wie]; fx(f.x, GROND - 215, "VERDOOFD!", "geel"); sterretjes(f); await wait(250); }
+      else if (e.type === "suf") { const f = F[e.wie]; sterretjes(f); fx(f.x, GROND - 190, "SLAAT EEN BEURT OVER", "grijs"); await tween(700, (t) => { f.pose = blendPose(POSES.staan, POSES.uitpuffen, Math.sin(t * Math.PI)); f.dy = 0; }); await naarPose(f, rustPose(e.wie), 200); }
       hudBij();
     }
   }
@@ -202,6 +215,22 @@ registreer("gevecht", async (gebiedId, n) => {
     f.x = x0;
     if (g[dw].hp > 0) await naarPose(d, rustPose(dw), 240);
   }
+  // een stuk pantser valt eraf: van het figuur af, met wat vonken en een klap op de grond
+  async function pantserWeg(e) {
+    const f = F[e.wie];
+    weg[e.wie].push(e.plek);
+    wisselLook(f, lookZonder(e.wie));
+    S.speel("blok", { vol: 1, toon: 0.7 }); schud();
+    vonken(f.x, GROND - (e.plek === "helm" ? 170 : 110), ["#c3cbd4", "#7d8794", "#fff"], 18, 1.2);
+    fx(f.x, GROND - 230, `${e.naam.toUpperCase()} KAPOT!`, "rood");
+    await wait(350);
+  }
+  function sterretjes(f) {
+    for (let i = 0; i < 5; i++) {
+      const v = el("div", { className: "ster", textContent: "★" }); wereld.append(v);
+      tween(900, (t) => { const a = t * Math.PI * 3 + (i / 5) * Math.PI * 2; v.style.left = `${f.x + Math.cos(a) * 22 - 4}px`; v.style.top = `${GROND - 180 + Math.sin(a) * 6}px`; v.style.opacity = 1 - t * t; }).then(() => v.remove());
+    }
+  }
   async function ko(e) {
     const f = F[e.wie], w = F[e.winnaar];
     f.adem = false;
@@ -251,8 +280,8 @@ registreer("gevecht", async (gebiedId, n) => {
   hudBij();
   await (G.intro ? G.intro(ctx) : ctx.standaardIntro());
   while (!g.klaar && actief()) {
-    banner.textContent = "JOUW BEURT";
-    const a = await kiesSpeler();
+    banner.textContent = g.a.verdoofd ? "JE BENT VERDOOFD" : "JOUW BEURT";
+    const a = g.a.verdoofd ? (await wait(500), "rust") : await kiesSpeler();
     banner.textContent = "";
     await speel(doe(g, a));
     if (g.klaar || !actief()) break;
@@ -263,6 +292,7 @@ registreer("gevecht", async (gebiedId, n) => {
   if (!actief()) return;
   banner.textContent = "";
   const gewonnen = g.klaar === "a";
+  slijtage();
   wait(900).then(() => S.speel(gewonnen ? "winst" : "verlies", { vol: 0.8 }));
   await G.uitslag(ctx, gewonnen);
 });

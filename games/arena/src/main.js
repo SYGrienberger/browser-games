@@ -2,7 +2,7 @@
 //   kern/      router (schermen), opslag + exportcode, instellingen, geluid, podium, verteller
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
-//   schermen/  titel, proloog, maker, kamp, reis (kaart), gevecht, meer
+//   schermen/  titel, proloog, maker, kamp, winkel, reis (kaart), gevecht, meer
 //   ui/        de HUD tijdens een gevecht
 import "./style.css";
 import { ga, scherm } from "./kern/schermen.js";
@@ -11,6 +11,7 @@ import { nieuwKarakter } from "./schermen/maker.js";
 import "./schermen/titel.js";
 import "./schermen/proloog.js";
 import "./schermen/kamp.js";
+import "./schermen/winkel.js";
 import "./schermen/reis.js";
 import "./schermen/gevecht.js";
 import "./schermen/meer.js";
@@ -22,18 +23,22 @@ bijBewaren(toonBeurs);
 bijVervangen((s) => { toonBeurs(s); if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
-// &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer
+// &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer,
+// &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot)
 const q = new URLSearchParams(location.search);
 if (DEMO) {
   const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : 4;
   zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) } }));
   if (q.has("sterk")) save.training = { kracht: 8, hp: 5, beh: 3 };
+  if (q.has("pantser")) { save.bezit.push("leer", "kap"); Object.assign(save.aan, { pantser: "leer", helm: "kap" }); }
+  if (q.has("kapot")) { save.bezit.push("leer", "kap"); Object.assign(save.aan, { pantser: "leer", helm: "kap" }); save.slijt = { leer: 0, kap: 7 }; }
   toonBeurs();
   if (q.has("kaart")) ga("reis");
   else if (q.has("verhaal")) ga("proloog");
   else if (q.has("meer")) ga("meer", "kamp");
   else if (q.has("bos")) ga("gevecht", "woud", 0);
   else if (q.has("woud") && !q.has("kamp")) ga("gevecht", "woud", woud);
+  else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
   else if (q.has("kamp")) ga("kamp", q.get("kamp") || null);
   else if (q.has("vrij")) ga("gevecht", q.get("vrij") || "noviomagus", "vrij");
   else ga("gevecht", "noviomagus");

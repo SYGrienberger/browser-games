@@ -46,3 +46,20 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 - Elk gebied heeft een verhaal van vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`). Elk heeft een eigen stem (`stem`), een `intro` en `na` (wat ze zeggen nadat je ze voor het eerst verslaat).
 - Vrij spel (`data/vrijspel.js`): eindeloos vechten tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied, en per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
 - Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `data/gebied/gemeen.js`.
+
+## Winkels, wapens en pantser
+
+- `data/winkels.js`: per gebied een smid, kleermaakster en restaurant (nog dicht), met interieur
+  (`public/bg/winkel/*.webp`), de plek van de toonbank en de verkoper. Elke verkoper heeft een
+  uiterlijk en 15 ingesproken regels: welkom (5), niks (3, als je de vorige keer niks kocht),
+  gekocht (3), duur (2) en dag (2). Elke regel moet uniek zijn: de opname hangt aan de tekst.
+- `schermen/winkel.js`: het winkelscherm (`ga("winkel", gebied, "smid" | "kleermaker")`). De
+  verkoper staat kleiner achter de toonbank; de toonbank is een uitsnede van de achtergrond die
+  over hem heen ligt.
+- `spel/winkel.js`: de items. `waar` zegt in welke gebieden iets te koop is, `tab` onder welk
+  tabblad. Slijtage van pantser staat in `save.slijt` (item-id → wat er over is).
+- `spel/regels.js`: `WAPENS` (snij/stomp, doorboren, pantser breken, door schild, kritiek,
+  verdoven) en `PANTSER` (dekking, stevig, zit, duur). Een treffer valt op een stuk pantser of
+  niet, het stuk slijt en valt er op 0 af (gebeurtenis `pantserweg`). Verdoofd: `verdoofd`, en
+  de volgende beurt `suf`.
+- Demo: `?demo&winkel=woud:smid`, `&pantser` (leer en kap aan), `&kapot` (en kapot).

@@ -2,9 +2,9 @@
 // elk gevecht eindigt, de eerste tegenstander is te verslaan, de laatste niet zonder meer,
 // en met training en betere uitrusting uit het kamp lukt dat wel.
 import fs from "node:fs";
-import { maakStrijder, maakGevecht, doe, kiesActie } from "../src/spel/regels.js";
+import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, WAPENS, PANTSER } from "../src/spel/regels.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
-import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, uitrustingLook } from "../src/spel/winkel.js";
+import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, uitrustingLook, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
 import { bosman, WOUD, woudTegen, STAD } from "../src/data/verhaal.js";
 import { PLEKKEN, route } from "../src/data/kaart.js";
 
@@ -17,7 +17,7 @@ function winkans(save, n, N = 1500, naakt = false, baan = 9) {
   const me = vechtwaarden(save, naakt ? {} : save.aan), t = typeof n === "object" ? n : n === "bos" ? bosman(save, uitrustingLook) : typeof n === "string" ? woudTegen(+n.slice(5), save, uitrustingLook) : STAD[n];
   let winst = 0;
   for (let i = 0; i < N; i++) {
-    const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), maakStrijder({ naam: t.naam, kant: "b", wapen: t.uitrusting.wapen.id, ...t.stats, x: baan - 2 }), rnd, baan);
+    const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), tegenStrijder(t, baan - 2), rnd, baan);
     let stappen = 0;
     while (!g.klaar && stappen++ < 600) doe(g, kiesActie(g, g.beurt));
     if (!g.klaar) { faal(`gevecht tegen ${t.naam} eindigt niet`); return 0; }
@@ -97,6 +97,64 @@ const vrij0 = Math.round(Array.from({ length: 12 }, (_, p) => winkans(geoefend, 
 const vrij20 = Math.round(Array.from({ length: 12 }, (_, p) => winkans(ervaren, vs(20, p), 200)).reduce((a, b) => a + b) / 12);
 console.log(`  vrij spel in Noviomagus: geoefende strijder ${vrij0}%, ervaren strijder na 20 vrije overwinningen (×${vrijGroei(20).toFixed(2)}) ${vrij20}%`);
 if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaar met de baas van het woud");
+
+// wapens en pantser: elk wapen bestaat als plaatje, knotsen zijn beter tegen zwaar pantser dan zwaarden
+{
+  const fig = fs.readFileSync(new URL("../src/spel/figuur.js", import.meta.url), "utf8");
+  const heeft = (id) => new RegExp(`\\b${id}: \\{ naam:`).test(fig);
+  for (const id of Object.keys(WAPENS)) if (!heeft(id)) faal(`wapen ${id} heeft geen plaatje in spel/figuur.js`);
+  for (const id of Object.keys(PANTSER)) if (!heeft(id)) faal(`pantser ${id} heeft geen plaatje in spel/figuur.js`);
+  for (const i of ITEMS) if (i.slot === "wapen" && !WAPENS[i.look.id]) faal(`item ${i.id} heeft geen wapenwaarden`);
+  for (const i of ITEMS) if (!i.waar?.length) faal(`item ${i.id} ligt in geen enkele winkel`);
+  for (const g of ["woud", "noviomagus"]) for (const w of ["smid", "kleermaker"]) if (ITEMS.filter((i) => i.winkel === w && i.waar.includes(g) && i.prijs > 0).length < 5) faal(`te weinig te koop bij de ${w} in ${g}`);
+  // gemiddelde schade van een normale klap op een legionair met lorica (zonder publiek)
+  const legionair = { naam: "L", uitrusting: { pantser: { id: "lorica" }, helm: { id: "galea" } }, stats: { hp: 9999, sta: 999, kracht: 4, beh: 4, charisma: 0, blok: 0.45 } };
+  const gem = (wapen) => {
+    let tot = 0, n = 0;
+    for (let i = 0; i < 4000; i++) {
+      const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen, kracht: 4, beh: 30, x: 3 }), tegenStrijder(legionair, 4), rnd);
+      const ev = doe(g, "normaal").find((e) => e.type === "aanval" && e.raak); if (ev) { tot += ev.schade; n++; }
+    }
+    return tot / n;
+  };
+  const d = Object.fromEntries(["gladius", "spatha", "knots", "vleugel", "framea"].map((w) => [w, gem(w)]));
+  console.log(`  gemiddelde klap op lorica + galea: ${Object.entries(d).map(([w, v]) => `${w} ${v.toFixed(1)}`).join(", ")}`);
+  if (d.vleugel <= d.gladius) faal("een vleugelknots doet tegen lorica niet meer dan een gladius");
+  // pantser slijt en valt eraf
+  const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen: "vleugel", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "leer" } } }, 4), rnd);
+  let af = false;
+  for (let i = 0; i < 80 && !af; i++) { g.beurt = "a"; g.a.sta = 99; af = doe(g, "zwaar").some((e) => e.type === "pantserweg"); }
+  if (!af) faal("pantser valt er nooit af");
+  if (g.b.stukken.length) faal("afgevallen pantser zit er nog");
+  // slijtage gaat mee naar het kamp; kapot pantser telt niet en de smid repareert het
+  const s = vulAan({}); s.bezit.push("leer"); s.aan.pantser = "leer";
+  naGevecht(s, { stukken: [] }); if (!kapot(s, "leer")) faal("afgevallen pantser is na het gevecht niet kapot");
+  if (vechtwaarden(s, heelAan(s)).stukken.length) faal("kapot pantser beschermt nog");
+  if (reparatiePrijs(s, "leer") !== Math.ceil(ITEM.leer.prijs / 2)) faal("reparatie van kapot pantser kost niet de helft");
+  repareer(s, "leer"); if (kapot(s, "leer") || vechtwaarden(s).stukken.length !== 1) faal("repareren werkt niet");
+  // verdoofd: je slaat een beurt over
+  const v = maakGevecht(maakStrijder({ naam: "A", kant: "a", x: 3 }), maakStrijder({ naam: "B", kant: "b", x: 4 }), rnd);
+  v.a.verdoofd = true; const ev = doe(v, "zwaar");
+  if (ev[0]?.type !== "suf" || v.beurt !== "b") faal("verdoofd slaat geen beurt over");
+}
+// elke verkoper heeft 15 regels met een opname
+{
+  const { VERKOPERS, WINKELS } = await import("../src/data/winkels.js");
+  const h = (t) => { let x = 5381; for (const c of t) x = ((x * 33) ^ c.codePointAt(0)) >>> 0; return x.toString(36); };
+  const heb = new Set(JSON.parse(fs.readFileSync(new URL("../src/data/stemmen.json", import.meta.url), "utf8")));
+  const alle = [];
+  for (const [id, V] of Object.entries(VERKOPERS)) {
+    const r = ["welkom", "niks", "gekocht", "duur", "dag"].flatMap((k) => V[k]);
+    if (r.length !== 15) faal(`${V.naam} heeft ${r.length} regels in plaats van 15`);
+    for (const t of r) if (!heb.has(h(t))) faal(`geen opname voor ${V.naam}: "${t}"`);
+    alle.push(...r);
+  }
+  if (new Set(alle.map(h)).size !== alle.length) faal("twee verkopers delen een regel (en dus een opname)");
+  for (const [g, W] of Object.entries(WINKELS)) for (const w of ["smid", "kleermaker"]) {
+    if (!VERKOPERS[W[w]?.verkoper]) faal(`${g} heeft geen verkoper bij de ${w}`);
+    if (!fs.existsSync(new URL(`../public${W[w].bg}`, import.meta.url))) faal(`achtergrond ${W[w].bg} bestaat niet`);
+  }
+}
 
 // grotere arena's (11 en 13 vakken): gevechten eindigen nog steeds
 for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam} op ${baan} vakken: ${winkans(nieuw, 1, 800, false, baan)}%`);

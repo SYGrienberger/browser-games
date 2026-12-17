@@ -9,13 +9,48 @@
 
 export const BAAN = 9;
 
+// Wapens per soort (cat):
+//   speer  lang bereik (2 vakken), snijdend, gewone schade
+//   zwaard hogere schade, maar pantser houdt snijwerk goed tegen (mes: kort en vaak kritiek)
+//   knots  minder schade, maar stomp: gaat door pantser heen, sloopt het en komt beter door een schild
+//   bijl   ertussenin
+// snij: deel van de klap dat snijdt (de rest is stomp). Pantser houdt snijwerk ×1,25 tegen, stomp ×0,5.
+// door: deel van het pantser dat genegeerd wordt (armor piercing)
+// breek: slijtage aan pantser per treffer (armor knocking); schild: deel van een blok dat het wapen breekt
+// krit: kans op een kritieke treffer, verdoof: kans dat de ander een beurt overslaat
 export const WAPENS = {
-  framea: { naam: "Framea", schade: [6, 10], bereik: 2, soort: "steek" },
-  gladius: { naam: "Gladius", schade: [6, 11], bereik: 1, soort: "steek" },
-  bijl: { naam: "Bijl", schade: [8, 13], bereik: 1, soort: "slag" },
-  knots: { naam: "Knots", schade: [7, 12], bereik: 1, soort: "slag" },
-  geen: { naam: "Vuisten", schade: [2, 4], bereik: 1, soort: "steek" },
+  geen: { naam: "Vuisten", cat: "vuist", schade: [2, 4], bereik: 1, soort: "steek", snij: 0, door: 0, breek: 0.5, schild: 0, krit: 0.03, verdoof: 0.04 },
+  framea: { naam: "Framea", cat: "speer", schade: [6, 10], bereik: 2, soort: "steek", snij: 0.9, door: 0.1, breek: 1, schild: 0, krit: 0.04, verdoof: 0.02 },
+  ever: { naam: "Everspeer", cat: "speer", schade: [6, 11], bereik: 2, soort: "steek", snij: 0.9, door: 0.15, breek: 1.5, schild: 0, krit: 0.05, verdoof: 0.03 },
+  hasta: { naam: "Hasta", cat: "speer", schade: [7, 11], bereik: 2, soort: "steek", snij: 0.9, door: 0.2, breek: 1, schild: 0.05, krit: 0.05, verdoof: 0.02 },
+  pilum: { naam: "Pilum", cat: "speer", schade: [7, 12], bereik: 2, soort: "steek", snij: 0.8, door: 0.5, breek: 2, schild: 0.15, krit: 0.06, verdoof: 0.02 },
+  seax: { naam: "Seax", cat: "zwaard", schade: [6, 11], bereik: 1, soort: "steek", snij: 1, door: 0.05, breek: 1, schild: 0, krit: 0.1, verdoof: 0.01 },
+  pugio: { naam: "Pugio", cat: "zwaard", schade: [6, 10], bereik: 1, soort: "steek", snij: 1, door: 0.25, breek: 1, schild: 0, krit: 0.15, verdoof: 0.01 },
+  gladius: { naam: "Gladius", cat: "zwaard", schade: [7, 12], bereik: 1, soort: "steek", snij: 1, door: 0.15, breek: 1, schild: 0, krit: 0.08, verdoof: 0.02 },
+  spatha: { naam: "Spatha", cat: "zwaard", schade: [8, 14], bereik: 1, soort: "slag", snij: 1, door: 0.1, breek: 1.5, schild: 0.05, krit: 0.08, verdoof: 0.03 },
+  knots: { naam: "Knots", cat: "knots", schade: [5, 10], bereik: 1, soort: "slag", snij: 0, door: 0.1, breek: 4, schild: 0.35, krit: 0.04, verdoof: 0.1 },
+  hamer: { naam: "Smidshamer", cat: "knots", schade: [6, 10], bereik: 1, soort: "slag", snij: 0, door: 0.15, breek: 5, schild: 0.4, krit: 0.04, verdoof: 0.14 },
+  vleugel: { naam: "Vleugelknots", cat: "knots", schade: [6, 11], bereik: 1, soort: "slag", snij: 0.1, door: 0.3, breek: 6, schild: 0.45, krit: 0.05, verdoof: 0.14 },
+  bijl: { naam: "Bijl", cat: "bijl", schade: [8, 13], bereik: 1, soort: "slag", snij: 0.6, door: 0.15, breek: 3, schild: 0.3, krit: 0.06, verdoof: 0.06 },
 };
+// Pantser en helmen (look-id): dekking = kans dat een treffer erop valt, stevig = hoeveel schade
+// het tegenhoudt, zit = hoe goed het blijft zitten (minder slijtage), duur = hoeveel het kan hebben.
+// Op 0 valt het eraf en beschermt het niet meer, tot de smid het repareert.
+export const PANTSER = {
+  leer: { naam: "Leren borststuk", plek: "pantser", dekking: 0.6, stevig: 2, zit: 0.5, duur: 30 },
+  malien: { naam: "Maliënkolder", plek: "pantser", dekking: 0.8, stevig: 2.5, zit: 0.8, duur: 45 },
+  lorica: { naam: "Lorica", plek: "pantser", dekking: 0.75, stevig: 3.5, zit: 0.6, duur: 55 },
+  kap: { naam: "Leren kap", plek: "helm", dekking: 0.2, stevig: 1, zit: 0.5, duur: 16 },
+  wolf: { naam: "Wolfskop", plek: "helm", dekking: 0.22, stevig: 1, zit: 0.3, duur: 16 },
+  brons: { naam: "Bronzen helm", plek: "helm", dekking: 0.25, stevig: 2, zit: 0.6, duur: 26 },
+  galea: { naam: "Galea", plek: "helm", dekking: 0.3, stevig: 3, zit: 0.8, duur: 36 },
+};
+// tegen pantser: hoe goed het snijwerk of stomp werk tegenhoudt
+const PANTSER_SNIJ = 1.25, PANTSER_STOMP = 0.5;
+// Een stuk pantser voor in een gevecht (duur: wat er nog van over is).
+export const stuk = (id, duur) => ({ id, ...PANTSER[id], max: PANTSER[id].duur, duur: duur ?? PANTSER[id].duur });
+// Gemiddelde bescherming van een set stukken (om te laten zien), met een gewone snijklap.
+export const bescherming = (stukken) => Math.round(stukken.filter((s) => s.duur > 0).reduce((t, s) => t + s.dekking * s.stevig, 0) * 10) / 10;
 
 export const AANVALLEN = {
   snel: { naam: "Snel", kans: 0.85, maal: 0.6, kost: 8 },
@@ -23,9 +58,17 @@ export const AANVALLEN = {
   zwaar: { naam: "Zwaar", kans: 0.5, maal: 1.7, kost: 24 },
 };
 
-export function maakStrijder({ naam, kant, wapen = "framea", hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, blok = 0.45, x }) {
+export function maakStrijder({ naam, kant, wapen = "framea", hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, blok = 0.45, stukken = [], x }) {
   // blok: welk deel van de schade nog doorkomt als je verdedigt (hangt af van je schild)
-  return { naam, kant, wapen, hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, verdedigt: false };
+  // pantser: vaste bescherming overal; stukken: pantser en helm die kunnen slijten en afvallen
+  if (!WAPENS[wapen]) wapen = "geen";
+  return { naam, kant, wapen, hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, verdedigt: false, verdoofd: false,
+    stukken: stukken.filter((s) => s.duur > 0).map((s) => ({ ...s })) };
+}
+// Een tegenstander uit de data: zijn pantser en helm (uitrusting) worden echte stukken.
+export function tegenStrijder(T, x, kant = "b") {
+  const stukken = ["pantser", "helm"].map((p) => T.uitrusting?.[p]?.id).filter((id) => PANTSER[id]).map((id) => stuk(id));
+  return maakStrijder({ naam: T.naam, kant, wapen: T.uitrusting?.wapen?.id ?? "geen", ...T.stats, pantser: 0, stukken, x });
 }
 
 export const REN = { vakken: 3, kost: 12 };
@@ -81,6 +124,13 @@ export function doe(g, actie) {
   if (g.klaar) return [];
   const w = g.beurt, me = g[w], hijW = ander(g, w), hij = g[hijW], ev = [], R = g.rnd;
   me.verdedigt = false;
+  if (me.verdoofd) {
+    // verdoofd: deze beurt sla je over (wel wat op adem komen)
+    me.verdoofd = false; me.sta = Math.min(me.maxSta, me.sta + 5);
+    ev.push({ type: "suf", wie: w });
+    g.beurt = hijW; if (w === "b") g.ronde++;
+    return ev;
+  }
   // elke beurt een beetje op adem komen; het publiek mee hebben geeft vleugels
   const bij = 5 + (gunst(g, w) > 0.5 ? 3 : 0);
   me.sta = Math.min(me.maxSta, me.sta + bij);
@@ -124,14 +174,36 @@ export function doe(g, actie) {
     const raak = R() < trefkans(g, w, actie);
     const e = { type: "aanval", wie: w, soort: actie, wapen: W.soort, raak, schade: 0, crit: false, geblokt: false };
     if (raak) {
-      let s = (W.schade[0] + R() * (W.schade[1] - W.schade[0])) * A.maal + me.kracht * 0.5 - hij.pantser;
+      let s = (W.schade[0] + R() * (W.schade[1] - W.schade[0])) * A.maal + me.kracht * 0.5;
+      // waar valt de klap? eerst de helm (klein), dan het borstpantser
+      const st = hij.stukken.slice().sort((a, b) => a.dekking - b.dekking).find((p) => R() < p.dekking);
+      const tegen = (W.snij * PANTSER_SNIJ + (1 - W.snij) * PANTSER_STOMP) * (1 - W.door);
+      s -= hij.pantser + (st ? st.stevig * tegen : 0);
       s *= 1 + 0.3 * Math.max(0, gunst(g, w));
-      if (gunst(g, w) >= 1) { e.crit = true; s *= 1.6; g.publiek = w === "a" ? 50 : -50; }
-      if (hij.verdedigt) { e.geblokt = true; s *= hij.blok; }
+      let volMeter = false;
+      if (gunst(g, w) >= 1) { e.crit = volMeter = true; g.publiek = w === "a" ? 50 : -50; }
+      else if (R() < W.krit) e.crit = true;
+      if (e.crit) s *= 1.6;
+      // een schild vangt een deel op; knotsen en bijlen slaan er beter doorheen
+      if (hij.verdedigt) { e.geblokt = true; s *= 1 - (1 - hij.blok) * (1 - W.schild); }
       e.schade = Math.max(1, Math.round(s));
       hij.hp = Math.max(0, hij.hp - e.schade);
+      if (st) {
+        // slijtage: stomp werk en zware klappen slopen het meest; goed zittend pantser minder
+        e.stuk = st.id;
+        st.duur = Math.max(0, st.duur - W.breek * A.maal * (1.4 - st.zit) * (e.geblokt ? 0.4 : 1));
+      }
       ev.push(e);
-      if (e.crit) ev.push({ type: "publiek", publiek: g.publiek, delta: 0, tekst: "Kritieke treffer! Het publiek ontploft!" });
+      if (st && st.duur <= 0) {
+        hij.stukken = hij.stukken.filter((p) => p !== st);
+        ev.push({ type: "pantserweg", wie: hijW, plek: st.plek, id: st.id, naam: st.naam });
+        schuifPubliek(g, w, 8, ev, `${hij.naam} verliest zijn ${st.naam.toLowerCase()}!`);
+      }
+      if (!e.geblokt && hij.hp > 0 && R() < W.verdoof * (actie === "zwaar" ? 1.5 : 1)) {
+        hij.verdoofd = true; ev.push({ type: "verdoofd", wie: hijW });
+      }
+      if (volMeter) ev.push({ type: "publiek", publiek: g.publiek, delta: 0, tekst: "Kritieke treffer! Het publiek ontploft!" });
+      else if (e.crit) schuifPubliek(g, w, Math.round(e.schade * 1.6) + 10, ev, "Kritieke treffer! Het publiek ontploft!");
       else if (e.geblokt) schuifPubliek(g, hijW, 4, ev, `${hij.naam} vangt de klap op!`);
       else schuifPubliek(g, w, Math.round(e.schade * 1.6 + (actie === "zwaar" ? 8 : 0)), ev, actie === "zwaar" ? "Wat een klap! Het publiek brult!" : "Raak! Het publiek juicht.");
     } else {
