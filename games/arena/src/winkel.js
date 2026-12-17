@@ -68,6 +68,7 @@ export function vulAan(save) {
   save.aan ??= { wapen: "framea", schild: "rond", pantser: "geen-pantser", helm: "geen-helm", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "geen-mantel", sieraad: "geen-sieraad" };
   save.verf ??= { boven: "#3f8f46", trim: "#d9b44a", onder: "#d9b44a", mantel: "#7a4a26", schild: "#3f8f46", schild2: "#d9b44a", patroon: "half" };
   save.training ??= {};
+  save.woud ??= 1;      // volgende tegenstander in het woud (gebied 1); WOUD.length = baas verslagen, arena open
   return save;
 }
 

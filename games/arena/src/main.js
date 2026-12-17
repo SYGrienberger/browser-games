@@ -5,7 +5,8 @@ import { maakStrijder, maakGevecht, doe, kiesActie, opties, AANVALLEN, WAPENS } 
 import { TEGENSTANDERS, tegenstander } from "./tegenstanders.js";
 import { ITEMS, ITEM, SLOTS, VERF, TRAINING, trainPrijs, vulAan, uitrustingLook, vechtwaarden } from "./winkel.js";
 import { PATTERNS } from "./figuur.js";
-import { PROLOOG, BOS, bosman, RONSELAAR } from "./verhaal.js";
+import { PROLOOG, BOS, BAAS, WOUD, woudTegen, RONSELAAR } from "./verhaal.js";
+import { maakHud } from "./hud.js";
 
 const app = document.getElementById("app");
 const el = (tag, attrs = {}, ...kids) => { const e = Object.assign(document.createElement(tag), attrs); e.append(...kids.filter((k) => k != null && k !== false)); return e; };
@@ -24,14 +25,14 @@ function tween(ms, f) {
 const KEY = "arena.v1";
 const DEMO = new URLSearchParams(location.search).has("demo");   // ?demo=0..2: meteen een gevecht, zonder op te slaan
 const NAMEN = ["Brinno", "Civilis", "Verax", "Flavus", "Gannascus", "Chariovalda", "Hrodo", "Hulda", "Wigbert", "Sjoerd"];
-let save = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.ch) s.verhaal ??= "klaar"; return s?.ch ? vulAan(s) : null; } catch { return null; } })();
+let save = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.ch) { s.verhaal ??= "klaar"; s.woud ??= s.verhaal === "klaar" ? WOUD.length : 1; } return s?.ch ? vulAan(s) : null; } catch { return null; } })();
 function bewaar() { if (DEMO) return; save.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); window.GGAccount?.changed(); toonBeurs(); }
 function toonBeurs() { document.getElementById("beurs").textContent = save?.ch ? `${save.goud} sestertii · ${save.winst} gewonnen` : ""; }
 const startAccount = () => window.GGAccount?.init({
   game: "arena", badge: false,
   snapshot: () => save ?? {},
   merge: (srv) => {
-    if (srv?.ch && (!save?.ch || (srv.t ?? 0) > (save.t ?? 0))) { srv.verhaal ??= "klaar"; save = vulAan(srv); localStorage.setItem(KEY, JSON.stringify(save)); toonBeurs(); if (scherm === "titel") titel(); if (scherm === "kamp") kamp(); }
+    if (srv?.ch && (!save?.ch || (srv.t ?? 0) > (save.t ?? 0))) { srv.verhaal ??= "klaar"; srv.woud ??= srv.verhaal === "klaar" ? WOUD.length : 1; save = vulAan(srv); localStorage.setItem(KEY, JSON.stringify(save)); toonBeurs(); if (scherm === "titel") titel(); if (scherm === "kamp") kamp(); }
     return save ?? srv ?? {};
   },
 });
@@ -154,10 +155,10 @@ function titel() {
   let figs = [];
   if (save?.ch) {
     const f = figuur(stage, lookSpeler(), 200, 35); figs = [f];
-    const t = tegenstander(save.tegen);
+    const t = volgendeTegen();
     stage.append(el("div", { className: "kaart", innerHTML: `<b>${esc(save.ch.naam)}</b>Overwinningen: ${save.winst}<br>Verloren: ${save.verlies}<br>Sestertii: ${save.goud}<br><br>Volgende tegenstander:<br><span style="color:#e8b830">${esc(t.naam)}</span>` }));
     if (save.verhaal !== "klaar") menu.append(el("button", { className: "hoofd", textContent: "Verder met het verhaal", onclick: () => gevecht({ proloog: true }) }), el("button", { textContent: "Opnieuw beginnen", onclick: () => proloog() }));
-    else menu.append(el("button", { className: "hoofd", textContent: "Naar het kamp", onclick: () => kamp() }), el("button", { textContent: "⚔ Meteen ten strijde", onclick: () => gevecht() }));
+    else menu.append(el("button", { className: "hoofd", textContent: "Naar het kamp", onclick: () => kamp() }), el("button", { textContent: "⚔ Meteen ten strijde", onclick: () => volgendGevecht() }));
   } else {
     const f = figuur(stage, lookTegen(TEGENSTANDERS[2]), 470, -35); figs = [f];
     menu.append(el("button", { className: "hoofd", textContent: "Nieuw verhaal", onclick: () => proloog() }));
@@ -216,6 +217,9 @@ function maker(opts = {}) {
   tick();
 }
 const rnd = (n) => Math.floor(Math.random() * n);
+const arenaOpen = () => (save.woud ?? 1) >= WOUD.length;
+const volgendGevecht = () => (arenaOpen() ? gevecht() : gevecht({ woud: save.woud }));
+const volgendeTegen = () => (arenaOpen() ? tegenstander(save.tegen) : woudTegen(save.woud, save, uitrustingLook));
 
 // ------------------------------------------------------------------ kamp: smid, kleermaker, training
 
@@ -234,7 +238,7 @@ function kamp(open = null) {
 
   // houten bordjes in het kamp
   const bord = (tekst, x, y, doel) => { const b = el("button", { className: "bord", textContent: tekst, onclick: () => kies(doel) }); b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return b; };
-  const borden = { smid: bord("SMID", 118, 176, "smid"), training: bord("TRAINING", 330, 212, "training"), kleermaker: bord("KLEERMAKER", 504, 176, "kleermaker"), arena: bord("ARENA →", 548, 318, "arena") };
+  const borden = { smid: bord("SMID", 118, 176, "smid"), training: bord("TRAINING", 330, 212, "training"), kleermaker: bord("KLEERMAKER", 504, 176, "kleermaker"), kaart: bord("OP PAD →", 548, 318, "kaart") };
   const naam = el("div", { className: "kampnaam", textContent: `KAMP VAN ${save.ch.naam.toUpperCase()}` });
   stage.append(naam);
   const fxK = (tekst, kleur) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${f.x}px`; e.style.top = `${GROND - 190}px`; stage.append(e); setTimeout(() => e.remove(), 950); };
@@ -243,8 +247,7 @@ function kamp(open = null) {
   app.replaceChildren(wrap, el("div", { className: "kampgrid" }, info, paneel));
 
   function kies(doel) {
-    if (doel === "arena") return gevecht();
-    winkel = doel; tab = doel === "training" ? null : SLOTS[doel][0][0]; pas = null; herbouw(); teken();
+    winkel = doel; tab = SLOTS[doel]?.[0][0] ?? null; pas = null; herbouw(); teken();
     paneel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   // statistieken, met wat er verandert als je het gepaste item aantrekt
@@ -260,10 +263,10 @@ function kamp(open = null) {
       ${rij("blok", "Schild", BLOKTEKST)}</table>
       <div class="geld">${save.goud} sestertii</div>
       <div class="stand">${save.winst} gewonnen · ${save.verlies} verloren</div>
-      <button class="hoofd grootknop" id="naarArena">⚔ Naar de arena</button>
-      <div class="volgende">tegen ${esc(tegenstander(save.tegen).naam)}</div>
+      <button class="hoofd grootknop" id="naarArena">⚔ Op pad</button>
+      <div class="volgende">${arenaOpen() ? "De arena" : "Het woud"}: ${esc(volgendeTegen().naam)}</div>
       <button id="spiegel">Uiterlijk aanpassen</button>`;
-    info.querySelector("#naarArena").onclick = () => gevecht();
+    info.querySelector("#naarArena").onclick = () => kies("kaart");
     info.querySelector("#spiegel").onclick = () => maker();
   }
   function teken() {
@@ -272,11 +275,12 @@ function kamp(open = null) {
     if (!winkel) {
       paneel.replaceChildren(el("div", { className: "welkom" },
         el("b", { textContent: "WELKOM IN HET KAMP" }),
-        el("p", { textContent: "Hier geef je je sestertii uit. Bij de smid koop je wapens, schilden, pantser en helmen. De kleermaker heeft kleding, mantels en sieraden, en verft alles in jouw kleuren. Bij de training word je sterker." }),
-        el("div", { className: "row" }, ...[["smid", "Smid"], ["kleermaker", "Kleermaker"], ["training", "Training"]].map(([d, t]) => el("button", { textContent: t, onclick: () => kies(d) })))));
+        el("p", { textContent: "Hier geef je je sestertii uit. Bij de smid koop je wapens, schilden, pantser en helmen. De kleermaker heeft kleding, mantels en sieraden, en verft alles in jouw kleuren. Bij de training word je sterker. Klaar? Ga op pad." }),
+        el("div", { className: "row" }, ...[["kaart", "Op pad"], ["smid", "Smid"], ["kleermaker", "Kleermaker"], ["training", "Training"]].map(([d, t]) => el("button", { textContent: t, onclick: () => kies(d) })))));
       return;
     }
     if (winkel === "training") return tekenTraining();
+    if (winkel === "kaart") return tekenKaart();
     const tabs = el("div", { className: "tabs" }, ...SLOTS[winkel].map(([s, t]) => el("button", { textContent: t, className: tab === s ? "on" : "", onclick: () => { tab = s; pas = null; herbouw(); teken(); } })));
     const kaarten = ITEMS.filter((i) => i.winkel === winkel && i.slot === tab).map((it) => {
       const heb = save.bezit.includes(it.id), aan = save.aan[it.slot] === it.id, gepast = pas?.id === it.id;
@@ -312,6 +316,29 @@ function kamp(open = null) {
   }
   function trekAan(it) { save.aan[it.slot] = it.id; pas = null; bewaar(); herbouw(); teken(); }
 
+  // De kaart: gebied 1 het woud (tegenstanders na elkaar, de laatste is de baas), gebied 2 de arena.
+  function tekenKaart() {
+    const woud = WOUD.map((_, n) => {
+      const t = woudTegen(n, save, uitrustingLook), gehad = n < save.woud, nu = n === save.woud, baas = !!t.baas;
+      const knop = nu ? el("button", { className: "hoofd", textContent: baas ? "⚔ Daag de baas uit" : "⚔ Vecht", onclick: () => gevecht({ woud: n }) })
+        : gehad && n > 0 ? el("button", { textContent: `Nog eens · +${Math.round(t.beloning / 2)}`, onclick: () => gevecht({ woud: n }) }) : null;
+      return el("div", { className: `stap${gehad ? " gehad" : ""}${nu ? " nu" : ""}${baas ? " baas" : ""}` },
+        el("div", { className: "nr", textContent: gehad ? "✓" : baas ? "☠" : String(n + 1) }),
+        el("div", {}, el("div", { className: "inaam", textContent: gehad || nu ? t.naam : baas ? "De baas van het woud" : "???" }),
+          el("div", { className: "itekst", textContent: gehad || nu ? `${t.titel}${nu ? ` · ${t.beloning} sestertii` : ""}` : "Nog onbekend" })), knop);
+    });
+    const t = tegenstander(save.tegen);
+    const arena = arenaOpen()
+      ? el("div", { className: "stap nu" }, el("div", { className: "nr", textContent: "⚔" }),
+        el("div", {}, el("div", { className: "inaam", textContent: t.naam }), el("div", { className: "itekst", textContent: `${t.titel} · ${t.beloning} sestertii` })),
+        el("button", { className: "hoofd", textContent: "⚔ Naar de arena", onclick: () => gevecht() }))
+      : el("div", { className: "stap dicht" }, el("div", { className: "nr", textContent: "🔒" }),
+        el("div", {}, el("div", { className: "inaam", textContent: "Nog op slot" }), el("div", { className: "itekst", textContent: "Versla eerst de baas van het woud." })));
+    paneel.replaceChildren(el("div", { className: "kop", textContent: "OP PAD" }),
+      el("div", { className: "gebied" }, el("b", { textContent: "GEBIED 1 · HET WOUD" }), ...woud),
+      el("div", { className: `gebied${arenaOpen() ? "" : " dicht"}` }, el("b", { textContent: "GEBIED 2 · DE ARENA VAN NOVIOMAGUS" }), arena));
+  }
+
   function tekenTraining() {
     const nu = vechtwaarden(save);
     const rijen = TRAINING.map((t) => {
@@ -339,45 +366,42 @@ function kamp(open = null) {
 
 // ------------------------------------------------------------------ gevecht
 
+// Portretje van het hoofd voor de houten HUD (een kleine renderer per lichaamslengte).
+const PORTRET = {};
+function portret(canvas, f, yaw) {
+  const h = LENGTE[f.look.ch?.lengte ?? 1]?.height ?? 1;
+  const r = (PORTRET[h] ??= makeRenderer(44, 44, 0.5, 1.6 * h));
+  applyPose(f.rig, POSES.staan); r.draw(f.rig.root, canvas, yaw);
+}
+
 // vak → x op het podium; elke strijder staat een stukje terug in zijn vak, zodat ze elkaar niet overlappen
 const vakX = (v, w = "a") => 64 + v * 64 + (w === "a" ? -14 : 14);
 const ROEP = ["Kom maar op!", "Voor de Bataven!", "Is dat alles, Romein?", "Hoor ze juichen!", "Noviomagus kijkt mee!"];
 
 async function gevecht(opts = {}) {
   scherm = "gevecht";
-  const P = !!opts.proloog;   // het eerste gevecht in het bos: naakt, met blote vuisten
-  const T = P ? bosman(save, uitrustingLook) : tegenstander(save.tegen);
+  const P = !!opts.proloog;                  // het eerste gevecht: naakt, met blote vuisten
+  const W = P ? 0 : opts.woud;               // nummer in het woud (gebied 1); niets = de arena
+  const BOSG = W !== undefined;
+  const T = BOSG ? woudTegen(W, save, uitrustingLook) : tegenstander(save.tegen);
   const g = maakGevecht(
     maakStrijder({ naam: save.ch.naam, kant: "a", ...vechtwaarden(save, P ? {} : save.aan), x: P ? 2 : 1 }),
     maakStrijder({ naam: T.naam, kant: "b", wapen: T.uitrusting.wapen.id, ...T.stats, x: P ? 6 : 7 }));
-  const { wrap, stage } = podium(P ? "/bg/bos1.webp" : "/bg/arena1.webp");
+  const { wrap, stage } = podium(!BOSG ? "/bg/arena1.webp" : W === 2 ? "/bg/bos2.webp" : "/bg/bos1.webp");
   const F = { a: figuur(stage, P ? lookVan(save.ch, {}) : lookSpeler(), -60, 62), b: figuur(stage, lookTegen(T), 700, -62) };
   const figs = [F.a, F.b];
   startLoop(() => figs);
-  const V = P ? verteller(stage, wrap) : null;
+  const V = BOSG ? verteller(stage, wrap) : null;
 
-  // HUD
-  const hud = (w) => {
-    const h = el("div", { className: `hud ${w}` });
-    h.innerHTML = `<div class="naam"></div><div class="bar hp"><b></b><i></i><span></span></div><div class="bar sta"><i></i></div>`;
-    stage.append(h); return h;
-  };
-  const H = { a: hud("a"), b: hud("b") };
-  const pub = el("div", { className: "publiek", innerHTML: `${P ? "???" : "PUBLIEK"}<div class="meter"><i></i></div>` });
+  // HUD: houten borden in het woud, vaandels in de arena
+  let wachten = null;
+  const H = maakHud(stage, { thema: BOSG ? "hout" : "vaandel", publiekNaam: BOSG ? "???" : "PUBLIEK", kies: (a) => wachten?.(a) });
   const ticker = el("div", { className: "ticker" }), banner = el("div", { className: "banner" }), groot = el("div", { className: "groot" });
-  stage.append(pub, ticker, banner, groot);
-  function hudBij() {
-    for (const w of ["a", "b"]) {
-      const s = g[w], h = H[w], pct = (s.hp / s.maxHp) * 100;
-      h.querySelector(".naam").textContent = s.naam.toUpperCase();
-      h.querySelector(".hp i").style.width = `${pct}%`; h.querySelector(".hp b").style.width = `${pct}%`;
-      h.querySelector(".hp span").textContent = `${s.hp}/${s.maxHp}`;
-      h.querySelector(".sta i").style.width = `${(s.sta / s.maxSta) * 100}%`;
-    }
-    const m = pub.querySelector("i"), p = g.publiek;
-    Object.assign(m.style, p >= 0 ? { right: "50%", left: `${50 - p / 2}%`, background: "#5fbf5a" } : { left: "50%", right: `${50 + p / 2}%`, background: "#d8454a" });
-    pub.classList.toggle("vol", Math.abs(p) >= 100);
-  }
+  const menu = el("div", { className: "stagemenu" }), overslaan = el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V?.slaOver() });
+  stage.append(ticker, banner, groot, menu);
+  const hudBij = () => H.bij(g);
+  const portretten = () => { if (BOSG) { portret(H.portret("a"), F.a, 28); portret(H.portret("b"), F.b, -28); } };
+  portretten();
   let tickerT;
   const roep = (tekst) => { ticker.textContent = tekst; ticker.classList.add("aan"); clearTimeout(tickerT); tickerT = setTimeout(() => ticker.classList.remove("aan"), 1800); };
   const fx = (x, y, tekst, kleur) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${x}px`; e.style.top = `${y}px`; stage.append(e); setTimeout(() => e.remove(), 950); };
@@ -390,7 +414,7 @@ async function gevecht(opts = {}) {
   }
   function confetti(n) {
     for (let i = 0; i < n; i++) {
-      const v = el("div", { className: "vonk" }); v.style.background = (P ? ["#5f8f3a", "#8ab04a", "#a8742a", "#c9a040"] : ["#e8b830", "#e4dcc6", "#b8323a", "#5fbf5a"])[i % 4]; stage.append(v);
+      const v = el("div", { className: "vonk" }); v.style.background = (BOSG ? ["#5f8f3a", "#8ab04a", "#a8742a", "#c9a040"] : ["#e8b830", "#e4dcc6", "#b8323a", "#5fbf5a"])[i % 4]; stage.append(v);
       const x = 30 + Math.random() * 580, y0 = 40 + Math.random() * 40, dx = (Math.random() - 0.5) * 30;
       tween(1200 + Math.random() * 800, (t) => { v.style.left = `${x + dx * t + Math.sin(t * 9 + i) * 4}px`; v.style.top = `${y0 + t * 190}px`; v.style.opacity = t > 0.8 ? (1 - t) * 5 : 1; }).then(() => v.remove());
     }
@@ -398,23 +422,9 @@ async function gevecht(opts = {}) {
   const schud = () => { stage.classList.remove("schud"); void stage.offsetWidth; stage.classList.add("schud"); };
   const rustPose = (w) => (g[w].verdedigt ? "verdedig" : g[w].sta < g[w].maxSta * 0.2 ? "uitpuffen" : "staan");
 
-  // knoppen
-  const acties = el("div", { className: "acties" });
-  app.replaceChildren(wrap, acties);
-  const KNOPPEN = [
-    ["Lopen", [["terug", "← Terug", "A"], ["vooruit", "Vooruit →", "D"]]],
-    ["Aanval", [["snel", "Snel", "1"], ["normaal", "Normaal", "2"], ["zwaar", "Zwaar", "3"]]],
-    ["Overig", [["verdedig", "Verdedig", "S"], ["uitdagen", "Uitdagen", "W"], ["rust", "Rust", "R"]]],
-  ];
-  let wachten = null;
-  function knoppen(aan) {
-    const o = opties(g, "a");
-    acties.replaceChildren(...KNOPPEN.map(([kop, rij]) => el("div", { className: "groep" }, el("small", { textContent: kop }),
-      ...rij.map(([id, t, k]) => {
-        const A = AANVALLEN[id], extra = A ? `${Math.round(o[id].kans * 100)}% · ⚡${A.kost}` : id === "rust" ? "+25 ⚡" : id === "uitdagen" ? "publiek" : id === "verdedig" ? "+10 ⚡" : "⚡3";
-        return el("button", { className: A ? "hoofd" : "", disabled: !aan || !o[id].mag, title: o[id].mag ? "" : o[id].waarom ?? "", onclick: () => wachten?.(id) }, t, el("em", { textContent: extra }), el("kbd", { textContent: k }));
-      }))));
-  }
+  // knoppen (op het podium, zie hud.js)
+  app.replaceChildren(wrap);
+  const knoppen = (aan) => H.knoppen(aan, opties(g, "a"));
   const toetsen = { a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust" };
   const opToets = (e) => { const a = toetsen[e.key.toLowerCase()]; if (a && wachten && opties(g, "a")[a].mag) { e.preventDefault(); wachten(a); } };
   addEventListener("keydown", opToets);
@@ -433,7 +443,7 @@ async function gevecht(opts = {}) {
         await wait(200); await naarPose(f, rustPose(e.wie), 260);
       }
       else if (e.type === "rust") { const f = F[e.wie]; await naarPose(f, "uitpuffen", 300); fx(f.x, GROND - 170, `+${e.erbij} ⚡`, "groen"); await wait(350); await naarPose(f, rustPose(e.wie), 300); }
-      else if (e.type === "publiek") { roep(P ? BOS.struiken[rnd(BOS.struiken.length)] : e.tekst); if (Math.abs(e.delta) >= 10 || e.tekst.includes("Kritieke")) confetti(Math.min(60, 10 + Math.abs(e.delta) * 2)); }
+      else if (e.type === "publiek") { roep(BOSG ? BOS.struiken[rnd(BOS.struiken.length)] : e.tekst); if (Math.abs(e.delta) >= 10 || e.tekst.includes("Kritieke")) confetti(Math.min(60, 10 + Math.abs(e.delta) * 2)); }
       else if (e.type === "ko") await ko(e);
       hudBij();
     }
@@ -491,8 +501,7 @@ async function gevecht(opts = {}) {
   hudBij();
   if (P) {
     // wakker in het bos; de kale man komt eraan in jouw kleren
-    stage.classList.add("verborgen");
-    acties.replaceChildren(el("div", { className: "menu" }, el("button", { textContent: "Overslaan ⏭", onclick: () => V.slaOver() })));
+    stage.classList.add("verborgen"); stage.append(overslaan);
     F.a.x = vakX(g.a.x, "a"); F.a.val = 1; F.a.adem = false;
     await wait(500);
     await V.zeg(BOS.opstaan);
@@ -503,10 +512,20 @@ async function gevecht(opts = {}) {
     await V.zeg(BOS.tuniek); await V.zeg(BOS.sandalen);
     naarPose(F.b, "borst", 300); await V.zeg(BOS.roep); naarPose(F.b, "staan", 300);
     await V.zeg(BOS.vechten);
-    V.weg(); stage.classList.remove("verborgen");
+    V.weg(); stage.classList.remove("verborgen"); overslaan.remove();
     F.a.x = vakX(g.a.x, "a"); F.a.val = 0; F.a.adem = true; F.b.x = vakX(g.b.x, "b"); F.a.pose = structuredClone(POSES.staan); F.b.pose = structuredClone(POSES.staan);
     groot.innerHTML = "VECHT!<small>met je blote vuisten</small>"; confetti(20);
     await wait(1100); groot.innerHTML = "";
+  } else if (BOSG) {
+    // een nieuwe tegenstander in het woud, met een stukje verhaal
+    stage.classList.add("verborgen"); stage.append(overslaan);
+    const binnen = Promise.all([loop_(F.a, vakX(g.a.x, "a"), 1300), wait(900).then(() => loop_(F.b, vakX(g.b.x, "b"), 1500))]);
+    for (const r of T.intro) await V.zeg(r);
+    await binnen; F.a.x = vakX(g.a.x, "a"); F.b.x = vakX(g.b.x, "b");
+    V.weg(); stage.classList.remove("verborgen"); overslaan.remove();
+    groot.innerHTML = `${T.baas ? "DE BAAS VAN HET WOUD" : "VECHT!"}<small>${esc(T.naam)} · ${esc(T.titel)}</small>`;
+    groot.style.fontSize = T.baas ? "16px" : ""; confetti(20);
+    await wait(1400); groot.innerHTML = ""; groot.style.fontSize = "";
   } else {
     groot.innerHTML = `${esc(save.ch.naam.toUpperCase())}<small>tegen</small>${esc(T.naam.toUpperCase())}<small>${esc(T.titel)}</small>`;
     groot.style.fontSize = "14px";
@@ -530,6 +549,7 @@ async function gevecht(opts = {}) {
   banner.textContent = "";
   const gewonnen = g.klaar === "a";
   if (P) return bosEinde(gewonnen);
+  if (BOSG) return woudEinde(gewonnen);
   const bonus = Math.max(0, Math.round(g.publiek / 10));
   const buit = gewonnen ? T.beloning + bonus : 5;
   save.goud += buit;
@@ -539,22 +559,59 @@ async function gevecht(opts = {}) {
     ? `OVERWINNING!<small>+${T.beloning} sestertii${bonus ? ` · +${bonus} van het publiek` : ""}</small>`
     : `VERSLAGEN<small>Het publiek heeft medelijden: +5 sestertii</small>`;
   if (gewonnen) confetti(80);
-  acties.replaceChildren(el("div", { className: "menu" },
+  menu.replaceChildren(
     el("button", { className: "hoofd", textContent: gewonnen ? "⚔ Volgende tegenstander" : "⚔ Nog een keer", onclick: () => gevecht() }),
-    el("button", { textContent: "Naar het kamp", onclick: () => kamp() })));
+    el("button", { textContent: "Naar het kamp", onclick: () => kamp() }));
+
+  // Een gevecht in het woud is voorbij. De eerste keer winnen brengt je verder; de baas opent de arena.
+  async function woudEinde(gewonnen) {
+    const eerste = W === save.woud;
+    if (gewonnen && T.baas && eerste) return baasEinde();
+    const buit = gewonnen ? (eerste ? T.beloning : Math.round(T.beloning / 2)) : 3;
+    save.goud += buit;
+    if (gewonnen) { save.winst++; if (eerste) save.woud++; } else save.verlies++;
+    bewaar();
+    groot.innerHTML = gewonnen ? `OVERWINNING!<small>+${buit} sestertii</small>` : `VERSLAGEN<small>Je kruipt terug naar het kamp: +3 sestertii</small>`;
+    if (gewonnen) confetti(50);
+    const verder = save.woud < WOUD.length;
+    menu.replaceChildren(
+      gewonnen && verder ? el("button", { className: "hoofd", textContent: "⚔ Verder het woud in", onclick: () => gevecht({ woud: save.woud }) }) : null,
+      !gewonnen ? el("button", { className: "hoofd", textContent: "⚔ Nog een keer", onclick: () => gevecht({ woud: W }) }) : null,
+      el("button", { textContent: "Naar het kamp", onclick: () => kamp() }));
+  }
+
+  // De baas is dood. De toeschouwer in de struiken blijkt een ronselaar: op naar de arena.
+  async function baasEinde() {
+    V.vlug = false; stage.append(overslaan);
+    stage.classList.add("verborgen");
+    naarPose(F.a, "staan", 500);
+    await V.zeg(BAAS.dood);
+    await V.zeg(BAAS.stil);
+    const c = figuur(stage, RONSELAAR, 720, -62); figs.push(c);
+    await V.zeg(BAAS.applaus);
+    const cx = Math.min(560, F.a.x + 150);
+    await Promise.all([V.zeg(BAAS.ronselaar), loop_(c, cx, 1700)]);
+    c.x = cx;
+    naarPose(c, "juich", 300); await V.zeg(BAAS.bod1); naarPose(c, "staan", 300);
+    await V.zeg(BAAS.bod2);
+    V.stop(); V.weg(); overslaan.remove();
+    save.goud += T.beloning; save.winst++; save.woud = WOUD.length; bewaar();
+    groot.innerHTML = `HOOFDSTUK II<small>De arena van Noviomagus · +${T.beloning} sestertii</small>`;
+    confetti(60);
+    menu.replaceChildren(el("button", { className: "hoofd", textContent: "Volg de ronselaar naar het kamp", onclick: () => kamp("kaart") }));
+  }
 
   // Na het gevecht in het bos: kleren terug en een ronselaar, of opnieuw wakker worden.
   async function bosEinde(gewonnen) {
-    V.vlug = false;
-    acties.replaceChildren(el("div", { className: "menu" }, el("button", { textContent: "Overslaan ⏭", onclick: () => V.slaOver() })));
+    V.vlug = false; stage.append(overslaan);
     stage.classList.add("verborgen");
     if (!gewonnen) {
       await V.zeg(BOS.zwart);
       const zwart = el("div", { className: "zwart" }); zwart.style.opacity = 0; stage.append(zwart);
       await wait(50); zwart.style.opacity = 1; await wait(1300);
       await V.zeg(BOS.opnieuw);
-      V.stop();
-      acties.replaceChildren(el("div", { className: "menu" }, el("button", { className: "hoofd", textContent: "⚔ Nog een keer", onclick: () => gevecht({ proloog: true }) })));
+      V.stop(); overslaan.remove();
+      menu.replaceChildren(el("button", { className: "hoofd", textContent: "⚔ Nog een keer", onclick: () => gevecht({ proloog: true }) }));
       return;
     }
     const b = F.b; b.adem = true;
@@ -566,22 +623,17 @@ async function gevecht(opts = {}) {
     await wait(400);
     b.yaw = 62;
     await Promise.all([V.zeg(BOS.weg), loop_(b, 760, 1300)]);
-    F.a.rig = buildFigure(lookSpeler());
+    F.a.rig = buildFigure(lookSpeler()); F.a.look = lookSpeler();
     vonken(F.a.x, GROND - 100, ["#3f8f46", "#d9b44a", "#fff"], 18, 1.2);
     naarPose(F.a, "juich", 300);
     await V.zeg(BOS.kleren);
     naarPose(F.a, "staan", 400);
-    const c = figuur(stage, RONSELAAR, 720, -62); figs.push(c);
-    await V.zeg(BOS.applaus);
-    const cx = Math.min(560, F.a.x + 150);
-    await Promise.all([V.zeg(BOS.ronselaar), loop_(c, cx, 1700)]);
-    c.x = cx;
-    naarPose(c, "juich", 300); await V.zeg(BOS.bod1); naarPose(c, "staan", 300);
-    await V.zeg(BOS.bod2);
-    V.stop(); V.weg();
-    save.goud += 15; save.verhaal = "klaar"; bewaar();
-    groot.innerHTML = `HOOFDSTUK I<small>De arena van Noviomagus · +15 sestertii</small>`;
-    acties.replaceChildren(el("div", { className: "menu" }, el("button", { className: "hoofd", textContent: "Volg de ronselaar naar het kamp", onclick: () => kamp() })));
+    await V.zeg(BOS.kamp);
+    await V.zeg(BOS.dreiging);
+    V.stop(); V.weg(); overslaan.remove();
+    save.goud += T.beloning; save.verhaal = "klaar"; save.woud = Math.max(save.woud ?? 1, 1); bewaar();
+    groot.innerHTML = `HOOFDSTUK I<small>Het woud · +${T.beloning} sestertii</small>`;
+    menu.replaceChildren(el("button", { className: "hoofd", textContent: "Naar het kamp", onclick: () => kamp("kaart") }));
   }
 }
 
@@ -590,7 +642,9 @@ async function gevecht(opts = {}) {
 toonBeurs();
 const q = new URLSearchParams(location.search);
 if (DEMO) {
-  save = vulAan({ tegen: +(q.get("demo") || 0), goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") ? "bos" : "klaar", ch: { ...nieuwKarakter(), naam: "Sjoerd" } });
-  q.has("verhaal") ? proloog() : q.has("bos") ? gevecht({ proloog: true }) : q.has("kamp") ? kamp() : gevecht();
+  const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : WOUD.length;
+  save = vulAan({ tegen: +(q.get("demo") || 0), goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") ? "bos" : "klaar", woud, ch: { ...nieuwKarakter(), naam: "Sjoerd" } });
+  if (q.has("sterk")) save.training = { kracht: 8, hp: 5, beh: 3 };   // om de afloop snel te zien
+  q.has("verhaal") ? proloog() : q.has("bos") ? gevecht({ proloog: true }) : q.has("woud") && !q.has("kamp") ? gevecht({ woud }) : q.has("kamp") ? kamp() : gevecht();
 }
 else titel();
