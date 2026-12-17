@@ -1,0 +1,12 @@
+{
+  "title": "Arena van Noviomagus",
+  "emoji": "⚔️",
+  "tagline": "Maak je eigen Batavier en vecht je een naam bij elkaar in de Romeinse arena van Nijmegen. Het publiek is de derde speler: speel spectaculair en het draagt je naar de overwinning.",
+  "order": 4,
+  "photos": [
+    { "file": "1-treffer.jpg", "caption": "Raak! Wie het publiek meekrijgt, slaat harder" },
+    { "file": "2-overwinning.jpg", "caption": "Overwinning: sestertii voor jou, extra van het publiek" },
+    { "file": "3-karaktermaker.jpg", "caption": "Maak je strijder: huidskleur, lengte, buik, schouders, tien kapsels en een baard" },
+    { "file": "4-centurio.jpg", "caption": "Drie tegenstanders, van rekruut tot centurio" }
+  ]
+}

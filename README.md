@@ -9,6 +9,7 @@ Elke map in `games/` is een eigen spel. Het draait als eigen Cloudflare Worker o
 | `games/pubquiz` | https://pubquiz.grienberger.net | Pubquiz voor op de tv met telefoons (zie hieronder) |
 | `games/prik` | https://prik.grienberger.net | Prik Nederland: plekken zoeken op de satellietkaart (overgenomen uit de repo Prik-nederland) |
 | `games/regex` | https://regex.grienberger.net | RegExpress: leer reguliere expressies met treinen (React + Vite) |
+| `games/arena` | https://arena.grienberger.net | Arena van Noviomagus: maak een Batavier en vecht in de arena (Vite + three.js, 3D-figuren getekend als pixel-art) |
 
 ## Een nieuwe game toevoegen
 

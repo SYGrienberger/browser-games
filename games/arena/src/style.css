@@ -1,0 +1,91 @@
+@font-face { font-family: "PS2P"; src: url(/fonts/press-start-2p.woff2) format("woff2"); font-display: block; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1c1210; color: #f3e6cc; font: 15px/1.45 system-ui, sans-serif; }
+button { font: 10px PS2P, monospace; color: #f3e6cc; background: #4a2e22; border: 3px solid #2b1b17; border-radius: 4px; padding: 9px 12px; cursor: pointer; box-shadow: inset 0 -3px #0005; }
+button:hover:not(:disabled) { background: #5e3a2a; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button.on, button.hoofd { background: #b8323a; color: #fff; }
+button.hoofd:hover:not(:disabled) { background: #cf3d46; }
+
+.top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 72px 0 18px; max-width: 1316px; margin: auto; }
+.logo { font: 13px PS2P, monospace; color: #e8b830; text-decoration: none; letter-spacing: 1px; }
+.logo span { color: #c9b48e; font-size: 9px; margin-left: 6px; }
+#beurs { margin-left: auto; font: 9px PS2P, monospace; color: #e8b830; }
+#app { max-width: 1316px; margin: auto; padding: 0 18px 30px; }
+
+/* ---- het podium: 640×360 logische pixels, geschaald naar de breedte */
+.wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 4px solid #2b1b17; border-radius: 6px; background: #000; }
+.stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; transform-origin: 0 0; image-rendering: pixelated; font-family: PS2P, monospace; }
+.stage > img.bg { position: absolute; inset: 0; width: 640px; height: 360px; image-rendering: pixelated; }
+.stage canvas.fig { position: absolute; width: 360px; height: 200px; image-rendering: pixelated; pointer-events: none; }
+.shadow { position: absolute; width: 70px; height: 12px; border-radius: 50%; background: #0006; }
+
+/* HUD */
+.hud { position: absolute; top: 8px; width: 196px; }
+.hud.a { left: 8px; } .hud.b { right: 8px; text-align: right; }
+.hud .naam { font-size: 8px; color: #fff; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17; margin-bottom: 4px; white-space: nowrap; }
+.bar { position: relative; height: 9px; background: #2b1b17; border: 1px solid #2b1b17; margin-bottom: 2px; }
+.bar i { position: absolute; top: 0; bottom: 0; left: 0; transition: width 0.35s; }
+.hud.b .bar i { left: auto; right: 0; }
+.bar.hp i { background: linear-gradient(#e85a5a, #b8323a 60%); }
+.bar.hp b { position: absolute; top: 0; bottom: 0; left: 0; background: #fff6; transition: width 0.9s 0.3s; }
+.hud.b .bar.hp b { left: auto; right: 0; }
+.bar.sta { height: 5px; } .bar.sta i { background: #e8c040; }
+.bar span { position: absolute; inset: 0; font-size: 6px; line-height: 9px; padding: 0 3px; color: #fff; text-shadow: 1px 1px #000; }
+.publiek { position: absolute; left: 222px; top: 6px; width: 196px; text-align: center; font-size: 6px; color: #f3e6cc; text-shadow: 1px 1px #2b1b17; }
+.publiek .meter { position: relative; height: 10px; margin-top: 3px; background: #2b1b17; border: 1px solid #f3e6cc55; }
+.publiek .meter i { position: absolute; top: 0; bottom: 0; transition: all 0.4s; }
+.publiek .meter::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #f3e6cc; }
+.publiek.vol .meter { animation: gloei 0.6s infinite alternate; }
+@keyframes gloei { to { box-shadow: 0 0 6px 2px #e8b830; } }
+.ticker { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font-size: 7px; color: #ffe9a8; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17; opacity: 0; transition: opacity 0.3s; }
+.ticker.aan { opacity: 1; }
+.banner { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 8px; color: #fff; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17; }
+.groot { position: absolute; left: 0; right: 0; top: 92px; text-align: center; font-size: 26px; color: #e8b830; text-shadow: 3px 3px #2b1b17, -2px 0 #2b1b17, 0 -2px #2b1b17; pointer-events: none; }
+.groot small { display: block; font-size: 8px; color: #fff; margin-top: 10px; text-shadow: 1px 1px #2b1b17; }
+
+/* zwevende teksten en vonken */
+.fx { position: absolute; pointer-events: none; font-size: 10px; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17; white-space: nowrap; transform: translateX(-50%); animation: op 0.9s ease-out forwards; }
+.fx.rood { color: #ff5a4a; } .fx.geel { color: #ffd84a; font-size: 14px; } .fx.grijs { color: #d8d0c0; font-size: 8px; } .fx.groen { color: #7ee07a; }
+@keyframes op { 0% { opacity: 0; translate: 0 4px; } 15% { opacity: 1; translate: 0 -6px; } 100% { opacity: 0; translate: 0 -34px; } }
+.vonk { position: absolute; width: 3px; height: 3px; pointer-events: none; }
+.schud { animation: schud 0.25s; }
+@keyframes schud { 25% { translate: -4px 2px; } 50% { translate: 3px -2px; } 75% { translate: -2px 1px; } }
+
+/* knoppenbalk onder het podium */
+.acties { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 12px; }
+.acties .groep { display: flex; gap: 6px; align-items: stretch; }
+.acties .groep > small { writing-mode: vertical-rl; transform: rotate(180deg); font: 7px PS2P, monospace; color: #8a7458; text-align: center; }
+.acties button { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 92px; padding: 9px 10px 7px; }
+.acties button em { font: 600 11px system-ui, sans-serif; font-style: normal; color: #e8d6b0; }
+.acties button kbd { font: 8px PS2P, monospace; color: #8a7458; }
+.acties button.on em, .acties button.hoofd em { color: #fff; }
+
+/* titel */
+.titel { position: absolute; left: 0; right: 0; top: 34px; text-align: center; color: #e8b830; font-size: 30px; line-height: 1.25; text-shadow: 3px 3px #2b1b17, -2px 0 #2b1b17, 0 -2px #2b1b17, 2px 0 #2b1b17; }
+.titel small { display: block; font-size: 11px; color: #fff; }
+.sub { position: absolute; left: 0; right: 0; top: 112px; text-align: center; font-size: 8px; color: #fff; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17; }
+.kaart { position: absolute; right: 26px; top: 168px; width: 240px; background: #2a1a15ee; border: 3px solid #2b1b17; border-radius: 4px; padding: 12px; font-size: 7px; line-height: 1.8; color: #f3e6cc; }
+.kaart b { color: #e8b830; font-size: 9px; display: block; margin-bottom: 4px; }
+.menu { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.menu button { font-size: 12px; padding: 14px 18px; }
+
+/* maker */
+.maker { display: grid; grid-template-columns: minmax(0, 460px) 1fr; gap: 18px; }
+@media (max-width: 860px) { .maker { grid-template-columns: 1fr; } }
+.preview { position: relative; height: 520px; border: 4px solid #2b1b17; border-radius: 6px; overflow: hidden; background: url(/bg/kamp1.webp) 30% center / cover; image-rendering: pixelated; }
+.preview::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 60%, #0006); pointer-events: none; }
+.preview canvas { position: absolute; left: 50%; top: 80px; width: 348px; height: 400px; margin-left: -174px; image-rendering: pixelated; cursor: grab; z-index: 1; touch-action: none; }
+.preview .shadow { left: 50%; top: 446px; width: 140px; height: 26px; margin-left: -70px; z-index: 1; }
+.preview .naambord { position: absolute; left: 0; right: 0; top: 14px; text-align: center; z-index: 2; font: 12px PS2P, monospace; color: #fff; text-shadow: 2px 2px #2b1b17; }
+.panel { background: #2a1a15; border: 4px solid #3a2620; border-radius: 6px; padding: 16px 18px; }
+.panel .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+.sec { margin-bottom: 18px; }
+.sec > b { display: block; font: 9px PS2P, monospace; color: #e8b830; margin-bottom: 8px; letter-spacing: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { font: 600 13px system-ui, sans-serif; padding: 7px 12px; border-width: 2px; min-width: 86px; }
+.chips button.sw { width: 34px; height: 34px; min-width: 0; padding: 0; box-shadow: none; }
+.chips button.sw.on { outline: 3px solid #e8b830; outline-offset: 2px; }
+.note { color: #c9b48e; font-size: 12px; margin-top: 6px; }
+input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; background: #1c1210; color: #fff; border: 3px solid #4a2e22; border-radius: 4px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }

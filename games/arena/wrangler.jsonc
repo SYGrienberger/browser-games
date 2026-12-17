@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Moet gelijk zijn aan de mapnaam: de game komt op arena.grienberger.net
+  "name": "arena",
+  "compatibility_date": "2025-11-01",
+  // Vite + three.js: wrangler bouwt eerst (vanuit de root van de repo) en deployt dan dist/.
+  "build": { "command": "npx vite build --config games/arena/vite.config.js" },
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "routes": [{ "pattern": "arena.grienberger.net", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
