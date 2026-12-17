@@ -49,8 +49,7 @@ registreer("reis", (doel = null) => {
 
   stage.append(el("div", { className: "kaarttitel", innerHTML: "GERMANIA INFERIOR<small>het jaar 70</small>" }),
     el("div", { className: "kaartgeld", textContent: `${save.goud}` }),
-    el("button", { className: "kaartkamp", textContent: "⛺ Kamp", onclick: (e) => { e.stopPropagation(); reis("kamp"); } }),
-    el("button", { className: "kaartmeer", textContent: "☰", title: "Meer", onclick: (e) => { e.stopPropagation(); ga("meer", "reis"); } }));
+    el("button", { className: "kaartkamp", textContent: "⛺ Kamp", onclick: (e) => { e.stopPropagation(); reis("kamp"); } }));
   const paneel = el("div", { className: "reispaneel" });
   stage.append(paneel);
   stage.addEventListener("click", () => paneel.classList.remove("aan"));

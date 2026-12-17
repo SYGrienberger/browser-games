@@ -50,8 +50,9 @@ export default {
     ctx.uitslag({
       titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${buit} sestertii` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
       knoppen: [
-        gewonnen && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
-        !gewonnen ? ["⚔ Nog een keer", () => ga("gevecht", "woud", n), true] : null,
+        gewonnen && eerste && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
+        // verloren, of een gevecht (bv. de baas) dat je al eerder won: meteen nog een keer
+        !gewonnen || !eerste ? ["⚔ Nog een keer", () => ga("gevecht", "woud", n), true] : null,
         ["🗺 Naar de kaart", () => ga("reis")],
         ["Naar het kamp", () => ga("kamp")],
       ],

@@ -2,7 +2,7 @@
 // Alles via Web Audio. Het geluid start pas na een tik of toets (regels van de browser).
 // Aan/uit staat in instellingen.js: "geluid" is alles, "stemmen" alleen de ingesproken regels.
 import STEMMEN from "../data/stemmen.json";
-import { instelling, zet as zetInstelling, opWijziging } from "./instellingen.js";
+import { instelling, opWijziging } from "./instellingen.js";
 
 const STEM = new Set(STEMMEN);
 let ctx = null;
@@ -92,18 +92,8 @@ opWijziging((k, v) => {
   if (k === "stemmen" && !v) stil();
 });
 
-// Een klein knopje bovenin beeld om het geluid snel aan en uit te zetten.
-export function geluidKnop() {
-  const b = document.createElement("button");
-  b.className = "geluidknop";
-  const toon = () => { b.textContent = uit() ? "🔇" : "🔊"; b.title = uit() ? "Geluid aan" : "Geluid uit"; };
-  b.onclick = (e) => { e.stopPropagation(); zetInstelling("geluid", uit()); toon(); };
-  toon();
-  return b;
-}
-
 // vooraf laden wat een gevecht nodig heeft, zodat de eerste klap niet stil is
 export const vooraf = (namen) => { if (maakCtx()) for (const n of namen) laad(`/audio/${n}.mp3`); };
 
 // een houten tikje bij elke knop
-addEventListener("click", (e) => { const b = e.target.closest?.("button"); if (b && !b.disabled && !b.classList.contains("geluidknop")) speel("klik", { vol: 0.35 }); }, { capture: true });
+addEventListener("click", (e) => { const b = e.target.closest?.("button"); if (b && !b.disabled) speel("klik", { vol: 0.35 }); }, { capture: true });

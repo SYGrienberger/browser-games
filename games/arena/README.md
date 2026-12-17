@@ -10,9 +10,10 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `schermen.js`: de router. `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen) en `hier()` (is dit scherm nog open?).
   - `opslag.js`: de save (versie 2, met `voortgang` per gebied), `migreer()` voor oude saves, `bewaar()`, en `wolk`: de exportcode en de kopie op de server.
   - `instellingen.js`: geluid, stemmen en trillen (per apparaat, niet in de save).
-  - `geluid.js`: Web Audio. Effecten (`speel`), sfeer (`sfeer("bos"|"arena")`) en ingesproken regels (`zeg`).
+  - `geluid.js`: Web Audio. Effecten (`speel`; `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt), sfeer (`sfeer("bos"|"arena")`) en ingesproken regels (`zeg`).
   - `podium.js`: het 640×360 podium (geschaald), figuren, poses, portretjes. Op een computer kan er een balk onder voor de knoppen.
   - `verteller.js`: de verteltekst onderin beeld, gelijk met de stem.
+  - `menu.js`: de menuknop bovenin elk podium (geluid, stemmen, Meer, en per scherm extra, zoals Opgeven in een gevecht). Ook met Esc.
   - `dom.js`: kleine hulpjes (`el`, `tween`, …).
 - `src/spel/`: zonder graphics-afhankelijkheden waar het kan.
   - `regels.js`: de spelregels van een gevecht. Het publiek is de derde speler: een meter van -100 tot +100.

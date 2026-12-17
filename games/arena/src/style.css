@@ -235,9 +235,23 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
   .wrap { border: 0; border-radius: 0; }
 }
 
-/* ---- geluidsknop */
-.geluidknop { position: absolute; left: 67%; top: 4px; z-index: 20; width: 26px; height: 26px; padding: 0; font-size: 13px; line-height: 1; background: rgba(20, 12, 10, 0.55); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; color: #fff; }
-.geluidknop:hover { background: rgba(20, 12, 10, 0.8); }
+/* ---- menu op het podium (kern/menu.js), in podium-pixels */
+.menuknop { position: absolute; left: 67%; top: 5px; z-index: 20; width: 22px; height: 20px; padding: 4px 5px; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(#c8323a, #9a242c); border: 2px solid #2b1b17; border-radius: 2px; box-shadow: inset 0 0 0 1px #e8b830, 0 2px #0006; }
+.menuknop i { display: block; height: 2px; background: #ffe9a8; box-shadow: 0 1px #2b1b17; }
+.menuknop:hover:not(:disabled) { background: linear-gradient(#d83a42, #a82a32); }
+.pauze { position: absolute; inset: 0; z-index: 40; background: #120a08b0; display: grid; place-items: center; font-family: PS2P, monospace; }
+.pauzekaart { position: relative; width: 210px; padding: 26px 14px 12px; background: #2a1a15; border: 2px solid #2b1b17; box-shadow: inset 0 0 0 2px #e8b83066, 0 4px #0008; border-radius: 3px; }
+.pauzekop { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); font-size: 10px; letter-spacing: 2px; color: #ffe9a8; text-shadow: 1px 1px #2b1b17;
+  padding: 6px 18px 12px; background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24); border-top: 3px solid #6b4428;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 80%, 50% 100%, 25% 80%, 0 100%); }
+.pauzerij { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px; border-bottom: 1px dashed #4a2e22; font-size: 7px; color: #f3e6cc; }
+.pauze .schakel { width: 30px; height: 16px; border-radius: 8px; border-width: 1px; }
+.pauze .schakel i { left: 2px; top: 2px; width: 10px; height: 10px; border-width: 1px; }
+.pauze .schakel.aan i { left: 16px; }
+.pauzeknoppen { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.pauzeknoppen button { font-size: 7px; padding: 7px 8px; border-width: 2px; }
+.pauzeknoppen button.gevaar { background: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
 
 /* ---- de reiskaart (podium-pixels) */
 .reis .paden { position: absolute; inset: 0; width: 640px; height: 360px; pointer-events: none; }
@@ -285,7 +299,6 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .reispaneel .stap.baas .nr { background: #8a1e24; color: #fff; }
 .reispaneel .stap button { padding: 4px 6px; font-size: 7px; }
 
-.kaartmeer { position: absolute; left: 76px; top: 6px; z-index: 6; padding: 6px 8px; font: 8px PS2P, monospace; }
 
 /* ---- Meer: Romeinse stijl (rode vaandels, goud, perkament) */
 .meer { max-width: 620px; margin: 0 auto; padding-top: 6px; }

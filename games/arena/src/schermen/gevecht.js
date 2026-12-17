@@ -2,8 +2,8 @@
 // de achtergrond, de stijl van de HUD, de opening (intro) en wat er na afloop gebeurt (uitslag).
 // Die krijgen een ctx mee met alles wat ze nodig hebben: zie maakCtx onderaan.
 import { el, esc, wait, tween, ease, rnd, app } from "../kern/dom.js";
-import { registreer, hier, bijVertrek } from "../kern/schermen.js";
-import { save } from "../kern/opslag.js";
+import { registreer, hier, ga, bijVertrek } from "../kern/schermen.js";
+import { save, bewaar } from "../kern/opslag.js";
 import { tril } from "../kern/instellingen.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTegen, portret, knoppenOnder, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
@@ -17,6 +17,10 @@ import * as S from "../kern/geluid.js";
 // vak → x op het podium; elke strijder staat een stukje terug in zijn vak, zodat ze elkaar niet overlappen
 const vakX = (v, w = "a") => 64 + v * 64 + (w === "a" ? -14 : 14);
 const ROEP = ["Kom maar op!", "Voor de Bataven!", "Is dat alles, Romein?", "Hoor ze juichen!", "Noviomagus kijkt mee!"];
+// 20 verschillende kreten als jij geraakt wordt (public/audio/auw/1..20.mp3), nooit twee keer dezelfde achter elkaar
+const AUW = 20;
+let vorigeAuw = 0;
+const auw = () => { let i; do i = 1 + rnd(AUW); while (i === vorigeAuw); vorigeAuw = i; return `auw/${i}`; };
 const TOETSEN = { a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust" };
 
 registreer("gevecht", async (gebiedId, n) => {
@@ -31,14 +35,16 @@ registreer("gevecht", async (gebiedId, n) => {
     maakStrijder({ naam: save.ch.naam, kant: "a", ...vechtwaarden(save, T.naakt ? {} : save.aan), x: vak.a }),
     maakStrijder({ naam: T.naam, kant: "b", wapen: T.uitrusting.wapen.id, ...T.stats, x: vak.b }));
   const onder = knoppenOnder();
-  const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder });
+  // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
+  const opgeven = () => { save.verlies++; bewaar(); ga("kamp"); };
+  const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
   const F = { a: figuur(stage, T.naakt ? lookVan(save.ch, {}) : lookSpeler(), -60, 62), b: figuur(stage, lookTegen(T), 700, -62) };
   const figs = [F.a, F.b];
   startLoop(() => figs);
   const V = verteller(stage, scherm);
   S.sfeer(G.sfeer);
-  S.vooraf(["zwaai", "vuist", "snee", "blok", "auw", "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
+  S.vooraf(["zwaai", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
 
   // HUD (ui/hud.js): op een computer staan de knoppen in de balk onder het beeld
   let wachten = null;
@@ -120,7 +126,7 @@ registreer("gevecht", async (gebiedId, n) => {
       const vuist = g[e.wie].wapen === "geen";
       S.speel(vuist ? "vuist" : "snee", { vol: e.crit || e.soort === "zwaar" ? 1 : 0.8, toon: e.soort === "zwaar" ? 0.85 : 1 });
       // auw als jij geraakt wordt, een grom als de tegenstander geraakt wordt
-      wait(90).then(() => S.speel(e.wie === "b" ? "auw" : "grom", { vol: 0.9, toon: e.wie === "b" ? 1 : 0.9 + Math.random() * 0.25 }));
+      wait(90).then(() => S.speel(e.wie === "b" ? auw() : "grom", { vol: 0.9, toon: e.wie === "b" ? 1 : 0.9 + Math.random() * 0.25 }));
       if (e.wie === "b") tril(e.crit || e.soort === "zwaar" ? 120 : 60);
       fx(d.x, GROND - 185, `-${e.schade}`, e.crit ? "geel" : "rood");
       if (e.crit) fx(d.x, GROND - 215, "KRITIEK!", "geel");
@@ -153,7 +159,7 @@ registreer("gevecht", async (gebiedId, n) => {
     const f = F[e.wie], w = F[e.winnaar];
     f.adem = false;
     await naarPose(f, "raak", 120);
-    if (e.wie === "a") { S.speel("auw", { toon: 0.8 }); tril([80, 60, 160]); }
+    if (e.wie === "a") { S.speel(auw(), { toon: 0.85 }); tril([80, 60, 160]); }
     await tween(700, (t) => { const b = t < 0.75 ? (t / 0.75) ** 2 : 1 - Math.sin(((t - 0.75) / 0.25) * Math.PI) * 0.06; f.val = b; });
     S.speel("ko");
     if (echt) S.speel(e.winnaar === "a" ? "juich" : "boe", { vol: 1 });

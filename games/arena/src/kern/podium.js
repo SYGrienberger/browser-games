@@ -1,11 +1,12 @@
 // Het podium: een 640×360 "scherm" in podiumpixels dat naar de breedte geschaald wordt, met
 // figuren erop. Op een computer kan er een balk onder voor de knoppen (podium(bg, { onder: true })),
 // zodat die niet over het plaatje heen vallen. Op een telefoon staan ze in beeld.
+// Bovenin staat altijd een menuknop (kern/menu.js); geef extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, buildFigure, applyPose, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
 import { uitrustingLook } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
-import { geluidKnop } from "./geluid.js";
+import { podiumMenu } from "./menu.js";
 import { save } from "./opslag.js";
 
 export const BREED = 640, HOOG = 360, ONDER = 64;
@@ -16,10 +17,11 @@ const R = makeRenderer(200, 360, 2.3, 1.02);           // gedeelde renderer voor
 // Een computer met muis krijgt de knoppen onder het beeld.
 export const knoppenOnder = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-export function podium(bg, { onder = false } = {}) {
+export function podium(bg, { onder = false, menu = [] } = {}) {
   const wrap = el("div", { className: "wrap" }), stage = el("div", { className: "stage" });
   stage.append(el("img", { className: "bg", src: bg, alt: "" }));
-  wrap.append(stage, geluidKnop());
+  wrap.append(stage);
+  const pm = podiumMenu(stage, menu);
   const blok = el("div", { className: `podium${onder ? " met-onder" : ""}` }, wrap);
   let balk = null, rand = null;
   if (onder) { balk = el("div", { className: "onderstage" }); rand = el("div", { className: "onder" }, balk); blok.append(rand); }
@@ -29,7 +31,7 @@ export function podium(bg, { onder = false } = {}) {
   };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
   bijVertrek(() => ro.disconnect());
-  return { wrap: blok, stage, onder: balk, scherm: wrap };
+  return { wrap: blok, stage, onder: balk, scherm: wrap, menu: pm };
 }
 
 // ------------------------------------------------------------------ uiterlijk
