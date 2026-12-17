@@ -1,48 +1,59 @@
 // Gebied 1: het woud. Eerst de proloog (naakt tegen de kale man), dan tegenstanders na elkaar
 // en als laatste de baas, Gerulf Wolfshoofd. Wie hem verslaat, gaat met de ronselaar mee naar
-// Noviomagus (gebied 2). Alle teksten staan in data/verhaal.js.
+// Noviomagus (gebied 2). Alle teksten staan in data/verhaal.js. Het kamp van je stam ligt hier
+// aan de rivier; vrij spel kan na de proloog.
 import { BOS, BAAS, WOUD, bosman, RONSELAAR } from "../verhaal.js";
 import { uitrustingLook } from "../../spel/winkel.js";
 import { POSES } from "../../spel/figuur.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 import { el, wait, tween, ease } from "../../kern/dom.js";
+import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
+import { vrijTegen } from "../vrijspel.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
 const v = (save) => save.voortgang.woud;      // volgende gevecht; WOUD.length = baas verslagen
 
 export default {
   id: "woud",
-  thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD",
+  thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD", baasNaam: "De baas van het woud",
+  // het kamp van je stam, aan de rivier
+  kamp: {
+    bg: "/bg/kamp1.webp", sfeer: "bos", x: 262,
+    naam: (save) => `KAMP VAN ${save.ch.naam.toUpperCase()}`, kop: "WELKOM IN HET KAMP",
+    borden: { smid: [118, 176], training: [330, 212], kleermaker: [504, 176] },
+  },
+  verhaal: WOUD, herhaal: 1,                          // de proloog (0) speel je niet opnieuw
+  stand: v,
   open: () => true,
   klaar: (save) => v(save) >= WOUD.length,
-  baan: (save, n) => (WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
+  // vrij spel: vechters uit het woud, ongeveer zo sterk als Ansgar en Lucius
+  vrij: { niveau: { hp: 54, sta: 55, kracht: 4, beh: 5, pantser: 0, charisma: 2 }, beloning: 12 },
+  vrijOpen: (save) => v(save) >= 1,
+  baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   bg: (n) => (n === 2 || n === 0 ? "/bg/bos2.webp" : "/bg/bos1.webp"),
-  tegen: (save, n) => (n === 0 ? { ...bosman(save, uitrustingLook), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n]),
-  volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
-  ladder(save) {
-    return WOUD.map((_, n) => {
-      const t = this.tegen(save, n), status = n < v(save) ? "gehad" : n === v(save) ? "nu" : "dicht";
-      return {
-        n, baas: !!t.baas, status,
-        naam: status !== "dicht" ? t.naam : t.baas ? "De baas van het woud" : "???",
-        knop: status === "nu" ? (t.baas ? "⚔ Baas" : "⚔ Vecht") : status === "gehad" && n > 0 ? `+${Math.round(t.beloning / 2)}` : null,
-      };
-    });
+  tegen(save, n) {
+    if (n === "vrij") return vrijTegen(save, this);
+    return n === 0 ? { ...bosman(save, uitrustingLook), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n];
   },
+  volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
+  ladder(save) { return verhaalLadder(this, save); },
   // het woud zegt de struiken wat als het "publiek" reageert
   publiekTekst: () => BOS.struiken[Math.floor(Math.random() * BOS.struiken.length)],
 
   async intro(ctx) {
     if (ctx.n === 0) return prolooggevecht(ctx);
+    if (ctx.n === "vrij") return vrijIntro(ctx);
     return ctx.standaardIntro();
   },
 
   async uitslag(ctx, gewonnen) {
     const { save, n, T } = ctx;
     if (n === 0) return bosEinde(ctx, gewonnen);
+    if (n === "vrij") return vrijUitslag(ctx, gewonnen);
     const eerste = n === v(save);
     if (gewonnen && T.baas && eerste) return baasEinde(ctx);
+    if (gewonnen && eerste) await zegNa(ctx);
     const buit = gewonnen ? (eerste ? T.beloning : Math.round(T.beloning / 2)) : 3;
     save.goud += buit;
     if (gewonnen) { save.winst++; if (eerste) save.voortgang.woud++; } else save.verlies++;
@@ -55,7 +66,7 @@ export default {
         // verloren, of een gevecht (bv. de baas) dat je al eerder won: meteen nog een keer
         !gewonnen || !eerste ? ["⚔ Nog een keer", () => ga("gevecht", "woud", n), true] : null,
         ["🗺 Naar de kaart", () => ga("reis")],
-        ["Naar het kamp", () => ga("kamp")],
+        ["⛺ Naar het kamp", () => ga("kamp", "woud")],
       ],
     });
   },
@@ -110,7 +121,7 @@ async function bosEinde(ctx, gewonnen) {
   await V.zeg(BOS.dreiging);
   V.stop(); V.weg(); ctx.overslaan.remove();
   save.goud += T.beloning; save.verhaal = "klaar"; save.voortgang.woud = Math.max(v(save), 1); bewaar();
-  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${T.beloning} sestertii`, knoppen: [["Naar het kamp", () => ga("kamp"), true]] });
+  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${T.beloning} sestertii`, knoppen: [["Naar het kamp", () => ga("kamp", "woud"), true]] });
 }
 
 // ---- de baas is dood; de toeschouwer in de struiken blijkt een ronselaar

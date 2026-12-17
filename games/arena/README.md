@@ -38,4 +38,11 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 
 - Alleen de site: `npx vite --config games/arena/vite.config.js` (zonder `/api`: de code werkt dan niet).
 - Met de server: `npx wrangler dev -c games/arena/wrangler.jsonc`.
-- Demo (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp`, `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen).
+- Demo (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]` (vrij spel), `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen).
+
+## Gebieden, kampen, verhaal en vrij spel
+
+- Elk gebied heeft een eigen kamp (`gebied.kamp`: achtergrond, bordjes, naam). Er is geen los kamp meer op de kaart; `ga("kamp", id)` opent het kamp van een gebied, zonder id dat van waar je bent.
+- Elk gebied heeft een verhaal van vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`). Elk heeft een eigen stem (`stem`), een `intro` en `na` (wat ze zeggen nadat je ze voor het eerst verslaat).
+- Vrij spel (`data/vrijspel.js`): eindeloos vechten tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied, en per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
+- Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `data/gebied/gemeen.js`.

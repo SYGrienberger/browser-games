@@ -11,6 +11,7 @@ import { POSES, blendPose } from "../spel/figuur.js";
 import { maakStrijder, maakGevecht, doe, kiesActie, opties, BAAN } from "../spel/regels.js";
 import { vechtwaarden } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
+import { vrijStand } from "../data/vrijspel.js";
 import { maakHud } from "../ui/hud.js";
 import * as S from "../kern/geluid.js";
 
@@ -39,7 +40,7 @@ registreer("gevecht", async (gebiedId, n) => {
     maakStrijder({ naam: T.naam, kant: "b", wapen: T.uitrusting.wapen.id, ...T.stats, x: vak.b }), Math.random, baan);
   const onder = knoppenOnder();
   // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
-  const opgeven = () => { save.verlies++; bewaar(); ga("kamp"); };
+  const opgeven = () => { save.verlies++; if (n === "vrij") vrijStand(save, gebiedId).p++; bewaar(); ga("kamp", gebiedId); };
   const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
   // de wereld (achtergrond + figuren + vonken) hangt onder een camera

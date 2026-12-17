@@ -1,19 +1,20 @@
 // De voortgang van de speler: lokaal in localStorage en (op de achtergrond) op de server van
 // arena.grienberger.net, zodat je met een exportcode op een ander apparaat verder kunt.
 //
-// Opbouw van een save (versie 2):
+// Opbouw van een save (versie 3):
 //   ch                  het karakter (naam, huid, lengte, …)
 //   goud, winst, verlies
 //   bezit, aan, verf, training   zie spel/winkel.js
 //   verhaal             "bos" (proloog bezig) of "klaar"
-//   voortgang           per gebied een getal, bv. { woud: 2, noviomagus: 5 } (zie data/gebieden.js)
-//   plek                waar je figuurtje op de reiskaart staat
+//   voortgang           per gebied: hoeveel verhaalgevechten gewonnen, bv. { woud: 2, noviomagus: 1 }
+//   vrij                per gebied het vrije spel: { w: overwinningen, p: gespeeld } (data/vrijspel.js)
+//   plek                het gebied waar je bent (kaart en kamp)
 //   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
 import { vulAan } from "../spel/winkel.js";
 
 const KEY = "arena.v1";
 const CODE_KEY = "arena.code";
-export const VERSIE = 2;
+export const VERSIE = 3;
 export const DEMO = new URLSearchParams(location.search).has("demo");   // ?demo: niets opslaan
 
 // Oude saves bijwerken naar de huidige opbouw. Voeg hier een stap toe als de opbouw verandert.
@@ -25,10 +26,18 @@ export function migreer(s) {
     delete s.woud; delete s.tegen;
     s.v = 2;
   }
+  if (s.v < 3) {
+    // Noviomagus was een eindeloze rij revanches; nu een verhaal van vier. Wie Marcus al versloeg,
+    // staat nu voor de kampioen. Het losse kamp is weg: elk gebied heeft er een.
+    s.voortgang.noviomagus = Math.min(s.voortgang.noviomagus ?? 0, 3);
+    if (s.plek === "kamp") s.plek = s.voortgang.woud >= 4 ? "noviomagus" : "woud";
+    s.v = 3;
+  }
   s.voortgang ??= {};
   s.voortgang.woud ??= 1;
   s.voortgang.noviomagus ??= 0;
-  s.plek ??= "kamp";
+  s.vrij ??= {};
+  s.plek ??= "woud";
   return vulAan(s);
 }
 

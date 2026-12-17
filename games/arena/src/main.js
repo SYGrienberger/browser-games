@@ -21,12 +21,12 @@ bijBewaren(toonBeurs);
 // een nieuwere voortgang van de server (of een ingevoerde code): toon het opnieuw
 bijVervangen((s) => { toonBeurs(s); if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 
-// ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp, &kaart, &verhaal,
+// ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer
 const q = new URLSearchParams(location.search);
 if (DEMO) {
   const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : 4;
-  zetSave(migreer({ v: 2, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) } }));
+  zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) } }));
   if (q.has("sterk")) save.training = { kracht: 8, hp: 5, beh: 3 };
   toonBeurs();
   if (q.has("kaart")) ga("reis");
@@ -34,7 +34,8 @@ if (DEMO) {
   else if (q.has("meer")) ga("meer", "kamp");
   else if (q.has("bos")) ga("gevecht", "woud", 0);
   else if (q.has("woud") && !q.has("kamp")) ga("gevecht", "woud", woud);
-  else if (q.has("kamp")) ga("kamp");
+  else if (q.has("kamp")) ga("kamp", q.get("kamp") || null);
+  else if (q.has("vrij")) ga("gevecht", q.get("vrij") || "noviomagus", "vrij");
   else ga("gevecht", "noviomagus");
 } else {
   toonBeurs();

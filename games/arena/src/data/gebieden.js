@@ -11,11 +11,18 @@
 //   slot                           tekst op de kaart als het nog dicht is
 //   later                          true = staat al op de kaart, maar is nog niet speelbaar
 // Speelbare gebieden hebben ook:
+//   kamp { bg, sfeer, x, naam(save), kop, borden: { smid, training, kleermaker: [x, y] } }
+//                                  het kamp van het gebied (schermen/kamp.js)
+//   verhaal, stand(save)           de vier mensen van het verhaal (data/verhaal.js) en hoeveel je er hebt verslagen
+//   herhaal                        (optioneel) vanaf welk verhaalgevecht je het opnieuw mag doen (standaard 0)
+//   vrij { niveau, beloning }      vrij spel: stats zo sterk als de baas van het vorige gebied (data/vrijspel.js)
+//   vrijOpen(save)                 vanaf wanneer vrij spel kan
+//   baasNaam                       naam van de baas op de kaart zolang je hem nog niet kent
 //   thema "hout" | "vaandel"       stijl van de HUD (ui/hud.js)
 //   sfeer                          sfeergeluid (public/audio/<sfeer>.mp3)
 //   publiek, echtPubliek           naam boven de publieksmeter; false = geen gejuich (het woud)
 //   publiekTekst()                 (optioneel) eigen tekst in de ticker als het publiek reageert
-//   bg(n)                          achtergrond voor gevecht n
+//   bg(n)                          achtergrond voor gevecht n (n is een getal, of "vrij")
 //   baan(save, n)                  (optioneel) aantal vakken; standaard 9, meer = grotere arena (camera zoomt uit)
 //   tegen(save, n)                 de tegenstander (naam, titel, ch, haar, baard, uitrusting, stats, beloning,
 //                                  optioneel: intro [regels voor de verteller], baas, naakt, vakken {a, b})
@@ -29,6 +36,9 @@ import { LATER } from "./gebied/later.js";
 
 export const GEBIEDEN = [woud, noviomagus, ...LATER];
 export const GEBIED = Object.fromEntries(GEBIEDEN.map((g) => [g.id, g]));
+
+// Het kamp waar je heen gaat: dat van het gebied waar je bent (save.plek), anders dat van het verhaal.
+export const kampVan = (save) => { const G = GEBIED[save.plek]; return G?.kamp && G.open(save) ? G.id : huidigGebied(save).id; };
 
 // Het gebied waar het verhaal nu is: het eerste open gebied dat nog niet klaar is.
 export const huidigGebied = (save) => GEBIEDEN.find((g) => !g.later && g.open(save) && !g.klaar(save)) ?? GEBIEDEN.filter((g) => !g.later && g.open(save)).at(-1);

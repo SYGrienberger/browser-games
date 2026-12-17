@@ -13,8 +13,8 @@ registreer("reis", (doel = null) => {
   S.sfeer("bos");
   const { wrap, stage } = podium("/bg/kaart.webp");
   stage.classList.add("reis");
-  const plek = () => (PLEKKEN[save.plek] ? save.plek : "kamp");
-  const open = (id) => id === "kamp" || (!!GEBIED[id] && !GEBIED[id].later && GEBIED[id].open(save));
+  const plek = () => (PLEKKEN[save.plek] ? save.plek : "woud");
+  const open = (id) => !!GEBIED[id] && !GEBIED[id].later && GEBIED[id].open(save);
   const klaar = (id) => open(id) && GEBIED[id]?.klaar(save);
 
   // stippelpaden
@@ -31,8 +31,8 @@ registreer("reis", (doel = null) => {
 
   // spelden met naambordjes
   for (const [id, P] of Object.entries(PLEKKEN)) {
-    const s = el("button", { className: `speld ${id === "kamp" ? "thuis" : open(id) ? (klaar(id) ? "klaar" : "open") : "dicht"}`, title: P.naam, onclick: (e) => { e.stopPropagation(); reis(id); } },
-      el("span", { className: "kop", textContent: id === "kamp" ? "⛺" : open(id) ? (klaar(id) ? "✓" : P.gebied) : "🔒" }));
+    const s = el("button", { className: `speld ${open(id) ? (klaar(id) ? "klaar" : "open") : "dicht"}`, title: P.naam, onclick: (e) => { e.stopPropagation(); reis(id); } },
+      el("span", { className: "kop", textContent: open(id) ? (klaar(id) ? "✓" : P.gebied) : "🔒" }));
     s.style.left = `${P.x}px`; s.style.top = `${P.y}px`;
     const n = el("div", { className: `plaats ${P.label}`, textContent: P.gebied ? `${P.gebied} · ${P.naam}` : P.naam });
     n.style.left = `${P.x}px`; n.style.top = `${P.y}px`;
@@ -49,7 +49,7 @@ registreer("reis", (doel = null) => {
 
   stage.append(el("div", { className: "kaarttitel", innerHTML: "GERMANIA INFERIOR<small>het jaar 70</small>" }),
     el("div", { className: "kaartgeld", textContent: `${save.goud}` }),
-    el("button", { className: "kaartkamp", textContent: "⛺ Kamp", onclick: (e) => { e.stopPropagation(); reis("kamp"); } }));
+    el("button", { className: "kaartkamp", textContent: "⛺ Kamp", onclick: (e) => { e.stopPropagation(); ga("kamp", plek()); } }));
   const paneel = el("div", { className: "reispaneel" });
   stage.append(paneel);
   stage.addEventListener("click", () => paneel.classList.remove("aan"));
@@ -78,9 +78,9 @@ registreer("reis", (doel = null) => {
     const plaatje = el("div", { className: "plaatje" });
     plaatje.style.backgroundPosition = `${-(P.x * 2 - 40)}px ${-(P.y * 2 - 40)}px`;
     const inhoud = [el("p", { textContent: P.tekst })];
-    if (id === "kamp") inhoud.push(el("div", { className: "row" }, knop("⛺ Het kamp in", () => ga("kamp"))));
-    else if (!open(id)) inhoud.push(el("p", { className: "slot", textContent: `🔒 ${G?.slot ?? "Nog niet ontdekt."}` }));
+    if (!open(id)) inhoud.push(el("p", { className: "slot", textContent: `🔒 ${G?.slot ?? "Nog niet ontdekt."}` }));
     else {
+      inhoud.push(el("div", { className: "row" }, knop("⛺ Naar het kamp", () => ga("kamp", id), false)));
       const vecht = (n) => () => ga("gevecht", id, n);
       for (const s of G.ladder(save)) {
         if (s.groot) {
@@ -88,8 +88,8 @@ registreer("reis", (doel = null) => {
             el("div", { className: "row" }, knop(s.knop, vecht(s.n))));
           continue;
         }
-        inhoud.push(el("div", { className: `stap${s.status === "gehad" ? " gehad" : ""}${s.status === "nu" ? " nu" : ""}${s.baas ? " baas" : ""}` },
-          el("span", { className: "nr", textContent: s.status === "gehad" ? "✓" : s.baas ? "☠" : String(s.n + 1) }),
+        inhoud.push(el("div", { className: `stap${s.status === "gehad" ? " gehad" : ""}${s.status === "nu" ? " nu" : ""}${s.baas ? " baas" : ""}${s.vrij ? " vrij" : ""}` },
+          el("span", { className: "nr", textContent: s.vrij ? "♾" : s.status === "gehad" ? "✓" : s.baas ? "☠" : String(s.n + 1) }),
           el("span", { className: "inaam", textContent: s.naam }),
           s.knop ? knop(s.knop, vecht(s.n), s.status === "nu") : null));
       }

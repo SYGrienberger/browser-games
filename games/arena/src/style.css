@@ -88,7 +88,8 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .kaartk .geld { font: 11px PS2P, monospace; color: #e8b830; margin: 14px 0 4px; }
 .kaartk .stand { font-size: 12px; color: #c9b48e; margin-bottom: 14px; }
 .kaartk button { width: 100%; margin-top: 6px; }
-.kaartk button.grootknop { font-size: 12px; padding: 14px; }
+.kaartk button.grootknop { font-size: 11px; padding: 11px 8px; width: 100%; margin-top: 6px; line-height: 1.5; }
+.kaartk button.grootknop small { display: block; font-size: 8px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kaartk .volgende { font-size: 12px; color: #c9b48e; text-align: center; margin: 4px 0 8px; }
 .winkel .kop { font: 12px PS2P, monospace; color: #e8b830; margin-bottom: 12px; }
 .winkel .tabs { flex-wrap: wrap; }
@@ -300,6 +301,9 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .reispaneel .stap .inaam { font: 10px system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reispaneel .stap .nr { width: 18px; height: 18px; display: grid; place-items: center; background: #1a1410; color: #e8b830; border-radius: 2px; font-size: 10px; }
 .reispaneel .stap.baas .nr { background: #8a1e24; color: #fff; }
+.reispaneel .stap.vrij { margin-top: 6px; border-style: dashed; }
+.reispaneel .stap.vrij .inaam { white-space: normal; line-height: 1.25; }
+.reispaneel .stap.vrij .nr { background: #2f5d8a; color: #fff; }
 .reispaneel .stap button { padding: 4px 6px; font-size: 7px; }
 
 

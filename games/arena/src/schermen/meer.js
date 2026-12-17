@@ -9,6 +9,8 @@ import { GEBIEDEN } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 
 const UITLEG = [
+  ["Gebieden en kampen", "Elk gebied op de kaart heeft een eigen kamp met een smid, kleermaker en training, en een verhaal van vier mensen: drie uitdagers en een baas. Versla de baas en er gaat een nieuw gebied open."],
+  ["Vrij spel", "Na je eerste overwinning in een gebied kun je daar eindeloos vrij vechten, tegen steeds andere tegenstanders. Ze zijn ongeveer zo sterk als de baas van het vorige gebied en worden met elke overwinning iets sterker. Goed om geld te verdienen en te trainen."],
   ["Lopen en rennen", "Met de pijlen loop je een vak naar voren of achteren. Met de dubbele pijlen ren je tot 3 vakken in één beurt, maar dat kost meer uithouding. Een speer (framea) raakt van 2 vakken ver, een zwaard of vuist alleen van dichtbij. In grotere arena's is de baan langer."],
   ["Schoppen", "Sta je vlak bij de ander, dan trap je hem 2 vakken weg (1 als hij verdedigt). Handig met een speer: dan heb je weer afstand. Tegen de muur doet het extra pijn."],
   ["Aanvallen", "Snel kost weinig uithouding en raakt vaak. Zwaar doet veel schade, maar mist vaker. Elke aanval kost bliksems (uithouding)."],

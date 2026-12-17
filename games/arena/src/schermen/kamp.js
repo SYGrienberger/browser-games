@@ -1,4 +1,5 @@
-// Het kamp: smid, kleermaker en training. Houten bordjes in beeld; de winkel staat eronder.
+// Het kamp van een gebied: smid, kleermaker en training. Elk gebied heeft zijn eigen kamp
+// (gebied.kamp: achtergrond, plek van de bordjes, naam). Houten bordjes in beeld; de winkel eronder.
 import { el, esc, tween, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
@@ -6,29 +7,30 @@ import { podium, figuur, startLoop, naarPose, lookSpeler, wisselLook, GROND } fr
 import { PATTERNS } from "../spel/figuur.js";
 import { WAPENS } from "../spel/regels.js";
 import { ITEMS, ITEM, SLOTS, VERF, TRAINING, trainPrijs, vechtwaarden } from "../spel/winkel.js";
-import { huidigGebied } from "../data/gebieden.js";
-import { PLEKKEN } from "../data/kaart.js";
+import { GEBIED, kampVan } from "../data/gebieden.js";
+import { vrijTegen } from "../data/vrijspel.js";
 import * as S from "../kern/geluid.js";
 
 const STATNAAM = { hp: "Leven", sta: "Uithouding", kracht: "Kracht", beh: "Behendigheid", pantser: "Pantser", charisma: "Charisma" };
 const bonusTekst = (b = {}) => Object.entries(b).map(([k, v]) => `${v > 0 ? "+" : "−"}${Math.abs(v)} ${STATNAAM[k].toLowerCase()}`).join(" · ");
 const BLOKTEKST = (b) => `blokt ${Math.round((1 - b) * 100)}%`;
 
-registreer("kamp", (open = null) => {
-  save.plek = "kamp";
-  const { wrap, stage } = podium("/bg/kamp1.webp");
-  S.sfeer("bos");
-  const f = figuur(stage, lookSpeler(), 262, 28);
+registreer("kamp", (id = null) => {
+  const G = GEBIED[id && GEBIED[id]?.kamp && GEBIED[id].open(save) ? id : kampVan(save)], K = G.kamp;
+  save.plek = G.id;
+  const { wrap, stage } = podium(K.bg);
+  S.sfeer(K.sfeer);
+  const f = figuur(stage, lookSpeler(), K.x, 28);
   startLoop(() => [f]);
   let pas = null;            // item dat je aan het passen bent (nog niet gekocht/aan)
-  let winkel = open, tab = null;
+  let winkel = null, tab = null;
   const herbouw = () => { wisselLook(f, lookSpeler(save, pas ? { ...save.aan, [pas.slot]: pas.id } : save.aan)); };
 
   // houten bordjes in het kamp
   const bord = (tekst, x, y, doel) => { const b = el("button", { className: "bord", textContent: tekst, onclick: () => kies(doel) }); b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return b; };
-  const borden = { smid: bord("SMID", 118, 176, "smid"), training: bord("TRAINING", 330, 212, "training"), kleermaker: bord("KLEERMAKER", 504, 176, "kleermaker"), kaart: bord("OP PAD →", 548, 318, "kaart") };
+  const borden = { smid: bord("SMID", ...K.borden.smid, "smid"), training: bord("TRAINING", ...K.borden.training, "training"), kleermaker: bord("KLEERMAKER", ...K.borden.kleermaker, "kleermaker"), kaart: bord("KAART →", 560, 318, "kaart") };
   borden.kaart.onclick = () => ga("reis");
-  const naam = el("div", { className: "kampnaam", textContent: `KAMP VAN ${save.ch.naam.toUpperCase()}` });
+  const naam = el("div", { className: "kampnaam", textContent: K.naam(save) });
   stage.append(naam);
   const fxK = (tekst, kleur) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${f.x}px`; e.style.top = `${GROND - 190}px`; stage.append(e); setTimeout(() => e.remove(), 950); };
 
@@ -41,7 +43,7 @@ registreer("kamp", (open = null) => {
   }
   // statistieken, met wat er verandert als je het gepaste item aantrekt
   function tekenInfo() {
-    const G = huidigGebied(save), n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null;
+    const n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null, vrij = G.vrijOpen(save) ? vrijTegen(save, G) : null;
     const nu = vechtwaarden(save), straks = pas ? vechtwaarden(save, { ...save.aan, [pas.slot]: pas.id }) : nu;
     const rij = (k, label, fmt = (v) => v) => {
       const a = nu[k], b = straks[k], d = typeof a === "number" ? b - a : 0;
@@ -53,10 +55,12 @@ registreer("kamp", (open = null) => {
       ${rij("blok", "Schild", BLOKTEKST)}</table>
       <div class="geld">${save.goud} sestertii</div>
       <div class="stand">${save.winst} gewonnen · ${save.verlies} verloren</div>
-      <button class="hoofd grootknop" id="naarArena">⚔ Op pad</button>
-      ${volgende ? `<div class="volgende">${esc(PLEKKEN[G.id].naam)}: ${esc(volgende.naam)}</div>` : ""}
-      <div class="row"><button id="spiegel">Uiterlijk aanpassen</button><button id="meer">☰ Meer</button></div>`;
-    info.querySelector("#naarArena").onclick = () => ga("reis");
+      ${volgende ? `<button class="hoofd grootknop" id="verhaal">⚔ ${volgende.baas ? "Baas" : "Verhaal"}: ${esc(volgende.naam)}</button>` : ""}
+      ${vrij ? `<button class="${volgende ? "" : "hoofd "}grootknop" id="vrij">♾ Vrij spel <small>${esc(vrij.naam)} · ${vrij.beloning}</small></button>` : ""}
+      <div class="row"><button id="kaart">🗺 Kaart</button><button id="spiegel">Uiterlijk</button><button id="meer">☰ Meer</button></div>`;
+    info.querySelector("#verhaal")?.addEventListener("click", () => ga("gevecht", G.id, n));
+    info.querySelector("#vrij")?.addEventListener("click", () => ga("gevecht", G.id, "vrij"));
+    info.querySelector("#kaart").onclick = () => ga("reis");
     info.querySelector("#spiegel").onclick = () => ga("maker");
     info.querySelector("#meer").onclick = () => ga("meer", "kamp");
   }
@@ -65,9 +69,9 @@ registreer("kamp", (open = null) => {
     tekenInfo();
     if (!winkel) {
       paneel.replaceChildren(el("div", { className: "welkom" },
-        el("b", { textContent: "WELKOM IN HET KAMP" }),
-        el("p", { textContent: "Hier geef je je sestertii uit. Bij de smid koop je wapens, schilden, pantser en helmen. De kleermaker heeft kleding, mantels en sieraden, en verft alles in jouw kleuren. Bij de training word je sterker. Klaar? Ga op pad." }),
-        el("div", { className: "row" }, el("button", { textContent: "Op pad", onclick: () => ga("reis") }), ...[["smid", "Smid"], ["kleermaker", "Kleermaker"], ["training", "Training"]].map(([d, t]) => el("button", { textContent: t, onclick: () => kies(d) })))));
+        el("b", { textContent: K.kop }),
+        el("p", { textContent: "Hier geef je je sestertii uit. Bij de smid koop je wapens, schilden, pantser en helmen. De kleermaker heeft kleding, mantels en sieraden, en verft alles in jouw kleuren. Bij de training word je sterker. Daarna verder met het verhaal, of vrij spelen om geld te verdienen." }),
+        el("div", { className: "row" }, el("button", { textContent: "🗺 Kaart", onclick: () => ga("reis") }), ...[["smid", "Smid"], ["kleermaker", "Kleermaker"], ["training", "Training"]].map(([d, t]) => el("button", { textContent: t, onclick: () => kies(d) })))));
       return;
     }
     if (winkel === "training") return tekenTraining();
