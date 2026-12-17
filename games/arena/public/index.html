@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Batavieren · verhuisd</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>body { background: #1c1210; color: #e8b830; font: 16px system-ui, sans-serif; display: grid; place-items: center; min-height: 90vh; text-align: center; } a { color: #f3e6cc; }</style>
+</head>
+<body>
+  <p>De Arena van Noviomagus heet nu <b>Batavieren</b>.<br><a id="door" href="https://batavieren.grienberger.net/">Verder naar batavieren.grienberger.net</a></p>
+  <script>
+    // Je voortgang staat in de opslag van dit adres; geef hem mee aan het nieuwe adres.
+    const doel = new URL("https://batavieren.grienberger.net/" + location.search);
+    const v = {};
+    for (const k of ["arena.v1", "arena.code", "arena.instellingen"]) { const w = localStorage.getItem(k); if (w) v[k] = w; }
+    if (Object.keys(v).length) doel.hash = "verhuis=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(v)))));
+    document.getElementById("door").href = doel.href;
+    location.replace(doel.href);
+  </script>
+</body>
+</html>

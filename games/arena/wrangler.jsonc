@@ -1,14 +1,13 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  // Moet gelijk zijn aan de mapnaam: de game komt op arena.grienberger.net
+  // Het oude adres van Batavieren (eerst heette het spel "Arena van Noviomagus").
+  // De pagina stuurt je door naar batavieren.grienberger.net en neemt je voortgang mee.
+  // De worker blijft bestaan omdat de exportcodes van toen hier staan: batavieren haalt ze op
+  // via een service binding (zie games/batavieren/worker/index.js). Niet weggooien.
   "name": "arena",
   "main": "worker/index.js",
   "compatibility_date": "2025-11-01",
-  // Vite + three.js: wrangler bouwt eerst (vanuit de root van de repo) en deployt dan dist/.
-  "build": { "command": "npx vite build --config games/arena/vite.config.js" },
-  // /api/* gaat naar de worker (exportcode en voortgang), de rest is de statische site.
-  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
-  // Elke speler is één Durable Object (hash van de code + de save).
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   "durable_objects": { "bindings": [{ "name": "SPELERS", "class_name": "Speler" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Speler"] }],
   "routes": [{ "pattern": "arena.grienberger.net", "custom_domain": true }],

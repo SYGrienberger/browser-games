@@ -1,4 +1,4 @@
-# Arena van Noviomagus
+# Batavieren
 
 Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud, dan de Romeinse arena van Nijmegen, en daarna steeds meer gebieden op de reiskaart.
 
@@ -36,8 +36,8 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 
 ## Ontwikkelen
 
-- Alleen de site: `npx vite --config games/arena/vite.config.js` (zonder `/api`: de code werkt dan niet).
-- Met de server: `npx wrangler dev -c games/arena/wrangler.jsonc`.
+- Alleen de site: `npx vite --config games/batavieren/vite.config.js` (zonder `/api`: de code werkt dan niet).
+- Met de server: `npx wrangler dev -c games/batavieren/wrangler.jsonc`.
 - Demo (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]` (vrij spel), `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen).
 
 ## Gebieden, kampen, verhaal en vrij spel

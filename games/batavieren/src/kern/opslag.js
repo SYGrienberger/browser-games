@@ -1,5 +1,5 @@
 // De voortgang van de speler: lokaal in localStorage en (op de achtergrond) op de server van
-// arena.grienberger.net, zodat je met een exportcode op een ander apparaat verder kunt.
+// batavieren.grienberger.net, zodat je met een exportcode op een ander apparaat verder kunt.
 //
 // Opbouw van een save (versie 3):
 //   ch                  het karakter (naam, huid, lengte, …)

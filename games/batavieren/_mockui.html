@@ -1,0 +1,247 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "PS2P"; src: url(/fonts/press-start-2p.woff2) format("woff2"); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #1c1210; font-family: PS2P, monospace; color: #f3e6cc; }
+.pagina { padding: 22px 28px 26px; width: 900px; }
+.kop { font-size: 12px; color: #e8b830; margin: 0 0 6px; }
+.kop small { color: #c9b48e; font-size: 8px; margin-left: 8px; }
+.uitleg { font: 13px/1.4 system-ui, sans-serif; color: #c9b48e; margin: 0 0 14px; }
+.tel { padding: 10px; background: #0b0807; border-radius: 40px; display: inline-block; box-shadow: 0 0 0 2px #3a2a22; }
+.scr { position: relative; width: 844px; height: 390px; border-radius: 30px; overflow: hidden; image-rendering: pixelated;
+  background: url(/_mockscene.png) 0 -76px / 844px 475px; }
+.scr * { image-rendering: pixelated; }
+.px { display: block; }
+.o { text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17, 1px 0 #2b1b17, 2px 2px #2b1b17; }
+.rij { display: flex; gap: 2px; align-items: center; }
+.abs { position: absolute !important; }
+.kopje { width: 44px; height: 44px; background: url(/_mockscene.png) no-repeat; background-size: 1152px 648px; }
+.kopje.a { background-position: -432px -293px; }
+.kopje.b { background-position: -675px -271px; }
+.hint { position: absolute; font: 600 10px system-ui, sans-serif; color: #fff; background: #000a; padding: 3px 6px; border-radius: 4px; }
+
+/* ---------------- 1: hartjes en hout */
+.v1 .bord { background: repeating-linear-gradient(0deg, #7a4e2e 0 9px, #6a4126 9px 10px); border: 3px solid #2b1b17; border-radius: 3px;
+  box-shadow: inset 0 2px #a8744a, inset 0 -3px #4a2c18, 0 3px #0006; position: relative; }
+.v1 .bord::before, .v1 .bord::after { content: ""; position: absolute; top: 4px; width: 4px; height: 4px; background: #c9b48e; box-shadow: 0 1px #2b1b17; }
+.v1 .bord::before { left: 4px; } .v1 .bord::after { right: 4px; }
+.v1 .hud { top: 14px; padding: 7px 10px 7px 8px; display: flex; gap: 8px; }
+.v1 .hud.a { left: 34px; } .v1 .hud.b { right: 34px; flex-direction: row-reverse; text-align: right; }
+.v1 .hud .kader { border: 3px solid #2b1b17; background: #e8b830; padding: 2px; box-shadow: inset 0 0 0 2px #fff4; }
+.v1 .hud .naam { font-size: 8px; color: #fff; margin: 2px 0 6px; }
+.v1 .hud.b .rij { justify-content: flex-end; }
+.v1 .pub { left: 50%; top: 14px; transform: translateX(-50%); padding: 8px 12px 8px; text-align: center; width: 214px; }
+.v1 .pub small { font-size: 6px; color: #f3e6cc; display: block; margin-bottom: 5px; }
+.v1 .pub .schaal { display: flex; align-items: center; gap: 5px; }
+.v1 .pub .balk { flex: 1; height: 10px; background: #2b1b17; position: relative; border: 2px solid #2b1b17; }
+.v1 .pub .balk i { position: absolute; top: 0; bottom: 0; left: 50%; width: 22%; background: repeating-linear-gradient(90deg, #e8b830 0 5px, #c8962a 5px 6px); }
+.v1 .pub .balk::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: #f3e6cc; }
+.v1 .knop { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 9px; color: #fff; cursor: pointer; }
+.v1 .loop { bottom: 18px; width: 70px; height: 62px; }
+.v1 .loop.l { left: 34px; } .v1 .loop.r { left: 114px; }
+.v1 .aanval { right: 34px; bottom: 18px; width: 150px; height: 62px; font-size: 11px; background: repeating-linear-gradient(0deg, #b8323a 0 9px, #a42a32 9px 10px); box-shadow: inset 0 2px #e85a5a, inset 0 -3px #7a1a20, 0 3px #0006; }
+.v1 .meer { right: 194px; bottom: 18px; width: 70px; height: 62px; flex-direction: column; gap: 5px; font-size: 6px; }
+.v1 .lijst { right: 34px; bottom: 88px; width: 150px; display: flex; flex-direction: column; gap: 6px; }
+.v1 .lijst .knop { height: 40px; justify-content: space-between; padding: 0 10px; font-size: 8px; }
+.v1 .lijst .knop span { font-size: 6px; color: #ffe9a8; display: flex; align-items: center; gap: 3px; }
+
+/* ---------------- 2: bronzen medaillons */
+.v2 .med { top: 12px; display: flex; align-items: center; gap: 0; }
+.v2 .med.a { left: 32px; } .v2 .med.b { right: 32px; flex-direction: row-reverse; }
+.v2 .ring { width: 84px; height: 84px; border-radius: 50%; padding: 7px; position: relative; z-index: 1;
+  background: conic-gradient(#d8343c 0 270deg, #3a1210 270deg 360deg); box-shadow: 0 0 0 3px #2b1b17, 0 3px 0 3px #0005; }
+.v2 .med.b .ring { background: conic-gradient(#3a1210 0 144deg, #d8343c 144deg 360deg); }
+.v2 .ring2 { width: 100%; height: 100%; border-radius: 50%; padding: 5px; background: conic-gradient(#f2c84a 0 240deg, #4a3a10 240deg 360deg); box-shadow: 0 0 0 2px #2b1b17; }
+.v2 .med.b .ring2 { background: conic-gradient(#4a3a10 0 60deg, #f2c84a 60deg 360deg); }
+.v2 .munt { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #f0c070, #b8763a 60%, #7a4a22); box-shadow: inset 0 0 0 2px #2b1b17, inset 0 0 0 4px #e8b830aa; display: grid; place-items: center; }
+.v2 .munt .kopje { transform: scale(1.0); }
+.v2 .plaat { background: linear-gradient(#d9a052, #a86a30); border: 3px solid #2b1b17; color: #2b1b17; padding: 6px 12px 6px 16px; margin-left: -10px; font-size: 8px; box-shadow: inset 0 2px #f6d08a, 0 3px #0005; text-shadow: 1px 1px #f6d08a; }
+.v2 .med.b .plaat { margin: 0 -10px 0 0; padding: 6px 16px 6px 12px; text-align: right; }
+.v2 .plaat small { display: block; font-size: 6px; margin-top: 4px; color: #5a2a10; }
+.v2 .meter { left: 50%; top: 10px; transform: translateX(-50%); width: 150px; height: 88px; text-align: center; }
+.v2 .boog { position: absolute; left: 0; top: 0; width: 150px; height: 75px; border-radius: 75px 75px 0 0; overflow: hidden; border: 3px solid #2b1b17; border-bottom: 0;
+  background: conic-gradient(from -90deg at 50% 100%, #d8343c 0 36deg, #e87a3a 36deg 72deg, #c9b48e 72deg 108deg, #9ccf5a 108deg 144deg, #f2c84a 144deg 180deg, transparent 180deg); }
+.v2 .boog::after { content: ""; position: absolute; left: 22px; right: 22px; top: 22px; bottom: -53px; border-radius: 50%; background: #2a1a15; box-shadow: 0 0 0 3px #2b1b17; }
+.v2 .naald { position: absolute; left: 73px; top: 18px; width: 4px; height: 57px; background: #fff; transform-origin: 50% 100%; transform: rotate(30deg); box-shadow: 0 0 0 2px #2b1b17; z-index: 2; }
+.v2 .meter small { position: absolute; left: 0; right: 0; top: 58px; font-size: 6px; z-index: 3; }
+.v2 .munt-k { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #f6d08a, #c8883e 55%, #8a5424); border: 3px solid #2b1b17; box-shadow: inset 0 0 0 3px #e8b83099, inset 0 -4px #6a3a1a, 0 4px #0006; font-size: 6px; color: #2b1b17; }
+.v2 .loop { bottom: 16px; } .v2 .loop.l { left: 32px; } .v2 .loop.r { left: 112px; }
+.v2 .aanval { right: 30px; bottom: 14px; width: 96px; height: 96px; background: radial-gradient(circle at 35% 30%, #ff8a7a, #c8323a 55%, #7a1a20); box-shadow: inset 0 0 0 3px #e8b830, inset 0 -5px #5a1014, 0 4px #0006; color: #fff; }
+.v2 .meer { right: 138px; bottom: 16px; width: 58px; height: 58px; }
+.v2 .opt { right: 40px; display: flex; align-items: center; gap: 0; flex-direction: row-reverse; }
+.v2 .opt .munt-k { width: 52px; height: 52px; z-index: 1; }
+.v2 .opt .tag { background: #f3e6cc; color: #2b1b17; border: 3px solid #2b1b17; border-right: 0; padding: 6px 16px 6px 9px; margin-right: -12px; font-size: 7px; line-height: 1.5; }
+.v2 .opt .tag span { color: #8a5424; font-size: 6px; display: flex; gap: 3px; align-items: center; white-space: nowrap; margin-top: 3px; }
+
+/* ---------------- 3: mozaïek en marmer */
+.v3 .marmer { background: linear-gradient(118deg, #00000000 40%, #a8a09040 42%, #00000000 46%), linear-gradient(64deg, #00000000 60%, #9a908030 62%, #00000000 64%), linear-gradient(#efe8da, #d8cfbd);
+  border: 3px solid #2b1b17; box-shadow: inset 0 2px #fff, inset 0 -3px #b8ad98, 0 3px #0006; color: #2b1b17; }
+.v3 .meander { height: 8px; background: repeating-linear-gradient(90deg, #8a1e24 0 2px, transparent 2px 8px), linear-gradient(#8a1e24 0 2px, transparent 2px 6px, #8a1e24 6px); background-color: #e8b830; margin: 6px -8px -8px; border-top: 2px solid #2b1b17; }
+.v3 .hud { top: 12px; width: 236px; padding: 7px 8px 8px; }
+.v3 .hud.a { left: 32px; } .v3 .hud.b { right: 32px; text-align: right; }
+.v3 .hud .top { display: flex; gap: 8px; align-items: center; }
+.v3 .hud.b .top { flex-direction: row-reverse; }
+.v3 .hud .kopje { width: 40px; height: 40px; border: 3px solid #2b1b17; }
+.v3 .hud .kopje.a { background-position: -434px -295px; } .v3 .hud .kopje.b { background-position: -677px -273px; }
+.v3 .hud .naam { font-size: 8px; margin-bottom: 5px; letter-spacing: 1px; }
+.v3 .tegels { display: grid; grid-template-columns: repeat(12, 11px); gap: 2px; background: #2b1b17; padding: 2px; width: max-content; }
+.v3 .hud.b .tegels { margin-left: auto; }
+.v3 .tegels i { width: 11px; height: 11px; background: linear-gradient(135deg, #f06a5a, #b8323a); box-shadow: inset -1px -1px #7a1a20; }
+.v3 .tegels i.weg { background: #4a3a32; box-shadow: none; }
+.v3 .tegels.sta { grid-template-columns: repeat(12, 11px); margin-top: 3px; }
+.v3 .tegels.sta i { height: 5px; background: linear-gradient(135deg, #7ab8e8, #2f6da8); box-shadow: none; }
+.v3 .tegels.sta i.weg { background: #4a3a32; }
+.v3 .pub { left: 50%; top: 12px; transform: translateX(-50%); padding: 7px 8px 8px; text-align: center; width: 170px; font-size: 6px; }
+.v3 .pub .tegels { margin: 5px auto 0; grid-template-columns: repeat(10, 12px); }
+.v3 .pub .tegels i { width: 12px; height: 12px; box-shadow: none; }
+.v3 .steen { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 9px; }
+.v3 .loop { bottom: 16px; width: 68px; height: 60px; } .v3 .loop.l { left: 32px; } .v3 .loop.r { left: 108px; }
+.v3 .aanval { right: 32px; bottom: 16px; width: 156px; height: 60px; font-size: 11px; background: linear-gradient(#c8323a, #8a1e24); color: #fff; box-shadow: inset 0 2px #f06a5a, inset 0 -3px #5a1014, 0 3px #0006; text-shadow: 1px 1px #2b1b17; }
+.v3 .meer { right: 196px; bottom: 16px; width: 68px; height: 60px; flex-direction: column; gap: 5px; font-size: 6px; }
+.v3 .lijst { right: 32px; bottom: 84px; width: 156px; display: flex; flex-direction: column; gap: 5px; }
+.v3 .lijst .steen { height: 40px; justify-content: flex-start; gap: 10px; padding: 0 10px; font-size: 8px; }
+.v3 .lijst .rom { font-size: 12px; color: #8a1e24; width: 34px; text-align: center; }
+.v3 .lijst small { font-size: 6px; color: #6a5a48; display: block; margin-top: 4px; }
+
+/* ---------------- 4: vaandels en amforen */
+.v4 .vaandel { top: 0; width: 210px; padding: 12px 12px 26px; background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 86%, 50% 100%, 25% 86%, 0 100%); border-top: 6px solid #6b4428; }
+.v4 .vaandel::after { content: ""; position: absolute; left: 6px; right: 6px; top: 4px; bottom: 18px; border: 2px dashed #e8b830aa; pointer-events: none; clip-path: inherit; }
+.v4 .vaandel.a { left: 30px; } .v4 .vaandel.b { right: 30px; }
+.v4 .hudrij { display: flex; gap: 8px; align-items: flex-end; }
+.v4 .vaandel.b .hudrij { flex-direction: row-reverse; text-align: right; }
+.v4 .naam { font-size: 8px; color: #ffe9a8; margin-bottom: 6px; }
+.v4 .getal { font-size: 7px; color: #fff; margin-bottom: 6px; }
+.v4 .stok { top: 0; height: 6px; background: #4a2e1a; }
+.v4 .pub { left: 50%; top: 10px; transform: translateX(-50%); text-align: center; font-size: 6px; width: 190px; }
+.v4 .pub .gezichten { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; background: #2a1a15; border: 3px solid #2b1b17; padding: 5px 8px; box-shadow: inset 0 0 0 2px #e8b83066; border-radius: 3px; }
+.v4 .pub .gezichten .px { opacity: 0.45; } .v4 .pub .gezichten .px.aan { opacity: 1; transform: scale(1.35); }
+.v4 .doek { display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 9px;
+  background: linear-gradient(#c8323a, #9a242c); border: 3px solid #2b1b17; box-shadow: inset 0 0 0 2px #e8b830, 0 3px #0006; }
+.v4 .loop { bottom: 16px; width: 66px; height: 60px; background: linear-gradient(#e8dcc0, #c9b48e); box-shadow: inset 0 0 0 2px #fff8, 0 3px #0006; }
+.v4 .loop.l { left: 30px; } .v4 .loop.r { left: 104px; }
+.v4 .aanval { right: 30px; bottom: 16px; width: 154px; height: 60px; font-size: 11px; }
+.v4 .meer { right: 192px; bottom: 16px; width: 66px; height: 60px; flex-direction: column; gap: 5px; font-size: 6px; background: linear-gradient(#e8dcc0, #c9b48e); color: #2b1b17; box-shadow: inset 0 0 0 2px #fff8, 0 3px #0006; }
+.v4 .rol { right: 30px; bottom: 84px; width: 154px; background: #f3e6cc; border: 3px solid #2b1b17; border-radius: 3px; color: #2b1b17; padding: 2px 0; box-shadow: 0 3px #0006;
+  background-image: linear-gradient(90deg, #d8c8a4, #f3e6cc 8%, #f3e6cc 92%, #d8c8a4); }
+.v4 .rol::before, .v4 .rol::after { content: ""; position: absolute; left: -6px; right: -6px; height: 7px; background: #8a5a34; border: 2px solid #2b1b17; border-radius: 4px; }
+.v4 .rol::before { top: -8px; } .v4 .rol::after { bottom: -8px; }
+.v4 .rol .r { display: flex; align-items: center; gap: 8px; padding: 9px 10px; font-size: 8px; border-bottom: 2px dashed #c9b48e; }
+.v4 .rol .r:last-child { border: 0; }
+.v4 .rol .r span { margin-left: auto; font-size: 6px; color: #8a1e24; display: flex; gap: 3px; align-items: center; white-space: nowrap; }
+</style></head>
+<body><div class="pagina"><h1 class="kop" id="kop"></h1><p class="uitleg" id="uitleg"></p><div class="tel"><div class="scr" id="scr"></div></div></div>
+<script>
+// ---------- pixel-iconen uit tekenreeksen
+const PAL = { K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc", E: "#4a2e28", e: "#2f1e1a", Y: "#f2c84a", y: "#b8862a", S: "#e9b48a", s: "#b8805a", G: "#e8b830", B: "#7ab8e8", b: "#2f6da8", N: "#5fbf5a", n: "#2f7a32", O: "#c8883e", o: "#8a5424", A: "#c06a3a", a: "#7a3a1a" };
+const ICON = {
+  hart: [".KK...KK.", "KRRK.KRRK", "KRWRKRRRK", "KRRRRRRRK", "KrRRRRRrK", ".KrRRRrK.", "..KrRrK..", "...KrK...", "....K...."],
+  bliksem: ["....KKK", "...KYYK", "..KYYK.", ".KYYKKK", "KYYYYYK", "KKKYYK.", "..KYK..", ".KYK...", ".KK...."],
+  vuist: [".KKKKKKK.", "KSKSKSKSK", "KSKSKSKSK", "KSSSSSSSK", "KsKSSSSsK", "KSSKSSSsK", ".KSSSSsK.", "..KssssK.", "..KKKKKK."],
+  schild: ["..KKKKK..", ".KRRRRRK.", "KRRGGGRRK", "KRGGKGGRK", "KRGKYKGRK", "KRGGKGGRK", "KRRGGGRRK", ".KRRRRRK.", "..KKKKK.."],
+  roep: [".KKKKKKK.", "KWWWRWWWK", "KWWWRWWWK", "KWWWRWWWK", "KWWWWWWWK", "KWWWRWWWK", ".KKKKKKK.", "..KK.....", ".K......."],
+  rust: ["KKKKK....", "...K.....", "..K......", ".K..KKKK.", "KKKKK.K..", ".....K...", "....KKKK."],
+  links: ["....K....", "...KK....", "..KWK....", ".KWWKKKKK", "KWWWWWWWK", ".KWWKKKKK", "..KWK....", "...KK....", "....K...."],
+  duimop: ["....KK....", "...KSK....", "...KSK....", "..KSSK....", "KKKSSKKKK.", "KGKSSSSSSK", "KGKSSSSSK.", "KGKSSSSSSK", "KGKSSSSSK.", "KKKKKKKKK."],
+  meer: ["........", ".KK.KK.KK", ".KW.KW.KW", ".KK.KK.KK"],
+  blij: [".KKKKK.", "KYYYYYK", "KYKYKYK", "KYYYYYK", "KKYYYKK", "KYKKKYK", ".KKKKK."],
+  boos: [".KKKKK.", "KRRRRRK", "KRKRKRK", "KRRRRRK", "KRKKKRK", "KKRRRKK", ".KKKKK."],
+  stil: [".KKKKK.", "KwwwwwK", "KwKwKwK", "KwwwwwK", "KwKKKwK", "KwwwwwK", ".KKKKK."],
+};
+const AMFORA = ["...KKKKK...", "....KwK....", "...KKKKK...", "KK..KLK..KK", "K.KKLLLKK.K", "K.KLLLLLK.K", ".KLLLLLLLK.", "KLLLLLLLLLK", "KLLLLLLLLLK", "KLLLLLLLLLK", "KLLLLLLLLLK", ".KLLLLLLLK.", ".KLLLLLLLK.", "..KLLLLLK..", "...KLLLK...", "....KKK...."];
+function svg(rows, map = {}) {
+  const w = Math.max(...rows.map((r) => r.length)), h = rows.length; let rects = "";
+  rows.forEach((r, y) => [...r].forEach((c, x) => { const col = map[c] ?? PAL[c]; if (c !== "." && col) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`; }));
+  return { url: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${rects}</svg>`)}`, w, h };
+}
+function px(naam, k = 2, opts = {}) {
+  let rows = opts.rows ?? ICON[naam];
+  if (opts.flip) rows = rows.map((r) => [...r].reverse().join(""));
+  const s = svg(rows, opts.map);
+  return `<img class="px ${opts.cls ?? ""}" src="${s.url}" width="${s.w * k}" height="${s.h * k}" style="${opts.style ?? ""}">`;
+}
+// hartjes: v = 0..1 per hartje
+const LEEG = { R: "#4a2e28", r: "#2f1e1a", W: "#6a4a40" };
+function hart(v, k) {
+  if (v >= 1) return px("hart", k);
+  if (v <= 0) return px("hart", k, { map: LEEG });
+  const rows = ICON.hart.map((r) => [...r].map((c, x) => (x >= 5 && "RrW".includes(c) ? { R: "E", r: "e", W: "E" }[c] : c)).join(""));
+  return px("hart", k, { rows });
+}
+const harten = (hp, max, k = 2) => Array.from({ length: Math.ceil(max / 10) }, (_, i) => hart(Math.min(1, Math.max(0, (hp - i * 10) / 10)), k)).join("");
+const pips = (n, max, k) => Array.from({ length: max }, (_, i) => px("bliksem", k, i < n ? {} : { map: { Y: "#5a4a2a", K: "#2b1b17" }, style: "opacity:.7" })).join("");
+function amfora(level, k = 3, kleur = "#c8323a") {
+  const top = 3, bodem = AMFORA.length - 2, grens = Math.round(bodem - (bodem - top) * level);
+  const rows = AMFORA.map((r, y) => r.replace(/L/g, y >= grens ? (y === grens ? "H" : "L") : "D"));
+  return px("", k, { rows, map: { L: kleur, H: "#ff8a7a", D: "#3a2420", w: "#c9b48e" } });
+}
+
+const ACT = [["snel", "SNEL", "85%", 1], ["normaal", "NORMAAL", "70%", 2], ["zwaar", "ZWAAR", "50%", 3]];
+const kosten = (n) => Array.from({ length: n }, () => px("bliksem", 1.2)).join("");
+
+const V = {
+  1: {
+    kop: "1 · Hartjes en houten borden",
+    uitleg: "Elk hartje is 10 leven, met halve hartjes. Uithouding zijn bliksemschichten. Het publiek is een duim die van omlaag naar omhoog gaat. De knoppen zijn houten borden, net als de bordjes in het kamp.",
+    html: () => `
+      <div class="abs bord hud a"><div class="kader"><div class="kopje a"></div></div><div><div class="naam o">SJOERD</div><div class="rij">${harten(45, 60, 2)}</div><div class="rij" style="margin-top:4px">${pips(4, 6, 1.4)}</div></div></div>
+      <div class="abs bord hud b"><div class="kader"><div class="kopje b"></div></div><div><div class="naam o">KALE BRUNO</div><div class="rij">${harten(20, 50, 2)}</div><div class="rij" style="margin-top:4px">${pips(5, 5, 1.4)}</div></div></div>
+      <div class="abs bord pub"><small class="o">PUBLIEK</small><div class="schaal">${px("duimop", 1.6, { style: "transform:rotate(180deg)", map: { S: "#d8846a" } })}<div class="balk"><i></i></div>${px("duimop", 1.6)}</div></div>
+      <div class="abs bord knop loop l">${px("links", 3)}</div>
+      <div class="abs bord knop loop r">${px("links", 3, { flip: true })}</div>
+      <div class="abs bord knop meer">${px("meer", 3)}<span class="o">OVERIG</span></div>
+      <div class="abs lijst">${ACT.map(([, n, p, k]) => `<div class="bord knop"><b class="o">${n}</b><span class="o">${p} ${kosten(k)}</span></div>`).join("")}</div>
+      <div class="abs bord knop aanval">${px("vuist", 3)}<span class="o">AANVAL</span></div>`,
+  },
+  2: {
+    kop: "2 · Bronzen medaillons",
+    uitleg: "Je gezicht staat op een munt. De rode ring eromheen is je leven, de gouden ring je uithouding. Het publiek is een meter met een naald. Alle knoppen zijn ronde bronzen munten. Aanvallen kies je op munten met een labeltje erbij.",
+    html: () => `
+      <div class="abs med a"><div class="ring"><div class="ring2"><div class="munt"><div class="kopje a"></div></div></div></div><div class="plaat">SJOERD<small>45 / 60</small></div></div>
+      <div class="abs med b"><div class="ring"><div class="ring2"><div class="munt"><div class="kopje b"></div></div></div></div><div class="plaat">KALE BRUNO<small>20 / 50</small></div></div>
+      <div class="abs meter"><div class="boog"></div><div class="naald"></div><small class="o">VOX POPULI</small></div>
+      <div class="abs munt-k loop l">${px("links", 3, { map: { W: "#f6d08a" } })}</div>
+      <div class="abs munt-k loop r">${px("links", 3, { flip: true, map: { W: "#f6d08a" } })}</div>
+      <div class="abs munt-k meer">${px("meer", 3)}</div>
+      ${ACT.map(([, n, p, k], i) => `<div class="abs opt" style="bottom:${118 + i * 58}px"><div class="munt-k" style="font-size:9px">${"I".repeat(k)}</div><div class="tag">${n}<span>${p} ${kosten(k)}</span></div></div>`).join("")}
+      <div class="abs munt-k aanval">${px("vuist", 4)}</div>`,
+  },
+  3: {
+    kop: "3 · Mozaïek en marmer",
+    uitleg: "Marmeren tabletten met een Romeinse meanderrand. Je leven zijn mozaïeksteentjes van 5 punten per stuk, uithouding de blauwe steentjes eronder. Het publiek is een rij tegels van rood naar groen. Aanvallen hebben Romeinse cijfers.",
+    html: () => {
+      const t = (n, max, cls = "") => `<div class="tegels ${cls}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? "" : "weg"}"></i>`).join("")}</div>`;
+      const pubT = `<div class="tegels">${["#b8323a", "#c8503a", "#d8743a", "#d89a3a", "#c9b48e", "#c9b48e", "#a8c05a", "#7ab84a", "#5fbf5a", "#e8b830"].map((c, i) => `<i style="background:${c};${i === 6 ? "outline:2px solid #fff;outline-offset:-2px" : i > 6 ? "opacity:.35" : i < 4 ? "opacity:.35" : ""}"></i>`).join("")}</div>`;
+      return `
+      <div class="abs marmer hud a"><div class="top"><div class="kopje a"></div><div><div class="naam">SJOERD</div>${t(9, 12)}${t(8, 12, "sta")}</div></div><div class="meander"></div></div>
+      <div class="abs marmer hud b"><div class="top"><div class="kopje b"></div><div style="flex:1"><div class="naam">KALE BRUNO</div>${t(4, 10).replace("tegels", "tegels\" style=\"grid-template-columns:repeat(10,11px)")}${t(10, 10, "sta").replace("tegels sta", "tegels sta\" style=\"grid-template-columns:repeat(10,11px)")}</div></div><div class="meander"></div></div>
+      <div class="abs marmer pub">VOX POPULI${pubT}</div>
+      <div class="abs marmer steen loop l">${px("links", 3, { map: { W: "#8a1e24" } })}</div>
+      <div class="abs marmer steen loop r">${px("links", 3, { flip: true, map: { W: "#8a1e24" } })}</div>
+      <div class="abs marmer steen meer">${px("meer", 3, { map: { W: "#8a1e24" } })}<span>OVERIG</span></div>
+      <div class="abs lijst">${ACT.map(([, n, p, k]) => `<div class="marmer steen"><span class="rom">${"I".repeat(k)}</span><div>${n}<small style="display:flex;gap:3px;align-items:center">${p} ${kosten(k)}</small></div></div>`).join("")}</div>
+      <div class="abs marmer steen aanval">${px("vuist", 3)}AANVAL</div>`;
+    },
+  },
+  4: {
+    kop: "4 · Vaandels en amforen",
+    uitleg: "Rode Romeinse vaandels hangen van boven naar beneden. Je leven is wijn in een amfora die leegloopt, uithouding zijn bliksems. Het publiek is een rij gezichtjes van boos naar blij. Aanvallen kies je op een perkamentrol.",
+    html: () => `
+      <div class="abs vaandel a"><div class="naam o">SJOERD</div><div class="hudrij">${amfora(0.75, 3)}<div><div class="getal o">45/60</div><div class="rij">${pips(4, 6, 1.4)}</div></div></div></div>
+      <div class="abs vaandel b"><div class="naam o" style="text-align:right">KALE BRUNO</div><div class="hudrij">${amfora(0.4, 3)}<div><div class="getal o">20/50</div><div class="rij" style="justify-content:flex-end">${pips(5, 5, 1.4)}</div></div></div></div>
+      <div class="abs pub"><span class="o">PUBLIEK</span><div class="gezichten">${px("boos", 2)}${px("boos", 2, { map: { R: "#e87a3a" } })}${px("stil", 2)}${px("blij", 2, { cls: "aan", map: { Y: "#9ccf5a" } })}${px("blij", 2)}</div></div>
+      <div class="abs doek loop l">${px("links", 3, { map: { W: "#c8323a" } })}</div>
+      <div class="abs doek loop r">${px("links", 3, { flip: true, map: { W: "#c8323a" } })}</div>
+      <div class="abs doek meer">${px("meer", 3, { map: { W: "#c8323a" } })}<span>OVERIG</span></div>
+      <div class="abs rol">${ACT.map(([, n, p, k]) => `<div class="r">${px("vuist", 1.6)}${n}<span>${p} ${kosten(k)}</span></div>`).join("")}</div>
+      <div class="abs doek aanval">${px("vuist", 3)}<span class="o">AANVAL</span></div>`,
+  },
+};
+const v = new URLSearchParams(location.search).get("v") || "1";
+document.getElementById("scr").className = "scr v" + v;
+document.getElementById("scr").innerHTML = V[v].html();
+document.getElementById("kop").innerHTML = V[v].kop + "<small>telefoon dwars · aanvalsmenu open</small>";
+document.getElementById("uitleg").textContent = V[v].uitleg;
+document.fonts.ready.then(() => (window.klaar = true));
+</script></body></html>

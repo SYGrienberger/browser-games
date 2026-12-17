@@ -1,5 +1,5 @@
-// Server van arena.grienberger.net: bewaart de voortgang bij een exportcode, zodat je op een
-// ander apparaat verder kunt. Verder serveert Cloudflare de gebouwde site (dist/).
+// Het oude adres van Batavieren (arena.grienberger.net). Hier staan de exportcodes van vóór de
+// verhuizing; batavieren.grienberger.net haalt ze op via een service binding. De site zelf stuurt door.
 //
 // Een code is "<id 10 hex>.<token 32 hex>". Elke speler is één Durable Object (op id); de server
 // bewaart alleen een hash van de token. Wie de code heeft, speelt als jou.

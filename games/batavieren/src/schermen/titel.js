@@ -10,7 +10,7 @@ import * as S from "../kern/geluid.js";
 registreer("titel", () => {
   const { wrap, stage } = podium("/bg/arena2.webp");
   S.sfeer("arena");
-  stage.append(el("div", { className: "titel", innerHTML: "ARENA<small>VAN NOVIOMAGUS</small>" }), el("div", { className: "sub", textContent: "Een Batavier vecht zich een naam bij elkaar" }));
+  stage.append(el("div", { className: "titel", innerHTML: "BATAVIEREN<small>VAN WOUD TOT ARENA</small>" }), el("div", { className: "sub", textContent: "Een Batavier vecht zich een naam bij elkaar" }));
   const menu = el("div", { className: "menu" });
   let figs = [];
   if (save?.ch) {

@@ -1,9 +1,10 @@
-// Arena van Noviomagus. Dit bestand start alleen het spel; de rest staat in:
+// Batavieren. Dit bestand start alleen het spel; de rest staat in:
 //   kern/      router (schermen), opslag + exportcode, instellingen, geluid, podium, verteller
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
 //   schermen/  titel, proloog, maker, kamp, winkel, reis (kaart), gevecht, meer
 //   ui/        de HUD tijdens een gevecht
+import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./style.css";
 import { ga, scherm } from "./kern/schermen.js";
 import { save, zetSave, migreer, wolk, bijBewaren, bijVervangen, DEMO } from "./kern/opslag.js";

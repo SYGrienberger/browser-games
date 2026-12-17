@@ -1,0 +1,20 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<div id="s" style="position:relative;width:640px;height:360px;overflow:hidden;image-rendering:pixelated">
+<img id="bg" src="/bg/arena1.webp" style="position:absolute;inset:0;width:640px;height:360px">
+</div>
+<script type="module">
+import { HAIRCOLORS, POSES, buildFigure, applyPose, makeRenderer } from "./src/figuur.js";
+const q = new URLSearchParams(location.search);
+if (q.get("bg")) document.getElementById("bg").src = "/bg/" + q.get("bg") + ".webp";
+const R = makeRenderer(200, 360, 2.3, 1.02);
+const s = document.getElementById("s");
+function fig(look, x, yaw, pose) {
+  const c = document.createElement("canvas"); c.style.cssText = `position:absolute;width:360px;height:200px;image-rendering:pixelated;left:${x-180}px;top:${318-187}px`;
+  const sh = document.createElement("div"); sh.style.cssText = `position:absolute;width:70px;height:12px;border-radius:50%;background:#0006;left:${x-35}px;top:311px`;
+  s.append(sh, c);
+  const rig = buildFigure(look); applyPose(rig, POSES[pose], 0); R.draw(rig.root, c, yaw, 0);
+}
+fig({ ch: { huid: 2, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "knot", kleur: HAIRCOLORS[3] }, baard: { id: "kort" } }, 250, 62, q.get("pa") || "verdedig");
+fig({ ch: { huid: 5, lengte: 2, buik: 2, schouders: 2 }, haar: { id: "kaal", kleur: HAIRCOLORS[1] }, baard: { id: "lang", kleur: HAIRCOLORS[1] } }, 392, -62, q.get("pb") || "staan");
+window.klaar = true;
+</script></body></html>
