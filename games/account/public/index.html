@@ -37,7 +37,7 @@
   <script>
     const app = document.getElementById("app");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const GAMES = { prik: "Prik Nederland", regex: "Regex Express", pubquiz: "Pubquiz" };
+    const GAMES = { prik: "Prik Nederland", regex: "RegExpress", pubquiz: "Pubquiz" };
     const fmt = (t) => new Date(t).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" });
     const post = (path, body) => fetch(path, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
       .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Dat lukte niet."); return d; });

@@ -1,4 +1,4 @@
-// De levels van Regex Express. Elk level leert één nieuw stukje.
+// De levels van RegExpress. Elk level leert één nieuw stukje.
 //
 // match: woorden die je regex moet vinden
 // skip:  woorden die je regex juist níet mag vinden

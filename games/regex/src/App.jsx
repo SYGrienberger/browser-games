@@ -106,7 +106,7 @@ const Stars = ({ n, size = "" }) => (
 );
 
 function Logo() {
-  return <a href="#/" className="logo"><Loco size={30} /> Regex <b>Express</b></a>;
+  return <a href="#/" className="logo"><Loco size={30} /> Reg<b>Express</b></a>;
 }
 
 // ------------------------------------------------------------------ levelkaart

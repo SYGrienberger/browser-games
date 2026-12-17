@@ -8,7 +8,7 @@ Elke map in `games/` is een eigen spel. Het draait als eigen Cloudflare Worker o
 | `games/account` | https://account.grienberger.net | Accounts: voortgang van alle games op al je apparaten (niet op het overzicht) |
 | `games/pubquiz` | https://pubquiz.grienberger.net | Pubquiz voor op de tv met telefoons (zie hieronder) |
 | `games/prik` | https://prik.grienberger.net | Prik Nederland: plekken zoeken op de satellietkaart (overgenomen uit de repo Prik-nederland) |
-| `games/regex` | https://regex.grienberger.net | Regex Express: leer reguliere expressies met treinen (React + Vite) |
+| `games/regex` | https://regex.grienberger.net | RegExpress: leer reguliere expressies met treinen (React + Vite) |
 
 ## Een nieuwe game toevoegen
 
@@ -45,7 +45,7 @@ ander apparaat om daar verder te spelen. Het account zit in een cookie op `.grie
 </script>
 ```
 
-Zie `games/account/public/sdk.js` voor de details, en Prik en Regex Express als voorbeeld.
+Zie `games/account/public/sdk.js` voor de details, en Prik en RegExpress als voorbeeld.
 
 ### Een game met React (of een andere build)
 

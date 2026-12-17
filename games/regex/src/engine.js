@@ -1,4 +1,4 @@
-// Regex Express-engine: leest een reguliere expressie in tot een boom van "wagons"
+// RegExpress-engine: leest een reguliere expressie in tot een boom van "wagons"
 // en speelt een match stap voor stap na, zodat we kunnen laten zien welke wagon welke
 // letters pakt en waar een woord ontspoort.
 //
@@ -63,7 +63,7 @@ export function parse(src) {
         if (eat(":")) kind = "nc";
         else if (eat("=")) kind = "ahead";
         else if (eat("!")) kind = "notahead";
-        else if (src[i] === "<") throw new RegexError("Terugkijken (?<…) en namen kent Regex Express nog niet", i);
+        else if (src[i] === "<") throw new RegexError("Terugkijken (?<…) en namen kent RegExpress nog niet", i);
         else throw new RegexError("Onbekende groep na (?", i);
       } else index = ++groups;
       const child = alt();

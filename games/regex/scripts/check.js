@@ -1,4 +1,4 @@
-// Controleert de levels van Regex Express:
+// Controleert de levels van RegExpress:
 // - elke oplossing lost zijn level op (met de echte RegExp),
 // - de engine voor de uitleg is het eens met RegExp (zelfde match-plek) voor alle woorden,
 //   voor de oplossingen en voor een reeks lastige testpatronen.

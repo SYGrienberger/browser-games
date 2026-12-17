@@ -1,4 +1,4 @@
-// Het locomotiefje van Regex Express: een klein stoomtreintje dat naar rechts rijdt.
+// Het locomotiefje van RegExpress: een klein stoomtreintje dat naar rechts rijdt.
 // Lijnen volgen de tekstkleur (currentColor), zodat hij in licht en donker goed zichtbaar blijft.
 export const LOCO_PARTS = (
   <>
