@@ -58,7 +58,7 @@ export const WOUD = [
     intro: ["Diep in het woud, tussen de oudste eiken, ligt het hol van de struikrovers.", "Daar zit hij. Gerulf Wolfshoofd. Hij liet je beroven en voor dood achter.", "\"Jij weer? Hrodulf zei dat je dood was. Dan maak ik het zelf wel af.\""],
     ch: { huid: 2, lengte: 2, buik: 1, schouders: 2 }, haar: { id: "vlechten", kleur: "#c9a040" }, baard: { id: "vlecht" },
     uitrusting: { boven: { id: "bloot" }, onder: { id: "broek", kleur: "#3a3a3a" }, schoenen: { id: "laarzen" }, pantser: { id: "leer" }, helm: { id: "wolf" }, mantel: { id: "vel" }, sieraad: { id: "torques" }, wapen: { id: "bijl" }, schild: { id: "rond", patroon: "ring", kleur: "#3a3a3a", kleur2: "#8a1e24" } },
-    stats: { hp: 66, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4, blok: 0.45 }, beloning: 60,
+    stats: { hp: 72, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4, blok: 0.45 }, beloning: 60,
   },
 ];
 

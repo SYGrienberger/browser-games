@@ -16,6 +16,7 @@
 //   publiek, echtPubliek           naam boven de publieksmeter; false = geen gejuich (het woud)
 //   publiekTekst()                 (optioneel) eigen tekst in de ticker als het publiek reageert
 //   bg(n)                          achtergrond voor gevecht n
+//   baan(save, n)                  (optioneel) aantal vakken; standaard 9, meer = grotere arena (camera zoomt uit)
 //   tegen(save, n)                 de tegenstander (naam, titel, ch, haar, baard, uitrusting, stats, beloning,
 //                                  optioneel: intro [regels voor de verteller], baas, naakt, vakken {a, b})
 //   ladder(save)                   gevechten voor het kaartpaneel: [{ n, naam, status: "gehad"|"nu"|"dicht", baas, knop }]

@@ -23,3 +23,20 @@ export const bijVertrek = (f) => bijWissel.push(f);
 // Geeft een functie die true blijft zolang dit scherm open is (ook als je hetzelfde scherm
 // opnieuw opent, wordt de oude false). Handig in lange async verhaallijnen.
 export function hier() { const mijn = keer; return () => mijn === keer; }
+
+// Panelen: een venster óver het huidige scherm (zoals Meer tijdens een gevecht), zodat je
+// daarna gewoon verder kunt waar je was. paneel(naam) opent het; het paneel sluit zichzelf.
+const PANELEN = {};
+export function registreerPaneel(naam, maak) { PANELEN[naam] = maak; }
+export function paneel(naam, ...args) {
+  const laag = document.createElement("div");
+  laag.className = "paneellaag";
+  const sluit = () => { laag.remove(); removeEventListener("keydown", esc, true); };
+  const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); sluit(); } };
+  addEventListener("keydown", esc, true);
+  laag.append(PANELEN[naam]({ sluit }, ...args));
+  for (const t of ["click", "pointerdown"]) laag.addEventListener(t, (e) => e.stopPropagation());
+  bijWissel.push(sluit);
+  document.body.append(laag);
+  return sluit;
+}

@@ -16,6 +16,7 @@ export default {
   thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD",
   open: () => true,
   klaar: (save) => v(save) >= WOUD.length,
+  baan: (save, n) => (WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   bg: (n) => (n === 2 || n === 0 ? "/bg/bos2.webp" : "/bg/bos1.webp"),
   tegen: (save, n) => (n === 0 ? { ...bosman(save, uitrustingLook), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n]),
   volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
@@ -99,7 +100,7 @@ async function bosEinde(ctx, gewonnen) {
   ctx.vonken(b.x, 218, ["#3f8f46", "#d9b44a", "#e4dcc6"], 18, 1.2);
   await wait(400);
   b.yaw = 62;
-  await Promise.all([V.zeg(BOS.weg), loop_(b, 760, 1300)]);
+  await Promise.all([V.zeg(BOS.weg), loop_(b, ctx.breed + 120, 1300)]);
   wisselLook(F.a, lookSpeler());
   ctx.vonken(F.a.x, 218, ["#3f8f46", "#d9b44a", "#fff"], 18, 1.2);
   naarPose(F.a, "juich", 300);
@@ -119,9 +120,9 @@ async function baasEinde(ctx) {
   naarPose(F.a, "staan", 500);
   await V.zeg(BAAS.dood);
   await V.zeg(BAAS.stil);
-  const c = ctx.figuur(RONSELAAR, 720, -62);
+  const c = ctx.figuur(RONSELAAR, ctx.breed + 80, -62);
   await V.zeg(BAAS.applaus);
-  const cx = Math.min(560, F.a.x + 150);
+  const cx = Math.min(ctx.breed - 80, F.a.x + 150);
   await Promise.all([V.zeg(BAAS.ronselaar), loop_(c, cx, 1700)]);
   c.x = cx;
   naarPose(c, "juich", 300); await V.zeg(BAAS.bod1); naarPose(c, "staan", 300);

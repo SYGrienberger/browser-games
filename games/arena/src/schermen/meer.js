@@ -1,7 +1,7 @@
 // "Meer": je strijder, je exportcode (verder spelen op een ander apparaat), instellingen,
 // uitleg en opnieuw beginnen. Romeinse stijl: rode vaandels met gouden randen.
 import { el, esc, app } from "../kern/dom.js";
-import { registreer, ga } from "../kern/schermen.js";
+import { registreer, registreerPaneel, ga } from "../kern/schermen.js";
 import { save, wolk, wis, leesCode } from "../kern/opslag.js";
 import { instelling, zet, tril } from "../kern/instellingen.js";
 import { portret, lookSpeler } from "../kern/podium.js";
@@ -9,17 +9,22 @@ import { GEBIEDEN } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 
 const UITLEG = [
-  ["Lopen", "Met de pijlen loop je een vak naar voren of achteren. Een speer (framea) raakt van 2 vakken ver, een zwaard of vuist alleen van dichtbij."],
+  ["Lopen en rennen", "Met de pijlen loop je een vak naar voren of achteren. Met de dubbele pijlen ren je tot 3 vakken in één beurt, maar dat kost meer uithouding. Een speer (framea) raakt van 2 vakken ver, een zwaard of vuist alleen van dichtbij. In grotere arena's is de baan langer."],
+  ["Schoppen", "Sta je vlak bij de ander, dan trap je hem 2 vakken weg (1 als hij verdedigt). Handig met een speer: dan heb je weer afstand. Tegen de muur doet het extra pijn."],
   ["Aanvallen", "Snel kost weinig uithouding en raakt vaak. Zwaar doet veel schade, maar mist vaker. Elke aanval kost bliksems (uithouding)."],
   ["Overig", "Verdedigen blokt de volgende klap en geeft wat uithouding terug. Rusten geeft veel uithouding. Uitdagen maakt het publiek wild."],
   ["Het publiek", "Hoe meer het publiek van je houdt, hoe vaker je kritiek raakt en hoe meer sestertii je na afloop krijgt."],
-  ["Toetsen", "A/D of ←/→ lopen · 1, 2, 3 aanvallen · S verdedigen · W uitdagen · R rusten."],
+  ["Toetsen", "A/D of ←/→ lopen · Q/E rennen · 1, 2, 3 aanvallen · F schoppen · S verdedigen · W uitdagen · R rusten · Esc menu."],
 ];
 
-registreer("meer", (terug = "titel") => {
+// Als los scherm (vanaf titel en kamp) of als venster over het spel heen (vanuit het menu ☰).
+registreer("meer", (terug = "titel") => app().replaceChildren(maakMeer({ terug: () => ga(save?.ch || terug === "titel" ? terug : "titel") })));
+registreerPaneel("meer", ({ sluit }) => maakMeer({ terug: sluit, venster: true }));
+
+function maakMeer({ terug, venster = false }) {
   const pagina = el("div", { className: "meer" });
   const kop = el("div", { className: "meerkop" },
-    el("button", { className: "terugknop", textContent: "← Terug", onclick: () => ga(save?.ch || terug === "titel" ? terug : "titel") }),
+    el("button", { className: "terugknop", textContent: "← Terug", onclick: terug }),
     el("div", { className: "vaandelkop", textContent: "MEER" }));
   pagina.append(kop);
   const blok = (titel, ...k) => el("section", { className: "romeins" }, titel ? el("h2", { textContent: titel }) : null, ...k);
@@ -35,7 +40,7 @@ registreer("meer", (terug = "titel") => {
       el("div", {}, el("b", { textContent: save.ch.naam }),
         el("div", { innerHTML: `<span class="goud">${save.goud}</span> sestertii · ${save.winst} gewonnen · ${save.verlies} verloren` }),
         el("small", { textContent: `Gebieden: ${gebieden}` }))),
-      rij("🪞", "Uiterlijk aanpassen", "Naam, lichaam, haar en baard", () => ga("maker"))));
+      venster ? null : rij("🪞", "Uiterlijk aanpassen", "Naam, lichaam, haar en baard", () => ga("maker"))));
   }
 
   // ---- exportcode
@@ -84,5 +89,5 @@ registreer("meer", (terug = "titel") => {
       wis(); ga("titel");
     }) : null));
 
-  app().replaceChildren(pagina);
-});
+  return pagina;
+}

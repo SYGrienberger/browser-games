@@ -14,6 +14,8 @@ export default {
   slot: "Versla eerst de baas van het woud.",
   klaar: () => false,                      // de arena gaat altijd door
   bg: () => "/bg/arena1.webp",
+  // de arena wordt groter naarmate je verder komt: 9, 11 en dan 13 vakken
+  baan: (save, n) => [9, 11, 13][Math.min(n, 2)],
   tegen: (save, n) => tegenstander(n),
   volgende: (save) => v(save),
   ladder(save) {

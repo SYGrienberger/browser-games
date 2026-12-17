@@ -1,9 +1,10 @@
 // Het menu op het podium (knop ☰ bovenin beeld): geluid en stemmen aan/uit, en wat het scherm
 // zelf aanbiedt (bv. "Opgeven" tijdens een gevecht). Esc opent en sluit het ook.
 import { el } from "./dom.js";
-import { ga, bijVertrek } from "./schermen.js";
+import { paneel, bijVertrek } from "./schermen.js";
 import { instelling, zet } from "./instellingen.js";
 
+// Meer opent als venster over het spel: daarna ben je gewoon terug waar je was.
 // acties: [[tekst, functie, gevaarlijk?], …] of een functie die die lijst geeft (bij openen)
 export function podiumMenu(stage, acties = []) {
   const knop = el("button", { className: "menuknop", title: "Menu (Esc)", innerHTML: "<i></i><i></i><i></i>" });
@@ -25,7 +26,7 @@ export function podiumMenu(stage, acties = []) {
       el("div", { className: "pauzeknoppen" },
         el("button", { className: "hoofd", textContent: "Verder", onclick: dicht }),
         ...lijst.map(([tekst, f, gevaar]) => el("button", { className: gevaar ? "gevaar" : "", textContent: tekst, onclick: () => { dicht(); f(); } })),
-        el("button", { textContent: "☰ Meer", onclick: () => ga("meer", "kamp") })));
+        el("button", { textContent: "☰ Meer", onclick: () => paneel("meer") })));
     stage.append(laag);
   }
   function dicht() { laag.remove(); }

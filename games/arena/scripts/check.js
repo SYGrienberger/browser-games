@@ -13,11 +13,11 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 let fout = 0;
 const faal = (m) => { console.error("✗ " + m); fout++; };
 
-function winkans(save, n, N = 1500, naakt = false) {
+function winkans(save, n, N = 1500, naakt = false, baan = 9) {
   const me = vechtwaarden(save, naakt ? {} : save.aan), t = n === "bos" ? bosman(save, uitrustingLook) : typeof n === "string" ? woudTegen(+n.slice(5), save, uitrustingLook) : tegenstander(n);
   let winst = 0;
   for (let i = 0; i < N; i++) {
-    const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), maakStrijder({ naam: t.naam, kant: "b", wapen: t.uitrusting.wapen.id, ...t.stats, x: 7 }), rnd);
+    const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), maakStrijder({ naam: t.naam, kant: "b", wapen: t.uitrusting.wapen.id, ...t.stats, x: baan - 2 }), rnd, baan);
     let stappen = 0;
     while (!g.klaar && stappen++ < 600) doe(g, kiesActie(g, g.beurt));
     if (!g.klaar) { faal(`gevecht tegen ${t.naam} eindigt niet`); return 0; }
@@ -69,5 +69,15 @@ console.log(`  ervaren strijder (${kosten} sestertii uitgegeven) tegen ${TEGENST
 if (k < 40) faal("training en uitrusting helpen te weinig");
 const r = winkans(ervaren, TEGENSTANDERS.length);
 console.log(`  ervaren strijder tegen ${tegenstander(TEGENSTANDERS.length).naam}: ${r}%`);
+// grotere arena's (11 en 13 vakken): gevechten eindigen nog steeds
+for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${TEGENSTANDERS[1].naam} op ${baan} vakken: ${winkans(nieuw, 1, 800, false, baan)}%`);
+// rennen en schoppen houden zich aan de baan
+{
+  const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", x: 1 }), maakStrijder({ naam: "B", kant: "b", x: 11 }), rnd, 13);
+  doe(g, "renvooruit"); if (g.a.x !== 4) faal(`rennen gaat 3 vakken (staat op ${g.a.x})`);
+  g.a.x = 10; g.b.x = 11; g.beurt = "a"; g.rnd = () => 0;
+  doe(g, "schop"); if (g.b.x !== 12) faal(`schop tegen de muur blijft op de baan (staat op ${g.b.x})`);
+  for (let i = 0; i < 500; i++) { doe(g, kiesActie(g, g.beurt)); if (g.klaar) break; if (g.a.x < 0 || g.b.x > 12 || g.a.x >= g.b.x) { faal("strijders van de baan of door elkaar heen"); break; } }
+}
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

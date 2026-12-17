@@ -4,7 +4,7 @@
 // Leven en uithouding staan er altijd als getal bij (bv. 44/60).
 // De knoppen staan óp het podium (640×360), zodat het op een liggende telefoon past. Geef je een
 // knoplaag mee (de balk onder het podium op een computer), dan komen ze daar.
-// Links lopen, rechts AANVAL (klapt snel/normaal/zwaar open) en OVERIG (verdedig/uitdagen/rust).
+// Links rennen en lopen, rechts AANVAL (klapt snel/normaal/zwaar open) en OVERIG (schop/verdedig/uitdagen/rust).
 
 import { AANVALLEN } from "../spel/regels.js";
 
@@ -13,6 +13,7 @@ const PAL = { K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc",
 const ICON = {
   hart: [".KK...KK.", "KRRK.KRRK", "KRWRKRRRK", "KRRRRRRRK", "KrRRRRRrK", ".KrRRRrK.", "..KrRrK..", "...KrK...", "....K...."],
   bliksem: ["....KKK", "...KYYK", "..KYYK.", ".KYYKKK", "KYYYYYK", "KKKYYK.", "..KYK..", ".KYK...", ".KK...."],
+  voet: ["..KKK....", "..KSK....", "..KSK....", "..KSK....", "..KSSK...", ".KSSSSKK.", "KSSSSSSSK", "KsssssssK", ".KKKKKKK."],
   vuist: [".KKKKKKK.", "KSKSKSKSK", "KSKSKSKSK", "KSSSSSSSK", "KsKSSSSsK", "KSSKSSSsK", ".KSSSSsK.", "..KssssK.", "..KKKKKK."],
   schild: ["..KKKKK..", ".KRRRRRK.", "KRRGGGRRK", "KRGGKGGRK", "KRGKYKGRK", "KRGGKGGRK", "KRRGGGRRK", ".KRRRRRK.", "..KKKKK.."],
   roep: [".KKKKKKK.", "KWWWRWWWK", "KWWWRWWWK", "KWWWRWWWK", "KWWWWWWWK", "KWWWRWWWK", ".KKKKKKK.", "..KK.....", ".K......."],
@@ -43,8 +44,11 @@ export function px(naam, k = 1, o = {}) {
 const LEEG = { R: "#4a2e28", r: "#2f1e1a", W: "#6a4a40" };
 const HALF = ICON.hart.map((r) => [...r].map((c, x) => (x >= 5 && "RrW".includes(c) ? { R: "E", r: "e", W: "E" }[c] : c)).join(""));
 function hart(v, k) { return v >= 0.75 ? px("hart", k) : v >= 0.25 ? px("hart", k, { rows: HALF }) : px("hart", k, { map: LEEG }); }
-export const harten = (hp, max, k) => Array.from({ length: Math.ceil(max / 10) }, (_, i) => hart((hp - i * 10) / 10, k)).join("");
-export const bliksems = (sta, max, k) => Array.from({ length: Math.ceil(max / 10) }, (_, i) => px("bliksem", k, sta - i * 10 >= 5 ? {} : { map: { Y: "#5a4a2a" }, cls: "dof" })).join("");
+// Een icoon per 10 punten, maar nooit meer dan 10 (sterke strijders): dan is elk icoon meer waard.
+const MAXIKOON = 10;
+const verdeel = (max) => { const n = Math.min(MAXIKOON, Math.ceil(max / 10)); return [n, max / n]; };
+export const harten = (hp, max, k) => { const [n, per] = verdeel(max); return Array.from({ length: n }, (_, i) => hart((hp - i * per) / per, k)).join(""); };
+export const bliksems = (sta, max, k) => { const [n, per] = verdeel(max); return Array.from({ length: n }, (_, i) => px("bliksem", k, sta - i * per >= per / 2 ? {} : { map: { Y: "#5a4a2a" }, cls: "dof" })).join(""); };
 function amfora(level, k) {
   const top = 3, bodem = AMFORA.length - 2, grens = Math.round(bodem - (bodem - top) * Math.max(0, Math.min(1, level)));
   const rows = AMFORA.map((r, y) => r.replace(/L/g, y >= grens ? (y === grens ? "H" : "L") : "D"));
@@ -54,7 +58,7 @@ const kosten = (n, k = 0.8) => Array.from({ length: n }, () => px("bliksem", k))
 
 // ---------------------------------------------------------------- HUD + knoppen
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-const OVERIG = [["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)}`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
+const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)}`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
 const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
 
 export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null }) {
@@ -83,8 +87,10 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   const knop = (cls, html, id) => { const b = el("button", `kn ${cls}`, html); b.dataset.id = id ?? ""; kl.append(b); return b; };
   const pijl = (flip) => px("links", 2.2, { flip, map: hout ? {} : { W: "#c8323a" } });
   const K = {
+    renterug: knop("loop ren rl", `<span class="dubbel">${pijl(false)}${pijl(false)}</span>`, "renterug"),
     terug: knop("loop l", pijl(false), "terug"),
     vooruit: knop("loop r", pijl(true), "vooruit"),
+    renvooruit: knop("loop ren rr", `<span class="dubbel">${pijl(true)}${pijl(true)}</span>`, "renvooruit"),
     overig: knop("meer", `${px("meer", 2.2, { map: hout ? {} : { W: "#c8323a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
     aanval: knop("aanval", `${px("vuist", 2.2)}<span class="o">AANVAL</span>`),
   };
@@ -96,6 +102,9 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   K.overig.onclick = () => magKiezen && toon("overig");
   K.terug.onclick = () => magKiezen && opties.terug?.mag && kies("terug");
   K.vooruit.onclick = () => magKiezen && opties.vooruit?.mag && kies("vooruit");
+  K.renterug.onclick = () => magKiezen && opties.renterug?.mag && kies("renterug");
+  K.renvooruit.onclick = () => magKiezen && opties.renvooruit?.mag && kies("renvooruit");
+  K.renterug.title = "Rennen (Q): tot 3 vakken terug"; K.renvooruit.title = "Rennen (E): tot 3 vakken vooruit";
 
   function regel(id, naam, icoon, rechts, o) {
     const b = el("button", `optie${o.mag ? "" : " uit"}`, `${icoon}<b${hout ? ' class="o"' : ""}>${naam}</b><span${hout ? ' class="o"' : ""}>${o.mag ? rechts : o.waarom ?? ""}</span>`);
@@ -106,7 +115,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   function vulLijsten() {
     L.aanval.replaceChildren(...Object.entries(AANVALLEN).map(([id, A]) =>
       regel(id, A.naam.toUpperCase(), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])));
-    L.overig.replaceChildren(...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), rechts, opties[id])));
+    L.overig.replaceChildren(...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }
 
   // het getal (44/60) met een korte flits als het verandert: rood omlaag, groen omhoog
@@ -152,7 +161,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       laag.classList.toggle("wacht", !aan); kl.classList.toggle("wacht", !aan);
       if (!aan) toon(null);
       if (o) vulLijsten();
-      K.terug.disabled = !aan || !o?.terug.mag; K.vooruit.disabled = !aan || !o?.vooruit.mag;
+      for (const k of ["terug", "vooruit", "renterug", "renvooruit"]) K[k].disabled = !aan || !o?.[k]?.mag;
       K.aanval.disabled = K.overig.disabled = !aan;
     },
     sluit: () => toon(null),

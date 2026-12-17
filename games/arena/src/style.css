@@ -25,7 +25,7 @@ button.hoofd:hover:not(:disabled) { background: #cf3d46; }
 .knoplaag .lijst { bottom: 60px; }
 .wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 4px solid #2b1b17; border-radius: 6px; background: #000; }
 .stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; transform-origin: 0 0; image-rendering: pixelated; font-family: PS2P, monospace; }
-.stage > img.bg { position: absolute; inset: 0; width: 640px; height: 360px; image-rendering: pixelated; }
+.stage img.bg { position: absolute; inset: 0; width: 640px; height: 360px; image-rendering: pixelated; }
 .stage canvas.fig { position: absolute; width: 360px; height: 200px; image-rendering: pixelated; pointer-events: none; }
 .shadow { position: absolute; width: 70px; height: 12px; border-radius: 50%; background: #0006; }
 
@@ -138,7 +138,10 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .spelhud button { font: 6px PS2P, monospace; color: #fff; padding: 0; border-radius: 2px; box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 5px; }
 .spelhud button:disabled { opacity: 0.45; cursor: default; }
 .spelhud.wacht .kn { opacity: 0.5; }
-.spelhud .loop { bottom: 10px; width: 48px; height: 42px; } .spelhud .loop.l { left: 10px; } .spelhud .loop.r { left: 64px; }
+.spelhud .loop { bottom: 10px; width: 48px; height: 42px; }
+.spelhud .loop.rl { left: 10px; } .spelhud .loop.l { left: 62px; } .spelhud .loop.r { left: 114px; } .spelhud .loop.rr { left: 166px; }
+.spelhud .loop.ren { width: 46px; }
+.spelhud .dubbel { display: flex; } .spelhud .dubbel .px + .px { margin-left: -12px; }
 .spelhud .aanval { right: 10px; bottom: 10px; width: 112px; height: 42px; font-size: 8px; }
 .spelhud .meer { right: 128px; bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 5px; }
 .spelhud .lijst { bottom: 58px; width: 124px; display: none; flex-direction: column; gap: 4px; }
@@ -163,7 +166,7 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .t-hout .zij.b .rij { justify-content: flex-end; }
 .t-hout .kader { border: 2px solid #2b1b17; background: #e8b830; padding: 1px; align-self: flex-start; }
 .t-hout .portret { display: block; width: 30px; height: 30px; image-rendering: pixelated; background: #6a8a4a; }
-.t-hout .naam { font-size: 6px; color: #fff; margin: 1px 0 4px; white-space: nowrap; }
+.t-hout .naam { font-size: 6px; color: #fff; margin: 1px 0 4px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 .t-hout .hp { margin-bottom: 3px; }
 .spelhud .rij .tekens { display: flex; gap: 1px; align-items: center; }
 .spelhud .nr { font-weight: normal; font-size: 7px; color: #fff; margin-left: 4px; white-space: nowrap; letter-spacing: -0.5px; }
@@ -188,7 +191,7 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
   clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 88%, 50% 100%, 25% 88%, 0 100%); }
 .t-vaandel .zij::after { content: ""; position: absolute; left: 4px; right: 4px; top: 3px; bottom: 14px; border: 1px dashed #e8b830aa; pointer-events: none; }
 .t-vaandel .zij.a { left: 8px; } .t-vaandel .zij.b { right: 8px; text-align: right; }
-.t-vaandel .naam { font-size: 6px; color: #ffe9a8; margin-bottom: 4px; white-space: nowrap; }
+.t-vaandel .naam { font-size: 6px; color: #ffe9a8; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-vaandel .vrij { display: flex; gap: 6px; align-items: flex-end; }
 .t-vaandel .zij.b .vrij { flex-direction: row-reverse; } .t-vaandel .zij.b .rij { justify-content: flex-end; }
 .t-vaandel .info { display: flex; flex-direction: column; gap: 4px; }
@@ -339,3 +342,8 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 .schakel:hover:not(:disabled) { background: #5e3a2a; } .schakel.aan:hover:not(:disabled) { background: #cf3d46; }
 .uitleg p { margin: 0 0 10px; font-size: 13px; color: #f3e6cc; }
 .uitleg b { display: block; font: 8px PS2P, monospace; color: #e8b830; margin-bottom: 4px; }
+
+/* de wereld van een gevecht: achtergrond en figuren; de camera zoomt uit in een grote arena */
+.wereld { position: absolute; left: 0; top: 0; height: 360px; transform-origin: 0 0; }
+.wereld > img.bg { position: absolute; }
+.paneellaag { position: fixed; inset: 0; z-index: 200; overflow: auto; background: #1c1210f5; padding: 14px 18px 30px; }

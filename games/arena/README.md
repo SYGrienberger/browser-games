@@ -13,10 +13,10 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `geluid.js`: Web Audio. Effecten (`speel`; `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt), sfeer (`sfeer("bos"|"arena")`) en ingesproken regels (`zeg`).
   - `podium.js`: het 640×360 podium (geschaald), figuren, poses, portretjes. Op een computer kan er een balk onder voor de knoppen.
   - `verteller.js`: de verteltekst onderin beeld, gelijk met de stem.
-  - `menu.js`: de menuknop bovenin elk podium (geluid, stemmen, Meer, en per scherm extra, zoals Opgeven in een gevecht). Ook met Esc.
+  - `menu.js` (en `paneel()` in `schermen.js`): Meer opent als venster over het spel, zodat je daarna verder kunt waar je was. De menuknop bovenin elk podium (geluid, stemmen, Meer, en per scherm extra, zoals Opgeven in een gevecht). Ook met Esc.
   - `dom.js`: kleine hulpjes (`el`, `tween`, …).
 - `src/spel/`: zonder graphics-afhankelijkheden waar het kan.
-  - `regels.js`: de spelregels van een gevecht. Het publiek is de derde speler: een meter van -100 tot +100.
+  - `regels.js`: de spelregels van een gevecht: lopen, rennen (tot 3 vakken), aanvallen, schoppen (duwt 2 vakken weg), verdedigen, uitdagen, rusten. De baan is standaard 9 vakken; een gebied kan een grotere arena geven (`baan`), dan zoomt de camera uit. Het publiek is de derde speler: een meter van -100 tot +100.
   - `winkel.js`: smid, kleermaker, training en `vechtwaarden()`.
   - `figuur.js`: de 3D-pixelfiguren (three.js): lichaam met vaste keuzes en lagen eroverheen.
 - `src/data/`: inhoud.
