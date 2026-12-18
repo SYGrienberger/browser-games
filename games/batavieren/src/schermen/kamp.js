@@ -7,7 +7,7 @@ import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { kapot, ITEM } from "../spel/winkel.js";
-import { SKILLS, levelVan, voortgang, XP_VOOR, MAX_LEVEL, totaalLevel } from "../spel/skills.js";
+import { SKILLS, GROEPEN, levelVan, voortgang, XP_VOOR, MAX_LEVEL, totaalLevel, strijdniveau, MIJLPALEN } from "../spel/skills.js";
 import { aanpassingTekst } from "../spel/kenmerken.js";
 import { basisVan } from "../spel/inventaris.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
@@ -153,25 +153,40 @@ registreer("kamp", (id = null) => {
   }
 
   // Je skills (spel/skills.js): je wordt beter in wat je in gevechten doet, niet door te betalen.
+  // Per groep; elke skill met zijn level, xp-balk, wat hij nu oplevert, het volgende level dat iets
+  // verandert en de volgende mijlpaal. Skills die nog komen (bogen, spreuken, dieren) staan grijs.
   function tekenTraining() {
-    P.kop(`SKILLS · LEVEL ${totaalLevel(save)}`);
-    P.vul(el("p", { className: "itekst skilluitleg", textContent: "Je wordt beter in wat je doet: elke klap, elke sprint en elke keer dat je het publiek opzweept, geeft xp." }),
-      el("div", { className: "skillgrid" }, ...Object.entries(SKILLS).map(([id, K]) => {
-        const xp = save.xp?.[id] ?? 0, L = levelVan(xp), max = L >= MAX_LEVEL;
-        const balk = el("div", { className: "xpbalk" }, el("i", { style: `width:${Math.round(voortgang(xp) * 100)}%` }));
-        const effect = (n) => K.aanpassingen(n).filter((a) => (a.plus ?? 0) !== 0 || (a.kost && Math.round((1 - a.kost) * 100) !== 0)).map(aanpassingTekst).join(" · ");
-        const wat = effect(L);
-        // (computer) het eerste level waarop het effect verandert
-        let volgend = null;
-        for (let n = L + 1; n <= MAX_LEVEL && !volgend; n++) if (effect(n) !== wat) volgend = { n, tekst: effect(n), xp: XP_VOOR[n] - xp };
-        return el("div", { className: "skill", title: K.tekst },
-          el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: `${L}` })),
-          balk,
-          el("small", { textContent: max ? `${xp} xp · maximaal` : `${xp} / ${XP_VOOR[L + 1]} xp` }),
-          el("p", { className: "itekst", textContent: wat || K.tekst }),
-          volgend ? el("p", { className: "itekst skillvolgend alleenruim", textContent: `Level ${volgend.n} (nog ${volgend.xp} xp): ${volgend.tekst}` }) : null,
-          wat ? el("p", { className: "itekst skillxp alleenruim", textContent: K.tekst }) : null);
-      })),
+    P.kop(`SKILLS · STRIJDNIVEAU ${strijdniveau(save)} · TOTAAL ${totaalLevel(save)}`);
+    const telt = (a) => (a.plus ?? 0) !== 0 || (a.maal && a.maal !== 1) || (a.kost && Math.round((1 - a.kost) * 100) !== 0) || (a.schade && Math.round((a.schade - 1) * 100) !== 0) || (a.kans && Math.round(a.kans * 100) !== 0);
+    const kaart = (id, K) => {
+      if (K.later) return el("div", { className: "skill later", title: K.tekst },
+        el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: "–" })),
+        el("p", { className: "itekst", textContent: K.tekst }), el("small", { textContent: "Komt later" }));
+      const xp = save.xp?.[id] ?? 0, L = levelVan(xp), max = L >= MAX_LEVEL;
+      const balk = el("div", { className: "xpbalk" }, el("i", { style: `width:${Math.round(voortgang(xp) * 100)}%` }));
+      const effect = (n) => K.aanpassingen(n).filter(telt).map(aanpassingTekst).join(" · ");
+      const wat = effect(L);
+      // het eerste level waarop het effect verandert, en de volgende mijlpaal
+      let volgend = null;
+      for (let n = L + 1; n <= MAX_LEVEL && !volgend; n++) if (effect(n) !== wat) volgend = { n, tekst: effect(n), xp: XP_VOOR[n] - xp };
+      const mp = MIJLPALEN.find((m) => m > L && K.mijlpalen?.[m]), gehaald = MIJLPALEN.filter((m) => m <= L && K.mijlpalen?.[m]).length;
+      const n = (x) => x.toLocaleString("nl-NL");
+      return el("div", { className: "skill", title: `${K.tekst} Xp: ${K.xp}.` },
+        el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: `${L}` })),
+        balk,
+        el("small", { textContent: max ? `${n(xp)} xp · maximaal` : `${n(xp)} / ${n(XP_VOOR[L + 1])} xp` }),
+        el("p", { className: "itekst", textContent: wat || K.tekst }),
+        volgend ? el("p", { className: "itekst skillvolgend alleenruim", textContent: `Level ${volgend.n} (nog ${n(volgend.xp)} xp): ${volgend.tekst}` }) : null,
+        mp ? el("p", { className: "itekst skillmijlpaal", textContent: `★ ${mp}: ${K.mijlpalen[mp].map(aanpassingTekst).join(" · ")}${gehaald ? ` (${gehaald} gehaald)` : ""}` })
+          : gehaald ? el("p", { className: "itekst skillmijlpaal", textContent: `★ Alle mijlpalen gehaald` }) : null,
+        el("p", { className: "itekst skillxp alleenruim", textContent: `Xp: ${K.xp}.` }));
+    };
+    const groepen = Object.entries(GROEPEN).map(([g, naam]) => {
+      const lijst = Object.entries(SKILLS).filter(([, K]) => K.groep === g);
+      return lijst.length ? [el("h3", { className: "skillgroep", textContent: naam.toUpperCase() }), el("div", { className: "skillgrid" }, ...lijst.map(([id, K]) => kaart(id, K)))] : [];
+    }).flat();
+    P.vul(el("p", { className: "itekst skilluitleg", textContent: "Je wordt beter in wat je doet. Hoe je vecht, bepaalt wat je traint: snelle aanvallen → aanval, zware → kracht, blokken → verdediging, schoppen → vechtkunst. Sterkere tegenstanders geven meer xp. Op 25, 50, 75 en 100 haal je een mijlpaal (★), en betere uitrusting vraagt om hogere levels." }),
+      ...groepen,
       ...tekenMoves());
   }
   // moves (data/moves.js): alleen als je er een kent; tik om hem mee te nemen of thuis te laten

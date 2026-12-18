@@ -14,7 +14,7 @@ import { MONSTERS } from "../src/data/monsters.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
 import { ITEM, ITEMS, vulAan, vechtwaarden, lookUitrusting, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
 import { geef, verkoop, waarden, exemplaar, heeft, verfVan, basisVan } from "../src/spel/inventaris.js";
-import { xpVan, geefXp, levelVan, XP_VOOR, vanTraining, totaalLevel } from "../src/spel/skills.js";
+import { xpVan, geefXp, levelVan, XP_VOOR, vanTraining, totaalLevel, MAX_LEVEL, SKILLS, levels, migreerXp, eisMist, aanpassingenOp, strijdniveau } from "../src/spel/skills.js";
 import { handel, Nee } from "../src/spel/handelingen.js";
 import { kostVan } from "../src/spel/kenmerken.js";
 import { MOVESETS, MAX_GEKOZEN, leer, gekozenMoves } from "../src/spel/moves.js";
@@ -406,7 +406,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
       if (norm(r.boek) === norm(grootboekVan(eigen))) gelijk++;
       else faal(`scheidsrechter rekent anders dan het spel (${gebied} ${JSON.stringify(n)})`);
       if (r.uitkomst.gewonnen) winsten++;
-      if (!Object.values(r.boek.xp ?? {}).some((x) => x > 0)) faal("na een gevecht staat er geen xp in het grootboek");
+      if (!Object.entries(r.boek.xp ?? {}).some(([k, x]) => SKILLS[k] && x > 0)) faal("na een gevecht staat er geen xp in het grootboek");
     }
   }
   if (!winsten) faal("de scheidsrechter ziet nooit een overwinning");
@@ -548,12 +548,58 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
 }
 // ---- skills (spel/skills.js): de xp-curve, xp uit een gevecht, de oude training
 {
-  for (let L = 2; L <= 99; L++) if (!(XP_VOOR[L] > XP_VOOR[L - 1])) { faal(`xp-curve loopt niet op bij level ${L}`); break; }
-  if (levelVan(0) !== 1 || levelVan(XP_VOOR[50]) !== 50 || levelVan(XP_VOOR[50] - 1) !== 49 || levelVan(1e12) !== 99) faal("levelVan klopt niet");
+  if (MAX_LEVEL !== 100) faal("het hoogste level is geen 100");
+  for (let L = 2; L <= MAX_LEVEL; L++) if (!(XP_VOOR[L] > XP_VOOR[L - 1])) { faal(`xp-curve loopt niet op bij level ${L}`); break; }
+  if (levelVan(0) !== 1 || levelVan(XP_VOOR[50]) !== 50 || levelVan(XP_VOOR[50] - 1) !== 49 || levelVan(1e12) !== 100) faal("levelVan klopt niet");
+  // zoals RuneScape: de helft van de xp voor 100 heb je pas rond level 90
+  const half = levelVan(XP_VOOR[100] / 2);
+  if (half < 87 || half > 93) faal(`de helft van de xp naar level 100 zit op level ${half} (hoort rond 90)`);
+  // minstens 10 skills waar je nu al wat aan hebt
+  const actief = Object.values(SKILLS).filter((K) => !K.later);
+  if (actief.length < 10) faal(`maar ${actief.length} skills die je kunt trainen`);
+  for (const [id, K] of Object.entries(SKILLS)) if (!K.later && !aanpassingenOp(id, 60).length) faal(`skill ${id} levert niets op`);
+  if (geefXp(vulAan({}), { afstand: 500 }).length) faal("een skill die nog niet kan (later) krijgt xp");
   const s = vulAan({}); const op = geefXp(s, { kracht: XP_VOOR[10], onzin: 5, gezondheid: -3 });
+  if (op[0]?.mijlpaal !== null || geefXp(s, { kracht: XP_VOOR[26] })[0]?.mijlpaal !== 25) faal("geefXp meldt de mijlpaal op level 25 niet (goed)");
   if (op.length !== 1 || op[0].naar !== 10 || s.xp.onzin || s.xp.gezondheid) faal("geefXp telt verkeerd");
   const oud = vulAan({ training: { kracht: 2, hp: 1, beh: 1 } });
-  if (oud.training || levelVan(oud.xp.kracht) !== 17 || levelVan(oud.xp.gezondheid) !== 9 || levelVan(oud.xp.behendigheid) !== 11) faal("oude training wordt niet goed omgezet naar xp");
+  if (oud.training || levelVan(oud.xp.kracht) !== 9 || levelVan(oud.xp.gezondheid) !== 5 || levelVan(oud.xp.behendigheid) !== 6) faal("oude training wordt niet goed omgezet naar xp");
+  // xp van de oude kromme (tot 99): ongeveer het halve level, en het grootboek van de server gaat mee
+  const ouder = vulAan({ xp: { kracht: 70000, gezondheid: 40000 } });
+  if (ouder.xp._v !== 2 || levels(ouder).kracht !== 35 || levels(ouder).aanval !== 35 || levels(ouder).gezondheid !== 32) faal(`oude xp wordt niet goed omgezet: ${JSON.stringify(levels(ouder))}`);
+  if (JSON.stringify(migreerXp(structuredClone(ouder)).xp) !== JSON.stringify(ouder.xp)) faal("oude xp wordt twee keer omgezet");
+  {
+    const { metGrootboek } = await import("../src/spel/grootboek.js");
+    const s2 = metGrootboek(vulAan({}), { xp: { kracht: 70000 } });
+    if (levels(s2).kracht !== 35) faal("het grootboek van de server zet oude xp niet om");
+  }
+  // het tempo: in het woud geen sprongen, na het woud rond level 5, na honderd gevechten rond de 20
+  {
+    const t = vulAan({}), lv = [];
+    for (let i = 0; i < 100; i++) {
+      const T = i < 10 ? woudTegen(1 + (i % 3), t, (a) => lookUitrusting(t, a)) : STAD[i % 4];
+      const g = duel(A({ ...vechtwaarden(t, t.aan), x: 1 }), tegenStrijder(T, { x: 7 }));
+      while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
+      const op = geefXp(t, xpVan(g.opzet, g.log, "a"));
+      if (i === 0 && op.some((l) => l.naar > 3)) faal(`na één gevecht al level ${Math.max(...op.map((l) => l.naar))}`);
+      if (i === 9 || i === 99) lv.push(Math.max(...Object.values(levels(t))));
+    }
+    console.log(`  tempo: hoogste skill na 10 gevechten level ${lv[0]}, na 100 level ${lv[1]}`);
+    if (lv[0] < 4 || lv[0] > 10) faal("na het woud zijn de levels niet rond de 5");
+    if (lv[1] < 15 || lv[1] > 40) faal("na honderd gevechten zijn de levels niet rond de 20");
+  }
+  // eisen op uitrusting: pas kopen en aantrekken als je level hoog genoeg is
+  {
+    const e = vulAan({ v: 5, ch: { naam: "E" }, voortgang: { woud: 4, noviomagus: 2 }, vlaggen: {}, vrij: {}, goud: 9999 });
+    const nee = (f, m) => { try { f(); faal(m); } catch (x) { if (!(x instanceof Nee)) throw x; } };
+    if (!ITEM.lorica.eis || !eisMist(e, ITEM.lorica.eis).length) faal("de lorica heeft geen eis");
+    nee(() => handel(e, "koop", { basis: "lorica", gebied: "noviomagus" }), "eisen: een lorica kopen zonder pantserdracht lukt");
+    geefXp(e, { pantserdracht: XP_VOOR[ITEM.lorica.eis.pantserdracht] });
+    handel(e, "koop", { basis: "lorica", gebied: "noviomagus" });
+    if (basisVan(e.aan.pantser) !== "lorica") faal("eisen: een lorica kopen met genoeg pantserdracht lukt niet");
+    for (const i of ITEMS) for (const id of Object.keys(i.eis ?? {})) if (!SKILLS[id] || SKILLS[id].later) faal(`item ${i.id} vraagt om een skill die er (nog) niet is: ${id}`);
+  }
+  if (strijdniveau(vulAan({})) !== 1) faal("een nieuwe strijder heeft geen strijdniveau 1");
   // xp uit een gevecht: wie raakt krijgt kracht, wie geraakt wordt gezondheid
   const g = duel(A({ hp: 60, sta: 60, kracht: 3, beh: 3, x: 1 }), tegenStrijder(STAD[0], { x: 7 }));
   while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));

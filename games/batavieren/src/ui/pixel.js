@@ -58,6 +58,12 @@ export const ICON = {
   dobbel: ["KKKKKKK", "KWWWWWK", "KWKWWWK", "KWWKWWK", "KWWWKWK", "KWWWWWK", "KKKKKKK"],
   kopie: ["KKKKK...", "KWWWK...", "KWKKKKKK", "KWKWWWWK", "KKKWWWWK", "..KWWWWK", "..KWWWWK", "..KKKKKK"],
   kist: [".KKKKKKKK.", "KBBBBBBBBK", "KbbbbbbbbK", "KKKKYYKKKK", "KBBBKKBBBK", "KBBBYYBBBK", "KbBBBBBBbK", "KbbbbbbbbK", "KKKKKKKKKK"],
+  // ---- skills (spel/skills.js)
+  ster: ["....K....", "...KYK...", "KKKKYKKKK", "KYYYYYYYK", ".KYYWYYK.", "..KYYYK..", ".KYYKYYK.", ".KYK.KYK.", ".KK...KK."],
+  pijl: ["......KKKK", ".......KMK", "......KMMK", ".....BK.KK", "....BK....", "...BK.....", "RRBK......", "RBK.......", "RRR......."],
+  maan: ["..KKKK...", ".KYYYK...", "KYYKK....", "KYK......", "KYK......", "KYK......", "KYYKK....", ".KYYYK...", "..KKKK..."],
+  poot: [".KK...KK.", ".KbK.KbK.", "..K...K..", "KK.....KK", "KbK.K.KbK", ".K.KbK.K.", "..KbbbK..", ".KbbbbbK.", ".KKKKKKK."],
+  vaandel: ["KKKKKKKK.", "KRRRRRRK.", "KRRYRRRK.", "KRYYYRRK.", "KRRYRRRK.", "KRRRRRK..", "KRRRRK...", "KKKKK....", "K........", "K........"],
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

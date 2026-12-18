@@ -58,7 +58,7 @@ if (DEMO) {
   Object.assign(save.aan, aan);
   if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
   if (q.has("monnik")) for (const id of MOVESETS.monnik.moves) leer(save, id);   // de moves van de monnik (nog nergens te krijgen)
-  if (q.has("sterk")) save.xp = { kracht: 70000, gezondheid: 40000, behendigheid: 20000 };   // levels van ongeveer 70, 60, 50
+  if (q.has("sterk")) save.xp = { _v: 2, aanval: 33000, kracht: 33000, verdediging: 18000, gezondheid: 63000, behendigheid: 18000, pantserdracht: 9000 };   // levels van ongeveer 50, 50, 40, 60, 40, 30
   if (q.has("lang")) save.ch.lengte = 2;
   save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
   if (q.has("kaart")) ga("reis");

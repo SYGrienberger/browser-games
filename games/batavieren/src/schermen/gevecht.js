@@ -450,6 +450,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
       menu.replaceChildren(...knoppen.filter(Boolean).map(([tekst, actie, hoofd]) => metToets(el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: actie }), toets(tekst, hoofd))));
       H.uitslag(knoppen.filter(Boolean));
+      // de xp pas nu, onder de knoppen: niet over de verteller heen
+      if (xpBalkje) { stage.append(xpBalkje); if (xpBalkje.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 })); xpBalkje = null; }
     },
   };
 
@@ -479,18 +481,19 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       return a;
     },
   };
-  // de xp die je kreeg, onderin beeld (en een level erbij: goud)
+  // de xp die je kreeg (en een level erbij: goud, een mijlpaal: ★). Hij komt in beeld met de
+  // uitslag (ctx.uitslag), onder de knoppen, zodat hij niet over de verteller valt.
+  let xpBalkje = null;
   function toonXp(xp, op) {
-    const r = Object.entries(xp).filter(([, n]) => n > 0); if (!r.length) return;
-    // één chip per skill; goud als je een level omhoog ging
-    const naar = Object.fromEntries(op.map((l) => [l.id, l.naar]));
-    r.sort(([a], [b]) => (b in naar) - (a in naar));
-    const balkje = el("div", { className: "xpuit" }, ...r.map(([id, n], i) => el("span", {
-      className: id in naar ? "op" : "", style: `animation-delay:${i * 0.12}s`,
-      textContent: `${SKILLS[id].naam} +${n}${id in naar ? ` · level ${naar[id]}!` : ""}`,
+    const r = Object.entries(xp).filter(([id, n]) => n > 0 && SKILLS[id]); if (!r.length) return;
+    // één chip per skill; de levels eerst, dan de meeste xp
+    const naar = Object.fromEntries(op.map((l) => [l.id, l]));
+    r.sort(([a, x], [b, y]) => (b in naar) - (a in naar) || y - x);
+    xpBalkje = el("div", { className: `xpuit${op.length ? " metlevel" : ""}` }, ...r.map(([id, n], i) => el("span", {
+      className: naar[id]?.mijlpaal ? "op mijl" : id in naar ? "op" : "", style: `animation-delay:${0.3 + i * 0.1}s`,
+      textContent: `${SKILLS[id].naam} +${n}${id in naar ? ` · level ${naar[id].naar}${naar[id].mijlpaal ? " ★" : "!"}` : ""}`,
+      title: naar[id]?.mijlpaal ? `Mijlpaal ${naar[id].mijlpaal}: kijk bij training in het kamp` : "",
     })));
-    stage.append(balkje);
-    if (op.length) wait(600).then(() => S.speel("juich", { vol: 0.5 }));
   }
   // jouw zet in een raid: je kiest, de server zet hem in de log en stuurt hem terug. Is je tijd om,
   // dan stuurt de server zelf "verdedig" en stoppen we met wachten op de knoppen.

@@ -10,6 +10,7 @@
 //   repareer  { uid }               bij de smid; kost wat er stuk is
 //   verf      { uid, veld, waarde } een kleur of patroon (gratis)
 //   draag     { slot, ref }         aantrekken: een uid uit je inventaris, of "niks" (LEEG)
+//             (kopen en aantrekken alleen als je skills hoog genoeg zijn voor de eis van het item)
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
 //
 // Een nieuwe handeling = een functie in HANDELINGEN; controleer alles wat de speler meestuurt.
@@ -19,9 +20,12 @@ import { geef, verkoop, kanVerkopen, isLeeg, heeft, STANDAARD_VERF } from "./inv
 import { reparatiePrijs, repareer } from "./winkel.js";
 import { PATTERNS } from "./kleuren.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
+import { eisMist } from "./skills.js";
 
 export class Nee extends Error {}
 const nee = (tekst) => { throw new Nee(tekst); };
+// uitrusting met een eis (ITEMS: eis: { verdediging: 10 }): pas vanaf dat level (spel/skills.js)
+const eisOk = (save, it) => { const m = eisMist(save, it?.eis); if (m.length) nee(`Daarvoor heb je ${m.map((x) => `${x.naam} ${x.nodig}`).join(" en ")} nodig.`); };
 const exemplaarVan = (save, uid) => save.inventaris.find((x) => x.uid === uid) ?? nee("Dat heb je niet.");
 
 // een save zonder voortgang (nieuw of half) is gewoon dicht
@@ -33,6 +37,7 @@ export const HANDELINGEN = {
     if (!it?.winkel || it.buit || !(it.prijs > 0)) nee("Dat is niet te koop.");
     if (!isOpen(save, gebied)) nee("Daar kun je nog niet komen.");
     if (!it.waar.includes(gebied) && !heeft(save, basis)) nee("Dat verkopen ze hier niet.");
+    eisOk(save, it);
     if (save.goud < it.prijs) nee("Te duur.");
     save.goud -= it.prijs;
     save.aan[it.slot] = geef(save, basis).uid;
@@ -61,6 +66,7 @@ export const HANDELINGEN = {
   draag(save, { slot, ref }) {
     const ok = isLeeg(ref) ? ITEM[ref]?.slot === slot : ITEM[save.inventaris.find((x) => x.uid === ref)?.basis]?.slot === slot;
     if (!ok) nee("Dat past daar niet.");
+    if (!isLeeg(ref) && save.aan[slot] !== ref) eisOk(save, ITEM[save.inventaris.find((x) => x.uid === ref).basis]);
     save.aan[slot] = ref;
     return {};
   },

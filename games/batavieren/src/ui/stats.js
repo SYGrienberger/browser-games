@@ -4,7 +4,7 @@ import { el } from "../kern/dom.js";
 import { WAPENS, ZONES, SOORTEN, bescherming, beschermingPerZone, vaardighedenVan } from "../spel/regels.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { vechtwaarden, heelAan } from "../spel/winkel.js";
-import { SKILLS, levels, totaalLevel } from "../spel/skills.js";
+import { SKILLS, levels, totaalLevel, strijdniveau } from "../spel/skills.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, duurVanX, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
 import { icoon } from "./pixel.js";
@@ -128,5 +128,5 @@ export function korteStats(x) {
   return el("small", { textContent: w.pantser ? `kleding · dekt ${zonesTekst(w.pantser.dekt)}` : bonusTekst(w.bonus) || "voor de sier" });
 }
 
-// Je skills op één regel: "Kracht 12 · Behendigheid 4 · … (totaal 31)".
-export const skillsTekst = (save) => `${Object.entries(levels(save)).map(([id, L]) => `${SKILLS[id].naam} ${L}`).join(" · ")} (totaal ${totaalLevel(save)})`;
+// Je skills op één regel: "Strijdniveau 9 · Aanval 12 · Kracht 4 · … (totaal 61)" (alleen wat je al kunt trainen).
+export const skillsTekst = (save) => `Strijdniveau ${strijdniveau(save)} · ${Object.entries(levels(save)).filter(([id]) => !SKILLS[id].later).map(([id, L]) => `${SKILLS[id].naam} ${L}`).join(" · ")} (totaal ${totaalLevel(save)})`;

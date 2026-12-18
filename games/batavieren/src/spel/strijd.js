@@ -243,7 +243,7 @@ function klap(g, ik, hij, ev, o) {
     // slijtage: stomp werk en zware klappen slopen het meest; goed zittend pantser minder
     e.stuk = st.id;
     const voor = st.duur / st.max;
-    st.duur = Math.max(0, st.duur - W.breek * (o.breek ?? 1) * maal * (1.4 - st.zit) * (e.geblokt ? 0.4 : 1));
+    st.duur = Math.max(0, st.duur - W.breek * (o.breek ?? 1) * maal * (1.4 - st.zit) * (e.geblokt ? 0.4 : 1) * (hij.slijt ?? 1));
     const na = st.duur / st.max;
     // over de helft of driekwart heen: je ziet het pantser deuken en scheuren
     if (na > 0 && ((voor > 0.5 && na <= 0.5) || (voor > 0.25 && na <= 0.25))) e.deuk = { id: st.id, plek: st.plek, naam: st.naam, over: na };

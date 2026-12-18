@@ -42,7 +42,8 @@ export const VOORWAARDEN = {
   zonderWapen: { tekst: "met blote handen", als: (c) => c.wapenCat === "vuist" },
 };
 
-const STATS = ["hp", "sta", "kracht", "beh", "charisma", "pantser"];
+// blok: wat er bij blokken nog doorkomt (lager = beter); slijt: hoe snel je pantser slijt (×)
+const STATS = ["hp", "sta", "kracht", "beh", "charisma", "pantser", "blok", "slijt"];
 // Alle aanpassingen samen: stats (plus en maal) en per kenmerk kost, schade en kans.
 // s: de waarden tot nu toe (wordt aangepast); c: de context voor de voorwaarden.
 export function bouwAanpassingen(s, lijst, c) {
@@ -56,7 +57,7 @@ export function bouwAanpassingen(s, lijst, c) {
       if (a.kans) aanp.kans[a.kenmerk] = (aanp.kans[a.kenmerk] ?? 0) + a.kans;
     }
   }
-  for (const [k, m] of Object.entries(maal)) s[k] = Math.round(s[k] * m);
+  for (const [k, m] of Object.entries(maal)) s[k] = k === "slijt" ? rond(s[k] * m) : Math.round(s[k] * m);
   return aanp;
 }
 
@@ -78,6 +79,8 @@ const pct = (m) => `${m > 1 ? "+" : "−"}${Math.round(Math.abs(m - 1) * 100)}%`
 const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma", pantser: "pantser" };
 export function aanpassingTekst(a) {
   const k = KENMERKEN[a.kenmerk] ?? a.kenmerk, als = a.als ? ` (${VOORWAARDEN[a.als]?.tekst ?? a.als})` : "";
+  if (a.stat === "blok") return `Blokken: ${Math.round(Math.abs(a.plus) * 100)}% ${a.plus < 0 ? "minder" : "meer"} schade erdoor${als}`;
+  if (a.stat === "slijt") return `Pantser slijt ${Math.round(Math.abs(1 - a.maal) * 100)}% ${a.maal < 1 ? "minder" : "meer"}${als}`;
   if (a.stat) return `${a.plus ? `${a.plus > 0 ? "+" : ""}${a.plus}` : pct(a.maal)} ${STATNAAM[a.stat] ?? a.stat}${als}`;
   if (a.kost) return `${k[0].toUpperCase()}${k.slice(1)} kost ${Math.round(Math.abs(1 - a.kost) * 100)}% ${a.kost < 1 ? "minder" : "meer"}${als}`;
   if (a.schade) return `${k[0].toUpperCase()}${k.slice(1)}: ${pct(a.schade)} schade${als}`;
