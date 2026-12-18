@@ -7,7 +7,7 @@ import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { TRAINING, trainPrijs, vechtwaarden, kapot, ITEM } from "../spel/winkel.js";
-import { GEBIED, kampVan } from "../data/gebieden.js";
+import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
@@ -56,7 +56,7 @@ registreer("kamp", (id = null) => {
   // en het menu, onderin wat je hier kunt doen
   const kapotChip = el("span");
   zet(ui.links, titelbord(K.naam(save), `${save.winst} gewonnen · ${save.verlies} verloren`), geld(save), kapotChip);
-  ui.rechts.prepend(knop("", () => ga("ranglijst", "kamp"), { icoon: "lauwer", titel: "Ranglijst: de andere Batavieren" }), knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen en je uitrusting" }));
+  ui.rechts.prepend(ranglijstOpen(save) ? knop("", () => ga("ranglijst", "kamp"), { icoon: "lauwer", titel: "Ranglijst: de andere Batavieren" }) : "", knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen en je uitrusting" }));
   app().replaceChildren(wrap);
 
   function kies(doel) {

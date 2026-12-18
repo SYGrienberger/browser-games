@@ -5,7 +5,7 @@ import { registreer, registreerPaneel, ga } from "../kern/schermen.js";
 import { save, wolk, wis, leesCode } from "../kern/opslag.js";
 import { instelling, zet, tril } from "../kern/instellingen.js";
 import { portret, lookSpeler } from "../kern/podium.js";
-import { GEBIEDEN } from "../data/gebieden.js";
+import { GEBIEDEN, ranglijstOpen } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 import { knop, lijstrij, schakelaar, icoon } from "../ui/onderdelen.js";
 
@@ -81,7 +81,7 @@ function maakMeer({ terug, venster = false }) {
     schakel("geluid", "geluid", "Geluid", "Klappen, publiek en sfeer"),
     schakel("stemmen", "roep", "Stemmen", "De verteller en de personages"),
     schakel("trillen", "tril", "Trillen", "Als je geraakt wordt (telefoon)"),
-    schakel("ranglijst", "lauwer", "Op de ranglijst", "Anderen zien je naam, je strijder en je overwinningen")));
+    ranglijstOpen(save) ? schakel("ranglijst", "lauwer", "Op de ranglijst", "Anderen zien je naam, je strijder en je overwinningen") : null));
 
   // ---- uitleg en opnieuw beginnen
   const uitleg = el("div", { className: "uitleg verborgen", innerHTML: UITLEG.map(([t, u]) => `<p><b>${esc(t)}</b>${esc(u)}</p>`).join("") });

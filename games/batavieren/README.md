@@ -98,14 +98,14 @@ Het gevecht toont staand alleen de strijders (ingezoomd: `podium(bg, { smal: 480
 
 ## Ranglijst
 
-Elke speler met een code staat op de ranglijst (rechtsboven in het kamp, of op het titelscherm): naam, uiterlijk, uitrusting, overwinningen, gebied en wanneer hij voor het laatst speelde. Je ziet de gekozen strijder groot op het podium en kunt hem ronddraaien. In **Meer → Instellingen** zet je jezelf er af ("Op de ranglijst").
+Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven in het kamp, of op het titelscherm): naam, uiterlijk, uitrusting, overwinningen, gebied en wanneer hij voor het laatst speelde. Je ziet de gekozen strijder groot op het podium en kunt hem ronddraaien. In **Meer → Instellingen** zet je jezelf er af ("Op de ranglijst").
 
 - Spelers staan erop met een publiek id: een hash van hun code (`pidVan` in de worker, `mijnPid` in `opslag.js`). De code zelf komt nooit op de lijst.
 - De server neemt alleen over wat de lijst nodig heeft en schoont het op (`samenvatting()`): korte naam zonder tekens als `<`, alleen kleuren als `#rrggbb`, getallen begrensd. Wie in één keer veel meer overwinningen heeft dan een paar per minuut, gaat maar langzaam omhoog.
 - **Tegen valsspelen** (de save komt van de speler zelf; zie de kop van `worker/index.js`):
   - schrijven (POST/PUT) alleen vanaf de site zelf (Origin);
-  - per IP-adres maximaal 10 nieuwe codes per uur (`Ranglijst.mag()`, tabel `poort`);
   - per speler maximaal 30 keer opslaan per minuut;
+  - op de lijst pas als je de stad in mag (`ranglijstOpen()` in `data/gebieden.js`, `STAD_VANAF` in de worker); daarvoor zie je de ranglijst ook niet;
   - overwinningen op de lijst: hooguit 3 + 2 per minuut sinds je code bestaat (nieuw), of sinds je vorige plek;
   - namen: alleen letters, cijfers en `' - .`; scheldwoorden worden "Batavier" (`schoneNaam()`).
   - Nog niet: gevechten op de server naspelen. Wie de save met de hand aanpast, kan dus nog steeds (langzaam) stijgen.

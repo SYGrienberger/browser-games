@@ -15,16 +15,16 @@
 //
 // Tegen valsspelen (de save komt van de speler zelf, dus de server kan niet alles controleren):
 // - schrijven (POST/PUT) mag alleen vanaf de eigen site (Origin);
-// - per IP-adres maximaal NIEUW_PER_UUR nieuwe codes, zodat niemand de lijst volspamt;
 // - per speler maximaal SCHRIJF_PER_MIN keer opslaan per minuut;
-// - op de ranglijst stijg je hooguit een paar overwinningen per minuut sinds je code bestaat;
+// - op de ranglijst kom je pas als je de stad in mag (de baas van het woud verslagen), en daar
+//   stijg je hooguit een paar overwinningen per minuut sinds je code bestaat;
 // - namen: alleen letters, cijfers en een paar leestekens, zonder scheldwoorden.
 import { DurableObject } from "cloudflare:workers";
 
 const MAX = 100_000;   // bytes; een save is een paar kB
-const NIEUW_PER_UUR = 10;
 const SCHRIJF_PER_MIN = 30;
 const WINST_PER_MIN = 2, WINST_START = 3;
+const STAD_VANAF = 4;   // voortgang.woud: de baas van het woud verslagen
 const CODE_RE = /^([0-9a-f]{10})\.([0-9a-f]{32})$/;
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -109,6 +109,8 @@ export function schoneNaam(v) {
 export function samenvatting(data) {
   const ch = data?.ch; if (!ch || typeof ch !== "object") return null;
   const naam = schoneNaam(ch.naam); if (!naam) return null;
+  // pas op de lijst als je de stad in mag (zoals GEBIED.noviomagus.open in het spel)
+  if (!(getal(data.voortgang?.woud, 99) >= STAD_VANAF)) return null;
   return {
     naam, winst: getal(data.winst), verlies: getal(data.verlies),
     info: {
@@ -126,17 +128,7 @@ export class Ranglijst extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spelers (pid TEXT PRIMARY KEY, naam TEXT NOT NULL, winst INTEGER NOT NULL, verlies INTEGER NOT NULL, t INTEGER NOT NULL, info TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS op_winst ON spelers (winst DESC, t DESC);
-      CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);
-      CREATE TABLE IF NOT EXISTS poort (k TEXT NOT NULL, t INTEGER NOT NULL);
-      CREATE INDEX IF NOT EXISTS poort_k ON poort (k, t);`);
-  }
-  // Mag dit nog? Telt in een venster van periode ms; geeft false als er al max waren.
-  mag(sleutel, max, periode) {
-    const nu = Date.now();
-    this.sql.exec("DELETE FROM poort WHERE t < ?", nu - periode);
-    if (this.sql.exec("SELECT COUNT(*) AS n FROM poort WHERE k = ?", sleutel).one().n >= max) return false;
-    this.sql.exec("INSERT INTO poort (k, t) VALUES (?, ?)", sleutel, nu);
-    return true;
+      CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);`);
   }
   // s = samenvatting(save), of null om de speler van de lijst te halen; sinds = wanneer de code
   // gemaakt is
@@ -209,11 +201,6 @@ function eigenSite(req) {
 async function api(req, env, pad, ctx) {
   if (req.method !== "GET" && !eigenSite(req)) throw new Fout(403, "Alleen vanaf de site zelf.");
   if (pad === "/api/nieuw" && req.method === "POST") {
-    if (env.RANGLIJST) {
-      const ip = req.headers.get("CF-Connecting-IP") ?? "onbekend";
-      const sleutel = "nieuw:" + (await sha256(`poort:${ip}`)).slice(0, 16);
-      if (!(await ranglijst(env).mag(sleutel, NIEUW_PER_UUR, 3_600_000))) throw new Fout(429, "Te veel nieuwe codes vanaf dit adres. Probeer het over een uur nog eens.");
-    }
     for (let i = 0; i < 3; i++) {
       const id = randomHex(5), token = randomHex(16);
       try { await roep(env, id, "maak", token); return json({ code: `${id}.${token}` }); }

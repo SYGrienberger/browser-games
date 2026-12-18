@@ -4,7 +4,7 @@ import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen } from "../kern/podium.js";
 import { STAD } from "../data/verhaal.js";
-import { huidigGebied } from "../data/gebieden.js";
+import { huidigGebied, ranglijstOpen } from "../data/gebieden.js";
 import { knop, zet } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
@@ -24,7 +24,8 @@ registreer("titel", () => {
     figs = [figuur(stage, lookTegen(STAD[2]), 470, -35)];
     menu.push(knop("Nieuw verhaal", () => ga("proloog"), { hoofd: true, icoon: "rol" }));
   }
-  menu.push(knop("Ranglijst", () => ga("ranglijst", "titel"), { icoon: "lauwer" }), knop("Meer", () => ga("meer", "titel"), { icoon: "meer" }));
+  if (ranglijstOpen(save)) menu.push(knop("Ranglijst", () => ga("ranglijst", "titel"), { icoon: "lauwer" }));
+  menu.push(knop("Meer", () => ga("meer", "titel"), { icoon: "meer" }));
   zet(ui.onder, menu);
   app().replaceChildren(wrap);
   startLoop(() => figs);

@@ -37,6 +37,8 @@ import { LATER } from "./gebied/later.js";
 
 export const GEBIEDEN = [woud, noviomagus, ...LATER];
 export const GEBIED = Object.fromEntries(GEBIEDEN.map((g) => [g.id, g]));
+// De ranglijst krijg je pas als je de stad in mag (de server houdt dezelfde grens aan: STAD_VANAF).
+export const ranglijstOpen = (save) => !!save?.voortgang && GEBIED.noviomagus.open(save);
 
 // Het kamp waar je heen gaat: dat van het gebied waar je bent (save.plek), anders dat van het verhaal.
 export const kampVan = (save) => { const G = GEBIED[save.plek]; return G?.kamp && G.open(save) ? G.id : huidigGebied(save).id; };
