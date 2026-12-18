@@ -1,7 +1,7 @@
 // De voortgang van de speler: lokaal in localStorage en (op de achtergrond) op de server van
 // batavieren.grienberger.net, zodat je met een exportcode op een ander apparaat verder kunt.
 //
-// Opbouw van een save (versie 4):
+// Opbouw van een save (versie 5):
 //   ch                  het karakter (naam, huid, lengte, …)
 //   goud, winst, verlies
 //   inventaris, aan, training   zie spel/inventaris.js en spel/winkel.js (tot v4: bezit, slijt, verf)
@@ -9,13 +9,15 @@
 //   voortgang           per gebied: hoeveel verhaalgevechten gewonnen, bv. { woud: 2, noviomagus: 1 }
 //   vrij                per gebied het vrije spel: { w: overwinningen, p: gespeeld } (data/vrijspel.js)
 //   plek                het gebied waar je bent (kaart en kamp)
+//   vlaggen             wat er eenmalig gebeurd is: { "missie:draak": tijdstip, … } (spel/vlaggen.js)
+//   overleven           de spelmodus overleven: { beste: golf, run: { golf, hp } | null } (data/modi/overleven.js)
 //   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
 import { vulAan } from "../spel/winkel.js";
 import { instelling } from "./instellingen.js";
 
 const KEY = "arena.v1";
 const CODE_KEY = "arena.code";
-export const VERSIE = 4;
+export const VERSIE = 5;
 export const DEMO = new URLSearchParams(location.search).has("demo");   // ?demo: niets opslaan
 
 // Oude saves bijwerken naar de huidige opbouw. Voeg hier een stap toe als de opbouw verandert.
@@ -36,6 +38,10 @@ export function migreer(s) {
   }
   // v4: je spullen zijn losse exemplaren (spel/inventaris.js); vulAan zet bezit, slijt en verf om.
   if (s.v < 4) s.v = 4;
+  // v5: vlaggen (eenmalige missies) en de spelmodus overleven
+  if (s.v < 5) s.v = 5;
+  s.vlaggen ??= {};
+  s.overleven ??= { beste: 0, run: null };
   s.voortgang ??= {};
   s.voortgang.woud ??= 1;
   s.voortgang.noviomagus ??= 0;

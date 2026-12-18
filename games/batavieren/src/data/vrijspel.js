@@ -40,8 +40,12 @@ export const vrijStand = (save, id) => (save.vrij[id] ??= { w: 0, p: 0 });
 export const vrijGroei = (w) => 1 + Math.min(w * 0.02, MAX_GROEI);
 
 // De volgende vrije tegenstander in gebied G.
-export function vrijTegen(save, G) {
-  const { w, p } = vrijStand(save, G.id), r = toeval(hash(G.id) + p * 7919);
+export const vrijTegen = (save, G) => { const { w, p } = vrijStand(save, G.id); return maakTegen(G, w, p); };
+
+// Een willekeurige tegenstander uit gebied G: w maakt hem sterker (vrijGroei), p kiest wie het is
+// (zelfde p = zelfde tegenstander). Ook gebruikt door de spelmodi (data/modi/).
+export function maakTegen(G, w, p, titel = `Vrij spel · ronde ${p + 1}`) {
+  const r = toeval(hash(G.id) + p * 7919);
   const pak = (lijst) => lijst[Math.floor(r() * lijst.length)];
   const N = NAMEN[G.id] ?? NAMEN.noviomagus, k = vrijGroei(w) * (0.94 + r() * 0.12), st = G.vrij.niveau;
   const extra = Math.floor((vrijGroei(w) - 1) * 5);          // tot +2 kracht en behendigheid
@@ -54,7 +58,7 @@ export function vrijTegen(save, G) {
   };
   for (const s of Object.keys(uitrusting)) if (!uitrusting[s]) delete uitrusting[s];
   return {
-    naam: `${pak(N.voor)} ${pak(N.achter)}`, titel: `Vrij spel · ronde ${p + 1}`, vrij: true,
+    naam: `${pak(N.voor)} ${pak(N.achter)}`, titel, vrij: true,
     ch: { huid: Math.floor(r() * 10), lengte: Math.floor(r() * 3), buik: Math.floor(r() * 3), schouders: Math.floor(r() * 3) },
     haar: { id: pak(KIES.haar), kleur: pak(HAIRCOLORS) }, baard: { id: pak(KIES.baard) },
     uitrusting,

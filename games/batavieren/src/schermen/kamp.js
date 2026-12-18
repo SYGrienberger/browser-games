@@ -11,6 +11,8 @@ import { basisVan } from "../spel/inventaris.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
+import { missiesIn } from "../data/missies.js";
+import { missieGedaan } from "../data/modi/missie.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
@@ -50,6 +52,7 @@ registreer("kamp", (id = null) => {
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, stuk().length ? `Repareer: ${stuk().join(", ")}` : VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
     plekTegel("training", "TRAINING", "Word voor altijd sterker", open === "training"),
+    bord() && tegel("MISSIEBORD", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bordSub(), aan: open === "missies" }),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"),
   ].filter(Boolean));
   ui.paneel.append(plekken);
@@ -67,6 +70,29 @@ registreer("kamp", (id = null) => {
     if (doel === "restaurant") { const [x, y] = K.borden.restaurant; S.speel("ritsel", { vol: 0.5 }); fxK("GESLOTEN", "grijs", x, y - 10); }
     open = open === doel ? null : doel; teken();
   }
+  // het missiebord: eenmalige missies van dit gebied (data/missies.js) en de spelmodus overleven
+  const missies = () => missiesIn(save, G.id);
+  const overlevenOpen = () => G.vrijOpen?.(save);
+  const bord = () => missies().length || overlevenOpen();
+  const bordSub = () => { const n = missies().filter((m) => !missieGedaan(save, m.id)).length; return n ? `${n} ${n === 1 ? "missie" : "missies"} open` : "Overleven en missies"; };
+  function tekenMissies() {
+    P.kop("MISSIEBORD");
+    const S = save.overleven ?? {};
+    P.vul(el("div", { className: "missies" },
+      ...missies().map((m) => {
+        const gedaan = missieGedaan(save, m.id);
+        return el("div", { className: `missie${gedaan ? " gedaan" : ""}` },
+          el("div", { className: "inaam", textContent: m.naam }),
+          el("p", { className: "itekst", textContent: m.tekst }),
+          el("div", { className: "mvoet" }, gedaan ? chip("Gedaan", "groen") : chip(`+${m.beloning?.goud ?? 0}${m.beloning?.item ? " + buit" : ""}`, "goud"),
+            knop(gedaan ? "Nog eens" : "Begin", () => ga("gevecht", G.id, { modus: "missie", id: m.id }), { hoofd: !gedaan, icoon: "zwaard", titel: m.naam })));
+      }),
+      overlevenOpen() ? el("div", { className: "missie" },
+        el("div", { className: "inaam", textContent: "Overleven" }),
+        el("p", { className: "itekst", textContent: "Golf na golf, zonder te genezen. Hoe ver kom jij?" }),
+        el("div", { className: "mvoet" }, chip(S.run ? `Bezig: golf ${S.run.golf}` : `Record: golf ${S.beste ?? 0}`, "goud"),
+          knop(S.run ? "Verder" : "Begin", () => ga("gevecht", G.id, { modus: "overleven" }), { hoofd: true, icoon: "beker", titel: "Overleven" }))) : null));
+  }
   function tekenBalk() {
     const n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null, vrij = G.vrijOpen(save) ? vrijTegen(save, G) : null;
     const kapotte = stuk();
@@ -76,6 +102,7 @@ registreer("kamp", (id = null) => {
       volgende ? knop("", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}` }) : null,
       vrij ? knop("", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)` }) : null,
       knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend", titel: "Training" }),
+      bord() ? knop("", () => kies("missies"), { icoon: "rol", aan: open === "missies", klas: "liggend", titel: `Missiebord: ${bordSub()}` }) : null,
       knop("", () => ga("uitrusting", G.id), { icoon: "kist", titel: "Uitrusting: al je spullen" }),
       knop("", () => ga("maker"), { icoon: "gezicht", titel: "Uiterlijk" }),
       knop("", () => ga("reis"), { icoon: "kaart", titel: "Kaart" }));
@@ -87,6 +114,7 @@ registreer("kamp", (id = null) => {
     if (!open) return;
     P ??= Object.assign(zijpaneel(scherm, { kant, sluit: () => { open = null; teken(); } }), { voor: open });
     if (open === "training") return tekenTraining();
+    if (open === "missies") return tekenMissies();
     if (open === "restaurant") {
       P.kop(`${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN`);
       P.vul(el("div", { className: "dichtbord" }, el("p", { textContent: WK.restaurant?.dicht ?? "Hier kun je later eten." })));

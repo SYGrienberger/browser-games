@@ -6,6 +6,9 @@ import { maakStrijder, tegenStrijder, WAPENS, PANTSER, ZONES, bescherming } from
 import { maakGevecht, doe, opties, afstand, vijanden } from "../src/spel/strijd.js";
 import { kiesActie } from "../src/spel/ai.js";
 import { speelNa, stand } from "../src/spel/naspel.js";
+import { VAARDIGHEDEN } from "../src/spel/vaardigheden.js";
+import { WAPENSOORTEN } from "../src/spel/regels.js";
+import { MONSTERS } from "../src/data/monsters.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
 import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, lookUitrusting, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
 import { geef, verkoop, waarden, exemplaar, heeft, verfVan, basisVan } from "../src/spel/inventaris.js";
@@ -114,7 +117,7 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   for (const id of Object.keys(WAPENS)) if (!heeftPlaatje(id)) faal(`wapen ${id} heeft geen plaatje in spel/figuur.js`);
   for (const id of Object.keys(PANTSER)) if (!heeftPlaatje(id)) faal(`pantser ${id} heeft geen plaatje in spel/figuur.js`);
   for (const i of ITEMS) if (i.slot === "wapen" && !WAPENS[i.look.id]) faal(`item ${i.id} heeft geen wapenwaarden`);
-  for (const i of ITEMS) if (!i.waar?.length) faal(`item ${i.id} ligt in geen enkele winkel`);
+  for (const i of ITEMS) if (!i.buit && !i.waar?.length) faal(`item ${i.id} ligt in geen enkele winkel`);
   for (const g of ["woud", "noviomagus"]) for (const w of ["smid", "kleermaker"]) if (ITEMS.filter((i) => i.winkel === w && i.waar.includes(g) && i.prijs > 0).length < 5) faal(`te weinig te koop bij de ${w} in ${g}`);
   // gemiddelde schade van een normale klap op een legionair met lorica (zonder publiek)
   const legionair = { naam: "L", uitrusting: { pantser: { id: "lorica" }, helm: { id: "galea" } }, stats: { hp: 9999, sta: 999, kracht: 4, beh: 4, charisma: 0, blok: 0.45 } };
@@ -171,10 +174,10 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
     // opslag.js is voor de browser: een nep-localStorage zodat migreer hier ook draait
     const mem = {}; globalThis.localStorage ??= { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
     globalThis.location ??= { search: "", hostname: "localhost" };
-    const { migreer } = await import("../src/kern/opslag.js");
+    const { migreer, VERSIE } = await import("../src/kern/opslag.js");
     const oud = migreer({ v: 3, ch: { naam: "Oud" }, goud: 5, bezit: ["framea", "rond", "tuniek", "ruit", "sandalen", "leer", "kap", "mantel"], aan: { wapen: "framea", schild: "rond", pantser: "leer", helm: "kap", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "mantel", sieraad: "geen-sieraad" },
       slijt: { leer: 12 }, verf: { boven: "#b8323a", trim: "#2e2a30", onder: "#d9b44a", mantel: "#2f5d8a", schild: "#6a3f8a", schild2: "#e4dcc6", patroon: "kruis" }, voortgang: { woud: 4 } });
-    if (oud.v !== 4 || oud.bezit || oud.slijt || oud.verf) faal("migratie naar v4 laat bezit/slijt/verf staan");
+    if (oud.v !== VERSIE || !oud.vlaggen || !oud.overleven || oud.bezit || oud.slijt || oud.verf) faal("migratie naar de nieuwste versie mist vlaggen/overleven of laat bezit/slijt/verf staan");
     if (exemplaar(oud, oud.aan.pantser)?.duur !== 12) faal("migratie: de slijtage van het pantser is weg");
     if (oud.aan.armen !== "geen-armen" || oud.aan.helm !== "kap") faal("migratie: aan klopt niet meer");
     const v = verfVan(oud);
@@ -288,6 +291,76 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const g = maakGevecht({ strijders: [a, draak], baan: 9, seed: 3 });
   if (!opties(g, "a").normaal.mag) faal("een speer (bereik 2) raakt een groot monster op 2 vakken niet");
   g.beurt = "draak"; doe(g, "terug"); if (g.s.draak.x !== 6) faal(`een groot monster loopt door de muur (staat op ${g.s.draak.x})`);
+}
+// vaardigheden: bestaan, kosten uithouding en koelen af; bazen wisselen van fase; de draak
+{
+  for (const [cat, l] of Object.entries(WAPENSOORTEN)) for (const v of l) if (!VAARDIGHEDEN[v]) faal(`wapensoort ${cat} heeft een onbekende vaardigheid ${v}`);
+  for (const T of [...Object.values(MONSTERS), ...STAD, ...WOUD]) for (const v of [...(T?.vaardigheden ?? []), ...(T?.fases ?? []).flatMap((f) => f.vaardigheden ?? [])]) if (!VAARDIGHEDEN[v]) faal(`${T.naam} heeft een onbekende vaardigheid ${v}`);
+  const g = maakGevecht({ seed: 7, strijders: [A({ wapen: "framea", x: 2, beh: 40 }), maakStrijder({ id: "b", team: "b", naam: "B", hp: 999, x: 5 })] });
+  if (!opties(g, "a").doorsteek?.mag) faal("doorsteek (bereik 3) mag niet op 3 vakken");
+  const sta = g.s.a.sta, ev = doe(g, { type: "doorsteek", doel: "b" });
+  if (ev[0]?.type !== "vaardigheid" || !ev.some((e) => e.type === "aanval")) faal("een vaardigheid geeft geen gebeurtenissen");
+  if (g.s.a.sta >= sta) faal("een vaardigheid kost geen uithouding");
+  doe(g, "verdedig");
+  let n = 0; while (!opties(g, "a").doorsteek.mag && n < 10) { doe(g, "verdedig"); doe(g, "verdedig"); n++; }
+  if (n !== VAARDIGHEDEN.doorsteek.afkoel) faal(`doorsteek koelt ${n} beurten af in plaats van ${VAARDIGHEDEN.doorsteek.afkoel}`);
+  // Ursus: onder 35% leven één keer een nieuwe fase
+  const u = maakGevecht({ seed: 1, strijders: [A({ kracht: 60, beh: 60, x: 3 }), tegenStrijder(STAD.at(-1), { x: 4 })] }), kr = u.s.b.kracht;
+  let fases = 0;
+  for (let i = 0; i < 60 && !u.klaar; i++) { u.beurt = "a"; u.s.a.sta = 99; fases += doe(u, "snel").filter((e) => e.type === "fase").length; if (u.s.b.hp > 0) u.s.b.hp = Math.max(u.s.b.hp, 1); }
+  if (fases !== 1 || u.s.b.kracht !== kr + 2 || !u.s.b.vaardigheden.includes("brul")) faal(`Ursus wisselt ${fases} keer van fase`);
+  // de draak: alleen haast niet te doen, met z'n tweeën (een raid) wel; hij schopt nooit
+  const sterk = vulAan({}); Object.assign(sterk.aan, { pantser: geef(sterk, "malien").uid, helm: geef(sterk, "galea").uid, wapen: geef(sterk, "hasta").uid }); sterk.training = { kracht: 5, hp: 6, beh: 4 };
+  const vw = vechtwaarden(sterk), D = MONSTERS.draak;
+  let solo = 0, duo = 0, schopt = false;
+  for (let i = 0; i < 400; i++) {
+    for (const [team, tel] of [[[A({ ...vw, x: 1 })], "solo"], [[A({ ...vw, x: 1 }), A({ ...vw, id: "a2", x: 0 })], "duo"]]) {
+      const d = maakGevecht({ baan: 11, seed: i * 2 + (tel === "duo"), strijders: [...team, tegenStrijder(D, { id: "draak", x: 7 })] });
+      while (!d.klaar && d.log.length < 900) { const ev = doe(d, kiesActie(d, d.beurt)); schopt ||= ev.some((e) => e.type === "schop" && e.wie === "draak"); }
+      if (d.klaar === "a") tel === "solo" ? solo++ : duo++;
+    }
+  }
+  solo = Math.round(solo / 4); duo = Math.round(duo / 4);
+  console.log(`  sterke strijder met hasta tegen ${D.naam}: alleen ${solo}%, met z'n tweeën ${duo}%`);
+  if (schopt) faal("de draak schopt");
+  if (solo > 35) faal("de draak is alleen te makkelijk");
+  if (duo < solo + 20) faal("met z'n tweeën helpt te weinig tegen de draak");
+}
+// missies en overleven (data/missies.js, data/modi/)
+{
+  const { MISSIES } = await import("../src/data/missies.js");
+  const { golfVijanden } = await import("../src/data/modi/golven.js");
+  const fs2 = fs.readFileSync(new URL("../src/data/gebieden.js", import.meta.url), "utf8");
+  for (const [id, M] of Object.entries(MISSIES)) {
+    const p = M.ploeg(vulAan({}));
+    if (!p.vijanden?.length || !fs2.includes(`gebied/${M.gebied}.js`)) faal(`missie ${id} heeft geen vijanden of geen bestaand gebied`);
+    if (M.beloning?.item && !ITEM[M.beloning.item.basis]) faal(`missie ${id} geeft een onbekend item`);
+    for (const m of M.beloning?.item?.mods ?? []) if (!MODS[m.id]) faal(`missie ${id} geeft een onbekende mod ${m.id}`);
+  }
+  const tand = waarden({ uid: "drakentand", basis: "drakentand", mods: [{ id: "drakenvuur" }] }).wapen;
+  if (Math.abs((tand.delen.vuur ?? 0) - 1 / 3) > 1e-9) faal("de drakentand heeft geen vuur");
+  const G = novio;
+  if (golfVijanden(G, 4).length !== 2 || golfVijanden(G, 3).length !== 1) faal("elke vierde golf zijn er geen twee");
+  if (golfVijanden(G, 9)[0].stats.hp <= golfVijanden(G, 1)[0].stats.hp) faal("latere golven zijn niet sterker");
+  if (JSON.stringify(golfVijanden(G, 5)) !== JSON.stringify(golfVijanden(G, 5))) faal("een golf is niet elke keer dezelfde");
+  // winkansen van de missies met een speler die net zover is
+  const kans = (id, save, N = 400) => {
+    const M = MISSIES[id], vw = vechtwaarden(save); let w = 0;
+    for (let i = 0; i < N; i++) {
+      const p = M.ploeg(save), baan = M.baan ?? 11;
+      const g = maakGevecht({ baan, seed: 777 + i, strijders: [A({ ...vw, x: 1 }), ...(p.bondgenoten ?? []).map((B, j) => tegenStrijder(B, { id: `a${j + 2}`, team: "a", x: 0 })), ...p.vijanden.map((V, j) => tegenStrijder(V, { id: j ? `b${j + 1}` : "b", x: Math.min(baan - 2 + j, baan - (V.grootte ?? 1)) }))] });
+      while (!g.klaar && g.log.length < 1500) doe(g, kiesActie(g, g.beurt));
+      if (g.klaar === "a") w++;
+    }
+    return Math.round((w / N) * 100);
+  };
+  const eindWoud = vulAan({}); eindWoud.training = { kracht: 2, hp: 1 }; Object.assign(eindWoud.aan, { helm: geef(eindWoud, "kap").uid, pantser: geef(eindWoud, "leer").uid });
+  const kampioen = vulAan({}); kampioen.training = { kracht: 4, hp: 4, beh: 2 }; Object.assign(kampioen.aan, { helm: geef(kampioen, "galea").uid, pantser: geef(kampioen, "malien").uid, wapen: geef(kampioen, "hasta").uid });
+  const r = kans("rovers", eindWoud), l = kans("legioen", kampioen), d = kans("draak", kampioen);
+  console.log(`  missies: rovers ${r}% (na het woud), twee tegen twee ${l}% en de draak ${d}% (als kampioen, met bondgenoot)`);
+  if (r < 25 || r > 85) faal("de missie rovers is niet in balans");
+  if (l < 35 || l > 90) faal("de missie twee tegen twee is niet in balans");
+  if (d < 15 || d > 70) faal("de draak (met Ursus) is niet in balans");
 }
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

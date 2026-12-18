@@ -208,6 +208,7 @@ html.staand .popvak small { font-size: 9px; }
 .verschil.leeg { font: calc(var(--tekst) * 0.85) var(--font-tekst); color: #c9b48e; }
 .detail .istats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 14px; }
 .detail .istats > .skop, .detail .istats > .ibonus { grid-column: 1 / -1; }
+.istats > .ibonus.vaardig { display: flex; gap: 6px; align-items: flex-start; color: #ffd84a; text-align: left; }
 .detail .srij { grid-template-columns: minmax(0, 1.4fr) 1fr auto; gap: 5px; font-size: calc(var(--tekst) * 0.78); line-height: 1.2; }
 .detail .srij span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .skop { font: 600 calc(var(--tekst) * 0.82) var(--font-tekst); color: #e8d6b0; }
@@ -466,6 +467,10 @@ html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h);
 .pult .knop.rond.p-zwaar:active:not(:disabled) { transform: translateY(-28px); }
 /* onder: de rest, als de pilknoppen van een spelcomputer */
 .poverig { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* vaardigheden: een rij gouden pillen tussen de aanvallen en de rest (leeg = weg) */
+.pvaardig { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.pvaardig:empty { display: none; }
+.pult .knop.pil.vaardig { box-shadow: inset 0 0 0 2px #e8b830, 0 3px #0008; }
 .pult .knop.pil { flex-direction: column; gap: 3px; padding: 5px 2px; border-radius: 14px; min-width: 0; min-height: var(--knop); }
 .pult .knop.pil > .px { height: calc(var(--knop) * 0.32); }
 .pult .knop.pil > span { align-items: center; font-size: calc(var(--pix) * 0.72); }
@@ -484,3 +489,11 @@ html.staand .ui > .onder > .knop:not(.hoofd) > .px { height: calc(var(--knop) * 
 html.staand .ui > .onder > .knop:not(.hoofd) > span { align-items: center; text-align: center; }
 html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--tekst) * 0.75), 3vw); }
 @media (max-width: 340px) { .pkruis { padding: 6px; gap: 5px 6px; } .paanval { gap: 1px; } .pbesturing { gap: 4px; } .pult .knop.rond > span { font-size: 6px; } .pult .knop.rond small { font-size: 9px; } }
+/* het missiebord in het kamp (schermen/kamp.js) */
+.missies { display: grid; gap: calc(var(--gat) * 0.8); }
+.missie { display: grid; gap: 4px; padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.8); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
+.missie .inaam { font: 700 calc(var(--tekst) * 0.95)/1.2 var(--font-tekst); color: #ffe58a; }
+.missie .itekst { font: 500 calc(var(--tekst) * 0.85)/1.35 var(--font-tekst); color: #e4dcc6; }
+.missie.gedaan { opacity: 0.7; }
+.missie .itekst { margin: 0; }
+.missie .mvoet { display: flex; align-items: center; justify-content: space-between; gap: var(--gat); }

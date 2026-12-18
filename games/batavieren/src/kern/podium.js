@@ -3,7 +3,8 @@
 // knoppen (podium(bg, { onder: true })). Op een telefoon draait het als app op het hele scherm
 // (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
 // extra acties mee met { menu }.
-import { LENGTE, HAIRCOLORS, POSES, buildFigure, applyPose, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
+import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
+import { bouwModel, zetPose, zetVal } from "../spel/modellen.js";
 import { lookUitrusting, heelAan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
@@ -89,31 +90,31 @@ export const lookVan = (ch, uitrusting) => ({ ...uitrusting, ch, haar: { id: ch.
 // schade: per item-id hoe gehavend (standaard uit de opslag; in een gevecht uit de strijder)
 // aan: per slot een ref (uid van een exemplaar); schade(ref): hoe gehavend (standaard uit de opslag)
 export const lookSpeler = (s = save, aan = heelAan(s), schade) => lookVan(s.ch, lookUitrusting(s, aan, schade));
-export const lookTegen = (t) => ({ ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
+export const lookTegen = (t) => (t.monster ? { monster: t.monster, kleur: t.kleur } : { ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
 
 // ------------------------------------------------------------------ figuren
 
 // grond: y van de voeten (standaard GROND); schaal: kleiner tekenen (verder weg, achter een toonbank)
 export function figuur(stage, look, x, yaw, { grond = GROND, schaal = 1, schaduw = true } = {}) {
-  const f = { rig: buildFigure(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, adem: true, look, grond, schaal };
+  const f = { rig: bouwModel(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, adem: true, look, grond, schaal };
   f.schaduw = el("div", { className: "shadow" }); f.canvas = el("canvas", { className: "fig" });
   if (schaal !== 1) { f.canvas.style.transformOrigin = `180px ${VOET}px`; f.canvas.style.transform = `scale(${schaal})`; }
   if (!schaduw) f.schaduw.style.display = "none";
   stage.append(f.schaduw, f.canvas);
   return f;
 }
-export function wisselLook(f, look) { f.rig = buildFigure(look); f.look = look; }
+export function wisselLook(f, look) { f.rig = bouwModel(look); f.look = look; }
 
 function tekenFiguur(f, now) {
   let p = f.pose;
   if (f.adem) { p = structuredClone(p); const a = Math.sin(now / 420 + f.x); p.lean += a * 1.3; p.R[2] += a * 3; p.L[2] -= a * 2; }
-  applyPose(f.rig, p, f.dy);
-  f.rig.root.rotation.x = -f.val * 1.45;
+  zetPose(f.rig, p, f.dy);
+  zetVal(f.rig, f.val);
   R.draw(f.rig.root, f.canvas, f.yaw, f.flits);
   const k = f.schaal ?? 1, gr = f.grond ?? GROND;
   f.canvas.style.left = `${Math.round(f.x - 180)}px`; f.canvas.style.top = `${gr - VOET}px`;
-  f.schaduw.style.left = `${Math.round(f.x - (35 + f.val * 30 * Math.sign(-f.yaw)) * k)}px`; f.schaduw.style.top = `${gr - 7 * k}px`;
-  f.schaduw.style.width = `${(70 + f.val * 70) * k}px`;
+  f.schaduw.style.left = `${Math.round(f.x - ((f.rig.schaduw ?? 70) / 2 + f.val * 30 * Math.sign(-f.yaw)) * k)}px`; f.schaduw.style.top = `${gr - 7 * k}px`;
+  f.schaduw.style.width = `${((f.rig.schaduw ?? 70) * (1 + f.val)) * k}px`;
 }
 
 // Tekent de figuren elke frame tot je naar een ander scherm gaat. figs() geeft de lijst.
@@ -134,7 +135,8 @@ export async function loop_(f, naarX, ms) {
 // Portretje van het hoofd (HUD, reiskaart): een kleine renderer per lichaamslengte.
 const PORTRET = {};
 export function portret(canvas, look, yaw) {
-  const rig = buildFigure(look), h = LENGTE[look.ch?.lengte ?? 1]?.height ?? 1;
-  const r = (PORTRET[h] ??= makeRenderer(44, 44, 0.5, 1.6 * h));
-  applyPose(rig, POSES.staan); r.draw(rig.root, canvas, yaw);
+  const rig = bouwModel(look), h = LENGTE[look.ch?.lengte ?? 1]?.height ?? 1;
+  // een monster past niet met zijn kop in beeld: dan het hele beest, klein
+  const r = rig.monster ? (PORTRET.monster ??= makeRenderer(44, 44, 3.4, 1.3)) : (PORTRET[h] ??= makeRenderer(44, 44, 0.5, 1.6 * h));
+  zetPose(rig, POSES.staan); r.draw(rig.root, canvas, yaw);
 }

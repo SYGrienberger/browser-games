@@ -60,6 +60,8 @@ export const WOUD = [
   },
   {
     naam: "Gerulf Wolfshoofd", titel: "Hoofdman van de struikrovers", baas: true, stem: "Willem",
+    // een baas heeft fases (spel/regels.js, maakStrijder): onder 35% leven wordt hij woest
+    fases: [{ onder: 0.35, naam: "WOLFSWOEDE", tekst: "Gerulf huilt als een wolf en stort zich op je!", stats: { kracht: 1, beh: -2 }, brein: "woest" }],
     intro: ["Diep in het woud, tussen de oudste eiken, ligt het hol van de struikrovers.", "Daar zit hij. Gerulf Wolfshoofd. Hij liet je beroven en voor dood achter.", "\"Jij weer? Hrodulf zei dat je dood was. Dan maak ik het zelf wel af.\""],
     ch: { huid: 2, lengte: 2, buik: 1, schouders: 2 }, haar: { id: "vlechten", kleur: "#c9a040" }, baard: { id: "vlecht" },
     uitrusting: { boven: { id: "bloot" }, onder: { id: "broek", kleur: "#3a3a3a" }, schoenen: { id: "laarzen" }, pantser: { id: "leer" }, helm: { id: "wolf" }, mantel: { id: "vel" }, sieraad: { id: "torques" }, wapen: { id: "bijl" }, schild: { id: "rond", patroon: "ring", kleur: "#3a3a3a", kleur2: "#8a1e24" } },
@@ -126,6 +128,7 @@ export const STAD = [
   },
   {
     naam: "Ursus de Beer", titel: "Kampioen van Noviomagus", baas: true, stem: "Maikel",
+    fases: [{ onder: 0.35, naam: "DE BEER ONTWAAKT", tekst: "Ursus brult. Het publiek scandeert zijn naam!", stats: { kracht: 2, beh: -1 }, vaardigheden: ["brul"], brein: "woest" }],
     intro: ["Dan gaan de grote poorten open. Het hele publiek scandeert één naam.", "Ursus de Beer. Kampioen van Noviomagus. Nog nooit verslagen.", "\"Ze komen allemaal voor mij, kleine Batavier. Niet voor jou.\""],
     ch: { huid: 6, lengte: 2, buik: 2, schouders: 2 }, haar: { id: "kaal", kleur: "#2e2624" }, baard: { id: "lang" },
     uitrusting: { boven: { id: "bloot" }, onder: { id: "rok", kleur: "#6a3f2a" }, schoenen: { id: "laarzen" }, pantser: { id: "malien" }, helm: { id: "brons" }, mantel: { id: "vel" }, sieraad: { id: "beide" }, wapen: { id: "knots" }, schild: { id: "rond", patroon: "zon", kleur: "#8a1e24", kleur2: "#e8b830" } },

@@ -18,6 +18,7 @@ import "./schermen/winkel.js";
 import "./schermen/uitrusting.js";
 import "./schermen/reis.js";
 import "./schermen/gevecht.js";
+import { MISSIES } from "./data/missies.js";
 import "./schermen/meer.js";
 import "./schermen/ranglijst.js";
 
@@ -27,6 +28,7 @@ bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
+// &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
 // &ranglijst, &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder)
 const q = new URLSearchParams(location.search);
 if (DEMO) {
@@ -49,6 +51,8 @@ if (DEMO) {
   else if (q.has("verhaal")) ga("proloog");
   else if (q.has("meer")) ga("meer", "kamp");
   else if (q.has("ranglijst")) ga("ranglijst");
+  else if (q.has("missie")) { const id = q.get("missie") || "draak"; ga("gevecht", MISSIES[id]?.gebied ?? "noviomagus", { modus: "missie", id }); }
+  else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; ga("gevecht", "noviomagus", { modus: "overleven" }); }
   else if (q.has("bos")) ga("gevecht", "woud", 0);
   else if (q.has("woud") && !q.has("kamp")) ga("gevecht", "woud", woud);
   else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));

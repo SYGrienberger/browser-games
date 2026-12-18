@@ -4,7 +4,9 @@
 // Leven en uithouding staan er altijd als getal bij (bv. 44/60).
 // De knoppen staan óp het podium (640×360), zodat het op een liggende telefoon past. Geef je een
 // knoplaag mee (de balk onder het podium op een computer), dan komen ze daar.
-// Links rennen en lopen, rechts AANVAL (klapt snel/normaal/zwaar open) en OVERIG (schop/verdedig/uitdagen/rust).
+// Links rennen en lopen, rechts AANVAL (klapt snel/normaal/zwaar open, met daaronder je
+// vaardigheden) en OVERIG (schop/verdedig/uitdagen/rust). Vaardigheden komen uit de opties van de
+// motor (o[id].vaardigheid), dus een nieuwe vaardigheid staat er vanzelf.
 
 import { AANVALLEN } from "../spel/regels.js";
 import { px, ICON, AMFORA } from "./pixel.js";
@@ -28,6 +30,8 @@ export const kosten = (n, k = 0.8) => Array.from({ length: n }, () => px("blikse
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 export const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)}`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
 export const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
+// De vaardigheden in de opties van de motor, in volgorde: [[id, o], …]
+export const vaardigheden = (o) => Object.entries(o ?? {}).filter(([, x]) => x.vaardigheid);
 
 export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null }) {
   const laag = el("div", `spelhud t-${thema}`);
@@ -82,7 +86,11 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   }
   function vulLijsten() {
     L.aanval.replaceChildren(...Object.entries(AANVALLEN).map(([id, A]) =>
-      regel(id, A.naam.toUpperCase(), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])));
+      regel(id, A.naam.toUpperCase(), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
+      ...vaardigheden(opties).map(([id, o], i) => {
+        const b = regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o);
+        b.classList.add("vaardig"); b.title = `${o.uitleg ?? ""} (toets ${4 + i})`; return b;
+      }));
     L.overig.replaceChildren(...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }
 

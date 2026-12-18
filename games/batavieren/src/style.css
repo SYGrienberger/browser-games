@@ -161,6 +161,7 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .spelhud .optie { height: 27px; justify-content: flex-start; padding: 0 7px; font-size: 6px; }
 .spelhud .optie span { margin-left: auto; display: flex; gap: 2px; align-items: center; font-size: 5px; white-space: nowrap; }
 .spelhud .optie.uit { opacity: 0.55; }
+.spelhud .optie.vaardig b { color: #ffd84a; }
 .spelhud .kn.on { filter: brightness(1.2); }
 
 /* hout (het woud) */

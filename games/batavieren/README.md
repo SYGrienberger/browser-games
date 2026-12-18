@@ -8,7 +8,7 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
 
 - `src/kern/`: wat elk scherm gebruikt.
   - `schermen.js`: de router. `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen) en `hier()` (is dit scherm nog open?).
-  - `opslag.js`: de save (versie 4: `voortgang` per gebied, spullen als exemplaren), `migreer()` voor oude saves, `bewaar()`, en `wolk`: de exportcode en de kopie op de server.
+  - `opslag.js`: de save (versie 5: `voortgang` per gebied, spullen als exemplaren, `vlaggen` voor eenmalige dingen, `overleven`), `migreer()` voor oude saves, `bewaar()`, en `wolk`: de exportcode en de kopie op de server.
   - `instellingen.js`: geluid, stemmen en trillen (per apparaat, niet in de save).
   - `geluid.js`: Web Audio. Effecten (`speel`; `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt), sfeer (`sfeer("bos"|"arena")`) en ingesproken regels (`zeg`).
   - `podium.js`: het 640×360 podium (geschaald), figuren, poses, portretjes. Op een computer kan er een balk onder voor de knoppen.
@@ -18,19 +18,26 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
 - `src/spel/`: zonder graphics-afhankelijkheden waar het kan.
   - `regels.js`: de bouwstenen van een gevecht (data): schadesoorten, wapens, pantser, aanvallen en `maakStrijder`. Een strijder is gewone data (JSON) met een `id`, een `team` ("a" links, "b" rechts), een vak `x`, een `grootte` (een groot monster neemt meer vakken in) en een `besturing` ("speler", "ai" of later "afstand").
   - `strijd.js`: de gevechtsmotor. Twee teams met elk één of meer strijders op een baan van vakken (standaard 9; een gebied kan een grotere arena geven, `baan`, dan zoomt de camera uit). De teams wisselen om de beurt; binnen een team is steeds de volgende aan de beurt, wie knock-out is slaat over. Acties: lopen, rennen (tot 3 vakken), aanvallen, schoppen (duwt 2 vakken weg), verdedigen, uitdagen, rusten, elk met een `doel` (standaard de dichtstbijzijnde vijand). Het publiek is de derde speler: een meter van -100 tot +100. Puur en voorspelbaar: al het toeval komt uit een seed (`toeval.js`), elke actie gaat in `g.log`.
-  - `ai.js`: hoe een computerstrijder een actie en doelwit kiest (met een eigen toevalsstroom, zodat zijn keuzes de worpen van het gevecht niet verschuiven).
+  - `ai.js`: hoe een computerstrijder een actie en doelwit kiest (met een eigen toevalsstroom, zodat zijn keuzes de worpen van het gevecht niet verschuiven). Het karakter zit in een `brein` uit `BREINEN` (standaard, woest, voorzichtig, showman, beest): gewichten per soort actie en hoe hij een doelwit kiest.
+  - `vaardigheden.js`: speciale aanvallen met kosten en afkoeltijd (`VAARDIGHEDEN`). Elk wapentype geeft er een (`WAPENSOORTEN` in `regels.js`: speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt); monsters hebben eigen (vuuradem, staartzwaai, brul). Een vaardigheid krijgt van de motor een klein, veilig gereedschap (`klap`, `duw`, `moe`, `publiek`, `vijanden`) en hoeft de motor zelf niet te kennen.
+  - Bazen met **fases**: `fases: [{ onder: 0.35, naam, tekst, stats, vaardigheden, brein, herstel }]` op een strijder. Zakt zijn leven onder de grens, dan verandert hij (één keer per fase) en verschijnt er een aankondiging.
   - `naspel.js`: `speelNa(opzet, acties, { ai })` speelt een gevecht precies na uit seed + acties; computerstrijders kiezen daarbij opnieuw (niet te vervalsen). De basis voor de server als scheidsrechter en voor raids.
   - `toeval.js`: voorspelbaar toeval (mulberry32) met een seed. In `spel/` nooit `Math.random` gebruiken voor iets dat de uitkomst bepaalt.
   - `inventaris.js`: je spullen als losse exemplaren (zie Inventaris hieronder).
-  - `mods.js`: eigenschappen van uitrusting (betoveringen, elementen) met haakjes in het gevecht. Nog leeg: de plek voor later.
+  - `mods.js`: eigenschappen van uitrusting (betoveringen, elementen) met haakjes in het gevecht (nu: `drakenvuur` op de drakentand).
   - `winkel.js`: training, slijtage en repareren, de look van je uitrusting en `vechtwaarden()`.
   - `figuur.js`: de 3D-pixelfiguren (three.js): lichaam met vaste keuzes en lagen eroverheen.
+  - `modellen.js`: andere lijven dan mensen (`MODELLEN`, nu de draak). Een model is een rig met dezelfde poses als een mens (`zetPose`, `zetVal`), dus alle animaties werken vanzelf.
+  - `vlaggen.js`: `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen (missies, unieke buit).
 - `src/data/`: inhoud.
   - `gebieden.js`: de lijst met gebieden en hoe een gebied eruitziet. **Een nieuw gebied**: zie de uitleg bovenin dat bestand.
   - `gebied/woud.js` (gebied 1, met de proloog en de baas), `gebied/noviomagus.js` (gebied 2, de arena), `gebied/later.js` (staan al op de kaart).
   - `kaart.js`: plekken en paden op `/bg/kaart.webp`.
   - `verhaal.js`: alle verteltekst. Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst.
   - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug.
+  - `monsters.js`: monsters en bazen die geen mens zijn (de draak Nidhögg): waarden, schubben als vast pantser, vaardigheden, fases.
+  - `missies.js`: eenmalige missies op het missiebord in het kamp (wanneer ze opengaan, wie meevecht, de beloning).
+  - `modi/`: **spelmodi**. `ga("gevecht", gebied, n)` met een getal (arena), `"vrij"`, of `{ modus: "missie", id }` / `{ modus: "overleven" }`. Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je leven), `titel`, `baan`, `intro`, `uitslag` en `opgeven`; het gevechtsscherm zelf weet niets van missies. `golven.js` maakt de golven van Overleven (puur, getest).
 - `src/data/items.js`: de catalogus: alle soorten spullen (naam, prijs, look, waar te koop, tabblad).
 - `src/schermen/`: titel, proloog, maker, kamp, winkel, uitrusting (je inventaris), reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag), meer en ranglijst.
 
@@ -167,6 +174,10 @@ Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven i
 - **Pantser of kleding die beschermt**: zelfde rijtje, met `PANTSER` in plaats van `WAPENS`. Een nieuw slot (zoals `armen`) krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`.
 - **Een actie in het gevecht**: wanneer het mag in `opties()` en wat het doet in `ACTIES` (`spel/strijd.js`), hoe de AI hem kiest in `spel/ai.js`, een animatie per gebeurtenis in `speel()` (`schermen/gevecht.js`) en een knop in `ui/hud.js`/`ui/pult.js`.
 - **Meer strijders in een gevecht**: geef `maakGevecht` meer strijders met elk een eigen `id` en `team`; het scherm maakt per strijder een figuur, de camera houdt ze allemaal in beeld en je kiest je doelwit door erop te tikken (of Tab).
+- **Een vaardigheid**: een regel in `VAARDIGHEDEN` (`spel/vaardigheden.js`: naam, icoon, kost, afkoel, bereik, `doe(m)` en `ai`). Zet hem in `WAPENSOORTEN` of op een strijder (`vaardigheden: [...]`). Knop, AI en controle volgen vanzelf; een eigen animatie is een `anim` in `speel()`.
+- **Een monster of baas**: een regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; een nieuw lijf is een functie in `MODELLEN` (`spel/modellen.js`).
+- **Een missie**: een regel in `MISSIES` (`data/missies.js`); het missiebord toont hem vanzelf zodra `open(save)` waar is.
+- **Een spelmodus**: een bestand in `data/modi/` dat de modus-vorm teruggeeft, en een regel in `MODI`.
 - **Een schadesoort** (vuur, gif …): een regel in `SOORTEN` (`spel/regels.js`), `weer` erbij in `PANTSER` waar het tegen beschermt, en wapens of mods die `delen` ervan hebben. De getallen in de winkel volgen vanzelf.
 - **Een mod** (betovering, eigenschap van een uniek wapen): een regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; zet hem op een exemplaar met `mods: [{ id }]`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.

@@ -16,6 +16,8 @@ export const ITEMS = [
   { id: "hasta", slot: "wapen", tab: "speer", winkel: "smid", waar: N, naam: "Hasta", prijs: 110, look: { id: "hasta" }, tekst: "Romeinse stootspeer met een brede ijzeren punt." },
   { id: "pilum", slot: "wapen", tab: "speer", winkel: "smid", waar: N, naam: "Pilum", prijs: 190, look: { id: "pilum" }, tekst: "Lange ijzeren schacht: prikt door pantser en schild." },
   { id: "seax", slot: "wapen", tab: "zwaard", winkel: "smid", waar: W, naam: "Seax", prijs: 40, look: { id: "seax" }, tekst: "Groot kapmes. Wie dichtbij komt, krijgt het te voelen." },
+  // buit: niet te koop, alleen te vinden (missies, data/missies.js). Een mod (spel/mods.js) maakt hem bijzonder.
+  { id: "drakentand", slot: "wapen", tab: "zwaard", winkel: null, waar: [], buit: true, zeldzaam: "legendarisch", naam: "Drakentand", prijs: 300, look: { id: "seax" }, tekst: "Een tand uit de bek van Nidhögg, zo lang als een zwaard. Hij gloeit nog na." },
   { id: "pugio", slot: "wapen", tab: "zwaard", winkel: "smid", waar: N, naam: "Pugio", prijs: 80, look: { id: "pugio" }, tekst: "Dolk van een legionair: vaak een rake steek tussen de platen." },
   { id: "gladius", slot: "wapen", tab: "zwaard", winkel: "smid", waar: N, naam: "Gladius", prijs: 130, look: { id: "gladius" }, bonus: { beh: 1 }, tekst: "Kort Romeins zwaard: van dichtbij, snel en zuiver." },
   { id: "spatha", slot: "wapen", tab: "zwaard", winkel: "smid", waar: N, naam: "Spatha", prijs: 230, look: { id: "spatha" }, tekst: "Lang zwaard van de ruiterij. Hakt hard, maar pantser houdt het tegen." },
