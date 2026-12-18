@@ -5,7 +5,9 @@ import { lookUitrusting } from "../../spel/winkel.js";
 import { vrijTegen } from "../vrijspel.js";
 import { verhaalVerwerk, vrijVerwerk } from "./beloning.js";
 
-const v = (save) => save.voortgang.woud;      // volgende gevecht; WOUD.length = baas verslagen
+const v = (save) => save.voortgang.woud;
+// de proloog is kort: je hebt in dat gevecht minder leven en uithouding dan later
+export const PROLOOG_SPELER = { hp: 30, sta: 34 };      // volgende gevecht; WOUD.length = baas verslagen
 
 export default {
   id: "woud",
@@ -19,7 +21,7 @@ export default {
   baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   tegen(save, n) {
     if (n === "vrij") return vrijTegen(save, this);
-    return n === 0 ? { ...bosman(save, (aan) => lookUitrusting(save, aan)), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n];
+    return n === 0 ? { ...bosman(save, (aan) => lookUitrusting(save, aan)), naakt: true, vakken: { a: 2, b: 6 }, speler: PROLOOG_SPELER } : WOUD[n];
   },
   volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
   // de proloog (n = 0): gewonnen = je kleren terug en het verhaal begint echt
