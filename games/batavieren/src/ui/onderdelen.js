@@ -133,13 +133,21 @@ export function zweef(stage, x, y, tekst, kleur = "geel", ms = 1000) {
   stage.append(e); setTimeout(() => e.remove(), ms);
 }
 
-// Een grote tegel naar een plek (winkel, training …): een plaatje (beeld: url) of een icoon, met
-// een naam en een regel eronder. dicht: grijs, maar je kunt er wel op tikken.
-export function tegel(tekst, onclick, { beeld = null, icoon: ic = null, sub = "", dicht = false, aan = false, titel = "" } = {}) {
-  const b = el("button", { className: ["tegel", dicht && "dicht", aan && "on"].filter(Boolean).join(" "), title: titel || tekst, onclick },
-    ic ? icoon(ic, 3) : null, el("span", {}, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null));
-  if (beeld) b.style.backgroundImage = `linear-gradient(#0000 30%, #000c), url("${beeld}")`;
-  return b;
+// Een grote tegel naar een plek (winkel, training …): bovenin een beeld, onderin een houten bord met
+// de naam en een regel eronder. beeld: url van een achtergrond van 640×360 podiumpixels; focus [x, y]
+// en zoom tonen er een uitsnede van (bv. een stukje van het kamp). dicht: met een stempel, maar je
+// kunt er wel op tikken.
+export function tegel(tekst, onclick, { beeld, focus = null, zoom = 3, sub = "", dicht = false, aan = false, titel = "" } = {}) {
+  const b = el("div", { className: "tbeeld" });
+  b.style.backgroundImage = `url("${beeld}")`;
+  if (focus) {
+    const w = 640 / zoom, h = 360 / zoom, pct = (v, maat, d) => Math.max(0, Math.min(100, ((v - d / 2) / (maat - d)) * 100));
+    b.style.backgroundSize = `${zoom * 100}% auto`;
+    b.style.backgroundPosition = `${pct(focus[0], 640, w)}% ${pct(focus[1], 360, h)}%`;
+  }
+  return el("button", { className: ["tegel", dicht && "dicht", aan && "on"].filter(Boolean).join(" "), title: titel || tekst, onclick },
+    b, dicht ? el("i", { className: "tstempel", textContent: "DICHT" }) : null,
+    el("span", { className: "tbord" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null));
 }
 
 // Een houten bordje op het podium.

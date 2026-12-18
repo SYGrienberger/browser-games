@@ -102,6 +102,13 @@ Elke speler met een code staat op de ranglijst (rechtsboven in het kamp, of op h
 
 - Spelers staan erop met een publiek id: een hash van hun code (`pidVan` in de worker, `mijnPid` in `opslag.js`). De code zelf komt nooit op de lijst.
 - De server neemt alleen over wat de lijst nodig heeft en schoont het op (`samenvatting()`): korte naam zonder tekens als `<`, alleen kleuren als `#rrggbb`, getallen begrensd. Wie in één keer veel meer overwinningen heeft dan een paar per minuut, gaat maar langzaam omhoog.
+- **Tegen valsspelen** (de save komt van de speler zelf; zie de kop van `worker/index.js`):
+  - schrijven (POST/PUT) alleen vanaf de site zelf (Origin);
+  - per IP-adres maximaal 10 nieuwe codes per uur (`Ranglijst.mag()`, tabel `poort`);
+  - per speler maximaal 30 keer opslaan per minuut;
+  - overwinningen op de lijst: hooguit 3 + 2 per minuut sinds je code bestaat (nieuw), of sinds je vorige plek;
+  - namen: alleen letters, cijfers en `' - .`; scheldwoorden worden "Batavier" (`schoneNaam()`).
+  - Nog niet: gevechten op de server naspelen. Wie de save met de hand aanpast, kan dus nog steeds (langzaam) stijgen.
 - **Een nieuwe lijst** (bv. meeste sestertii): een `soort` in `Ranglijst.lijst()` (worker, met de juiste `ORDER BY`) en een regel in `SOORTEN` (`schermen/ranglijst.js`); hij verschijnt dan vanzelf in de rail.
 
 ## Zo voeg je iets toe

@@ -22,6 +22,8 @@ export default {
     bg: "/bg/kamp1.webp", sfeer: "bos", x: 262,
     naam: (save) => `KAMP VAN ${save.ch.naam.toUpperCase()}`, kop: "WELKOM IN HET KAMP",
     borden: { smid: [118, 176], training: [452, 196], kleermaker: [540, 150], restaurant: [345, 146] },
+    // staand: welk stukje van het kamp de tegel van een plek toont (anders rond het bordje)
+    beeld: { training: [80, 200] },
   },
   verhaal: WOUD, herhaal: 1,                          // de proloog (0) speel je niet opnieuw
   stand: v,

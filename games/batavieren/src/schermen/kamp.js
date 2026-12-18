@@ -37,15 +37,18 @@ registreer("kamp", (id = null) => {
   if (borden.restaurant) borden.restaurant.classList.add("dicht");
   // staand (telefoon rechtop) zijn de bordjes piepklein: daar staan dezelfde plekken als grote
   // tegels onder het beeld (in landschap verborgen, zie .plekken in ui.css)
-  const winkelTegel = (doel, icoon) => {
-    const w = WK[doel]; if (!w) return null;
-    return tegel(w.titel ?? w.bord, () => kies(doel), { beeld: w.bg, icoon: w.bg ? null : icoon, sub: VERKOPERS[w.verkoper]?.naam ?? "Nog dicht", dicht: !w.verkoper });
+  // winkels tonen hun interieur; training en restaurant een uitsnede van het kamp rond hun bordje
+  const rond = (doel) => { if (K.beeld?.[doel]) return K.beeld[doel]; const [x, y] = K.borden[doel]; return [x + 40, y + 60]; };
+  const plekTegel = (doel, naam, sub, aan = false) => {
+    const w = WK[doel] ?? {}, binnen = w.verkoper && w.bg;
+    return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, dicht: doel === "restaurant" });
   };
   const plekken = el("div", { className: "plekken" });
   const tekenPlekken = () => plekken.replaceChildren(...[
-    winkelTegel("smid", "hamer"), winkelTegel("kleermaker", "kwast"),
-    tegel("TRAINING", () => kies("training"), { icoon: "vuist", sub: "Word voor altijd sterker", aan: open === "training" }),
-    winkelTegel("restaurant", "kook"),
+    WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, VERKOPERS[WK.smid.verkoper]?.naam),
+    WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
+    plekTegel("training", "TRAINING", "Word voor altijd sterker", open === "training"),
+    K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"),
   ].filter(Boolean));
   ui.paneel.append(plekken);
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);

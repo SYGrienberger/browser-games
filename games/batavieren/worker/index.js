@@ -12,9 +12,19 @@
 // De ranglijst is één Durable Object (Ranglijst) met een SQLite-tabel: bij elke PUT zet de server
 // een samenvatting van de save erin (naam, uiterlijk, uitrusting, overwinningen, laatst actief).
 // Spelers staan erin onder een publiek id (pid): een hash van hun id, zodat de code geheim blijft.
+//
+// Tegen valsspelen (de save komt van de speler zelf, dus de server kan niet alles controleren):
+// - schrijven (POST/PUT) mag alleen vanaf de eigen site (Origin);
+// - per IP-adres maximaal NIEUW_PER_UUR nieuwe codes, zodat niemand de lijst volspamt;
+// - per speler maximaal SCHRIJF_PER_MIN keer opslaan per minuut;
+// - op de ranglijst stijg je hooguit een paar overwinningen per minuut sinds je code bestaat;
+// - namen: alleen letters, cijfers en een paar leestekens, zonder scheldwoorden.
 import { DurableObject } from "cloudflare:workers";
 
-const MAX = 200_000;   // bytes; een save is een paar kB
+const MAX = 100_000;   // bytes; een save is een paar kB
+const NIEUW_PER_UUR = 10;
+const SCHRIJF_PER_MIN = 30;
+const WINST_PER_MIN = 2, WINST_START = 3;
 const CODE_RE = /^([0-9a-f]{10})\.([0-9a-f]{32})$/;
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -49,6 +59,7 @@ export class Speler extends DurableObject {
   }
   async controleer(token) {
     const meta = await this.ctx.storage.get("meta");
+    // (meta.sinds: wanneer de code gemaakt is; de ranglijst gebruikt het als maximum)
     if (!meta || !gelijk(await sha256(token), meta.hash)) throw new Fout(401, "Die code kennen we niet.");
   }
   async lees(token) {
@@ -59,8 +70,13 @@ export class Speler extends DurableObject {
   async schrijf(token, json) {
     await this.controleer(token);
     const t = Date.now();
+    // niet eindeloos achter elkaar opslaan (het spel wacht zelf al even na elke wijziging)
+    this.keer = (this.keer ?? []).filter((x) => t - x < 60_000);
+    if (this.keer.length >= SCHRIJF_PER_MIN) throw new Fout(429, "Even rustig aan.");
+    this.keer.push(t);
     await this.ctx.storage.put("spel", { json, t });
-    return { t };
+    const meta = await this.ctx.storage.get("meta");
+    return { t, sinds: meta?.sinds ?? t };
   }
 }
 
@@ -78,9 +94,21 @@ function plat(o, maak, max = 16) {
   if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, max)) { const w = maak(v); if (/^[a-z0-9_-]{1,20}$/i.test(k) && w !== undefined && w !== "") r[k] = w; }
   return r;
 }
+// Een naam op de ranglijst: letters (ook met accenten), cijfers, spatie en ' - . en geen scheldwoorden.
+// Lange scheldwoorden tellen overal in de naam, korte alleen als heel woord (anders vallen Janus,
+// Sextus en Pikachu er ook onder).
+const SCHELD_IN = /(kanker|klootzak|mongool|hitler|fuck|nigg|tering|tyfus|neuke|porn|hoere)/;
+const SCHELD_WOORD = new Set(["kut", "lul", "hoer", "pik", "anus", "sex", "seks", "shit", "bitch", "cunt", "fag", "slut", "whore", "penis", "nazi", "neuk", "slet"]);
+export function schoneNaam(v) {
+  const n = tekst(v, 16).normalize("NFC").replace(/[^\p{L}\p{N} '.-]/gu, "").replace(/\s+/g, " ").trim();
+  if (!n || !/\p{L}/u.test(n)) return "";
+  const laag = n.toLowerCase(), woorden = laag.split(/[^\p{L}]+/u).filter(Boolean);
+  const vies = SCHELD_IN.test(woorden.join("")) || woorden.some((w) => SCHELD_WOORD.has(w)) || SCHELD_WOORD.has(woorden.join(""));
+  return vies ? "Batavier" : n;
+}
 export function samenvatting(data) {
   const ch = data?.ch; if (!ch || typeof ch !== "object") return null;
-  const naam = tekst(ch.naam, 16); if (!naam) return null;
+  const naam = schoneNaam(ch.naam); if (!naam) return null;
   return {
     naam, winst: getal(data.winst), verlies: getal(data.verlies),
     info: {
@@ -98,15 +126,28 @@ export class Ranglijst extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spelers (pid TEXT PRIMARY KEY, naam TEXT NOT NULL, winst INTEGER NOT NULL, verlies INTEGER NOT NULL, t INTEGER NOT NULL, info TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS op_winst ON spelers (winst DESC, t DESC);
-      CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);`);
+      CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);
+      CREATE TABLE IF NOT EXISTS poort (k TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS poort_k ON poort (k, t);`);
   }
-  // s = samenvatting(save), of null om de speler van de lijst te halen
-  bij(pid, s) {
+  // Mag dit nog? Telt in een venster van periode ms; geeft false als er al max waren.
+  mag(sleutel, max, periode) {
+    const nu = Date.now();
+    this.sql.exec("DELETE FROM poort WHERE t < ?", nu - periode);
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM poort WHERE k = ?", sleutel).one().n >= max) return false;
+    this.sql.exec("INSERT INTO poort (k, t) VALUES (?, ?)", sleutel, nu);
+    return true;
+  }
+  // s = samenvatting(save), of null om de speler van de lijst te halen; sinds = wanneer de code
+  // gemaakt is
+  bij(pid, s, sinds = Date.now()) {
     if (!s) return void this.sql.exec("DELETE FROM spelers WHERE pid = ?", pid);
-    // De save komt van de speler zelf, dus een beetje wantrouwen: wie in één keer veel meer
-    // overwinningen heeft dan een paar gevechten per minuut toelaat, gaat maar langzaam omhoog.
+    // De save komt van de speler zelf, dus wantrouwen: je kunt niet sneller winnen dan een paar
+    // gevechten per minuut. Nieuw op de lijst: vanaf het maken van je code; daarna vanaf je
+    // vorige plek op de lijst.
     const oud = this.sql.exec("SELECT winst, t FROM spelers WHERE pid = ?", pid).toArray()[0];
-    const max = oud ? oud.winst + 3 + 2 * Math.floor((Date.now() - oud.t) / 60_000) : 500;
+    const minuten = (t) => Math.max(0, Math.floor((Date.now() - t) / 60_000));
+    const max = oud ? oud.winst + WINST_START + WINST_PER_MIN * minuten(oud.t) : WINST_START + WINST_PER_MIN * minuten(sinds);
     s = { ...s, winst: Math.min(s.winst, max) };
     this.sql.exec(`INSERT INTO spelers (pid, naam, winst, verlies, t, info) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT (pid) DO UPDATE SET naam = excluded.naam, winst = excluded.winst, verlies = excluded.verlies, t = excluded.t, info = excluded.info`,
@@ -159,8 +200,20 @@ async function alsSpeler(env, c, code, f) {
   catch (e) { if (e instanceof Fout && e.status === 401 && (await haalOud(env, c, code))) return f(); throw e; }
 }
 
+// Schrijven mag alleen vanaf de site zelf (een browser stuurt bij POST/PUT altijd Origin mee).
+function eigenSite(req) {
+  const o = req.headers.get("Origin");
+  try { return !!o && new URL(o).host === new URL(req.url).host; } catch { return false; }
+}
+
 async function api(req, env, pad, ctx) {
+  if (req.method !== "GET" && !eigenSite(req)) throw new Fout(403, "Alleen vanaf de site zelf.");
   if (pad === "/api/nieuw" && req.method === "POST") {
+    if (env.RANGLIJST) {
+      const ip = req.headers.get("CF-Connecting-IP") ?? "onbekend";
+      const sleutel = "nieuw:" + (await sha256(`poort:${ip}`)).slice(0, 16);
+      if (!(await ranglijst(env).mag(sleutel, NIEUW_PER_UUR, 3_600_000))) throw new Fout(429, "Te veel nieuwe codes vanaf dit adres. Probeer het over een uur nog eens.");
+    }
     for (let i = 0; i < 3; i++) {
       const id = randomHex(5), token = randomHex(16);
       try { await roep(env, id, "maak", token); return json({ code: `${id}.${token}` }); }
@@ -179,10 +232,10 @@ async function api(req, env, pad, ctx) {
       let data, lijst;
       try { ({ data, lijst } = JSON.parse(tekst)); } catch { throw new Fout(400, "Ongeldige JSON."); }
       if (!data || typeof data !== "object" || !data.ch) throw new Fout(400, "Geen strijder in de data.");
-      const r = await alsSpeler(env, c, code, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(data)));
+      const { t, sinds } = await alsSpeler(env, c, code, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(data)));
       // pas na een geldige code: de ranglijst bijwerken (op de achtergrond)
-      if (env.RANGLIJST) ctx.waitUntil(pidVan(c.id).then((pid) => ranglijst(env).bij(pid, lijst === false ? null : samenvatting(data))).catch(() => {}));
-      return json(r);
+      if (env.RANGLIJST) ctx.waitUntil(pidVan(c.id).then((pid) => ranglijst(env).bij(pid, lijst === false ? null : samenvatting(data), sinds)).catch(() => {}));
+      return json({ t });
     }
   }
   if (pad === "/api/ranglijst" && req.method === "GET") {
