@@ -11,6 +11,7 @@ import { el, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { handel } from "../kern/handel.js";
+import { schermToetsen } from "../kern/toetsen.js";
 import { podium, figuur, startLoop, naarPose, lookSpeler, wisselLook } from "../kern/podium.js";
 import { heelAan, kapot, lookExemplaar } from "../spel/winkel.js";
 import { ITEM } from "../data/items.js";
@@ -59,7 +60,7 @@ registreer("uitrusting", (id = null) => {
   const herbouw = () => wisselLook(ik, lookSpeler(save, heelAan(save, pas ? { ...save.aan, [itemVan(pas).slot]: pas.uid } : save.aan)));
   const bord = titelbord("UITRUSTING", "");
   zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug naar het kamp"), bord, geld(save));
-  ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen" }));
+  ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen", toets: "j" }));
   // liggend: de gedragen vakken naast je strijder, over het beeld heen
   const pop = el("div", { className: "pop" });
   scherm.append(pop);
@@ -117,6 +118,9 @@ registreer("uitrusting", (id = null) => {
       el("div", { className: "tas" }, ...cellen),
       kies ? detail(kies) : el("p", { className: "hint", textContent: lijst.length ? "Tik iets aan om het te bekijken en te passen." : "Hier zit niks van deze soort in je tas. De smid en de kleermaakster verkopen meer." }));
   }
+  // ← → (of ↑ ↓): het vorige of volgende ding in je tas
+  const blader = (d) => () => { const l = tas(), i = l.findIndex((x) => x.uid === kies?.uid); if (l.length) kiesX(l[(i + d + l.length) % l.length]); };
+  schermToetsen({ arrowleft: blader(-1), arrowup: blader(-1), arrowright: blader(1), arrowdown: blader(1) });
   function kiesX(x) { kies = x; pas = draagt(x) ? null : x; herbouw(); teken(); P.inhoud.querySelector(".kistdetail")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 
   // het gekozen ding (zoals een tooltip in een RPG)
@@ -125,8 +129,8 @@ registreer("uitrusting", (id = null) => {
     const doek = el("canvas", { className: "detbeeld" });
     draaitafel(doek, it.slot, lookExemplaar(save, x), { snel: 1.6 });
     const knoppen = [
-      aan && !stuk && naar !== x.uid ? knop("Uittrekken", () => trekAan(exemplaar(save, naar)), {}) : null,
-      !aan && !stuk ? knop("Aantrekken", () => trekAan(x), { hoofd: true }) : null,
+      aan && !stuk && naar !== x.uid ? knop("Uittrekken", () => trekAan(exemplaar(save, naar)), { toets: "u" }) : null,
+      !aan && !stuk ? knop("Aantrekken", () => trekAan(x), { hoofd: true, toets: "enter" }) : null,
     ].filter(Boolean);
     const vp = kanVerkopen(x) ? verkoopPrijs(x) : 0;
     return el("div", { className: `detail kistdetail${stuk ? " kapot" : ""}`, style: `--z:${z.kleur}` },

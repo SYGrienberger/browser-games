@@ -16,7 +16,7 @@ registreer("proloog", async () => {
   const zwart = el("div", { className: "zwart" });
   stage.append(...lid, zwart);
   const V = verteller(stage, scherm);
-  ui.rechts.prepend(knop("Overslaan", () => V.slaOver(), { klas: "overslaan" }));
+  ui.rechts.prepend(knop("Overslaan", () => V.slaOver(), { klas: "overslaan", toets: "o" }));
   app().replaceChildren(wrap);
   const doorgaan = () => actief() && !V.vlug;
   const ogen = (open, ms) => { const van = lid.open ?? 0; return tween(ms, (t) => { lid.open = van + (open - van) * ease(t); lid[0].style.transform = `translateY(${-lid.open * 100}%)`; lid[1].style.transform = `translateY(${lid.open * 100}%)`; }); };

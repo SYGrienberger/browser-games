@@ -43,7 +43,7 @@ export const RAIDS = {
 export const DUEL = {
   naam: "Tweegevecht", gebied: "noviomagus", min: 2, max: 2, baan: 9, duel: true,
   tekst: "Batavier tegen Batavier, live. Telt niet voor je overwinningen in het verhaal, wel voor je tweegevechten.",
-  open: (save) => (save.voortgang.woud ?? 0) >= 4,          // zoals de ranglijst: als je de stad in mag
+  open: (save) => (save.voortgang.noviomagus ?? 0) >= 4,    // zoals de ranglijst: Noviomagus uitgespeeld
   intro: ["Twee Bataven, één arena. Het publiek kiest geen kant."],
   beloning: { goud: 25 },
 };

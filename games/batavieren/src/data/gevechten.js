@@ -60,6 +60,9 @@ export function bouwOpzet(save, gebiedId, n, seed) {
   const aan = T.naakt ? {} : heelAan(save);
   const nB = ploeg.bondgenoten?.length ?? 0, ikX = Math.min(vak.a + nB, vak.b - 2);
   const ik = maakStrijder({ id: "a", team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, aan), x: ikX });
+  // T.speler: een gevecht dat jou minder geeft dan je hebt (de proloog: kort en naakt)
+  if (T.speler?.hp) ik.hp = ik.maxHp = Math.min(ik.maxHp, T.speler.hp);
+  if (T.speler?.sta) ik.sta = ik.maxSta = Math.min(ik.maxSta, T.speler.sta);
   if (ploeg.speler?.hp != null) ik.hp = Math.max(1, Math.min(ik.maxHp, ploeg.speler.hp));
   const strijders = [ik], bron = {};
   (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; bron[id] = B; strijders.push(tegenStrijder(B, { id, team: "a", x: Math.max(0, ikX - 1 - i) })); });
