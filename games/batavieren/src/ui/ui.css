@@ -175,12 +175,12 @@ button.cel:hover { filter: brightness(1.25); }
 .popvak { display: flex; flex-direction: column; align-items: center; gap: 1px; width: var(--cel); }
 .popvak .cel { width: 100%; box-shadow: 0 2px 6px #000a; }
 .popvak small { font: 600 max(9px, calc(var(--cel) * 0.18))/1 var(--font-tekst); color: #f0d8a8; text-shadow: 1px 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
-/* staand: dezelfde vakken bovenin het paneel, en de tas 6 breed */
+/* staand: je strijder in het midden van het beeld, links en rechts een blokje van 2×3 vakken */
 html.staand .tas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.popstaand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 4px; }
-html.staand .popstaand.alleenstaand { display: grid !important; }
-.popstaand .popvak { width: auto; min-width: 0; }
-.popstaand .popvak small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: min(calc(var(--tekst) * 0.7), 2.8vw); }
+html.staand .pop { --cel: max(34px, calc(var(--podium-b) * 0.5625 * 0.29 - 13px)); }
+html.staand .popkolom { top: 5%; bottom: 4%; grid-template-columns: repeat(2, var(--cel)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0 5px; }
+html.staand .popkolom.links { left: 3%; } html.staand .popkolom.rechts { left: auto; right: 3%; }
+html.staand .popvak small { font-size: 9px; }
 
 /* ---- winkel: tegels/* ---- winkel: tegels en het gekozen ding ------------------------------------ */
 .tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.45), 1fr)); gap: calc(var(--gat) * 0.7); }

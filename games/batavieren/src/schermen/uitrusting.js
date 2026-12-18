@@ -4,7 +4,8 @@
 // Bovenin de tas filterknopjes per soort; tik een gedragen vak aan om op die plek te filteren.
 // Onderin het gekozen ding: alle getallen, wat er verandert als je het aantrekt, en een stukje
 // geschiedenis. Verkopen en repareren doe je bij de smid en de kleermaakster.
-// Liggend staan de gedragen vakken naast je strijder in beeld; staand bovenin het paneel.
+// De gedragen vakken staan altijd in beeld bij je strijder: liggend in twee rijen naast hem,
+// staand (telefoon rechtop) staat hij in het midden met links en rechts een blokje vakken.
 // ga("uitrusting", gebiedId)
 import { el, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
@@ -46,7 +47,8 @@ registreer("uitrusting", (id = null) => {
   const G = GEBIED[id && GEBIED[id]?.kamp ? id : kampVan(save)], K = G.kamp;
   const { wrap, stage, scherm, ui } = podium(K.bg);
   S.sfeer(K.sfeer);
-  const ik = figuur(stage, lookSpeler(), 470, -20);
+  const staand = document.documentElement.classList.contains("staand");
+  const ik = figuur(stage, lookSpeler(), staand ? 320 : 470, staand ? 0 : -20);
   startLoop(() => [ik]);
   naarPose(ik, "borst", 10).then(() => naarPose(ik, "staan", 500));
 
@@ -58,7 +60,7 @@ registreer("uitrusting", (id = null) => {
   zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug naar het kamp"), bord, geld(save));
   ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen" }));
   // liggend: de gedragen vakken naast je strijder, over het beeld heen
-  const pop = el("div", { className: "pop liggend" });
+  const pop = el("div", { className: "pop" });
   scherm.append(pop);
   app().replaceChildren(wrap);
 
@@ -110,7 +112,6 @@ registreer("uitrusting", (id = null) => {
     const R = rij(), n = Math.max(R * 2, Math.ceil((cellen.length + 1) / R) * R);
     while (cellen.length < n) cellen.push(el("div", { className: "cel leeg" }));
     P.vul(
-      el("div", { className: "popstaand alleenstaand" }, ...[...RECHTS, ...LINKS].map(gedragenVak)),
       filterknoppen(FILTERS, filter, (f) => { filter = f; pas = null; kies = null; herbouw(); teken(); }),
       el("div", { className: "tas" }, ...cellen),
       kies ? detail(kies) : el("p", { className: "hint", textContent: lijst.length ? "Tik iets aan om het te bekijken en te passen." : "Hier zit niks van deze soort in je tas. De smid en de kleermaakster verkopen meer." }));

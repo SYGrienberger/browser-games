@@ -116,7 +116,8 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
   `SOORTEN`, weerstanden in `PANTSER` en een mod die een deel van de klap omzet (`meng`).
 - Oude saves (v3: `bezit`, `slijt`, één `verf`) worden bij het laden exemplaren (`naarExemplaren`).
 - Het scherm Uitrusting (kist-knop in het kamp), zoals een RPG-inventaris: om je strijder heen
-  de gedragen vakken (liggend over het beeld, staand bovenin het paneel), daaronder de tas als
+  de gedragen vakken in beeld (liggend in twee rijen naast hem, staand links en rechts van hem
+  in blokjes van 2×3), in het paneel de tas als
   raster met filterknopjes per soort (`filterknoppen` in `ui/onderdelen.js`). Elk vakje toont de
   zeldzaamheid (kleur van de rand, `zeldzaamVan`) en de belangrijkste waarde (`kernWaarde` in
   `ui/stats.js`). Het gekozen ding toont alle getallen, het verschil als je het aantrekt en een
