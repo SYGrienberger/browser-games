@@ -195,10 +195,15 @@ html.staand .popvak small { font-size: 9px; }
 .tegel.kapot small { color: #ff8a7a; } .tegel.duur small { color: #d09080; }
 .detail { display: flex; flex-direction: column; gap: calc(var(--gat) * 0.6); padding: calc(var(--gat) * 0.8) var(--gat); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
 .detail.kapot { border-color: #8a1e24; }
-.dkop { display: flex; align-items: center; gap: var(--gat); }
-.dnaam { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.dkop { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--gat) * 0.6) var(--gat); }
+/* de naam krijgt minstens ~11 letters breed; passen de knoppen er dan niet naast, dan gaan ze eronder */
+.dnaam { flex: 1 1 11em; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .dnaam > b { font: 700 calc(var(--tekst) * 1.08)/1.2 var(--font-tekst); margin-right: 2px; }
-.dknoppen { display: flex; gap: 5px; flex: none; }
+.dknoppen { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 1 auto; max-width: 100%; }
+/* staand (telefoon): de knoppen altijd op een eigen rij over de hele breedte, de stats onder elkaar */
+html.staand .dknoppen { flex: 1 1 100%; }
+html.staand .dknoppen .knop { flex: 1 1 auto; }
+html.staand .detail .istats { grid-template-columns: minmax(0, 1fr); }
 .dknoppen .knop { padding: 0 0.9em; min-height: calc(var(--knop) * 0.82); }
 .dknoppen .knop > span { flex-direction: row; align-items: baseline; gap: 0.6em; }
 .dtekst { margin: 0; font: calc(var(--tekst) * 0.88)/1.35 var(--font-tekst); color: #c9b48e; }
