@@ -1,0 +1,18 @@
+{
+  "name": "Batavieren",
+  "short_name": "Batavieren",
+  "description": "Een Batavier vecht zich een naam bij elkaar: van het woud tot de arena van Noviomagus.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#1c1210",
+  "theme_color": "#1c1210",
+  "lang": "nl",
+  "icons": [
+    { "src": "/icoon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icoon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

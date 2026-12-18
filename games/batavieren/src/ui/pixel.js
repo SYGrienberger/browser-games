@@ -1,0 +1,77 @@
+// Pixel-iconen voor het hele spel: elk icoon is een lijstje regels met één letter per pixel
+// (een punt is doorzichtig). Een nieuw icoon toevoegen = hieronder een regel bij ICON zetten;
+// daarna werkt icoon("naam") overal (knoppen, rail, geld, HUD).
+//   px("munt", 2)     → HTML-tekst <img> (voor innerHTML, zoals de gevechts-HUD)
+//   icoon("munt", 2)  → een <img>-element
+// k is de schaal: 1 = één schermpixel per icoonpixel. In knoppen schaalt CSS ze mee (.px).
+
+export const PAL = {
+  K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc", E: "#4a2e28", e: "#2f1e1a", Y: "#f2c84a", S: "#e9b48a", s: "#b8805a", G: "#e8b830", N: "#5fbf5a",
+  M: "#c9cfd8", m: "#8a92a0", B: "#9a6a3a", b: "#6a4426", C: "#4f9f56", c: "#2f6f36", O: "#b07a1c", P: "#e4dcc6",
+};
+
+export const ICON = {
+  // ---- gevecht
+  hart: [".KK...KK.", "KRRK.KRRK", "KRWRKRRRK", "KRRRRRRRK", "KrRRRRRrK", ".KrRRRrK.", "..KrRrK..", "...KrK...", "....K...."],
+  bliksem: ["....KKK", "...KYYK", "..KYYK.", ".KYYKKK", "KYYYYYK", "KKKYYK.", "..KYK..", ".KYK...", ".KK...."],
+  voet: ["..KKK....", "..KSK....", "..KSK....", "..KSK....", "..KSSK...", ".KSSSSKK.", "KSSSSSSSK", "KsssssssK", ".KKKKKKK."],
+  vuist: [".KKKKKKK.", "KSKSKSKSK", "KSKSKSKSK", "KSSSSSSSK", "KsKSSSSsK", "KSSKSSSsK", ".KSSSSsK.", "..KssssK.", "..KKKKKK."],
+  schild: ["..KKKKK..", ".KRRRRRK.", "KRRGGGRRK", "KRGGKGGRK", "KRGKYKGRK", "KRGGKGGRK", "KRRGGGRRK", ".KRRRRRK.", "..KKKKK.."],
+  roep: [".KKKKKKK.", "KWWWRWWWK", "KWWWRWWWK", "KWWWRWWWK", "KWWWWWWWK", "KWWWRWWWK", ".KKKKKKK.", "..KK.....", ".K......."],
+  rust: ["KKKKK....", "...K.....", "..K......", ".K..KKKK.", "KKKKK.K..", ".....K...", "....KKKK."],
+  links: ["....K....", "...KK....", "..KWK....", ".KWWKKKKK", "KWWWWWWWK", ".KWWKKKKK", "..KWK....", "...KK....", "....K...."],
+  duim: ["....KK....", "...KSK....", "...KSK....", "..KSSK....", "KKKSSKKKK.", "KGKSSSSSSK", "KGKSSSSSK.", "KGKSSSSSSK", "KGKSSSSSK.", "KKKKKKKKK."],
+  meer: [".KK.KK.KK", ".KW.KW.KW", ".KK.KK.KK"],
+  blij: [".KKKKK.", "KYYYYYK", "KYKYKYK", "KYYYYYK", "KKYYYKK", "KYKKKYK", ".KKKKK."],
+  boos: [".KKKKK.", "KRRRRRK", "KRKRKRK", "KRRRRRK", "KRKKKRK", "KKRRRKK", ".KKKKK."],
+  stil: [".KKKKK.", "KwwwwwK", "KwKwKwK", "KwwwwwK", "KwKKKwK", "KwwwwwK", ".KKKKK."],
+
+  // ---- geld en algemeen
+  munt: ["...KKKK...", ".KKYYYYKK.", ".KYWYYYOK.", "KYWYOOYYOK", "KYYOYYOYOK", "KYYOYYOYOK", "KYYYOOYYOK", ".KYYYYYOK.", ".KKOOOOKK.", "...KKKK..."],
+  sluit: ["KK.....KK", "KWK...KWK", ".KWK.KWK.", "..KWKWK..", "...KWK...", "..KWKWK..", ".KWK.KWK.", "KWK...KWK", "KK.....KK"],
+  terug: ["....K.....", "...KK.....", "..KWKKKKK.", ".KWWWWWWWK", "KWWWWWWWWK", ".KWWWWWWWK", "..KWKKKKK.", "...KK.....", "....K....."],
+  kaart: ["KKKKKKKKKK", "KPPPPPPPPK", "KPRRPPPPPK", "KPPPRPPPPK", "KPPPPRRPPK", "KPPPPPPRPK", "KPPPPPRKRK", "KPPPPPPRPK", "KKKKKKKKKK"],
+  rol: ["KKKKKKKK..", "KPPPPPPK..", "KPKKKKPK..", "KPPPPPPK..", "KPKKKPPK..", "KPPPPPPKK.", "KKKKKKKPPK", "......KKK."],
+  beker: ["KKKKKKKKKK", "KGYYYYYYGK", "KGYWYYYYGK", ".KGYYYYGK.", "..KGYYGK..", "...KGGK...", "....KK....", "...KGGK...", "..KKKKKK.."],
+  gezicht: ["..KKKKK..", ".KSSSSSK.", "KSKSSSKSK", "KSSSSSSSK", "KSSSKSSSK", "KSKSSSKSK", ".KSKKKSK.", "..KKKKK.."],
+  hamer: [".KKKKKK...", "KMMMMMMK..", "KMWMMMmK..", ".KKBBKK...", "...KBK....", "...KBK....", "...KBK....", "...KBK....", "...KKK...."],
+  kwast: ["......KKK", ".....KRRK", "....KRRK.", "...KBKK..", "..KBK....", ".KBK.....", "KBK......", "KK......."],
+  kook: ["..K.K.K..", ".K.K.K...", "KKKKKKKKK", "KbBBBBBbK", "KbBBBBBbK", ".KbBBBbK.", "..KKKKK.."],
+
+  // ---- uitrusting (winkeltabs)
+  speer: ["........MM", ".......MMM", "......MMK.", ".....BK...", "....BK....", "...BK.....", "..BK......", ".BK.......", "BK........", "K........."],
+  zwaard: ["........KK", ".......KMK", "......KMK.", ".....KMK..", "....KMK...", ".KGKMK....", "..KGK.....", ".KBKGK....", "KBK..K....", "KK........"],
+  knots: ["...KKKK...", "..KMMMMK..", ".KMMMMBBK.", ".KMWMKBK..", "..KKK.BK..", "......BK..", "......BK..", "......BK..", "......BK..", "......KK.."],
+  pantser: ["..KK..KK..", ".KMMKKMMK.", "KMMMMMMMMK", "KMWMMMMMmK", "KMMMKKMMmK", "KMMMMMMMmK", ".KMMMMMmK.", ".KmKKKKmK.", ".KMMMMMmK.", "..KKKKKK.."],
+  helm: ["...RRRR...", "..RRrrRR..", "..KKKKKK..", ".KMMMMMMK.", "KMWMMMMMmK", "KMMMMMMMmK", "KMMKKKKmmK", "KMK....KmK", "KMK....KmK", ".K......K."],
+  leden: ["..KKKK....", "..KMMK....", "..KMWK....", "..KMMK....", "..KMMK....", "..KMMK....", "..KMMMKK..", "..KMMMMMK.", "..KKKKKKK."],
+  boven: [".KK....KK.", "KCCKKKKCCK", "KCCCCCCCCK", ".KKCCCCKK.", "..KCCCCK..", "..KCCCCK..", "..KCcCcK..", "..KCCCCK..", "..KKKKKK.."],
+  onder: ["KKKKKKKK", "KCCCCCCK", "KCCCCCCK", "KCCKKCCK", "KCcKKCcK", "KCCKKCCK", "KCcKKCcK", "KKKKKKKK"],
+  schoenen: ["..KKKK....", "..KBBK....", "..KBBK....", "..KBBK....", "..KBBBKKK.", "..KBBBBBBK", "..KbbbbbbK", "..KKKKKKKK"],
+  mantel: ["...KKKK...", "..KRGGRK..", ".KRRRRRRK.", ".KRRRRRRK.", "KRRRRRRrRK", "KRRRRRRrRK", "KRrRRRRrRK", "KKKKKKKKKK"],
+  sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
+};
+
+export const AMFORA = ["...KKKKK...", "....KwK....", "...KKKKK...", "KK..KLK..KK", "K.KKLLLKK.K", "K.KLLLLLK.K", ".KLLLLLLLK.", "KLLLLLLLLLK", "KLLLLLLLLLK", "KLLLLLLLLLK", "KLLLLLLLLLK", ".KLLLLLLLK.", ".KLLLLLLLK.", "..KLLLLLK..", "...KLLLK...", "....KKK...."];
+
+const cache = new Map();
+export function svgUrl(rows, map) {
+  const sleutel = rows.join("/") + JSON.stringify(map);
+  if (cache.has(sleutel)) return cache.get(sleutel);
+  const w = Math.max(...rows.map((r) => r.length)), h = rows.length; let rects = "";
+  rows.forEach((r, y) => [...r].forEach((c, x) => { const col = map?.[c] ?? PAL[c]; if (c !== "." && col) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`; }));
+  const url = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${rects}</svg>`)}`;
+  cache.set(sleutel, url); return url;
+}
+const regels = (naam, o) => { let rows = o.rows ?? ICON[naam]; if (!rows) throw new Error(`Onbekend icoon: ${naam}`); if (o.flip) rows = rows.map((r) => [...r].reverse().join("")); return rows; };
+
+export function px(naam, k = 1, o = {}) {
+  const rows = regels(naam, o), w = Math.max(...rows.map((r) => r.length)), h = rows.length;
+  return `<img class="px${o.cls ? " " + o.cls : ""}" alt="" src="${svgUrl(rows, o.map)}" width="${w * k}" height="${h * k}"${o.style ? ` style="${o.style}"` : ""}>`;
+}
+export function icoon(naam, k = 2, o = {}) {
+  const rows = regels(naam, o), img = document.createElement("img");
+  img.className = `px${o.cls ? " " + o.cls : ""}`; img.alt = ""; img.src = svgUrl(rows, o.map);
+  img.width = Math.max(...rows.map((r) => r.length)) * k; img.height = rows.length * k;
+  return img;
+}

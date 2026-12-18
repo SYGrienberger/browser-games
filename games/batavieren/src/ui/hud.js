@@ -7,40 +7,8 @@
 // Links rennen en lopen, rechts AANVAL (klapt snel/normaal/zwaar open) en OVERIG (schop/verdedig/uitdagen/rust).
 
 import { AANVALLEN } from "../spel/regels.js";
+import { px, ICON, AMFORA } from "./pixel.js";
 
-// ---------------------------------------------------------------- pixel-iconen
-const PAL = { K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc", E: "#4a2e28", e: "#2f1e1a", Y: "#f2c84a", S: "#e9b48a", s: "#b8805a", G: "#e8b830", N: "#5fbf5a" };
-const ICON = {
-  hart: [".KK...KK.", "KRRK.KRRK", "KRWRKRRRK", "KRRRRRRRK", "KrRRRRRrK", ".KrRRRrK.", "..KrRrK..", "...KrK...", "....K...."],
-  bliksem: ["....KKK", "...KYYK", "..KYYK.", ".KYYKKK", "KYYYYYK", "KKKYYK.", "..KYK..", ".KYK...", ".KK...."],
-  voet: ["..KKK....", "..KSK....", "..KSK....", "..KSK....", "..KSSK...", ".KSSSSKK.", "KSSSSSSSK", "KsssssssK", ".KKKKKKK."],
-  vuist: [".KKKKKKK.", "KSKSKSKSK", "KSKSKSKSK", "KSSSSSSSK", "KsKSSSSsK", "KSSKSSSsK", ".KSSSSsK.", "..KssssK.", "..KKKKKK."],
-  schild: ["..KKKKK..", ".KRRRRRK.", "KRRGGGRRK", "KRGGKGGRK", "KRGKYKGRK", "KRGGKGGRK", "KRRGGGRRK", ".KRRRRRK.", "..KKKKK.."],
-  roep: [".KKKKKKK.", "KWWWRWWWK", "KWWWRWWWK", "KWWWRWWWK", "KWWWWWWWK", "KWWWRWWWK", ".KKKKKKK.", "..KK.....", ".K......."],
-  rust: ["KKKKK....", "...K.....", "..K......", ".K..KKKK.", "KKKKK.K..", ".....K...", "....KKKK."],
-  links: ["....K....", "...KK....", "..KWK....", ".KWWKKKKK", "KWWWWWWWK", ".KWWKKKKK", "..KWK....", "...KK....", "....K...."],
-  duim: ["....KK....", "...KSK....", "...KSK....", "..KSSK....", "KKKSSKKKK.", "KGKSSSSSSK", "KGKSSSSSK.", "KGKSSSSSSK", "KGKSSSSSK.", "KKKKKKKKK."],
-  meer: [".KK.KK.KK", ".KW.KW.KW", ".KK.KK.KK"],
-  blij: [".KKKKK.", "KYYYYYK", "KYKYKYK", "KYYYYYK", "KKYYYKK", "KYKKKYK", ".KKKKK."],
-  boos: [".KKKKK.", "KRRRRRK", "KRKRKRK", "KRRRRRK", "KRKKKRK", "KKRRRKK", ".KKKKK."],
-  stil: [".KKKKK.", "KwwwwwK", "KwKwKwK", "KwwwwwK", "KwKKKwK", "KwwwwwK", ".KKKKK."],
-};
-const AMFORA = ["...KKKKK...", "....KwK....", "...KKKKK...", "KK..KLK..KK", "K.KKLLLKK.K", "K.KLLLLLK.K", ".KLLLLLLLK.", "KLLLLLLLLLK", "KLLLLLLLLLK", "KLLLLLLLLLK", "KLLLLLLLLLK", ".KLLLLLLLK.", ".KLLLLLLLK.", "..KLLLLLK..", "...KLLLK...", "....KKK...."];
-const cache = new Map();
-function svgUrl(rows, map) {
-  const sleutel = rows.join("/") + JSON.stringify(map);
-  if (cache.has(sleutel)) return cache.get(sleutel);
-  const w = Math.max(...rows.map((r) => r.length)), h = rows.length; let rects = "";
-  rows.forEach((r, y) => [...r].forEach((c, x) => { const col = map?.[c] ?? PAL[c]; if (c !== "." && col) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`; }));
-  const url = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${rects}</svg>`)}`;
-  cache.set(sleutel, url); return url;
-}
-export function px(naam, k = 1, o = {}) {
-  let rows = o.rows ?? ICON[naam];
-  if (o.flip) rows = rows.map((r) => [...r].reverse().join(""));
-  const w = Math.max(...rows.map((r) => r.length)), h = rows.length;
-  return `<img class="px${o.cls ? " " + o.cls : ""}" alt="" src="${svgUrl(rows, o.map)}" width="${w * k}" height="${h * k}"${o.style ? ` style="${o.style}"` : ""}>`;
-}
 const LEEG = { R: "#4a2e28", r: "#2f1e1a", W: "#6a4a40" };
 const HALF = ICON.hart.map((r) => [...r].map((c, x) => (x >= 5 && "RrW".includes(c) ? { R: "E", r: "e", W: "E" }[c] : c)).join(""));
 function hart(v, k) { return v >= 0.75 ? px("hart", k) : v >= 0.25 ? px("hart", k, { rows: HALF }) : px("hart", k, { map: LEEG }); }

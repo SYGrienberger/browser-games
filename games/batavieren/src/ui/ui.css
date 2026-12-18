@@ -1,0 +1,218 @@
+/* ==========================================================================
+   Het UI-systeem (ui/onderdelen.js). Eén set maten voor het hele spel, die meeschaalt met de
+   hoogte van het scherm (cqh = procent van de hoogte van het podium). Zo zijn knoppen op een
+   telefoon groot genoeg voor je duim en op een computer niet te groot.
+   Nieuwe onderdelen: gebruik de variabelen hieronder, dan past het er vanzelf bij.
+   ========================================================================== */
+.wrap {
+  container-type: size;
+  --knop: clamp(38px, 11.5cqh, 54px);       /* hoogte (en breedte) van een knop */
+  --pix: clamp(8px, 2.5cqh, 11px);          /* pixelletters (Press Start 2P) */
+  --tekst: clamp(12px, 3.5cqh, 15px);       /* gewone tekst */
+  --gat: clamp(5px, 1.6cqh, 10px);          /* ruimte tussen dingen */
+  --rand: clamp(6px, 2cqh, 14px);           /* afstand tot de rand van het scherm */
+  --donker: #2b1b17; --goud: #e8b830; --perkament: #f3e6cc; --paneel: #2a1a15f2;
+  --veilig: max(var(--rand), env(safe-area-inset-top)) max(var(--rand), env(safe-area-inset-right)) max(var(--rand), env(safe-area-inset-bottom)) max(var(--rand), env(safe-area-inset-left));
+}
+/* computer: het hele podium past in het venster */
+.podium:not(.met-onder) { max-width: calc((100dvh - 76px) * 16 / 9); }
+
+/* ---- de vaste plekken ------------------------------------------------------ */
+.ui { position: absolute; inset: 0; z-index: 25; pointer-events: none; display: grid; padding: var(--veilig); gap: var(--gat);
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "links rechts" "paneel rail" "onder rail"; }
+/* zonder rail lopen het paneel en de actiebalk over de hele breedte */
+.ui:has(> .rail:empty) { grid-template-areas: "links rechts" "paneel paneel" "onder onder"; }
+/* een open paneel krijgt ook de onderste rij (de actiebalk wijkt zolang; het paneel heeft een ✕) */
+.ui:has(> .paneel:not(:empty)) { grid-template-areas: "links rechts" "paneel rail" "paneel rail"; }
+.ui:has(> .paneel:not(:empty)):has(> .rail:empty) { grid-template-areas: "links rechts" "paneel paneel" "paneel paneel"; }
+.ui:has(> .paneel:not(:empty)) > .onder { display: none; }
+.ui > .zone { display: flex; gap: var(--gat); min-width: 0; min-height: 0; pointer-events: none; }
+.ui > .zone > * { pointer-events: auto; }
+.zone.links { grid-area: links; align-items: center; flex-wrap: wrap; align-content: flex-start; }
+.zone.rechts { grid-area: rechts; justify-content: flex-end; align-items: flex-start; }
+.zone.paneel { grid-area: paneel; }
+.zone.rail { grid-area: rail; flex-direction: column; justify-content: center; align-items: flex-end; }
+.zone.onder { grid-area: onder; justify-content: center; align-items: flex-end; flex-wrap: nowrap; }
+.zone.onder > .knop { flex: 0 1 auto; min-width: 0; }
+
+/* ---- knoppen --------------------------------------------------------------- */
+.knop { --kb: linear-gradient(#64402c, #4a2e22); display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; min-height: var(--knop); min-width: var(--knop); padding: 0 1.2em;
+  font: var(--pix)/1.25 PS2P, monospace; color: var(--perkament); background: var(--kb); border: 3px solid var(--donker); border-radius: 7px;
+  box-shadow: inset 0 0 0 2px #ffffff12, inset 0 -4px #0005, 0 3px #0008; text-shadow: 1px 1px #0009; white-space: nowrap; touch-action: manipulation; }
+.knop:hover:not(:disabled) { background: var(--kb); filter: brightness(1.12); }
+.knop:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px #ffffff12, inset 0 -2px #0005, 0 1px #0008; }
+.knop:disabled { opacity: 0.45; }
+.knop.hoofd { --kb: linear-gradient(#d4444e, #a42a32); color: #fff; border-color: #3a0e10; box-shadow: inset 0 0 0 2px #ffd86a55, inset 0 -4px #0004, 0 3px #0008; }
+.knop.on { --kb: linear-gradient(#f0c040, #b8862a); color: var(--donker); text-shadow: none; }
+.knop.vierkant { padding: 0; width: var(--knop); }
+.knop > .px { height: calc(var(--knop) * 0.46); width: auto; flex: none; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 #0007); }
+.knop > span { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4em; min-width: 0; }
+.knop small { font: 600 calc(var(--tekst) * 0.82)/1.1 system-ui, sans-serif; opacity: 0.9; text-shadow: none; max-width: 13em; overflow: hidden; text-overflow: ellipsis; }
+.knop.teduur small { color: #ffb0a0; }
+.knop.vol { width: 100%; justify-content: flex-start; }
+
+/* het menu ☰ (kern/menu.js): in de zone rechtsboven een rode knop */
+.menuknop { display: flex; flex-direction: column; justify-content: space-between; }
+.menuknop i { display: block; height: 2px; background: #ffe9a8; box-shadow: 0 1px #2b1b17; }
+.zone .menuknop.knop { --kb: linear-gradient(#cc343c, #9a242c); justify-content: center; gap: calc(var(--knop) * 0.12); padding: 0 calc(var(--knop) * 0.24); box-shadow: inset 0 0 0 2px #e8b83088, inset 0 -4px #0004, 0 3px #0008; }
+.zone .menuknop.knop i { width: 100%; height: calc(var(--knop) * 0.07); min-height: 2px; }
+/* tijdens een gevecht staat hij op het podium (podiumpixels) */
+.stage > .menuknop { position: absolute; left: 67%; top: 5px; z-index: 20; width: 26px; height: 24px; padding: 5px 6px;
+  background: linear-gradient(#c8323a, #9a242c); border: 2px solid #2b1b17; border-radius: 3px; box-shadow: inset 0 0 0 1px #e8b830, 0 2px #0006; }
+
+/* ---- bordjes, geld en labels ---------------------------------------------- */
+.titelbord { display: flex; flex-direction: column; justify-content: center; gap: 0.3em; min-height: var(--knop); max-width: 42cqw; padding: 0.3em 1em;
+  background: repeating-linear-gradient(0deg, #7a4e2a 0 6px, #6a4224 6px 7px); border: 3px solid var(--donker); border-radius: 5px; box-shadow: inset 0 0 0 2px #a8742a, 0 3px #0008; pointer-events: none; }
+.titelbord b { font: var(--pix)/1.3 PS2P, monospace; color: #ffe9a8; text-shadow: 1px 1px var(--donker); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titelbord small { font: 600 calc(var(--tekst) * 0.78)/1.2 system-ui, sans-serif; color: #f0d8a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.geld { position: relative; display: inline-flex; align-items: center; gap: 0.55em; height: var(--knop); padding: 0 1.1em 0 0.45em;
+  background: radial-gradient(ellipse at 30% 0%, #4a3020, #24160f 70%); border: 3px solid var(--donker); border-radius: calc(var(--knop) / 2);
+  box-shadow: inset 0 0 0 2px #e8b83077, 0 3px #0008; font: calc(var(--pix) * 1.1) PS2P, monospace; color: #ffe58a; text-shadow: 1px 1px #000; pointer-events: none; }
+.geld .px { height: calc(var(--knop) * 0.64); width: auto; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 #0008); }
+.geld.op { animation: geldop 0.5s; } .geld.af { animation: geldaf 0.5s; }
+@keyframes geldop { 40% { transform: scale(1.12); box-shadow: inset 0 0 0 2px #7ee07a, 0 0 14px #7ee07a88; } }
+@keyframes geldaf { 40% { transform: scale(0.94); box-shadow: inset 0 0 0 2px #ff6a5a, 0 3px #0008; } }
+.geld .delta { position: absolute; right: 0.6em; top: 100%; font: var(--pix) PS2P, monospace; font-style: normal; color: #7ee07a; animation: op 1.2s ease-out forwards; }
+.geld.af .delta { color: #ff8a7a; }
+
+.chip { display: inline-flex; align-items: center; padding: 0.25em 0.75em; border-radius: 999px; font: 700 calc(var(--tekst) * 0.8)/1.3 system-ui, sans-serif;
+  background: #3a2620; color: #e8d6b0; border: 2px solid var(--donker); white-space: nowrap; }
+.chip.rood { background: #6a1a1e; color: #ffc0b0; } .chip.groen { background: #2f4a22; color: #c0f0a8; }
+.zone.links .chip { pointer-events: none; box-shadow: 0 3px #0008; }
+
+/* ---- de rail: afdelingen rechts -------------------------------------------- */
+.railknoppen { display: flex; flex-direction: column; gap: 2px; padding: 3px; max-height: 100%; overflow-y: auto; scrollbar-width: none;
+  background: #2a1a15e8; border: 3px solid var(--donker); border-radius: 9px; box-shadow: inset 0 0 0 2px #e8b83033, 0 4px 10px #0009; }
+.railknoppen button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: none; width: calc(var(--knop) * 1.22); min-height: calc(var(--knop) * 0.7); padding: 2px;
+  font: calc(var(--pix) * 0.72)/1 PS2P, monospace; color: #e8d6b0; background: #3a2620; border: 2px solid var(--donker); border-radius: 6px; box-shadow: inset 0 -3px #0005; }
+.railknoppen button:hover { background: #4a3226; }
+.railknoppen button .px { height: calc(var(--knop) * 0.34); width: auto; image-rendering: pixelated; }
+.railknoppen button.on { background: linear-gradient(#f0c040, #b8862a); color: var(--donker); border-color: #5a3a10; }
+
+/* ---- panelen en vensters --------------------------------------------------- */
+.zijpaneel { position: relative; display: flex; flex-direction: column; width: clamp(280px, 46cqw, 520px); height: 100%;
+  background: var(--paneel); border: 3px solid var(--donker); border-radius: 9px; box-shadow: inset 0 0 0 2px #e8b83033, 0 6px 16px #0009; animation: zpin 0.18s ease-out; }
+.zijpaneel.rechts { margin-left: auto; }
+@keyframes zpin { from { opacity: 0; transform: translateY(8px); } }
+.zpkop { display: flex; align-items: center; gap: var(--gat); flex: none; min-height: calc(var(--knop) * 0.86); padding: 3px 4px 3px calc(var(--gat) * 1.4);
+  background: linear-gradient(#8a1e24, #6a161b); border-bottom: 3px solid var(--donker); border-radius: 6px 6px 0 0; }
+.zpkop > b { flex: 1; min-width: 0; font: var(--pix)/1.3 PS2P, monospace; color: #ffe9a8; text-shadow: 1px 1px var(--donker); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zpkop .knop { min-height: calc(var(--knop) * 0.74); min-width: calc(var(--knop) * 0.74); }
+.zpkop .knop.vierkant { width: calc(var(--knop) * 0.74); }
+.zpinhoud { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--gat) * 0.8); padding: calc(var(--gat) * 0.8); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #6e4622 #2b1b17; }
+.zpinhoud > * { flex: none; }
+.zpinhoud p, .zpinhoud .hint { margin: 0; font: calc(var(--tekst) * 0.9)/1.4 system-ui, sans-serif; color: #c9b48e; }
+
+.venster { position: absolute; z-index: 35; inset: var(--veilig); display: flex; flex-direction: column; background: #2a1a15; border: 3px solid var(--donker); border-radius: 9px;
+  box-shadow: inset 0 0 0 2px #e8b83044, 0 6px 20px #000a; animation: zpin 0.18s ease-out; }
+.venster .tabs, .zpinhoud .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.venster .tabs button, .zpinhoud .tabs button { min-height: calc(var(--knop) * 0.8); padding: 0 1em; font: var(--pix) PS2P, monospace; border-width: 2px; }
+
+/* ---- je strijder: de getallen in kolommen, zodat ze passen */
+.statblokken { columns: 2 170px; column-gap: calc(var(--gat) * 2); }
+.statblokken .stattabel { margin-bottom: var(--gat); font-size: calc(var(--tekst) * 0.85); }
+.stattabel td { padding: 2px 0; }
+.statblokken tr { break-inside: avoid; }
+.stattabel tr.sectie td { font: calc(var(--pix) * 0.85) PS2P, monospace; padding-top: 4px; }
+.stkant { padding: var(--gat) !important; }
+
+/* ---- winkel: tegels en het gekozen ding ------------------------------------ */
+.tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.45), 1fr)); gap: calc(var(--gat) * 0.7); }
+.tegel { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 3px 4px; min-width: 0; font: calc(var(--pix) * 0.82) PS2P, monospace; color: #ffe58a;
+  background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; box-shadow: inset 0 -3px #0004; }
+.tegel:hover:not(:disabled) { background: #4a3226; }
+.tegel .iplaatje { width: 100%; max-width: calc(var(--knop) * 1.3); height: auto; aspect-ratio: 1; border-width: 2px; }
+.tegel small { white-space: nowrap; }
+.tegel.aan { background: #2f4a22; } .tegel.aan small { color: #c0f0a8; }
+.tegel.gekozen { border-color: var(--goud); box-shadow: 0 0 0 2px var(--goud), inset 0 -3px #0004; }
+.tegel.kapot small { color: #ff8a7a; } .tegel.duur small { color: #d09080; }
+.detail { display: flex; flex-direction: column; gap: calc(var(--gat) * 0.6); padding: calc(var(--gat) * 0.8) var(--gat); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
+.detail.kapot { border-color: #8a1e24; }
+.dkop { display: flex; align-items: center; gap: var(--gat); }
+.dnaam { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.dnaam > b { font: 700 calc(var(--tekst) * 1.08)/1.2 system-ui, sans-serif; margin-right: 2px; }
+.dknoppen { display: flex; gap: 5px; flex: none; }
+.dknoppen .knop { padding: 0 0.9em; min-height: calc(var(--knop) * 0.82); }
+.dknoppen .knop > span { flex-direction: row; align-items: baseline; gap: 0.6em; }
+.dtekst { margin: 0; font: calc(var(--tekst) * 0.88)/1.35 system-ui, sans-serif; color: #c9b48e; }
+.verschil { display: flex; flex-wrap: wrap; gap: 4px; }
+.verschil > span { padding: 1px 8px; border-radius: 999px; font: 600 calc(var(--tekst) * 0.74)/1.35 system-ui, sans-serif; background: #2f4a22; color: #c8f0b0; }
+.verschil > span.slechter { background: #5a1a1e; color: #ffc0b0; }
+.verschil.leeg { font: calc(var(--tekst) * 0.85) system-ui, sans-serif; color: #c9b48e; }
+.detail .istats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 14px; }
+.detail .istats > .skop, .detail .istats > .ibonus { grid-column: 1 / -1; }
+.detail .srij { grid-template-columns: minmax(0, 1.4fr) 1fr auto; gap: 5px; font-size: calc(var(--tekst) * 0.78); line-height: 1.2; }
+.detail .srij span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skop { font: 600 calc(var(--tekst) * 0.82) system-ui, sans-serif; color: #e8d6b0; }
+.verf { display: flex; flex-direction: column; gap: 6px; padding: var(--gat); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
+.verf > b { font: var(--pix) PS2P, monospace; color: var(--goud); }
+.verfrij > span { width: 5.5em; font-size: calc(var(--tekst) * 0.9); }
+.verf .chips button { min-height: calc(var(--knop) * 0.72); }
+.verf .chips button.sw { width: calc(var(--knop) * 0.72); height: calc(var(--knop) * 0.72); }
+
+/* ---- kamp: training (twee kolommen, zodat alles past) ---------------------- */
+.traingrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.8); }
+.train { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 2px var(--gat); padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.8);
+  background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
+.train .inaam { font: 700 calc(var(--tekst) * 0.95)/1.2 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.train .inaam small { font-weight: 400; color: #c9b48e; }
+.train .itekst { font: 600 calc(var(--tekst) * 0.9) system-ui, sans-serif; color: #9fd99a; }
+.train .knop { grid-column: 2; grid-row: 1 / 3; min-height: calc(var(--knop) * 0.82); padding: 0 0.8em; }
+
+/* ---- reiskaart: een plek ---------------------------------------------------- */
+.plekkop { display: grid; grid-template-columns: 80px 1fr; gap: var(--gat); align-items: start; }
+.plekplaatje { width: 80px; height: 80px; border: 2px solid #8a6a40; border-radius: 4px; background: url(/bg/kaart.webp) no-repeat; background-size: 1280px 720px; image-rendering: pixelated; }
+.zpinhoud p.slot { color: #b8b0a0; }
+.stap { display: grid; grid-template-columns: calc(var(--knop) * 0.56) minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(var(--knop) * 0.86); padding: 3px 4px 3px 5px;
+  background: #2e2420; border: 2px solid #1a1410; border-radius: 6px; font: var(--tekst) system-ui, sans-serif; }
+.stap.nu { border-color: var(--goud); } .stap.gehad { opacity: 0.7; }
+.stap .inaam { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stap .nr { height: calc(var(--knop) * 0.56); display: grid; place-items: center; background: #1a1410; color: var(--goud); border-radius: 4px; font-weight: 700; }
+.stap.baas .nr { background: #8a1e24; color: #fff; }
+.stap.vrij { border-style: dashed; } .stap.vrij .inaam { white-space: normal; line-height: 1.25; } .stap.vrij .nr { background: #2f5d8a; color: #fff; }
+.stap .knop { min-height: calc(var(--knop) * 0.74); padding: 0 0.9em; }
+
+/* ---- het menu (kern/menu.js), over het hele scherm --------------------------- */
+.pauze { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--veilig); background: #120a08c4; }
+.pauzekaart { position: relative; width: min(360px, 84cqw); max-height: 100%; overflow-y: auto; padding: calc(var(--knop) * 0.7) calc(var(--gat) * 1.4) var(--gat);
+  background: #2a1a15; border: 3px solid var(--donker); border-radius: 8px; box-shadow: inset 0 0 0 2px #e8b83066, 0 6px #0008; }
+.pauzekop { position: absolute; left: 50%; top: 0; transform: translateX(-50%); padding: 0.6em 2em 1.2em; font: var(--pix) PS2P, monospace; letter-spacing: 2px; color: #ffe9a8; text-shadow: 1px 1px var(--donker);
+  background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24); clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 78%, 50% 100%, 25% 78%, 0 100%); }
+.pauzerij { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--knop) * 0.9); border-bottom: 1px dashed #4a2e22; font: var(--pix) PS2P, monospace; color: var(--perkament); }
+.pauzeuitleg { margin: 6px 0 0; font: calc(var(--tekst) * 0.85)/1.4 system-ui, sans-serif; color: #c9b48e; }
+.pauzeknoppen { display: flex; flex-direction: column; gap: 6px; margin-top: var(--gat); }
+.pauzeknoppen button { min-height: var(--knop); font: var(--pix) PS2P, monospace; }
+.pauzeknoppen button.gevaar { background: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
+
+/* ---- verhaal: tijdens een verteld stuk alleen Overslaan en het menu ------------ */
+.wrap.verhaalt .ui > .zone:not(.rechts), .wrap.verhaalt .ui > .rechts > :not(.overslaan, .menuknop) { visibility: hidden; }
+
+/* ==========================================================================
+   Als app (telefoon of tablet, kern/app.js): het hele scherm, geen balken, niet inzoomen.
+   Het podium past precies in het scherm; ernaast een vage versie van de achtergrond.
+   ========================================================================== */
+html.app, html.app body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #000; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+html.app .top { display: none; }
+html.app #app { max-width: none; height: 100dvh; padding: 0; overflow-y: auto; }
+html.app .podium, html.app .podium:not(.met-onder) { position: fixed; inset: 0; width: auto; max-width: none; margin: 0; }
+html.app .wrap { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: #000; }
+html.app .wrap::before { content: ""; position: absolute; inset: -40px; background: var(--bg) center / cover; filter: blur(18px) brightness(0.42) saturate(0.85); }
+html.app .stage { box-shadow: 0 0 30px 8px #000c; }
+html.app .paneellaag { padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 30px max(14px, env(safe-area-inset-left)); }
+
+/* karaktermaker liggend op een telefoon: plaatje en keuzes naast elkaar, allebei in beeld */
+@media (orientation: landscape) and (max-height: 520px) {
+  .maker { grid-template-columns: 38% 1fr; gap: 8px; height: 100dvh; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left)); }
+  .maker .preview { height: auto; }
+  .maker .preview canvas { top: auto; bottom: 0; height: 92%; width: auto; aspect-ratio: 174 / 240; left: 50%; margin-left: 0; transform: translateX(-50%); }
+  .maker .preview .shadow { display: none; }
+  .maker .panel { overflow-y: auto; padding: 10px 12px; }
+  .stinfo small, .stinfo em { display: none; }
+}
+html.app .maker button { min-height: 42px; }
+/* de knoppen van de maker blijven altijd onderin het paneel staan */
+.maker .makeracties { position: sticky; bottom: 0; z-index: 2; margin-top: 10px; padding: 8px 0; background: #2a1a15; border-top: 2px solid #3a2620; flex-wrap: wrap; gap: 6px; }
+html.app .maker .chips button.sw { width: 42px; height: 42px; }

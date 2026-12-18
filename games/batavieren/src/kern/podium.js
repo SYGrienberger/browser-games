@@ -1,12 +1,15 @@
-// Het podium: een 640×360 "scherm" in podiumpixels dat naar de breedte geschaald wordt, met
-// figuren erop. Op een computer kan er een balk onder voor de knoppen (podium(bg, { onder: true })),
-// zodat die niet over het plaatje heen vallen. Op een telefoon staan ze in beeld.
-// Bovenin staat altijd een menuknop (kern/menu.js); geef extra acties mee met { menu }.
+// Het podium: een 640×360 "scherm" in podiumpixels met de achtergrond en de figuren, en daarover
+// de UI in gewone pixels (zones: ui/onderdelen.js). Op een computer kan er een balk onder voor de
+// knoppen (podium(bg, { onder: true })). Op een telefoon draait het als app op het hele scherm
+// (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
+// extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, buildFigure, applyPose, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
 import { uitrustingLook, heelAan, schadeVan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
+import { isApp } from "./app.js";
+import { indeling } from "../ui/onderdelen.js";
 import { save } from "./opslag.js";
 
 export const BREED = 640, HOOG = 360, ONDER = 64;
@@ -20,21 +23,32 @@ const R = makeRenderer(FIG_H, FIG_W, FIG_H / PX_PER_M, 1.02 + (FIG_H - 200) / 2 
 // Een computer met muis krijgt de knoppen onder het beeld.
 export const knoppenOnder = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-export function podium(bg, { onder = false, menu = [] } = {}) {
+// Geeft { wrap (het blok voor app()), stage (640×360 podiumpixels), scherm (de laag erboven in
+// gewone pixels), ui (de vaste zones, zie ui/onderdelen.js), onder (balk op een computer), menu }.
+// ui: false voor een scherm met een eigen HUD (het gevecht): dan geen zones en blijft de
+// menuknop op het podium.
+export function podium(bg, { onder = false, menu = [], ui: metUi = true } = {}) {
   const wrap = el("div", { className: "wrap" }), stage = el("div", { className: "stage" });
   stage.append(el("img", { className: "bg", src: bg, alt: "" }));
+  wrap.style.setProperty("--bg", `url(${bg})`);        // vage achtergrond naast het beeld (app op een breed scherm)
   wrap.append(stage);
-  const pm = podiumMenu(stage, menu);
+  const ui = metUi ? indeling(wrap) : null;
+  const pm = podiumMenu(stage, menu, ui?.rechts);
   const blok = el("div", { className: `podium${onder ? " met-onder" : ""}` }, wrap);
   let balk = null, rand = null;
-  if (onder) { balk = el("div", { className: "onderstage" }); rand = el("div", { className: "onder" }, balk); blok.append(rand); }
+  if (onder) { balk = el("div", { className: "onderstage" }); rand = el("div", { className: "onderbalk" }, balk); blok.append(rand); }
+  // Op een computer vult het podium de breedte (16:9). Als app (telefoon) vult het het hele
+  // scherm: het beeld past er precies in en de rest is vage achtergrond waar de knoppen staan.
   const fit = () => {
-    stage.style.transform = `scale(${wrap.clientWidth / BREED})`;
+    const W = wrap.clientWidth, H = wrap.clientHeight, s = isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
+    const x = isApp ? (W - BREED * s) / 2 : 0, y = isApp ? (H - HOOG * s) / 2 : 0;
+    stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    wrap.style.setProperty("--podium-l", `${x}px`); wrap.style.setProperty("--podium-b", `${BREED * s}px`);
     if (balk) { const k = rand.clientWidth / BREED; balk.style.transform = `scale(${k})`; rand.style.height = `${ONDER * k + rand.offsetHeight - rand.clientHeight}px`; }
   };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
   bijVertrek(() => ro.disconnect());
-  return { wrap: blok, stage, onder: balk, scherm: wrap, menu: pm };
+  return { wrap: blok, stage, onder: balk, scherm: wrap, ui, menu: pm };
 }
 
 // ------------------------------------------------------------------ uiterlijk
@@ -90,12 +104,4 @@ export function portret(canvas, look, yaw) {
   const rig = buildFigure(look), h = LENGTE[look.ch?.lengte ?? 1]?.height ?? 1;
   const r = (PORTRET[h] ??= makeRenderer(44, 44, 0.5, 1.6 * h));
   applyPose(rig, POSES.staan); r.draw(rig.root, canvas, yaw);
-}
-
-// Plaatje van een item in de winkel: het hele figuur (of alleen het hoofd voor een helm).
-const PLAATJE = {};
-export function plaatje(canvas, look, hoofd = false) {
-  const rig = buildFigure(look), h = LENGTE[look.ch?.lengte ?? 1]?.height ?? 1;
-  const r = hoofd ? (PLAATJE["h" + h] ??= makeRenderer(64, 64, 0.62, 1.58 * h)) : (PLAATJE[h] ??= makeRenderer(96, 64, 2.25 * h, 0.98 * h));
-  applyPose(rig, POSES.staan); r.draw(rig.root, canvas, 34);
 }

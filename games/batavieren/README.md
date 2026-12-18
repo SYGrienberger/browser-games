@@ -27,9 +27,24 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug.
 - `src/schermen/`: titel, proloog, maker, kamp, winkel, reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag) en meer.
 
-Alles staat **in het beeld** (ook op een telefoon, liggend): panelen en vensters liggen over het podium heen en scrollen zelf; je strijder blijft altijd zichtbaar. Niets staat eronder.
+### De UI: één vaste indeling
+
+Alles staat **in het beeld**, ook op een telefoon (liggend): je strijder blijft altijd zichtbaar en niets staat eronder. Scrollen is het laatste redmiddel. Elk scherm op het podium heeft dezelfde vaste plekken (zones), die `podium()` aanmaakt:
+
+```
+┌ ui.links: terug, titelbord, geld …                 ui.rechts: strijder, menu ☰ ┐
+│ ui.paneel: paneel links of rechts van je strijder            ui.rail: afdelingen │
+└ ui.onder: actiebalk met grote knoppen (wijkt als er een paneel open is)          ┘
+```
+
+Een scherm vult ze met onderdelen: `zet(ui.links, terugKnop(…), titelbord("ARMAMENTARIUM"), geld(save))`, `ui.rechts.prepend(knop("", f, { icoon: "gezicht" }))` (de menuknop staat er al), `zet(ui.rail, rail(AFDELINGEN, actief, kies))`, `zet(ui.onder, knop("Training", f, { icoon: "vuist" }))`. Alle maten (knophoogte, letters, ruimte) komen uit een paar variabelen in `ui/ui.css` (`--knop`, `--pix`, `--tekst`, `--gat`) die meeschalen met de hoogte van het scherm: duimvriendelijk op een telefoon, niet te groot op een computer.
+
+**Als app op een telefoon of tablet** (`kern/app.js`): geen kop, het spel vult het hele scherm (het beeld past erin; ernaast een vage versie van de achtergrond, waar de knoppen staan) en de eerste tik zet het op volledig scherm (Android). Op een iPhone kan dat niet vanuit Safari: daar zet je het op je beginscherm (`public/manifest.webmanifest`, `display: fullscreen`), dan start het zonder balken. Het menu heeft een schakelaar Volledig scherm.
+
 - `src/ui/`: bouwstenen voor schermen.
-  - `onderdelen.js`: `zijpaneel()` (een scrollbaar paneel ín het beeld), `venster()` (over het hele beeld), `tabs()`, `knop()`, `balk()` (een rij met een balkje), `zweef()` (zwevende tekst) en `bordje()`.
+  - `onderdelen.js`: de indeling (`indeling`, `zet`) en de onderdelen: `knop()` (met pixel-icoon en kleine tekst eronder), `terugKnop()`, `titelbord()`, `geld()` (munt met bedrag; werkt zichzelf bij en laat +/− zien), `chip()`, `rail()`, `tabs()`, `zijpaneel()`, `venster()`, `balk()` (een rij met een balkje), `zweef()` (zwevende tekst) en `bordje()`.
+  - `pixel.js`: alle pixel-iconen (munt, wapens, pantser, kaart …) als lijstjes letters; een nieuw icoon is één regel, daarna werkt `icoon("naam")` overal.
+  - `ui.css`: de stijl van de onderdelen en de app-modus.
   - `stats.js`: alle getallen in beeld: `itemStats()`, `strijderStats()` (met ▲▼ als je iets past), `uitrustingLijst()`.
   - `strijder.js`: het strijderscherm (`toonStrijder(scherm, save)`): je strijder om te draaien, met alle getallen en je uitrusting.
   - `draaifiguur.js`: een strijder die je met muis of vinger ronddraait. `draaitafel.js`: ronddraaiende plaatjes van losse items (`buildItem` in `figuur.js` bouwt alleen het ding zelf).
@@ -81,5 +96,7 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 - **Pantser of kleding die beschermt**: zelfde rijtje, met `PANTSER` in plaats van `WAPENS`. Een nieuw slot (zoals `armen`) krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.
 - **Een paneel in een scherm**: `zijpaneel(scherm, { kant, titel, sluit })` en vul het met `P.vul(...)`; voor iets groots `venster(scherm, titel, ...)`.
+- **Een knop of afdeling**: `knop(tekst, f, { icoon, hoofd, sub })` in een zone; een winkelafdeling is een regel in `TABS` (`spel/winkel.js`: id, naam, kort, icoon) en verschijnt dan in de rail. Een icoon dat nog niet bestaat teken je in `ui/pixel.js`.
+- **Een nieuw scherm**: `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … app().replaceChildren(wrap); })` en vul de zones; dan klopt het meteen op telefoon en computer.
 - **Een scène bij aankomst in een gebied**: `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`); `kamp.js` speelt hem één keer af (`save.gezien`).
 - **Een gebied, verkoper of verhaalregel**: zie hierboven. `node scripts/check.js` controleert balans, opnames en plaatjes.

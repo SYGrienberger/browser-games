@@ -71,9 +71,13 @@ export const ITEMS = [
 ];
 for (const i of ITEMS) i.tab ??= i.slot;
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+// De afdelingen van een winkel (de rail rechts in beeld): id = item.tab, icoon uit ui/pixel.js.
+// Een nieuwe afdeling = een regel hier en items met die tab.
+const afd = (id, naam, kort, icoon = id) => ({ id, naam, kort, icoon });
 export const TABS = {
-  smid: [["speer", "Speren"], ["zwaard", "Zwaarden en messen"], ["knots", "Knotsen en bijlen"], ["schild", "Schilden"], ["pantser", "Pantser"], ["helm", "Helmen"], ["leden", "Armen en benen"]],
-  kleermaker: [["boven", "Bovenkleding"], ["onder", "Broek of rok"], ["schoenen", "Schoenen"], ["mantel", "Mantels"], ["sieraad", "Sieraden"]],
+  smid: [afd("speer", "Speren", "Speer"), afd("zwaard", "Zwaarden en messen", "Zwaard"), afd("knots", "Knotsen en bijlen", "Bijl"), afd("schild", "Schilden", "Schild"),
+    afd("pantser", "Pantser", "Pantser"), afd("helm", "Helmen", "Helm"), afd("leden", "Armen en benen", "Leden")],
+  kleermaker: [afd("boven", "Bovenkleding", "Boven"), afd("onder", "Broek of rok", "Broek"), afd("schoenen", "Schoenen", "Schoen"), afd("mantel", "Mantels", "Mantel"), afd("sieraad", "Sieraden", "Sieraad")],
 };
 // Wat een winkel in dit gebied laat zien: wat er te koop is, plus wat je al hebt.
 export const inWinkel = (save, gebied, soort, tab) => ITEMS.filter((i) => i.winkel === soort && i.tab === tab && (i.waar.includes(gebied) || save.bezit.includes(i.id)));

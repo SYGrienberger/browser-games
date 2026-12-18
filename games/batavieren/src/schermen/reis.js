@@ -6,12 +6,13 @@ import { save, bewaar } from "../kern/opslag.js";
 import { podium, portret, lookSpeler } from "../kern/podium.js";
 import { PLEKKEN, paden, route } from "../data/kaart.js";
 import { GEBIED } from "../data/gebieden.js";
+import { zijpaneel, knop, terugKnop, titelbord, geld, zet as zetZone } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
 registreer("reis", (doel = null) => {
   const actief = hier();
   S.sfeer("bos");
-  const { wrap, stage } = podium("/bg/kaart.webp");
+  const { wrap, stage, scherm, ui } = podium("/bg/kaart.webp");
   stage.classList.add("reis");
   const plek = () => (PLEKKEN[save.plek] ? save.plek : "woud");
   const open = (id) => !!GEBIED[id] && !GEBIED[id].later && GEBIED[id].open(save);
@@ -47,20 +48,18 @@ registreer("reis", (doel = null) => {
   zet(PLEKKEN[plek()].x, PLEKKEN[plek()].y);
   stage.append(ik);
 
-  stage.append(el("div", { className: "kaarttitel", innerHTML: "GERMANIA INFERIOR<small>het jaar 70</small>" }),
-    el("div", { className: "kaartgeld", textContent: `${save.goud}` }),
-    el("button", { className: "kaartkamp", textContent: "⛺ Kamp", onclick: (e) => { e.stopPropagation(); ga("kamp", plek()); } }));
-  const paneel = el("div", { className: "reispaneel" });
-  stage.append(paneel);
-  stage.addEventListener("click", () => paneel.classList.remove("aan"));
-  paneel.addEventListener("click", (e) => e.stopPropagation());
+  // vaste indeling: terug naar het kamp, de titel en je geld linksboven; een plek opent een paneel
+  zetZone(ui.links, terugKnop(() => ga("kamp", plek()), "Naar het kamp"), titelbord("GERMANIA INFERIOR", "het jaar 70"), geld(save));
+  let paneel = null;
+  const sluitPaneel = () => { paneel?.weg(); paneel = null; };
+  stage.addEventListener("click", sluitPaneel);
   app().replaceChildren(wrap);
 
   let bezig = false;
   async function reis(id) {
     if (bezig || !actief()) return;
     if (!open(id) || id === plek()) return toon(id);
-    bezig = true; paneel.classList.remove("aan");
+    bezig = true; sluitPaneel();
     const pts = route(plek(), id);
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], ms = Math.hypot(x1 - x0, y1 - y0) * 9;
@@ -72,32 +71,26 @@ registreer("reis", (doel = null) => {
     toon(id);
   }
 
-  const knop = (tekst, f, hoofd = true) => el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: f });
   function toon(id) {
     const P = PLEKKEN[id], G = GEBIED[id];
-    const plaatje = el("div", { className: "plaatje" });
+    const plaatje = el("div", { className: "plekplaatje" });
     plaatje.style.backgroundPosition = `${-(P.x * 2 - 40)}px ${-(P.y * 2 - 40)}px`;
-    const inhoud = [el("p", { textContent: P.tekst })];
+    const inhoud = [el("div", { className: "plekkop" }, plaatje, el("p", { textContent: P.tekst }))];
     if (!open(id)) inhoud.push(el("p", { className: "slot", textContent: `🔒 ${G?.slot ?? "Nog niet ontdekt."}` }));
     else {
-      inhoud.push(el("div", { className: "row" }, knop("⛺ Naar het kamp", () => ga("kamp", id), false)));
+      inhoud.push(knop("Naar het kamp", () => ga("kamp", id), { icoon: "kook", klas: "vol" }));
       const vecht = (n) => () => ga("gevecht", id, n);
       for (const s of G.ladder(save)) {
-        if (s.groot) {
-          inhoud.push(el("div", { className: "stap nu" }, el("span", { className: "nr", textContent: "⚔" }), el("span", { className: "inaam", textContent: s.naam })),
-            el("div", { className: "row" }, knop(s.knop, vecht(s.n))));
-          continue;
-        }
+        if (s.groot) { inhoud.push(knop(s.knop, vecht(s.n), { hoofd: true, icoon: "zwaard", sub: s.naam, klas: "vol" })); continue; }
         inhoud.push(el("div", { className: `stap${s.status === "gehad" ? " gehad" : ""}${s.status === "nu" ? " nu" : ""}${s.baas ? " baas" : ""}${s.vrij ? " vrij" : ""}` },
           el("span", { className: "nr", textContent: s.vrij ? "♾" : s.status === "gehad" ? "✓" : s.baas ? "☠" : String(s.n + 1) }),
           el("span", { className: "inaam", textContent: s.naam }),
-          s.knop ? knop(s.knop, vecht(s.n), s.status === "nu") : null));
+          s.knop ? knop(s.knop, vecht(s.n), { hoofd: s.status === "nu" }) : null));
       }
     }
-    paneel.replaceChildren(el("button", { className: "sluit", textContent: "✕", onclick: () => paneel.classList.remove("aan") }),
-      plaatje, el("div", { className: "info" }, el("b", { textContent: P.gebied ? `GEBIED ${P.gebied} · ${P.naam.toUpperCase()}` : P.naam.toUpperCase() }), ...inhoud));
-    paneel.classList.toggle("rechts", P.x < 320);
-    paneel.classList.add("aan");
+    sluitPaneel();
+    paneel = zijpaneel(scherm, { kant: P.x < 320 ? "rechts" : "links", titel: P.gebied ? `GEBIED ${P.gebied} · ${P.naam.toUpperCase()}` : P.naam.toUpperCase(), sluit: sluitPaneel });
+    paneel.vul(...inhoud);
   }
   if (doel) reis(doel); else toon(plek());
 });

@@ -3,11 +3,13 @@
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
 //   schermen/  titel, proloog, maker, kamp, winkel, reis (kaart), gevecht, meer
-//   ui/        de HUD tijdens een gevecht
+//   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, ui.css), pixel-iconen, HUD, strijder
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
+import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
 import "./style.css";
+import "./ui/ui.css";
 import { ga, scherm } from "./kern/schermen.js";
-import { save, zetSave, migreer, wolk, bijBewaren, bijVervangen, DEMO } from "./kern/opslag.js";
+import { save, zetSave, migreer, wolk, bijVervangen, DEMO } from "./kern/opslag.js";
 import { nieuwKarakter } from "./schermen/maker.js";
 import "./schermen/titel.js";
 import "./schermen/proloog.js";
@@ -17,11 +19,8 @@ import "./schermen/reis.js";
 import "./schermen/gevecht.js";
 import "./schermen/meer.js";
 
-// geld en overwinningen rechtsboven
-const toonBeurs = (s = save) => { document.getElementById("beurs").textContent = s?.ch ? `${s.goud} sestertii · ${s.winst} gewonnen` : ""; };
-bijBewaren(toonBeurs);
 // een nieuwere voortgang van de server (of een ingevoerde code): toon het opnieuw
-bijVervangen((s) => { toonBeurs(s); if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
+bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer,
@@ -38,7 +37,6 @@ if (DEMO) {
   if (q.has("deuk")) save.slijt = { lorica: 12, galea: 20 };
   if (q.has("lang")) save.ch.lengte = 2;
   save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
-  toonBeurs();
   if (q.has("kaart")) ga("reis");
   else if (q.has("verhaal")) ga("proloog");
   else if (q.has("meer")) ga("meer", "kamp");
@@ -49,7 +47,6 @@ if (DEMO) {
   else if (q.has("vrij")) ga("gevecht", q.get("vrij") || "noviomagus", "vrij");
   else ga("gevecht", "noviomagus");
 } else {
-  toonBeurs();
   ga("titel");
   wolk.ophalen();
 }

@@ -10,7 +10,6 @@ button.hoofd:hover:not(:disabled) { background: #cf3d46; }
 .top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 72px 0 18px; max-width: 1316px; margin: auto; }
 .logo { font: 13px PS2P, monospace; color: #e8b830; text-decoration: none; letter-spacing: 1px; }
 .logo span { color: #c9b48e; font-size: 9px; margin-left: 6px; }
-#beurs { margin-left: auto; font: 9px PS2P, monospace; color: #e8b830; }
 #app { max-width: 1316px; margin: auto; padding: 0 18px 30px; }
 
 /* ---- het podium: 640×360 logische pixels, geschaald naar de breedte */
@@ -18,10 +17,10 @@ button.hoofd:hover:not(:disabled) { background: #cf3d46; }
 /* computer: de knoppen in een balk onder het beeld; het geheel past altijd in het venster */
 .podium.met-onder { max-width: calc((100dvh - 96px) * 640 / 428); }
 .podium.met-onder .wrap { border-bottom-width: 0; border-radius: 6px 6px 0 0; }
-.podium .onder { position: relative; z-index: 15; border: 4px solid #2b1b17; border-top-width: 3px; border-radius: 0 0 6px 6px; }
+.podium > .onderbalk { position: relative; z-index: 15; border: 4px solid #2b1b17; border-top-width: 3px; border-radius: 0 0 6px 6px; }
 .onderstage { position: absolute; left: 0; top: 0; width: 640px; height: 64px; transform-origin: 0 0; font-family: PS2P, monospace; image-rendering: pixelated; }
-.thema-hout .onder { background: repeating-linear-gradient(0deg, #4a2c18 0 5px, #3e2414 5px 6px); box-shadow: inset 0 2px #6a4126; }
-.thema-vaandel .onder { background: linear-gradient(#d8ccb0, #bfae8a); border-top-color: #8a1e24; box-shadow: inset 0 3px #b8323a, inset 0 4px #e8b830; }
+.thema-hout .onderbalk { background: repeating-linear-gradient(0deg, #4a2c18 0 5px, #3e2414 5px 6px); box-shadow: inset 0 2px #6a4126; }
+.thema-vaandel .onderbalk { background: linear-gradient(#d8ccb0, #bfae8a); border-top-color: #8a1e24; box-shadow: inset 0 3px #b8323a, inset 0 4px #e8b830; }
 .knoplaag .lijst { bottom: 60px; }
 .wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 4px solid #2b1b17; border-radius: 6px; background: #000; }
 .stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; transform-origin: 0 0; image-rendering: pixelated; font-family: PS2P, monospace; }
@@ -76,7 +75,6 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .bord { position: absolute; font: 7px PS2P, monospace; color: #f3e6cc; background: #6e4622; border: 2px solid #2b1b17; border-radius: 2px; padding: 5px 7px 4px; box-shadow: inset 0 -2px #0004, 0 2px #0006; transform: translateX(-50%); z-index: 4; }
 .bord::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 10px; margin-left: -1px; background: #4a2e18; }
 .bord:hover, .bord.on { background: #b8323a; color: #fff; }
-.kampnaam { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font-size: 10px; color: #e8b830; text-shadow: 2px 2px #2b1b17, -1px 0 #2b1b17; }
 .kampgrid { display: grid; grid-template-columns: 270px 1fr; gap: 14px; margin-top: 14px; align-items: start; }
 @media (max-width: 760px) { .kampgrid { grid-template-columns: 1fr; } .kampgrid .winkel { order: -1; } }
 .kaartk { background: #2a1a15; border: 4px solid #3a2620; border-radius: 6px; padding: 14px 16px; }
@@ -221,7 +219,7 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .groot { z-index: 12; }
 .stagemenu { position: absolute; left: 0; right: 0; top: 150px; z-index: 21; display: flex; justify-content: center; gap: 8px; }
 .stagemenu button { font-size: 7px; padding: 8px 11px; border-width: 2px; }
-.overslaan { position: absolute; top: 8px; right: 34px; z-index: 22; font-size: 6px !important; padding: 5px 7px !important; border-width: 2px !important; opacity: 0.85; }
+.stage .overslaan { position: absolute; top: 8px; right: 34px; z-index: 22; font-size: 6px !important; padding: 5px 7px !important; border-width: 2px !important; opacity: 0.85; }
 
 /* de kaart in het kamp */
 
@@ -238,24 +236,6 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
   .podium, .podium:not(.met-onder) { width: min(100%, calc(100dvh * 16 / 9)); max-width: none; margin: 0 auto; }
   .wrap { border: 0; border-radius: 0; }
 }
-
-/* ---- menu op het podium (kern/menu.js), in podium-pixels */
-.menuknop { position: absolute; left: 67%; top: 5px; z-index: 20; width: 22px; height: 20px; padding: 4px 5px; display: flex; flex-direction: column; justify-content: space-between;
-  background: linear-gradient(#c8323a, #9a242c); border: 2px solid #2b1b17; border-radius: 2px; box-shadow: inset 0 0 0 1px #e8b830, 0 2px #0006; }
-.menuknop i { display: block; height: 2px; background: #ffe9a8; box-shadow: 0 1px #2b1b17; }
-.menuknop:hover:not(:disabled) { background: linear-gradient(#d83a42, #a82a32); }
-.pauze { position: absolute; inset: 0; z-index: 40; background: #120a08b0; display: grid; place-items: center; font-family: PS2P, monospace; }
-.pauzekaart { position: relative; width: 210px; padding: 26px 14px 12px; background: #2a1a15; border: 2px solid #2b1b17; box-shadow: inset 0 0 0 2px #e8b83066, 0 4px #0008; border-radius: 3px; }
-.pauzekop { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); font-size: 10px; letter-spacing: 2px; color: #ffe9a8; text-shadow: 1px 1px #2b1b17;
-  padding: 6px 18px 12px; background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24); border-top: 3px solid #6b4428;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 80%, 50% 100%, 25% 80%, 0 100%); }
-.pauzerij { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px; border-bottom: 1px dashed #4a2e22; font-size: 7px; color: #f3e6cc; }
-.pauze .schakel { width: 30px; height: 16px; border-radius: 8px; border-width: 1px; }
-.pauze .schakel i { left: 2px; top: 2px; width: 10px; height: 10px; border-width: 1px; }
-.pauze .schakel.aan i { left: 16px; }
-.pauzeknoppen { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
-.pauzeknoppen button { font-size: 7px; padding: 7px 8px; border-width: 2px; }
-.pauzeknoppen button.gevaar { background: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
 
 /* ---- de reiskaart (podium-pixels) */
 .reis .paden { position: absolute; inset: 0; width: 640px; height: 360px; pointer-events: none; }
@@ -279,32 +259,6 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .ik canvas { width: 34px; height: 34px; margin: -3px 0 0 -4px; image-rendering: pixelated; }
 .ik.links canvas { transform: scaleX(-1); }
 @keyframes hup { to { margin-top: -49px; } }
-.kaarttitel { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 6; padding: 6px 14px 5px; font: 9px PS2P, monospace; color: #f4e6c0; text-align: center; background: linear-gradient(#8a5a32, #6a4224); border: 2px solid #2b1b17; border-radius: 3px; box-shadow: inset 0 0 0 2px #a8742a, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
-.kaarttitel small { display: block; margin-top: 3px; font-size: 6px; color: #e8c890; }
-.kaartgeld { position: absolute; right: 36px; top: 9px; z-index: 6; font: 9px PS2P, monospace; color: #fff; text-shadow: 1px 1px 0 #1a1410, -1px 0 0 #1a1410, 0 -1px 0 #1a1410; padding-right: 18px; pointer-events: none; }
-.kaartgeld::after { content: ""; position: absolute; right: 0; top: -2px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe680, #e8b830 55%, #a8742a); border: 1px solid #5a3a10; }
-.kaartkamp { position: absolute; left: 6px; top: 6px; z-index: 6; padding: 6px 9px; font: 8px PS2P, monospace; }
-.reispaneel { position: absolute; z-index: 8; left: 14px; bottom: 12px; width: 300px; display: none; grid-template-columns: 80px 1fr; gap: 9px; padding: 9px; background: rgba(24, 20, 18, 0.9); border: 2px solid #4a3a30; border-radius: 4px; box-shadow: 0 3px 0 rgba(0,0,0,0.4); color: #e4dcc6; }
-.reispaneel.rechts { left: auto; right: 14px; }
-.reispaneel.aan { display: grid; animation: paneelin 0.18s ease-out; }
-@keyframes paneelin { from { transform: translateY(8px); opacity: 0; } }
-.reispaneel .plaatje { width: 80px; height: 80px; border: 2px solid #8a6a40; border-radius: 3px; background: url(/bg/kaart.webp) no-repeat; background-size: 1280px 720px; }
-.reispaneel .info > b { display: block; font: 8px PS2P, monospace; color: #e8b830; line-height: 1.4; padding-right: 14px; }
-.reispaneel p { margin: 5px 0 6px; font: 11px/1.35 system-ui, sans-serif; }
-.reispaneel p.slot { color: #b8b0a0; }
-.reispaneel .row { display: flex; gap: 6px; }
-.reispaneel button { font-size: 8px; padding: 6px 8px; }
-.reispaneel .sluit { position: absolute; right: 4px; top: 4px; padding: 2px 5px; font: 10px system-ui, sans-serif; background: none; border: 0; color: #b8b0a0; }
-.reispaneel .stap { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; margin-top: 3px; min-height: 22px; background: #2e2420; border: 1px solid #1a1410; border-radius: 3px; font: 10px system-ui, sans-serif; }
-.reispaneel .stap.nu { border-color: #e8b830; }
-.reispaneel .stap.gehad { opacity: 0.7; }
-.reispaneel .stap .inaam { font: 10px system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.reispaneel .stap .nr { width: 18px; height: 18px; display: grid; place-items: center; background: #1a1410; color: #e8b830; border-radius: 2px; font-size: 10px; }
-.reispaneel .stap.baas .nr { background: #8a1e24; color: #fff; }
-.reispaneel .stap.vrij { margin-top: 6px; border-style: dashed; }
-.reispaneel .stap.vrij .inaam { white-space: normal; line-height: 1.25; }
-.reispaneel .stap.vrij .nr { background: #2f5d8a; color: #fff; }
-.reispaneel .stap button { padding: 4px 6px; font-size: 7px; }
 
 
 /* ---- Meer: Romeinse stijl (rode vaandels, goud, perkament) */
@@ -382,34 +336,10 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 .kapotmelding { font-size: 12px; color: #ff8a7a; margin-top: 8px; }
 .ster { position: absolute; z-index: 6; color: #ffd84a; font-size: 12px; text-shadow: 1px 1px #2b1b17; pointer-events: none; }
 
-/* ---- alles in beeld: panelen en vensters over het podium (ui/onderdelen.js), in gewone pixels */
-.podium:not(.met-onder) { max-width: calc((100dvh - 76px) * 16 / 9); }
-.zijpaneel { position: absolute; z-index: 30; top: 9%; bottom: 2%; width: 43%; display: flex; flex-direction: column; background: #2a1a15f2; border: 3px solid #2b1b17; border-radius: 5px; box-shadow: inset 0 0 0 2px #e8b83033, 0 4px 12px #0008; animation: zpin 0.18s ease-out; }
-.zijpaneel.links { left: 1.2%; } .zijpaneel.rechts { right: 1.2%; }
-.zijpaneel.breed { width: 60%; }
-@keyframes zpin { from { opacity: 0; transform: translateY(8px); } }
-.met-balk .zijpaneel { bottom: 15%; }
-.zpkop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 8px 7px 10px; border-bottom: 2px solid #3a2620; flex: none; }
-.zpkop > b, .venster > .zpkop > b { font: 9px/1.4 PS2P, monospace; color: #e8b830; flex: 1 0 auto; max-width: 100%; }
-.zpgeld { font: 8px PS2P, monospace; color: #ffe9a8; white-space: nowrap; }
-.zpkop button { font-size: 8px; padding: 5px 7px; border-width: 2px; }
-.zpkop .zpsluit { font: 700 12px system-ui, sans-serif; padding: 2px 8px; }
-.zpinhoud { flex: 1; overflow-y: auto; padding: 8px 10px 12px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #6e4622 #2b1b17; }
-.zpinhoud .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.zpinhoud .tabs button, .venster .tabs button { font-size: 8px; padding: 6px 8px; border-width: 2px; }
-.zpinhoud .items { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.zpinhoud .item { padding: 8px; }
-.zpinhoud .inaam { font-size: 13px; }
-.zpinhoud .itekst { font-size: 11px; margin-top: 3px; }
-.zpinhoud .item button { font-size: 8px; padding: 7px 8px; }
-.zpinhoud .train { padding: 8px; }
-.zpinhoud .train button { font-size: 8px; padding: 7px 8px; white-space: nowrap; }
-.verschil { background: #3a2a14; border: 2px solid #e8b830; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; }
-.verschil > b { font: 8px PS2P, monospace; color: #e8b830; }
-.verschil small { display: block; color: #c9b48e; margin-top: 4px; }
-.beter { color: #9fd99a; } .slechter { color: #ff8a7a; }
-.venster { position: absolute; z-index: 35; inset: 3%; display: flex; flex-direction: column; background: #2a1a15f7; border: 3px solid #2b1b17; border-radius: 6px; box-shadow: inset 0 0 0 2px #e8b83044, 0 6px 20px #000a; animation: zpin 0.18s ease-out; }
-.wrap.pauzeert > .zijpaneel, .wrap.pauzeert > .venster, .wrap.pauzeert > .actiebalk, .wrap.pauzeert > .kamphud { visibility: hidden; }
+.dichtbord b { font: 9px PS2P, monospace; color: #ff8a7a; }
+.dichtbord p { margin: 6px 0 0; }
+.kapotmelding { font-size: 12px; color: #ff8a7a; margin-top: 8px; }
+.ster { position: absolute; z-index: 6; color: #ffd84a; font-size: 12px; text-shadow: 1px 1px #2b1b17; pointer-events: none; }
 
 /* je strijder (ui/strijder.js) */
 .strijdvenster { flex: 1; min-height: 0; display: grid; grid-template-columns: 38% 1fr; }
@@ -430,44 +360,3 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 .uitrij b { font-size: 13px; display: block; }
 .uitrij small { color: #c9b48e; font-size: 11px; }
 
-/* het kamp: geld linksboven, knoppen onderin beeld */
-.kamphud { position: absolute; z-index: 25; left: 1.2%; top: 2%; padding: 5px 9px; background: #2a1a15d9; border: 2px solid #2b1b17; border-radius: 4px; font-size: 11px; color: #c9b48e; max-width: 40%; }
-.kamphud b { font: 10px PS2P, monospace; color: #e8b830; }
-.kamphud small { display: block; font-size: 10px; }
-.kamphud em { display: block; color: #ff8a7a; font-style: normal; font-size: 11px; margin-top: 2px; }
-.actiebalk { position: absolute; z-index: 25; left: 1.2%; right: 1.2%; bottom: 2%; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
-.actiebalk button { font-size: 8px; padding: 7px 9px; border-width: 2px; box-shadow: inset 0 -2px #0005, 0 2px #0006; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 760px), (max-height: 520px) {
-  .zpinhoud .items { grid-template-columns: 1fr; }
-  .iplaatje { width: 64px; height: 64px; }
-  .strijdvenster { grid-template-columns: 34% 1fr; }
-  .stattabel { font-size: 11px; }
-  .actiebalk button { font-size: 7px; padding: 6px 7px; }
-  .zpkop > b { font-size: 8px; }
-  .zpkop button, .zpinhoud .tabs button, .venster .tabs button { font-size: 7px; padding: 5px 6px; }
-  .zpinhoud .item button { font-size: 7px; }
-  .srij { grid-template-columns: 84px 1fr 38px; font-size: 10px; }
-  .zpinhoud .hint { font-size: 11px; }
-}
-/* karaktermaker liggend op een telefoon: plaatje en keuzes naast elkaar, allebei in beeld */
-@media (orientation: landscape) and (max-height: 520px) {
-  .maker { grid-template-columns: 38% 1fr; gap: 8px; height: 100dvh; padding: 6px; }
-  .maker .preview { height: auto; }
-  .maker .preview canvas { top: auto; bottom: 0; height: 92%; width: auto; aspect-ratio: 174 / 240; left: 50%; margin-left: 0; transform: translateX(-50%); }
-  .maker .preview .shadow { display: none; }
-  .maker .panel { overflow-y: auto; padding: 10px 12px; }
-}
-
-/* telefoon liggend: het podium vult het scherm (na de regel hierboven, die anders wint) */
-@media (orientation: landscape) and (max-height: 520px) {
-  .podium:not(.met-onder) { max-width: none; }
-  .zijpaneel { width: 49%; top: 10%; }
-  .met-balk .zijpaneel { bottom: 13%; }
-  .actiebalk { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-  .actiebalk button { flex: none; max-width: none; }
-  .kamphud { font-size: 10px; padding: 3px 7px; }
-  .kamphud small { display: none; }
-  .stinfo small, .stinfo em { display: none; }
-  .train { flex-wrap: wrap; gap: 6px; }
-}
-.wrap.verhaalt > .actiebalk, .wrap.verhaalt > .kamphud, .wrap.verhaalt > .zijpaneel { visibility: hidden; }

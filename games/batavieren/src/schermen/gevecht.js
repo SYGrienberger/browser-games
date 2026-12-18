@@ -45,7 +45,7 @@ registreer("gevecht", async (gebiedId, n) => {
   const onder = knoppenOnder();
   // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
   const opgeven = () => { slijtage(); save.verlies++; if (n === "vrij") vrijStand(save, gebiedId).p++; bewaar(); ga("kamp", gebiedId); };
-  const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
+  const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder, ui: false, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
   // de wereld (achtergrond + figuren + vonken) hangt onder een camera
   const wereld = el("div", { className: "wereld" }); wereld.style.width = `${BREED_W}px`;

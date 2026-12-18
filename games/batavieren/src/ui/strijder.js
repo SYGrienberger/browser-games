@@ -20,10 +20,8 @@ export function toonStrijder(scherm, save) {
     tab === "getallen" ? strijderStats(save) : uitrustingLijst(save, itemPlaatje(save)));
   teken();
   const links = el("div", { className: "stfig" }, fig.canvas, el("div", { className: "stinfo", innerHTML:
-    `<b>${esc(save.ch.naam)}</b><span>${save.goud} sestertii · ${save.winst} gewonnen · ${save.verlies} verloren</span><small>Training: ${esc(trainingTekst(save))}</small><em>← sleep om te draaien →</em>` }));
+    `<b>${esc(save.ch.naam)}</b><span>${save.winst} gewonnen · ${save.verlies} verloren</span><small>Training: ${esc(trainingTekst(save))}</small><em>← sleep om te draaien →</em>` }));
   const v = venster(scherm, "JOUW STRIJDER", el("div", { className: "strijdvenster" }, links, rechts));
-  const sluit = v.sluit;
-  v.sluit = () => { fig.stop(); sluit(); };
-  v.el.querySelector(".zpsluit").onclick = v.sluit;
+  v.bijSluiten(fig.stop);
   return v;
 }

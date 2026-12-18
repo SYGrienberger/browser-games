@@ -5,25 +5,27 @@ import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen } from "../kern/podium.js";
 import { STAD } from "../data/verhaal.js";
 import { huidigGebied } from "../data/gebieden.js";
+import { knop, zet } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
 registreer("titel", () => {
-  const { wrap, stage } = podium("/bg/arena2.webp");
+  const { wrap, stage, ui } = podium("/bg/arena2.webp");
   S.sfeer("arena");
   stage.append(el("div", { className: "titel", innerHTML: "BATAVIEREN<small>VAN WOUD TOT ARENA</small>" }), el("div", { className: "sub", textContent: "Een Batavier vecht zich een naam bij elkaar" }));
-  const menu = el("div", { className: "menu" });
+  const menu = [];
   let figs = [];
   if (save?.ch) {
     figs = [figuur(stage, lookSpeler(), 200, 35)];
     const G = huidigGebied(save), n = G.volgende(save), t = n != null ? G.tegen(save, n) : null;
     stage.append(el("div", { className: "kaart", innerHTML: `<b>${esc(save.ch.naam)}</b>Overwinningen: ${save.winst}<br>Verloren: ${save.verlies}<br>Sestertii: ${save.goud}${t ? `<br><br>Volgende tegenstander:<br><span style="color:#e8b830">${esc(t.naam)}</span>` : ""}` }));
-    if (save.verhaal !== "klaar") menu.append(el("button", { className: "hoofd", textContent: "Verder met het verhaal", onclick: () => ga("gevecht", "woud", 0) }));
-    else menu.append(el("button", { className: "hoofd", textContent: "Naar het kamp", onclick: () => ga("kamp") }), el("button", { textContent: "🗺 Naar de kaart", onclick: () => ga("reis") }));
+    if (save.verhaal !== "klaar") menu.push(knop("Verder met het verhaal", () => ga("gevecht", "woud", 0), { hoofd: true, icoon: "rol" }));
+    else menu.push(knop("Naar het kamp", () => ga("kamp"), { hoofd: true, icoon: "zwaard" }), knop("Naar de kaart", () => ga("reis"), { icoon: "kaart" }));
   } else {
     figs = [figuur(stage, lookTegen(STAD[2]), 470, -35)];
-    menu.append(el("button", { className: "hoofd", textContent: "Nieuw verhaal", onclick: () => ga("proloog") }));
+    menu.push(knop("Nieuw verhaal", () => ga("proloog"), { hoofd: true, icoon: "rol" }));
   }
-  menu.append(el("button", { textContent: "☰ Meer", onclick: () => ga("meer", "titel") }));
-  app().replaceChildren(wrap, menu);
+  menu.push(knop("Meer", () => ga("meer", "titel"), { icoon: "meer" }));
+  zet(ui.onder, menu);
+  app().replaceChildren(wrap);
   startLoop(() => figs);
 });

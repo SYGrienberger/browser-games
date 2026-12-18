@@ -44,7 +44,8 @@ export function migreer(s) {
 export let save = (() => { try { return migreer(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } })();
 
 const luisteraars = { bewaard: [], vervangen: [] };
-export const bijBewaren = (f) => luisteraars.bewaard.push(f);
+// geeft een functie terug om weer te stoppen met luisteren
+export const bijBewaren = (f) => { luisteraars.bewaard.push(f); return () => { const i = luisteraars.bewaard.indexOf(f); if (i >= 0) luisteraars.bewaard.splice(i, 1); }; };
 // als de save van buitenaf verandert (server nieuwer, of een code van een ander apparaat)
 export const bijVervangen = (f) => luisteraars.vervangen.push(f);
 

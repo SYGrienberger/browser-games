@@ -48,30 +48,30 @@ export function itemStats(it, save) {
   return el("div", { className: "istats" }, ...rijen);
 }
 
-// Een tabel met alles van je strijder. straks: een andere uitrusting om mee te vergelijken (▲▼).
+// Alles van je strijder, in blokken (lichaam, wapen, verdediging). straks: een andere uitrusting om mee te vergelijken (▲▼).
 export function strijderStats(save, { aan = heelAan(save), straks = null } = {}) {
   const nu = vechtwaarden(save, aan), na = straks ? vechtwaarden(save, straks) : nu;
   const W = WAPENS[na.wapen], b0 = bescherming(nu.stukken), b1 = bescherming(na.stukken);
   const pijl = (a, b, omgekeerd) => { const d = (b - a) * (omgekeerd ? -1 : 1); return d ? el("span", { className: d > 0 ? "beter" : "slechter", textContent: d > 0 ? " ▲" : " ▼" }) : null; };
   const rij = (label, a, b, fmt = (v) => v, omgekeerd = false, uitleg = "") => el("tr", { title: uitleg }, el("td", { textContent: label }), el("td", {}, `${fmt(b)}`, pijl(a, b, omgekeerd)));
-  const sectie = (t, ...rijen) => [el("tr", { className: "sectie" }, el("td", { colSpan: 2, textContent: t })), ...rijen];
+  // elk stuk is een eigen tabelletje, zodat ze naast elkaar kunnen staan (kolommen in de CSS)
+  const sectie = (t, ...rijen) => el("table", { className: "stattabel" }, el("tr", { className: "sectie" }, el("td", { colSpan: 2, textContent: t })), ...rijen);
   const zones = beschermingPerZone(na.stukken);
-  const tabel = el("table", { className: "stattabel" },
-    ...sectie("Lichaam",
+  return el("div", { className: "statblokken" },
+    sectie("Lichaam",
       rij("Leven", nu.hp, na.hp), rij("Uithouding", nu.sta, na.sta), rij("Kracht", nu.kracht, na.kracht, (v) => v, false, "Elke punt kracht: +0,5 schade per klap"),
       rij("Behendigheid", nu.beh, na.beh, (v) => v, false, "Elke punt: 2% vaker raak en 2% minder vaak geraakt"), rij("Charisma", nu.charisma, na.charisma, (v) => v, false, "Hoe snel het publiek je kant kiest")),
-    ...sectie(`Wapen: ${W.naam}`,
+    sectie(`Wapen: ${W.naam}`,
       rij("Schade", WAPENS[nu.wapen].schade[0] + nu.kracht * 0.5, W.schade[0] + na.kracht * 0.5, () => `${W.schade[0] + na.kracht * 0.5}–${W.schade[1] + na.kracht * 0.5}`),
       rij("Bereik", WAPENS[nu.wapen].bereik, W.bereik, (v) => (v === 2 ? "2 vakken" : "1 vak")),
       rij("Snij / stomp", 0, 0, () => `${pct(W.snij)} / ${pct(1 - W.snij)}`), rij("Doorboren", WAPENS[nu.wapen].door, W.door, pct),
       rij("Pantser breken", WAPENS[nu.wapen].breek, W.breek), rij("Door schild", WAPENS[nu.wapen].schild, W.schild, pct),
       rij("Kritiek", WAPENS[nu.wapen].krit, W.krit, pct), rij("Verdoven", WAPENS[nu.wapen].verdoof, W.verdoof, pct)),
-    ...sectie("Verdediging",
+    sectie("Verdediging",
       rij("Schild blokt", nu.blok, na.blok, (v) => pct(1 - v), true),
       rij("Gem. tegen snijden", b0.snij, b1.snij, (v) => `−${v}`, false, "Gemiddeld minder schade per snijdende klap, over je hele lichaam"),
       rij("Gem. tegen stomp", b0.stomp, b1.stomp, (v) => `−${v}`, false, "Gemiddeld minder schade per stompe klap"),
       ...Object.entries(ZONES).map(([z, Z]) => rij(`${Z.naam} (${pct(Z.kans)} van de klappen)`, 0, 0, () => `−${zones[z].snij} / −${zones[z].stomp}`))));
-  return tabel;
 }
 
 // Je uitrusting stuk voor stuk, met hoe heel het nog is.

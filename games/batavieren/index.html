@@ -7,10 +7,18 @@
   <title>Batavieren</title>
   <meta name="description" content="Een Batavier vecht zich een naam bij elkaar: van het woud tot de arena van Noviomagus." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <!-- als app op het beginscherm: volledig scherm, liggend -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icoon-180.png" />
+  <meta name="theme-color" content="#1c1210" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Batavieren" />
   <link rel="preload" href="/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
-  <header class="top"><a href="/" class="logo"><img src="/favicon.svg" alt="" width="18" height="18" style="vertical-align:-3px;margin-right:6px">BATAVIEREN <span>van woud tot arena</span></a><span id="beurs"></span></header>
+  <header class="top"><a href="/" class="logo"><img src="/favicon.svg" alt="" width="18" height="18" style="vertical-align:-3px;margin-right:6px">BATAVIEREN <span>van woud tot arena</span></a></header>
   <div class="draai"><img src="/favicon.svg" alt="">Draai je telefoon<br>een kwartslag</div>
   <main id="app"></main>
   <script type="module" src="/src/main.js"></script>

@@ -4,18 +4,20 @@ import { registreer, hier, ga } from "../kern/schermen.js";
 import { podium } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { PROLOOG } from "../data/verhaal.js";
+import { knop } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
 registreer("proloog", async () => {
   const actief = hier();
-  const { wrap, stage, scherm } = podium("/bg/bos2.webp");
+  const { wrap, stage, scherm, ui } = podium("/bg/bos2.webp");
   S.sfeer("bos");
   const bg = stage.querySelector("img.bg");
   const lid = [el("div", { className: "ooglid boven" }), el("div", { className: "ooglid onder" })];
   const zwart = el("div", { className: "zwart" });
   stage.append(...lid, zwart);
   const V = verteller(stage, scherm);
-  app().replaceChildren(wrap, el("div", { className: "menu" }, el("button", { textContent: "Overslaan ⏭", onclick: () => V.slaOver() })));
+  ui.rechts.prepend(knop("Overslaan", () => V.slaOver(), { klas: "overslaan" }));
+  app().replaceChildren(wrap);
   const doorgaan = () => actief() && !V.vlug;
   const ogen = (open, ms) => { const van = lid.open ?? 0; return tween(ms, (t) => { lid.open = van + (open - van) * ease(t); lid[0].style.transform = `translateY(${-lid.open * 100}%)`; lid[1].style.transform = `translateY(${lid.open * 100}%)`; }); };
   for (const r of PROLOOG.donker) { if (doorgaan()) await V.zeg(r); }
