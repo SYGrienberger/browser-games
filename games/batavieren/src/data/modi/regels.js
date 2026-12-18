@@ -1,5 +1,6 @@
 // De regels (zonder beeld) van elke spelmodus; data/modi/index.js zet er het beeld overheen.
 import { missieRegels } from "./missie.regels.js";
 import { overlevenRegels } from "./overleven.regels.js";
+import { raidRegels } from "./raid.regels.js";
 
-export const MODUS_REGELS = { missie: missieRegels, overleven: overlevenRegels };
+export const MODUS_REGELS = { missie: missieRegels, overleven: overlevenRegels, raid: raidRegels };

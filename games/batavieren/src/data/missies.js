@@ -21,7 +21,7 @@ const rover = (naam, wapen, kleur, huid) => ({
   uitrusting: { boven: { id: "mouwloos", kleur, trim: "#3a2a1a" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "windsels" }, helm: { id: "kap" }, wapen: { id: wapen } },
   stats: { hp: 38, sta: 50, kracht: 3, beh: 3, pantser: 0, charisma: 1, blok: 0.75 },
 });
-const legionair = (naam, wapen) => ({
+export const legionair = (naam, wapen) => ({
   naam, titel: "Legionair", ch: { huid: 3, lengte: 1, buik: 1, schouders: 2 }, haar: { id: "kort", kleur: "#2e2624" }, baard: { id: "stoppel" },
   uitrusting: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, pantser: { id: "lorica" }, helm: { id: "galea" }, wapen: { id: wapen }, schild: { id: "scutum", kleur: "#c8323c", kleur2: "#e8b830" } },
   stats: { hp: 62, sta: 60, kracht: 5, beh: 5, pantser: 0, charisma: 2, blok: 0.3 },

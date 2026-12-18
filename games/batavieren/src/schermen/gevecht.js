@@ -19,7 +19,7 @@ import { scheidsrechter } from "../kern/scheidsrechter.js";
 import { neem } from "../spel/inventaris.js";
 import { maakGevecht, doe, opties, aanZet, vijanden, doelVan, richting } from "../spel/strijd.js";
 import { kiesActie } from "../spel/ai.js";
-import { naGevecht } from "../spel/winkel.js";
+import { naGevecht, heelAan } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
 import { maakHud, vaardigheden } from "../ui/hud.js";
@@ -36,7 +36,15 @@ let vorigeAuw = 0;
 const auw = () => { let i; do i = 1 + rnd(AUW); while (i === vorigeAuw); vorigeAuw = i; return `auw/${i}`; };
 const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust" };
 
-registreer("gevecht", async (gebiedId, n) => {
+// vooraf (alleen bij een raid): { opzet, bron, ik, verbinding } van de raid-server. Dan komen alle
+// zetten (ook die van jezelf en de computer) in volgorde over de verbinding binnen.
+// De opzet van een raid zoals de server hem stuurt, voor dit scherm: jij bestuurt je eigen strijder,
+// alle anderen (spelers en computer) komen via de verbinding ("afstand").
+function alsRaid({ opzet, bron, ik }) {
+  return { bron, opzet: { ...opzet, strijders: opzet.strijders.map((x) => ({ ...x, besturing: x.id === ik ? "speler" : "afstand" })) } };
+}
+
+registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const actief = hier();
   n ??= GEBIED[gebiedId].volgende(save) ?? 0;
   // G: het gebied, of een spelmodus eroverheen (missie, overleven: data/modi/)
@@ -46,16 +54,16 @@ registreer("gevecht", async (gebiedId, n) => {
   // wie er vechten en waar (data/gevechten.js). Is er verbinding, dan deelt de server het gevecht
   // uit (kern/scheidsrechter.js) en speelt hij het na afloop na; anders zetten we het zelf op, met
   // precies dezelfde code. bron[id]: de tegenstander-data van een strijder (voor zijn uiterlijk).
-  const lokaal = bouwOpzet(save, gebiedId, n), aan = lokaal.aan;
-  const scheids = await scheidsrechter.start(gebiedId, n);
+  const lokaal = vooraf ? null : bouwOpzet(save, gebiedId, n), aan = lokaal?.aan ?? heelAan(save);
+  const scheids = vooraf ? null : await scheidsrechter.start(gebiedId, n);
   if (!actief()) return;
-  const { opzet, bron } = scheids ?? lokaal;
+  const { opzet, bron } = vooraf ? alsRaid(vooraf) : scheids ?? lokaal;
   const T = bron.b, ploeg = { vijanden: Object.keys(bron).filter((id) => id.startsWith("b")).map((id) => bron[id]) };
   // de baan: standaard 9 vakken (precies het beeld), grotere arena's meer (dan zoomt de camera uit)
   const baan = opzet.baan ?? BAAN;
   const BREED_W = 64 * (baan + 1);                    // breedte van de wereld in podiumpixels
   const g = maakGevecht(opzet);
-  const IK = "a", ik = g.s[IK];
+  const IK = vooraf?.ik ?? "a", ik = g.s[IK];
   // twee bondgenoten mogen op hetzelfde vak staan: de latere schuift dan een stukje naar achteren
   // (alleen in beeld; de motor rekent gewoon met het vak)
   const plek = (id, v = g.s[id].x) => {
@@ -68,7 +76,10 @@ registreer("gevecht", async (gebiedId, n) => {
   const slijtage = () => { if (!bijgewerkt && !T.naakt) { bijgewerkt = true; naGevecht(save, ik, aan); bewaar(); } };
   const onder = knoppenOnder();
   // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
-  const opgeven = () => { slijtage(); geefOp(save, gebiedId, n); scheidsrechter.klaar(scheids?.id, g.log, { opgegeven: true }); bewaar(); ga("kamp", gebiedId); };
+  const opgeven = () => {
+    // een raid verlaat je alleen (je strijder blijft staan en verdedigt; de uitslag telt gewoon)
+    if (vooraf) { vooraf.verbinding.weg(); return ga("kamp", gebiedId); }
+    slijtage(); geefOp(save, gebiedId, n); scheidsrechter.klaar(scheids?.id, g.log, { opgegeven: true }); bewaar(); ga("kamp", gebiedId); };
   const { wrap, stage, onder: balk, scherm, zicht } = podium(G.bg(n), { onder, ui: false, smal: 480,
     balk: { titel: G.titel?.(save, n, T) ?? (T.baas ? (G.baasTitel ?? "DE BAAS") : n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${n + 1}`), sub: `tegen ${ploeg.vijanden.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
@@ -361,7 +372,7 @@ registreer("gevecht", async (gebiedId, n) => {
 
   // ---- wat een gebied kan gebruiken
   const ctx = {
-    save, gebied: G, n, T, g, F, V, stage, vakX, plek, overslaan,
+    save, gebied: G, n, T, g, F, V, stage, vakX, plek, overslaan, verbinding: vooraf?.verbinding ?? null,
     wacht: wait, loop: loop_, naarPose, vonken, confetti, roep,
     figuur: (look, x, yaw) => { const f = figuur(wereld, look, x, yaw); figs.push(f); return f; },
     wereld, breed: BREED_W,
@@ -398,6 +409,7 @@ registreer("gevecht", async (gebiedId, n) => {
   // een raid, komt hier later bij: dan wacht dit op de server.)
   const KIEZERS = {
     async speler(x) {
+      if (vooraf) return raidZet(x);
       banner.textContent = x.verdoofd ? "JE BENT VERDOOFD" : "JOUW BEURT";
       const a = x.verdoofd ? (await wait(500), "rust") : await kiesSpeler();
       banner.textContent = "";
@@ -408,10 +420,33 @@ registreer("gevecht", async (gebiedId, n) => {
       await wait(450);
       return kiesActie(g, x.id);
     },
+    // een andere speler (of de computer) in een raid: de zet komt van de server
+    async afstand(x) {
+      banner.textContent = `${x.naam.toUpperCase()} IS AAN ZET`;
+      const a = await vooraf.verbinding.volgende();
+      banner.textContent = "";
+      return a;
+    },
   };
+  // jouw zet in een raid: je kiest, de server zet hem in de log en stuurt hem terug. Is je tijd om,
+  // dan stuurt de server zelf "verdedig" en stoppen we met wachten op de knoppen.
+  async function raidZet(x) {
+    banner.textContent = x.verdoofd ? "JE BENT VERDOOFD" : "JOUW BEURT";
+    const komt = vooraf.verbinding.volgende();
+    let binnen = false;
+    komt.then(() => { binnen = true; wachten?.(null); });
+    const a = x.verdoofd ? (await wait(500), "rust") : await kiesSpeler();
+    if (a && !binnen) vooraf.verbinding.zet({ type: a, doel });
+    const zet_ = await komt;
+    banner.textContent = "";
+    return zet_;
+  }
   while (!g.klaar && actief()) {
-    const x = aanZet(g);
-    await speel(doe(g, await (KIEZERS[x.besturing] ?? KIEZERS.ai)(x)));
+    const x = aanZet(g), a = await (KIEZERS[x.besturing] ?? KIEZERS.ai)(x);
+    if (!actief()) return;
+    // in een raid moet de zet van de server bij wie er aan zet is horen (anders lopen we uit de pas)
+    if (vooraf && a.wie && a.wie !== x.id) { banner.textContent = "VERBINDING KWIJT"; return; }
+    await speel(doe(g, a));
   }
   if (!actief()) return;
   banner.textContent = "";

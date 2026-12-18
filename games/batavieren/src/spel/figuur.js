@@ -104,7 +104,8 @@ export const SKINS = ["#ffe3cc", "#f6cfae", "#eebf98", "#dca37a", "#c98d64", "#b
 export const LENGTE = [{ naam: "Kort", height: 0.9 }, { naam: "Gemiddeld", height: 1 }, { naam: "Lang", height: 1.1 }];
 export const BUIK = [{ naam: "Plat", belly: 0 }, { naam: "Normaal", belly: 0.35 }, { naam: "Dik", belly: 0.85 }];
 export const SCHOUDERS = [{ naam: "Smal", shoulders: 0.1, muscle: 0.2 }, { naam: "Normaal", shoulders: 0.5, muscle: 0.5 }, { naam: "Breed", shoulders: 0.95, muscle: 0.85 }];
-export const HAIRCOLORS = ["#2e2624", "#5a3a24", "#8a5a30", "#c0581e", "#e8c060", "#b8b4ae"];
+import { HAIRCOLORS } from "./kleuren.js";
+export { HAIRCOLORS };
 export function bodyOf(ch) {
   return { ...BODY, skin: SKINS[ch.huid ?? 2], ...LENGTE[ch.lengte ?? 1], ...BUIK[ch.buik ?? 1], ...SCHOUDERS[ch.schouders ?? 1], naam: undefined };
 }

@@ -4,6 +4,7 @@
 // (schermen/gevecht.js), hoeveel modi er ook bij komen.
 //
 // Starten: ga("gevecht", gebiedId, { modus: "missie", id: "draak" }) of { modus: "overleven" }.
+// Een raid start vanuit de lobby (schermen/raid.js), met de opzet en verbinding van de server.
 // Een getal of "vrij" in plaats van een object = het gebied zelf (verhaal of vrij spel).
 //
 // Een modus geeft een object met (alles optioneel behalve tegen en uitslag; de rest komt van het gebied):
@@ -16,8 +17,9 @@
 // Een nieuwe modus = een bestand in deze map en een regel in MODI.
 import { missie } from "./missie.js";
 import { overleven } from "./overleven.js";
+import { raid } from "./raid.js";
 
-export const MODI = { missie, overleven };
+export const MODI = { missie, overleven, raid };
 
 // Het gevecht n in gebied G: het gebied zelf, of een modus eroverheen.
 export function modusVan(G, n) {

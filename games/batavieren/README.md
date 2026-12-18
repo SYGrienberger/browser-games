@@ -181,6 +181,16 @@ Elk gevecht bestaat uit twee lagen. De **regels** (zonder beeld, ook op de serve
 - Nog niet op de server: geld en de winkel (kopen, trainen, repareren). Wie zijn save aanpast, kan dus sterker worden, maar zijn overwinningen telt alleen de server.
 - `scripts/check.js` speelt gevechten via de scheidsrechter na en controleert dat die precies hetzelfde uitrekent als het spel, en vervalste of onaffe logs weigert.
 
+## Raids (samen spelen)
+
+Twee tot vier spelers vechten samen tegen een sterke vijand, om de beurt zoals altijd. Op het missiebord maak je een raid (je krijgt een code van 5 tekens) of doe je mee met een code; wie hem maakte, begint.
+
+- `data/raids.js`: de raids (wie, hoeveel spelers, vanaf wanneer, beloning; de vijand groeit mee met het aantal spelers). `data/modi/raid.regels.js`: de opzet uit de saves van alle spelers en de beloning (`verwerk`, ook in het grootboek).
+- `spel/raidtafel.js`: het verloop zonder netwerk (lobby, wie er aan zet is, de computer, de klok: 30 seconden per zet, daarna verdedig je vanzelf). Getest in `scripts/check.js`.
+- `worker/raid.js`: één Durable Object (`Raid`) per lobbycode, met een WebSocket per speler (hibernation). De server houdt het gevecht bij en stuurt elke zet, ook die van de computer, in volgorde naar iedereen. Je strijder komt uit je save op de server, niet uit wat je browser stuurt.
+- In het spel: `kern/raid.js` (de verbinding, opnieuw verbinden als hij wegvalt), `schermen/raid.js` (de lobby) en het gewone gevechtsscherm: de andere spelers hebben daar besturing `"afstand"`, hun zetten komen van de verbinding.
+- Na afloop rekent elke speler zijn beloning uit en de server doet hetzelfde in ieders grootboek (ranglijst).
+
 ## Zo voeg je iets toe
 
 - **Een wapen**: waarden in `WAPENS` (`spel/regels.js`), een model in `LAYERS.wapen` (`spel/figuur.js`) en een item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Het plaatje, de getallen en de winkel volgen vanzelf.
@@ -190,6 +200,7 @@ Elk gevecht bestaat uit twee lagen. De **regels** (zonder beeld, ook op de serve
 - **Een vaardigheid**: een regel in `VAARDIGHEDEN` (`spel/vaardigheden.js`: naam, icoon, kost, afkoel, bereik, `doe(m)` en `ai`). Zet hem in `WAPENSOORTEN` of op een strijder (`vaardigheden: [...]`). Knop, AI en controle volgen vanzelf; een eigen animatie is een `anim` in `speel()`.
 - **Een monster of baas**: een regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; een nieuw lijf is een functie in `MODELLEN` (`spel/modellen.js`).
 - **Een missie**: een regel in `MISSIES` (`data/missies.js`); het missiebord toont hem vanzelf zodra `open(save)` waar is.
+- **Een raid**: een regel in `RAIDS` (`data/raids.js`). Missiebord, lobby, server en beloning volgen vanzelf.
 - **Een spelmodus**: de regels in `data/modi/<modus>.regels.js` (tegen, ploeg, baan, mag, verwerk, opgeven) met een regel in `MODUS_REGELS`, en het beeld in `data/modi/<modus>.js` met een regel in `MODI`. Server en ranglijst volgen vanzelf.
 - **Een schadesoort** (vuur, gif …): een regel in `SOORTEN` (`spel/regels.js`), `weer` erbij in `PANTSER` waar het tegen beschermt, en wapens of mods die `delen` ervan hebben. De getallen in de winkel volgen vanzelf.
 - **Een mod** (betovering, eigenschap van een uniek wapen): een regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; zet hem op een exemplaar met `mods: [{ id }]`.

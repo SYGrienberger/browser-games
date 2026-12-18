@@ -10,6 +10,8 @@
 //   GET  /api/ranglijst?soort=sterk|actief&ik=<pid> -> { spelers, ik, totaal, nu }
 //   POST /api/gevecht        (X-Code) { gebied, n, data }        -> { id, opzet, bron }
 //   POST /api/gevecht/klaar  (X-Code) { id, acties, opgegeven }  -> { uitkomst, weg }
+//   POST /api/raid           (X-Code) { raid }                   -> { lobby }   (een nieuwe raid)
+//   GET  /api/raid/<LOBBY>   WebSocket: meedoen aan een raid (zie worker/raid.js)
 //
 // Gevechten: de server is scheidsrechter (worker/scheidsrechter.js). Hij deelt elk gevecht uit
 // met een eigen seed, speelt het na afloop na met de acties van de speler en houdt in een
@@ -28,36 +30,25 @@
 //   stijg je hooguit een paar overwinningen per minuut sinds je code bestaat;
 // - namen: alleen letters, cijfers en een paar leestekens, zonder scheldwoorden.
 import { DurableObject } from "cloudflare:workers";
-import { begin, beoordeel, grootboekVan, uniekeIn, Ongeldig } from "./scheidsrechter.js";
+import { begin, beoordeel, grootboekVan, metGrootboek, uniekeIn, Ongeldig } from "./scheidsrechter.js";
+import { randomHex, sha256, gelijk, leesCode, pidVan, Fout, roep } from "./gemeen.js";
+import { raidRegels } from "../src/data/modi/raid.regels.js";
+import { RAIDS } from "../src/data/raids.js";
+
+export { leesCode, pidVan };
+export { Raid } from "./raid.js";
 
 const MAX = 100_000;   // bytes; een save is een paar kB
 const SCHRIJF_PER_MIN = 30;
 const WINST_PER_MIN = 2, WINST_START = 3;
 const STAD_VANAF = 4;   // voortgang.woud: de baas van het woud verslagen
-const CODE_RE = /^([0-9a-f]{10})\.([0-9a-f]{32})$/;
-
-const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
-const sha256 = async (s) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
-function gelijk(a, b) {
-  if (a.length !== b.length) return false;
-  let r = 0;
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
-export function leesCode(tekst) {
-  const m = CODE_RE.exec(String(tekst ?? "").trim().toLowerCase());
-  return m ? { id: m[1], token: m[2] } : null;
-}
-
-class Fout extends Error { constructor(status, bericht) { super(bericht); this.status = status; } }
 
 // ------------------------------------------------------------------ één speler
 
 export class Speler extends DurableObject {
   // Fouten gaan als waarde terug: eigen eigenschappen van een Error overleven RPC niet.
   async call(methode, ...args) {
-    if (!["maak", "lees", "schrijf", "begin", "klaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
+    if (!["maak", "lees", "schrijf", "begin", "klaar", "raidSpeler", "raidKlaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
     try { return { ok: await this[methode](...args) }; }
     catch (e) {
       if (e instanceof Fout) return { err: { status: e.status, bericht: e.message } };
@@ -115,6 +106,27 @@ export class Speler extends DurableObject {
     return { id, ...antwoord };
   }
 
+  // Voor een raid (worker/raid.js): je save en grootboek, na controle van je code.
+  async raidSpeler(token) {
+    await this.controleer(token);
+    const spel = await this.ctx.storage.get("spel"), data = spel ? JSON.parse(spel.json) : null;
+    return { data, boek: data ? await this.boek(data) : null };
+  }
+  // Een raid is voorbij (de Raid-server heeft het gevecht zelf bijgehouden): het grootboek bij.
+  async raidKlaar(id, raid, uit) {
+    const spel = await this.ctx.storage.get("spel"); if (!spel) return null;
+    const data = JSON.parse(spel.json), boek = await this.boek(data);
+    const save = metGrootboek(data, boek);
+    raidRegels({ id: RAIDS[raid].gebied }, { id: raid }).verwerk(save, uit);
+    const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
+    await this.ctx.storage.put("boek", nieuw);
+    // de ranglijst bij (met de naam en het uiterlijk uit de save)
+    if (this.env.RANGLIJST) {
+      await ranglijst(this.env).bij(await pidVan(id), samenvatting(data, nieuw), meta?.sinds).catch(() => {});
+    }
+    return true;
+  }
+
   // Het gevecht is klaar: naspelen en het grootboek bijwerken.
   async klaar(token, id, acties, opgegeven) {
     await this.controleer(token);
@@ -130,7 +142,6 @@ export class Speler extends DurableObject {
 
 // ------------------------------------------------------------------ de ranglijst
 
-export const pidVan = async (id) => (await sha256(`batavier:${id}`)).slice(0, 12);
 const DAG = 86_400_000;
 
 // Alleen wat de ranglijst nodig heeft, en alleen in een veilige vorm (de save komt van de speler).
@@ -242,16 +253,15 @@ export class Ranglijst extends DurableObject {
   }
 }
 const ranglijst = (env) => env.RANGLIJST.get(env.RANGLIJST.idFromName("ranglijst"));
+const raidVan = (env, lobby) => env.RAIDS.get(env.RAIDS.idFromName(`raid:${lobby}`));
+// een lobbycode: 5 tekens zonder 0/O en 1/I, zodat je hem makkelijk kunt doorgeven
+const LOBBY_TEKENS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const lobbyCode = () => [...crypto.getRandomValues(new Uint8Array(5))].map((b) => LOBBY_TEKENS[b % LOBBY_TEKENS.length]).join("");
 
 // ------------------------------------------------------------------ HTTP
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
-async function roep(env, id, methode, ...args) {
-  const r = await env.SPELERS.get(env.SPELERS.idFromName(`speler:${id}`)).call(methode, ...args);
-  if (r.err) throw new Fout(r.err.status, r.err.bericht);
-  return r.ok;
-}
 
 // Het spel heette eerst "arena": codes van toen staan in die worker (binding ARENA). Kennen we
 // een code hier niet, dan halen we hem daar één keer op en bewaren hem hier, met dezelfde token.
@@ -318,6 +328,26 @@ async function api(req, env, pad, ctx) {
     for (const basis of r.uniek) if (!(await ranglijst(env).claim(basis, pid))) weg.push(basis);
     if (env.RANGLIJST && b.lijst !== false) ctx.waitUntil(ranglijst(env).bij(pid, samenvatting(r.data, r.boek), r.sinds).catch(() => {}));
     return json({ uitkomst: r.uitkomst, weg });
+  }
+  // raids: een nieuwe lobby maken, en meedoen via een WebSocket (worker/raid.js)
+  if (pad === "/api/raid" && req.method === "POST") {
+    const c = leesCode(req.headers.get("X-Code"));
+    if (!c) throw new Fout(401, "Geen geldige code.");
+    let b; try { b = JSON.parse(await req.text()); } catch { throw new Fout(400, "Ongeldige JSON."); }
+    if (!Object.hasOwn(RAIDS, b?.raid)) throw new Fout(404, "Die raid bestaat niet.");
+    const { data, boek } = await roep(env, c.id, "raidSpeler", c.token);
+    if (!data?.ch) throw new Fout(400, "Bij deze code hoort nog geen strijder.");
+    if (!raidRegels({ id: RAIDS[b.raid].gebied }, { id: b.raid }).magMee(metGrootboek(data, boek ?? {}))) throw new Fout(403, "Deze raid is nog dicht voor jou.");
+    for (let i = 0; i < 5; i++) {
+      const lobby = lobbyCode();
+      if (await raidVan(env, lobby).maak(b.raid, lobby)) return json({ lobby });
+    }
+    throw new Fout(500, "Probeer het nog eens.");
+  }
+  const rm = /^\/api\/raid\/([A-Z0-9]{5})$/.exec(pad);
+  if (rm && req.method === "GET") {
+    if (!eigenSite(req)) throw new Fout(403, "Alleen vanaf de site zelf.");
+    return raidVan(env, rm[1]).fetch(req);
   }
   if (pad === "/api/ranglijst" && req.method === "GET") {
     const q = new URL(req.url).searchParams, ik = q.get("ik");

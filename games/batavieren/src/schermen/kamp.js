@@ -13,6 +13,8 @@ import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
 import { missiesIn } from "../data/missies.js";
 import { missieGedaan } from "../data/modi/missie.regels.js";
+import { RAIDS } from "../data/raids.js";
+import { maakRaid } from "../kern/raid.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
@@ -73,7 +75,8 @@ registreer("kamp", (id = null) => {
   // het missiebord: eenmalige missies van dit gebied (data/missies.js) en de spelmodus overleven
   const missies = () => missiesIn(save, G.id);
   const overlevenOpen = () => G.vrijOpen?.(save);
-  const bord = () => missies().length || overlevenOpen();
+  const raids = () => Object.entries(RAIDS).filter(([, R]) => R.gebied === G.id).map(([id, R]) => ({ id, ...R }));
+  const bord = () => missies().length || overlevenOpen() || raids().some((R) => R.open(save));
   const bordSub = () => { const n = missies().filter((m) => !missieGedaan(save, m.id)).length; return n ? `${n} ${n === 1 ? "missie" : "missies"} open` : "Overleven en missies"; };
   function tekenMissies() {
     P.kop("MISSIEBORD");
@@ -91,7 +94,28 @@ registreer("kamp", (id = null) => {
         el("div", { className: "inaam", textContent: "Overleven" }),
         el("p", { className: "itekst", textContent: "Golf na golf, zonder te genezen. Hoe ver kom jij?" }),
         el("div", { className: "mvoet" }, chip(S.run ? `Bezig: golf ${S.run.golf}` : `Record: golf ${S.beste ?? 0}`, "goud"),
-          knop(S.run ? "Verder" : "Begin", () => ga("gevecht", G.id, { modus: "overleven" }), { hoofd: true, icoon: "beker", titel: "Overleven" }))) : null));
+          knop(S.run ? "Verder" : "Begin", () => ga("gevecht", G.id, { modus: "overleven" }), { hoofd: true, icoon: "beker", titel: "Overleven" }))) : null,
+      // raids: samen met andere spelers (2 tot 4). Maak er een, of doe mee met een code.
+      ...raids().map((R) => el("div", { className: `missie raid${R.open(save) ? "" : " dicht"}` },
+        el("div", { className: "inaam", textContent: `Raid: ${R.naam}` }),
+        el("p", { className: "itekst", textContent: R.open(save) ? R.tekst : "Nog dicht: kom verder in het verhaal." }),
+        el("div", { className: "mvoet" }, chip(`${R.min}-${R.max} spelers · +${R.beloning.goud}`, "goud"),
+          R.open(save) ? knop("Nieuwe raid", () => nieuweRaid(R.id), { hoofd: true, icoon: "zwaard", titel: `Maak een raid: ${R.naam}` }) : null))),
+      raids().length ? meedoen() : null));
+  }
+  // meedoen aan een raid van iemand anders: de code van 5 tekens
+  function meedoen() {
+    const invoer = el("input", { className: "codeinvoer", placeholder: "CODE", maxLength: 5, spellcheck: false, autocomplete: "off" });
+    const ga_ = () => { const c = invoer.value.trim().toUpperCase(); if (/^[A-Z0-9]{5}$/.test(c)) ga("raid", c, G.id); else invoer.focus(); };
+    invoer.onkeydown = (e) => { if (e.key === "Enter") ga_(); };
+    return el("div", { className: "missie" },
+      el("div", { className: "inaam", textContent: "Meedoen aan een raid" }),
+      el("p", { className: "itekst", textContent: "Heeft iemand je een code gegeven? Typ hem hier." }),
+      el("div", { className: "mvoet" }, invoer, knop("Doe mee", ga_, { hoofd: true, icoon: "zwaard" })));
+  }
+  async function nieuweRaid(id) {
+    try { ga("raid", await maakRaid(id), G.id); }
+    catch (e) { P?.vul(el("div", { className: "missies" }, el("p", { className: "itekst", textContent: `Dat lukte niet: ${e.message}` }))); }
   }
   function tekenBalk() {
     const n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null, vrij = G.vrijOpen(save) ? vrijTegen(save, G) : null;
