@@ -12,7 +12,7 @@ import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
 import { missiesIn } from "../data/missies.js";
-import { missieGedaan } from "../data/modi/missie.js";
+import { missieGedaan } from "../data/modi/missie.regels.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";

@@ -2,17 +2,17 @@
 // Gaius, Marcus en de kampioen Ursus de Beer (data/verhaal.js, STAD). Je kamp is een hoek van de
 // drukke markt, vlak bij de arena. Al na Titus kun je hier eindeloos vrij spelen.
 import { STAD, STADEINDE, RONSELAAR, AANKOMST } from "../verhaal.js";
-import { vrijTegen } from "../vrijspel.js";
+import regels from "./noviomagus.regels.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 import { esc } from "../../kern/dom.js";
 import { naarPose, loop_ } from "../../kern/podium.js";
 
-const v = (save) => save.voortgang.noviomagus;     // aantal verhaalgevechten gewonnen (STAD.length = kampioen)
 
+// wie je tegenkomt en wat het oplevert staat in noviomagus.regels.js (ook voor de server); hier het beeld
 export default {
-  id: "noviomagus",
+  ...regels,
   thema: "vaandel", sfeer: "arena", publiek: "PUBLIEK", echtPubliek: true, baasTitel: "DE KAMPIOEN", baasNaam: "De kampioen van de arena",
   // je kamp: een hoek van de markt, tussen de smid en de kleermaker
   kamp: {
@@ -20,18 +20,8 @@ export default {
     naam: () => "NOVIOMAGUS · DE MARKT", kop: "WELKOM IN NOVIOMAGUS",
     borden: { smid: [104, 150], training: [312, 140], kleermaker: [548, 118], restaurant: [412, 116] },
   },
-  verhaal: STAD, stand: v,
-  open: (save) => save.voortgang.woud >= 4,
   slot: "Versla eerst de baas van het woud.",
-  klaar: (save) => v(save) >= STAD.length,
-  // vrij spel: gladiatoren ongeveer zo sterk als Gerulf Wolfshoofd, de baas van het woud
-  vrij: { niveau: { hp: 72, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4 }, beloning: 36 },
-  vrijOpen: (save) => v(save) >= 1,
-  // de arena wordt groter naarmate je verder komt
-  baan: (save, n) => (n === "vrij" ? 11 : [9, 11, 11, 13][n] ?? 11),
   bg: (n) => (n === 3 ? "/bg/arena2.webp" : "/bg/arena1.webp"),
-  tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : STAD[n]; },
-  volgende: (save) => (v(save) < STAD.length ? v(save) : null),
   ladder(save) { return verhaalLadder(this, save); },
 
   // de eerste keer in de stad: je loopt met de ronselaar de markt op (kamp.js speelt dit af)
@@ -51,7 +41,7 @@ export default {
   async intro(ctx) {
     const { save, T, F, plek } = ctx;
     if (ctx.n === "vrij") { ctx.roep("Het publiek van Noviomagus joelt!"); return vrijIntro(ctx); }
-    if (ctx.n === v(save) || T.baas) return ctx.standaardIntro();     // eerste keer (of de kampioen): het verhaal
+    if (ctx.n === this.stand(save) || T.baas) return ctx.standaardIntro();     // eerste keer (of de kampioen): het verhaal
     ctx.groot(`${esc(save.ch.naam.toUpperCase())}<small>tegen</small>${esc(T.naam.toUpperCase())}<small>${esc(T.titel)}</small>`, "14px");
     await Promise.all([ctx.loop(F.a, plek("a"), 1300), ctx.loop(F.b, plek("b"), 1300)]);
     await ctx.wacht(700);
@@ -60,24 +50,19 @@ export default {
   },
 
   async uitslag(ctx, gewonnen) {
-    const { save, T, g, n } = ctx;
-    const bonus = gewonnen ? Math.max(0, Math.round(g.publiek / 10)) : 0;
-    if (n === "vrij") return vrijUitslag(ctx, gewonnen, bonus);
-    const eerste = n === v(save);
-    if (gewonnen && T.baas && eerste) return kampioen(ctx, bonus);
-    if (gewonnen && eerste) await zegNa(ctx);
-    const buit = gewonnen ? (eerste ? T.beloning : Math.round(T.beloning / 2)) + bonus : 5;
-    save.goud += buit;
-    if (gewonnen) { save.winst++; if (eerste) save.voortgang.noviomagus++; } else save.verlies++;
-    bewaar();
+    const { save, n } = ctx;
+    if (n === "vrij") return vrijUitslag(ctx, gewonnen);
+    const r = this.verwerk(save, n, ctx.uit); bewaar();
+    if (r.baas) return kampioen(ctx, r);
+    if (gewonnen && r.eerste) await zegNa(ctx);
     const verder = this.volgende(save);
     ctx.uitslag({
       titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN",
-      sub: gewonnen ? `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""}` : "Het publiek heeft medelijden: +5 sestertii",
+      sub: gewonnen ? `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}` : "Het publiek heeft medelijden: +5 sestertii",
       feest: gewonnen ? 80 : 0,
       knoppen: [
-        gewonnen && eerste && verder != null ? [`⚔ Volgende: ${STAD[verder].naam}`, () => ga("gevecht", "noviomagus", verder), true] : null,
-        !gewonnen || !eerste ? ["⚔ Nog een keer", () => ga("gevecht", "noviomagus", n), true] : null,
+        gewonnen && r.eerste && verder != null ? [`⚔ Volgende: ${STAD[verder].naam}`, () => ga("gevecht", "noviomagus", verder), true] : null,
+        !gewonnen || !r.eerste ? ["⚔ Nog een keer", () => ga("gevecht", "noviomagus", n), true] : null,
         ["⛺ Naar het kamp", () => ga("kamp", "noviomagus")],
         ["🗺 Naar de kaart", () => ga("reis")],
       ],
@@ -86,7 +71,7 @@ export default {
 };
 
 // ---- de kampioen valt; de ronselaar komt de arena in
-async function kampioen(ctx, bonus) {
+async function kampioen(ctx, r) {
   const { save, F, V, T } = ctx;
   V.vlug = false; ctx.verberg();
   naarPose(F.a, "staan", 500);
@@ -101,9 +86,8 @@ async function kampioen(ctx, bonus) {
   naarPose(c, "juich", 300); naarPose(F.a, "juich", 300);
   await V.zeg(STADEINDE.ronselaar2);
   V.stop(); V.weg(); ctx.overslaan.remove();
-  save.goud += T.beloning + bonus; save.winst++; save.voortgang.noviomagus = STAD.length; bewaar();
   ctx.uitslag({
-    titel: "KAMPIOEN!", sub: `Noviomagus ligt aan je voeten · +${T.beloning + bonus} sestertii`, feest: 120,
+    titel: "KAMPIOEN!", sub: `Noviomagus ligt aan je voeten · +${r.buit} sestertii`, feest: 120,
     knoppen: [["⛺ Naar het kamp", () => ga("kamp", "noviomagus"), true], ["🗺 Naar de kaart", () => ga("reis")]],
   });
 }

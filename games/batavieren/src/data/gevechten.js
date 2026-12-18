@@ -1,0 +1,77 @@
+// Elk soort gevecht, zonder beeld: wie er vechten, op welke baan, mag je het al, en wat het
+// oplevert. Het spel (schermen/gevecht.js) en de server (worker/scheidsrechter.js) gebruiken
+// allebei deze functies, zodat de server een gevecht precies kan naspelen en zelf de beloning
+// uitrekent. Hier dus nooit iets met het scherm, geluid of de opslag in de browser.
+//
+// Een gevecht heet met een sleutel: (gebiedId, n), met n een verhaalgevecht (getal), "vrij", of
+// een spelmodus { modus: "missie", id } / { modus: "overleven" } (data/modi/).
+//
+//   soortVan(gebiedId, n)       -> { tegen, ploeg, baan, mag, verwerk, opgeven } (alles met save)
+//   bouwOpzet(save, gebiedId, n, seed) -> de opzet voor maakGevecht (spel/strijd.js)
+//   uitkomstVan(g)              -> { klaar, gewonnen, publiek, hp, maxHp } van een afgelopen gevecht
+import woud from "./gebied/woud.regels.js";
+import noviomagus from "./gebied/noviomagus.regels.js";
+import { MODUS_REGELS } from "./modi/regels.js";
+import { vrijStand } from "./vrijspel.js";
+import { maakStrijder, tegenStrijder, BAAN } from "../spel/regels.js";
+import { vechtwaarden, heelAan } from "../spel/winkel.js";
+
+export const REGELS = { woud, noviomagus };
+
+// Een sleutel die van buiten komt (de server krijgt hem van de speler): klopt hij?
+export function geldigeSleutel(gebiedId, n) {
+  if (!Object.hasOwn(REGELS, gebiedId)) return false;
+  if (n === "vrij") return true;
+  if (Number.isInteger(n)) return n >= 0 && n < REGELS[gebiedId].verhaal.length;
+  return !!n && typeof n === "object" && Object.hasOwn(MODUS_REGELS, n.modus) && (n.modus !== "missie" || typeof n.id === "string");
+}
+
+// Hetzelfde voor elk soort gevecht, met save als enige invoer.
+export function soortVan(gebiedId, n) {
+  const G = REGELS[gebiedId];
+  if (!G) throw new Error(`onbekend gebied ${gebiedId}`);
+  if (n && typeof n === "object") {
+    const M = MODUS_REGELS[n.modus](G, n);
+    return { opgeven: () => {}, ...M, verwerk: (save, uit) => M.verwerk(save, uit) };
+  }
+  return {
+    tegen: (save) => G.tegen(save, n),
+    ploeg: (save) => ({ vijanden: [G.tegen(save, n)] }),
+    baan: (save) => G.baan?.(save, n) ?? BAAN,
+    // verhaal: tot en met het volgende gevecht (vanaf herhaal opnieuw); vrij spel: als het open is
+    mag: (save) => G.open(save) && (n === "vrij" ? G.vrijOpen(save) : n === G.stand(save) || (n < G.stand(save) && n >= (G.herhaal ?? 0))),
+    verwerk: (save, uit) => G.verwerk(save, n, uit),
+    opgeven: (save) => { if (n === "vrij") vrijStand(save, gebiedId).p++; },
+  };
+}
+
+// Opgeven telt als verlies (en de spelmodus kan er iets mee: overleven stopt de run).
+export function geefOp(save, gebiedId, n) {
+  save.verlies++;
+  soortVan(gebiedId, n).opgeven(save);
+}
+
+// De opzet van een gevecht: jij ("a") met je bondgenoten ("a2", "a3" …, elk een vak achter je)
+// tegen de vijanden ("b", "b2" …). bron[id]: de tegenstander-data van een strijder (voor zijn
+// uiterlijk in beeld). Grote monsters houden een vak extra van de muur (hun staart).
+export function bouwOpzet(save, gebiedId, n, seed) {
+  const S = soortVan(gebiedId, n), T = S.tegen(save), ploeg = S.ploeg(save);
+  const baan = S.baan(save), vak = T.vakken ?? { a: 1, b: baan - 2 };
+  const aan = T.naakt ? {} : heelAan(save);
+  const nB = ploeg.bondgenoten?.length ?? 0, ikX = Math.min(vak.a + nB, vak.b - 2);
+  const ik = maakStrijder({ id: "a", team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, aan), x: ikX });
+  if (ploeg.speler?.hp != null) ik.hp = Math.max(1, Math.min(ik.maxHp, ploeg.speler.hp));
+  const strijders = [ik], bron = {};
+  (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; bron[id] = B; strijders.push(tegenStrijder(B, { id, team: "a", x: Math.max(0, ikX - 1 - i) })); });
+  ploeg.vijanden.forEach((V, i) => {
+    const id = i ? `b${i + 1}` : "b", grootte = V.grootte ?? 1; bron[id] = V;
+    strijders.push(tegenStrijder(V, { id, x: Math.min(vak.b + i, baan - grootte - (grootte > 1 ? 1 : 0)) }));
+  });
+  return { opzet: { baan, strijders, ...(seed != null ? { seed } : {}) }, bron, T, ploeg, aan };
+}
+
+// Hoe het gevecht afliep, voor verwerk(): gewonnen = jouw team ("a") staat als laatste.
+export function uitkomstVan(g) {
+  const ik = g.s.a;     // g.klaar: het team dat won (of nog niets)
+  return { klaar: !!g.klaar, gewonnen: g.klaar === "a", publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp };
+}

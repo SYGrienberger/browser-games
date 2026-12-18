@@ -13,13 +13,15 @@ import { tril } from "../kern/instellingen.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTegen, portret, knoppenOnder, wisselLook, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { POSES, blendPose } from "../spel/figuur.js";
-import { maakStrijder, tegenStrijder, BAAN } from "../spel/regels.js";
+import { BAAN } from "../spel/regels.js";
+import { bouwOpzet, uitkomstVan, geefOp } from "../data/gevechten.js";
+import { scheidsrechter } from "../kern/scheidsrechter.js";
+import { neem } from "../spel/inventaris.js";
 import { maakGevecht, doe, opties, aanZet, vijanden, doelVan, richting } from "../spel/strijd.js";
 import { kiesActie } from "../spel/ai.js";
-import { vechtwaarden, heelAan, naGevecht } from "../spel/winkel.js";
+import { naGevecht } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
-import { vrijStand } from "../data/vrijspel.js";
 import { maakHud, vaardigheden } from "../ui/hud.js";
 import { maakPult, samen } from "../ui/pult.js";
 import * as S from "../kern/geluid.js";
@@ -39,28 +41,20 @@ registreer("gevecht", async (gebiedId, n) => {
   n ??= GEBIED[gebiedId].volgende(save) ?? 0;
   // G: het gebied, of een spelmodus eroverheen (missie, overleven: data/modi/)
   const G = modusVan(GEBIED[gebiedId], n);
-  const T = G.tegen(save, n);
-  const ploeg = G.ploeg?.(save, n) ?? { vijanden: [T] };
   const echt = G.echtPubliek;
   save.plek = gebiedId;
+  // wie er vechten en waar (data/gevechten.js). Is er verbinding, dan deelt de server het gevecht
+  // uit (kern/scheidsrechter.js) en speelt hij het na afloop na; anders zetten we het zelf op, met
+  // precies dezelfde code. bron[id]: de tegenstander-data van een strijder (voor zijn uiterlijk).
+  const lokaal = bouwOpzet(save, gebiedId, n), aan = lokaal.aan;
+  const scheids = await scheidsrechter.start(gebiedId, n);
+  if (!actief()) return;
+  const { opzet, bron } = scheids ?? lokaal;
+  const T = bron.b, ploeg = { vijanden: Object.keys(bron).filter((id) => id.startsWith("b")).map((id) => bron[id]) };
   // de baan: standaard 9 vakken (precies het beeld), grotere arena's meer (dan zoomt de camera uit)
-  const baan = G.baan?.(save, n) ?? BAAN;
+  const baan = opzet.baan ?? BAAN;
   const BREED_W = 64 * (baan + 1);                    // breedte van de wereld in podiumpixels
-  const vak = T.vakken ?? { a: 1, b: baan - 2 };
-  const aan = T.naakt ? {} : heelAan(save);
-  // wie er meedoen: jij ("a") en je bondgenoten ("a2", "a3" …, achter je) tegen de vijanden ("b",
-  // "b2" …). bron: waar een strijder vandaan komt (voor zijn uiterlijk).
-  // met bondgenoten sta jij vooraan en zij elk een vak achter je
-  const nB = ploeg.bondgenoten?.length ?? 0, ikX = Math.min(vak.a + nB, vak.b - 2);
-  const bron = {}, ik0 = maakStrijder({ id: "a", team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, aan), x: ikX });
-  if (ploeg.speler?.hp != null) ik0.hp = Math.max(1, Math.min(ik0.maxHp, ploeg.speler.hp));
-  const strijders = [ik0];
-  (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; bron[id] = B; strijders.push(tegenStrijder(B, { id, team: "a", x: Math.max(0, ikX - 1 - i) })); });
-  ploeg.vijanden.forEach((V, i) => { const id = i ? `b${i + 1}` : "b"; bron[id] = V; // grote monsters houden een vak extra van de muur: hun staart steekt anders buiten beeld
-    const G = V.grootte ?? 1;
-    strijders.push(tegenStrijder(V, { id, x: Math.min(vak.b + i, baan - G - (G > 1 ? 1 : 0)) }));
-  });
-  const g = maakGevecht({ baan, strijders });
+  const g = maakGevecht(opzet);
   const IK = "a", ik = g.s[IK];
   // twee bondgenoten mogen op hetzelfde vak staan: de latere schuift dan een stukje naar achteren
   // (alleen in beeld; de motor rekent gewoon met het vak)
@@ -74,7 +68,7 @@ registreer("gevecht", async (gebiedId, n) => {
   const slijtage = () => { if (!bijgewerkt && !T.naakt) { bijgewerkt = true; naGevecht(save, ik, aan); bewaar(); } };
   const onder = knoppenOnder();
   // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
-  const opgeven = () => { slijtage(); save.verlies++; if (n === "vrij") vrijStand(save, gebiedId).p++; G.opgeven?.(save, n); bewaar(); ga("kamp", gebiedId); };
+  const opgeven = () => { slijtage(); geefOp(save, gebiedId, n); scheidsrechter.klaar(scheids?.id, g.log, { opgegeven: true }); bewaar(); ga("kamp", gebiedId); };
   const { wrap, stage, onder: balk, scherm, zicht } = podium(G.bg(n), { onder, ui: false, smal: 480,
     balk: { titel: G.titel?.(save, n, T) ?? (T.baas ? (G.baasTitel ?? "DE BAAS") : n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${n + 1}`), sub: `tegen ${ploeg.vijanden.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
@@ -423,6 +417,12 @@ registreer("gevecht", async (gebiedId, n) => {
   banner.textContent = "";
   const gewonnen = g.klaar === ik.team;
   slijtage();
+  // de uitkomst voor de beloning (G.verwerk); de server rekent hetzelfde na en houdt het bij
+  ctx.uit = uitkomstVan(g);
+  scheidsrechter.klaar(scheids?.id, g.log).then((r) => {
+    // een uniek item dat iemand anders al had: terug (er bestaat er maar één)
+    for (const basis of r?.weg ?? []) { const x = save.inventaris.findLast((x) => x.basis === basis); if (x) { neem(save, x.uid); bewaar(); } }
+  });
   wait(900).then(() => S.speel(gewonnen ? "winst" : "verlies", { vol: 0.8 }));
   await G.uitslag(ctx, gewonnen);
 });

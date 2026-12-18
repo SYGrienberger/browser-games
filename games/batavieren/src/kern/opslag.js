@@ -75,11 +75,11 @@ export function bewaar() {
 const CODE_RE = /^([0-9a-f]{10})\.([0-9a-f]{32})$/;
 export const leesCode = (tekst) => { const c = String(tekst ?? "").trim().toLowerCase().replace(/[\s"'“”]/g, ""); return CODE_RE.test(c) ? c : null; };
 
-async function api(pad, { methode = "GET", code, data } = {}) {
+export async function api(pad, { methode = "GET", code, data, signaal, keepalive } = {}) {
   const r = await fetch(`/api/${pad}`, {
     method: methode,
     headers: { ...(code ? { "X-Code": code } : {}), ...(data ? { "Content-Type": "application/json" } : {}) },
-    body: data ? JSON.stringify(data) : undefined,
+    body: data ? JSON.stringify(data) : undefined, signal: signaal, keepalive,
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.fout ?? `Fout ${r.status}`);

@@ -164,9 +164,22 @@ Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven i
   - per speler maximaal 30 keer opslaan per minuut;
   - op de lijst pas als je de stad in mag (`ranglijstOpen()` in `data/gebieden.js`, `STAD_VANAF` in de worker); daarvoor zie je de ranglijst ook niet;
   - overwinningen op de lijst: hooguit 3 + 2 per minuut sinds je code bestaat (nieuw), of sinds je vorige plek;
-  - namen: alleen letters, cijfers en `' - .`; scheldwoorden worden "Batavier" (`schoneNaam()`).
-  - Nog niet: gevechten op de server naspelen. Wie de save met de hand aanpast, kan dus nog steeds (langzaam) stijgen.
+  - namen: alleen letters, cijfers en `' - .`; scheldwoorden worden "Batavier" (`schoneNaam()`);
+  - overwinningen en voortgang komen uit het **grootboek** van de server (zie Scheidsrechter hieronder), niet uit de save.
 - **Een nieuwe lijst** (bv. meeste sestertii): een `soort` in `Ranglijst.lijst()` (worker, met de juiste `ORDER BY`) en een regel in `SOORTEN` (`schermen/ranglijst.js`); hij verschijnt dan vanzelf in de rail.
+
+## Scheidsrechter (de server speelt elk gevecht na)
+
+Elk gevecht bestaat uit twee lagen. De **regels** (zonder beeld, ook op de server): wie er vechten, de baan, of je het al mag en wat het oplevert. Het **beeld**: intro, animaties en het eindscherm.
+
+- `data/gevechten.js`: `soortVan(gebied, n)` (tegen, ploeg, baan, mag, verwerk, opgeven), `bouwOpzet(save, gebied, n, seed)` en `uitkomstVan(g)`. De regels per gebied staan in `data/gebied/<id>.regels.js` (beloningen samen in `gebied/beloning.js`), per spelmodus in `data/modi/<modus>.regels.js`. De beeldbestanden (`gebied/<id>.js`, `modi/<modus>.js`) nemen de regels over (`...regels`) en roepen in hun `uitslag` `verwerk(save, n, ctx.uit)` aan.
+- Het spel vraagt bij elk gevecht de server om de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`). De server bouwt hem met dezelfde code en een eigen seed. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt het gevecht na (`speelNa`, de computerstrijders kiest hij zelf) en rekent de beloning uit (`worker/scheidsrechter.js`).
+- Wat de server zo bijhoudt, is het **grootboek**: winst, verlies, voortgang, verhaal, vlaggen, overleven en vrij spel. De ranglijst kijkt alleen daarnaar. Een speler van vóór de scheidsrechter telt zijn save één keer als beginstand.
+- Een gevecht afbreken (een nieuw beginnen terwijl er nog een open staat) telt als opgegeven. Een melding die niet aankomt, bewaart het spel en stuurt het mee bij het volgende gevecht.
+- Offline, zonder code of in de demo speel je gewoon: het gevecht telt in je save, maar niet op de ranglijst.
+- **Unieke items** (`uniek: true` in `ITEMS`): er bestaat er maar één. De eerste die er een verdient, krijgt hem (tabel `uniek` in de Ranglijst); anderen geeft het spel hem terug, en op de lijst draagt alleen de eigenaar hem.
+- Nog niet op de server: geld en de winkel (kopen, trainen, repareren). Wie zijn save aanpast, kan dus sterker worden, maar zijn overwinningen telt alleen de server.
+- `scripts/check.js` speelt gevechten via de scheidsrechter na en controleert dat die precies hetzelfde uitrekent als het spel, en vervalste of onaffe logs weigert.
 
 ## Zo voeg je iets toe
 
@@ -177,7 +190,7 @@ Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven i
 - **Een vaardigheid**: een regel in `VAARDIGHEDEN` (`spel/vaardigheden.js`: naam, icoon, kost, afkoel, bereik, `doe(m)` en `ai`). Zet hem in `WAPENSOORTEN` of op een strijder (`vaardigheden: [...]`). Knop, AI en controle volgen vanzelf; een eigen animatie is een `anim` in `speel()`.
 - **Een monster of baas**: een regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; een nieuw lijf is een functie in `MODELLEN` (`spel/modellen.js`).
 - **Een missie**: een regel in `MISSIES` (`data/missies.js`); het missiebord toont hem vanzelf zodra `open(save)` waar is.
-- **Een spelmodus**: een bestand in `data/modi/` dat de modus-vorm teruggeeft, en een regel in `MODI`.
+- **Een spelmodus**: de regels in `data/modi/<modus>.regels.js` (tegen, ploeg, baan, mag, verwerk, opgeven) met een regel in `MODUS_REGELS`, en het beeld in `data/modi/<modus>.js` met een regel in `MODI`. Server en ranglijst volgen vanzelf.
 - **Een schadesoort** (vuur, gif …): een regel in `SOORTEN` (`spel/regels.js`), `weer` erbij in `PANTSER` waar het tegen beschermt, en wapens of mods die `delen` ervan hebben. De getallen in de winkel volgen vanzelf.
 - **Een mod** (betovering, eigenschap van een uniek wapen): een regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; zet hem op een exemplaar met `mods: [{ id }]`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.

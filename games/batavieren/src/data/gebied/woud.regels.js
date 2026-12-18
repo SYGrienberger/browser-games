@@ -1,0 +1,36 @@
+// Gebied 1, het woud: wie je tegenkomt en wat het oplevert (zonder beeld; zie woud.js voor het
+// verhaal in beeld). Ook gebruikt door de server (worker/scheidsrechter.js).
+import { WOUD, bosman } from "../verhaal.js";
+import { lookUitrusting } from "../../spel/winkel.js";
+import { vrijTegen } from "../vrijspel.js";
+import { verhaalVerwerk, vrijVerwerk } from "./beloning.js";
+
+const v = (save) => save.voortgang.woud;      // volgende gevecht; WOUD.length = baas verslagen
+
+export default {
+  id: "woud",
+  verhaal: WOUD, herhaal: 1,                          // de proloog (0) speel je niet opnieuw
+  stand: v,
+  open: () => true,
+  klaar: (save) => v(save) >= WOUD.length,
+  // vrij spel: vechters uit het woud, ongeveer zo sterk als Ansgar en Lucius
+  vrij: { niveau: { hp: 54, sta: 55, kracht: 4, beh: 5, pantser: 0, charisma: 2 }, beloning: 12 },
+  vrijOpen: (save) => v(save) >= 1,
+  baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
+  tegen(save, n) {
+    if (n === "vrij") return vrijTegen(save, this);
+    return n === 0 ? { ...bosman(save, (aan) => lookUitrusting(save, aan)), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n];
+  },
+  volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
+  // de proloog (n = 0): gewonnen = je kleren terug en het verhaal begint echt
+  verwerk(save, n, uit) {
+    if (n === "vrij") return vrijVerwerk(this, save, uit.gewonnen);
+    if (n === 0) {
+      if (!uit.gewonnen) return { buit: 0 };
+      const T = this.tegen(save, 0);
+      save.goud += T.beloning; save.verhaal = "klaar"; save.voortgang.woud = Math.max(v(save), 1);
+      return { buit: T.beloning, eerste: true };
+    }
+    return verhaalVerwerk(this, save, n, uit.gewonnen, { troost: 3 });
+  },
+};

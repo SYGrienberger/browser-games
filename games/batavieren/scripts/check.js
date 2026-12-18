@@ -5,7 +5,9 @@ import fs from "node:fs";
 import { maakStrijder, tegenStrijder, WAPENS, PANTSER, ZONES, bescherming } from "../src/spel/regels.js";
 import { maakGevecht, doe, opties, afstand, vijanden } from "../src/spel/strijd.js";
 import { kiesActie } from "../src/spel/ai.js";
+import { toeval } from "../src/spel/toeval.js";
 import { speelNa, stand } from "../src/spel/naspel.js";
+import { bouwOpzet } from "../src/data/gevechten.js";
 import { VAARDIGHEDEN } from "../src/spel/vaardigheden.js";
 import { WAPENSOORTEN } from "../src/spel/regels.js";
 import { MONSTERS } from "../src/data/monsters.js";
@@ -345,22 +347,76 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (JSON.stringify(golfVijanden(G, 5)) !== JSON.stringify(golfVijanden(G, 5))) faal("een golf is niet elke keer dezelfde");
   // winkansen van de missies met een speler die net zover is
   const kans = (id, save, N = 400) => {
-    const M = MISSIES[id], vw = vechtwaarden(save); let w = 0;
+    const M = MISSIES[id]; let w = 0;
+    // precies zoals het spel en de server een gevecht opzetten (data/gevechten.js)
     for (let i = 0; i < N; i++) {
-      const p = M.ploeg(save), baan = M.baan ?? 11;
-      const g = maakGevecht({ baan, seed: 777 + i, strijders: [A({ ...vw, x: 1 }), ...(p.bondgenoten ?? []).map((B, j) => tegenStrijder(B, { id: `a${j + 2}`, team: "a", x: 0 })), ...p.vijanden.map((V, j) => tegenStrijder(V, { id: j ? `b${j + 1}` : "b", x: Math.min(baan - 2 + j, baan - (V.grootte ?? 1)) }))] });
+      const g = maakGevecht(bouwOpzet(save, M.gebied, { modus: "missie", id }, 777 + i).opzet);
       while (!g.klaar && g.log.length < 1500) doe(g, kiesActie(g, g.beurt));
       if (g.klaar === "a") w++;
     }
     return Math.round((w / N) * 100);
   };
-  const eindWoud = vulAan({}); eindWoud.training = { kracht: 2, hp: 1 }; Object.assign(eindWoud.aan, { helm: geef(eindWoud, "kap").uid, pantser: geef(eindWoud, "leer").uid });
-  const kampioen = vulAan({}); kampioen.training = { kracht: 4, hp: 4, beh: 2 }; Object.assign(kampioen.aan, { helm: geef(kampioen, "galea").uid, pantser: geef(kampioen, "malien").uid, wapen: geef(kampioen, "hasta").uid });
+  const eindWoud = vulAan({ ch: { naam: "T" } }); eindWoud.training = { kracht: 2, hp: 1 }; Object.assign(eindWoud.aan, { helm: geef(eindWoud, "kap").uid, pantser: geef(eindWoud, "leer").uid });
+  const kampioen = vulAan({ ch: { naam: "T" } }); kampioen.training = { kracht: 4, hp: 4, beh: 2 }; Object.assign(kampioen.aan, { helm: geef(kampioen, "galea").uid, pantser: geef(kampioen, "malien").uid, wapen: geef(kampioen, "hasta").uid });
   const r = kans("rovers", eindWoud), l = kans("legioen", kampioen), d = kans("draak", kampioen);
   console.log(`  missies: rovers ${r}% (na het woud), twee tegen twee ${l}% en de draak ${d}% (als kampioen, met bondgenoot)`);
   if (r < 25 || r > 85) faal("de missie rovers is niet in balans");
   if (l < 35 || l > 90) faal("de missie twee tegen twee is niet in balans");
   if (d < 15 || d > 70) faal("de draak (met Ursus) is niet in balans");
+}
+// ---- de server als scheidsrechter (worker/scheidsrechter.js): dezelfde opzet en beloning als het spel
+{
+  const { bouwOpzet: _b, soortVan, uitkomstVan } = await import("../src/data/gevechten.js");
+  const { begin, beoordeel, grootboekVan, metGrootboek, Ongeldig } = await import("../worker/scheidsrechter.js");
+  const nieuw = () => vulAan({ v: 5, ch: { naam: "Test" }, verhaal: "klaar", voortgang: { woud: 4, noviomagus: 2 }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } });
+  // speel een gevecht zoals in het spel: de speler kiest met zijn eigen toeval, de AI met kiesActie
+  const speel = (opzet, seed) => {
+    const g = maakGevecht(opzet), r = toeval(seed);
+    while (!g.klaar && g.log.length < 1500) {
+      const x = g.s[g.beurt];
+      doe(g, x.besturing === "speler" ? kiesActie({ ...g, rndAi: r }, x.id) : kiesActie(g, x.id));
+    }
+    return g;
+  };
+  let gelijk = 0, winsten = 0;
+  for (const [gebied, n] of [["noviomagus", 1], ["noviomagus", "vrij"], ["woud", "vrij"], ["noviomagus", { modus: "overleven" }], ["noviomagus", { modus: "missie", id: "legioen" }]]) {
+    for (let i = 0; i < 6; i++) {
+      const data = nieuw(), boek = grootboekVan(data);
+      const { lopend, antwoord } = begin(data, boek, gebied, n, 1000 + i);
+      const g = speel(antwoord.opzet, 50 + i);
+      // het spel rekent zelf
+      const eigen = metGrootboek(data, boek); soortVan(gebied, n).verwerk(eigen, uitkomstVan(g));
+      // de server speelt na
+      const r = beoordeel(lopend, boek, g.log);
+      if (JSON.stringify(r.boek) === JSON.stringify(grootboekVan(eigen))) gelijk++;
+      else faal(`scheidsrechter rekent anders dan het spel (${gebied} ${JSON.stringify(n)})`);
+      if (r.uitkomst.gewonnen) winsten++;
+    }
+  }
+  if (!winsten) faal("de scheidsrechter ziet nooit een overwinning");
+  const data = nieuw(), boek = grootboekVan(data);
+  const { lopend, antwoord } = begin(data, boek, "noviomagus", 1, 77);
+  const g = speel(antwoord.opzet, 3);
+  // vervalst: een actie van de tegenstander als speler, of acties weglaten
+  const eigen = g.log.filter((a) => a.wie === "a");
+  const gooi = (f, m) => { try { f(); faal(m); } catch (e) { if (!(e instanceof Ongeldig)) throw e; } };
+  gooi(() => beoordeel(lopend, boek, g.log.map((a, k) => (k === g.log.findIndex((x) => x.wie === "a") ? { ...a, wie: "zz" } : a))), "de scheidsrechter accepteert een actie van wie niet aan de beurt is");
+  // acties van de tegenstander in de log tellen niet: de server kiest ze zelf
+  if (beoordeel(lopend, boek, g.log.map((a) => (a.wie === "b" ? { ...a, type: "rust" } : a))).uitkomst.gewonnen !== uitkomstVan(g).gewonnen) faal("de scheidsrechter volgt de log van de tegenstander");
+  gooi(() => beoordeel(lopend, boek, eigen.slice(0, 2)), "de scheidsrechter accepteert een gevecht dat nog niet af is");
+  gooi(() => begin(data, boek, "noviomagus", 3, 1), "de scheidsrechter laat je een gevecht spelen dat nog dicht is");
+  gooi(() => begin(data, boek, "nergens", 0, 1), "de scheidsrechter kent een gebied dat niet bestaat");
+  gooi(() => begin(data, boek, "noviomagus", { modus: "missie", id: "draak" }, 1), "de scheidsrechter opent een missie te vroeg");
+  // een save met de hand aangepast telt niet: het grootboek beslist
+  const vals = { ...nieuw(), winst: 999, voortgang: { woud: 4, noviomagus: 4 } };
+  gooi(() => begin(vals, boek, "noviomagus", 3, 1), "de scheidsrechter gelooft de voortgang uit de save");
+  // opgeven = verlies, en een overleefrun stopt
+  const ob = { ...boek, overleven: { beste: 2, run: { golf: 5, hp: 20 } } };
+  const og = begin(data, ob, "noviomagus", { modus: "overleven" }, 9);
+  if (og.antwoord.opzet.strijders[0].hp !== 20) faal("overleven begint niet met het leven uit het grootboek");
+  const op = beoordeel(og.lopend, ob, null, { opgegeven: true });
+  if (op.boek.verlies !== ob.verlies + 1 || op.boek.overleven.run || op.boek.overleven.beste !== 4) faal("opgeven telt niet goed");
+  console.log(`  scheidsrechter: ${gelijk}/30 gevechten nagespeeld met dezelfde beloning als het spel`);
 }
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

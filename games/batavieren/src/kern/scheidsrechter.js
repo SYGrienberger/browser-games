@@ -1,0 +1,48 @@
+// De server als scheidsrechter, vanuit het spel (de server zelf: worker/scheidsrechter.js).
+//
+//   start(gebied, n)  -> { id, opzet, bron } van de server, of null: dan speel je zonder (offline,
+//                        geen code, demo, of de server vindt dat je dit gevecht nog niet mag).
+//                        Het gevecht telt dan wel in je eigen save, maar niet op de ranglijst.
+//   klaar(id, log, { opgegeven })   meldt de uitslag; de server speelt het gevecht na.
+//
+// Een melding die niet aankomt (verbinding weg), blijft bewaard en gaat mee bij het volgende
+// gevecht. Anders telt de server het open gevecht als opgegeven.
+import { api, wolk, save, DEMO } from "./opslag.js";
+import { instelling } from "./instellingen.js";
+
+const OPEN = "batavieren-melding";
+const WACHT = 2500;          // zo lang wachten we op de server voordat we zonder beginnen
+
+async function stuur(m) {
+  const code = wolk.code(); if (!code) return;
+  try {
+    const r = await api("gevecht/klaar", { methode: "POST", code, data: { ...m, lijst: instelling("ranglijst") }, keepalive: true });
+    localStorage.removeItem(OPEN);
+    return r;
+  } catch (e) {
+    // 409/422: de server kent dit gevecht niet (meer) of keurt het af; opnieuw sturen helpt niet
+    if (/loopt niet|klopt niet|niet afgelopen|Geen acties/.test(e.message)) localStorage.removeItem(OPEN);
+    throw e;
+  }
+}
+
+export const scheidsrechter = {
+  async start(gebied, n) {
+    const code = wolk.code();
+    if (DEMO || !code || !save) return null;
+    const ctrl = new AbortController(), klok = setTimeout(() => ctrl.abort(), WACHT);
+    try {
+      const open = localStorage.getItem(OPEN);
+      if (open) await stuur(JSON.parse(open)).catch(() => {});
+      return await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
+    } catch { return null; }
+    finally { clearTimeout(klok); }
+  },
+  // stuurt de melding op de achtergrond; geeft { uitkomst, weg } van de server (of null)
+  klaar(id, log, { opgegeven = false } = {}) {
+    if (!id) return Promise.resolve(null);
+    const m = { id, acties: log, opgegeven };
+    localStorage.setItem(OPEN, JSON.stringify(m));
+    return stuur(m).catch(() => null);
+  },
+};

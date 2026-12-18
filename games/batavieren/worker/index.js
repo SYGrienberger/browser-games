@@ -8,6 +8,12 @@
 //   GET  /api/spel     (X-Code: <code>)  -> { data, t }
 //   PUT  /api/spel     (X-Code) { data, lijst } -> { t }   (lijst: false = niet op de ranglijst)
 //   GET  /api/ranglijst?soort=sterk|actief&ik=<pid> -> { spelers, ik, totaal, nu }
+//   POST /api/gevecht        (X-Code) { gebied, n, data }        -> { id, opzet, bron }
+//   POST /api/gevecht/klaar  (X-Code) { id, acties, opgegeven }  -> { uitkomst, weg }
+//
+// Gevechten: de server is scheidsrechter (worker/scheidsrechter.js). Hij deelt elk gevecht uit
+// met een eigen seed, speelt het na afloop na met de acties van de speler en houdt in een
+// grootboek bij wat er echt gewonnen is. De ranglijst kijkt naar dat grootboek, niet naar de save.
 //
 // De ranglijst is één Durable Object (Ranglijst) met een SQLite-tabel: bij elke PUT zet de server
 // een samenvatting van de save erin (naam, uiterlijk, uitrusting, overwinningen, laatst actief).
@@ -16,10 +22,13 @@
 // Tegen valsspelen (de save komt van de speler zelf, dus de server kan niet alles controleren):
 // - schrijven (POST/PUT) mag alleen vanaf de eigen site (Origin);
 // - per speler maximaal SCHRIJF_PER_MIN keer opslaan per minuut;
+// - overwinningen en voortgang op de ranglijst komen uit het grootboek: alleen gevechten die de
+//   server zelf heeft nagespeeld tellen (een oude save telt één keer mee als beginstand);
 // - op de ranglijst kom je pas als je de stad in mag (de baas van het woud verslagen), en daar
 //   stijg je hooguit een paar overwinningen per minuut sinds je code bestaat;
 // - namen: alleen letters, cijfers en een paar leestekens, zonder scheldwoorden.
 import { DurableObject } from "cloudflare:workers";
+import { begin, beoordeel, grootboekVan, uniekeIn, Ongeldig } from "./scheidsrechter.js";
 
 const MAX = 100_000;   // bytes; een save is een paar kB
 const SCHRIJF_PER_MIN = 30;
@@ -48,9 +57,13 @@ class Fout extends Error { constructor(status, bericht) { super(bericht); this.s
 export class Speler extends DurableObject {
   // Fouten gaan als waarde terug: eigen eigenschappen van een Error overleven RPC niet.
   async call(methode, ...args) {
-    if (!["maak", "lees", "schrijf"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
+    if (!["maak", "lees", "schrijf", "begin", "klaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
     try { return { ok: await this[methode](...args) }; }
-    catch (e) { if (e instanceof Fout) return { err: { status: e.status, bericht: e.message } }; throw e; }
+    catch (e) {
+      if (e instanceof Fout) return { err: { status: e.status, bericht: e.message } };
+      if (e instanceof Ongeldig) return { err: { status: 422, bericht: e.message } };
+      throw e;
+    }
   }
   async maak(token) {
     if (await this.ctx.storage.get("meta")) throw new Fout(409, "Bestaat al.");
@@ -76,7 +89,42 @@ export class Speler extends DurableObject {
     this.keer.push(t);
     await this.ctx.storage.put("spel", { json, t });
     const meta = await this.ctx.storage.get("meta");
-    return { t, sinds: meta?.sinds ?? t };
+    return { t, sinds: meta?.sinds ?? t, boek: await this.boek(JSON.parse(json)) };
+  }
+
+  // Het grootboek: wat de server zelf heeft zien winnen. Bestaat het nog niet (een speler van
+  // voor de scheidsrechter), dan telt de save één keer als beginstand.
+  async boek(data) {
+    let boek = await this.ctx.storage.get("boek");
+    if (!boek && data) { boek = grootboekVan(data); await this.ctx.storage.put("boek", boek); }
+    return boek ?? null;
+  }
+
+  // Een nieuw gevecht. Staat er nog een open, dan telt dat als opgegeven (wie een verloren
+  // gevecht afbreekt, verliest het toch).
+  async begin(token, data, gebied, n) {
+    await this.controleer(token);
+    if (!data?.ch) throw new Fout(400, "Geen strijder in de data.");
+    let boek = await this.boek(data);
+    const oud = await this.ctx.storage.get("lopend");
+    if (oud) boek = beoordeel(oud, boek, null, { opgegeven: true }).boek;
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    const { lopend, antwoord } = begin(data, boek, gebied, n, seed);
+    const id = randomHex(8);
+    await this.ctx.storage.put({ boek, lopend: { ...lopend, id } });
+    return { id, ...antwoord };
+  }
+
+  // Het gevecht is klaar: naspelen en het grootboek bijwerken.
+  async klaar(token, id, acties, opgegeven) {
+    await this.controleer(token);
+    const lopend = await this.ctx.storage.get("lopend");
+    if (!lopend || lopend.id !== id) throw new Fout(409, "Dat gevecht loopt niet (meer).");
+    const r = beoordeel(lopend, await this.boek(lopend.save), acties, { opgegeven });
+    await this.ctx.storage.put("boek", r.boek);
+    await this.ctx.storage.delete("lopend");
+    const spel = await this.ctx.storage.get("spel"), meta = await this.ctx.storage.get("meta");
+    return { uitkomst: r.uitkomst, boek: r.boek, uniek: uniekeIn(r.nieuw), data: spel ? JSON.parse(spel.json) : lopend.save, sinds: meta?.sinds ?? Date.now() };
   }
 }
 
@@ -118,9 +166,11 @@ function verfVan(data) {
   }
   return v;
 }
-export function samenvatting(data) {
+// boek: het grootboek van de server (worker/scheidsrechter.js); daaruit komen overwinningen en voortgang.
+export function samenvatting(data, boek = null) {
   const ch = data?.ch; if (!ch || typeof ch !== "object") return null;
   const naam = schoneNaam(ch.naam); if (!naam) return null;
+  if (boek) data = { ...data, winst: boek.winst, verlies: boek.verlies, voortgang: boek.voortgang };
   // pas op de lijst als je de stad in mag (zoals GEBIED.noviomagus.open in het spel)
   if (!(getal(data.voortgang?.woud, 99) >= STAD_VANAF)) return null;
   return {
@@ -141,7 +191,22 @@ export class Ranglijst extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spelers (pid TEXT PRIMARY KEY, naam TEXT NOT NULL, winst INTEGER NOT NULL, verlies INTEGER NOT NULL, t INTEGER NOT NULL, info TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS op_winst ON spelers (winst DESC, t DESC);
-      CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);`);
+      CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);
+      CREATE TABLE IF NOT EXISTS uniek (basis TEXT PRIMARY KEY, pid TEXT NOT NULL, t INTEGER NOT NULL);`);
+  }
+  // Een uniek item (er bestaat er maar één): wie het eerst komt, krijgt het. true = van jou.
+  claim(basis, pid) {
+    this.sql.exec("INSERT OR IGNORE INTO uniek (basis, pid, t) VALUES (?, ?, ?)", basis, pid, Date.now());
+    return this.sql.exec("SELECT pid FROM uniek WHERE basis = ?", basis).one().pid === pid;
+  }
+  // Op de lijst draag je alleen unieke items die echt van jou zijn.
+  eigenUniek(pid, aan) {
+    const r = { ...aan };
+    for (const [slot, basis] of Object.entries(r)) {
+      const rij = this.sql.exec("SELECT pid FROM uniek WHERE basis = ?", basis).toArray()[0];
+      if (rij && rij.pid !== pid) delete r[slot];
+    }
+    return r;
   }
   // s = samenvatting(save), of null om de speler van de lijst te halen; sinds = wanneer de code
   // gemaakt is
@@ -153,7 +218,7 @@ export class Ranglijst extends DurableObject {
     const oud = this.sql.exec("SELECT winst, t FROM spelers WHERE pid = ?", pid).toArray()[0];
     const minuten = (t) => Math.max(0, Math.floor((Date.now() - t) / 60_000));
     const max = oud ? oud.winst + WINST_START + WINST_PER_MIN * minuten(oud.t) : WINST_START + WINST_PER_MIN * minuten(sinds);
-    s = { ...s, winst: Math.min(s.winst, max) };
+    s = { ...s, winst: Math.min(s.winst, max), info: { ...s.info, aan: this.eigenUniek(pid, s.info.aan) } };
     this.sql.exec(`INSERT INTO spelers (pid, naam, winst, verlies, t, info) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT (pid) DO UPDATE SET naam = excluded.naam, winst = excluded.winst, verlies = excluded.verlies, t = excluded.t, info = excluded.info`,
       pid, s.naam, s.winst, s.verlies, Date.now(), JSON.stringify(s.info));
@@ -232,11 +297,27 @@ async function api(req, env, pad, ctx) {
       let data, lijst;
       try { ({ data, lijst } = JSON.parse(tekst)); } catch { throw new Fout(400, "Ongeldige JSON."); }
       if (!data || typeof data !== "object" || !data.ch) throw new Fout(400, "Geen strijder in de data.");
-      const { t, sinds } = await alsSpeler(env, c, code, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(data)));
+      const { t, sinds, boek } = await alsSpeler(env, c, code, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(data)));
       // pas na een geldige code: de ranglijst bijwerken (op de achtergrond)
-      if (env.RANGLIJST) ctx.waitUntil(pidVan(c.id).then((pid) => ranglijst(env).bij(pid, lijst === false ? null : samenvatting(data), sinds)).catch(() => {}));
+      if (env.RANGLIJST) ctx.waitUntil(pidVan(c.id).then((pid) => ranglijst(env).bij(pid, lijst === false ? null : samenvatting(data, boek), sinds)).catch(() => {}));
       return json({ t });
     }
+  }
+  if (pad === "/api/gevecht" || pad === "/api/gevecht/klaar") {
+    if (req.method !== "POST") throw new Fout(405, "Alleen POST.");
+    const c = leesCode(req.headers.get("X-Code"));
+    if (!c) throw new Fout(401, "Geen geldige code.");
+    const tekst = await req.text();
+    if (tekst.length > MAX) throw new Fout(413, "Te veel data.");
+    let b;
+    try { b = JSON.parse(tekst); } catch { throw new Fout(400, "Ongeldige JSON."); }
+    if (pad === "/api/gevecht") return json(await roep(env, c.id, "begin", c.token, b.data, b.gebied, b.n));
+    const r = await roep(env, c.id, "klaar", c.token, String(b.id ?? ""), b.acties, !!b.opgegeven);
+    // unieke items: wie het eerst komt; de rest geeft het spel terug (weg)
+    const pid = await pidVan(c.id), weg = [];
+    for (const basis of r.uniek) if (!(await ranglijst(env).claim(basis, pid))) weg.push(basis);
+    if (env.RANGLIJST && b.lijst !== false) ctx.waitUntil(ranglijst(env).bij(pid, samenvatting(r.data, r.boek), r.sinds).catch(() => {}));
+    return json({ uitkomst: r.uitkomst, weg });
   }
   if (pad === "/api/ranglijst" && req.method === "GET") {
     const q = new URL(req.url).searchParams, ik = q.get("ik");

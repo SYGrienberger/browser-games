@@ -2,20 +2,19 @@
 // en als laatste de baas, Gerulf Wolfshoofd. Wie hem verslaat, gaat met de ronselaar mee naar
 // Noviomagus (gebied 2). Alle teksten staan in data/verhaal.js. Het kamp van je stam ligt hier
 // aan de rivier; vrij spel kan na de proloog.
-import { BOS, BAAS, WOUD, bosman, RONSELAAR } from "../verhaal.js";
-import { lookUitrusting } from "../../spel/winkel.js";
+import { BOS, BAAS, RONSELAAR } from "../verhaal.js";
+import regels from "./woud.regels.js";
 import { POSES } from "../../spel/figuur.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 import { el, wait, tween, ease } from "../../kern/dom.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
-import { vrijTegen } from "../vrijspel.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
-const v = (save) => save.voortgang.woud;      // volgende gevecht; WOUD.length = baas verslagen
 
+// wie je tegenkomt en wat het oplevert staat in woud.regels.js (ook voor de server); hier het beeld
 export default {
-  id: "woud",
+  ...regels,
   thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD", baasNaam: "De baas van het woud",
   // het kamp van je stam, aan de rivier
   kamp: {
@@ -25,20 +24,7 @@ export default {
     // staand: welk stukje van het kamp de tegel van een plek toont (anders rond het bordje)
     beeld: { training: [80, 200] },
   },
-  verhaal: WOUD, herhaal: 1,                          // de proloog (0) speel je niet opnieuw
-  stand: v,
-  open: () => true,
-  klaar: (save) => v(save) >= WOUD.length,
-  // vrij spel: vechters uit het woud, ongeveer zo sterk als Ansgar en Lucius
-  vrij: { niveau: { hp: 54, sta: 55, kracht: 4, beh: 5, pantser: 0, charisma: 2 }, beloning: 12 },
-  vrijOpen: (save) => v(save) >= 1,
-  baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   bg: (n) => (n === 2 || n === 0 ? "/bg/bos2.webp" : "/bg/bos1.webp"),
-  tegen(save, n) {
-    if (n === "vrij") return vrijTegen(save, this);
-    return n === 0 ? { ...bosman(save, (aan) => lookUitrusting(save, aan)), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n];
-  },
-  volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
   ladder(save) { return verhaalLadder(this, save); },
   // het woud zegt de struiken wat als het "publiek" reageert
   publiekTekst: () => BOS.struiken[Math.floor(Math.random() * BOS.struiken.length)],
@@ -50,23 +36,20 @@ export default {
   },
 
   async uitslag(ctx, gewonnen) {
-    const { save, n, T } = ctx;
+    const { save, n } = ctx;
     if (n === 0) return bosEinde(ctx, gewonnen);
     if (n === "vrij") return vrijUitslag(ctx, gewonnen);
-    const eerste = n === v(save);
-    if (gewonnen && T.baas && eerste) return baasEinde(ctx);
-    if (gewonnen && eerste) await zegNa(ctx);
-    const buit = gewonnen ? (eerste ? T.beloning : Math.round(T.beloning / 2)) : 3;
-    save.goud += buit;
-    if (gewonnen) { save.winst++; if (eerste) save.voortgang.woud++; } else save.verlies++;
+    const r = this.verwerk(save, n, ctx.uit);
+    if (r.baas) return baasEinde(ctx);
     bewaar();
+    if (gewonnen && r.eerste) await zegNa(ctx);
     const verder = this.volgende(save);
     ctx.uitslag({
-      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${buit} sestertii` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
+      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
       knoppen: [
-        gewonnen && eerste && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
+        gewonnen && r.eerste && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
         // verloren, of een gevecht (bv. de baas) dat je al eerder won: meteen nog een keer
-        !gewonnen || !eerste ? ["⚔ Nog een keer", () => ga("gevecht", "woud", n), true] : null,
+        !gewonnen || !r.eerste ? ["⚔ Nog een keer", () => ga("gevecht", "woud", n), true] : null,
         ["🗺 Naar de kaart", () => ga("reis")],
         ["⛺ Naar het kamp", () => ga("kamp", "woud")],
       ],
@@ -97,6 +80,7 @@ async function prolooggevecht(ctx) {
 async function bosEinde(ctx, gewonnen) {
   const { save, F, V, T, stage } = ctx;
   V.vlug = false; ctx.verberg();
+  const r = regels.verwerk(save, 0, ctx.uit); bewaar();
   if (!gewonnen) {
     await V.zeg(BOS.zwart);
     const zwart = el("div", { className: "zwart" }); zwart.style.opacity = 0; stage.append(zwart);
@@ -122,13 +106,13 @@ async function bosEinde(ctx, gewonnen) {
   await V.zeg(BOS.kamp);
   await V.zeg(BOS.dreiging);
   V.stop(); V.weg(); ctx.overslaan.remove();
-  save.goud += T.beloning; save.verhaal = "klaar"; save.voortgang.woud = Math.max(v(save), 1); bewaar();
-  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${T.beloning} sestertii`, knoppen: [["Naar het kamp", () => ga("kamp", "woud"), true]] });
+  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${r.buit} sestertii`, knoppen: [["Naar het kamp", () => ga("kamp", "woud"), true]] });
 }
 
 // ---- de baas is dood; de toeschouwer in de struiken blijkt een ronselaar
 async function baasEinde(ctx) {
   const { save, F, V, T } = ctx;
+  save.plek = "woud"; bewaar();      // de beloning is al verwerkt (regels.verwerk)
   V.vlug = false; ctx.verberg();
   naarPose(F.a, "staan", 500);
   await V.zeg(BAAS.dood);
@@ -141,7 +125,6 @@ async function baasEinde(ctx) {
   naarPose(c, "juich", 300); await V.zeg(BAAS.bod1); naarPose(c, "staan", 300);
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
-  save.goud += T.beloning; save.winst++; save.voortgang.woud = WOUD.length; save.plek = "woud"; bewaar();
   ctx.uitslag({
     titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii`, feest: 60,
     knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true]],

@@ -1,0 +1,26 @@
+// Gebied 2, Noviomagus: wie je tegenkomt in de arena en wat het oplevert (zonder beeld; zie
+// noviomagus.js). Ook gebruikt door de server (worker/scheidsrechter.js).
+import { STAD } from "../verhaal.js";
+import { vrijTegen } from "../vrijspel.js";
+import { verhaalVerwerk, vrijVerwerk, publiekBonus } from "./beloning.js";
+
+const v = (save) => save.voortgang.noviomagus;     // aantal verhaalgevechten gewonnen (STAD.length = kampioen)
+
+export default {
+  id: "noviomagus",
+  verhaal: STAD, stand: v,
+  open: (save) => save.voortgang.woud >= 4,
+  klaar: (save) => v(save) >= STAD.length,
+  // vrij spel: gladiatoren ongeveer zo sterk als Gerulf Wolfshoofd, de baas van het woud
+  vrij: { niveau: { hp: 72, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4 }, beloning: 36 },
+  vrijOpen: (save) => v(save) >= 1,
+  // de arena wordt groter naarmate je verder komt
+  baan: (save, n) => (n === "vrij" ? 11 : [9, 11, 11, 13][n] ?? 11),
+  tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : STAD[n]; },
+  volgende: (save) => (v(save) < STAD.length ? v(save) : null),
+  verwerk(save, n, uit) {
+    const bonus = publiekBonus(uit);
+    if (n === "vrij") return vrijVerwerk(this, save, uit.gewonnen, bonus);
+    return verhaalVerwerk(this, save, n, uit.gewonnen, { troost: 5, bonus });
+  },
+};

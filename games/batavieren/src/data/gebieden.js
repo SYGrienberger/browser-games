@@ -1,8 +1,9 @@
 // Alle gebieden van het spel. De plek op de reiskaart (positie, naam, tekst, nummer) staat in
 // data/kaart.js onder hetzelfde id; hier staat de spellogica. Een nieuw gebied toevoegen:
 //   1. zet het op de kaart: een plek in PLEKKEN en een pad in PADEN (data/kaart.js);
-//   2. maak data/gebied/<id>.js (kopieer woud.js of noviomagus.js) en haal het uit later.js;
-//   3. zet het in de lijst GEBIEDEN hieronder;
+//   2. maak data/gebied/<id>.regels.js (wie, baan, beloning: ook voor de server) en data/gebied/<id>.js
+//      (het beeld; kopieer woud.js of noviomagus.js) en haal het uit later.js;
+//   3. zet het in de lijst GEBIEDEN hieronder en de regels in REGELS (data/gevechten.js);
 //   4. hoort er een getal bij in save.voortgang, zet dan een standaard in kern/opslag.js (migreer).
 //
 // Een gebied:
@@ -30,7 +31,8 @@
 //   ladder(save)                   gevechten voor het kaartpaneel: [{ n, naam, status: "gehad"|"nu"|"dicht", baas, knop }]
 //   volgende(save)                 nummer van het volgende gevecht (null als er geen is)
 //   intro(ctx)                     (optioneel) eigen opening; anders ctx.standaardIntro() (zie schermen/gevecht.js)
-//   uitslag(ctx, gewonnen)         beloning, voortgang en wat er daarna gebeurt
+//   verwerk(save, n, uit)          (in <id>.regels.js) de beloning en voortgang; dezelfde functie op de server
+//   uitslag(ctx, gewonnen)         wat er daarna in beeld gebeurt (roept verwerk aan met ctx.uit)
 import woud from "./gebied/woud.js";
 import noviomagus from "./gebied/noviomagus.js";
 import { LATER } from "./gebied/later.js";

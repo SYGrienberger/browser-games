@@ -1,6 +1,6 @@
 // Wat elk verhaalgebied deelt: de ladder op de kaart (vier verhaalgevechten + vrij spel), de
 // regels die een tegenstander zegt nadat je hem voor het eerst verslaat, en het vrije spel.
-import { vrijTegen, vrijStand } from "../vrijspel.js";
+import { vrijTegen } from "../vrijspel.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 
@@ -39,16 +39,14 @@ export async function vrijIntro(ctx) {
   await ctx.aankondiging("VRIJ SPEL", `${T.naam} · ${T.titel}`, 1200, 10);
 }
 
-export function vrijUitslag(ctx, gewonnen, bonus = 0) {
-  const { save, T, gebied: G } = ctx;
-  const stand = vrijStand(save, G.id);
-  const buit = gewonnen ? T.beloning + bonus : 3;
-  save.goud += buit; stand.p++;
-  if (gewonnen) { save.winst++; stand.w++; } else save.verlies++;
+// (de beloning zelf: G.verwerk, zie gebied/beloning.js)
+export function vrijUitslag(ctx, gewonnen) {
+  const { save, gebied: G } = ctx;
+  const { buit, bonus, stand } = G.verwerk(save, "vrij", ctx.uit);
   bewaar();
   ctx.uitslag({
     titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN",
-    sub: gewonnen ? `+${T.beloning} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}` : "+3 sestertii. De volgende is misschien makkelijker.",
+    sub: gewonnen ? `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}` : "+3 sestertii. De volgende is misschien makkelijker.",
     feest: gewonnen ? 40 : 0,
     knoppen: [
       ["⚔ Volgende tegenstander", () => ga("gevecht", G.id, "vrij"), true],
