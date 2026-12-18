@@ -96,7 +96,7 @@ Op een computer vult het spel het venster zo breed als de hoogte toelaat (16:9; 
 
 ## Lettertypes en icoontjes
 - Twee lettertypes, als CSS-variabelen in `src/style.css`: `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans, variabel 400–700: alles wat je leest). Ander lettertype = één regel aanpassen. Beide in `public/fonts` met hun OFL-licentie.
-- De actiebalk van het kamp heeft alleen icoontjes; de naam staat in de tooltip (`knop("", …, { icoon, titel })`). Bordjes op het podium kunnen ook een icoon krijgen: `bordje(stage, naam, xy, klik, { icoon: "hamer" })`.
+- De actiebalk van het kamp en de rail (winkelafdelingen, ranglijst) hebben alleen icoontjes; de naam staat in de tooltip (`knop("", …, { icoon, titel })`). Bordjes op het podium kunnen ook een icoon krijgen: `bordje(stage, naam, xy, klik, { icoon: "hamer" })`.
 - Schermen zonder podium (karaktermaker, Meer) krijgen staand dezelfde houten balk bovenin: `kopbalk({ terug, titel })` uit `ui/kopbalk.js` (terug, titel, geld, menu ☰). Zo heeft elk scherm staand dezelfde navigatie.
 - Titelscherm (`schermen/titel.js`): logo met lint op het podium, je strijder tegenover je volgende tegenstander (of een legionair), één grote startknop en icoontjes. Staand komt eronder een kaartje (`.alleenstaand`, het tegendeel van `.liggend`).
 

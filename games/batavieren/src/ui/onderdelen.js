@@ -70,7 +70,7 @@ export function lijstrij({ voor = null, tekst, sub = null, na = null, onclick = 
 
 // De rail: afdelingen onder elkaar met een icoon, rechts in beeld. lijst: [{ id, kort, naam, icoon }]
 export const rail = (lijst, actief, kies) => el("nav", { className: "railknoppen" }, ...lijst.map((a) =>
-  el("button", { className: a.id === actief ? "on" : "", title: a.naam ?? a.kort, onclick: () => kies(a.id) }, icoon(a.icoon ?? a.id, 2), el("small", { textContent: a.kort }))));
+  el("button", { className: a.id === actief ? "on" : "", title: a.naam ?? a.kort, ariaLabel: a.naam ?? a.kort, onclick: () => kies(a.id) }, icoon(a.icoon ?? a.id, 2))));
 
 // ------------------------------------------------------------------ bordjes en badges
 

@@ -104,6 +104,9 @@ html:not(.app) .wrap {
   font: calc(var(--pix) * 0.72)/1 var(--font-pix); color: #e8d6b0; background: #3a2620; border: 2px solid var(--donker); border-radius: 6px; box-shadow: inset 0 -3px #0005; }
 .railknoppen button:hover { background: #4a3226; }
 .railknoppen button .px { height: calc(var(--knop) * 0.34); width: auto; image-rendering: pixelated; }
+/* alleen icoontjes (de naam staat in de tooltip): vierkante knoppen met een groter icoon */
+.railknoppen button { width: calc(var(--knop) * 0.95); min-height: calc(var(--knop) * 0.95); }
+.railknoppen button .px { height: calc(var(--knop) * 0.5); max-width: 80%; object-fit: contain; }
 .railknoppen button.on { background: linear-gradient(#f0c040, #b8862a); color: var(--donker); border-color: #5a3a10; }
 
 /* ---- panelen en vensters --------------------------------------------------- */
@@ -288,7 +291,8 @@ html.staand .zone.links > .titelbord small { white-space: nowrap; }
 html.staand .ui > .onder { display: flex !important; flex-wrap: wrap; align-items: stretch; align-content: flex-end; }
 html.staand .ui > .onder > .knop { flex: 1 1 40%; }
 html.staand .zone.rail { flex-direction: row; justify-content: center; align-items: center; }
-html.staand .zone.rail .railknoppen { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+html.staand .zone.rail .railknoppen { flex-direction: row; flex-wrap: nowrap; justify-content: center; max-width: 100%; }
+html.staand .zone.rail .railknoppen button { flex: 1 1 0; min-width: 0; width: auto; max-width: var(--knop); min-height: var(--knop); }
 html.staand .zijpaneel { width: 100%; margin: 0; }
 html.staand .stage { box-shadow: 0 6px 24px 4px #000c; }
 html.staand .titelbord { max-width: 100%; min-width: 0; }
