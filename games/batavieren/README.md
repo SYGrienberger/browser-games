@@ -94,6 +94,11 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 
 Op een computer vult het spel het venster zo breed als de hoogte toelaat (16:9; `#app` en `.top` in `style.css`). Knoppen en tekst groeien mee met het beeld: `html:not(.app) .wrap` zet de maten (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) in `cqh` met een hoge bovengrens (`ui/ui.css`). Gebruik in nieuwe onderdelen die variabelen in plaats van vaste pixels, dan schaalt het vanzelf mee.
 
+## Lettertypes en icoontjes
+- Twee lettertypes, als CSS-variabelen in `src/style.css`: `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans, variabel 400–700: alles wat je leest). Ander lettertype = één regel aanpassen. Beide in `public/fonts` met hun OFL-licentie.
+- De actiebalk van het kamp heeft alleen icoontjes; de naam staat in de tooltip (`knop("", …, { icoon, titel })`). Bordjes op het podium kunnen ook een icoon krijgen: `bordje(stage, naam, xy, klik, { icoon: "hamer" })`.
+- Titelscherm (`schermen/titel.js`): logo met lint op het podium, je strijder tegenover je volgende tegenstander (of een legionair), één grote startknop en icoontjes. Staand komt eronder een kaartje (`.alleenstaand`, het tegendeel van `.liggend`).
+
 ## Staand spelen (telefoon rechtop)
 
 Op een telefoon werkt het liggend én staand (`html.staand`, zie `kern/app.js`). Staand komt bovenin een houten **balk** met wat er in de zones links en rechts staat (titel, geld, knoppen, menu), daaronder het beeld over de hele breedte (er staat niets overheen) en daaronder alles wat je bedient. Het podium meet waar het beeld komt via de lege zone `beeld` (`podium.js` zet `--balk-h`, `--beeld-h` en `--podium-h`); elk scherm met de vaste indeling doet dat vanzelf (`ui/ui.css`, blok "Staand"). In de balk zie je van een titel als "NOVIOMAGUS · DE MARKT" alleen het deel vóór de `·`.

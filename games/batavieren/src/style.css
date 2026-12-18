@@ -1,5 +1,8 @@
 @font-face { font-family: "PS2P"; src: url(/fonts/press-start-2p.woff2) format("woff2"); font-display: block; }
-:root { --font-pix: PS2P, monospace; --font-tekst: system-ui, sans-serif; }
+/* Pixelify Sans is een variabel lettertype: één bestand voor alle diktes */
+@font-face { font-family: "Pixelify"; src: url(/fonts/pixelify-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* --font-pix: koppen, knoppen en bordjes; --font-tekst: alles wat je leest */
+:root { --font-pix: PS2P, monospace; --font-tekst: Pixelify, system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #1c1210; color: #f3e6cc; font: 15px/1.45 var(--font-tekst); }
 button { font: 10px var(--font-pix); color: #f3e6cc; background: #4a2e22; border: 3px solid #2b1b17; border-radius: 4px; padding: 9px 12px; cursor: pointer; box-shadow: inset 0 -3px #0005; }
@@ -8,11 +11,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 button.on, button.hoofd { background: #b8323a; color: #fff; }
 button.hoofd:hover:not(:disabled) { background: #cf3d46; }
 
-.top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 72px 0 18px; max-width: max(1316px, calc((100dvh - 76px) * 16 / 9 + 36px)); margin: auto; }
+.top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 72px 0 18px; max-width: max(1316px, calc((100dvh - 86px) * 16 / 9 + 36px)); margin: auto; }
 .logo { font: 13px var(--font-pix); color: #e8b830; text-decoration: none; letter-spacing: 1px; }
 .logo span { color: #c9b48e; font-size: 9px; margin-left: 6px; }
 /* een groot scherm: zo breed als de hoogte toelaat (het podium past altijd in het venster) */
-#app { max-width: max(1316px, calc((100dvh - 76px) * 16 / 9 + 36px)); margin: auto; padding: 0 18px 30px; }
+#app { max-width: max(1316px, calc((100dvh - 86px) * 16 / 9 + 36px)); margin: auto; padding: 0 18px 30px; }
 
 /* ---- het podium: 640×360 logische pixels, geschaald naar de breedte */
 .podium { position: relative; margin: 0 auto; }
@@ -45,11 +48,16 @@ button.hoofd:hover:not(:disabled) { background: #cf3d46; }
 @keyframes schud { 25% { translate: -4px 2px; } 50% { translate: 3px -2px; } 75% { translate: -2px 1px; } }
 
 /* titel */
-.titel { position: absolute; left: 0; right: 0; top: 34px; text-align: center; color: #e8b830; font-size: 30px; line-height: 1.25; text-shadow: 3px 3px #2b1b17, -2px 0 #2b1b17, 0 -2px #2b1b17, 2px 0 #2b1b17; }
-.titel small { display: block; font-size: 11px; color: #fff; }
-.sub { position: absolute; left: 0; right: 0; top: 112px; text-align: center; font-size: 8px; color: #fff; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17; }
-.kaart { position: absolute; right: 26px; top: 168px; width: 240px; background: #2a1a15ee; border: 3px solid #2b1b17; border-radius: 4px; padding: 12px; font-size: 7px; line-height: 1.8; color: #f3e6cc; }
-.kaart b { color: #e8b830; font-size: 9px; display: block; margin-bottom: 4px; }
+/* titelscherm (schermen/titel.js): logo met zwaarden en een rood lint, waas voor de leesbaarheid */
+.titelwaas { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0f0806cc, #0f080600 42%), radial-gradient(ellipse at 50% 60%, #0000 55%, #0f080699); }
+.titellogo { position: absolute; left: 0; right: 0; top: 24px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.titellogo-kop { display: flex; align-items: center; gap: 14px; }
+.titellogo h1 { margin: 0; font: 34px/1 var(--font-pix); letter-spacing: 1px; color: #f6c945; background: linear-gradient(#fff0a8 10%, #f4c23c 50%, #c8761a 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 -3px 0 #2b1b17) drop-shadow(3px 0 0 #2b1b17) drop-shadow(-3px 0 0 #2b1b17) drop-shadow(0 3px 0 #2b1b17) drop-shadow(0 5px 0 #0009); }
+.titellogo-zw { width: 30px; height: 30px; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 #0009); }
+.titellogo-lint { margin-top: 14px; padding: 2px; background: #3a0e10; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%); filter: drop-shadow(0 3px 0 #0008); }
+.titellogo-lint span { display: block; padding: 7px 30px 6px; font: 10px var(--font-pix); letter-spacing: 1px; color: #fff3d0; background: linear-gradient(#cc3a42, #9a242c); box-shadow: inset 0 2px #ffffff30, inset 0 -2px #0004;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%, 11px 50%); text-shadow: 1px 1px #3a0e10; }
 .menu { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 .menu button { font-size: 12px; padding: 14px 18px; }
 

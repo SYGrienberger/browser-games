@@ -71,11 +71,12 @@ registreer("kamp", (id = null) => {
     const kapotte = stuk();
     kapotChip.replaceChildren(kapotte.length ? chip(`Kapot: ${kapotte.join(", ")}`, "rood", "Laat het repareren bij de smid") : "");
     zet(ui.onder,
-      volgende ? knop(volgende.baas ? "Baas" : "Verhaal", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", sub: volgende.naam, klas: "breed" }) : null,
-      vrij ? knop("Vrij spel", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", sub: `${vrij.beloning} sestertii`, titel: vrij.naam }) : null,
-      knop("Training", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend" }),
-      knop("Uiterlijk", () => ga("maker"), { icoon: "gezicht" }),
-      knop("Kaart", () => ga("reis"), { icoon: "kaart" }));
+      // alleen icoontjes: de naam staat in de tooltip, spelers klikken zelf rond
+      volgende ? knop("", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}` }) : null,
+      vrij ? knop("", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)` }) : null,
+      knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend", titel: "Training" }),
+      knop("", () => ga("maker"), { icoon: "gezicht", titel: "Uiterlijk" }),
+      knop("", () => ga("reis"), { icoon: "kaart", titel: "Kaart" }));
   }
   function teken() {
     for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", k === open);
