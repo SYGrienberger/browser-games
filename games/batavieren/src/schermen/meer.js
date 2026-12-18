@@ -7,6 +7,7 @@ import { instelling, zet, tril } from "../kern/instellingen.js";
 import { portret, lookSpeler } from "../kern/podium.js";
 import { GEBIEDEN, ranglijstOpen } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
+import { kopbalk } from "../ui/kopbalk.js";
 import { knop, lijstrij, schakelaar, icoon } from "../ui/onderdelen.js";
 
 const UITLEG = [
@@ -32,7 +33,7 @@ function maakMeer({ terug, venster = false }) {
   const kop = el("div", { className: "meerkop" },
     knop("Terug", terug, { icoon: "terug", klas: "terugknop" }),
     el("div", { className: "vaandelkop", textContent: "MEER" }));
-  pagina.append(kop);
+  pagina.append(...[venster ? null : kopbalk({ terug, titel: "MEER" }), kop].filter(Boolean));
   const blok = (titel, ...k) => el("section", { className: "romeins" }, titel ? el("h2", { textContent: titel }) : null, ...k);
   const rij = (ic, tekst, sub, actie) => lijstrij({ voor: icoon(ic, 2), tekst, sub, na: "›", onclick: actie, klas: "meerrij" });
 

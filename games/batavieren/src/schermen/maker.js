@@ -6,6 +6,7 @@ import { lookVan } from "../kern/podium.js";
 import { SKINS, LENGTE, BUIK, SCHOUDERS, HAIRCOLORS, LAYERS, POSES, buildFigure, applyPose, makeRenderer, cm } from "../spel/figuur.js";
 import { vulAan, uitrustingLook } from "../spel/winkel.js";
 import { PROLOOG } from "../data/verhaal.js";
+import { kopbalk } from "../ui/kopbalk.js";
 import { knop, keuzes as kiesUit, stalen as kleurUit, tabs as tabbladen } from "../ui/onderdelen.js";
 
 export const NAMEN = ["Brinno", "Civilis", "Verax", "Flavus", "Gannascus", "Chariovalda", "Hrodo", "Hulda", "Wigbert", "Sjoerd"];
@@ -41,9 +42,9 @@ registreer("maker", (opts = {}) => {
     panel.replaceChildren(...[P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
       el("div", { className: "row makeracties" },
         knop(P ? "Dit ben ik" : "Klaar", klaar, { hoofd: true, icoon: "zwaard" }),
-        knop("Willekeurig", () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); }, { icoon: "dobbel" }),
-        P ? null : knop(kleding ? "Zonder kleding" : "Met uitrusting", () => { kleding = !kleding; teken(); }),
-        save?.ch && !P ? knop("Annuleren", () => ga("kamp")) : null)].filter(Boolean));
+        knop("", () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); }, { icoon: "dobbel", titel: "Willekeurig" }),
+        P ? null : knop("", () => { kleding = !kleding; teken(); }, { icoon: "boven", aan: !kleding, titel: kleding ? "Zonder kleding bekijken" : "Met uitrusting bekijken" }),
+        save?.ch && !P ? knop("Annuleren", () => ga("kamp"), { klas: "annuleer" }) : null)].filter(Boolean));
     bouw();
   }
   function klaar() {
@@ -52,7 +53,8 @@ registreer("maker", (opts = {}) => {
     save.ch = ch; bewaar(); ga("kamp");
   }
   teken();
-  app().replaceChildren(el("div", { className: "maker" }, preview, panel));
+  const terug = () => ga(P ? "titel" : save?.ch ? "kamp" : "titel");
+  app().replaceChildren(el("div", { className: "maker" }, kopbalk({ terug, titel: P ? "WIE BEN JIJ?" : "UITERLIJK", metGeld: !P }), preview, panel));
   let id;
   const tick = () => { if (drag === null) yaw += 0.8; MR.draw(rig.root, canvas, yaw); id = requestAnimationFrame(tick); };
   tick();
