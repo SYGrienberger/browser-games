@@ -29,8 +29,8 @@ registreer("kamp", (id = null) => {
 
   // houten bordjes in het kamp
   const borden = {
-    smid: bordje(stage, WK.smid?.bord ?? "SMID", K.borden.smid, () => kies("smid")),
-    kleermaker: bordje(stage, WK.kleermaker?.bord ?? "KLEERMAAKSTER", K.borden.kleermaker, () => kies("kleermaker")),
+    smid: bordje(stage, WK.smid?.bord ?? "SMID", K.borden.smid, () => kies("smid"), { icoon: "hamer" }),
+    kleermaker: bordje(stage, WK.kleermaker?.bord ?? "KLEERMAAKSTER", K.borden.kleermaker, () => kies("kleermaker"), { icoon: "schaar" }),
     restaurant: K.borden.restaurant ? bordje(stage, WK.restaurant?.bord ?? "RESTAURANT", K.borden.restaurant, () => kies("restaurant")) : null,
     training: bordje(stage, "TRAINING", K.borden.training, () => kies("training")),
   };

@@ -155,7 +155,10 @@ export function tegel(tekst, onclick, { beeld, focus = null, zoom = 3, sub = "",
     el("span", { className: "tbord" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null));
 }
 
-// Een houten bordje op het podium.
-export function bordje(stage, tekst, [x, y], onclick) {
-  const b = el("button", { className: "bord", textContent: tekst, onclick }); b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return b;
+// Een houten bordje op het podium. Met { icoon } staat er een pixel-icoon op in plaats van tekst
+// (de naam blijft als tooltip en voor schermlezers).
+export function bordje(stage, tekst, [x, y], onclick, { icoon: ic } = {}) {
+  const b = el("button", { className: ic ? "bord bord-icoon" : "bord", onclick });
+  if (ic) { b.append(icoon(ic, 2)); b.title = tekst; b.setAttribute("aria-label", tekst); } else b.textContent = tekst;
+  b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return b;
 }

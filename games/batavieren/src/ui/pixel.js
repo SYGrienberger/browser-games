@@ -36,6 +36,7 @@ export const ICON = {
   gezicht: ["..KKKKK..", ".KSSSSSK.", "KSKSSSKSK", "KSSSSSSSK", "KSSSKSSSK", "KSKSSSKSK", ".KSKKKSK.", "..KKKKK.."],
   hamer: [".KKKKKK...", "KMMMMMMK..", "KMWMMMmK..", ".KKBBKK...", "...KBK....", "...KBK....", "...KBK....", "...KBK....", "...KKK...."],
   kwast: ["......KKK", ".....KRRK", "....KRRK.", "...KBKK..", "..KBK....", ".KBK.....", "KBK......", "KK......."],
+  schaar: [".K......K.", "KWK....KWK", ".KMK..KMK.", "..KMKKMK..", "...KMWK...", "..KKKKKK..", ".KRRKKRRK.", "KR.RKKR.RK", "KRRRKKRRRK", ".KKK..KKK."],
   kook: ["..K.K.K..", ".K.K.K...", "KKKKKKKKK", "KbBBBBBbK", "KbBBBBBbK", ".KbBBBbK.", "..KKKKK.."],
 
   // ---- uitrusting (winkeltabs)
