@@ -30,7 +30,7 @@ export const ZELDZAAM = {
 export const MAX_NIVEAU = 5;
 
 // Per slot het "niks": geen exemplaar, altijd beschikbaar.
-export const LEEG = { schild: "geen-schild", pantser: "geen-pantser", helm: "geen-helm", armen: "geen-armen", benen: "geen-benen", boven: "bloot", schoenen: "blootsvoets", mantel: "geen-mantel", sieraad: "geen-sieraad" };
+export const LEEG = { wapen: "geen-wapen", schild: "geen-schild", pantser: "geen-pantser", helm: "geen-helm", armen: "geen-armen", benen: "geen-benen", boven: "bloot", schoenen: "blootsvoets", mantel: "geen-mantel", sieraad: "geen-sieraad" };
 const LEEGSET = new Set(Object.values(LEEG));
 export const isLeeg = (id) => LEEGSET.has(id);
 export const SLOTS = ["wapen", "schild", "helm", "pantser", "armen", "benen", "boven", "onder", "schoenen", "mantel", "sieraad"];

@@ -4,6 +4,7 @@
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
 //   schermen/  titel, proloog, maker, kamp, winkel, uitrusting, reis (kaart), gevecht, meer, ranglijst, raid (lobby)
 //   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, ui.css), pixel-iconen, HUD, strijder
+import { MOVESETS, leer } from "./spel/moves.js";
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
 import "./style.css";
@@ -29,7 +30,7 @@ import { neemOver } from "./kern/handel.js";
 bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
-// &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer,
+// &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &monnik (moves), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
 // &ranglijst, &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder)
@@ -47,6 +48,7 @@ if (DEMO) {
   zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) }, bezit, slijt }));
   Object.assign(save.aan, aan);
   if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
+  if (q.has("monnik")) for (const id of MOVESETS.monnik.moves) leer(save, id);   // de moves van de monnik (nog nergens te krijgen)
   if (q.has("sterk")) save.xp = { kracht: 70000, gezondheid: 40000, behendigheid: 20000 };   // levels van ongeveer 70, 60, 50
   if (q.has("lang")) save.ch.lengte = 2;
   save.gezien = q.has("aankomst") ? {} : { noviomagus: true };

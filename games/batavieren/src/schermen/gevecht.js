@@ -218,6 +218,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       else if (e.type === "vaardigheid") { const f = F[e.wie]; fx(f.x, GROND - 230, `${e.naam.toUpperCase()}!`, "geel"); vonken(f.x, GROND - 120, ["#ffd84a", "#fff"], 10, 0.8); await naarPose(f, "borst", 200); }
       else if (e.type === "fase") await fase(e);
       else if (e.type === "duw") await duw(e);
+      else if (e.type === "herstel") { const f = F[e.wie]; await naarPose(f, "uitpuffen", 260); if (e.sta) fx(f.x, GROND - 170, `+${e.sta} ⚡`, "groen"); if (e.hp) fx(f.x, GROND - 195, `+${e.hp} ♥`, "groen"); vonken(f.x, GROND - 110, ["#bfe8ff", "#fff"], 8, 0.5); await wait(350); await naarPose(f, rustPose(e.wie), 300); }
       else if (e.type === "moe") { const f = F[e.wie]; fx(f.x, GROND - 190, `-${e.schade} ⚡`, "grijs"); await naarPose(f, "uitpuffen", 200); await naarPose(f, rustPose(e.wie), 200); }
       else if (e.type === "pantserweg") await pantserWeg(e);
       else if (e.type === "verdoofd") { const f = F[e.wie]; fx(f.x, GROND - 215, "VERDOOFD!", "geel"); sterretjes(f); await wait(250); }
@@ -235,7 +236,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     const f = F[e.wie], d = F[e.doel], dir = richting(g.s[e.wie]);
     const snel = { snel: 0.6, normaal: 1, zwaar: 1.6, vuur: 1.3 }[e.soort] ?? 1;
     if (e.soort === "vuur") return vuur(e);
-    const [aan, slag] = e.wapen === "slag" ? ["klap", "slag"] : ["stoot_aan", "stoot"];
+    const [aan, slag] = e.soort === "schop" ? [rustPose(e.wie), "schop"] : e.wapen === "slag" ? ["klap", "slag"] : ["stoot_aan", "stoot"];
     f.canvas.style.zIndex = 3; d.canvas.style.zIndex = 2;
     const x0 = f.x;
     await naarPose(f, aan, 230 * snel);

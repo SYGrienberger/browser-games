@@ -10,7 +10,7 @@
 // Een actie is { type, doel? }: type uit opties() (vooruit, snel, schop …), doel het id van een
 // vijand (standaard de dichtstbijzijnde). Een tekst ("snel") mag ook. doe() geeft een lijst
 // gebeurtenissen terug voor animaties en tekst, elk met wie (id) en waar nodig doel:
-//   lopen { van, naar, ren }   schop { raak, schade, van, naar, muur }   aanval { soort, raak, schade,
+//   herstel { wie, hp, sta }   lopen { van, naar, ren }   schop { raak, schade, van, naar, muur }   aanval { soort, raak, schade,
 //   zone, stuk, crit, geblokt, deuk }   pantserweg { plek, id, naam }   verdoofd   suf   verdedig
 //   uitdagen   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
@@ -126,7 +126,7 @@ export function opties(g, id, doel) {
     const br = bereikVan(V, ik), over = ik.afkoel?.[v] ?? 0, dichtbij = br === null || (!!hij && d <= br);
     const kost = kostVan(ik, v, V.kost);
     const mag = !over && ik.sta >= kost && dichtbij && (V.mag?.(motorVoor(g, ik, hij, [])) ?? true);
-    o[v] = { mag, vaardigheid: true, naam: V.naam, icoon: V.icoon, kost, over, uitleg: V.uitleg,
+    o[v] = { mag, vaardigheid: true, naam: V.naam, kort: V.kort ?? V.naam, icoon: V.icoon, kost, over, uitleg: V.uitleg,
       waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : ik.sta < kost ? "Te moe" : !dichtbij ? "Te ver weg" : "Kan nu niet" };
   }
   return o;
@@ -174,6 +174,10 @@ function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardigheid"]
     duw: (doel, n) => duw(g, ik, doel, n, ev),
     moe: (doel, n) => { const voor = doel.sta; doel.sta = Math.max(0, doel.sta - n); ev.push({ type: "moe", wie: doel.id, door: ik.id, schade: voor - doel.sta }); },
     publiek: (n, tekst) => schuifPubliek(g, ik, n, ev, tekst),
+    herstel: (doel, { hp = 0, sta = 0 } = {}) => {
+      const h = Math.min(doel.maxHp - doel.hp, Math.max(0, Math.round(hp))), s = Math.min(doel.maxSta - doel.sta, Math.max(0, Math.round(sta)));
+      doel.hp += h; doel.sta += s; ev.push({ type: "herstel", wie: doel.id, hp: h, sta: s });
+    },
     vijanden: (bereik = Infinity) => vijanden(g, ik).filter((v) => afstand(ik, v) <= bereik),
     afstand: (doel) => afstand(ik, doel),
   };

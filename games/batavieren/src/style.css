@@ -156,7 +156,9 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .spelhud .meer { right: 128px; bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 5px; }
 .spelhud .lijst { bottom: 58px; width: 124px; display: none; flex-direction: column; gap: 4px; }
 .spelhud .lijst.open { display: flex; }
-.spelhud .lijst-aanval { right: 10px; } .spelhud .lijst-overig { right: 128px; width: 112px; }
+.spelhud .lijst-aanval { right: 10px; width: 156px; } .spelhud .lijst-overig { right: 170px; width: 112px; }
+/* met moves erbij (tot 7 regels) iets lager, zodat de lijst onder het publiek past */
+.spelhud .lijst-aanval:has(.optie:nth-child(6)) .optie { height: 24px; }
 .spelhud .optie { height: 27px; justify-content: flex-start; padding: 0 7px; font-size: 6px; }
 .spelhud .optie span { margin-left: auto; display: flex; gap: 2px; align-items: center; font-size: 5px; white-space: nowrap; }
 .spelhud .optie.uit { opacity: 0.55; }
@@ -225,6 +227,7 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .t-vaandel .rol .optie { background: none; border: 0; border-bottom: 1px dashed #c9b48e; color: #2b1b17; gap: 6px; }
 .t-vaandel .rol .optie:last-child { border-bottom: 0; }
 .t-vaandel .rol .optie span { color: #8a1e24; }
+.t-vaandel .rol .optie.vaardig b { color: #9a5a00; }
 .t-vaandel .rol .optie:hover:not(:disabled) { background: #fff6; }
 
 /* menu en overslaan op het podium */

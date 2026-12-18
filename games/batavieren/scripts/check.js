@@ -17,6 +17,7 @@ import { geef, verkoop, waarden, exemplaar, heeft, verfVan, basisVan } from "../
 import { xpVan, geefXp, levelVan, XP_VOOR, vanTraining, totaalLevel } from "../src/spel/skills.js";
 import { handel, Nee } from "../src/spel/handelingen.js";
 import { kostVan } from "../src/spel/kenmerken.js";
+import { MOVESETS, MAX_GEKOZEN, leer, gekozenMoves } from "../src/spel/moves.js";
 import { MODS } from "../src/spel/mods.js";
 import { bosman, WOUD, woudTegen, STAD, AANKOMST } from "../src/data/verhaal.js";
 import { PLEKKEN, route } from "../src/data/kaart.js";
@@ -566,6 +567,55 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (kostVan(laars, "aanval", 10) !== kostVan(kaal, "aanval", 10)) faal("laarzen veranderen ook de kosten van een aanval");
   const u = vulAan({}); geefXp(u, { uithouding: XP_VOOR[61] });
   if (!(kostVan(A({ ...vechtwaarden(u, {}) }), "renvooruit", 30) < kostVan(kaal, "renvooruit", 30))) faal("uithouding maakt rennen niet goedkoper");
+}
+// ---- moves (data/moves.js): bestaan, zijn nog nergens te krijgen, alleen de server leert ze je
+{
+  for (const [sid, M] of Object.entries(MOVESETS)) for (const id of M.moves) if (VAARDIGHEDEN[id]?.set !== sid) faal(`move ${id} staat niet (goed) in VAARDIGHEDEN`);
+  if (vulAan({}).moves.geleerd.length) faal("een nieuwe strijder kent al moves");
+  // nog niets in het spel geeft een move (dat komt met de verhaallijn)
+  const lees = (d) => fs.readdirSync(new URL(d, import.meta.url), { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => [f, fs.readFileSync(new URL(d + f, import.meta.url), "utf8")]);
+  for (const [f, t] of [...lees("../src/data/"), ...lees("../worker/")]) if (t.split("\n").some((r) => !r.trim().startsWith("//") && /\bleer\(/.test(r))) faal(`${f} geeft al een move (moves moeten nog onbereikbaar zijn)`);
+  const s = vulAan({ voortgang: { woud: 4 } });
+  const nee = (f, m) => { try { f(); faal(m); } catch (e) { if (!(e instanceof Nee)) throw e; } };
+  nee(() => handel(s, "moves", { gekozen: ["handpalm"] }), "moves: een move meenemen die je niet kent lukt");
+  for (const id of MOVESETS.monnik.moves) leer(s, id);
+  if (s.moves.gekozen.length !== MAX_GEKOZEN || leer(s, "handpalm") || leer(s, "doorsteek")) faal("leer() klopt niet");
+  nee(() => handel(s, "moves", { gekozen: MOVESETS.monnik.moves }), "moves: te veel moves meenemen lukt");
+  nee(() => handel(s, "moves", { gekozen: ["handpalm", "handpalm"] }), "moves: twee keer dezelfde move lukt");
+  handel(s, "moves", { gekozen: ["wervelschop", "ijzerenadem"] });
+  if (gekozenMoves(s).join() !== "wervelschop,ijzerenadem" || !vechtwaarden(s, s.aan).vaardigheden.includes("wervelschop")) faal("moves: kiezen werkt niet");
+  // het grootboek neemt moves nooit uit de save over: die geeft alleen de server
+  const { aangevuld, grootboekVan: gv, metGrootboek: mg } = await import("../src/spel/grootboek.js");
+  const boek = gv(vulAan({})); delete boek.moves; aangevuld(boek, s);
+  if (boek.moves?.geleerd?.length !== 0 || mg(s, boek).moves.geleerd.length) faal("moves uit een (vervalste) save komen in het grootboek");
+  // balans: een monnik met blote handen en licht gekleed is beter dan alleen vuisten, maar geen wondermiddel
+  const kaal = vulAan({ ch: { naam: "M" } }); kaal.aan.wapen = "geen-wapen";
+  if (!ITEM["geen-wapen"]) faal("geen-wapen bestaat niet (check.js)");
+  const monnik = structuredClone(kaal); for (const id of ["handpalm", "vuistenregen", "drukpunt"]) leer(monnik, id);
+  train(kaal, { kracht: 2, beh: 2 }); train(monnik, { kracht: 2, beh: 2 });
+  const k0 = winkans(kaal, 1, 800), k1 = winkans(monnik, 1, 800), kf = winkans(train(vulAan({ ch: { naam: "F" } }), { kracht: 2, beh: 2 }), 1, 800);
+  console.log(`  tegen ${STAD[1].naam}: blote vuisten ${k0}%, monnik (3 moves) ${k1}%, met framea ${kf}%`);
+  // (ongeveer zo goed als een gewoon wapen: een andere stijl, geen betere)
+  if (k1 < k0 + 8 || k1 < kf - 20) faal("de moves van de monnik helpen te weinig");
+  if (k1 > kf + 20) faal("de moves van de monnik zijn te sterk");
+  // de server rekent gevechten met moves precies zo uit als het spel (ook IJzeren adem: herstel)
+  const { begin, beoordeel } = await import("../worker/scheidsrechter.js");
+  const { soortVan, uitkomstVan } = await import("../src/data/gevechten.js");
+  let gelijk = 0, gebruikt = 0;
+  for (let i = 0; i < 6; i++) {
+    const data = vulAan({ v: 5, ch: { naam: "M" }, verhaal: "klaar", voortgang: { woud: 4, noviomagus: 2 }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } });
+    for (const id of ["wervelschop", "ijzerenadem", "drukpunt"]) leer(data, id);
+    const bk = gv(data), { lopend, antwoord } = begin(data, bk, "noviomagus", 1, 300 + i);
+    const g = maakGevecht(antwoord.opzet), r = toeval(i);
+    while (!g.klaar && g.log.length < 1500) { const x = g.s[g.beurt]; doe(g, x.besturing === "speler" ? kiesActie({ ...g, rndAi: r }, x.id) : kiesActie(g, x.id)); }
+    gebruikt += g.log.filter((a) => a.wie === "a" && VAARDIGHEDEN[a.type]?.set).length;
+    const eigen = mg(data, bk);
+    naGevecht(eigen, g.s.a, lopend.aan); geefXp(eigen, xpVan(g.opzet, g.log, "a")); soortVan("noviomagus", 1).verwerk(eigen, uitkomstVan(g));
+    const norm = (b) => JSON.stringify({ ...b, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
+    if (norm(beoordeel(lopend, bk, g.log).boek) === norm(gv(eigen))) gelijk++;
+  }
+  if (gelijk !== 6) faal(`scheidsrechter rekent gevechten met moves anders (${gelijk}/6)`);
+  if (!gebruikt) faal("in gevechten met moves worden ze nooit gebruikt");
 }
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

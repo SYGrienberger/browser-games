@@ -1,7 +1,8 @@
 // Vaardigheden: speciale acties met een prijs (uithouding) en een afkoeltijd (zoveel eigen beurten
 // voor je hem weer kunt gebruiken). Een strijder heeft een lijstje ids (strijder.vaardigheden); dat
-// komt van zijn wapensoort (WAPENSOORTEN in regels.js), van een monster of baas (data), of later
-// van een mod op een uniek wapen (mods.js: pas kan w.vaardigheden aanvullen).
+// komt van zijn wapensoort (WAPENSOORTEN in regels.js), van een monster of baas (data), van een
+// mod op een uniek wapen (mods.js: pas kan w.vaardigheden aanvullen), of van de moves die je
+// geleerd en gekozen hebt (data/moves.js: movesets zoals die van de monnik).
 //
 // Een vaardigheid is data plus één functie, en kent de motor niet: doe(m) krijgt een kleine
 // motor-API mee (zie strijd.js, motorVoor):
@@ -10,11 +11,12 @@
 //   m.duw(doel, vakken)            wegduwen (tegen de muur: extra schade)
 //   m.moe(doel, n)                 uithouding afpakken
 //   m.publiek(n, tekst)            het publiek opzwepen (of tegen je krijgen)
+//   m.herstel(doel, { hp, sta })  op adem komen (niet boven het maximum)
 //   m.vijanden(bereik?)            vijanden overeind (binnen bereik vakken)
 //   m.afstand(doel)
 //
 // Velden:
-//   naam, uitleg, icoon (ui/pixel.js), kost (uithouding), afkoel (eigen beurten)
+//   naam, kort (optioneel: voor smalle knoppen), uitleg, icoon (ui/pixel.js), kost (uithouding), afkoel (eigen beurten)
 //   kenmerken     labels (spel/kenmerken.js), zodat uitrusting en skills er iets aan kunnen doen:
 //                 bv. ["aanval", "zwaar"] wordt sterker van alles wat zware aanvallen sterker maakt
 //   bereik(ik)    hoe ver het doelwit mag staan (standaard: het bereik van je wapen); null = geen doelwit nodig
@@ -23,6 +25,9 @@
 //   anim          hoe het scherm de klap laat zien: "snel", "normaal", "zwaar" of "vuur"
 // Een nieuwe vaardigheid = een regel hier (en een id in de lijst van wie hem heeft).
 // Een animatie op maat kan het scherm geven via de gebeurtenis { type: "vaardigheid", id }.
+// Moves van de monnik vechten met het lijf, niet met je wapen, en worden beter met behendigheid.
+const LIJF = { soort: "steek", schade: [4, 7], bereik: 1, delen: { stomp: 1 }, door: 0.1, breek: 0.6, schild: 0.15, krit: 0.06, verdoof: 0.08 };
+const lenig = (ik) => 1 + 0.04 * Math.max(0, ik.beh - 4);
 const VUUR = { soort: "adem", delen: { vuur: 1 }, door: 0.3, breek: 0.5, schild: 0.5, krit: 0.04, verdoof: 0, schade: [7, 12] };
 
 export const VAARDIGHEDEN = {
@@ -36,7 +41,7 @@ export const VAARDIGHEDEN = {
   },
   flits: {
     kenmerken: ["aanval", "snel"],
-    naam: "Flitsende klingen", icoon: "bliksem", kost: 18, afkoel: 3, anim: "snel",
+    naam: "Flitsende klingen", kort: "Flits", icoon: "bliksem", kost: 18, afkoel: 3, anim: "snel",
     uitleg: "Twee snelle klappen achter elkaar.",
     doe: (m) => { m.klap(m.hij, { maal: 0.55, kans: 0.82 }); if (m.hij.hp > 0) m.klap(m.hij, { maal: 0.55, kans: 0.82 }); },
   },
@@ -48,10 +53,45 @@ export const VAARDIGHEDEN = {
   },
   splijt: {
     kenmerken: ["aanval", "zwaar"],
-    naam: "Schildsplijter", icoon: "schild", kost: 20, afkoel: 3, anim: "zwaar",
+    naam: "Schildsplijter", kort: "Splijter", icoon: "schild", kost: 20, afkoel: 3, anim: "zwaar",
     uitleg: "Een hak dwars door de verdediging: een schild vangt er niets van op.",
     ai: (m) => (m.hij.verdedigt ? 6 : 1.5),
     doe: (m) => m.klap(m.hij, { maal: 1.15, kans: 0.68, geenBlok: true, breek: 1.4 }),
+  },
+
+  // ---- moves om te leren (data/moves.js); kenmerk "martiaal": uitrusting en movesets kunnen ze versterken
+  handpalm: {
+    set: "monnik", kenmerken: ["aanval", "snel", "martiaal"],
+    naam: "Handpalmstoot", kort: "Handpalm", icoon: "vuist", kost: 12, afkoel: 2, anim: "snel", bereik: () => 1,
+    uitleg: "Een stoot met de open hand: duwt een vak weg en slaat de adem uit je tegenstander.",
+    doe: (m) => { const e = m.klap(m.hij, { W: LIJF, maal: 0.9 * lenig(m.ik), kans: 0.86 }); if (e.raak && m.hij.hp > 0) { m.moe(m.hij, 8); m.duw(m.hij, 1); } },
+  },
+  wervelschop: {
+    set: "monnik", kenmerken: ["schop", "martiaal"],
+    naam: "Wervelschop", kort: "Werveltrap", icoon: "voet", kost: 18, afkoel: 3, anim: "schop", bereik: () => 1,
+    uitleg: "Een draaiende trap die iedereen naast je raakt en twee vakken wegslaat.",
+    ai: (m) => 2 * m.vijanden(1).length,
+    doe: (m) => { for (const v of m.vijanden(1)) { const e = m.klap(v, { W: LIJF, maal: 1.15 * lenig(m.ik), kans: 0.74 }); if (e.raak && v.hp > 0) m.duw(v, 2); } m.publiek(4, "Een wervelschop! Het publiek joelt."); },
+  },
+  drukpunt: {
+    set: "monnik", kenmerken: ["aanval", "martiaal"],
+    naam: "Drukpunt", icoon: "duim", kost: 16, afkoel: 4, anim: "snel", bereik: () => 1,
+    uitleg: "Twee vingers op precies de goede plek: weinig schade, maar vaak verdoofd en uitgeput.",
+    ai: (m) => (m.hij && !m.hij.verdoofd ? 2.5 : 0.5),
+    doe: (m) => { const e = m.klap(m.hij, { W: { ...LIJF, door: 0.6 }, maal: 0.45 * lenig(m.ik), kans: 0.8, verdoof: 4, geenBlok: true }); if (e.raak) m.moe(m.hij, 16); },
+  },
+  vuistenregen: {
+    set: "monnik", kenmerken: ["aanval", "snel", "martiaal"],
+    naam: "Vuistenregen", kort: "Vuisten", icoon: "bliksem", kost: 22, afkoel: 4, anim: "snel", bereik: () => 1,
+    uitleg: "Drie snelle stoten achter elkaar. Hoe leniger je bent, hoe harder.",
+    doe: (m) => { for (let i = 0; i < 3 && m.hij.hp > 0; i++) m.klap(m.hij, { W: LIJF, maal: 0.42 * lenig(m.ik), kans: 0.78 }); },
+  },
+  ijzerenadem: {
+    set: "monnik", kenmerken: ["rust", "martiaal"],
+    naam: "IJzeren adem", kort: "Adem", icoon: "rust", kost: 0, afkoel: 5, anim: "normaal", bereik: null,
+    uitleg: "Een diepe, rustige ademhaling: veel uithouding terug en wat leven.",
+    ai: (m) => (m.ik.sta < m.ik.maxSta * 0.4 ? 4 : 0.2),
+    doe: (m) => { m.herstel(m.ik, { sta: 22 + 2 * m.ik.beh, hp: 4 + m.ik.beh }); m.publiek(3, "Doodstil staat hij daar. Het publiek houdt de adem in."); },
   },
 
   // ---- van monsters

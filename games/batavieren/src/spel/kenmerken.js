@@ -20,7 +20,7 @@ import { SOORTEN } from "./regels.js";
 export const KENMERKEN = {
   aanval: "aanvallen", snel: "snelle aanvallen", zwaar: "zware aanvallen", schop: "schoppen",
   lopen: "lopen", ren: "rennen", verdedig: "verdedigen", rust: "rusten", publiek: "het publiek opzwepen",
-  vaardigheid: "vaardigheden",
+  vaardigheid: "vaardigheden", martiaal: "vechtkunst",
   ...Object.fromEntries(Object.entries(SOORTEN).map(([k, S]) => [k, `${S.naam.toLowerCase()}`])),
 };
 export const ACTIE_KENMERKEN = {
@@ -39,6 +39,7 @@ export const VOORWAARDEN = {
   zwaarGepantserd: { tekst: "in zwaar pantser", als: (c) => c.zwaar >= 2 },
   speer: { tekst: "met een speer", als: (c) => c.wapenCat === "speer" },
   knots: { tekst: "met een knots of hamer", als: (c) => c.wapenCat === "knots" },
+  zonderWapen: { tekst: "met blote handen", als: (c) => c.wapenCat === "vuist" },
 };
 
 const STATS = ["hp", "sta", "kracht", "beh", "charisma", "pantser"];

@@ -1,7 +1,8 @@
 // Het kamp: wat je kunt kopen (smid en kleermaker), en hoe je uitrusting en skills je
 // vechtkracht bepalen. Geen graphics hier, zodat scripts/check.js het kan testen.
 import { START } from "../data/tegenstanders.js";
-import { PANTSER, WAPENS, stuk, heel } from "./regels.js";
+import { PANTSER, WAPENS, stuk, heel, vaardighedenVan } from "./regels.js";
+import { vulMoves, gekozenMoves, setAanpassingen } from "./moves.js";
 import { bouwAanpassingen } from "./kenmerken.js";
 import { skillAanpassingen, vanTraining } from "./skills.js";
 import { exemplaar, itemVan, waarden, heeft, vulInventaris, verfVan, LEEG, maxDuur, duurVanX } from "./inventaris.js";
@@ -18,6 +19,7 @@ export function vulAan(save) {
   vulInventaris(save);        // inventaris en aan: zie spel/inventaris.js
   vanTraining(save);          // de oude training (met geld) wordt xp (spel/skills.js)
   save.xp ??= {};
+  vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
   return save;
@@ -86,7 +88,7 @@ export function naGevecht(save, strijder, aan = save.aan) {
 // aanpassingen per kenmerk en wat je skill-levels opleveren. Geeft ook W (de wapenwaarden van
 // jouw exemplaar), mods en aanp (per kenmerk: kost, schade, kans) voor maakStrijder.
 export function vechtwaarden(save, aan = save.aan) {
-  const s = { ...START.stats }, stukken = [], mods = [], lijst = [...skillAanpassingen(save)];
+  const s = { ...START.stats }, stukken = [], mods = [], lijst = [...skillAanpassingen(save), ...setAanpassingen(save)];
   const c = { aan: {}, zwaar: 0, wapenCat: "vuist" };
   let W = null, blok = null;
   for (const [slot, ref] of Object.entries(aan)) {
@@ -103,5 +105,7 @@ export function vechtwaarden(save, aan = save.aan) {
   const aanp = bouwAanpassingen(s, lijst, c);
   s.beh = Math.max(1, s.beh);
   const wapen = itemVan(exemplaar(save, aan.wapen))?.look.id ?? "geen";
-  return { ...s, wapen, W, blok: blok ?? 0.75, stukken, mods, aanp };
+  // vaardigheden: die van je wapen, plus de moves die je meeneemt
+  const moves = gekozenMoves(save), eigen = moves.length ? { vaardigheden: [...new Set([...vaardighedenVan(W ?? WAPENS[wapen] ?? WAPENS.geen), ...moves])] } : {};
+  return { ...s, wapen, W, blok: blok ?? 0.75, stukken, mods, aanp, ...eigen };
 }

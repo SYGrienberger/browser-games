@@ -28,6 +28,7 @@ export const ITEMS = [
   { id: "hamer", slot: "wapen", tab: "knots", winkel: "smid", waar: W, naam: "Smidshamer", prijs: 95, look: { id: "hamer" }, tekst: "Brands eigen hamer. Wie hem op zijn helm krijgt, ziet sterretjes.", aanpassingen: [{ kenmerk: "zwaar", schade: 1.1 }] },
   { id: "bijl", slot: "wapen", tab: "knots", winkel: "smid", waar: W, naam: "Strijdbijl", prijs: 120, look: { id: "bijl" }, bonus: { kracht: 1 }, tekst: "Hakt dwars door een schild heen.", aanpassingen: [{ kenmerk: "zwaar", schade: 1.05 }] },
   { id: "vleugel", slot: "wapen", tab: "knots", winkel: "smid", waar: N, naam: "Vleugelknots", prijs: 210, look: { id: "vleugel" }, tekst: "IJzeren knots met scherpe vleugels. Slaat lorica's plat.", aanpassingen: [{ kenmerk: "zwaar", schade: 1.1 }] },
+  { id: "geen-wapen", slot: "wapen", tab: "zwaard", winkel: "smid", waar: WN, naam: "Blote handen", prijs: 0, look: { id: "geen" }, tekst: "Geen wapen: vechten met je vuisten. Zwak, behalve voor wie vechtkunst kent." },
   // ---- smid: schilden
   { id: "geen-schild", slot: "schild", tab: "schild", winkel: "smid", waar: WN, naam: "Geen schild", prijs: 0, look: { id: "geen" }, blok: 0.75, bonus: { beh: 1 }, tekst: "Lichter en wendbaarder, maar blokken doet pijn.", aanpassingen: [{ kenmerk: "snel", kans: 0.04 }] },
   { id: "rond", slot: "schild", tab: "schild", winkel: "smid", waar: WN, naam: "Rond schild", prijs: 0, look: { id: "rond" }, blok: 0.45, kleur: "schild", tekst: "Lindehout met een ijzeren knop. Blokt de helft." },

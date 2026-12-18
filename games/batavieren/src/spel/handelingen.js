@@ -10,6 +10,7 @@
 //   repareer  { uid }               bij de smid; kost wat er stuk is
 //   verf      { uid, veld, waarde } een kleur of patroon (gratis)
 //   draag     { slot, ref }         aantrekken: een uid uit je inventaris, of "niks" (LEEG)
+//   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
 //
 // Een nieuwe handeling = een functie in HANDELINGEN; controleer alles wat de speler meestuurt.
 import { ITEM, VERF } from "../data/items.js";
@@ -17,6 +18,7 @@ import { REGELS } from "../data/gevechten.js";
 import { geef, verkoop, kanVerkopen, isLeeg, heeft, STANDAARD_VERF } from "./inventaris.js";
 import { reparatiePrijs, repareer } from "./winkel.js";
 import { PATTERNS } from "./kleuren.js";
+import { vulMoves, MAX_GEKOZEN } from "./moves.js";
 
 export class Nee extends Error {}
 const nee = (tekst) => { throw new Nee(tekst); };
@@ -60,6 +62,13 @@ export const HANDELINGEN = {
     const ok = isLeeg(ref) ? ITEM[ref]?.slot === slot : ITEM[save.inventaris.find((x) => x.uid === ref)?.basis]?.slot === slot;
     if (!ok) nee("Dat past daar niet.");
     save.aan[slot] = ref;
+    return {};
+  },
+  moves(save, { gekozen }) {
+    vulMoves(save);
+    if (!Array.isArray(gekozen) || gekozen.length > MAX_GEKOZEN || new Set(gekozen).size !== gekozen.length) nee(`Kies hoogstens ${MAX_GEKOZEN} moves.`);
+    if (!gekozen.every((id) => save.moves.geleerd.includes(id))) nee("Die move ken je nog niet.");
+    save.moves.gekozen = [...gekozen];
     return {};
   },
 };

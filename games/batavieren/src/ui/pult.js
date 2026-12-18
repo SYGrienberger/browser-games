@@ -58,7 +58,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies }) {
     if (ids !== vaardigIds) {
       for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id];
       vaardigIds = ids;
-      vaardig.replaceChildren(...vs.map(([id, o]) => (K[id] = knop(o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: "pil vaardig", sub: " ", titel: o.uitleg }))));
+      vaardig.replaceChildren(...vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: "pil vaardig", sub: " ", titel: o.uitleg }))));
     }
     for (const [id, b] of Object.entries(K)) {
       const o = opties[id] ?? {}, small = b.querySelector("small");

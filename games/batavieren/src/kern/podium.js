@@ -32,6 +32,7 @@ export const knoppenOnder = () => matchMedia("(hover: hover) and (pointer: fine)
 // smal: op een staande telefoon maar zoveel podiumpixels breed tonen (het gevecht: 420, dan zie
 // je de strijders groter; de camera volgt ze). Anders zie je staand de hele breedte.
 export const STAAND_HOOG = 0.5;                         // staand: het beeld neemt hoogstens de helft (onder de balk)
+const PULT_MIN = 345;                                   // staand gevecht: zoveel ruimte houden de knoppen eronder minstens
 // balk: { titel, sub } voor een scherm zonder zones (het gevecht): staand staat dan toch een balk
 // bovenin met die titel en het menu, en het beeld eronder.
 export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = BREED, balk: balkTekst = null } = {}) {
@@ -64,7 +65,8 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
     // staand komt het beeld onder de balk bovenin (gevecht: staandbalk; anders de zones links en
     // rechts, gemeten via de zone "beeld" hieronder) en neemt het hoogstens STAAND_HOOG van de rest
     const balkH = staand && staandbalk ? staandbalk.getBoundingClientRect().height : staand && ui ? Math.max(ui.links.offsetHeight, ui.rechts.offsetHeight) + top : 0;
-    const s = staand ? Math.min(W / zicht, ((H - balkH) * STAAND_HOOG) / HOOG) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
+    // (in een gevecht ook genoeg ruimte voor de knoppen: in een browsertab met adresbalk is het scherm lager)
+    const s = staand ? Math.min(W / zicht, ((H - balkH) * STAAND_HOOG) / HOOG, staandbalk ? Math.max(0.3, (H - balkH - PULT_MIN) / HOOG) : Infinity) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
     let y = staand ? top : isApp ? (H - HOOG * s) / 2 : 0;
     if (staand && staandbalk) y = balkH;
     if (staand && ui) {
