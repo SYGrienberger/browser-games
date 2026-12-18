@@ -1,0 +1,102 @@
+// Sneltoetsen. Elke knop kan een toets krijgen: knop("Kaart", f, { toets: "k" }) (ook tegel,
+// lijstrij, bordje en de rail). Op een computer staat die toets klein in de hoek van de knop; hij
+// werkt overal, maar alleen in het bovenste venster (Meer, het menu ☰, een venster over het
+// scherm), en alleen als de knop zichtbaar is en aan staat. Meer toetsen voor één knop mag:
+// "enter 1" (de eerste wordt getoond). "?" opent het overzicht (SNELTOETSEN, in Meer).
+//
+// Het gevecht heeft zijn eigen toetsen (schermen/gevecht.js, TOETSEN); die laat de HUD alleen zien
+// (toonToets), zodat ze niet twee keer werken.
+import { el } from "./dom.js";
+import { bijVertrek } from "./schermen.js";
+
+const NAMEN = { enter: "↵", backspace: "⌫", escape: "Esc", " ": "Spatie", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", tab: "Tab" };
+export const toetsNaam = (t) => NAMEN[String(t).toLowerCase()] ?? String(t).toUpperCase();
+
+// Het kleine labeltje in de hoek (alleen op een computer zichtbaar, zie ui.css: kbd.toets).
+export function toonToets(e, label) {
+  if (!e || label == null) return e;
+  e.querySelector(":scope > kbd.toets")?.remove();
+  e.classList.add("met-toets");
+  e.append(el("kbd", { className: "toets", textContent: label, ariaHidden: "true" }));
+  return e;
+}
+// Een toets die de knop ook echt indrukt.
+export function metToets(e, toets) {
+  if (!e || !toets) return e;
+  const lijst = String(toets).toLowerCase().split(/\s+/).filter(Boolean);
+  e.dataset.toets = lijst.join(" ");
+  e.setAttribute("aria-keyshortcuts", lijst.map(toetsNaam).join(" "));
+  if (e.title && !/\(toets /.test(e.title)) e.title += ` (toets ${toetsNaam(lijst[0])})`;
+  return toonToets(e, toetsNaam(lijst[0]));
+}
+
+// Het bovenste venster: daarin zoeken we de knop (anders zou "terug" in Meer ook het kamp verlaten).
+function bereik() {
+  const laag = [...document.querySelectorAll(".paneellaag")].at(-1);
+  if (laag) return laag;
+  const pauze = document.querySelector(".pauze");
+  if (pauze) return pauze;
+  return [...document.querySelectorAll(".venster")].at(-1) ?? document;
+}
+const zichtbaar = (b) => !b.disabled && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== "hidden";
+
+// Toetsen voor een heel scherm, zonder knop (bv. ← → door de waren in een winkel). Werkt alleen als
+// er geen venster overheen ligt, en stopt vanzelf als je naar een ander scherm gaat.
+//   schermToetsen({ arrowleft: () => …, arrowright: () => … })
+export function schermToetsen(map) {
+  const f = (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || bereik() !== document) return;
+    if (e.target?.closest?.("input, textarea, select, [contenteditable]")) return;
+    const g = map[e.key.toLowerCase()];
+    if (g) { e.preventDefault(); g(e); }
+  };
+  addEventListener("keydown", f);
+  bijVertrek(() => removeEventListener("keydown", f));
+}
+
+let overzicht = null;
+// main.js zegt hoe het overzicht opengaat (Meer, bij de sneltoetsen)
+export const bijOverzicht = (f) => { overzicht = f; };
+
+addEventListener("keydown", (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const doel = e.target;
+  if (doel?.closest?.("input, textarea, select, [contenteditable]")) return;
+  const k = e.key.toLowerCase();
+  // Enter of spatie op een knop die focus heeft (Tab): die knop gaat voor
+  if ((k === "enter" || k === " ") && doel instanceof HTMLElement && doel.matches("button, a")) return;
+  if (k === "?" && overzicht) { e.preventDefault(); overzicht(); return; }
+  // een melding met voorrang (een uitdaging) gaat voor de knoppen van het scherm eronder
+  const alle = [...bereik().querySelectorAll("[data-toets]")].filter((x) => x.dataset.toets.split(" ").includes(k) && zichtbaar(x));
+  const b = alle.find((x) => x.closest(".voorrang")) ?? alle[0];
+  if (!b) return;
+  e.preventDefault();
+  b.click();
+});
+
+// Het overzicht in Meer: [groep, [[toetsen, wat], …]]
+export const SNELTOETSEN = [
+  ["Overal", [
+    ["Esc", "Menu openen of een venster sluiten"],
+    ["⌫", "Terug"],
+    ["↵", "De hoofdknop (de rode knop)"],
+    ["?", "Dit overzicht"],
+    ["Tab ↵", "Elke andere knop: Tab tot hij oplicht, dan Enter"],
+  ]],
+  ["Kamp", [
+    ["↵", "Volgende gevecht in het verhaal"], ["V", "Vrij spel"], ["T", "Training"], ["B", "Missiebord"],
+    ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting (kist)"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
+    ["K", "Kaart"], ["L", "Ranglijst"],
+  ]],
+  ["Kaart, winkel en uitrusting", [
+    ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Vechten, kopen, aantrekken"], ["V", "Verkopen"], ["R", "Repareren"],
+    ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],
+  ]],
+  ["Gevecht", [
+    ["A D ← →", "Een stap terug of vooruit"], ["Q E", "Rennen (tot 3 vakken)"], ["1 2 3", "Snel, normaal, zwaar aanvallen"],
+    ["4–9", "Je vaardigheden"], ["F", "Schoppen"], ["S", "Verdedigen"], ["W", "Uitdagen"], ["R", "Rusten"],
+    ["Tab", "Ander doelwit"], ["Spatie", "Verteller: verder"], ["O", "Overslaan"],
+  ]],
+  ["Na een gevecht", [["↵", "De hoofdknop"], ["K", "Naar de kaart"], ["H", "Naar het kamp"], ["1 2 3", "De andere knoppen"]]],
+  ["Titel en uiterlijk", [["↵", "Starten of klaar"], ["M", "Meer"], ["R", "Willekeurig uiterlijk"], ["K", "Met of zonder kleding"]]],
+];

@@ -5,6 +5,7 @@ import { paneel, bijVertrek } from "./schermen.js";
 import { instelling, zet } from "./instellingen.js";
 import { knop as maakKnop, schakelaar } from "../ui/onderdelen.js";
 import { isApp, kanVolledig, isVolledig, volledigScherm, volledigSchermUitleg } from "./app.js";
+import { toonToets } from "./toetsen.js";
 
 // Meer opent als venster over het spel: daarna ben je gewoon terug waar je was.
 // acties: [[tekst, functie, gevaarlijk?], …] of een functie die die lijst geeft (bij openen)
@@ -30,7 +31,8 @@ export function podiumMenu(stage, acties = [], plek = null) {
       el("div", { className: "pauzeknoppen" },
         maakKnop("Verder", dicht, { hoofd: true }),
         ...lijst.map(([tekst, f, gevaar]) => maakKnop(tekst, () => { dicht(); f(); }, { klas: gevaar ? "gevaar" : "" })),
-        maakKnop("Meer: uitleg, voortgang", () => paneel("meer")))].filter(Boolean));
+        maakKnop("Meer: uitleg, voortgang", () => paneel("meer"), { toets: "m" }),
+        maakKnop("Sneltoetsen", () => paneel("meer", "toetsen"), { toets: "?", klas: "toetsknop" }))].filter(Boolean));
     // het menu ligt over het hele scherm (gewone pixels), niet op het podium: zo blijft het leesbaar
     stage.parentElement.append(laag); stage.parentElement.classList.add("pauzeert");
   }
@@ -39,6 +41,7 @@ export function podiumMenu(stage, acties = [], plek = null) {
   const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); knop.onclick(); } };
   addEventListener("keydown", esc);
   bijVertrek(() => removeEventListener("keydown", esc));
+  toonToets(knop, "Esc");
   (plek ?? stage).append(knop);
   if (plek) knop.classList.add("knop", "vierkant");
   return { open, dicht, isOpen: () => laag.isConnected };

@@ -387,3 +387,12 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 .verloop li i { color: #ffd84a; font-style: normal; }
 .verloop.dicht ol { display: none; }
 .verloop.dicht > b { margin: 0; } .verloop.dicht > b::after { content: " ▸"; }
+
+/* Meer: het overzicht van de sneltoetsen (kern/toetsen.js) */
+.toetsuitleg { margin: 0 0 10px; font-size: 13px; color: #f3e6cc; }
+.toetsenlijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px 18px; }
+.toetsenlijst.verborgen { display: none; }
+.toetsgroep > b { display: block; font: 8px var(--font-pix); color: #e8b830; margin-bottom: 6px; }
+.toetsrij { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; font-size: 13px; color: #f3e6cc; }
+.toetsrij .toetsen { flex: none; min-width: 74px; display: flex; flex-wrap: wrap; gap: 3px; }
+.toetsrij kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; text-align: center; font: 600 12px/1.4 var(--font-tekst); color: #2b1b17; background: linear-gradient(#f3e6cc, #c9b48e); border: 1px solid #2b1b17; border-radius: 3px; box-shadow: 0 2px #0006; }

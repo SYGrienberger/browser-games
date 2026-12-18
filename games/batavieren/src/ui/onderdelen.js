@@ -13,6 +13,7 @@ import { el } from "../kern/dom.js";
 import { bijBewaren } from "../kern/opslag.js";
 import { bijVertrek } from "../kern/schermen.js";
 import { icoon } from "./pixel.js";
+import { metToets } from "../kern/toetsen.js";
 
 export { icoon };
 
@@ -33,12 +34,13 @@ export const zet = (zone, ...kids) => zone.replaceChildren(...kids.flat().filter
 // knop("Training", fn, { icoon: "vuist", hoofd: true, sub: "niveau 3" })
 //   icoon zonder tekst geeft een vierkante icoonknop (geef dan wel een titel mee).
 // spiegel: het icoon omgedraaid (een pijl naar links wordt een pijl naar rechts)
-export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "", titel = "", sub = null, uit = false, aan = false, spiegel = false } = {}) {
-  return el("button", { className: ["knop", hoofd && "hoofd", aan && "on", ic && !tekst && "vierkant", klas].filter(Boolean).join(" "), title: titel || tekst || "", onclick, disabled: uit },
+// toets: een sneltoets ("k", "enter", "backspace"; meer mag: "enter 1"), zie kern/toetsen.js
+export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "", titel = "", sub = null, uit = false, aan = false, spiegel = false, toets = null } = {}) {
+  return metToets(el("button", { className: ["knop", hoofd && "hoofd", aan && "on", ic && !tekst && "vierkant", klas].filter(Boolean).join(" "), title: titel || tekst || "", onclick, disabled: uit },
     ic ? icoon(ic, 2, { flip: spiegel }) : null,
-    tekst ? el("span", {}, tekst, sub ? el("small", { textContent: sub }) : null) : null);
+    tekst ? el("span", {}, tekst, sub ? el("small", { textContent: sub }) : null) : null), toets);
 }
-export const terugKnop = (onclick, titel = "Terug") => knop("", onclick, { icoon: "terug", titel, klas: "terug" });
+export const terugKnop = (onclick, titel = "Terug") => knop("", onclick, { icoon: "terug", titel, klas: "terug", toets: "backspace" });
 
 // Een rij keuzeknoppen waarvan er één aan staat: lijst [[id, tekst], …] of [{ id, tekst, titel }];
 // kies(id) bij klikken. tabs() is hetzelfde, als tabbladen bovenin een paneel of venster.
@@ -63,18 +65,21 @@ export function schakelaar(lees, zet, titel = "") {
 // Een rij in een lijst (meer-scherm, ranglijst …): iets ervoor (icoon, plaatje), een titel met een
 // regel eronder en iets erachter (pijl, schakelaar, tijd). Met onclick is het een knop.
 //   lijstrij({ voor: icoon("rol"), tekst: "Uitleg", sub: "Hoe werkt het?", na: "›", onclick })
-export function lijstrij({ voor = null, tekst, sub = null, na = null, onclick = null, klas = "", titel = "" }) {
+export function lijstrij({ voor = null, tekst, sub = null, na = null, onclick = null, klas = "", titel = "", toets = null }) {
   const kids = [voor ? el("span", { className: "voor" }, voor) : null, el("span", { className: "tx" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null), na != null ? el("span", { className: "na" }, na) : null];
-  return el(onclick ? "button" : "div", { className: `lijstrij ${klas}`.trim(), title: titel, ...(onclick ? { onclick } : {}) }, ...kids);
+  const r = el(onclick ? "button" : "div", { className: `lijstrij ${klas}`.trim(), title: titel, ...(onclick ? { onclick } : {}) }, ...kids);
+  return onclick ? metToets(r, toets) : r;
 }
 
 // De rail: afdelingen onder elkaar met een icoon, rechts in beeld. lijst: [{ id, kort, naam, icoon }]
-export const rail = (lijst, actief, kies) => el("nav", { className: "railknoppen" }, ...lijst.map((a) =>
-  el("button", { className: a.id === actief ? "on" : "", title: a.naam ?? a.kort, ariaLabel: a.naam ?? a.kort, onclick: () => kies(a.id) }, icoon(a.icoon ?? a.id, 2))));
+// Sneltoetsen 1, 2, 3 … in volgorde.
+const cijfer = (i) => (i < 9 ? String(i + 1) : null);
+export const rail = (lijst, actief, kies) => el("nav", { className: "railknoppen" }, ...lijst.map((a, i) =>
+  metToets(el("button", { className: a.id === actief ? "on" : "", title: a.naam ?? a.kort, ariaLabel: a.naam ?? a.kort, onclick: () => kies(a.id) }, icoon(a.icoon ?? a.id, 2)), cijfer(i))));
 
-// Filterknopjes (alleen een icoon, de naam in de tooltip): lijst [{ id, naam, icoon }].
-export const filterknoppen = (lijst, actief, kies) => el("nav", { className: "filterknoppen" }, ...lijst.map((f) =>
-  el("button", { className: f.id === actief ? "on" : "", title: f.naam, ariaLabel: f.naam, onclick: () => kies(f.id) }, icoon(f.icoon, 2))));
+// Filterknopjes (alleen een icoon, de naam in de tooltip): lijst [{ id, naam, icoon }]. Ook 1, 2, 3 …
+export const filterknoppen = (lijst, actief, kies) => el("nav", { className: "filterknoppen" }, ...lijst.map((f, i) =>
+  metToets(el("button", { className: f.id === actief ? "on" : "", title: f.naam, ariaLabel: f.naam, onclick: () => kies(f.id) }, icoon(f.icoon, 2)), cijfer(i))));
 
 // ------------------------------------------------------------------ bordjes en badges
 
@@ -146,7 +151,7 @@ export function zweef(stage, x, y, tekst, kleur = "geel", ms = 1000) {
 // de naam en een regel eronder. beeld: url van een achtergrond van 640×360 podiumpixels; focus [x, y]
 // en zoom tonen er een uitsnede van (bv. een stukje van het kamp). dicht: met een stempel, maar je
 // kunt er wel op tikken.
-export function tegel(tekst, onclick, { beeld, focus = null, zoom = 3, sub = "", dicht = false, aan = false, titel = "" } = {}) {
+export function tegel(tekst, onclick, { beeld, focus = null, zoom = 3, sub = "", dicht = false, aan = false, titel = "", toets = null } = {}) {
   const b = el("div", { className: "tbeeld" });
   b.style.backgroundImage = `url("${beeld}")`;
   if (focus) {
@@ -154,15 +159,15 @@ export function tegel(tekst, onclick, { beeld, focus = null, zoom = 3, sub = "",
     b.style.backgroundSize = `${zoom * 100}% auto`;
     b.style.backgroundPosition = `${pct(focus[0], 640, w)}% ${pct(focus[1], 360, h)}%`;
   }
-  return el("button", { className: ["tegel", dicht && "dicht", aan && "on"].filter(Boolean).join(" "), title: titel || tekst, onclick },
+  return metToets(el("button", { className: ["tegel", dicht && "dicht", aan && "on"].filter(Boolean).join(" "), title: titel || tekst, onclick },
     b, dicht ? el("i", { className: "tstempel", textContent: "DICHT" }) : null,
-    el("span", { className: "tbord" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null));
+    el("span", { className: "tbord" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null)), toets);
 }
 
 // Een houten bordje op het podium. Met { icoon } staat er een pixel-icoon op in plaats van tekst
 // (de naam blijft als tooltip en voor schermlezers).
-export function bordje(stage, tekst, [x, y], onclick, { icoon: ic } = {}) {
+export function bordje(stage, tekst, [x, y], onclick, { icoon: ic, toets = null } = {}) {
   const b = el("button", { className: ic ? "bord bord-icoon" : "bord", onclick });
   if (ic) { b.append(icoon(ic, 2)); b.title = tekst; b.setAttribute("aria-label", tekst); } else b.textContent = tekst;
-  b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return b;
+  b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return metToets(b, toets);
 }

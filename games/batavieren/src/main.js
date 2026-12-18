@@ -9,7 +9,8 @@ import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.g
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
 import "./style.css";
 import "./ui/ui.css";
-import { ga, scherm } from "./kern/schermen.js";
+import { ga, scherm, paneel } from "./kern/schermen.js";
+import { bijOverzicht } from "./kern/toetsen.js";
 import { save, zetSave, migreer, wolk, bijVervangen, DEMO } from "./kern/opslag.js";
 import { nieuwKarakter } from "./schermen/maker.js";
 import "./schermen/titel.js";
@@ -25,6 +26,14 @@ import "./schermen/ranglijst.js";
 import "./schermen/raid.js";
 import { start as uitdagingen } from "./kern/uitdagingen.js";
 import { neemOver } from "./kern/handel.js";
+
+// de toets ?: het overzicht van de sneltoetsen (in Meer; staat Meer al open, dan daarheen scrollen)
+bijOverzicht(() => {
+  const t = document.querySelector(".sneltoetsen");
+  if (!t) return paneel("meer", "toetsen");
+  t.querySelector(".toetsenlijst")?.classList.remove("verborgen");
+  t.scrollIntoView({ block: "start", behavior: "smooth" });
+});
 
 // een nieuwere voortgang van de server (of een ingevoerde code): toon het opnieuw
 bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });

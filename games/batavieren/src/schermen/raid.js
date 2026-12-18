@@ -39,7 +39,7 @@ registreer("raid", async (lobby, gebiedId) => {
     P.vul(el("div", { className: "missies" },
       el("div", { className: "missie" }, el("div", { className: "inaam", textContent: "Uitdaging verstuurd" }), wacht),
       ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "daagde uit" : "neemt aan", na: s.pid === ik ? chip("jij", "goud") : null })),
-      el("div", { className: "mvoet" }, knop("Annuleren", terug, { icoon: "terug" }))));
+      el("div", { className: "mvoet" }, knop("Annuleren", terug, { icoon: "terug", toets: "backspace" }))));
   }
 
   function toon(T) {
@@ -52,10 +52,10 @@ registreer("raid", async (lobby, gebiedId) => {
         el("div", { className: "inaam", textContent: "Geef deze code door" }),
         el("div", { className: "lobbycode", textContent: lobby }),
         el("p", { className: "itekst", textContent: "Andere spelers kiezen op het missiebord \"Meedoen\" en typen deze code." }),
-        el("div", { className: "mvoet" }, knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol" }))),
+        el("div", { className: "mvoet" }, knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol", toets: "c" }))),
       ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "maakte de raid" : "doet mee", na: s.pid === ik ? chip("jij", "goud") : null })),
       el("div", { className: "mvoet" },
-        host ? knop(genoeg ? "Begin de raid" : `Nog ${R.min - T.spelers.length} nodig`, () => v.start(), { hoofd: true, icoon: "zwaard", uit: !genoeg })
+        host ? knop(genoeg ? "Begin de raid" : `Nog ${R.min - T.spelers.length} nodig`, () => v.start(), { hoofd: true, icoon: "zwaard", uit: !genoeg, toets: "enter" })
           : el("p", { className: "itekst", textContent: "Wachten tot de maker begint…" }))));
   }
 
@@ -71,7 +71,7 @@ registreer("raid", async (lobby, gebiedId) => {
       if (m.type === "fout") {
         clearInterval(klok);
         P.vul(el("div", { className: "missies" }, el("p", { className: "itekst", textContent: m.tekst }),
-          el("div", { className: "mvoet" }, knop("Terug naar het kamp", terug, { hoofd: true }))));
+          el("div", { className: "mvoet" }, knop("Terug naar het kamp", terug, { hoofd: true, toets: "enter h" }))));
       }
     },
   });

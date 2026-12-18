@@ -78,14 +78,17 @@ registreer("reis", (doel = null) => {
     const inhoud = [el("div", { className: "plekkop" }, plaatje, el("p", { textContent: P.tekst }))];
     if (!open(id)) inhoud.push(el("p", { className: "slot", textContent: `🔒 ${G?.slot ?? "Nog niet ontdekt."}` }));
     else {
-      inhoud.push(knop("Naar het kamp", () => ga("kamp", id), { icoon: "kook", klas: "vol" }));
+      inhoud.push(knop("Naar het kamp", () => ga("kamp", id), { icoon: "kook", klas: "vol", toets: "h" }));
       const vecht = (n) => () => ga("gevecht", id, n);
+      // sneltoetsen: het volgende gevecht ook met Enter, vrij spel met V, de rest 1, 2, 3 …
+      let enter = false;
+      const toets = (s) => (s.vrij ? "v" : `${s.status === "nu" && !enter && (enter = true) ? "enter " : ""}${s.n + 1}`);
       for (const s of G.ladder(save)) {
-        if (s.groot) { inhoud.push(knop(s.knop, vecht(s.n), { hoofd: true, icoon: "zwaard", sub: s.naam, klas: "vol" })); continue; }
+        if (s.groot) { inhoud.push(knop(s.knop, vecht(s.n), { hoofd: true, icoon: "zwaard", sub: s.naam, klas: "vol", toets: toets(s) })); continue; }
         inhoud.push(el("div", { className: `stap${s.status === "gehad" ? " gehad" : ""}${s.status === "nu" ? " nu" : ""}${s.baas ? " baas" : ""}${s.vrij ? " vrij" : ""}` },
           el("span", { className: "nr", textContent: s.vrij ? "♾" : s.status === "gehad" ? "✓" : s.baas ? "☠" : String(s.n + 1) }),
           el("span", { className: "inaam", textContent: s.naam }),
-          s.knop ? knop(s.knop, vecht(s.n), { hoofd: s.status === "nu" }) : null));
+          s.knop ? knop(s.knop, vecht(s.n), { hoofd: s.status === "nu", toets: toets(s) }) : null));
       }
     }
     sluitPaneel();
