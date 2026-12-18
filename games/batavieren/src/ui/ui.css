@@ -25,9 +25,9 @@
 /* zonder rail lopen het paneel en de actiebalk over de hele breedte */
 .ui:has(> .rail:empty) { grid-template-areas: "links rechts" "paneel paneel" "onder onder"; }
 /* een open paneel krijgt ook de onderste rij (de actiebalk wijkt zolang; het paneel heeft een ✕) */
-.ui:has(> .paneel:not(:empty)) { grid-template-areas: "links rechts" "paneel rail" "paneel rail"; }
-.ui:has(> .paneel:not(:empty)):has(> .rail:empty) { grid-template-areas: "links rechts" "paneel paneel" "paneel paneel"; }
-.ui:has(> .paneel:not(:empty)) > .onder { display: none; }
+.ui:has(> .paneel:has(> .zijpaneel)) { grid-template-areas: "links rechts" "paneel rail" "paneel rail"; }
+.ui:has(> .paneel:has(> .zijpaneel)):has(> .rail:empty) { grid-template-areas: "links rechts" "paneel paneel" "paneel paneel"; }
+.ui:has(> .paneel:has(> .zijpaneel)) > .onder { display: none; }
 .ui > .zone { display: flex; gap: var(--gat); min-width: 0; min-height: 0; pointer-events: none; }
 .ui > .zone > * { pointer-events: auto; }
 .zone.links { grid-area: links; align-items: center; flex-wrap: wrap; align-content: flex-start; }
@@ -262,6 +262,27 @@ html.staand .zone.rail { flex-direction: row; justify-content: center; align-ite
 html.staand .zone.rail .railknoppen { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 html.staand .zijpaneel { width: 100%; margin: 0; }
 html.staand .stage { box-shadow: 0 6px 24px 4px #000c; }
+html.staand .titelbord { max-width: 100%; min-width: 0; padding: 0.3em 0.6em; }
+html.staand .titelbord b, html.staand .titelbord small { white-space: normal; }
+html.staand .titelbord b { font-size: min(var(--pix), 2.6vw); }
+html.staand .traingrid { grid-template-columns: 1fr; }
+/* .liggend: alleen in landschap (staand staat het al ergens anders) */
+html.staand .liggend { display: none !important; }
+/* grote tegels naar de plekken (kamp); alleen staand, en weg zolang er een paneel open is */
+.plekken { display: none; }
+html.staand .plekken { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: var(--gat); height: 100%; max-height: 420px; align-self: center; }
+html.staand .paneel:has(> .zijpaneel) > .plekken { display: none; }
+.tegel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-height: 0; padding: 8px 6px;
+  border: 2px solid #2a1a10; border-radius: 12px; color: var(--perkament); cursor: pointer; overflow: hidden;
+  background: repeating-linear-gradient(0deg, #6a4428 0 9px, #5c3a22 9px 10px) center / cover; box-shadow: inset 0 0 0 2px #ffffff1a, 0 3px 0 #0008; }
+.tegel[style*="background-image"] { background-size: cover; background-position: center 35%; }
+.tegel > .px { height: clamp(28px, 9vw, 44px); width: auto; margin: auto 0 0; }
+.tegel > span { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.tegel b { font: calc(var(--pix) * 0.9)/1.3 PS2P, monospace; color: #ffe9a8; text-shadow: 1px 1px #000, 0 0 6px #000; }
+.tegel small { font: 600 calc(var(--tekst) * 0.8)/1.2 system-ui, sans-serif; color: #f0d8a8; text-shadow: 0 1px 2px #000; }
+.tegel:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #ffffff1a; }
+.tegel.on { border-color: var(--goud); box-shadow: inset 0 0 0 2px var(--goud), 0 3px 0 #0008; }
+.tegel.dicht { filter: grayscale(0.85) brightness(0.75); }
 
 /* ---- het pult van het gevecht ------------------------------------------------ */
 .pult { display: none; }

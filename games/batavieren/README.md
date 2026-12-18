@@ -42,7 +42,7 @@ Een scherm vult ze met onderdelen: `zet(ui.links, terugKnop(…), titelbord("ARM
 **Als app op een telefoon of tablet** (`kern/app.js`): geen kop, het spel vult het hele scherm (het beeld past erin; ernaast een vage versie van de achtergrond, waar de knoppen staan) en de eerste tik zet het op volledig scherm (Android). Op een iPhone kan dat niet vanuit Safari: daar zet je het op je beginscherm (`public/manifest.webmanifest`, `display: fullscreen`), dan start het zonder balken. Het menu heeft een schakelaar Volledig scherm.
 
 - `src/ui/`: bouwstenen voor schermen.
-  - `onderdelen.js`: de indeling (`indeling`, `zet`) en de onderdelen: `knop()` (met pixel-icoon en kleine tekst eronder), `terugKnop()`, `titelbord()`, `geld()` (munt met bedrag; werkt zichzelf bij en laat +/− zien), `chip()`, `rail()`, `tabs()`, `keuzes()` (een rij keuzeknoppen), `stalen()` (kleurvakjes), `schakelaar()` (aan/uit), `lijstrij()` (een rij in een lijst: plaatje, titel, regel eronder, iets erachter), `zijpaneel()`, `venster()`, `balk()` (een rij met een balkje), `zweef()` (zwevende tekst) en `bordje()`.
+  - `onderdelen.js`: de indeling (`indeling`, `zet`) en de onderdelen: `knop()` (met pixel-icoon en kleine tekst eronder), `terugKnop()`, `titelbord()`, `geld()` (munt met bedrag; werkt zichzelf bij en laat +/− zien), `chip()`, `rail()`, `tabs()`, `keuzes()` (een rij keuzeknoppen), `stalen()` (kleurvakjes), `schakelaar()` (aan/uit), `lijstrij()` (een rij in een lijst: plaatje, titel, regel eronder, iets erachter), `tegel()` (een grote tegel naar een plek, met een plaatje of icoon), `zijpaneel()`, `venster()`, `balk()` (een rij met een balkje), `zweef()` (zwevende tekst) en `bordje()`.
   - `pixel.js`: alle pixel-iconen (munt, wapens, pantser, kaart …) als lijstjes letters; een nieuw icoon is één regel, daarna werkt `icoon("naam")` overal.
   - `ui.css`: de stijl van de onderdelen en de app-modus.
   - `stats.js`: alle getallen in beeld: `itemStats()`, `strijderStats()` (met ▲▼ als je iets past), `uitrustingLijst()`.
@@ -64,7 +64,7 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 
 ## Gebieden, kampen, verhaal en vrij spel
 
-- Elk gebied heeft een eigen kamp (`gebied.kamp`: achtergrond, bordjes, naam). Er is geen los kamp meer op de kaart; `ga("kamp", id)` opent het kamp van een gebied, zonder id dat van waar je bent.
+- Elk gebied heeft een eigen kamp (`gebied.kamp`: achtergrond, bordjes, naam). Staand staan de winkels en de training ook als grote tegels onder het beeld (`.plekken`; een knop met de klas `liggend` zie je alleen in landschap). Er is geen los kamp meer op de kaart; `ga("kamp", id)` opent het kamp van een gebied, zonder id dat van waar je bent.
 - Elk gebied heeft een verhaal van vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`). Elk heeft een eigen stem (`stem`), een `intro` en `na` (wat ze zeggen nadat je ze voor het eerst verslaat).
 - Vrij spel (`data/vrijspel.js`): eindeloos vechten tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied, en per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
 - Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `data/gebied/gemeen.js`.
@@ -110,7 +110,7 @@ Elke speler met een code staat op de ranglijst (rechtsboven in het kamp, of op h
 - **Pantser of kleding die beschermt**: zelfde rijtje, met `PANTSER` in plaats van `WAPENS`. Een nieuw slot (zoals `armen`) krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.
 - **Een paneel in een scherm**: `zijpaneel(scherm, { kant, titel, sluit })` en vul het met `P.vul(...)`; voor iets groots `venster(scherm, titel, ...)`.
-- **Knoppen en lijsten**: maak nooit zelf een `<button>`, maar gebruik de onderdelen uit `ui/onderdelen.js` (`knop`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `rail`, `tabs`). Dan ziet alles er hetzelfde uit en werkt het op een telefoon. Alleen het gevecht heeft eigen knoppen in podiumpixels (`ui/hud.js`).
+- **Knoppen en lijsten**: maak nooit zelf een `<button>`, maar gebruik de onderdelen uit `ui/onderdelen.js` (`knop`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `tegel`, `rail`, `tabs`). Dan ziet alles er hetzelfde uit en werkt het op een telefoon. Alleen het gevecht heeft eigen knoppen in podiumpixels (`ui/hud.js`).
 - **Een knop of afdeling**: `knop(tekst, f, { icoon, hoofd, sub })` in een zone; een winkelafdeling is een regel in `TABS` (`spel/winkel.js`: id, naam, kort, icoon) en verschijnt dan in de rail. Een icoon dat nog niet bestaat teken je in `ui/pixel.js`.
 - **Een nieuw scherm**: `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … app().replaceChildren(wrap); })` en vul de zones; dan klopt het meteen op telefoon en computer.
 - **Een scène bij aankomst in een gebied**: `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`); `kamp.js` speelt hem één keer af (`save.gezien`).

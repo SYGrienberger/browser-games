@@ -8,9 +8,9 @@ import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, GROND } from ".
 import { verteller } from "../kern/verteller.js";
 import { TRAINING, trainPrijs, vechtwaarden, kapot, ITEM } from "../spel/winkel.js";
 import { GEBIED, kampVan } from "../data/gebieden.js";
-import { WINKELS } from "../data/winkels.js";
+import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
-import { zijpaneel, bordje, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
+import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
 
@@ -35,6 +35,19 @@ registreer("kamp", (id = null) => {
     training: bordje(stage, "TRAINING", K.borden.training, () => kies("training")),
   };
   if (borden.restaurant) borden.restaurant.classList.add("dicht");
+  // staand (telefoon rechtop) zijn de bordjes piepklein: daar staan dezelfde plekken als grote
+  // tegels onder het beeld (in landschap verborgen, zie .plekken in ui.css)
+  const winkelTegel = (doel, icoon) => {
+    const w = WK[doel]; if (!w) return null;
+    return tegel(w.titel ?? w.bord, () => kies(doel), { beeld: w.bg, icoon: w.bg ? null : icoon, sub: VERKOPERS[w.verkoper]?.naam ?? "Nog dicht", dicht: !w.verkoper });
+  };
+  const plekken = el("div", { className: "plekken" });
+  const tekenPlekken = () => plekken.replaceChildren(...[
+    winkelTegel("smid", "hamer"), winkelTegel("kleermaker", "kwast"),
+    tegel("TRAINING", () => kies("training"), { icoon: "vuist", sub: "Word voor altijd sterker", aan: open === "training" }),
+    winkelTegel("restaurant", "kook"),
+  ].filter(Boolean));
+  ui.paneel.append(plekken);
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
   // en het menu, onderin wat je hier kunt doen
@@ -56,13 +69,13 @@ registreer("kamp", (id = null) => {
     zet(ui.onder,
       volgende ? knop(volgende.baas ? "Baas" : "Verhaal", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", sub: volgende.naam, klas: "breed" }) : null,
       vrij ? knop("Vrij spel", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", sub: `${vrij.beloning} sestertii`, titel: vrij.naam }) : null,
-      knop("Training", () => kies("training"), { icoon: "vuist", aan: open === "training" }),
+      knop("Training", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend" }),
       knop("Uiterlijk", () => ga("maker"), { icoon: "gezicht" }),
       knop("Kaart", () => ga("reis"), { icoon: "kaart" }));
   }
   function teken() {
     for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", k === open);
-    tekenBalk();
+    tekenBalk(); tekenPlekken();
     if (P?.voor !== open) { P?.weg(); P = null; }    // hetzelfde paneel blijft staan (en gescrold)
     if (!open) return;
     P ??= Object.assign(zijpaneel(scherm, { kant, sluit: () => { open = null; teken(); } }), { voor: open });

@@ -133,6 +133,15 @@ export function zweef(stage, x, y, tekst, kleur = "geel", ms = 1000) {
   stage.append(e); setTimeout(() => e.remove(), ms);
 }
 
+// Een grote tegel naar een plek (winkel, training …): een plaatje (beeld: url) of een icoon, met
+// een naam en een regel eronder. dicht: grijs, maar je kunt er wel op tikken.
+export function tegel(tekst, onclick, { beeld = null, icoon: ic = null, sub = "", dicht = false, aan = false, titel = "" } = {}) {
+  const b = el("button", { className: ["tegel", dicht && "dicht", aan && "on"].filter(Boolean).join(" "), title: titel || tekst, onclick },
+    ic ? icoon(ic, 3) : null, el("span", {}, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null));
+  if (beeld) b.style.backgroundImage = `linear-gradient(#0000 30%, #000c), url("${beeld}")`;
+  return b;
+}
+
 // Een houten bordje op het podium.
 export function bordje(stage, tekst, [x, y], onclick) {
   const b = el("button", { className: "bord", textContent: tekst, onclick }); b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return b;
