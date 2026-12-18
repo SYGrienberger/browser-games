@@ -33,24 +33,68 @@ export const WAPENS = {
   vleugel: { naam: "Vleugelknots", cat: "knots", schade: [6, 11], bereik: 1, soort: "slag", snij: 0.1, door: 0.3, breek: 6, schild: 0.45, krit: 0.05, verdoof: 0.14 },
   bijl: { naam: "Bijl", cat: "bijl", schade: [8, 13], bereik: 1, soort: "slag", snij: 0.6, door: 0.15, breek: 3, schild: 0.3, krit: 0.06, verdoof: 0.06 },
 };
-// Pantser en helmen (look-id): dekking = kans dat een treffer erop valt, stevig = hoeveel schade
-// het tegenhoudt, zit = hoe goed het blijft zitten (minder slijtage), duur = hoeveel het kan hebben.
-// Op 0 valt het eraf en beschermt het niet meer, tot de smid het repareert.
+// Pantser en kleding (look-id). Een treffer valt op een zone (ZONES: hoe vaak), en een stuk
+// dekt een deel van een of meer zones (dekt). snij/stomp: hoeveel schade het tegenhoudt van een
+// snijdende of stompe klap. zit = hoe goed het blijft zitten (minder slijtage), duur = hoeveel het
+// kan hebben; op 0 valt het eraf en beschermt het niet meer, tot de smid het repareert.
+// vast: kleding, die slijt niet (en beschermt maar een beetje).
+export const ZONES = { hoofd: { naam: "Hoofd", kans: 0.18 }, romp: { naam: "Romp", kans: 0.46 }, armen: { naam: "Armen", kans: 0.18 }, benen: { naam: "Benen", kans: 0.18 } };
 export const PANTSER = {
-  leer: { naam: "Leren borststuk", plek: "pantser", dekking: 0.6, stevig: 2, zit: 0.5, duur: 30 },
-  malien: { naam: "Maliënkolder", plek: "pantser", dekking: 0.8, stevig: 2.5, zit: 0.8, duur: 45 },
-  lorica: { naam: "Lorica", plek: "pantser", dekking: 0.75, stevig: 3.5, zit: 0.6, duur: 55 },
-  kap: { naam: "Leren kap", plek: "helm", dekking: 0.2, stevig: 1, zit: 0.5, duur: 16 },
-  wolf: { naam: "Wolfskop", plek: "helm", dekking: 0.22, stevig: 1, zit: 0.3, duur: 16 },
-  brons: { naam: "Bronzen helm", plek: "helm", dekking: 0.25, stevig: 2, zit: 0.6, duur: 26 },
-  galea: { naam: "Galea", plek: "helm", dekking: 0.3, stevig: 3, zit: 0.8, duur: 36 },
+  // borst (slot pantser)
+  leer: { naam: "Leren borststuk", plek: "pantser", dekt: { romp: 0.85 }, snij: 3.4, stomp: 1.4, zit: 0.5, duur: 30 },
+  wambuis: { naam: "Gewatteerd wambuis", plek: "pantser", dekt: { romp: 0.95, armen: 0.4 }, snij: 2.2, stomp: 3, zit: 0.7, duur: 34 },
+  malien: { naam: "Maliënkolder", plek: "pantser", dekt: { romp: 0.95, armen: 0.4, benen: 0.15 }, snij: 4.4, stomp: 1.6, zit: 0.8, duur: 45 },
+  schubben: { naam: "Schubbenpantser", plek: "pantser", dekt: { romp: 0.95, armen: 0.25 }, snij: 5, stomp: 2.4, zit: 0.55, duur: 48 },
+  lorica: { naam: "Lorica", plek: "pantser", dekt: { romp: 1, armen: 0.35 }, snij: 6, stomp: 2.4, zit: 0.6, duur: 55 },
+  // hoofd
+  kap: { naam: "Leren kap", plek: "helm", dekt: { hoofd: 0.75 }, snij: 1.8, stomp: 0.8, zit: 0.5, duur: 16 },
+  wolf: { naam: "Wolfskop", plek: "helm", dekt: { hoofd: 0.8 }, snij: 1.8, stomp: 1, zit: 0.3, duur: 16 },
+  brons: { naam: "Bronzen helm", plek: "helm", dekt: { hoofd: 0.8 }, snij: 3.4, stomp: 1.4, zit: 0.6, duur: 26 },
+  galea: { naam: "Galea", plek: "helm", dekt: { hoofd: 0.9 }, snij: 4.6, stomp: 2, zit: 0.8, duur: 36 },
+  // armen en benen
+  armstukken: { naam: "Leren armstukken", plek: "armen", dekt: { armen: 0.6 }, snij: 2.4, stomp: 1, zit: 0.6, duur: 18 },
+  manica: { naam: "Manica", plek: "armen", dekt: { armen: 0.8 }, snij: 4, stomp: 1.6, zit: 0.7, duur: 30 },
+  beenkappen: { naam: "Leren beenkappen", plek: "benen", dekt: { benen: 0.55 }, snij: 2.4, stomp: 1, zit: 0.6, duur: 18 },
+  ocreae: { naam: "Ocreae", plek: "benen", dekt: { benen: 0.7 }, snij: 4, stomp: 2, zit: 0.7, duur: 30 },
+  // kleding: beschermt een beetje, slijt niet
+  tuniek: { naam: "Tuniek", plek: "boven", vast: true, dekt: { romp: 0.8, armen: 0.3 }, snij: 0.3, stomp: 0.3 },
+  mouwloos: { naam: "Mouwloze tuniek", plek: "boven", vast: true, dekt: { romp: 0.8 }, snij: 0.3, stomp: 0.3 },
+  lang: { naam: "Tuniek met lange mouwen", plek: "boven", vast: true, dekt: { romp: 0.8, armen: 0.9 }, snij: 0.6, stomp: 0.5 },
+  ruit: { naam: "Ruitbroek", plek: "onder", vast: true, dekt: { benen: 0.8 }, snij: 0.3, stomp: 0.3 },
+  broek: { naam: "Effen broek", plek: "onder", vast: true, dekt: { benen: 0.8 }, snij: 0.3, stomp: 0.3 },
+  rok: { naam: "Leren rok", plek: "onder", vast: true, dekt: { benen: 0.45 }, snij: 1.2, stomp: 0.5 },
+  laarzen: { naam: "Laarzen", plek: "schoenen", vast: true, dekt: { benen: 0.3 }, snij: 0.8, stomp: 0.5 },
+  windsels: { naam: "Beenwindsels", plek: "schoenen", vast: true, dekt: { benen: 0.35 }, snij: 0.5, stomp: 0.7 },
+  mantel: { naam: "Wollen mantel", plek: "mantel", vast: true, dekt: { romp: 0.4, armen: 0.2 }, snij: 0.6, stomp: 0.6 },
+  vel: { naam: "Berenvel", plek: "mantel", vast: true, dekt: { romp: 0.55, armen: 0.3 }, snij: 1.2, stomp: 1.6 },
 };
-// tegen pantser: hoe goed het snijwerk of stomp werk tegenhoudt
-const PANTSER_SNIJ = 1.25, PANTSER_STOMP = 0.5;
 // Een stuk pantser voor in een gevecht (duur: wat er nog van over is).
-export const stuk = (id, duur) => ({ id, ...PANTSER[id], max: PANTSER[id].duur, duur: duur ?? PANTSER[id].duur });
-// Gemiddelde bescherming van een set stukken (om te laten zien), met een gewone snijklap.
-export const bescherming = (stukken) => Math.round(stukken.filter((s) => s.duur > 0).reduce((t, s) => t + s.dekking * s.stevig, 0) * 10) / 10;
+export const stuk = (id, duur) => ({ id, ...PANTSER[id], max: PANTSER[id].duur, duur: PANTSER[id].vast ? Infinity : duur ?? PANTSER[id].duur });
+// Hoeveel een stuk tegenhoudt van een klap met dit wapen.
+export const tegenhoudt = (st, W) => (W.snij * st.snij + (1 - W.snij) * st.stomp) * (1 - W.door);
+// Welk stuk vangt een klap op deze zone op? Het sterkste stuk eerst; dekt het de plek niet, dan het volgende.
+export function raaktStuk(stukken, zone, W, R) {
+  return stukken.filter((p) => p.duur > 0 && p.dekt[zone]).sort((a, b) => tegenhoudt(b, W) - tegenhoudt(a, W)).find((p) => R() < p.dekt[zone]);
+}
+export function kiesZone(R) { let r = R(); for (const [z, Z] of Object.entries(ZONES)) if ((r -= Z.kans) < 0) return z; return "romp"; }
+// Verwachte bescherming per zone tegen een snijdende en een stompe klap (om te laten zien).
+export function beschermingPerZone(stukken) {
+  const uit = {};
+  for (const zone of Object.keys(ZONES)) {
+    uit[zone] = {};
+    for (const [soort, W] of [["snij", { snij: 1, door: 0 }], ["stomp", { snij: 0, door: 0 }]]) {
+      let over = 1, v = 0;
+      for (const p of stukken.filter((p) => p.duur > 0 && p.dekt[zone]).sort((a, b) => tegenhoudt(b, W) - tegenhoudt(a, W))) { v += over * p.dekt[zone] * tegenhoudt(p, W); over *= 1 - p.dekt[zone]; }
+      uit[zone][soort] = Math.round(v * 10) / 10;
+    }
+  }
+  return uit;
+}
+// Gemiddeld over het hele lichaam: { snij, stomp }.
+export function bescherming(stukken) {
+  const z = beschermingPerZone(stukken), r = (k) => Math.round(Object.entries(ZONES).reduce((t, [id, Z]) => t + Z.kans * z[id][k], 0) * 10) / 10;
+  return { snij: r("snij"), stomp: r("stomp") };
+}
 
 export const AANVALLEN = {
   snel: { naam: "Snel", kans: 0.85, maal: 0.6, kost: 8 },
@@ -63,11 +107,11 @@ export function maakStrijder({ naam, kant, wapen = "framea", hp = 60, sta = 60, 
   // pantser: vaste bescherming overal; stukken: pantser en helm die kunnen slijten en afvallen
   if (!WAPENS[wapen]) wapen = "geen";
   return { naam, kant, wapen, hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, verdedigt: false, verdoofd: false,
-    stukken: stukken.filter((s) => s.duur > 0).map((s) => ({ ...s })) };
+    stukken: stukken.filter((s) => s.duur > 0).map((s) => ({ ...s, dekt: { ...s.dekt } })) };
 }
-// Een tegenstander uit de data: zijn pantser en helm (uitrusting) worden echte stukken.
+// Een tegenstander uit de data: zijn pantser, helm en kleding (uitrusting) worden echte stukken.
 export function tegenStrijder(T, x, kant = "b") {
-  const stukken = ["pantser", "helm"].map((p) => T.uitrusting?.[p]?.id).filter((id) => PANTSER[id]).map((id) => stuk(id));
+  const stukken = Object.values(T.uitrusting ?? {}).map((l) => l?.id).filter((id) => PANTSER[id]).map((id) => stuk(id));
   return maakStrijder({ naam: T.naam, kant, wapen: T.uitrusting?.wapen?.id ?? "geen", ...T.stats, pantser: 0, stukken, x });
 }
 
@@ -175,10 +219,10 @@ export function doe(g, actie) {
     const e = { type: "aanval", wie: w, soort: actie, wapen: W.soort, raak, schade: 0, crit: false, geblokt: false };
     if (raak) {
       let s = (W.schade[0] + R() * (W.schade[1] - W.schade[0])) * A.maal + me.kracht * 0.5;
-      // waar valt de klap? eerst de helm (klein), dan het borstpantser
-      const st = hij.stukken.slice().sort((a, b) => a.dekking - b.dekking).find((p) => R() < p.dekking);
-      const tegen = (W.snij * PANTSER_SNIJ + (1 - W.snij) * PANTSER_STOMP) * (1 - W.door);
-      s -= hij.pantser + (st ? st.stevig * tegen : 0);
+      // waar valt de klap, en welk stuk pantser (of kleding) vangt hem op?
+      e.zone = kiesZone(R);
+      const st = raaktStuk(hij.stukken, e.zone, W, R);
+      s -= hij.pantser + (st ? tegenhoudt(st, W) : 0);
       s *= 1 + 0.3 * Math.max(0, gunst(g, w));
       let volMeter = false;
       if (gunst(g, w) >= 1) { e.crit = volMeter = true; g.publiek = w === "a" ? 50 : -50; }
@@ -188,10 +232,14 @@ export function doe(g, actie) {
       if (hij.verdedigt) { e.geblokt = true; s *= 1 - (1 - hij.blok) * (1 - W.schild); }
       e.schade = Math.max(1, Math.round(s));
       hij.hp = Math.max(0, hij.hp - e.schade);
-      if (st) {
+      if (st && !st.vast) {
         // slijtage: stomp werk en zware klappen slopen het meest; goed zittend pantser minder
         e.stuk = st.id;
+        const voor = st.duur / st.max;
         st.duur = Math.max(0, st.duur - W.breek * A.maal * (1.4 - st.zit) * (e.geblokt ? 0.4 : 1));
+        const na = st.duur / st.max;
+        // over de helft of driekwart heen: je ziet het pantser deuken en scheuren
+        if (na > 0 && ((voor > 0.5 && na <= 0.5) || (voor > 0.25 && na <= 0.25))) e.deuk = { id: st.id, plek: st.plek, naam: st.naam, over: na };
       }
       ev.push(e);
       if (st && st.duur <= 0) {

@@ -27,9 +27,9 @@ export function podiumMenu(stage, acties = []) {
         el("button", { className: "hoofd", textContent: "Verder", onclick: dicht }),
         ...lijst.map(([tekst, f, gevaar]) => el("button", { className: gevaar ? "gevaar" : "", textContent: tekst, onclick: () => { dicht(); f(); } })),
         el("button", { textContent: "☰ Meer", onclick: () => paneel("meer") })));
-    stage.append(laag);
+    stage.append(laag); stage.parentElement?.classList.add("pauzeert");
   }
-  function dicht() { laag.remove(); }
+  function dicht() { laag.remove(); stage.parentElement?.classList.remove("pauzeert"); }
   knop.onclick = () => (laag.isConnected ? dicht() : open());
   const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); knop.onclick(); } };
   addEventListener("keydown", esc);

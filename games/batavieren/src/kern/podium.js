@@ -3,7 +3,7 @@
 // zodat die niet over het plaatje heen vallen. Op een telefoon staan ze in beeld.
 // Bovenin staat altijd een menuknop (kern/menu.js); geef extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, buildFigure, applyPose, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
-import { uitrustingLook, heelAan } from "../spel/winkel.js";
+import { uitrustingLook, heelAan, schadeVan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
@@ -11,8 +11,11 @@ import { save } from "./opslag.js";
 
 export const BREED = 640, HOOG = 360, ONDER = 64;
 export const GROND = 318;                              // y van de voeten
-const VOET = 187;                                       // y van de voeten binnen een figuur-canvas
-const R = makeRenderer(200, 360, 2.3, 1.02);           // gedeelde renderer voor de figuren
+// Een figuur-canvas is 360×300: ruim genoeg voor een lange strijder met een helmkam en een
+// opgeheven wapen (1 meter = 87 px). Pas FIG_H aan en de rest schuift mee.
+export const FIG_W = 360, FIG_H = 300, PX_PER_M = 200 / 2.3;
+const VOET = FIG_H - 13;                                // y van de voeten binnen een figuur-canvas
+const R = makeRenderer(FIG_H, FIG_W, FIG_H / PX_PER_M, 1.02 + (FIG_H - 200) / 2 / PX_PER_M);
 
 // Een computer met muis krijgt de knoppen onder het beeld.
 export const knoppenOnder = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -37,7 +40,8 @@ export function podium(bg, { onder = false, menu = [] } = {}) {
 // ------------------------------------------------------------------ uiterlijk
 
 export const lookVan = (ch, uitrusting) => ({ ...uitrusting, ch, haar: { id: ch.kapsel, kleur: HAIRCOLORS[ch.haarkleur] }, baard: { id: ch.baard } });
-export const lookSpeler = (s = save, aan = heelAan(s)) => lookVan(s.ch, uitrustingLook(aan, s.verf));
+// schade: per item-id hoe gehavend (standaard uit de opslag; in een gevecht uit de strijder)
+export const lookSpeler = (s = save, aan = heelAan(s), schade = (id) => schadeVan(s, id)) => lookVan(s.ch, uitrustingLook(aan, s.verf, schade));
 export const lookTegen = (t) => ({ ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
 
 // ------------------------------------------------------------------ figuren

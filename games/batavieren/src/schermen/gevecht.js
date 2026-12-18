@@ -9,7 +9,7 @@ import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTe
 import { verteller } from "../kern/verteller.js";
 import { POSES, blendPose } from "../spel/figuur.js";
 import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, opties, BAAN } from "../spel/regels.js";
-import { vechtwaarden, heelAan, naGevecht } from "../spel/winkel.js";
+import { vechtwaarden, heelAan, naGevecht, ITEM } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { vrijStand } from "../data/vrijspel.js";
 import { maakHud } from "../ui/hud.js";
@@ -53,11 +53,14 @@ registreer("gevecht", async (gebiedId, n) => {
   Object.assign(bg.style, { inset: "auto", left: "0px", top: `${GROND - GROND * k}px`, width: `${BREED_W}px`, height: `${360 * k}px` });
   wereld.append(bg); stage.prepend(wereld);
   const F = { a: figuur(wereld, T.naakt ? lookVan(save.ch, {}) : lookSpeler(), -60, 62), b: figuur(wereld, lookTegen(T), BREED_W + 60, -62) };
-  // wat er in het gevecht is afgevallen (pantser, helm), per kant
+  // hoe de strijder er nu bij staat: afgevallen stukken weg, gehavende stukken gedeukt
   const weg = { a: [], b: [] };
-  const lookZonder = (w) => {
-    if (w === "a") return T.naakt ? lookVan(save.ch, {}) : lookSpeler(save, { ...aan, ...Object.fromEntries(weg.a.map((p) => [p, `geen-${p}`])) });
-    const l = lookTegen(T); for (const p of weg.b) delete l[p]; return l;
+  const schade = (w) => (lookId) => { const st = g[w].stukken.find((p) => p.id === lookId && !p.vast); return st ? 1 - st.duur / st.max : 0; };
+  const lookNu = (w) => {
+    if (w === "a") return T.naakt ? lookVan(save.ch, {}) : lookSpeler(save, { ...aan, ...Object.fromEntries(weg.a.map((p) => [p, `geen-${p}`])) }, (id) => schade("a")(ITEM[id]?.look.id));
+    const l = lookTegen(T); for (const p of weg.b) delete l[p];
+    for (const [slot, v] of Object.entries(l)) if (v?.id && slot !== "ch") { const k = schade("b")(v.id); if (k > 0) l[slot] = { ...v, schade: k }; }
+    return l;
   };
   const figs = [F.a, F.b];
   const cam = { s: 640 / BREED_W, x: BREED_W / 2 };
@@ -169,6 +172,7 @@ registreer("gevecht", async (gebiedId, n) => {
       if (e.crit) fx(d.x, GROND - 215, "KRITIEK!", "geel");
       vonken(hx, hy, ["#fff", "#ffd84a", "#ff8a4a"], e.crit ? 22 : 12, e.crit ? 1.6 : 1);
       if (e.soort === "zwaar" || e.crit) schud();
+      if (e.deuk) deuk(d, e);
       const dx0 = d.x;
       naarPose(d, "raak", 90);
       await tween(160, (t) => { d.x = dx0 + dir * 14 * Math.sin(t * Math.PI * 0.5); });
@@ -180,6 +184,7 @@ registreer("gevecht", async (gebiedId, n) => {
       if (e.wie === "b") tril(30);
       vonken(hx, hy, ["#fff", "#c3cbd4", "#ffd84a"], 10, 0.8);
       fx(d.x, GROND - 185, `-${e.schade}`, "rood"); fx(d.x, GROND - 205, "GEBLOKT", "grijs");
+      if (e.deuk) deuk(d, e);
       await wait(200);
     } else {
       fx(d.x, GROND - 185, "MIS", "grijs");
@@ -219,11 +224,19 @@ registreer("gevecht", async (gebiedId, n) => {
   async function pantserWeg(e) {
     const f = F[e.wie];
     weg[e.wie].push(e.plek);
-    wisselLook(f, lookZonder(e.wie));
+    wisselLook(f, lookNu(e.wie));
     S.speel("blok", { vol: 1, toon: 0.7 }); schud();
     vonken(f.x, GROND - (e.plek === "helm" ? 170 : 110), ["#c3cbd4", "#7d8794", "#fff"], 18, 1.2);
     fx(f.x, GROND - 230, `${e.naam.toUpperCase()} KAPOT!`, "rood");
     await wait(350);
+  }
+  // een stuk pantser raakt gehavend (onder de helft, onder een kwart): je ziet het deuken
+  function deuk(f, e) {
+    const w = f === F.a ? "a" : "b";
+    wisselLook(f, lookNu(w));
+    S.speel("blok", { vol: 0.7, toon: 0.8 });
+    vonken(f.x, GROND - ({ helm: 170, benen: 40, armen: 110 }[e.deuk.plek] ?? 110), ["#c3cbd4", "#7d8794"], 8, 0.8);
+    fx(f.x, GROND - 240, `${e.deuk.naam.toUpperCase()} ${e.deuk.over <= 0.25 ? "SCHEURT" : "DEUKT"}!`, "grijs");
   }
   function sterretjes(f) {
     for (let i = 0; i < 5; i++) {

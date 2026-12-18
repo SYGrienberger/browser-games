@@ -39,6 +39,8 @@ const stripes = (a) => tex("strp" + a, 4, 8, (x) => { x.fillStyle = a; x.fillRec
 const mail = () => tex("mail", 4, 4, (x) => { x.fillStyle = C.metal; x.fillRect(0, 0, 4, 4); x.fillStyle = C.metalD; x.fillRect(0, 0, 2, 2); x.fillRect(2, 2, 2, 2); }, [10, 8]);
 const bands = () => tex("bands", 4, 6, (x) => { x.fillStyle = C.metal; x.fillRect(0, 0, 4, 6); x.fillStyle = C.metalD; x.fillRect(0, 4, 4, 2); x.fillStyle = "#eef2f6"; x.fillRect(0, 0, 4, 1); }, [1, 5]);
 const studs = () => tex("studs", 6, 6, (x) => { x.fillStyle = "#6a3a2a"; x.fillRect(0, 0, 6, 6); x.fillStyle = "#3e2016"; x.fillRect(0, 5, 6, 1); x.fillStyle = C.metal; x.fillRect(2, 2, 1, 1); }, [6, 4]);
+const quilt = () => tex("quilt", 6, 6, (x) => { x.fillStyle = "#d6c8a2"; x.fillRect(0, 0, 6, 6); x.fillStyle = "#a8986e"; x.fillRect(0, 0, 6, 1); x.fillRect(0, 0, 1, 6); x.fillStyle = "#e8dcbc"; x.fillRect(2, 2, 2, 2); }, [8, 6]);
+const scales = () => tex("scales", 6, 6, (x) => { x.fillStyle = C.goldD; x.fillRect(0, 0, 6, 6); x.fillStyle = C.gold; x.fillRect(0, 0, 3, 4); x.fillRect(3, 3, 3, 3); x.fillStyle = "#f4d878"; x.fillRect(1, 0, 1, 1); x.fillRect(4, 3, 1, 1); }, [10, 8]);
 const furT = () => tex("fur", 6, 6, (x) => { x.fillStyle = C.fur; x.fillRect(0, 0, 6, 6); x.fillStyle = C.furD; for (const [a, b] of [[0, 1], [3, 0], [1, 4], [4, 3], [2, 2], [5, 5]]) x.fillRect(a, b, 1, 2); }, [4, 3]);
 export const PATTERNS = ["effen", "half", "kruis", "ring", "zon"];
 function shieldFace(p, A, B) {
@@ -303,11 +305,50 @@ export const LAYERS = {
         const m = mat("#ffffff", mail()); coverChest(rig); shell(rig.parts.torso, m, 1.12, 1.0); skirt(rig, m, 0.22, 1.3, null, 1.08);
         both((k) => add(rig[k].up, cyl(M.armR * 1.6, M.armR * 1.5, M.upper * 0.45, m, 0, -M.upper * 0.2, 0, 9)));
       } },
+      wambuis: { naam: "Gewatteerd wambuis", build(rig, M) {
+        rig.flags.armourK = 1.12;
+        const m = mat("#ffffff", quilt()); coverChest(rig); shell(rig.parts.torso, m, 1.11, 1.0); skirt(rig, m, 0.2, 1.25, null, 1.06);
+        both((k) => add(rig[k].up, cyl(M.armR * 1.62, M.armR * 1.5, M.upper * 0.85, m, 0, -M.upper * 0.42, 0, 9)));
+        add(rig.torso, cyl(M.neckR * 1.7, M.neckR * 1.9, 0.05, mat("#a8986e"), 0, M.neckY - 0.07, 0, 10), 1, 1, 0.8);
+      } },
+      schubben: { naam: "Schubbenpantser", build(rig, M) {
+        rig.flags.armourK = 1.13;
+        const m = mat("#ffffff", scales()); coverChest(rig); shell(rig.parts.torso, m, 1.12, 1.0); skirt(rig, m, 0.18, 1.28, null, 1.08);
+        both((k) => add(rig[k].up, cyl(M.armR * 1.6, M.armR * 1.5, M.upper * 0.35, m, 0, -M.upper * 0.15, 0, 9)));
+        rig.torso.add(box(0.03, M.torsoH * 0.45, 0.012, mat(C.metalD), 0, M.torsoH * 0.75, M.front(M.torsoH * 0.75) * 1.13));
+      } },
       leer: { naam: "Leren borststuk", build(rig, M) {
         rig.flags.armourK = 1.13;
         coverChest(rig); const lm = mat("#ffffff", studs());
         const [c] = shell(rig.parts.chest, lm, 1.13, 0.94); c.position.y += M.torsoH * 0.03; shell(rig.parts.belly, lm, 1.12); shell(rig.parts.traps, mat(C.leather), 1.15);
         for (const s of [-1, 1]) { const st = box(0.05, 0.02, M.chestR * M.depth * 2.4, mat(C.leatherD), s * M.chestR * 0.55, M.torsoH * 1.08, 0); rig.torso.add(st); }
+      } },
+    },
+  },
+  armen: {
+    label: "Armen",
+    items: {
+      geen: { naam: "Geen", build() {} },
+      armstukken: { naam: "Leren armstukken", build(rig, M) {
+        both((k) => { const fo = rig[k].fo; add(fo, cyl(M.armR * 1.2, M.armR * 1.0, M.fore * 0.7, mat(C.leather), 0, -M.fore * 0.5, 0, 9)); for (const y of [0.25, 0.75]) fo.add(cyl(M.armR * 1.25, M.armR * 1.25, 0.018, mat(C.leatherD), 0, -M.fore * y, 0, 9)); });
+      } },
+      manica: { naam: "Manica", build(rig, M) {
+        // gelede ijzeren mouw, alleen om de zwaardarm
+        const R = rig.R;
+        for (let i = 0; i < 5; i++) R.up.add(cyl(M.armR * (1.55 - i * 0.05), M.armR * (1.45 - i * 0.05), M.upper * 0.2, mat(i % 2 ? C.metalD : C.metal), 0, -M.upper * (0.1 + i * 0.19), 0, 9));
+        for (let i = 0; i < 5; i++) R.fo.add(cyl(M.armR * (1.25 - i * 0.06), M.armR * (1.15 - i * 0.06), M.fore * 0.2, mat(i % 2 ? C.metalD : C.metal), 0, -M.fore * (0.1 + i * 0.19), 0, 9));
+      } },
+    },
+  },
+  benen: {
+    label: "Benen",
+    items: {
+      geen: { naam: "Geen", build() {} },
+      beenkappen: { naam: "Leren beenkappen", build(rig, M) {
+        both((k) => { const sh = rig[k + "l"].sh; add(sh, cyl(M.legR * 1.12, M.legR * 0.92, M.shin * 0.62, mat(C.leather), 0, -M.shin * 0.48, 0, 9)); for (const y of [0.25, 0.7]) sh.add(cyl(M.legR * 1.16, M.legR * 1.16, 0.02, mat(C.leatherD), 0, -M.shin * y, 0, 9)); });
+      } },
+      ocreae: { naam: "Ocreae", build(rig, M) {
+        both((k) => { const sh = rig[k + "l"].sh; add(sh, cyl(M.legR * 1.14, M.legR * 0.95, M.shin * 0.72, mat(C.gold), 0, -M.shin * 0.45, 0.012, 9), 1, 1, 1.1); sh.add(box(0.03, M.shin * 0.6, 0.02, mat(C.goldD), 0, -M.shin * 0.45, M.legR * 1.1)); sh.add(ball(M.legR * 0.9, mat(C.gold), 0, -0.02, M.legR * 0.5, 8, 6)); });
       } },
     },
   },
@@ -529,7 +570,19 @@ function beardBase(rig, M, o) {
 }
 
 // Volgorde: van binnen naar buiten.
-export const ORDER = ["onder", "schoenen", "boven", "pantser", "mantel", "sieraad", "helm", "haar", "baard", "wapen", "schild"];
+export const ORDER = ["onder", "schoenen", "benen", "boven", "pantser", "armen", "mantel", "sieraad", "helm", "haar", "baard", "wapen", "schild"];
+
+const meshes = (root) => { const l = []; root.traverse((o) => o.isMesh && l.push(o)); return l; };
+// Gehavend pantser (schade 0..1): vanaf de helft donkerder en wat scheef, bij driekwart vallen er stukjes af.
+function beschadig(lijst, k) {
+  if (k < 0.5) return;
+  const donker = (m) => { const c = m.clone(); c.color.multiplyScalar(1 - 0.45 * k); return c; };
+  lijst.forEach((m, i) => {
+    m.material = Array.isArray(m.material) ? m.material.map(donker) : donker(m.material);
+    if (i % 3 === 1) m.rotation.z += (i % 2 ? 1 : -1) * 0.12 * k;
+    if (k >= 0.75 && lijst.length > 4 && i % 4 === 2) m.visible = false;
+  });
+}
 
 export function buildFigure(look) {
   const P = { ...BODY, ...(look.ch ? bodyOf(look.ch) : look.body), hair: look.haar?.kleur };
@@ -540,10 +593,36 @@ export function buildFigure(look) {
     const o = { kleur: sel.kleur ?? L.kleur, kleur2: sel.kleur2 ?? L.kleur2, trim: sel.trim ?? "#d9b44a", patroon: sel.patroon };
     if (slot === "baard") o.kleur = look.haar?.kleur ?? LAYERS.haar.kleur;
     if (slot === "haar" && rig.flags.helm) continue;   // onder een helm geen kapsel
+    const voor = sel.schade > 0 ? new Set(meshes(rig.root)) : null;
     item.build(rig, rig.M, o);
+    if (voor) beschadig(meshes(rig.root).filter((m) => !voor.has(m)), sel.schade);
     if (slot === "pantser" && rig.flags.belt) belt(rig, true, rig.flags.armourK ?? 1);   // riem altijd buitenop
   }
   return rig;
+}
+
+// Alleen het ding zelf (voor de winkel): het lichaam wordt gebouwd om het item op maat te maken,
+// en daarna onzichtbaar. Geeft een groep terug die om het midden draait, ongeveer 1 hoog.
+export function buildItem(slot, sel = {}) {
+  const P = { ...BODY }, rig = buildBody(P);
+  applyPose(rig, POSES.staan);
+  const lichaam = new Set(meshes(rig.root));
+  const L = LAYERS[slot], item = L.items[sel.id] ?? Object.values(L.items)[0];
+  const o = { kleur: sel.kleur ?? L.kleur, kleur2: sel.kleur2 ?? L.kleur2, trim: sel.trim ?? "#d9b44a", patroon: sel.patroon };
+  if (slot === "baard") o.kleur = sel.kleur ?? LAYERS.haar.kleur;
+  item.build(rig, rig.M, o);
+  if (slot === "pantser" && rig.flags.belt) belt(rig, true, rig.flags.armourK ?? 1);
+  for (const m of lichaam) m.visible = false;
+  // wapens en schilden recht overeind, niet zoals ze in de hand hangen
+  if (slot === "wapen" || slot === "schild") { const g = slot === "wapen" ? rig.weapon : rig.shield; g.removeFromParent(); g.rotation.set(0, slot === "schild" ? Math.PI : 0, 0); g.position.set(0, 0, 0); const r = new THREE.Group(); r.add(g); rig.root = r; }
+  rig.root.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  rig.root.traverse((m) => { if (m.isMesh && m.visible) { let zicht = true; for (let p = m; p; p = p.parent) if (!p.visible) zicht = false; if (zicht) box.expandByObject(m); } });
+  const midden = box.getCenter(new THREE.Vector3()), maat = box.getSize(new THREE.Vector3());
+  const k = 1 / Math.max(0.25, maat.y, Math.hypot(maat.x, maat.z) * 0.9);
+  const draai = new THREE.Group(), houder = new THREE.Group();
+  houder.add(rig.root); rig.root.position.sub(midden); houder.scale.setScalar(k); draai.add(houder);
+  return draai;
 }
 
 // ------------------------------------------------------------------ poses

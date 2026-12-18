@@ -13,7 +13,7 @@ export const nieuwKarakter = () => ({ naam: NAMEN[rnd(NAMEN.length)], huid: 2, l
 registreer("maker", (opts = {}) => {
   const P = !!opts.proloog;
   const ch = structuredClone((!P && save?.ch) || nieuwKarakter());
-  const MR = makeRenderer(200, 174, 2.3, 1.02);
+  const MR = makeRenderer(240, 174, 2.76, 1.25);   // zelfde schaal als op het podium, met ruimte boven het hoofd
   let yaw = 25, drag = null, kleding = !P, rig;
   const canvas = el("canvas"), bord = el("div", { className: "naambord" });
   const preview = el("div", { className: P ? "preview bos" : "preview" }, bord, el("div", { className: "shadow" }), canvas);
@@ -36,12 +36,12 @@ registreer("maker", (opts = {}) => {
     const inhoud = tab === "lichaam"
       ? [sec("Huidskleur", stalen(SKINS, "huid")), sec("Lengte", keuzes(LENGTE, "lengte", (o) => `${o.naam} · ${cm(o.height)} cm`)), sec("Buik", keuzes(BUIK, "buik", (o) => o.naam)), sec("Schouders", keuzes(SCHOUDERS, "schouders", (o) => o.naam))]
       : [sec("Kapsel", keuzes(kapsels, "kapsel", (o) => o.naam)), sec("Haarkleur", stalen(HAIRCOLORS, "haarkleur")), sec("Baard", keuzes(baarden, "baard", (o) => o.naam))];
-    panel.replaceChildren(P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
+    panel.replaceChildren(...[P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
       el("div", { className: "row" },
         el("button", { className: "hoofd", textContent: P ? "Dit ben ik" : "Klaar ⚔", onclick: klaar }),
         el("button", { textContent: "🎲 Willekeurig", onclick: () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); } }),
         P ? null : el("button", { textContent: kleding ? "Zonder kleding" : "Met uitrusting", onclick: () => { kleding = !kleding; teken(); } }),
-        save?.ch && !P ? el("button", { textContent: "Annuleren", onclick: () => ga("kamp") }) : null));
+        save?.ch && !P ? el("button", { textContent: "Annuleren", onclick: () => ga("kamp") }) : null)].filter(Boolean));
     bouw();
   }
   function klaar() {

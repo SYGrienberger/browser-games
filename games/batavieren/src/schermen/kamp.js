@@ -4,91 +4,83 @@
 import { el, esc, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
-import { podium, figuur, startLoop, naarPose, lookSpeler, GROND } from "../kern/podium.js";
-import { WAPENS, bescherming } from "../spel/regels.js";
-import { TRAINING, trainPrijs, vechtwaarden, heelAan, kapot } from "../spel/winkel.js";
+import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, GROND } from "../kern/podium.js";
+import { verteller } from "../kern/verteller.js";
+import { TRAINING, trainPrijs, vechtwaarden, kapot, ITEM } from "../spel/winkel.js";
 import { GEBIED, kampVan } from "../data/gebieden.js";
 import { WINKELS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
+import { zijpaneel, bordje, zweef, knop } from "../ui/onderdelen.js";
+import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
 
+// Alles staat in beeld (ook op een telefoon): onderin de knoppen, training en restaurant als
+// paneel aan de kant waar je strijder niet staat.
 registreer("kamp", (id = null) => {
   const G = GEBIED[id && GEBIED[id]?.kamp && GEBIED[id].open(save) ? id : kampVan(save)], K = G.kamp;
   save.plek = G.id;
-  const { wrap, stage } = podium(K.bg);
+  const { wrap, stage, scherm } = podium(K.bg);
   S.sfeer(K.sfeer);
-  const f = figuur(stage, lookSpeler(), K.x, 28);
-  startLoop(() => [f]);
+  const f = figuur(stage, lookSpeler(), K.x, 28), figs = [f];
+  startLoop(() => figs);
   const WK = WINKELS[G.id] ?? {};
-  let open = null;
+  const kant = K.x < 320 ? "rechts" : "links";
+  let open = null, P = null;
 
   // houten bordjes in het kamp
-  const bord = (tekst, [x, y], doel) => { const b = el("button", { className: "bord", textContent: tekst, onclick: () => kies(doel) }); b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return b; };
   const borden = {
-    smid: bord(WK.smid?.bord ?? "SMID", K.borden.smid, "smid"),
-    kleermaker: bord(WK.kleermaker?.bord ?? "KLEERMAAKSTER", K.borden.kleermaker, "kleermaker"),
-    restaurant: K.borden.restaurant ? bord(WK.restaurant?.bord ?? "RESTAURANT", K.borden.restaurant, "restaurant") : null,
-    training: bord("TRAINING", K.borden.training, "training"),
-    kaart: bord("KAART →", [560, 318], "kaart"),
+    smid: bordje(stage, WK.smid?.bord ?? "SMID", K.borden.smid, () => kies("smid")),
+    kleermaker: bordje(stage, WK.kleermaker?.bord ?? "KLEERMAAKSTER", K.borden.kleermaker, () => kies("kleermaker")),
+    restaurant: K.borden.restaurant ? bordje(stage, WK.restaurant?.bord ?? "RESTAURANT", K.borden.restaurant, () => kies("restaurant")) : null,
+    training: bordje(stage, "TRAINING", K.borden.training, () => kies("training")),
   };
   if (borden.restaurant) borden.restaurant.classList.add("dicht");
-  const naam = el("div", { className: "kampnaam", textContent: K.naam(save) });
-  stage.append(naam);
-  const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${x}px`; e.style.top = `${y}px`; stage.append(e); setTimeout(() => e.remove(), 1400); };
-
-  const info = el("div", { className: "kaartk" }), paneel = el("div", { className: "panel winkel" });
-  app().replaceChildren(wrap, el("div", { className: "kampgrid" }, info, paneel));
+  stage.append(el("div", { className: "kampnaam", textContent: K.naam(save) }));
+  const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
+  const hud = el("div", { className: "kamphud" }), balk = el("div", { className: "actiebalk" });
+  scherm.append(hud, balk); scherm.classList.add("met-balk");
+  app().replaceChildren(wrap);
 
   function kies(doel) {
     if (doel === "kaart") return ga("reis");
     if (doel === "smid" || doel === "kleermaker") return WK[doel]?.verkoper ? ga("winkel", G.id, doel) : null;
-    if (doel === "restaurant") { const [x, y] = K.borden.restaurant; S.speel("ritsel", { vol: 0.5 }); fxK("GESLOTEN", "grijs", x, y - 10); open = "restaurant"; return teken(); }
-    open = doel; teken();
-    paneel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (doel === "restaurant") { const [x, y] = K.borden.restaurant; S.speel("ritsel", { vol: 0.5 }); fxK("GESLOTEN", "grijs", x, y - 10); }
+    open = open === doel ? null : doel; teken();
   }
-  function tekenInfo() {
+  function tekenBalk() {
     const n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null, vrij = G.vrijOpen(save) ? vrijTegen(save, G) : null;
-    const nu = vechtwaarden(save, heelAan(save)), stuk = ["pantser", "helm"].filter((s) => kapot(save, save.aan[s]));
-    info.innerHTML = `<b>${esc(save.ch.naam)}</b><table>
-      <tr><td>Leven</td><td>${nu.hp}</td></tr><tr><td>Uithouding</td><td>${nu.sta}</td></tr><tr><td>Kracht</td><td>${nu.kracht}</td></tr>
-      <tr><td>Behendigheid</td><td>${nu.beh}</td></tr><tr><td>Charisma</td><td>${nu.charisma}</td></tr><tr><td>Bescherming</td><td>${bescherming(nu.stukken)}</td></tr>
-      <tr><td>Wapen</td><td>${WAPENS[nu.wapen].naam} (${WAPENS[nu.wapen].bereik === 2 ? "lang" : "kort"})</td></tr>
-      <tr><td>Schild</td><td>blokt ${Math.round((1 - nu.blok) * 100)}%</td></tr></table>
-      ${stuk.length ? `<div class="kapotmelding">Je ${stuk.map((s) => (s === "helm" ? "helm" : "pantser")).join(" en ")} is kapot. Laat het repareren bij de smid.</div>` : ""}
-      <div class="geld">${save.goud} sestertii</div>
-      <div class="stand">${save.winst} gewonnen · ${save.verlies} verloren</div>
-      ${volgende ? `<button class="hoofd grootknop" id="verhaal">⚔ ${volgende.baas ? "Baas" : "Verhaal"}: ${esc(volgende.naam)}</button>` : ""}
-      ${vrij ? `<button class="${volgende ? "" : "hoofd "}grootknop" id="vrij">♾ Vrij spel <small>${esc(vrij.naam)} · ${vrij.beloning}</small></button>` : ""}
-      <div class="row"><button id="kaart">🗺 Kaart</button><button id="spiegel">Uiterlijk</button><button id="meer">☰ Meer</button></div>`;
-    info.querySelector("#verhaal")?.addEventListener("click", () => ga("gevecht", G.id, n));
-    info.querySelector("#vrij")?.addEventListener("click", () => ga("gevecht", G.id, "vrij"));
-    info.querySelector("#kaart").onclick = () => ga("reis");
-    info.querySelector("#spiegel").onclick = () => ga("maker");
-    info.querySelector("#meer").onclick = () => ga("meer", "kamp");
+    const stuk = Object.values(save.aan).filter((id) => kapot(save, id)).map((id) => ITEM[id].naam.toLowerCase());
+    hud.innerHTML = `<b>${save.goud}</b> sestertii<small>${save.winst} gewonnen · ${save.verlies} verloren</small>${stuk.length ? `<em>Kapot: ${esc(stuk.join(", "))}. Naar de smid!</em>` : ""}`;
+    balk.replaceChildren(...[
+      volgende ? knop(`⚔ ${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}`, () => ga("gevecht", G.id, n), { hoofd: true }) : null,
+      vrij ? knop(`♾ Vrij spel · ${vrij.beloning}`, () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, titel: vrij.naam }) : null,
+      knop("📜 Strijder", () => toonStrijder(scherm, save), { titel: "Al je getallen en je uitrusting" }),
+      knop("Training", () => kies("training"), { klas: open === "training" ? "on" : "" }),
+      knop("Uiterlijk", () => ga("maker")), knop("🗺 Kaart", () => ga("reis")), knop("☰", () => ga("meer", "kamp"), { titel: "Meer" })].filter(Boolean));
   }
   function teken() {
     for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", k === open);
-    tekenInfo();
+    tekenBalk();
+    if (P?.voor !== open) { P?.weg(); P = null; }    // hetzelfde paneel blijft staan (en gescrold)
+    if (!open) return;
+    P ??= Object.assign(zijpaneel(scherm, { kant, sluit: () => { open = null; teken(); } }), { voor: open });
     if (open === "training") return tekenTraining();
-    const knop = (doel, tekst) => el("button", { textContent: tekst, onclick: () => kies(doel) });
-    const dicht = open === "restaurant" ? el("div", { className: "dichtbord" }, el("b", { textContent: `${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN` }), el("p", { textContent: WK.restaurant?.dicht ?? "Hier kun je later eten." })) : null;
-    paneel.replaceChildren(el("div", { className: "welkom" },
-      el("b", { textContent: K.kop }),
-      el("p", { textContent: `Klik op een bordje om naar binnen te gaan. Bij ${WK.smid?.titel ? `de ${WK.smid.bord.toLowerCase()}` : "de smid"} koop je wapens, schilden, pantser en helmen, en laat je kapot pantser repareren. De kleermaakster heeft kleding, mantels en sieraden, en verft alles in jouw kleuren. Bij de training word je sterker.` }),
-      dicht,
-      el("div", { className: "row" }, knop("smid", WK.smid?.bord === "SMID" ? "Smid" : "Wapensmid"), knop("kleermaker", "Kleermaakster"), knop("training", "Training"), WK.restaurant ? knop("restaurant", WK.restaurant.bord[0] + WK.restaurant.bord.slice(1).toLowerCase()) : null, knop("kaart", "🗺 Kaart"))));
+    if (open === "restaurant") {
+      P.kop(`${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN`);
+      P.vul(el("div", { className: "dichtbord" }, el("p", { textContent: WK.restaurant?.dicht ?? "Hier kun je later eten." })));
+    }
   }
 
   function tekenTraining() {
     const nu = vechtwaarden(save);
-    const rijen = TRAINING.map((t) => {
-      const niveau = save.training[t.id] ?? 0, prijs = trainPrijs(niveau);
-      return el("div", { className: "train" },
-        el("div", {}, el("div", { className: "inaam", textContent: `${t.naam} · niveau ${niveau}` }), el("div", { className: "itekst", textContent: `${t.tekst}. Nu ${nu[t.stat]}, wordt ${nu[t.stat] + t.per}.` })),
-        el("button", { className: "hoofd", disabled: save.goud < prijs, textContent: `Trainen · ${prijs}`, onclick: () => train(t, prijs) }));
-    });
-    paneel.replaceChildren(el("div", { className: "kop", textContent: "TRAINING" }),
-      el("div", { className: "hint", textContent: "Elke training wordt iets duurder. Je sterker maken blijft voor altijd." }), ...rijen);
+    P.kop("TRAINING", el("span", { className: "zpgeld", textContent: `${save.goud} sestertii` }));
+    P.vul(el("div", { className: "hint", textContent: "Elke training wordt iets duurder. Je sterker maken blijft voor altijd." }),
+      ...TRAINING.map((t) => {
+        const niveau = save.training[t.id] ?? 0, prijs = trainPrijs(niveau);
+        return el("div", { className: "train" },
+          el("div", {}, el("div", { className: "inaam", textContent: `${t.naam} · niveau ${niveau}` }), el("div", { className: "itekst", textContent: `${t.tekst}. Nu ${nu[t.stat]}, wordt ${nu[t.stat] + t.per}.` })),
+          el("button", { className: "hoofd", disabled: save.goud < prijs, textContent: `Trainen · ${prijs}`, onclick: () => train(t, prijs) }));
+      }));
   }
   let bezig = false;
   async function train(t, prijs) {
@@ -102,4 +94,32 @@ registreer("kamp", (id = null) => {
     bezig = false;
   }
   teken();
+  // de eerste keer hier: het gebied vertelt hoe je aankomt (gebied.aankomst), daarna het kamp
+  save.gezien ??= {};
+  if (G.aankomst && !save.gezien[G.id]) aankomst();
+  async function aankomst() {
+    scherm.classList.add("verhaalt");
+    const V = verteller(stage, scherm);
+    const overslaan = el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => { V.slaOver(); overslaan.remove(); } });
+    stage.append(overslaan);
+    let af = false;
+    const klaar = () => {
+      if (af) return; af = true;
+      V.stop(); V.weg(); overslaan.remove(); scherm.classList.remove("verhaalt");
+      for (const x of figs.splice(1)) { x.canvas.remove(); x.schaduw.remove(); }
+      f.x = K.x; f.yaw = 28; naarPose(f, "staan", 200);
+      for (const b of Object.values(borden)) b?.classList.remove("on");
+      save.gezien[G.id] = true; bewaar();
+    };
+    f.x = -60;
+    const ctx = {
+      V, f, stage, save,
+      // lopen; na Overslaan staat iedereen meteen op zijn plek
+      loop: (fig, x, ms) => (V.vlug ? Promise.resolve((fig.x = x)) : loop_(fig, x, ms)),
+      figuur: (look, x, yaw) => { const n = figuur(stage, look, x, yaw); figs.push(n); return n; },
+      wijs: (lijst) => { for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", lijst.includes(k)); },
+    };
+    await G.aankomst(ctx);
+    klaar();
+  }
 });

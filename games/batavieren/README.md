@@ -25,7 +25,14 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `kaart.js`: plekken en paden op `/bg/kaart.webp`.
   - `verhaal.js`: alle verteltekst. Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst.
   - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug.
-- `src/schermen/`: titel, proloog, maker, kamp, reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag) en meer.
+- `src/schermen/`: titel, proloog, maker, kamp, winkel, reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag) en meer.
+
+Alles staat **in het beeld** (ook op een telefoon, liggend): panelen en vensters liggen over het podium heen en scrollen zelf; je strijder blijft altijd zichtbaar. Niets staat eronder.
+- `src/ui/`: bouwstenen voor schermen.
+  - `onderdelen.js`: `zijpaneel()` (een scrollbaar paneel ín het beeld), `venster()` (over het hele beeld), `tabs()`, `knop()`, `balk()` (een rij met een balkje), `zweef()` (zwevende tekst) en `bordje()`.
+  - `stats.js`: alle getallen in beeld: `itemStats()`, `strijderStats()` (met ▲▼ als je iets past), `uitrustingLijst()`.
+  - `strijder.js`: het strijderscherm (`toonStrijder(scherm, save)`): je strijder om te draaien, met alle getallen en je uitrusting.
+  - `draaifiguur.js`: een strijder die je met muis of vinger ronddraait. `draaitafel.js`: ronddraaiende plaatjes van losse items (`buildItem` in `figuur.js` bouwt alleen het ding zelf).
 - `src/ui/hud.js`: de HUD tijdens een gevecht. Houten borden met hartjes in het woud, vaandels met een amfora in de arena; leven en uithouding altijd als getal. Op een telefoon staan de knoppen in beeld (alleen liggend), op een computer in een balk eronder.
 - `worker/index.js`: de server. Bewaart de save bij een exportcode (een Durable Object per speler, alleen een hash van de code). `POST /api/nieuw`, `GET/PUT /api/spel` met header `X-Code`.
 - `scripts/check.js`: speelt duizenden gevechten en controleert de balans, en of elk gebied op de kaart staat.
@@ -59,7 +66,20 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 - `spel/winkel.js`: de items. `waar` zegt in welke gebieden iets te koop is, `tab` onder welk
   tabblad. Slijtage van pantser staat in `save.slijt` (item-id → wat er over is).
 - `spel/regels.js`: `WAPENS` (snij/stomp, doorboren, pantser breken, door schild, kritiek,
-  verdoven) en `PANTSER` (dekking, stevig, zit, duur). Een treffer valt op een stuk pantser of
-  niet, het stuk slijt en valt er op 0 af (gebeurtenis `pantserweg`). Verdoofd: `verdoofd`, en
-  de volgende beurt `suf`.
-- Demo: `?demo&winkel=woud:smid`, `&pantser` (leer en kap aan), `&kapot` (en kapot).
+  verdoven) en `PANTSER`. Een klap valt op een zone (`ZONES`: hoofd, romp, armen, benen). Elk
+  stuk dekt een deel van een of meer zones (`dekt`) en houdt snijwerk (`snij`) en stomp werk
+  (`stomp`) apart tegen; `zit` en `duur` bepalen de slijtage. Kleding beschermt ook een beetje
+  (`vast`: slijt niet). Onder de helft en onder een kwart deukt en scheurt pantser zichtbaar
+  (`e.deuk`), op 0 valt het eraf (`pantserweg`). Verdoofd: `verdoofd`, de volgende beurt `suf`.
+- Demo: `?demo&winkel=woud:smid`, `&pantser` (leer en kap aan), `&kapot` (en kapot), `&romein`
+  (volle Romeinse uitrusting), `&deuk` (gehavende lorica), `&lang` (lange strijder),
+  `&kamp=noviomagus&aankomst` (de aankomst in de stad).
+
+## Zo voeg je iets toe
+
+- **Een wapen**: waarden in `WAPENS` (`spel/regels.js`), een model in `LAYERS.wapen` (`spel/figuur.js`) en een item in `ITEMS` (`spel/winkel.js`, met `waar` en `tab`). Het plaatje, de getallen en de winkel volgen vanzelf.
+- **Pantser of kleding die beschermt**: zelfde rijtje, met `PANTSER` in plaats van `WAPENS`. Een nieuw slot (zoals `armen`) krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`.
+- **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.
+- **Een paneel in een scherm**: `zijpaneel(scherm, { kant, titel, sluit })` en vul het met `P.vul(...)`; voor iets groots `venster(scherm, titel, ...)`.
+- **Een scène bij aankomst in een gebied**: `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`); `kamp.js` speelt hem één keer af (`save.gezien`).
+- **Een gebied, verkoper of verhaalregel**: zie hierboven. `node scripts/check.js` controleert balans, opnames en plaatjes.

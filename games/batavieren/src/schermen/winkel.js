@@ -1,60 +1,25 @@
 // Een winkel in het kamp: je loopt naar binnen, de verkoper staat achter de toonbank en zegt
-// iets (met stem). Onder het beeld de waren per tabblad, met een plaatje van jou erin en alle
-// getallen. Bij de smid kun je ook kapot pantser laten repareren, bij de kleermaakster verven.
+// iets (met stem). Links in beeld de waren per tabblad, elk met een ronddraaiend plaatje en alle
+// getallen; klik erop om het te passen (dan zie je wat er verandert). Bij de smid kun je ook kapot pantser laten repareren, bij de kleermaakster verven.
 // ga("winkel", gebiedId, "smid" | "kleermaker")
 import { el, esc, tween, wait, app } from "../kern/dom.js";
 import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
-import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook, plaatje, GROND } from "../kern/podium.js";
+import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook, GROND } from "../kern/podium.js";
 import { PATTERNS } from "../spel/figuur.js";
-import { WAPENS, PANTSER, bescherming } from "../spel/regels.js";
-import { ITEM, TABS, VERF, inWinkel, vechtwaarden, heelAan, duurVan, kapot, reparatiePrijs, repareer } from "../spel/winkel.js";
+import { ITEM, TABS, VERF, inWinkel, heelAan, kapot, reparatiePrijs, repareer } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
+import { zijpaneel, tabs as tabBalk, zweef } from "../ui/onderdelen.js";
+import { itemStats, strijderStats } from "../ui/stats.js";
+import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
-
-const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma" };
-const bonusTekst = (b = {}) => Object.entries(b).map(([k, v]) => `${v > 0 ? "+" : "−"}${Math.abs(v)} ${STATNAAM[k]}`).join(" · ");
-const pct = (v) => `${Math.round(v * 100)}%`;
-const CAT = { speer: "speer", zwaard: "zwaard", knots: "knots", bijl: "bijl", vuist: "vuisten" };
-
-// Een rij met een balkje: label, waarde (0..1 voor de balk) en de tekst erachter.
-const balk = (label, v, tekst, uitleg) => el("div", { className: "srij", title: uitleg ?? "" },
-  el("span", { textContent: label }), el("i", {}, el("b", { style: `width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%` })), el("em", { textContent: tekst }));
-
-// De getallen van een item (wapen, schild, pantser of kleding).
-function stats(it) {
-  const rijen = [];
-  if (it.slot === "wapen") {
-    const W = WAPENS[it.look.id];
-    rijen.push(el("div", { className: "skop", textContent: `${W.schade[0]}–${W.schade[1]} schade · ${W.bereik === 2 ? "lang bereik (2 vakken)" : "kort bereik"} · ${CAT[W.cat]}` }),
-      balk("Snij", W.snij, pct(W.snij), "Snijdende schade. Pantser houdt snijwerk goed tegen."),
-      balk("Stomp", 1 - W.snij, pct(1 - W.snij), "Stompe schade. Gaat beter door pantser heen."),
-      balk("Doorboren", W.door, pct(W.door), "Welk deel van het pantser van de ander niet telt."),
-      balk("Pantser breken", W.breek / 6, `${W.breek}`, "Hoeveel het pantser van de ander per treffer slijt."),
-      balk("Door schild", W.schild / 0.5, pct(W.schild), "Hoeveel van een blok het wapen alsnog doorslaat."),
-      balk("Kritiek", W.krit / 0.2, pct(W.krit), "Kans op een kritieke treffer (×1,6)."),
-      balk("Verdoven", W.verdoof / 0.2, pct(W.verdoof), "Kans dat de ander een beurt overslaat."));
-  } else if (it.slot === "schild") {
-    rijen.push(balk("Blokt", 1 - it.blok, pct(1 - it.blok), "Hoeveel schade het tegenhoudt als je verdedigt."));
-  } else if (PANTSER[it.look.id]) {
-    const P = PANTSER[it.look.id], d = duurVan(save, it.id);
-    rijen.push(balk("Bedekking", P.dekking, pct(P.dekking), "Kans dat een treffer erop terechtkomt."),
-      balk("Stevigheid", P.stevig / 4, `${P.stevig}`, "Hoeveel schade het tegenhoudt als het geraakt wordt."),
-      balk("Zit", P.zit, pct(P.zit), "Hoe goed het blijft zitten: minder slijtage per klap."),
-      balk("Duurzaam", save.bezit.includes(it.id) ? d / P.duur : 1, save.bezit.includes(it.id) ? `${Math.ceil(d)}/${P.duur}` : `${P.duur}`, "Hoeveel klappen het kan hebben. Op 0 valt het eraf."));
-  }
-  const b = bonusTekst(it.bonus);
-  if (b) rijen.push(el("div", { className: "ibonus", textContent: b }));
-  if (!rijen.length && !it.id.startsWith("geen-")) rijen.push(el("div", { className: "ibonus sier", textContent: "Alleen voor de sier" }));
-  return el("div", { className: "istats" }, ...rijen);
-}
 
 registreer("winkel", (gebiedId, soort) => {
   const G = GEBIED[gebiedId], W = WINKELS[gebiedId]?.[soort];
   if (!W?.verkoper) return ga("kamp", gebiedId);
   const V = VERKOPERS[W.verkoper];
-  const { wrap, stage } = podium(W.bg);
+  const { wrap, stage, scherm } = podium(W.bg);
   S.sfeer(G.kamp.sfeer);
   // de verkoper achter de toonbank (kleiner: verder weg), de toonbank er als stukje achtergrond overheen
   const [nx, ny, nk] = W.npc;
@@ -64,10 +29,10 @@ registreer("winkel", (gebiedId, soort) => {
   const ik = figuur(stage, lookSpeler(), -40, 40);
   ik.canvas.style.zIndex = 3;
   startLoop(() => [npc, ik]);
-  const ballon = el("div", { className: "ballon" }), naam = el("div", { className: "winkelnaam", innerHTML: `${esc(W.titel)}<small>${esc(V.naam)}</small>` });
-  ballon.style.left = `${Math.min(480, Math.max(160, nx))}px`; ballon.style.top = `${Math.max(70, ny - 180 * nk)}px`;
-  const weg = el("button", { className: "bord", textContent: "← NAAR HET KAMP", onclick: () => vertrek() }); weg.style.left = "78px"; weg.style.top = "330px";
-  stage.append(ballon, naam, weg);
+  const ballon = el("div", { className: "ballon" });
+  ballon.style.left = `${Math.min(520, Math.max(400, nx))}px`; ballon.style.top = `${Math.max(70, ny - 180 * nk)}px`;
+  stage.append(ballon);
+  const ikX = Math.max(330, nx - 55);                 // naast de toonbank, rechts van het paneel
 
   // wat de verkoper zegt: een ballon en de stem
   let ballonT, vorigePose = null;
@@ -88,13 +53,14 @@ registreer("winkel", (gebiedId, soort) => {
   const nietsGekocht = bezoek.gezien && !bezoek.kocht;
   bezoek.gezien = true; bezoek.kocht = false; bewaar();
   naarPose(ik, "staan", 10);
-  loop_(ik, 128, 1100).then(() => { ik.x = 128; if (!weggaan) zeg(nietsGekocht ? "niks" : "welkom"); });
-  const fxK = (tekst, kleur) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${ik.x}px`; e.style.top = `${GROND - 190}px`; stage.append(e); setTimeout(() => e.remove(), 950); };
+  loop_(ik, ikX, 1500).then(() => { ik.x = ikX; if (!weggaan) zeg(nietsGekocht ? "niks" : "welkom"); });
+  const fxK = (tekst, kleur) => zweef(stage, ik.x, GROND - 190, tekst, kleur, 950);
 
   let tab = TABS[soort][0][0], pas = null, weggaan = false;
   const herbouw = () => wisselLook(ik, lookSpeler(save, pas ? heelAan(save, { ...save.aan, [pas.slot]: pas.id }) : heelAan(save)));
-  const info = el("div", { className: "kaartk" }), paneel = el("div", { className: "panel winkel" });
-  app().replaceChildren(wrap, el("div", { className: "kampgrid" }, info, paneel));
+  const P = zijpaneel(scherm, { kant: "links" });
+  const plaatje = itemPlaatje(save);
+  app().replaceChildren(wrap);
 
   async function vertrek() {
     if (weggaan) return; weggaan = true;
@@ -104,25 +70,21 @@ registreer("winkel", (gebiedId, soort) => {
     ga("kamp", gebiedId);
   }
 
-  function tekenInfo() {
-    const nu = vechtwaarden(save, heelAan(save)), straks = pas ? vechtwaarden(save, heelAan(save, { ...save.aan, [pas.slot]: pas.id })) : nu;
-    const rij = (label, a, b, fmt = (v) => v, omgekeerd = false) => {
-      const d = (b - a) * (omgekeerd ? -1 : 1);
-      return `<tr><td>${label}</td><td>${fmt(b)}${d ? ` <span class="${d > 0 ? "beter" : "slechter"}">${d > 0 ? "▲" : "▼"}</span>` : ""}</td></tr>`;
-    };
-    info.innerHTML = `<b>${esc(save.ch.naam)}</b><table>
-      ${rij("Leven", nu.hp, straks.hp)}${rij("Uithouding", nu.sta, straks.sta)}${rij("Kracht", nu.kracht, straks.kracht)}${rij("Behendigheid", nu.beh, straks.beh)}${rij("Charisma", nu.charisma, straks.charisma)}
-      ${rij("Bescherming", bescherming(nu.stukken), bescherming(straks.stukken))}
-      <tr><td>Wapen</td><td>${WAPENS[straks.wapen].naam} (${WAPENS[straks.wapen].bereik === 2 ? "lang" : "kort"})</td></tr>
-      ${rij("Schild", nu.blok, straks.blok, (v) => `blokt ${pct(1 - v)}`, true)}</table>
-      <div class="geld">${save.goud} sestertii</div>
-      <button class="hoofd grootknop" id="terug">⛺ Terug naar het kamp</button>`;
-    info.querySelector("#terug").onclick = vertrek;
+  // wat er verandert als je dit past: alleen de regels met een ▲ of ▼
+  function verschil() {
+    if (!pas) return null;
+    const t = strijderStats(save, { straks: heelAan(save, { ...save.aan, [pas.slot]: pas.id }) });
+    for (const tr of [...t.rows]) if (!tr.querySelector(".beter, .slechter") && !tr.classList.contains("sectie")) tr.remove();
+    for (const tr of [...t.rows]) if (tr.classList.contains("sectie") && (!tr.nextElementSibling || tr.nextElementSibling.classList.contains("sectie"))) tr.remove();
+    return el("div", { className: "verschil" }, el("b", { textContent: `${pas.naam.toUpperCase()} PASSEN` }), t.rows.length ? t : el("small", { textContent: "Verandert niks aan je getallen." }));
   }
 
   function teken() {
-    tekenInfo();
-    const tabs = el("div", { className: "tabs" }, ...TABS[soort].map(([s, t]) => el("button", { textContent: t, className: tab === s ? "on" : "", onclick: () => { tab = s; pas = null; herbouw(); teken(); } })));
+    P.kop(W.titel,
+      el("span", { className: "zpgeld", textContent: `${save.goud} sestertii` }),
+      el("button", { className: "zpknop", textContent: "📜", title: "Jouw strijder: alle getallen", onclick: () => toonStrijder(scherm, save) }),
+      el("button", { className: "zpknop", textContent: "← Kamp", onclick: vertrek }));
+    const tabs = tabBalk(TABS[soort], tab, (s) => { tab = s; pas = null; herbouw(); teken(); P.inhoud.scrollTop = 0; });
     const lijst = inWinkel(save, gebiedId, soort, tab);
     const kaarten = lijst.map((it) => {
       const heb = save.bezit.includes(it.id), aan = save.aan[it.slot] === it.id, gepast = pas?.id === it.id, stuk = kapot(save, it.id), rep = heb ? reparatiePrijs(save, it.id) : 0;
@@ -136,16 +98,15 @@ registreer("winkel", (gebiedId, soort) => {
         el("div", { className: "ikop" }, doek, el("div", {},
           el("div", { className: "inaam", textContent: it.naam }),
           el("div", { className: "iprijs", textContent: stuk ? "kapot" : heb ? (aan ? "draag je" : "in bezit") : it.prijs ? `${it.prijs} sestertii` : "gratis" }),
-          it.waar.includes(gebiedId) ? null : el("div", { className: "ielders", textContent: "niet van hier" }))),
-        stats(it), it.tekst ? el("div", { className: "itekst", textContent: it.tekst }) : null, el("div", { className: "iknop" }, ...knoppen));
-      // het plaatje: jij met dit ding aan (of op)
-      requestAnimationFrame(() => { if (doek.isConnected) plaatje(doek, lookSpeler(save, { ...heelAan(save), [it.slot]: it.id }), it.slot === "helm"); });
+          it.waar.includes(gebiedId) ? null : el("div", { className: "ielders", textContent: "niet van hier" }),
+          it.tekst ? el("div", { className: "itekst", textContent: it.tekst }) : null)),
+        itemStats(it, save), el("div", { className: "iknop" }, ...knoppen));
+      plaatje(doek, it);                        // alleen het ding zelf, ronddraaiend
       return kaart;
     });
-    const hint = soort === "smid" ? "Klik op iets om het te passen. Pantser slijt in gevechten en valt eraf als het op is: dan kun je het hier laten repareren." : "Klik op iets om het te passen. Verven is gratis.";
-    paneel.replaceChildren(el("div", { className: "kop", textContent: `${W.titel} · ${V.naam.toUpperCase()}` }), tabs,
-      el("div", { className: "hint", textContent: hint }),
-      el("div", { className: "items" }, ...kaarten), soort === "kleermaker" || tab === "schild" ? (verf() ?? "") : "");
+    const hint = soort === "smid" ? "Klik op iets om het te passen. Pantser slijt in gevechten en valt eraf als het op is: dan kun je het hier laten repareren." : "Klik op iets om het te passen. Kleding beschermt een beetje en slijt niet. Verven is gratis.";
+    P.vul(tabs, verschil() ?? el("div", { className: "hint", textContent: hint }),
+      el("div", { className: "items" }, ...kaarten), soort === "kleermaker" || tab === "schild" ? verf() : null);
   }
   // gratis verven van wat je aan hebt of past
   function verf() {

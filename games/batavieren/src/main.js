@@ -25,7 +25,8 @@ bijVervangen((s) => { toonBeurs(s); if (["titel", "kamp"].includes(scherm())) ga
 
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer,
-// &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot)
+// &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
+// &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder)
 const q = new URLSearchParams(location.search);
 if (DEMO) {
   const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : 4;
@@ -33,6 +34,10 @@ if (DEMO) {
   if (q.has("sterk")) save.training = { kracht: 8, hp: 5, beh: 3 };
   if (q.has("pantser")) { save.bezit.push("leer", "kap"); Object.assign(save.aan, { pantser: "leer", helm: "kap" }); }
   if (q.has("kapot")) { save.bezit.push("leer", "kap"); Object.assign(save.aan, { pantser: "leer", helm: "kap" }); save.slijt = { leer: 0, kap: 7 }; }
+  if (q.has("romein") || q.has("deuk")) { const r = { pantser: "lorica", helm: "galea", armen: "manica", benen: "ocreae", wapen: "gladius", schild: "scutum" }; save.bezit.push(...Object.values(r)); Object.assign(save.aan, r); }
+  if (q.has("deuk")) save.slijt = { lorica: 12, galea: 20 };
+  if (q.has("lang")) save.ch.lengte = 2;
+  save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
   toonBeurs();
   if (q.has("kaart")) ga("reis");
   else if (q.has("verhaal")) ga("proloog");

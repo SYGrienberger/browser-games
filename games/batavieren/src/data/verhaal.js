@@ -132,6 +132,16 @@ export const STAD = [
   },
 ];
 
+// Je komt voor het eerst in Noviomagus aan, met de ronselaar (zie data/gebied/noviomagus.js, aankomst).
+export const AANKOMST = {
+  poort: "Twee dagen loop je achter de ronselaar aan, langs de Waal. Dan zie je het liggen: Noviomagus.",
+  markt: "Stenen huizen, rode daken en een markt vol Romeinen. Het ruikt er naar vis, wijn en paardenmest.",
+  r1: "\"Welkom in de stad, Batavier. Hier betalen ze in zilver, niet in eikels.\"",
+  r2: "\"Daar is de wapensmid, daar de kleermaakster. Met dat boerenspul overleef je de arena geen middag.\"",
+  r3: "\"En daar, achter de markt, staat de arena. Titus wacht al in het zand. Kom als je klaar bent.\"",
+  weg: "De ronselaar verdwijnt in de drukte. Voor het eerst sta je alleen in een Romeinse stad.",
+};
+
 // Ursus is verslagen.
 export const STADEINDE = {
   val: "Ursus wankelt. Dan valt hij, zo lang als hij is, in het zand.",

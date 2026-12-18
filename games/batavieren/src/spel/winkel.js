@@ -32,7 +32,16 @@ export const ITEMS = [
   { id: "geen-pantser", slot: "pantser", tab: "pantser", winkel: "smid", waar: WN, naam: "Geen pantser", prijs: 0, look: { id: "geen" } },
   { id: "leer", slot: "pantser", tab: "pantser", winkel: "smid", waar: WN, naam: "Leren borststuk", prijs: 60, look: { id: "leer" }, tekst: "Gehard leer met klinknagels." },
   { id: "malien", slot: "pantser", tab: "pantser", winkel: "smid", waar: N, naam: "Maliënkolder", prijs: 160, look: { id: "malien" }, bonus: { beh: -1 }, tekst: "Duizenden ijzeren ringetjes. Zit als gegoten." },
+  { id: "wambuis", slot: "pantser", tab: "pantser", winkel: "smid", waar: W, naam: "Gewatteerd wambuis", prijs: 70, look: { id: "wambuis" }, tekst: "Lagen linnen en wol, dik gestikt. Vangt knotsen beter op dan ijzer." },
+  { id: "schubben", slot: "pantser", tab: "pantser", winkel: "smid", waar: N, naam: "Schubbenpantser", prijs: 210, look: { id: "schubben" }, bonus: { beh: -1 }, tekst: "Lorica squamata: bronzen schubben op linnen. Stevig, maar de draadjes knappen." },
   { id: "lorica", slot: "pantser", tab: "pantser", winkel: "smid", waar: N, naam: "Lorica", prijs: 260, look: { id: "lorica" }, bonus: { beh: -1 }, tekst: "IJzeren platen van een legionair. Het stevigste wat er is." },
+  // ---- smid: armen en benen
+  { id: "geen-armen", slot: "armen", tab: "leden", winkel: "smid", waar: WN, naam: "Blote armen", prijs: 0, look: { id: "geen" } },
+  { id: "armstukken", slot: "armen", tab: "leden", winkel: "smid", waar: W, naam: "Leren armstukken", prijs: 30, look: { id: "armstukken" }, tekst: "Geharde lappen leer om de onderarmen." },
+  { id: "manica", slot: "armen", tab: "leden", winkel: "smid", waar: N, naam: "Manica", prijs: 95, look: { id: "manica" }, tekst: "Gelede ijzeren mouw voor je zwaardarm, zoals de gladiatoren." },
+  { id: "geen-benen", slot: "benen", tab: "leden", winkel: "smid", waar: WN, naam: "Blote schenen", prijs: 0, look: { id: "geen" } },
+  { id: "beenkappen", slot: "benen", tab: "leden", winkel: "smid", waar: W, naam: "Leren beenkappen", prijs: 30, look: { id: "beenkappen" }, tekst: "Om de schenen gebonden. Beter dan blauwe plekken." },
+  { id: "ocreae", slot: "benen", tab: "leden", winkel: "smid", waar: N, naam: "Ocreae", prijs: 100, look: { id: "ocreae" }, tekst: "Bronzen scheenplaten van een centurio." },
   { id: "geen-helm", slot: "helm", tab: "helm", winkel: "smid", waar: WN, naam: "Geen helm", prijs: 0, look: { id: "geen" }, tekst: "Laat je kapsel zien." },
   { id: "kap", slot: "helm", tab: "helm", winkel: "smid", waar: W, naam: "Leren kap", prijs: 35, look: { id: "kap" }, bonus: { hp: 4 } },
   { id: "wolf", slot: "helm", tab: "helm", winkel: "smid", waar: W, naam: "Wolfskop", prijs: 120, look: { id: "wolf" }, bonus: { hp: 4, charisma: 3 }, tekst: "Het publiek huivert als je binnenkomt. Zit wel los." },
@@ -42,19 +51,19 @@ export const ITEMS = [
   { id: "bloot", slot: "boven", winkel: "kleermaker", waar: WN, naam: "Ontbloot", prijs: 0, look: { id: "bloot" }, bonus: { charisma: 1 }, tekst: "Laat die spieren maar zien." },
   { id: "tuniek", slot: "boven", winkel: "kleermaker", waar: WN, naam: "Tuniek", prijs: 0, look: { id: "tuniek" }, kleur: "boven" },
   { id: "mouwloos", slot: "boven", winkel: "kleermaker", waar: W, naam: "Mouwloze tuniek", prijs: 15, look: { id: "mouwloos" }, kleur: "boven", bonus: { beh: 1 } },
-  { id: "lang", slot: "boven", winkel: "kleermaker", waar: N, naam: "Tuniek met lange mouwen", prijs: 30, look: { id: "lang" }, kleur: "boven", bonus: { hp: 4 } },
+  { id: "lang", slot: "boven", winkel: "kleermaker", waar: N, naam: "Tuniek met lange mouwen", prijs: 30, look: { id: "lang" }, kleur: "boven", tekst: "Warm, en de mouwen houden een schram tegen." },
   { id: "ruit", slot: "onder", winkel: "kleermaker", waar: WN, naam: "Ruitbroek", prijs: 0, look: { id: "ruit" }, kleur: "onder" },
   { id: "lendendoek", slot: "onder", winkel: "kleermaker", waar: WN, naam: "Lendendoek", prijs: 0, look: { id: "lendendoek" }, kleur: "onder" },
   { id: "broek", slot: "onder", winkel: "kleermaker", waar: W, naam: "Effen broek", prijs: 15, look: { id: "broek" }, kleur: "onder" },
   { id: "korte", slot: "onder", winkel: "kleermaker", waar: WN, naam: "Korte broek", prijs: 15, look: { id: "korte" }, kleur: "onder", bonus: { beh: 1 } },
-  { id: "rok", slot: "onder", winkel: "kleermaker", waar: N, naam: "Leren rok", prijs: 35, look: { id: "rok" }, kleur: "onder", bonus: { hp: 4 } },
+  { id: "rok", slot: "onder", winkel: "kleermaker", waar: N, naam: "Leren rok", prijs: 35, look: { id: "rok" }, kleur: "onder", tekst: "Stroken hard leer over je dijen." },
   { id: "blootsvoets", slot: "schoenen", winkel: "kleermaker", waar: WN, naam: "Blootsvoets", prijs: 0, look: { id: "blootsvoets" } },
   { id: "sandalen", slot: "schoenen", winkel: "kleermaker", waar: WN, naam: "Sandalen", prijs: 0, look: { id: "sandalen" } },
   { id: "windsels", slot: "schoenen", winkel: "kleermaker", waar: W, naam: "Beenwindsels", prijs: 20, look: { id: "windsels" }, bonus: { sta: 4 } },
   { id: "laarzen", slot: "schoenen", winkel: "kleermaker", waar: WN, naam: "Laarzen", prijs: 30, look: { id: "laarzen" }, bonus: { sta: 6 } },
   { id: "geen-mantel", slot: "mantel", winkel: "kleermaker", waar: WN, naam: "Geen mantel", prijs: 0, look: { id: "geen" } },
   { id: "mantel", slot: "mantel", winkel: "kleermaker", waar: WN, naam: "Wollen mantel", prijs: 45, look: { id: "mantel" }, kleur: "mantel", bonus: { charisma: 1 } },
-  { id: "vel", slot: "mantel", winkel: "kleermaker", waar: W, naam: "Berenvel", prijs: 110, look: { id: "vel" }, bonus: { charisma: 2, hp: 6 }, tekst: "Zelf gevangen, zegt de verkoper." },
+  { id: "vel", slot: "mantel", winkel: "kleermaker", waar: W, naam: "Berenvel", prijs: 110, look: { id: "vel" }, bonus: { charisma: 2 }, tekst: "Zelf gevangen, zegt de verkoper. Dik genoeg voor een knots." },
   { id: "geen-sieraad", slot: "sieraad", winkel: "kleermaker", waar: WN, naam: "Geen sieraden", prijs: 0, look: { id: "geen" } },
   { id: "armbanden", slot: "sieraad", winkel: "kleermaker", waar: WN, naam: "Armbanden", prijs: 30, look: { id: "armbanden" }, bonus: { charisma: 1 } },
   { id: "torques", slot: "sieraad", winkel: "kleermaker", waar: WN, naam: "Gouden halsring", prijs: 60, look: { id: "torques" }, bonus: { charisma: 2 } },
@@ -63,7 +72,7 @@ export const ITEMS = [
 for (const i of ITEMS) i.tab ??= i.slot;
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 export const TABS = {
-  smid: [["speer", "Speren"], ["zwaard", "Zwaarden en messen"], ["knots", "Knotsen en bijlen"], ["schild", "Schilden"], ["pantser", "Pantser"], ["helm", "Helmen"]],
+  smid: [["speer", "Speren"], ["zwaard", "Zwaarden en messen"], ["knots", "Knotsen en bijlen"], ["schild", "Schilden"], ["pantser", "Pantser"], ["helm", "Helmen"], ["leden", "Armen en benen"]],
   kleermaker: [["boven", "Bovenkleding"], ["onder", "Broek of rok"], ["schoenen", "Schoenen"], ["mantel", "Mantels"], ["sieraad", "Sieraden"]],
 };
 // Wat een winkel in dit gebied laat zien: wat er te koop is, plus wat je al hebt.
@@ -84,16 +93,19 @@ export function vulAan(save) {
   save.goud ??= 0; save.winst ??= 0; save.verlies ??= 0;
   save.bezit ??= ITEMS.filter((i) => i.prijs === 0).map((i) => i.id);
   for (const i of ITEMS) if (i.prijs === 0 && !save.bezit.includes(i.id)) save.bezit.push(i.id);
-  save.aan ??= { wapen: "framea", schild: "rond", pantser: "geen-pantser", helm: "geen-helm", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "geen-mantel", sieraad: "geen-sieraad" };
+  save.aan ??= { wapen: "framea", schild: "rond", pantser: "geen-pantser", helm: "geen-helm", armen: "geen-armen", benen: "geen-benen", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "geen-mantel", sieraad: "geen-sieraad" };
+  for (const slot of ["armen", "benen"]) save.aan[slot] ??= `geen-${slot}`;
   save.verf ??= { boven: "#3f8f46", trim: "#d9b44a", onder: "#d9b44a", mantel: "#7a4a26", schild: "#3f8f46", schild2: "#d9b44a", patroon: "half" };
   save.training ??= {};
   save.slijt ??= {};          // item-id → hoeveel er nog van over is (vol: weggelaten)
+  save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
   return save;
 }
 
 // Wat figuur.js moet tekenen voor deze uitrusting (aan = per slot een item-id).
-export function uitrustingLook(aan, verf) {
+// schade(id): optioneel, 0..1 hoe gehavend een stuk is (zie beschadig in figuur.js).
+export function uitrustingLook(aan, verf, schade) {
   const look = {};
   for (const [slot, id] of Object.entries(aan)) {
     const it = ITEM[id]; if (!it) continue;
@@ -102,27 +114,31 @@ export function uitrustingLook(aan, verf) {
     if (it.kleur === "onder") l.kleur = verf.onder;
     if (it.kleur === "mantel") l.kleur = verf.mantel;
     if (it.kleur === "schild") Object.assign(l, { kleur: verf.schild, kleur2: verf.schild2, patroon: verf.patroon });
+    const k = schade?.(id) ?? 0; if (k > 0) l.schade = k;
     look[slot] = l;
   }
   return look;
 }
 
-// ---- pantser: slijt in gevechten, de smid repareert het
-const pantserVan = (id) => PANTSER[ITEM[id]?.look.id];
+// ---- pantser: slijt in gevechten, de smid repareert het (kleding slijt niet)
+export const beschermtVan = (id) => PANTSER[ITEM[id]?.look.id];                  // ook kleding
+const pantserVan = (id) => { const p = beschermtVan(id); return p && !p.vast ? p : null; };  // alleen wat slijt
+export const slijt = (id) => !!pantserVan(id);
 export const duurVan = (save, id) => save.slijt?.[id] ?? pantserVan(id)?.duur ?? 0;
+export const schadeVan = (save, id) => { const p = pantserVan(id); return p ? 1 - duurVan(save, id) / p.duur : 0; };
 export const kapot = (save, id) => !!pantserVan(id) && duurVan(save, id) <= 0;
 export const reparatiePrijs = (save, id) => { const p = pantserVan(id); return p ? Math.ceil(ITEM[id].prijs * 0.5 * (1 - duurVan(save, id) / p.duur)) : 0; };
 export function repareer(save, id) { delete save.slijt[id]; }
 // Wat je aan hebt, zonder kapot pantser (dat ben je kwijtgeraakt tot het gerepareerd is).
 export function heelAan(save, aan = save.aan) {
   const a = { ...aan };
-  for (const slot of ["pantser", "helm"]) if (a[slot] && kapot(save, a[slot])) a[slot] = `geen-${slot}`;
+  for (const [slot, id] of Object.entries(a)) if (kapot(save, id)) a[slot] = `geen-${slot}`;
   return a;
 }
 // Na een gevecht: wat er van je pantser over is terugschrijven.
 export function naGevecht(save, strijder, aan = save.aan) {
-  for (const slot of ["pantser", "helm"]) {
-    const id = aan[slot], p = pantserVan(id); if (!p) continue;
+  for (const id of Object.values(aan)) {
+    const p = pantserVan(id); if (!p) continue;
     const st = strijder.stukken.find((s) => s.id === ITEM[id].look.id);
     const over = st ? Math.round(st.duur * 10) / 10 : (duurVan(save, id) > 0 ? 0 : duurVan(save, id));
     if (over >= p.duur) delete save.slijt[id]; else save.slijt[id] = over;
@@ -135,6 +151,6 @@ export function vechtwaarden(save, aan = save.aan) {
   for (const t of TRAINING) s[t.stat] += (save.training[t.id] ?? 0) * t.per;
   for (const id of Object.values(aan)) for (const [k, v] of Object.entries(ITEM[id]?.bonus ?? {})) s[k] += v;
   s.beh = Math.max(1, s.beh);
-  const stukken = ["pantser", "helm"].filter((slot) => pantserVan(aan[slot])).map((slot) => stuk(ITEM[aan[slot]].look.id, duurVan(save, aan[slot]))).filter((p) => p.duur > 0);
+  const stukken = Object.values(aan).filter((id) => beschermtVan(id)).map((id) => stuk(ITEM[id].look.id, duurVan(save, id))).filter((p) => p.duur > 0);
   return { ...s, wapen: ITEM[aan.wapen]?.look.id ?? "geen", blok: ITEM[aan.schild]?.blok ?? 0.75, stukken };
 }

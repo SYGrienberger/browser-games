@@ -2,10 +2,10 @@
 // elk gevecht eindigt, de eerste tegenstander is te verslaan, de laatste niet zonder meer,
 // en met training en betere uitrusting uit het kamp lukt dat wel.
 import fs from "node:fs";
-import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, WAPENS, PANTSER } from "../src/spel/regels.js";
+import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, WAPENS, PANTSER, ZONES, bescherming } from "../src/spel/regels.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
 import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, uitrustingLook, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
-import { bosman, WOUD, woudTegen, STAD } from "../src/data/verhaal.js";
+import { bosman, WOUD, woudTegen, STAD, AANKOMST } from "../src/data/verhaal.js";
 import { PLEKKEN, route } from "../src/data/kaart.js";
 
 let seed = 1;
@@ -43,6 +43,7 @@ for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD]]) {
   const h = (t) => { let x = 5381; for (const c of t) x = ((x * 33) ^ c.codePointAt(0)) >>> 0; return x.toString(36); };
   const heb = new Set(JSON.parse(fs.readFileSync(new URL("../src/data/stemmen.json", import.meta.url), "utf8")));
   for (const t of [...WOUD, ...STAD]) for (const r of [...(t?.intro ?? []), ...(t?.na ?? [])]) if (!heb.has(h(r))) faal(`geen opname voor "${r}"`);
+  for (const r of Object.values(AANKOMST)) if (!heb.has(h(r)) || !fs.existsSync(new URL(`../public/audio/stem/${h(r)}.mp3`, import.meta.url))) faal(`geen opname voor "${r}"`);
 }
 
 // alle items bestaan in de juiste lagen en de startuitrusting is gratis
@@ -129,9 +130,22 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   // slijtage gaat mee naar het kamp; kapot pantser telt niet en de smid repareert het
   const s = vulAan({}); s.bezit.push("leer"); s.aan.pantser = "leer";
   naGevecht(s, { stukken: [] }); if (!kapot(s, "leer")) faal("afgevallen pantser is na het gevecht niet kapot");
-  if (vechtwaarden(s, heelAan(s)).stukken.length) faal("kapot pantser beschermt nog");
+  const ijzer = (st) => st.filter((p) => !p.vast);
+  if (ijzer(vechtwaarden(s, heelAan(s)).stukken).length) faal("kapot pantser beschermt nog");
   if (reparatiePrijs(s, "leer") !== Math.ceil(ITEM.leer.prijs / 2)) faal("reparatie van kapot pantser kost niet de helft");
-  repareer(s, "leer"); if (kapot(s, "leer") || vechtwaarden(s).stukken.length !== 1) faal("repareren werkt niet");
+  repareer(s, "leer"); if (kapot(s, "leer") || ijzer(vechtwaarden(s).stukken).length !== 1) faal("repareren werkt niet");
+  // zones tellen op tot 1, elk stuk dekt een bestaande zone, en pantser deukt eerst zichtbaar voor het eraf valt
+  if (Math.abs(Object.values(ZONES).reduce((t, z) => t + z.kans, 0) - 1) > 1e-9) faal("de kansen van de zones tellen niet op tot 1");
+  for (const [id, P] of Object.entries(PANTSER)) for (const z of Object.keys(P.dekt)) if (!ZONES[z]) faal(`${id} dekt een onbekende zone ${z}`);
+  for (const i of ITEMS) if (PANTSER[i.look.id] && !PANTSER[i.look.id].vast && !ITEM[`geen-${i.slot}`]) faal(`slot ${i.slot} heeft geen "geen-${i.slot}" (nodig als het kapot is)`);
+  {
+    const g2 = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen: "hamer", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "lorica" } } }, 4), rnd);
+    let deuk = false; for (let i = 0; i < 200 && g2.b.stukken.length; i++) { g2.beurt = "a"; g2.a.sta = 99; deuk ||= doe(g2, "zwaar").some((e) => e.deuk); }
+    if (!deuk) faal("pantser deukt niet zichtbaar voordat het eraf valt");
+  }
+  const wb = bescherming(vechtwaarden(Object.assign(vulAan({}), { aan: { ...vulAan({}).aan, pantser: "wambuis" } })).stukken), lb = bescherming(vechtwaarden(Object.assign(vulAan({}), { aan: { ...vulAan({}).aan, pantser: "leer" } })).stukken);
+  console.log(`  bescherming wambuis ${wb.snij}/${wb.stomp}, leren borststuk ${lb.snij}/${lb.stomp} (snij/stomp)`);
+  if (wb.stomp <= lb.stomp) faal("een gewatteerd wambuis beschermt niet beter tegen stomp dan leer");
   // verdoofd: je slaat een beurt over
   const v = maakGevecht(maakStrijder({ naam: "A", kant: "a", x: 3 }), maakStrijder({ naam: "B", kant: "b", x: 4 }), rnd);
   v.a.verdoofd = true; const ev = doe(v, "zwaar");
