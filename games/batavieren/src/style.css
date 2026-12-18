@@ -7,10 +7,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 button.on, button.hoofd { background: #b8323a; color: #fff; }
 button.hoofd:hover:not(:disabled) { background: #cf3d46; }
 
-.top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 72px 0 18px; max-width: 1316px; margin: auto; }
+.top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 72px 0 18px; max-width: max(1316px, calc((100dvh - 76px) * 16 / 9 + 36px)); margin: auto; }
 .logo { font: 13px PS2P, monospace; color: #e8b830; text-decoration: none; letter-spacing: 1px; }
 .logo span { color: #c9b48e; font-size: 9px; margin-left: 6px; }
-#app { max-width: 1316px; margin: auto; padding: 0 18px 30px; }
+/* een groot scherm: zo breed als de hoogte toelaat (het podium past altijd in het venster) */
+#app { max-width: max(1316px, calc((100dvh - 76px) * 16 / 9 + 36px)); margin: auto; padding: 0 18px 30px; }
 
 /* ---- het podium: 640×360 logische pixels, geschaald naar de breedte */
 .podium { position: relative; margin: 0 auto; }
@@ -312,7 +313,7 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 .iplaatje.leeg { background: repeating-linear-gradient(45deg, #3a2620 0 6px, #2b1b17 6px 12px); }
 .ielders { font-size: 11px; color: #c9b48e; font-style: italic; }
 .istats { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; }
-.istats .skop { font-size: 12px; color: #f3e6cc; font-weight: 600; margin-bottom: 2px; }
+.istats .skop { color: #f3e6cc; font-weight: 600; margin-bottom: 2px; }
 .srij { display: grid; grid-template-columns: 92px 1fr 44px; gap: 6px; align-items: center; font-size: 11px; color: #c9b48e; }
 .srij i { height: 7px; background: #2b1b17; border-radius: 2px; overflow: hidden; }
 .srij i b { display: block; height: 100%; background: linear-gradient(90deg, #a8742a, #e8b830); }
@@ -339,10 +340,10 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 .stfig { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; background: radial-gradient(ellipse at 50% 70%, #5a3a2a, #2a1a15 70%); border-right: 2px solid #3a2620; padding-bottom: 8px; }
 .draaifig { flex: 1; min-height: 0; width: 100%; object-fit: contain; image-rendering: pixelated; cursor: grab; touch-action: none; }
 .draaifig:active { cursor: grabbing; }
-.stinfo { text-align: center; font-size: 11px; color: #c9b48e; line-height: 1.5; }
-.stinfo b { display: block; font: 10px PS2P, monospace; color: #e8b830; margin-bottom: 4px; }
+.stinfo { text-align: center; font-size: calc(var(--tekst) * 0.78); color: #c9b48e; line-height: 1.5; }
+.stinfo b { display: block; font: var(--pix) PS2P, monospace; color: #e8b830; margin-bottom: 4px; }
 .stinfo span, .stinfo small { display: block; }
-.stinfo em { display: block; font: 7px PS2P, monospace; color: #8a7a60; margin-top: 4px; font-style: normal; }
+.stinfo em { display: block; font: calc(var(--pix) * 0.7) PS2P, monospace; color: #8a7a60; margin-top: 4px; font-style: normal; }
 .stkant { overflow-y: auto; padding: 8px 12px 12px; overscroll-behavior: contain; }
 .stattabel { width: 100%; border-collapse: collapse; font-size: 12px; }
 .stattabel td { padding: 3px 0; border-bottom: 1px solid #3a2620; }

@@ -90,6 +90,10 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
   (volle Romeinse uitrusting), `&deuk` (gehavende lorica), `&lang` (lange strijder),
   `&kamp=noviomagus&aankomst` (de aankomst in de stad).
 
+## Groot scherm (computer)
+
+Op een computer vult het spel het venster zo breed als de hoogte toelaat (16:9; `#app` en `.top` in `style.css`). Knoppen en tekst groeien mee met het beeld: `html:not(.app) .wrap` zet de maten (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) in `cqh` met een hoge bovengrens (`ui/ui.css`). Gebruik in nieuwe onderdelen die variabelen in plaats van vaste pixels, dan schaalt het vanzelf mee.
+
 ## Staand spelen (telefoon rechtop)
 
 Op een telefoon werkt het liggend én staand (`html.staand`, zie `kern/app.js`). Staand komt bovenin een houten **balk** met wat er in de zones links en rechts staat (titel, geld, knoppen, menu), daaronder het beeld over de hele breedte (er staat niets overheen) en daaronder alles wat je bedient. Het podium meet waar het beeld komt via de lege zone `beeld` (`podium.js` zet `--balk-h`, `--beeld-h` en `--podium-h`); elk scherm met de vaste indeling doet dat vanzelf (`ui/ui.css`, blok "Staand"). In de balk zie je van een titel als "NOVIOMAGUS · DE MARKT" alleen het deel vóór de `·`.
