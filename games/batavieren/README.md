@@ -16,7 +16,11 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `menu.js` (en `paneel()` in `schermen.js`): Meer opent als venster over het spel, zodat je daarna verder kunt waar je was. De menuknop bovenin elk podium (geluid, stemmen, Meer, en per scherm extra, zoals Opgeven in een gevecht). Ook met Esc.
   - `dom.js`: kleine hulpjes (`el`, `tween`, …).
 - `src/spel/`: zonder graphics-afhankelijkheden waar het kan.
-  - `regels.js`: de spelregels van een gevecht: lopen, rennen (tot 3 vakken), aanvallen, schoppen (duwt 2 vakken weg), verdedigen, uitdagen, rusten. De baan is standaard 9 vakken; een gebied kan een grotere arena geven (`baan`), dan zoomt de camera uit. Het publiek is de derde speler: een meter van -100 tot +100.
+  - `regels.js`: de bouwstenen van een gevecht (data): schadesoorten, wapens, pantser, aanvallen en `maakStrijder`. Een strijder is gewone data (JSON) met een `id`, een `team` ("a" links, "b" rechts), een vak `x`, een `grootte` (een groot monster neemt meer vakken in) en een `besturing` ("speler", "ai" of later "afstand").
+  - `strijd.js`: de gevechtsmotor. Twee teams met elk één of meer strijders op een baan van vakken (standaard 9; een gebied kan een grotere arena geven, `baan`, dan zoomt de camera uit). De teams wisselen om de beurt; binnen een team is steeds de volgende aan de beurt, wie knock-out is slaat over. Acties: lopen, rennen (tot 3 vakken), aanvallen, schoppen (duwt 2 vakken weg), verdedigen, uitdagen, rusten, elk met een `doel` (standaard de dichtstbijzijnde vijand). Het publiek is de derde speler: een meter van -100 tot +100. Puur en voorspelbaar: al het toeval komt uit een seed (`toeval.js`), elke actie gaat in `g.log`.
+  - `ai.js`: hoe een computerstrijder een actie en doelwit kiest (met een eigen toevalsstroom, zodat zijn keuzes de worpen van het gevecht niet verschuiven).
+  - `naspel.js`: `speelNa(opzet, acties, { ai })` speelt een gevecht precies na uit seed + acties; computerstrijders kiezen daarbij opnieuw (niet te vervalsen). De basis voor de server als scheidsrechter en voor raids.
+  - `toeval.js`: voorspelbaar toeval (mulberry32) met een seed. In `spel/` nooit `Math.random` gebruiken voor iets dat de uitkomst bepaalt.
   - `inventaris.js`: je spullen als losse exemplaren (zie Inventaris hieronder).
   - `mods.js`: eigenschappen van uitrusting (betoveringen, elementen) met haakjes in het gevecht. Nog leeg: de plek voor later.
   - `winkel.js`: training, slijtage en repareren, de look van je uitrusting en `vechtwaarden()`.
@@ -53,7 +57,7 @@ Een scherm vult ze met onderdelen: `zet(ui.links, terugKnop(…), titelbord("ARM
   - `draaifiguur.js`: een strijder die je met muis of vinger ronddraait. `draaitafel.js`: ronddraaiende plaatjes van losse items (`buildItem` in `figuur.js` bouwt alleen het ding zelf).
 - `src/ui/hud.js`: de HUD tijdens een gevecht. Houten borden met hartjes in het woud, vaandels met een amfora in de arena; leven en uithouding altijd als getal. Op een telefoon staan de knoppen in beeld (alleen liggend), op een computer in een balk eronder.
 - `worker/index.js`: de server. Bewaart de save bij een exportcode (een Durable Object per speler, alleen een hash van de code). `POST /api/nieuw`, `GET/PUT /api/spel` met header `X-Code`. Bij elke PUT zet hij een samenvatting in de ranglijst (één Durable Object `Ranglijst` met een SQLite-tabel): `GET /api/ranglijst?soort=sterk|actief`.
-- `scripts/check.js`: speelt duizenden gevechten en controleert de balans, en of elk gebied op de kaart staat.
+- `scripts/check.js`: speelt duizenden gevechten en controleert de balans, of elk gebied op de kaart staat, of naspelen precies hetzelfde gevecht geeft en of twee tegen twee en grote monsters kloppen.
 
 ## Opslag
 
@@ -112,7 +116,7 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
   (`MODS[id].pas`). Upgrades bij de smid, betoveringen en gevonden legendarisch spul hoeven
   daar alleen `niveau`, `zeldzaam` en `mods` te zetten.
 - Mods (`spel/mods.js`) kunnen ook iets doen in het gevecht: `beurt`, `bijRaak` en
-  `bijGeraakt` worden aangeroepen vanuit `regels.js`. Een element (vuur, ijs) is een regel in
+  `bijGeraakt` worden aangeroepen vanuit `strijd.js` (alleen `g.rnd` voor toeval). Een element (vuur, ijs) is een regel in
   `SOORTEN`, weerstanden in `PANTSER` en een mod die een deel van de klap omzet (`meng`).
 - Oude saves (v3: `bezit`, `slijt`, één `verf`) worden bij het laden exemplaren (`naarExemplaren`).
 - Het scherm Uitrusting (kist-knop in het kamp), zoals een RPG-inventaris: om je strijder heen
@@ -140,7 +144,7 @@ Op een computer vult het spel het venster zo breed als de hoogte toelaat (16:9; 
 
 Op een telefoon werkt het liggend én staand (`html.staand`, zie `kern/app.js`). Staand komt bovenin een houten **balk** met wat er in de zones links en rechts staat (titel, geld, knoppen, menu), daaronder het beeld over de hele breedte (er staat niets overheen) en daaronder alles wat je bedient. Het podium meet waar het beeld komt via de lege zone `beeld` (`podium.js` zet `--balk-h`, `--beeld-h` en `--podium-h`); elk scherm met de vaste indeling doet dat vanzelf (`ui/ui.css`, blok "Staand"). In de balk zie je van een titel als "NOVIOMAGUS · DE MARKT" alleen het deel vóór de `·`.
 
-Het gevecht heeft geen zones, maar krijgt staand toch een balk bovenin met een titel en het menu (`podium(bg, { ui: false, balk: { titel, sub } })`). Het toont staand verder alleen de strijders (ingezoomd: `podium(bg, { smal: 480 })`, de camera volgt ze) en eronder het **pult** (`ui/pult.js`): levensbalken als in een vechtspel, het publiek, links lopen en rennen, rechts de drie aanvallen als ronde knoppen met kans en kosten, onderin schoppen, verdedigen, uitdagen en rusten. Na afloop staan de uitslagknoppen op het pult. Het gevecht voedt de HUD en het pult tegelijk (`samen()`), CSS laat de juiste zien: draaien midden in een gevecht kan gewoon. Een nieuwe actie in `spel/regels.js` krijgt een regel in `LOPEN`/`OVERIG`/`AANVALLEN` en staat dan vanzelf op het pult.
+Het gevecht heeft geen zones, maar krijgt staand toch een balk bovenin met een titel en het menu (`podium(bg, { ui: false, balk: { titel, sub } })`). Het toont staand verder alleen de strijders (ingezoomd: `podium(bg, { smal: 480 })`, de camera volgt ze) en eronder het **pult** (`ui/pult.js`): levensbalken als in een vechtspel, het publiek, links lopen en rennen, rechts de drie aanvallen als ronde knoppen met kans en kosten, onderin schoppen, verdedigen, uitdagen en rusten. Na afloop staan de uitslagknoppen op het pult. Het gevecht voedt de HUD en het pult tegelijk (`samen()`), CSS laat de juiste zien: draaien midden in een gevecht kan gewoon. Een nieuwe actie in `spel/strijd.js` krijgt een regel in `LOPEN`/`OVERIG`/`AANVALLEN` en staat dan vanzelf op het pult.
 
 ## Ranglijst
 
@@ -161,6 +165,8 @@ Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven i
 
 - **Een wapen**: waarden in `WAPENS` (`spel/regels.js`), een model in `LAYERS.wapen` (`spel/figuur.js`) en een item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Het plaatje, de getallen en de winkel volgen vanzelf.
 - **Pantser of kleding die beschermt**: zelfde rijtje, met `PANTSER` in plaats van `WAPENS`. Een nieuw slot (zoals `armen`) krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`.
+- **Een actie in het gevecht**: wanneer het mag in `opties()` en wat het doet in `ACTIES` (`spel/strijd.js`), hoe de AI hem kiest in `spel/ai.js`, een animatie per gebeurtenis in `speel()` (`schermen/gevecht.js`) en een knop in `ui/hud.js`/`ui/pult.js`.
+- **Meer strijders in een gevecht**: geef `maakGevecht` meer strijders met elk een eigen `id` en `team`; het scherm maakt per strijder een figuur, de camera houdt ze allemaal in beeld en je kiest je doelwit door erop te tikken (of Tab).
 - **Een schadesoort** (vuur, gif …): een regel in `SOORTEN` (`spel/regels.js`), `weer` erbij in `PANTSER` waar het tegen beschermt, en wapens of mods die `delen` ervan hebben. De getallen in de winkel volgen vanzelf.
 - **Een mod** (betovering, eigenschap van een uniek wapen): een regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; zet hem op een exemplaar met `mods: [{ id }]`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.

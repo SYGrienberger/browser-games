@@ -76,20 +76,20 @@ export default {
 
 // ---- de proloog: wakker in het bos, de kale man komt eraan in jouw kleren
 async function prolooggevecht(ctx) {
-  const { F, g, V, vakX } = ctx;
+  const { F, V, plek } = ctx;
   ctx.verberg();
-  F.a.x = vakX(g.a.x, "a"); F.a.val = 1; F.a.adem = false;
+  F.a.x = plek("a"); F.a.val = 1; F.a.adem = false;
   await wait(500);
   await V.zeg(BOS.opstaan);
   await Promise.all([tween(900, (t) => { F.a.val = 1 - ease(t); }), naarPose(F.a, "uitpuffen", 600)]);
   F.a.adem = true; naarPose(F.a, "staan", 500);
-  await Promise.all([V.zeg(BOS.kaleman), loop_(F.b, vakX(g.b.x, "b"), 1800)]);
-  F.b.x = vakX(g.b.x, "b");
+  await Promise.all([V.zeg(BOS.kaleman), loop_(F.b, plek("b"), 1800)]);
+  F.b.x = plek("b");
   await V.zeg(BOS.tuniek); await V.zeg(BOS.sandalen);
   naarPose(F.b, "borst", 300); await V.zeg(BOS.roep); naarPose(F.b, "staan", 300);
   await V.zeg(BOS.vechten);
   ctx.toon();
-  F.a.x = vakX(g.a.x, "a"); F.a.val = 0; F.a.adem = true; F.b.x = vakX(g.b.x, "b"); F.a.pose = structuredClone(POSES.staan); F.b.pose = structuredClone(POSES.staan);
+  F.a.x = plek("a"); F.a.val = 0; F.a.adem = true; F.b.x = plek("b"); F.a.pose = structuredClone(POSES.staan); F.b.pose = structuredClone(POSES.staan);
   await ctx.aankondiging("VECHT!", "met je blote vuisten", 1100);
 }
 

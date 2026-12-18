@@ -5,6 +5,7 @@
 // save.vrij[gebied] = { w: overwinningen, p: gespeelde gevechten }. De tegenstander hangt alleen
 // af van het gebied en p: zo zie je op de kaart dezelfde tegenstander als waar je tegen vecht.
 import { VERF } from "../spel/winkel.js";
+import { toeval, hash } from "../spel/toeval.js";
 // zelfde haarkleuren als spel/figuur.js (niet importeren: dat trekt three.js mee in scripts/check.js)
 const HAIRCOLORS = ["#2e2624", "#5a3a24", "#8a5a30", "#c0581e", "#e8c060", "#b8b4ae"];
 
@@ -34,12 +35,6 @@ const KIES = {
 };
 const BLOK = { scutum: 0.3, rond: 0.45, geen: 0.75 };
 export const MAX_GROEI = 0.4;
-
-// kleine, voorspelbare toevalsgenerator (mulberry32)
-function toeval(seed) {
-  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
 
 export const vrijStand = (save, id) => (save.vrij[id] ??= { w: 0, p: 0 });
 export const vrijGroei = (w) => 1 + Math.min(w * 0.02, MAX_GROEI);

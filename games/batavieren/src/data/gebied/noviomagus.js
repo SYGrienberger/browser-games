@@ -49,11 +49,11 @@ export default {
   },
 
   async intro(ctx) {
-    const { save, T, F, g, vakX } = ctx;
+    const { save, T, F, plek } = ctx;
     if (ctx.n === "vrij") { ctx.roep("Het publiek van Noviomagus joelt!"); return vrijIntro(ctx); }
     if (ctx.n === v(save) || T.baas) return ctx.standaardIntro();     // eerste keer (of de kampioen): het verhaal
     ctx.groot(`${esc(save.ch.naam.toUpperCase())}<small>tegen</small>${esc(T.naam.toUpperCase())}<small>${esc(T.titel)}</small>`, "14px");
-    await Promise.all([ctx.loop(F.a, vakX(g.a.x, "a"), 1300), ctx.loop(F.b, vakX(g.b.x, "b"), 1300)]);
+    await Promise.all([ctx.loop(F.a, plek("a"), 1300), ctx.loop(F.b, plek("b"), 1300)]);
     await ctx.wacht(700);
     ctx.roep("Het publiek van Noviomagus joelt!");
     await ctx.aankondiging("VECHT!", "", 800, 30);

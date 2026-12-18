@@ -3,7 +3,7 @@
 // Een mod kan twee dingen:
 //   pas(w, m)              de waarden van het item aanpassen (waarden() in inventaris.js):
 //                          w.bonus, w.wapen (schade, delen, krit …), w.pantser (weer, duur …), w.blok
-//   haken, in het gevecht  wat er gebeurt als iets gebeurt (regels.js roept ze aan):
+//   haken, in het gevecht  wat er gebeurt als iets gebeurt (strijd.js roept ze aan):
 //     beurt({ g, ik, ev })                     aan het begin van je beurt
 //     bijRaak({ g, ik, e, ev, doel })          je raakt: e.schade aanpassen of iets extra's doen
 //     bijGeraakt({ g, ik, e, ev, aanvaller })  je wordt geraakt
@@ -22,8 +22,8 @@ export const meng = (delen, soort, deel) => {
   return uit;
 };
 
-// De haken van alle mods van kant w uitvoeren (regels.js).
-export function haak(g, w, naam, info) {
-  const ik = g[w];
-  for (const m of ik.mods ?? []) MODS[m.id]?.[naam]?.({ g, ik, wie: w, m, ...info });
+// De haken van alle mods van strijder ik uitvoeren (strijd.js). Een haak mag alleen g.rnd gebruiken
+// voor toeval (nooit Math.random), anders loopt het naspelen van een gevecht uiteen.
+export function haak(g, ik, naam, info) {
+  for (const m of ik.mods ?? []) MODS[m.id]?.[naam]?.({ g, ik, wie: ik.id, m, ...info });
 }

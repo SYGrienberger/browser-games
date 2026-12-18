@@ -2,7 +2,10 @@
 // elk gevecht eindigt, de eerste tegenstander is te verslaan, de laatste niet zonder meer,
 // en met training en betere uitrusting uit het kamp lukt dat wel.
 import fs from "node:fs";
-import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, WAPENS, PANTSER, ZONES, bescherming } from "../src/spel/regels.js";
+import { maakStrijder, tegenStrijder, WAPENS, PANTSER, ZONES, bescherming } from "../src/spel/regels.js";
+import { maakGevecht, doe, opties, afstand, vijanden } from "../src/spel/strijd.js";
+import { kiesActie } from "../src/spel/ai.js";
+import { speelNa, stand } from "../src/spel/naspel.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
 import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, lookUitrusting, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
 import { geef, verkoop, waarden, exemplaar, heeft, verfVan, basisVan } from "../src/spel/inventaris.js";
@@ -14,12 +17,15 @@ let seed = 1;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 let fout = 0;
 const faal = (m) => { console.error("✗ " + m); fout++; };
+// een speler (team a) en een gevecht tussen twee strijders, met een seed uit rnd (zelfde reeks elke keer)
+const A = (o) => maakStrijder({ id: "a", team: "a", naam: "A", ...o });
+const duel = (a, b, baan = 9) => maakGevecht({ strijders: [a, b], baan, seed: (rnd() * 2 ** 32) >>> 0 });
 
 function winkans(save, n, N = 1500, naakt = false, baan = 9) {
   const me = vechtwaarden(save, naakt ? {} : save.aan), t = typeof n === "object" ? n : n === "bos" ? bosman(save, (a) => lookUitrusting(save, a)) : typeof n === "string" ? woudTegen(+n.slice(5), save, (a) => lookUitrusting(save, a)) : STAD[n];
   let winst = 0;
   for (let i = 0; i < N; i++) {
-    const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), tegenStrijder(t, baan - 2), rnd, baan);
+    const g = duel(A({ naam: "Speler", ...me, x: 1 }), tegenStrijder(t, { x: baan - 2 }), baan);
     let stappen = 0;
     while (!g.klaar && stappen++ < 600) doe(g, kiesActie(g, g.beurt));
     if (!g.klaar) { faal(`gevecht tegen ${t.naam} eindigt niet`); return 0; }
@@ -115,7 +121,7 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   const gem = (wapen) => {
     let tot = 0, n = 0;
     for (let i = 0; i < 4000; i++) {
-      const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen, kracht: 4, beh: 30, x: 3 }), tegenStrijder(legionair, 4), rnd);
+      const g = duel(A({ naam: "A", wapen, kracht: 4, beh: 30, x: 3 }), tegenStrijder(legionair, { x: 4 }));
       const ev = doe(g, "normaal").find((e) => e.type === "aanval" && e.raak); if (ev) { tot += ev.schade; n++; }
     }
     return tot / n;
@@ -124,11 +130,11 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   console.log(`  gemiddelde klap op lorica + galea: ${Object.entries(d).map(([w, v]) => `${w} ${v.toFixed(1)}`).join(", ")}`);
   if (d.vleugel <= d.gladius) faal("een vleugelknots doet tegen lorica niet meer dan een gladius");
   // pantser slijt en valt eraf
-  const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen: "vleugel", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "leer" } } }, 4), rnd);
+  const g = duel(A({ naam: "A", wapen: "vleugel", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "leer" } } }, { x: 4 }));
   let af = false;
-  for (let i = 0; i < 80 && !af; i++) { g.beurt = "a"; g.a.sta = 99; af = doe(g, "zwaar").some((e) => e.type === "pantserweg"); }
+  for (let i = 0; i < 80 && !af; i++) { g.beurt = "a"; g.s.a.sta = 99; af = doe(g, "zwaar").some((e) => e.type === "pantserweg"); }
   if (!af) faal("pantser valt er nooit af");
-  if (g.b.stukken.length) faal("afgevallen pantser zit er nog");
+  if (g.s.b.stukken.length) faal("afgevallen pantser zit er nog");
   // slijtage gaat mee naar het kamp; kapot pantser telt niet en de smid repareert het
   const s = vulAan({}); s.aan.pantser = geef(s, "leer").uid;
   naGevecht(s, { stukken: [] }); if (!kapot(s, "leer")) faal("afgevallen pantser is na het gevecht niet kapot");
@@ -141,8 +147,8 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   for (const [id, P] of Object.entries(PANTSER)) for (const z of Object.keys(P.dekt)) if (!ZONES[z]) faal(`${id} dekt een onbekende zone ${z}`);
   for (const i of ITEMS) if (PANTSER[i.look.id] && !PANTSER[i.look.id].vast && !ITEM[`geen-${i.slot}`]) faal(`slot ${i.slot} heeft geen "geen-${i.slot}" (nodig als het kapot is)`);
   {
-    const g2 = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen: "hamer", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "lorica" } } }, 4), rnd);
-    let deuk = false; for (let i = 0; i < 200 && g2.b.stukken.length; i++) { g2.beurt = "a"; g2.a.sta = 99; deuk ||= doe(g2, "zwaar").some((e) => e.deuk); }
+    const g2 = duel(A({ naam: "A", wapen: "hamer", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "lorica" } } }, { x: 4 }));
+    let deuk = false; for (let i = 0; i < 200 && g2.s.b.stukken.length; i++) { g2.beurt = "a"; g2.s.a.sta = 99; deuk ||= doe(g2, "zwaar").some((e) => e.deuk); }
     if (!deuk) faal("pantser deukt niet zichtbaar voordat het eraf valt");
   }
   const wb = bescherming(vechtwaarden(Object.assign(vulAan({}), { aan: { ...vulAan({}).aan, pantser: "wambuis" } })).stukken), lb = bescherming(vechtwaarden(Object.assign(vulAan({}), { aan: { ...vulAan({}).aan, pantser: "leer" } })).stukken);
@@ -154,7 +160,7 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   // speren (doorboren) doen het tegen maliën beter dan zwaarden (snijden), tegen een wambuis minder dan knotsen (stomp)
   {
     const klap = (wapen, pantser) => { const T = { ...legionair, uitrusting: { pantser: { id: pantser } } }; let tot = 0, n = 0;
-      for (let i = 0; i < 4000; i++) { const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen, kracht: 4, beh: 30, x: 3 }), tegenStrijder(T, 4), rnd); const e = doe(g, "normaal").find((e) => e.type === "aanval" && e.raak); if (e) { tot += e.schade / ((WAPENS[wapen].schade[0] + WAPENS[wapen].schade[1]) / 2); n++; } }
+      for (let i = 0; i < 4000; i++) { const g = duel(A({ naam: "A", wapen, kracht: 4, beh: 30, x: 3 }), tegenStrijder(T, { x: 4 })); const e = doe(g, "normaal").find((e) => e.type === "aanval" && e.raak); if (e) { tot += e.schade / ((WAPENS[wapen].schade[0] + WAPENS[wapen].schade[1]) / 2); n++; } }
       return tot / n; };
     const sm = klap("seax", "malien"), hm = klap("hasta", "malien");
     console.log(`  tegen maliën (per gemiddelde wapenschade): seax ${sm.toFixed(2)}, hasta ${hm.toFixed(2)}`);
@@ -193,14 +199,14 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
     x.mods = [{ id: "test" }]; s.aan.wapen = x.uid;
     const vw = vechtwaarden(s);
     if (vw.W.delen.stomp !== 1 || vw.mods.length !== 1) faal("een mod past de wapenwaarden niet aan");
-    const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", ...vw, beh: 40, x: 3 }), tegenStrijder({ ...STAD[0] }, 4), rnd);
-    for (let i = 0; i < 30 && !g.a.geraakt; i++) { g.beurt = "a"; g.a.sta = 99; doe(g, "normaal"); }
-    if (!g.a.geraakt) faal("de haak bijRaak van een mod wordt niet aangeroepen");
+    const g = duel(A({ naam: "A", ...vw, beh: 40, x: 3 }), tegenStrijder({ ...STAD[0] }, { x: 4 }));
+    for (let i = 0; i < 30 && !g.s.a.geraakt; i++) { g.beurt = "a"; g.s.a.sta = 99; doe(g, "normaal"); }
+    if (!g.s.a.geraakt) faal("de haak bijRaak van een mod wordt niet aangeroepen");
     delete MODS.test;
   }
   // verdoofd: je slaat een beurt over
-  const v = maakGevecht(maakStrijder({ naam: "A", kant: "a", x: 3 }), maakStrijder({ naam: "B", kant: "b", x: 4 }), rnd);
-  v.a.verdoofd = true; const ev = doe(v, "zwaar");
+  const v = duel(A({ naam: "A", x: 3 }), maakStrijder({ id: "b", team: "b", naam: "B", x: 4 }));
+  v.s.a.verdoofd = true; const ev = doe(v, "zwaar");
   if (ev[0]?.type !== "suf" || v.beurt !== "b") faal("verdoofd slaat geen beurt over");
 }
 // elke verkoper heeft 15 regels met een opname
@@ -226,11 +232,62 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
 for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam} op ${baan} vakken: ${winkans(nieuw, 1, 800, false, baan)}%`);
 // rennen en schoppen houden zich aan de baan
 {
-  const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", x: 1 }), maakStrijder({ naam: "B", kant: "b", x: 11 }), rnd, 13);
-  doe(g, "renvooruit"); if (g.a.x !== 4) faal(`rennen gaat 3 vakken (staat op ${g.a.x})`);
-  g.a.x = 10; g.b.x = 11; g.beurt = "a"; g.rnd = () => 0;
-  doe(g, "schop"); if (g.b.x !== 12) faal(`schop tegen de muur blijft op de baan (staat op ${g.b.x})`);
-  for (let i = 0; i < 500; i++) { doe(g, kiesActie(g, g.beurt)); if (g.klaar) break; if (g.a.x < 0 || g.b.x > 12 || g.a.x >= g.b.x) { faal("strijders van de baan of door elkaar heen"); break; } }
+  const g = duel(A({ naam: "A", x: 1 }), maakStrijder({ id: "b", team: "b", naam: "B", x: 11 }), 13);
+  doe(g, "renvooruit"); if (g.s.a.x !== 4) faal(`rennen gaat 3 vakken (staat op ${g.s.a.x})`);
+  g.s.a.x = 10; g.s.b.x = 11; g.beurt = "a"; g.rnd = () => 0;
+  doe(g, "schop"); if (g.s.b.x !== 12) faal(`schop tegen de muur blijft op de baan (staat op ${g.s.b.x})`);
+  for (let i = 0; i < 500; i++) { doe(g, kiesActie(g, g.beurt)); if (g.klaar) break; if (g.s.a.x < 0 || g.s.b.x > 12 || g.s.a.x >= g.s.b.x) { faal("strijders van de baan of door elkaar heen"); break; } }
+}
+// dezelfde seed en dezelfde acties: precies hetzelfde gevecht (anticheat en raids rusten hierop)
+{
+  const me = vechtwaarden(nieuw);
+  for (let i = 0; i < 50; i++) {
+    const g = duel(A({ naam: "A", ...me, x: 1 }), tegenStrijder(STAD[1], { x: 7 }));
+    // jij kiest met je eigen toeval (zoals een speler), de tegenstander met de AI van het gevecht
+    while (!g.klaar && g.log.length < 600) doe(g, g.beurt === "a" ? kiesActie(g, "a", rnd) : kiesActie(g, "b"));
+    const na = speelNa(g.opzet, g.log);
+    if (na.fout || stand(na) !== stand(g)) { faal(`naspelen geeft een ander gevecht (${na.fout ?? "andere stand"})`); break; }
+    // de server kiest de acties van de tegenstander zelf opnieuw: die in de log doen er niet toe
+    const vals = g.log.map((a) => (a.wie === "b" ? { ...a, type: "rust" } : a));
+    if (stand(speelNa(g.opzet, vals, { ai: ["b"] })) !== stand(g)) { faal("naspelen met ai volgt de log van de tegenstander"); break; }
+    // een andere eigen actie geeft een ander gevecht (of een fout)
+    const j = g.log.findIndex((a) => a.wie === "a"), anders = g.log.map((a, k) => (k === j ? { ...a, type: a.type === "rust" ? "uitdagen" : "rust" } : a));
+    const nep = speelNa(g.opzet, anders, { ai: ["b"] });
+    if (!nep.fout && stand(nep) === stand(g) && i === 0) faal("een vervalste actie valt niet op");
+  }
+  if (speelNa({ strijders: [A({ x: 1 }), maakStrijder({ id: "b", team: "b", naam: "B", x: 7 })], seed: 5 }, [{ wie: "b", type: "rust" }]).fout == null) faal("een actie van wie niet aan de beurt is wordt geaccepteerd");
+}
+// meer strijders: twee tegen twee, en een groot monster dat drie vakken inneemt
+{
+  let klaar = 0;
+  for (let i = 0; i < 300; i++) {
+    const g = maakGevecht({ baan: 11, seed: i, strijders: [
+      A({ naam: "A1", x: 1 }), A({ id: "a2", naam: "A2", wapen: "seax", x: 0 }),
+      maakStrijder({ id: "b", team: "b", naam: "B1", x: 9 }), maakStrijder({ id: "b2", team: "b", naam: "B2", wapen: "knots", x: 10 }),
+    ] });
+    if (g.volgorde.join() !== "a,b,a2,b2") { faal(`beurtvolgorde ${g.volgorde}`); break; }
+    let fouten = 0; const gehad = new Set();
+    while (!g.klaar && g.log.length < 1500) {
+      const ik = g.s[g.beurt];
+      if (ik.hp <= 0) { faal("een knock-out strijder is aan de beurt"); fouten++; break; }
+      // elke strijder hoogstens één keer per ronde
+      const r = `${g.ronde}:${ik.id}`; if (gehad.has(r)) { faal(`${ik.id} twee keer in ronde ${g.ronde}`); fouten++; break; } gehad.add(r);
+      const ev = doe(g, kiesActie(g, g.beurt));
+      if (ev.some((e) => e.doel && g.s[e.doel].team === g.s[e.wie].team)) { faal("iemand valt zijn eigen team aan"); fouten++; break; }
+      const xs = (t) => Object.values(g.s).filter((x) => x.team === t && x.hp > 0).map((x) => x.x);
+      const xa = Math.max(-1, ...xs("a")), xb = Math.min(99, ...xs("b"));
+      if ((xa >= 0 && xb < 99 && xa >= xb) || xb > 10 && xb < 99) { faal("strijders lopen door de vijand heen of van de baan"); fouten++; break; }
+    }
+    if (fouten) break;
+    if (g.klaar) { klaar++; if (Object.values(g.s).some((x) => x.team !== g.klaar && x.hp > 0)) faal("gewonnen terwijl de ander nog iemand overeind heeft"); }
+  }
+  if (klaar < 295) faal(`twee tegen twee eindigt maar ${klaar} van de 300 keer`);
+  const draak = maakStrijder({ id: "draak", team: "b", naam: "Draak", x: 6, grootte: 3, hp: 400 });
+  const a = A({ x: 4 });
+  if (afstand(a, draak) !== 2 || afstand(draak, a) !== 2) faal("afstand tot een groot monster klopt niet");
+  const g = maakGevecht({ strijders: [a, draak], baan: 9, seed: 3 });
+  if (!opties(g, "a").normaal.mag) faal("een speer (bereik 2) raakt een groot monster op 2 vakken niet");
+  g.beurt = "draak"; doe(g, "terug"); if (g.s.draak.x !== 6) faal(`een groot monster loopt door de muur (staat op ${g.s.draak.x})`);
 }
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

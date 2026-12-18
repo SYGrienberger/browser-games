@@ -34,8 +34,8 @@ export async function zegNa(ctx) {
 
 // Vrij spel: beiden lopen binnen en het gaat meteen los.
 export async function vrijIntro(ctx) {
-  const { F, g, vakX, T } = ctx;
-  await Promise.all([ctx.loop(F.a, vakX(g.a.x, "a"), 1200), ctx.loop(F.b, vakX(g.b.x, "b"), 1300)]);
+  const { F, plek, T } = ctx;
+  await Promise.all([ctx.loop(F.a, plek("a"), 1200), ctx.loop(F.b, plek("b"), 1300)]);
   await ctx.aankondiging("VRIJ SPEL", `${T.naam} · ${T.titel}`, 1200, 10);
 }
 

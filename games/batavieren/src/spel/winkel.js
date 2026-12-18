@@ -1,7 +1,7 @@
 // Het kamp: wat je kunt kopen (smid en kleermaker), training, en hoe je uitrusting
 // je vechtkracht bepaalt. Geen graphics hier, zodat scripts/check.js het kan testen.
 import { START } from "../data/tegenstanders.js";
-import { PANTSER, stuk } from "./regels.js";
+import { PANTSER, stuk, heel } from "./regels.js";
 import { exemplaar, itemVan, waarden, heeft, vulInventaris, verfVan, LEEG, maxDuur, duurVanX } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
@@ -97,7 +97,7 @@ export function vechtwaarden(save, aan = save.aan) {
     for (const [k, v] of Object.entries(w.bonus)) s[k] += v;
     if (slot === "wapen") W = w.wapen;
     if (slot === "schild") blok = w.blok;
-    if (w.pantser) { const st = stuk(itemVan(x).look.id, duurVanX(x) ?? undefined, w.pantser, x.uid); if (st.duur > 0) stukken.push(st); }
+    if (w.pantser) { const st = stuk(itemVan(x).look.id, duurVanX(x) ?? undefined, w.pantser, x.uid); if (heel(st)) stukken.push(st); }
     mods.push(...w.mods);
   }
   s.beh = Math.max(1, s.beh);
