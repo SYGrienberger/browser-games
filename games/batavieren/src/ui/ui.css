@@ -289,7 +289,7 @@ html.staand .plekken { flex: 1; display: grid; grid-template-columns: 1fr 1fr; g
 html.staand .paneel:has(> .zijpaneel) > .plekken { display: none; }
 .tegel { position: relative; display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 0; border: 3px solid #2a1a10; border-radius: 10px; overflow: hidden;
   background: #2a1a10; color: var(--perkament); cursor: pointer; box-shadow: 0 3px 0 #0009; transition: transform 0.08s; }
-.tegel .tbeeld { flex: 1; min-height: 0; background: center / cover no-repeat; image-rendering: pixelated; }
+.tegel .tbeeld { flex: 1; min-height: 26px; background: center / cover no-repeat; image-rendering: pixelated; }
 .tegel .tbord { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px 7px; text-align: center;
   background: repeating-linear-gradient(0deg, #7a4e2e 0 6px, #6a4126 6px 7px); border-top: 3px solid #2a1a10; box-shadow: inset 0 2px #ffffff1f; }
 .tegel b { font: min(calc(var(--pix) * 0.8), 2.6vw)/1.3 PS2P, monospace; color: #ffe9a8; text-shadow: 1px 1px #2a1a10; }
@@ -304,6 +304,18 @@ html.staand .paneel:has(> .zijpaneel) > .plekken { display: none; }
 .pult { display: none; }
 html.staand .stage > .spelhud, html.staand .stage > .stagemenu { display: none; }
 html.staand .stage > .menuknop { left: auto; right: 6px; }
+/* de balk bovenin voor een scherm zonder zones (het gevecht): titel en menu, het beeld eronder */
+.staandbalk { display: none; }
+html.staand .staandbalk { position: absolute; z-index: 26; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--gat);
+  --knop: clamp(38px, 11vw, 46px); padding: max(var(--rand), env(safe-area-inset-top)) max(var(--rand), env(safe-area-inset-right)) var(--gat) max(var(--rand), env(safe-area-inset-left));
+  background: repeating-linear-gradient(0deg, #5a3a22 0 7px, #4e321d 7px 8px); border-bottom: 3px solid var(--donker); box-shadow: inset 0 -2px #a8742a55, 0 3px 10px #000a; }
+html.staand .staandbalk .titelbord { flex: 1 1 0; min-width: 0; background: none; border: 0; box-shadow: none; padding: 0 2px; min-height: 0; gap: 2px; }
+html.staand .staandbalk .titelbord b { font-size: min(var(--pix), 2.6vw); white-space: nowrap; }
+html.staand .staandbalk .titelbord small { white-space: nowrap; }
+html.staand .staandbalk .menuknop.knop { --kb: linear-gradient(#cc343c, #9a242c); flex: none; justify-content: center; gap: calc(var(--knop) * 0.12); padding: 0 calc(var(--knop) * 0.24);
+  box-shadow: inset 0 0 0 2px #e8b83088, inset 0 -4px #0004, 0 3px #0008; }
+html.staand .staandbalk .menuknop.knop i { width: 100%; height: calc(var(--knop) * 0.07); min-height: 2px; }
+html.staand .wrap.met-staandbalk .stage > .menuknop { display: none; }
 html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h); bottom: 0; z-index: 24; display: flex; flex-direction: column; gap: var(--gat);
   padding: var(--gat) max(var(--rand), env(safe-area-inset-right)) max(var(--rand), env(safe-area-inset-bottom)) max(var(--rand), env(safe-area-inset-left));
   --plaat: linear-gradient(#3a2620, #2a1a15); --kb: linear-gradient(#64402c, #4a2e22); --accent: var(--goud); color: var(--perkament); }
@@ -372,4 +384,9 @@ html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h);
 .puitslag { display: flex; flex-direction: column; gap: 10px; justify-content: center; flex: 1; }
 .puitslag .knop { min-height: 58px; justify-content: center; font-size: 11px; }
 html.staand .ui > .onder > .knop.hoofd { flex-basis: 100%; }
+/* de kleine knoppen staand met drie naast elkaar: icoon boven de tekst */
+html.staand .ui > .onder > .knop:not(.hoofd) { flex: 1 1 28%; flex-direction: column; gap: 3px; padding: 5px 3px; min-width: 0; min-height: calc(var(--knop) * 1.1); font-size: min(var(--pix), 2.6vw); }
+html.staand .ui > .onder > .knop:not(.hoofd) > .px { height: calc(var(--knop) * 0.4); width: auto; }
+html.staand .ui > .onder > .knop:not(.hoofd) > span { align-items: center; text-align: center; }
+html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--tekst) * 0.75), 3vw); }
 @media (max-width: 340px) { .pkruis { padding: 6px; gap: 5px 6px; } .paanval { gap: 1px; } .pbesturing { gap: 4px; } .pult .knop.rond > span { font-size: 6px; } .pult .knop.rond small { font-size: 9px; } }

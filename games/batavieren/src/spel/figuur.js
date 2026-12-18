@@ -621,7 +621,10 @@ export function buildItem(slot, sel = {}) {
   const midden = box.getCenter(new THREE.Vector3()), maat = box.getSize(new THREE.Vector3());
   const k = 1 / Math.max(0.25, maat.y, Math.hypot(maat.x, maat.z) * 0.9);
   const draai = new THREE.Group(), houder = new THREE.Group();
-  houder.add(rig.root); rig.root.position.sub(midden); houder.scale.setScalar(k); draai.add(houder);
+  // heel slanke dingen (speren) in de breedte wat dikker, anders is de schacht in een klein plaatje
+  // dunner dan een pixel en verdwijnt hij bij sommige draaihoeken (dan zie je alleen de punt)
+  const breed = Math.max(maat.x, maat.z), dik = maat.y > 6 * breed ? Math.min(2.2, maat.y / (6 * breed)) : 1;
+  houder.add(rig.root); rig.root.position.sub(midden); houder.scale.set(k * dik, k, k * dik); draai.add(houder);
   return draai;
 }
 

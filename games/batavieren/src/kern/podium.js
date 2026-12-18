@@ -9,7 +9,7 @@ import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
 import { isApp, isStaand, veiligBoven } from "./app.js";
-import { indeling } from "../ui/onderdelen.js";
+import { indeling, titelbord } from "../ui/onderdelen.js";
 import { save } from "./opslag.js";
 
 export const BREED = 640, HOOG = 360, ONDER = 64;
@@ -30,14 +30,23 @@ export const knoppenOnder = () => matchMedia("(hover: hover) and (pointer: fine)
 // menuknop op het podium.
 // smal: op een staande telefoon maar zoveel podiumpixels breed tonen (het gevecht: 420, dan zie
 // je de strijders groter; de camera volgt ze). Anders zie je staand de hele breedte.
-export const STAAND_HOOG = 0.45;                        // staand: het beeld neemt hoogstens de helft
-export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = BREED } = {}) {
+export const STAAND_HOOG = 0.5;                         // staand: het beeld neemt hoogstens de helft (onder de balk)
+// balk: { titel, sub } voor een scherm zonder zones (het gevecht): staand staat dan toch een balk
+// bovenin met die titel en het menu, en het beeld eronder.
+export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = BREED, balk: balkTekst = null } = {}) {
   const wrap = el("div", { className: "wrap" }), stage = el("div", { className: "stage" });
   stage.append(el("img", { className: "bg", src: bg, alt: "" }));
   wrap.style.setProperty("--bg", `url(${bg})`);        // vage achtergrond naast het beeld (app op een breed scherm)
   wrap.append(stage);
   const ui = metUi ? indeling(wrap) : null;
   const pm = podiumMenu(stage, menu, ui?.rechts);
+  let staandbalk = null;
+  if (!ui && balkTekst) {
+    const mk = el("button", { className: "menuknop knop vierkant", title: "Menu", innerHTML: "<i></i><i></i><i></i>", onclick: () => (pm.isOpen() ? pm.dicht() : pm.open()) });
+    for (const t of ["click", "pointerdown"]) mk.addEventListener(t, (e) => e.stopPropagation());
+    staandbalk = el("div", { className: "staandbalk" }, titelbord(balkTekst.titel, balkTekst.sub), mk);
+    wrap.append(staandbalk); wrap.classList.add("met-staandbalk");
+  }
   const blok = el("div", { className: `podium${onder ? " met-onder" : ""}` }, wrap);
   let balk = null, rand = null;
   if (onder) { balk = el("div", { className: "onderstage" }); rand = el("div", { className: "onderbalk" }, balk); blok.append(rand); }
@@ -51,10 +60,12 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
     wrap.classList.toggle("met-balk", staand && !!ui);
     stage.style.width = `${zicht}px`; stage.classList.toggle("smal", zicht < BREED);
     const top = staand ? veiligBoven() : 0;
-    const s = staand ? Math.min(W / zicht, (H * STAAND_HOOG) / HOOG) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
-    // staand met de vaste indeling: bovenin een balk (links en rechts), het beeld eronder op de
-    // plek van de zone "beeld"
+    // staand komt het beeld onder de balk bovenin (gevecht: staandbalk; anders de zones links en
+    // rechts, gemeten via de zone "beeld" hieronder) en neemt het hoogstens STAAND_HOOG van de rest
+    const balkH = staand && staandbalk ? staandbalk.getBoundingClientRect().height : staand && ui ? Math.max(ui.links.offsetHeight, ui.rechts.offsetHeight) + top : 0;
+    const s = staand ? Math.min(W / zicht, ((H - balkH) * STAAND_HOOG) / HOOG) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
     let y = staand ? top : isApp ? (H - HOOG * s) / 2 : 0;
+    if (staand && staandbalk) y = balkH;
     if (staand && ui) {
       wrap.style.setProperty("--beeld-h", `${HOOG * s}px`);
       y = ui.beeld.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
@@ -62,11 +73,12 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
     }
     const x = isApp ? (W - zicht * s) / 2 : 0;
     stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-    wrap.style.setProperty("--podium-l", `${x}px`); wrap.style.setProperty("--podium-b", `${zicht * s}px`); wrap.style.setProperty("--podium-h", `${top + HOOG * s}px`);
+    wrap.style.setProperty("--podium-l", `${x}px`); wrap.style.setProperty("--podium-b", `${zicht * s}px`); wrap.style.setProperty("--podium-h", `${y + HOOG * s}px`);
     if (balk) { const k = rand.clientWidth / BREED; balk.style.transform = `scale(${k})`; rand.style.height = `${ONDER * k + rand.offsetHeight - rand.clientHeight}px`; }
   };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
-  if (ui) { ro.observe(ui.links); ro.observe(ui.rechts); }     // de balk wordt hoger of lager
+  if (ui) { ro.observe(ui.links); ro.observe(ui.rechts); }
+  if (staandbalk) ro.observe(staandbalk);     // de balk wordt hoger of lager
   bijVertrek(() => ro.disconnect());
   return { wrap: blok, stage, onder: balk, scherm: wrap, ui, menu: pm, zicht: () => zicht };
 }
