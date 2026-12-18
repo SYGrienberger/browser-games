@@ -9,6 +9,7 @@
 // gevecht. Anders telt de server het open gevecht als opgegeven.
 import { api, wolk, save, DEMO } from "./opslag.js";
 import { instelling } from "./instellingen.js";
+import { bijgewerkt, neemOver } from "./handel.js";
 
 const OPEN = "batavieren-melding";
 const WACHT = 2500;          // zo lang wachten we op de server voordat we zonder beginnen
@@ -32,13 +33,16 @@ export const scheidsrechter = {
     if (DEMO || !code || !save) return null;
     const ctrl = new AbortController(), klok = setTimeout(() => ctrl.abort(), WACHT);
     try {
+      // eerst wat er nog onderweg is: gekochte spullen, en de uitslag van een vorig gevecht
+      await Promise.race([bijgewerkt(), new Promise((r) => setTimeout(r, WACHT))]);
       const open = localStorage.getItem(OPEN);
-      if (open) await stuur(JSON.parse(open)).catch(() => {});
+      if (open) neemOver((await stuur(JSON.parse(open)).catch(() => null))?.boek);
       return await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
     } catch { return null; }
     finally { clearTimeout(klok); }
   },
-  // stuurt de melding op de achtergrond; geeft { uitkomst, weg } van de server (of null)
+  // stuurt de melding op de achtergrond; geeft { uitkomst, weg, boek } van de server (of null).
+  // Neem boek pas over (neemOver) als het spel de uitslag zelf ook verwerkt heeft.
   klaar(id, log, { opgegeven = false } = {}) {
     if (!id) return Promise.resolve(null);
     const m = { id, acties: log, opgegeven };

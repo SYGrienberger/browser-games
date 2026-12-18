@@ -5,11 +5,12 @@
 // bewaart alleen een hash van de token. Wie de code heeft, speelt als jou.
 //
 //   POST /api/nieuw                      -> { code }
-//   GET  /api/spel     (X-Code: <code>)  -> { data, t }
+//   GET  /api/spel     (X-Code: <code>)  -> { data, t, boek }
 //   PUT  /api/spel     (X-Code) { data, lijst } -> { t }   (lijst: false = niet op de ranglijst)
 //   GET  /api/ranglijst?soort=sterk|actief|online&ik=<pid> -> { spelers, ik, totaal, actief, online, nu }
 //   POST /api/gevecht        (X-Code) { gebied, n, data }        -> { id, opzet, bron }
-//   POST /api/gevecht/klaar  (X-Code) { id, acties, opgegeven }  -> { uitkomst, weg }
+//   POST /api/gevecht/klaar  (X-Code) { id, acties, opgegeven }  -> { uitkomst, weg, boek }
+//   POST /api/handeling      (X-Code) { soort, args }            -> { boek, r }  (kopen, verkopen …: spel/handelingen.js)
 //   POST /api/raid           (X-Code) { raid }                   -> { lobby }   (een nieuwe raid)
 //   GET  /api/raid/<LOBBY>   WebSocket: meedoen aan een raid (zie worker/raid.js)
 //   GET  /api/uitdagingen    (X-Code)                            -> { uitdagingen: [{ van, naam, lobby, t }] }
@@ -39,6 +40,11 @@
 // - namen: alleen letters, cijfers en een paar leestekens, zonder scheldwoorden.
 import { DurableObject } from "cloudflare:workers";
 import { begin, beoordeel, grootboekVan, metGrootboek, uniekeIn, Ongeldig } from "./scheidsrechter.js";
+import { aangevuld } from "../src/spel/grootboek.js";
+import { handel, Nee } from "../src/spel/handelingen.js";
+import { neem } from "../src/spel/inventaris.js";
+import { naGevecht, heelAan } from "../src/spel/winkel.js";
+import { geefXp, totaalLevel } from "../src/spel/skills.js";
 import { randomHex, sha256, gelijk, leesCode, pidVan, Fout, roep } from "./gemeen.js";
 import { raidRegels, tafelRegels } from "../src/data/modi/raid.regels.js";
 import { RAIDS } from "../src/data/raids.js";
@@ -48,6 +54,7 @@ export { Raid } from "./raid.js";
 
 const MAX = 100_000;   // bytes; een save is een paar kB
 const SCHRIJF_PER_MIN = 30;
+const HANDEL_PER_MIN = 120;
 const WINST_PER_MIN = 2, WINST_START = 3;
 const STAD_VANAF = 4;
 const ONLINE_MS = 30_000;          // zo lang na je laatste "ik ben er" ben je online (het spel vraagt elke 8 s)
@@ -58,11 +65,11 @@ const UITDAGING_MS = 120_000;      // zo lang staat een uitdaging open   // voor
 export class Speler extends DurableObject {
   // Fouten gaan als waarde terug: eigen eigenschappen van een Error overleven RPC niet.
   async call(methode, ...args) {
-    if (!["maak", "lees", "schrijf", "begin", "klaar", "controleer", "raidSpeler", "raidKlaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
+    if (!["maak", "lees", "schrijf", "begin", "klaar", "handel", "controleer", "raidSpeler", "raidKlaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
     try { return { ok: await this[methode](...args) }; }
     catch (e) {
       if (e instanceof Fout) return { err: { status: e.status, bericht: e.message } };
-      if (e instanceof Ongeldig) return { err: { status: 422, bericht: e.message } };
+      if (e instanceof Ongeldig || e instanceof Nee) return { err: { status: 422, bericht: e.message } };
       throw e;
     }
   }
@@ -79,7 +86,9 @@ export class Speler extends DurableObject {
   async lees(token) {
     await this.controleer(token);
     const s = await this.ctx.storage.get("spel");
-    return s ? { data: JSON.parse(s.json), t: s.t } : { data: null, t: null };
+    if (!s) return { data: null, t: null, boek: null };
+    const data = JSON.parse(s.json);
+    return { data, t: s.t, boek: await this.boek(data) };
   }
   async schrijf(token, json) {
     await this.controleer(token);
@@ -95,10 +104,29 @@ export class Speler extends DurableObject {
 
   // Het grootboek: wat de server zelf heeft zien winnen. Bestaat het nog niet (een speler van
   // voor de scheidsrechter), dan telt de save één keer als beginstand.
+  // Komt er een veld bij het grootboek (goud, inventaris …), dan telt de save daarvoor ook één keer.
   async boek(data) {
     let boek = await this.ctx.storage.get("boek");
-    if (!boek && data) { boek = grootboekVan(data); await this.ctx.storage.put("boek", boek); }
+    if (!boek && data) { boek = grootboekVan(metGrootboek(data, {})); await this.ctx.storage.put("boek", boek); }
+    else if (boek && aangevuld(boek, data)) await this.ctx.storage.put("boek", boek);
     return boek ?? null;
+  }
+
+  // Een handeling (kopen, verkopen, repareren, verven, aantrekken): dezelfde code als het spel,
+  // op het grootboek. Mag het niet, dan 422 (en het spel neemt de stand van de server over).
+  async handel(token, soort, args) {
+    await this.controleer(token);
+    const t = Date.now();
+    this.handelingen = (this.handelingen ?? []).filter((x) => t - x < 60_000);
+    if (this.handelingen.length >= HANDEL_PER_MIN) throw new Fout(429, "Even rustig aan.");
+    this.handelingen.push(t);
+    const spel = await this.ctx.storage.get("spel");
+    if (!spel) throw new Fout(409, "Nog geen strijder op de server.");
+    const data = JSON.parse(spel.json), save = metGrootboek(data, await this.boek(data));
+    const r = handel(save, String(soort), args);
+    const boek = grootboekVan(save);
+    await this.ctx.storage.put("boek", boek);
+    return { boek, r };
   }
 
   // Een nieuw gevecht. Staat er nog een open, dan telt dat als opgegeven (wie een verloren
@@ -123,10 +151,12 @@ export class Speler extends DurableObject {
     return { data, boek: data ? await this.boek(data) : null };
   }
   // Een raid is voorbij (de Raid-server heeft het gevecht zelf bijgehouden): het grootboek bij.
-  async raidKlaar(id, raid, uit) {
+  async raidKlaar(id, raid, uit, { xp = null, strijder = null } = {}) {
     const spel = await this.ctx.storage.get("spel"); if (!spel) return null;
     const data = JSON.parse(spel.json), boek = await this.boek(data);
     const save = metGrootboek(data, boek);
+    if (strijder) naGevecht(save, strijder, heelAan(save));
+    if (xp) geefXp(save, xp);
     tafelRegels(raid).verwerk(save, uit);
     const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
     await this.ctx.storage.put("boek", nieuw);
@@ -138,15 +168,27 @@ export class Speler extends DurableObject {
   }
 
   // Het gevecht is klaar: naspelen en het grootboek bijwerken.
-  async klaar(token, id, acties, opgegeven) {
+  async klaar(token, id, acties, opgegeven, spelerId) {
+    this.spelerId = spelerId;
     await this.controleer(token);
     const lopend = await this.ctx.storage.get("lopend");
     if (!lopend || lopend.id !== id) throw new Fout(409, "Dat gevecht loopt niet (meer).");
     const r = beoordeel(lopend, await this.boek(lopend.save), acties, { opgegeven });
+    // unieke items: wie het eerst komt; wie te laat is, raakt hem weer kwijt (ook in het grootboek)
+    const weg = [];
+    if (this.env.RANGLIJST) {
+      const pid = await pidVan(this.spelerId), L = ranglijst(this.env);
+      for (const basis of uniekeIn(r.nieuw)) if (!(await L.claim(basis, pid))) weg.push(basis);
+    }
+    if (weg.length) {
+      const save = metGrootboek(lopend.save, r.boek);
+      for (const basis of weg) { const x = save.inventaris.findLast((x) => x.basis === basis); if (x) neem(save, x.uid); }
+      r.boek = grootboekVan(save);
+    }
     await this.ctx.storage.put("boek", r.boek);
     await this.ctx.storage.delete("lopend");
     const spel = await this.ctx.storage.get("spel"), meta = await this.ctx.storage.get("meta");
-    return { uitkomst: r.uitkomst, boek: r.boek, uniek: uniekeIn(r.nieuw), data: spel ? JSON.parse(spel.json) : lopend.save, sinds: meta?.sinds ?? Date.now() };
+    return { uitkomst: r.uitkomst, boek: r.boek, weg, data: spel ? JSON.parse(spel.json) : lopend.save, sinds: meta?.sinds ?? Date.now() };
   }
 }
 
@@ -203,6 +245,7 @@ export function samenvatting(data, boek = null) {
       verf: plat(verfVan(data), (v) => kleur(v) ?? (typeof v === "string" && /^[a-z]{1,12}$/.test(v) ? v : undefined)),
       voortgang: plat(data.voortgang, (v) => getal(v, 99)),
       duel: { w: getal(boek?.duel?.w ?? 0), v: getal(boek?.duel?.v ?? 0) },
+      level: getal(totaalLevel(boek ?? data), 9999),
     },
   };
 }
@@ -370,12 +413,19 @@ async function api(req, env, pad, ctx) {
     let b;
     try { b = JSON.parse(tekst); } catch { throw new Fout(400, "Ongeldige JSON."); }
     if (pad === "/api/gevecht") return json(await roep(env, c.id, "begin", c.token, b.data, b.gebied, b.n));
-    const r = await roep(env, c.id, "klaar", c.token, String(b.id ?? ""), b.acties, !!b.opgegeven);
-    // unieke items: wie het eerst komt; de rest geeft het spel terug (weg)
-    const pid = await pidVan(c.id), weg = [];
-    for (const basis of r.uniek) if (!(await ranglijst(env).claim(basis, pid))) weg.push(basis);
+    const r = await roep(env, c.id, "klaar", c.token, String(b.id ?? ""), b.acties, !!b.opgegeven, c.id);
+    const pid = await pidVan(c.id);
     if (env.RANGLIJST && b.lijst !== false) ctx.waitUntil(ranglijst(env).bij(pid, samenvatting(r.data, r.boek), r.sinds).catch(() => {}));
-    return json({ uitkomst: r.uitkomst, weg });
+    return json({ uitkomst: r.uitkomst, weg: r.weg, boek: r.boek });
+  }
+  // handelingen: kopen, verkopen, repareren, verven, aantrekken (spel/handelingen.js)
+  if (pad === "/api/handeling" && req.method === "POST") {
+    const c = leesCode(req.headers.get("X-Code"));
+    if (!c) throw new Fout(401, "Geen geldige code.");
+    const tekst = await req.text();
+    if (tekst.length > 4000) throw new Fout(413, "Te veel data.");
+    let b; try { b = JSON.parse(tekst); } catch { throw new Fout(400, "Ongeldige JSON."); }
+    return json(await roep(env, c.id, "handel", c.token, String(b?.soort ?? ""), b?.args ?? {}));
   }
   // raids: een nieuwe lobby maken, en meedoen via een WebSocket (worker/raid.js)
   if (pad === "/api/raid" && req.method === "POST") {

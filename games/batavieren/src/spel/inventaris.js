@@ -3,7 +3,7 @@
 //
 //   { uid, basis, duur?, verf?, niveau?, zeldzaam?, mods? }
 //     uid       uniek in je inventaris. Het eerste exemplaar van een soort heet zoals de soort
-//               ("leer"), een volgend krijgt er iets achter ("leer~k3x9"): basisVan(uid) werkt altijd.
+//               ("leer"), een volgend krijgt een volgnummer ("leer~3"): basisVan(uid) werkt altijd.
 //     basis     het item-id uit de catalogus
 //     duur      wat er nog van over is (alleen pantser dat slijt; weggelaten = heel)
 //     verf      eigen kleuren (alleen wat je kunt verven), zie STANDAARD_VERF
@@ -48,9 +48,11 @@ export const STANDAARD_VERF = {
 const OUDE_VERF = { boven: ["boven", "kleur"], trim: ["boven", "trim"], onder: ["onder", "kleur"], mantel: ["mantel", "kleur"], schild: ["schild", "kleur"], schild2: ["schild", "kleur2"], patroon: ["schild", "patroon"] };
 
 export const basisVan = (ref) => String(ref ?? "").split("~")[0];
+// Een volgend exemplaar krijgt een volgnummer (save.teller), geen toeval: de server doet elke
+// handeling na (spel/handelingen.js) en moet precies dezelfde uid uitkomen.
 const nieuweUid = (save, basis) => {
   if (!save.inventaris.some((x) => x.uid === basis)) return basis;
-  let uid; do uid = `${basis}~${Math.random().toString(36).slice(2, 6)}`; while (save.inventaris.some((x) => x.uid === uid));
+  let uid; do { save.teller = (save.teller ?? 0) + 1; uid = `${basis}~${save.teller.toString(36)}`; } while (save.inventaris.some((x) => x.uid === uid));
   return uid;
 };
 
@@ -107,10 +109,11 @@ export function verkoop(save, uid) {
 // ---- de waarden van een exemplaar: catalogus + niveau + mods. Hier komen upgrades en
 // betoveringen samen; de rest van het spel kijkt alleen hiernaar.
 //   bonus   statbonussen      blok   schild: deel dat doorkomt
+//   aanpassingen   per kenmerk (spel/kenmerken.js); een mod mag er een bij doen
 //   wapen   kopie van WAPENS  pantser kopie van PANTSER (of null)   mods  de mods van het ding
 export function waarden(x) {
   const it = itemVan(x); if (!it) return null;
-  const w = { bonus: { ...it.bonus }, blok: it.blok, wapen: null, pantser: null, mods: x.mods ?? [] };
+  const w = { bonus: { ...it.bonus }, aanpassingen: [...(it.aanpassingen ?? [])], blok: it.blok, wapen: null, pantser: null, mods: x.mods ?? [] };
   if (it.slot === "wapen") { const W = WAPENS[it.look.id] ?? WAPENS.geen; w.wapen = { ...W, schade: [...W.schade], delen: { ...W.delen } }; }
   const P = it.slot !== "wapen" && PANTSER[it.look.id];
   if (P) w.pantser = { ...P, weer: { ...P.weer }, dekt: { ...P.dekt } };

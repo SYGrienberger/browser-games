@@ -218,14 +218,7 @@ html.staand .popvak small { font-size: 9px; }
 .verf .chips button { min-height: calc(var(--knop) * 0.72); }
 .verf .chips button.sw { width: calc(var(--knop) * 0.72); height: calc(var(--knop) * 0.72); }
 
-/* ---- kamp: training (twee kolommen, zodat alles past) ---------------------- */
-.traingrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.8); }
-.train { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 2px var(--gat); padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.8);
-  background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
-.train .inaam { font: 700 calc(var(--tekst) * 0.95)/1.2 var(--font-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.train .inaam small { font-weight: 400; color: #c9b48e; }
-.train .itekst { font: 600 calc(var(--tekst) * 0.9) var(--font-tekst); color: #9fd99a; }
-.train .knop { grid-column: 2; grid-row: 1 / 3; min-height: calc(var(--knop) * 0.82); padding: 0 0.8em; }
+
 
 /* ---- reiskaart: een plek ---------------------------------------------------- */
 .plekkop { display: grid; grid-template-columns: 80px 1fr; gap: var(--gat); align-items: start; }
@@ -346,7 +339,7 @@ html.staand .stage { box-shadow: 0 6px 24px 4px #000c; }
 html.staand .titelbord { max-width: 100%; min-width: 0; }
 html.staand .titelbord b, html.staand .titelbord small { white-space: normal; }
 html.staand .titelbord b { font-size: min(var(--pix), 2.6vw); }
-html.staand .traingrid { grid-template-columns: 1fr; }
+html.staand .skillgrid { grid-template-columns: 1fr; }
 /* .liggend: alleen in landschap (staand staat het al ergens anders) */
 html.staand .liggend { display: none !important; }
 html.staand .alleenstaand { display: flex !important; }
@@ -514,3 +507,20 @@ html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--t
 .uitdaagknoppen button { font: 9px var(--font-pix); padding: 8px 12px; border: 3px solid #2b1b17; border-radius: 3px; background: #5a3a28; color: #f3e6cc; cursor: pointer; }
 .uitdaagknoppen button.hoofd { background: #b8323a; color: #fff; }
 @keyframes uitdaagin { from { transform: translate(-50%, -30px); opacity: 0; } }
+
+/* Skills (schermen/kamp.js, spel/skills.js): level, xp-balk en wat het oplevert */
+.skillgrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.8); }
+.skill { display: flex; flex-direction: column; gap: 4px; padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.8); background: #3a2620; border: 3px solid #2b1b17; border-radius: 4px; }
+.skill .skop { display: flex; align-items: center; gap: 0.5em; }
+.skill .skop b { flex: 1; font: 700 calc(var(--tekst) * 0.95)/1.2 var(--font-tekst); }
+.skill .slevel { font: 12px var(--font-pix); color: var(--goud); }
+.skill small { font: 600 calc(var(--tekst) * 0.8) var(--font-tekst); color: #c9b48e; }
+.skill .itekst { margin: 0; font: 600 calc(var(--tekst) * 0.85)/1.3 var(--font-tekst); color: #9fd99a; }
+.skilluitleg { margin: 0 0 var(--gat); color: #e4dcc6; }
+.xpbalk { height: 8px; background: #1e1410; border: 2px solid #2b1b17; border-radius: 2px; overflow: hidden; }
+.xpbalk i { display: block; height: 100%; background: linear-gradient(#7fdc6a, #4f9a3e); }
+/* na een gevecht: de xp die je kreeg (schermen/gevecht.js) */
+.xpuit { position: absolute; z-index: 30; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: max-content; max-width: 96%; pointer-events: none; }
+.xpuit span { padding: 3px 6px; white-space: nowrap; background: #2a1a15e6; border: 2px solid #2b1b17; border-radius: 3px; font: 8px var(--font-pix); color: #9fd99a; animation: xpin 0.4s ease-out both; }
+@keyframes xpin { from { opacity: 0; transform: translateY(10px); } }
+.xpuit span.op { color: #1e1410; background: #e8b830; }

@@ -16,10 +16,11 @@ import { POSES, blendPose } from "../spel/figuur.js";
 import { BAAN } from "../spel/regels.js";
 import { bouwOpzet, uitkomstVan, geefOp } from "../data/gevechten.js";
 import { scheidsrechter } from "../kern/scheidsrechter.js";
-import { neem } from "../spel/inventaris.js";
 import { maakGevecht, doe, opties, aanZet, vijanden, doelVan, richting } from "../spel/strijd.js";
 import { kiesActie } from "../spel/ai.js";
 import { naGevecht, heelAan } from "../spel/winkel.js";
+import { neemOver } from "../kern/handel.js";
+import { xpVan, geefXp, SKILLS } from "../spel/skills.js";
 import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
 import { maakHud, vaardigheden } from "../ui/hud.js";
@@ -83,7 +84,9 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     // een raid verlaat je alleen (je strijder blijft staan en verdedigt; de uitslag telt gewoon)
     // (een tweegevecht: weglopen is opgeven, dat telt als verlies)
     if (vooraf) { vooraf.verbinding.weg(); G.opgeven?.(save); return ga("kamp", gebiedId); }
-    slijtage(); geefOp(save, gebiedId, n); scheidsrechter.klaar(scheids?.id, g.log, { opgegeven: true }); bewaar(); ga("kamp", gebiedId); };
+    slijtage(); geefOp(save, gebiedId, n); bewaar();
+    scheidsrechter.klaar(scheids?.id, g.log, { opgegeven: true }).then((r) => neemOver(r?.boek));
+    ga("kamp", gebiedId); };
   const { wrap, stage, onder: balk, scherm, zicht } = podium(G.bg(n), { onder, ui: false, smal: 480,
     balk: { titel: G.titel?.(save, n, T) ?? (T.baas ? (G.baasTitel ?? "DE BAAS") : n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${n + 1}`), sub: `tegen ${ploeg.vijanden.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
@@ -434,6 +437,19 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       return a;
     },
   };
+  // de xp die je kreeg, onderin beeld (en een level erbij: goud)
+  function toonXp(xp, op) {
+    const r = Object.entries(xp).filter(([, n]) => n > 0); if (!r.length) return;
+    // één chip per skill; goud als je een level omhoog ging
+    const naar = Object.fromEntries(op.map((l) => [l.id, l.naar]));
+    r.sort(([a], [b]) => (b in naar) - (a in naar));
+    const balkje = el("div", { className: "xpuit" }, ...r.map(([id, n], i) => el("span", {
+      className: id in naar ? "op" : "", style: `animation-delay:${i * 0.12}s`,
+      textContent: `${SKILLS[id].naam} +${n}${id in naar ? ` · level ${naar[id]}!` : ""}`,
+    })));
+    stage.append(balkje);
+    if (op.length) wait(600).then(() => S.speel("juich", { vol: 0.5 }));
+  }
   // jouw zet in een raid: je kiest, de server zet hem in de log en stuurt hem terug. Is je tijd om,
   // dan stuurt de server zelf "verdedig" en stoppen we met wachten op de knoppen.
   async function raidZet(x) {
@@ -460,12 +476,15 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   banner.textContent = "";
   const gewonnen = g.klaar === ik.team;
   slijtage();
+  // xp: uit wat er echt gebeurde (spel/skills.js); de server telt hetzelfde na
+  const xp = xpVan(g.opzet, g.log, IK), op = geefXp(save, xp); bewaar();
+  toonXp(xp, op);
   // de uitkomst voor de beloning (G.verwerk); de server rekent hetzelfde na en houdt het bij
   ctx.uit = uitkomstVan(g, IK);
-  scheidsrechter.klaar(scheids?.id, g.log).then((r) => {
-    // een uniek item dat iemand anders al had: terug (er bestaat er maar één)
-    for (const basis of r?.weg ?? []) { const x = save.inventaris.findLast((x) => x.basis === basis); if (x) { neem(save, x.uid); bewaar(); } }
-  });
+  const melding = scheidsrechter.klaar(scheids?.id, g.log);
   wait(900).then(() => S.speel(gewonnen ? "winst" : "verlies", { vol: 0.8 }));
   await G.uitslag(ctx, gewonnen);
+  // de server heeft het gevecht nagespeeld: zijn stand overnemen (ook een uniek item dat iemand
+  // anders al had, is dan weer weg). Pas nu: de uitslag is hier ook verwerkt.
+  neemOver((await melding)?.boek);
 });

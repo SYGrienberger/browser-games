@@ -23,6 +23,7 @@ import "./schermen/meer.js";
 import "./schermen/ranglijst.js";
 import "./schermen/raid.js";
 import { start as uitdagingen } from "./kern/uitdagingen.js";
+import { neemOver } from "./kern/handel.js";
 
 // een nieuwere voortgang van de server (of een ingevoerde code): toon het opnieuw
 bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
@@ -46,7 +47,7 @@ if (DEMO) {
   zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) }, bezit, slijt }));
   Object.assign(save.aan, aan);
   if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
-  if (q.has("sterk")) save.training = { kracht: 8, hp: 5, beh: 3 };
+  if (q.has("sterk")) save.xp = { kracht: 70000, gezondheid: 40000, behendigheid: 20000 };   // levels van ongeveer 70, 60, 50
   if (q.has("lang")) save.ch.lengte = 2;
   save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
   if (q.has("kaart")) ga("reis");
@@ -63,6 +64,6 @@ if (DEMO) {
   else ga("gevecht", "noviomagus");
 } else {
   ga("titel");
-  wolk.ophalen();
+  wolk.ophalen().then((boek) => neemOver(boek));      // de stand van de server wint (kern/handel.js)
   uitdagingen();          // tweegevechten: wie daagt je uit (en de ranglijst weet dat je online bent)
 }

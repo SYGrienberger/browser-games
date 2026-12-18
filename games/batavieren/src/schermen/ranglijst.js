@@ -78,7 +78,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
         try { await daagUit(s.pid); } catch (err) { if (nogHier()) { fout.textContent = err.message; e.target.closest("button")?.removeAttribute("disabled"); } }
       }, { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht` }) : null;
       const duel = s.duel && s.duel.w + s.duel.v ? ` · ⚔ ${s.duel.w}–${s.duel.v}` : "";
-      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), uitdaag, fout);
+      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), s.level ? el("small", { textContent: `totaal level ${s.level}` }) : null, uitdaag, fout);
       bord.style.left = `${X}px`; bord.style.top = `${GROND - 268}px`;
     }
     bord.hidden = !s;
@@ -91,7 +91,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
     const ik = s.pid === data?.ik?.pid;
     return lijstrij({
       voor: gezicht, tekst: `${s.plek}. ${s.naam}${ik ? " (jij)" : ""}`,
-      sub: `${s.winst} verslagen · ${gebiedVan(s)}`, na: geleden(s, data.nu),
+      sub: `${s.winst} verslagen${s.level ? ` · level ${s.level}` : ""} · ${gebiedVan(s)}`, na: geleden(s, data.nu),
       onclick: () => kies(s), klas: ["rangrij", ik && "mijn", gekozen === s.pid && "on"].filter(Boolean).join(" "),
     });
   }

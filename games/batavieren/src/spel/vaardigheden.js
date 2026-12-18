@@ -15,6 +15,8 @@
 //
 // Velden:
 //   naam, uitleg, icoon (ui/pixel.js), kost (uithouding), afkoel (eigen beurten)
+//   kenmerken     labels (spel/kenmerken.js), zodat uitrusting en skills er iets aan kunnen doen:
+//                 bv. ["aanval", "zwaar"] wordt sterker van alles wat zware aanvallen sterker maakt
 //   bereik(ik)    hoe ver het doelwit mag staan (standaard: het bereik van je wapen); null = geen doelwit nodig
 //   mag(m)        (optioneel) nog een voorwaarde
 //   ai(m)         (optioneel) hoe graag de AI hem kiest (gewicht; 0 = niet); standaard 2.5
@@ -26,22 +28,26 @@ const VUUR = { soort: "adem", delen: { vuur: 1 }, door: 0.3, breek: 0.5, schild:
 export const VAARDIGHEDEN = {
   // ---- van wapens (WAPENSOORTEN in regels.js)
   doorsteek: {
+    kenmerken: ["aanval"],
     naam: "Doorsteek", icoon: "zwaard", kost: 18, afkoel: 3, anim: "zwaar",
     uitleg: "Een lange uitval: raakt een vak verder dan je wapen en gaat beter door pantser.",
     bereik: (ik) => ik.W.bereik + 1,
     doe: (m) => m.klap(m.hij, { maal: 1.15, kans: 0.62, W: { ...m.ik.W, door: Math.min(0.9, m.ik.W.door + 0.25) } }),
   },
   flits: {
+    kenmerken: ["aanval", "snel"],
     naam: "Flitsende klingen", icoon: "bliksem", kost: 18, afkoel: 3, anim: "snel",
     uitleg: "Twee snelle klappen achter elkaar.",
     doe: (m) => { m.klap(m.hij, { maal: 0.55, kans: 0.82 }); if (m.hij.hp > 0) m.klap(m.hij, { maal: 0.55, kans: 0.82 }); },
   },
   verpletter: {
+    kenmerken: ["aanval", "zwaar"],
     naam: "Verpletteren", icoon: "vuist", kost: 22, afkoel: 4, anim: "zwaar",
     uitleg: "Een vernietigende slag: sloopt pantser en verdooft vaak.",
     doe: (m) => m.klap(m.hij, { maal: 1.3, kans: 0.6, zwaar: true, verdoof: 3, breek: 1.6 }),
   },
   splijt: {
+    kenmerken: ["aanval", "zwaar"],
     naam: "Schildsplijter", icoon: "schild", kost: 20, afkoel: 3, anim: "zwaar",
     uitleg: "Een hak dwars door de verdediging: een schild vangt er niets van op.",
     ai: (m) => (m.hij.verdedigt ? 6 : 1.5),
@@ -50,6 +56,7 @@ export const VAARDIGHEDEN = {
 
   // ---- van monsters
   vuuradem: {
+    kenmerken: [],
     naam: "Vuuradem", icoon: "vuur", kost: 24, afkoel: 3, anim: "vuur",
     uitleg: "Vuur over iedereen tot 3 vakken ver. Pantser houdt vuur slecht tegen.",
     bereik: () => 3,
@@ -57,6 +64,7 @@ export const VAARDIGHEDEN = {
     doe: (m) => { for (const v of m.vijanden(3)) m.klap(v, { W: VUUR, maal: 1, kans: 0.85, anim: "vuur" }); m.publiek(6, "Vuur! Het publiek deinst achteruit!"); },
   },
   staartzwaai: {
+    kenmerken: ["aanval"],
     naam: "Staartzwaai", icoon: "voet", kost: 16, afkoel: 2, anim: "zwaar",
     uitleg: "Een zwaai met de staart: raakt en duwt iedereen die ernaast staat weg.",
     bereik: () => 1,
@@ -64,6 +72,7 @@ export const VAARDIGHEDEN = {
     doe: (m) => { for (const v of m.vijanden(1)) { const e = m.klap(v, { maal: 0.8, kans: 0.8, W: { ...m.ik.W, delen: { stomp: 1 } } }); if (e.raak && v.hp > 0) m.duw(v, 2); } },
   },
   brul: {
+    kenmerken: ["publiek"],
     naam: "Brul", icoon: "roep", kost: 8, afkoel: 4, anim: "normaal", bereik: null,
     uitleg: "Een oorverdovende brul: wie het hoort verliest uithouding.",
     ai: (m) => (m.vijanden().some((v) => v.sta > 20) ? 1.5 : 0.2),

@@ -6,7 +6,9 @@ import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
-import { TRAINING, trainPrijs, vechtwaarden, kapot, ITEM } from "../spel/winkel.js";
+import { kapot, ITEM } from "../spel/winkel.js";
+import { SKILLS, levelVan, voortgang, XP_VOOR, MAX_LEVEL, totaalLevel } from "../spel/skills.js";
+import { aanpassingTekst } from "../spel/kenmerken.js";
 import { basisVan } from "../spel/inventaris.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
@@ -18,6 +20,7 @@ import { maakRaid } from "../kern/raid.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
+import { icoon } from "../ui/pixel.js";
 
 // Alles staat in beeld (ook op een telefoon): de vaste indeling van ui/onderdelen.js, met
 // training en restaurant als paneel aan de kant waar je strijder niet staat.
@@ -53,7 +56,7 @@ registreer("kamp", (id = null) => {
   const tekenPlekken = () => plekken.replaceChildren(...[
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, stuk().length ? `Repareer: ${stuk().join(", ")}` : VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
-    plekTegel("training", "TRAINING", "Word voor altijd sterker", open === "training"),
+    plekTegel("training", "TRAINING", `Skills · totaal level ${totaalLevel(save)}`, open === "training"),
     bord() && tegel("MISSIEBORD", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bordSub(), aan: open === "missies" }),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"),
   ].filter(Boolean));
@@ -125,7 +128,7 @@ registreer("kamp", (id = null) => {
       // alleen icoontjes: de naam staat in de tooltip, spelers klikken zelf rond
       volgende ? knop("", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}` }) : null,
       vrij ? knop("", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)` }) : null,
-      knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend", titel: "Training" }),
+      knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend", titel: "Training: je skills" }),
       bord() ? knop("", () => kies("missies"), { icoon: "rol", aan: open === "missies", klas: "liggend", titel: `Missiebord: ${bordSub()}` }) : null,
       knop("", () => ga("uitrusting", G.id), { icoon: "kist", titel: "Uitrusting: al je spullen" }),
       knop("", () => ga("maker"), { icoon: "gezicht", titel: "Uiterlijk" }),
@@ -145,27 +148,20 @@ registreer("kamp", (id = null) => {
     }
   }
 
+  // Je skills (spel/skills.js): je wordt beter in wat je in gevechten doet, niet door te betalen.
   function tekenTraining() {
-    const nu = vechtwaarden(save);
-    P.kop("TRAINING · BLIJFT VOOR ALTIJD");
-    P.vul(el("div", { className: "traingrid" }, ...TRAINING.map((t) => {
-      const niveau = save.training[t.id] ?? 0, prijs = trainPrijs(niveau);
-      return el("div", { className: "train", title: t.tekst },
-        el("div", { className: "inaam" }, t.naam, el("small", { textContent: ` · ${niveau}` })),
-        el("div", { className: "itekst", textContent: `${nu[t.stat]} → ${nu[t.stat] + t.per}` }),
-        knop(`${prijs}`, () => train(t, prijs), { hoofd: true, icoon: "munt", uit: save.goud < prijs, titel: `${t.naam} trainen voor ${prijs} sestertii` }));
-    })));
-  }
-  let bezig = false;
-  async function train(t, prijs) {
-    if (bezig || save.goud < prijs) return;
-    bezig = true;
-    save.goud -= prijs; save.training[t.id] = (save.training[t.id] ?? 0) + 1; bewaar(); teken(); S.speel("munten", { vol: 0.7 });
-    const oefening = { kracht: ["stoot_aan", "stoot"], beh: ["verdedig", "stoot"], hp: ["borst", "staan"], sta: ["uitpuffen", "staan"], charisma: ["juich", "borst"] }[t.id];
-    for (let i = 0; i < 2; i++) { await naarPose(f, oefening[0], 200); S.speel("zwaai", { vol: 0.4 }); await naarPose(f, oefening[1], 160); }
-    fxK(`+${t.per} ${t.naam.toUpperCase()}`, "groen");
-    await naarPose(f, "staan", 280);
-    bezig = false;
+    P.kop(`SKILLS · TOTAAL LEVEL ${totaalLevel(save)}`);
+    P.vul(el("p", { className: "itekst skilluitleg", textContent: "Je wordt beter in wat je doet: elke klap, elke sprint en elke keer dat je het publiek opzweept, geeft xp." }),
+      el("div", { className: "skillgrid" }, ...Object.entries(SKILLS).map(([id, K]) => {
+        const xp = save.xp?.[id] ?? 0, L = levelVan(xp), max = L >= MAX_LEVEL;
+        const balk = el("div", { className: "xpbalk" }, el("i", { style: `width:${Math.round(voortgang(xp) * 100)}%` }));
+        const wat = K.aanpassingen(L).filter((a) => (a.plus ?? 0) !== 0 || (a.kost && Math.round((1 - a.kost) * 100) !== 0)).map(aanpassingTekst).join(" · ");
+        return el("div", { className: "skill", title: K.tekst },
+          el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: `${L}` })),
+          balk,
+          el("small", { textContent: max ? `${xp} xp · maximaal` : `${xp} / ${XP_VOOR[L + 1]} xp` }),
+          el("p", { className: "itekst", textContent: wat || K.tekst }));
+      })));
   }
   teken();
   // de eerste keer hier: het gebied vertelt hoe je aankomt (gebied.aankomst), daarna het kamp

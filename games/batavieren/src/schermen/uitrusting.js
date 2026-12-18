@@ -9,7 +9,8 @@
 // ga("uitrusting", gebiedId)
 import { el, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
-import { save, bewaar } from "../kern/opslag.js";
+import { save } from "../kern/opslag.js";
+import { handel } from "../kern/handel.js";
 import { podium, figuur, startLoop, naarPose, lookSpeler, wisselLook } from "../kern/podium.js";
 import { heelAan, kapot, lookExemplaar } from "../spel/winkel.js";
 import { ITEM } from "../data/items.js";
@@ -139,7 +140,7 @@ registreer("uitrusting", (id = null) => {
       historie(it));
   }
   function trekAan(x) {
-    save.aan[itemVan(x).slot] = x.uid; kies = isLeeg(itemVan(x).id) ? null : x; pas = null; bewaar();
+    handel("draag", { slot: itemVan(x).slot, ref: x.uid }); kies = isLeeg(itemVan(x).id) ? null : x; pas = null;
     S.speel("ritsel", { vol: 0.5 }); herbouw(); teken();
   }
   teken();

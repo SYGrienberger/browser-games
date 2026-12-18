@@ -18,6 +18,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { nieuweTafel, erbij, eraf, begin, gevechtVan, zet, tijdOm, openbaar, uitkomstVoor, isDuel, klaarVoorStart, Nee, WEG_MS } from "../src/spel/raidtafel.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
+import { xpVan } from "../src/spel/skills.js";
 import { metGrootboek } from "./scheidsrechter.js";
 import { leesCode, pidVan, roep, Fout } from "./gemeen.js";
 
@@ -80,7 +81,7 @@ export class Raid extends DurableObject {
     // weglopen uit een tweegevecht is opgeven: de ander wint
     if (isDuel(T) && T.fase === "gevecht" && T.ids?.[pid]) {
       const mijn = T.opzet.strijders.find((x) => x.id === T.ids[pid]).team;
-      Object.assign(T, { fase: "klaar", tot: null, uitkomst: { winnaar: mijn === "a" ? "b" : "a", opgegeven: T.spelers.find((s) => s.pid === pid)?.naam ?? "?" } });
+      Object.assign(T, { fase: "klaar", tot: null, uitkomst: { winnaar: mijn === "a" ? "b" : "a", opgegeven: T.spelers.find((s) => s.pid === pid)?.naam ?? "?", opgever: pid } });
       await this.bewaar();
       return this.einde();
     }
@@ -161,10 +162,14 @@ export class Raid extends DurableObject {
   async einde() {
     const T = this.T;
     this.iedereen({ type: "klaar", winnaar: T.uitkomst.winnaar, opgegeven: T.uitkomst.opgegeven });
-    // elke speler: het grootboek bij (en de ranglijst)
+    // elke speler: het grootboek bij (en de ranglijst), met xp en slijtage zoals het spel ze ook
+    // rekent. Wie opgaf, krijgt niets (zijn spel deed dat ook niet).
+    const g = this.gevecht();
     for (const s of T.spelers) {
       const sp = await this.ctx.storage.get(`speler:${s.pid}`); if (!sp) continue;
-      await roep(this.env, sp.id, "raidKlaar", sp.id, T.raid, uitkomstVoor(T, s.pid)).catch(() => {});
+      const sid = T.ids[s.pid], weg = T.uitkomst.opgever === s.pid;
+      const extra = weg ? {} : { xp: xpVan(T.opzet, T.log, sid), strijder: g?.s?.[sid] ?? null };
+      await roep(this.env, sp.id, "raidKlaar", sp.id, T.raid, uitkomstVoor(T, s.pid), extra).catch(() => {});
     }
     await this.ctx.storage.setAlarm(Date.now() + OPRUIMEN);
   }

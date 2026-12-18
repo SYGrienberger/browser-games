@@ -118,7 +118,6 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .verf > b { font: 9px var(--font-pix); color: #e8b830; display: block; margin-bottom: 8px; }
 .verfrij { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
 .verfrij > span { width: 64px; font-size: 13px; color: #c9b48e; }
-.train { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #3a2620; border: 3px solid #2b1b17; border-radius: 4px; padding: 10px 12px; margin-bottom: 8px; }
 .welkom b { font: 11px var(--font-pix); color: #e8b830; }
 .welkom p { color: #e8d6b0; max-width: 560px; }
 

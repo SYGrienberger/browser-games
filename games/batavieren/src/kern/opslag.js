@@ -82,7 +82,7 @@ export async function api(pad, { methode = "GET", code, data, signaal, keepalive
     body: data ? JSON.stringify(data) : undefined, signal: signaal, keepalive,
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.fout ?? `Fout ${r.status}`);
+  if (!r.ok) throw Object.assign(new Error(j.fout ?? `Fout ${r.status}`), { status: r.status });
   return j;
 }
 
@@ -118,11 +118,12 @@ export const wolk = {
     if (DEMO) return;
     if (!wolk.code()) { if (save) wolk.later(); return; }   // bestaande spelers krijgen ongemerkt een code
     try {
-      const { data } = await api("spel", { code: wolk.code() });
+      const { data, boek } = await api("spel", { code: wolk.code() });
       const s = migreer(data);
       if (s && (s.t ?? 0) > (save?.t ?? 0)) vervang(s);
       else if (save && (save.t ?? 0) > (s?.t ?? 0)) wolk.later();
       wolk.status = "ok";
+      return boek;          // het grootboek: main.js neemt het over (kern/handel.js)
     } catch { wolk.status = "offline"; }
   },
 
@@ -130,11 +131,12 @@ export const wolk = {
   async importeer(tekst) {
     const code = leesCode(tekst);
     if (!code) throw new Error("Dat is geen geldige code.");
-    const { data } = await api("spel", { code });
+    const { data, boek } = await api("spel", { code });
     const s = migreer(data);
     if (!s) throw new Error("Bij deze code hoort nog geen strijder.");
     localStorage.setItem(CODE_KEY, code);
-    vervang(s);
+    if (boek) for (const [k, v] of Object.entries(boek)) if (v !== undefined && k in s) s[k] = v;   // wat de server weet, wint
+    vervang(vulAan(s));
     return s;
   },
 };

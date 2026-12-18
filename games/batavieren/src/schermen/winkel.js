@@ -9,8 +9,9 @@ import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook } from "../kern/podium.js";
 import { PATTERNS } from "../spel/figuur.js";
-import { ITEM, TABS, VERF, inWinkel, heelAan, kapot, reparatiePrijs, repareer } from "../spel/winkel.js";
-import { exemplaar, exemplarenVan, basisVan, isLeeg, geef, verkoop, kanVerkopen, verkoopPrijs, zeldzaamVan } from "../spel/inventaris.js";
+import { ITEM, TABS, VERF, inWinkel, heelAan, kapot, reparatiePrijs } from "../spel/winkel.js";
+import { exemplaar, exemplarenVan, basisVan, isLeeg, kanVerkopen, verkoopPrijs, zeldzaamVan } from "../spel/inventaris.js";
+import { handel, Nee } from "../kern/handel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes } from "../ui/onderdelen.js";
@@ -140,7 +141,7 @@ registreer("winkel", (gebiedId, soort) => {
   }
   // gratis verven: elk ding dat je aan hebt uit deze winkel met een kleur (elk exemplaar zijn eigen kleur)
   function verf() {
-    const zet = (x, veld, c) => { x.verf[veld] = c; bewaar(); herbouw(); teken(); };
+    const zet = (x, veld, c) => { if (doe("verf", { uid: x.uid, veld, waarde: c })) { herbouw(); teken(); } };
     const rij = (label, x, veld, lijst = VERF) => el("div", { className: "verfrij" }, el("span", { textContent: label }), stalen(lijst, x.verf[veld], (c) => zet(x, veld, c), (c) => c));
     const slots = [...new Set(TABS[soort].flatMap((a) => (a.id === "leden" ? ["armen", "benen"] : save.aan[a.id] ? [a.id] : [])))];
     const blokken = slots.map((slot) => exemplaar(save, save.aan[slot])).filter((x) => x?.verf && !x.los).map((x) => {
@@ -152,22 +153,29 @@ registreer("winkel", (gebiedId, soort) => {
     return blokken.length ? blokken : el("p", { className: "hint", textContent: "Je draagt nog niks uit deze winkel dat je kunt verven." });
   }
   async function blij() { await naarPose(ik, "juich", 250); await tween(220, (t) => { ik.dy = Math.sin(t * Math.PI) * 0.06; }); await naarPose(ik, "staan", 300); }
+  // een handeling (spel/handelingen.js): meteen hier, daarna ook op de server. Mag het niet: false.
+  function doe(soort, args) {
+    try { handel(soort, args); return true; }
+    catch (e) { if (!(e instanceof Nee)) throw e; zeg("duur"); return false; }
+  }
   async function koop(it) {
     if (save.goud < it.prijs) { zeg("duur"); return; }
-    save.goud -= it.prijs; save.aan[it.slot] = geef(save, it.id).uid; bezoek.kocht = true; pas = null; zeker = null; bewaar();
+    if (!doe("koop", { basis: it.id, gebied: gebiedId })) return;
+    bezoek.kocht = true; pas = null; zeker = null; bewaar();
     herbouw(); teken(); S.speel("munten"); zeg("gekocht");
     await blij();
   }
   async function herstel(x, prijs) {
     if (save.goud < prijs) { zeg("duur"); return; }
-    save.goud -= prijs; repareer(save, x.uid); bezoek.kocht = true; bewaar();
+    if (!doe("repareer", { uid: x.uid })) return;
+    bezoek.kocht = true; bewaar();
     herbouw(); teken(); S.speel("munten"); S.speel("blok", { vol: 0.5, toon: 1.3 }); zeg("gekocht");
   }
-  function trekAan(it) { save.aan[it.slot] = refVan(it); pas = null; bewaar(); herbouw(); teken(); }
+  function trekAan(it) { doe("draag", { slot: it.slot, ref: refVan(it) }); pas = null; herbouw(); teken(); }
   // verkopen: eerst "Zeker?", bij de tweede tik weg (droeg je het, dan trek je het uit)
   function verkoopX(x) {
     if (zeker !== x.uid) { zeker = x.uid; teken(); return; }
-    zeker = null; verkoop(save, x.uid); pas = null; bewaar();
+    zeker = null; doe("verkoop", { uid: x.uid }); pas = null;
     herbouw(); teken(); S.speel("munten"); zeg("gekocht");
   }
   teken();

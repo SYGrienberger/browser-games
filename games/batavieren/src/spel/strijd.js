@@ -20,15 +20,20 @@
 // Spektakel trekt het publiek naar je toe, saai of laf spel duwt het weg. Wie het publiek mee
 // heeft, slaat harder; bij een volle meter volgt een kritieke treffer.
 //
+// Uitrusting en skills veranderen een strijder via strijder.aanp (spel/kenmerken.js): wat acties
+// met een kenmerk kosten (kostVan), hoe vaak ze raken (kansErbij) en hoe hard (schadeMaal).
+//
 // Een nieuwe actie: een regel in opties() (wanneer mag het) en een tak in ACTIES (wat doet het);
 // de HUD (ui/hud.js, ui/pult.js) laat hem zien. Iets dat maar sommige strijders kunnen, is een
 // vaardigheid (vaardigheden.js): die hoeft hier niet bij.
 import { BAAN, AANVALLEN, REN, SCHOP, raaktStuk, kiesZone, tegenhoudt } from "./regels.js";
 import { VAARDIGHEDEN, bereikVan } from "./vaardigheden.js";
 import { haak } from "./mods.js";
+import { kenmerkenVan, kostVan, kansErbij, schadeMaal } from "./kenmerken.js";
 import { toeval, afgeleid, nieuwSeed } from "./toeval.js";
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const LOOP = 3;               // uithouding voor één vak lopen
 
 // ---- een gevecht beginnen
 // opzet: { strijders: [maakStrijder …], baan?, seed? }. De opzet wordt bewaard (g.opzet) om het
@@ -91,13 +96,13 @@ function schuifPubliek(g, ik, n, ev, tekst) {
 }
 
 export function trefkans(g, ik, hij, soort) {
-  let k = AANVALLEN[soort].kans + (ik.beh - hij.beh) * 0.02;
+  let k = AANVALLEN[soort].kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, kenmerkenVan(soort));
   if (hij.verdedigt) k -= 0.15;
   if (ik.sta < ik.maxSta * 0.2) k -= 0.1;
   return clamp(k, 0.1, 0.95);
 }
 export function schopkans(g, ik, hij) {
-  return clamp(SCHOP.kans + (ik.beh - hij.beh) * 0.02 - (ik.sta < ik.maxSta * 0.2 ? 0.1 : 0), 0.2, 0.95);
+  return clamp(SCHOP.kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, ["schop"]) - (ik.sta < ik.maxSta * 0.2 ? 0.1 : 0), 0.2, 0.95);
 }
 
 // ---- wat mag er?
@@ -106,22 +111,23 @@ export function schopkans(g, ik, hij) {
 export function opties(g, id, doel) {
   const ik = g.s[id], hij = doelVan(g, ik, doel), o = {};
   const d = hij ? afstand(ik, hij) : Infinity, voor = ruimteVoor(g, ik), achter = ruimteAchter(g, ik);
-  const bereik = d <= ik.W.bereik;
-  o.vooruit = { mag: voor > 0 && ik.sta >= 3, waarom: voor <= 0 ? "Je staat er al tegenaan" : "Te moe" };
-  o.terug = { mag: achter > 0 && ik.sta >= 3, waarom: achter ? "Te moe" : "Je staat tegen de muur" };
-  o.renvooruit = { mag: voor > 1 && ik.sta >= REN.kost, waarom: voor <= 1 ? "Te dichtbij om te rennen" : "Te moe" };
-  o.renterug = { mag: achter > 1 && ik.sta >= REN.kost, waarom: achter > 1 ? "Te moe" : "Geen ruimte" };
-  o.schop = { mag: !!hij && d === 1 && ik.sta >= SCHOP.kost, waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
-  for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= AANVALLEN[s].kost, waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s) : 0 };
+  const bereik = d <= ik.W.bereik, k = (type, basis) => kostVan(ik, type, basis);
+  o.vooruit = { mag: voor > 0 && ik.sta >= k("vooruit", LOOP), kost: k("vooruit", LOOP), waarom: voor <= 0 ? "Je staat er al tegenaan" : "Te moe" };
+  o.terug = { mag: achter > 0 && ik.sta >= k("terug", LOOP), kost: k("terug", LOOP), waarom: achter ? "Te moe" : "Je staat tegen de muur" };
+  o.renvooruit = { mag: voor > 1 && ik.sta >= k("renvooruit", REN.kost), kost: k("renvooruit", REN.kost), waarom: voor <= 1 ? "Te dichtbij om te rennen" : "Te moe" };
+  o.renterug = { mag: achter > 1 && ik.sta >= k("renterug", REN.kost), kost: k("renterug", REN.kost), waarom: achter > 1 ? "Te moe" : "Geen ruimte" };
+  o.schop = { mag: !!hij && d === 1 && ik.sta >= k("schop", SCHOP.kost), kost: k("schop", SCHOP.kost), waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
+  for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s) : 0 };
   o.verdedig = { mag: true }; o.uitdagen = { mag: true }; o.rust = { mag: true };
   for (const n of ik.niet ?? []) if (o[n]) o[n] = { mag: false, waarom: "Kan dit niet" };
   // vaardigheden: genoeg uithouding, niet aan het afkoelen, en het doelwit dichtbij genoeg
   for (const v of ik.vaardigheden ?? []) {
     const V = VAARDIGHEDEN[v]; if (!V) continue;
     const br = bereikVan(V, ik), over = ik.afkoel?.[v] ?? 0, dichtbij = br === null || (!!hij && d <= br);
-    const mag = !over && ik.sta >= V.kost && dichtbij && (V.mag?.(motorVoor(g, ik, hij, [])) ?? true);
-    o[v] = { mag, vaardigheid: true, naam: V.naam, icoon: V.icoon, kost: V.kost, over, uitleg: V.uitleg,
-      waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : ik.sta < V.kost ? "Te moe" : !dichtbij ? "Te ver weg" : "Kan nu niet" };
+    const kost = kostVan(ik, v, V.kost);
+    const mag = !over && ik.sta >= kost && dichtbij && (V.mag?.(motorVoor(g, ik, hij, [])) ?? true);
+    o[v] = { mag, vaardigheid: true, naam: V.naam, icoon: V.icoon, kost, over, uitleg: V.uitleg,
+      waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : ik.sta < kost ? "Te moe" : !dichtbij ? "Te ver weg" : "Kan nu niet" };
   }
   return o;
 }
@@ -155,16 +161,16 @@ export function doe(g, actie) {
 
 function vaardigheid(g, ik, hij, ev, id) {
   const V = VAARDIGHEDEN[id];
-  ik.sta -= V.kost; ik.afkoel ??= {}; ik.afkoel[id] = V.afkoel + 1;    // afkoel = zoveel eigen beurten moet je wachten
+  ik.sta -= kostVan(ik, id, V.kost); ik.afkoel ??= {}; ik.afkoel[id] = V.afkoel + 1;    // afkoel = zoveel eigen beurten moet je wachten
   ev.push({ type: "vaardigheid", wie: ik.id, id, naam: V.naam, ...(hij ? { doel: hij.id } : {}) });
-  V.doe(motorVoor(g, ik, hij, ev, V.anim));
+  V.doe(motorVoor(g, ik, hij, ev, V.anim, kenmerkenVan(id)));
 }
 // Wat een vaardigheid mag gebruiken (zie vaardigheden.js). Alles loopt via de motor, zodat
 // gebeurtenissen, publiek, fases en knock-outs overal hetzelfde gaan.
-function motorVoor(g, ik, hij, ev, anim = "normaal") {
+function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardigheid"]) {
   return {
     g, ik, hij, R: g.rnd,
-    klap: (doel, o = {}) => klap(g, ik, doel, ev, { anim, ...o }),
+    klap: (doel, o = {}) => klap(g, ik, doel, ev, { anim, kenmerken, ...o }),
     duw: (doel, n) => duw(g, ik, doel, n, ev),
     moe: (doel, n) => { const voor = doel.sta; doel.sta = Math.max(0, doel.sta - n); ev.push({ type: "moe", wie: doel.id, door: ik.id, schade: voor - doel.sta }); },
     publiek: (n, tekst) => schuifPubliek(g, ik, n, ev, tekst),
@@ -201,7 +207,7 @@ function duw(g, ik, hij, n, ev) {
 // Eén klap van ik op hij: raak of mis, waar, welk pantser, hoeveel schade, slijtage, publiek.
 // o: maal (× wapenschade), kans (trefkans), W (wapenwaarden, standaard die van ik), zwaar (telt als
 // zware klap), verdoof (× kans op verdoven), breek (× slijtage), geenBlok (schild helpt niet),
-// soort/anim (voor het scherm). Geeft de gebeurtenis terug.
+// soort/anim (voor het scherm), kenmerken (voor de aanpassingen van ik). Geeft de gebeurtenis terug.
 function klap(g, ik, hij, ev, o) {
   const W = o.W ?? ik.W, R = g.rnd, maal = o.maal ?? 1, zwaar = !!o.zwaar;
   const raak = R() < (o.kans ?? trefkans(g, ik, hij, "normaal"));
@@ -211,7 +217,7 @@ function klap(g, ik, hij, ev, o) {
     if (zwaar) schuifPubliek(g, ik, -6, ev, "Mis! Het publiek lacht.");
     return e;
   }
-  let s = (W.schade[0] + R() * (W.schade[1] - W.schade[0])) * maal + ik.kracht * 0.5;
+  let s = ((W.schade[0] + R() * (W.schade[1] - W.schade[0])) * maal + ik.kracht * 0.5) * schadeMaal(ik, o.kenmerken ?? [], W.delen);
   // waar valt de klap, en welk stuk pantser (of kleding) vangt hem op?
   e.zone = kiesZone(R);
   const st = raaktStuk(hij.stukken, e.zone, W, R);
@@ -284,7 +290,7 @@ const ACTIES = {
   vooruit: lopen, terug: lopen,
   renvooruit: rennen, renterug: rennen,
   schop(g, ik, hij, ev) {
-    ik.sta -= SCHOP.kost;
+    ik.sta -= kostVan(ik, "schop", SCHOP.kost);
     const R = g.rnd, dir = richting(ik);
     const raak = R() < schopkans(g, ik, hij);
     const e = { type: "schop", wie: ik.id, doel: hij.id, raak, schade: 0, van: hij.x, naar: hij.x, muur: false };
@@ -294,7 +300,7 @@ const ACTIES = {
     const naar = clamp(hij.x + dir * duw, 0, g.baan - (hij.grootte ?? 1));
     e.muur = Math.abs(naar - hij.x) < duw;              // tegen de muur aan geschopt
     hij.x = naar; hij.verdedigt = false; e.naar = naar;
-    e.schade = Math.max(1, Math.round(SCHOP.schade[0] + R() * (SCHOP.schade[1] - SCHOP.schade[0]) + ik.kracht * 0.25 + (e.muur ? 4 : 0)));
+    e.schade = Math.max(1, Math.round((SCHOP.schade[0] + R() * (SCHOP.schade[1] - SCHOP.schade[0]) + ik.kracht * 0.25 + (e.muur ? 4 : 0)) * schadeMaal(ik, ["schop"], { stomp: 1 })));
     const na = []; verlies(g, hij, e.schade, na);
     ev.push(e, ...na);
     schuifPubliek(g, ik, e.muur ? 12 : 6, ev, e.muur ? "Tegen de muur! Het publiek gaat uit z'n dak!" : "Wat een trap!");
@@ -302,8 +308,8 @@ const ACTIES = {
   },
   aanval(g, ik, hij, ev, soort) {
     const A = AANVALLEN[soort];
-    ik.sta -= A.kost;
-    klap(g, ik, hij, ev, { soort, maal: A.maal, kans: trefkans(g, ik, hij, soort), zwaar: soort === "zwaar" });
+    ik.sta -= kostVan(ik, soort, A.kost);
+    klap(g, ik, hij, ev, { soort, maal: A.maal, kans: trefkans(g, ik, hij, soort), zwaar: soort === "zwaar", kenmerken: kenmerkenVan(soort) });
   },
   verdedig(g, ik, hij, ev) {
     ik.verdedigt = true; ik.sta = Math.min(ik.maxSta, ik.sta + 10);
@@ -322,7 +328,7 @@ const ACTIES = {
 
 function lopen(g, ik, hij, ev, type) {
   const van = ik.x;
-  ik.x = clamp(ik.x + (type === "vooruit" ? 1 : -1) * richting(ik), 0, g.baan - (ik.grootte ?? 1)); ik.sta -= 3;
+  ik.x = clamp(ik.x + (type === "vooruit" ? 1 : -1) * richting(ik), 0, g.baan - (ik.grootte ?? 1)); ik.sta -= kostVan(ik, type, LOOP);
   ev.push({ type: "lopen", wie: ik.id, van, naar: ik.x });
   if (type === "terug") schuifPubliek(g, ik, -4, ev, "Het publiek fluit: niet weglopen!");
 }
@@ -330,7 +336,7 @@ function lopen(g, ik, hij, ev, type) {
 function rennen(g, ik, hij, ev, type) {
   const van = ik.x, vooruit = type === "renvooruit";
   const n = Math.min(REN.vakken, vooruit ? ruimteVoor(g, ik) : ruimteAchter(g, ik));
-  ik.x += (vooruit ? 1 : -1) * richting(ik) * n; ik.sta -= REN.kost;
+  ik.x += (vooruit ? 1 : -1) * richting(ik) * n; ik.sta -= kostVan(ik, type, REN.kost);
   ev.push({ type: "lopen", wie: ik.id, van, naar: ik.x, ren: true });
   if (vooruit) schuifPubliek(g, ik, 5, ev, `${ik.naam} stormt naar voren!`);
   else schuifPubliek(g, ik, -6, ev, "Het publiek joelt: rent hij weg?");

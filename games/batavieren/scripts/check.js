@@ -1,6 +1,6 @@
 // Speelt duizenden gevechten tussen twee computerspelers en controleert de balans:
 // elk gevecht eindigt, de eerste tegenstander is te verslaan, de laatste niet zonder meer,
-// en met training en betere uitrusting uit het kamp lukt dat wel.
+// en met skill-levels en betere uitrusting uit het kamp lukt dat wel.
 import fs from "node:fs";
 import { maakStrijder, tegenStrijder, WAPENS, PANTSER, ZONES, bescherming } from "../src/spel/regels.js";
 import { maakGevecht, doe, opties, afstand, vijanden } from "../src/spel/strijd.js";
@@ -12,8 +12,11 @@ import { VAARDIGHEDEN } from "../src/spel/vaardigheden.js";
 import { WAPENSOORTEN } from "../src/spel/regels.js";
 import { MONSTERS } from "../src/data/monsters.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
-import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, lookUitrusting, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
+import { ITEM, ITEMS, vulAan, vechtwaarden, lookUitrusting, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
 import { geef, verkoop, waarden, exemplaar, heeft, verfVan, basisVan } from "../src/spel/inventaris.js";
+import { xpVan, geefXp, levelVan, XP_VOOR, vanTraining, totaalLevel } from "../src/spel/skills.js";
+import { handel, Nee } from "../src/spel/handelingen.js";
+import { kostVan } from "../src/spel/kenmerken.js";
 import { MODS } from "../src/spel/mods.js";
 import { bosman, WOUD, woudTegen, STAD, AANKOMST } from "../src/data/verhaal.js";
 import { PLEKKEN, route } from "../src/data/kaart.js";
@@ -24,6 +27,8 @@ let fout = 0;
 const faal = (m) => { console.error("✗ " + m); fout++; };
 // een speler (team a) en een gevecht tussen twee strijders, met een seed uit rnd (zelfde reeks elke keer)
 const A = (o) => maakStrijder({ id: "a", team: "a", naam: "A", ...o });
+// oude training (kracht n, hp n, ...) als skill-xp: het level dat die training vroeger waard was
+const train = (s, t) => { s.training = t; vanTraining(s); return s; };
 const duel = (a, b, baan = 9) => maakGevecht({ strijders: [a, b], baan, seed: (rnd() * 2 ** 32) >>> 0 });
 
 function winkans(save, n, N = 1500, naakt = false, baan = 9) {
@@ -74,9 +79,9 @@ const woud = WOUD.map((_, n) => (n ? winkans(nieuw, `woud:${n}`) : null));
 WOUD.forEach((_, n) => n && console.log(`  nieuwe strijder tegen ${woudTegen(n, nieuw, (a) => lookUitrusting(nieuw, a)).naam}: ${woud[n]}%`));
 if (woud[1] < 65) faal("de eerste tegenstander in het woud is te zwaar");
 if (woud.at(-1) > 40) faal("de baas van het woud is te makkelijk zonder training");
-const geoefend = vulAan({}); Object.assign(geoefend.aan, { helm: "kap" }); geoefend.training = { kracht: 2 };
+const geoefend = vulAan({}); Object.assign(geoefend.aan, { helm: "kap" }); train(geoefend, { kracht: 2 });
 const b = winkans(geoefend, `woud:${WOUD.length - 1}`);
-console.log(`  met kap en 2× krachttraining (90 sestertii) tegen de baas: ${b}%`);
+console.log(`  met kap en kracht level ${levelVan(geoefend.xp.kracht)} tegen de baas: ${b}%`);
 if (b < 42) faal("training en uitrusting helpen te weinig tegen de baas van het woud");
 
 // gebied 2, Noviomagus: Titus is te doen, Ursus de kampioen vraagt flink wat training
@@ -88,16 +93,15 @@ if (kansen.at(-1) > 25) faal("Ursus is te makkelijk voor een nieuwe strijder");
 // Een strijder die ~400 sestertii heeft uitgegeven moet de centurio aankunnen; voor Ursus moet meer.
 const ervaren = vulAan({});
 Object.assign(ervaren.aan, { pantser: "leer", helm: "kap" });
-ervaren.training = { kracht: 3, hp: 2, beh: 1 };
-const kosten = ["leer", "kap"].reduce((s, id) => s + ITEM[id].prijs, 0) + [3, 2, 1].reduce((s, n) => s + Array.from({ length: n }, (_, i) => trainPrijs(i)).reduce((a, b) => a + b, 0), 0);
+train(ervaren, { kracht: 3, hp: 2, beh: 1 });
 const k = winkans(ervaren, 2);
-console.log(`  ervaren strijder (${kosten} sestertii uitgegeven) tegen ${STAD[2].naam}: ${k}%`);
+console.log(`  ervaren strijder (leer, kap, totaal level ${totaalLevel(ervaren)}) tegen ${STAD[2].naam}: ${k}%`);
 if (k < 40) faal("training en uitrusting helpen te weinig tegen Marcus");
 const u = winkans(ervaren, 3);
 console.log(`  ervaren strijder tegen ${STAD[3].naam}: ${u}%`);
 const sterk = vulAan({});
 Object.assign(sterk.aan, { pantser: "malien", helm: "galea", wapen: "bijl" });
-sterk.training = { kracht: 5, hp: 4, beh: 3, sta: 2 };
+train(sterk, { kracht: 5, hp: 4, beh: 3, sta: 2 });
 const us = winkans(sterk, 3);
 console.log(`  sterke strijder (maliën, galea, bijl, veel training) tegen ${STAD[3].naam}: ${us}%`);
 if (us < 45) faal("ook een sterke strijder maakt te weinig kans tegen Ursus");
@@ -312,7 +316,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   for (let i = 0; i < 60 && !u.klaar; i++) { u.beurt = "a"; u.s.a.sta = 99; fases += doe(u, "snel").filter((e) => e.type === "fase").length; if (u.s.b.hp > 0) u.s.b.hp = Math.max(u.s.b.hp, 1); }
   if (fases !== 1 || u.s.b.kracht !== kr + 2 || !u.s.b.vaardigheden.includes("brul")) faal(`Ursus wisselt ${fases} keer van fase`);
   // de draak: alleen haast niet te doen, met z'n tweeën (een raid) wel; hij schopt nooit
-  const sterk = vulAan({}); Object.assign(sterk.aan, { pantser: geef(sterk, "malien").uid, helm: geef(sterk, "galea").uid, wapen: geef(sterk, "hasta").uid }); sterk.training = { kracht: 5, hp: 6, beh: 4 };
+  const sterk = vulAan({}); Object.assign(sterk.aan, { pantser: geef(sterk, "malien").uid, helm: geef(sterk, "galea").uid, wapen: geef(sterk, "hasta").uid }); train(sterk, { kracht: 5, hp: 6, beh: 4 });
   const vw = vechtwaarden(sterk), D = MONSTERS.draak;
   let solo = 0, duo = 0, schopt = false;
   for (let i = 0; i < 400; i++) {
@@ -356,8 +360,8 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
     }
     return Math.round((w / N) * 100);
   };
-  const eindWoud = vulAan({ ch: { naam: "T" } }); eindWoud.training = { kracht: 2, hp: 1 }; Object.assign(eindWoud.aan, { helm: geef(eindWoud, "kap").uid, pantser: geef(eindWoud, "leer").uid });
-  const kampioen = vulAan({ ch: { naam: "T" } }); kampioen.training = { kracht: 4, hp: 4, beh: 2 }; Object.assign(kampioen.aan, { helm: geef(kampioen, "galea").uid, pantser: geef(kampioen, "malien").uid, wapen: geef(kampioen, "hasta").uid });
+  const eindWoud = vulAan({ ch: { naam: "T" } }); train(eindWoud, { kracht: 2, hp: 1 }); Object.assign(eindWoud.aan, { helm: geef(eindWoud, "kap").uid, pantser: geef(eindWoud, "leer").uid });
+  const kampioen = vulAan({ ch: { naam: "T" } }); train(kampioen, { kracht: 4, hp: 4, beh: 2 }); Object.assign(kampioen.aan, { helm: geef(kampioen, "galea").uid, pantser: geef(kampioen, "malien").uid, wapen: geef(kampioen, "hasta").uid });
   const r = kans("rovers", eindWoud), l = kans("legioen", kampioen), d = kans("draak", kampioen);
   console.log(`  missies: rovers ${r}% (na het woud), twee tegen twee ${l}% en de draak ${d}% (als kampioen, met bondgenoot)`);
   if (r < 25 || r > 85) faal("de missie rovers is niet in balans");
@@ -385,7 +389,10 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
       const { lopend, antwoord } = begin(data, boek, gebied, n, 1000 + i);
       const g = speel(antwoord.opzet, 50 + i);
       // het spel rekent zelf
-      const eigen = metGrootboek(data, boek); soortVan(gebied, n).verwerk(eigen, uitkomstVan(g));
+      const eigen = metGrootboek(data, boek);
+      if (!lopend.naakt) naGevecht(eigen, g.s.a, lopend.aan);
+      geefXp(eigen, xpVan(g.opzet, g.log, "a"));
+      soortVan(gebied, n).verwerk(eigen, uitkomstVan(g));
       // de server speelt na
       const r = beoordeel(lopend, boek, g.log);
       // (vlaggen zijn tijdstippen: alleen welke er staan telt)
@@ -393,6 +400,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
       if (norm(r.boek) === norm(grootboekVan(eigen))) gelijk++;
       else faal(`scheidsrechter rekent anders dan het spel (${gebied} ${JSON.stringify(n)})`);
       if (r.uitkomst.gewonnen) winsten++;
+      if (!Object.values(r.boek.xp ?? {}).some((x) => x > 0)) faal("na een gevecht staat er geen xp in het grootboek");
     }
   }
   if (!winsten) faal("de scheidsrechter ziet nooit een overwinning");
@@ -425,7 +433,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const RT = await import("../src/spel/raidtafel.js");
   const { RAIDS } = await import("../src/data/raids.js");
   const { stand: st } = await import("../src/spel/naspel.js");
-  const speler = (kr = 4, hp = 4) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 4 } }); s.training = { kracht: kr, hp, beh: 2 }; Object.assign(s.aan, { helm: geef(s, "galea").uid, pantser: geef(s, "malien").uid, wapen: geef(s, "hasta").uid }); return s; };
+  const speler = (kr = 4, hp = 4) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 4 } }); train(s, { kracht: kr, hp, beh: 2 }); Object.assign(s.aan, { helm: geef(s, "galea").uid, pantser: geef(s, "malien").uid, wapen: geef(s, "hasta").uid }); return s; };
   const nee = (f, m) => { try { f(); faal(m); } catch (e) { if (!(e instanceof RT.Nee)) throw e; } };
   const T = RT.nieuweTafel("draak", "ABCDE");
   RT.erbij(T, "p1", "Een");
@@ -485,7 +493,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const { tafelRegels } = await import("../src/data/modi/raid.regels.js");
   const { uitkomstVan } = await import("../src/data/gevechten.js");
   const nee = (f, m) => { try { f(); faal(m); } catch (e) { if (!(e instanceof RT.Nee)) throw e; } };
-  const speler = (kr) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 2 } }); s.training = { kracht: kr, hp: 3, beh: 2 }; return s; };
+  const speler = (kr) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 2 } }); train(s, { kracht: kr, hp: 3, beh: 2 }); return s; };
   let winA = 0, sterkWint = 0;
   for (let i = 0; i < 200; i++) {
     const T = RT.nieuweTafel("duel", "DUEL1", { alleen: ["u", "v"] });
@@ -512,6 +520,52 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (s.duel.w !== 1 || s.duel.v !== 1 || (s.winst ?? 0) !== w0) faal("tweegevechten tellen niet apart");
   if (tafelRegels("duel").magMee(speler(3)) !== true || tafelRegels("duel").magMee({ ...speler(3), voortgang: { woud: 2 } })) faal("tweegevechten: wie mag meedoen klopt niet");
   console.log(`  tweegevechten: de uitdager wint ${Math.round(winA / 2)}%, de sterkere ${Math.round(sterkWint / 2)}%`);
+}
+// ---- handelingen (spel/handelingen.js): kopen, verkopen, repareren, verven, aantrekken; spel en server gelijk
+{
+  const basis = () => vulAan({ ch: { naam: "H" }, voortgang: { woud: 4, noviomagus: 2 }, goud: 200 });
+  const a = basis(), b = basis();
+  const reeks = [["koop", { basis: "laarzen", gebied: "woud" }], ["koop", { basis: "seax", gebied: "woud" }]];
+  for (const [soort, args] of reeks) { handel(a, soort, args); handel(b, soort, args); }
+  if (JSON.stringify(a) !== JSON.stringify(b)) faal("handelingen: twee keer hetzelfde geeft niet dezelfde save (uids?)");
+  if (a.goud !== 200 - ITEM.laarzen.prijs - ITEM.seax.prijs || ITEM[a.inventaris.find((x) => x.uid === a.aan.schoenen)?.basis]?.id !== "laarzen") faal("handelingen: kopen rekent of trekt niet goed aan");
+  const nee = (f, m) => { try { f(); faal(m); } catch (e) { if (!(e instanceof Nee)) throw e; } };
+  nee(() => handel(basis(), "koop", { basis: "hasta", gebied: "woud" }), "handelingen: een stadsitem is in het woud te koop");
+  nee(() => handel(vulAan({ goud: 5 }), "koop", { basis: "seax", gebied: "woud" }), "handelingen: kopen zonder geld lukt");
+  nee(() => handel(vulAan({ goud: 999 }), "koop", { basis: "hasta", gebied: "noviomagus" }), "handelingen: kopen in een gebied dat nog dicht is lukt");
+  nee(() => handel(basis(), "verkoop", { uid: "bestaat-niet" }), "handelingen: iets verkopen dat je niet hebt lukt");
+  nee(() => handel(basis(), "draag", { slot: "helm", ref: a.aan.schoenen }), "handelingen: laarzen op je hoofd lukt");
+  nee(() => handel(a, "verf", { uid: a.aan.schoenen, veld: "kleur", waarde: "#ff00ff" }), "handelingen: een verf die niet bestaat lukt");
+  nee(() => handel(a, "toveren", {}), "handelingen: een onbekende handeling lukt");
+  const g0 = a.goud; handel(a, "verkoop", { uid: a.inventaris.find((x) => x.basis === "seax").uid });
+  if (!(a.goud > g0) || heeft(a, "seax")) faal("handelingen: verkopen werkt niet");
+}
+// ---- skills (spel/skills.js): de xp-curve, xp uit een gevecht, de oude training
+{
+  for (let L = 2; L <= 99; L++) if (!(XP_VOOR[L] > XP_VOOR[L - 1])) { faal(`xp-curve loopt niet op bij level ${L}`); break; }
+  if (levelVan(0) !== 1 || levelVan(XP_VOOR[50]) !== 50 || levelVan(XP_VOOR[50] - 1) !== 49 || levelVan(1e12) !== 99) faal("levelVan klopt niet");
+  const s = vulAan({}); const op = geefXp(s, { kracht: XP_VOOR[10], onzin: 5, gezondheid: -3 });
+  if (op.length !== 1 || op[0].naar !== 10 || s.xp.onzin || s.xp.gezondheid) faal("geefXp telt verkeerd");
+  const oud = vulAan({ training: { kracht: 2, hp: 1, beh: 1 } });
+  if (oud.training || levelVan(oud.xp.kracht) !== 17 || levelVan(oud.xp.gezondheid) !== 9 || levelVan(oud.xp.behendigheid) !== 11) faal("oude training wordt niet goed omgezet naar xp");
+  // xp uit een gevecht: wie raakt krijgt kracht, wie geraakt wordt gezondheid
+  const g = duel(A({ hp: 60, sta: 60, kracht: 3, beh: 3, x: 1 }), tegenStrijder(STAD[0], { x: 7 }));
+  while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
+  const xa = xpVan(g.opzet, g.log, "a");
+  if (!(xa.kracht > 0) || !(xa.gezondheid > 0)) faal(`xpVan mist kracht of gezondheid: ${JSON.stringify(xa)}`);
+  const sterker = vulAan({}); geefXp(sterker, { kracht: XP_VOOR[40], gezondheid: XP_VOOR[40] });
+  const w0 = vechtwaarden(vulAan({}), {}), w1 = vechtwaarden(sterker, {});
+  if (!(w1.kracht > w0.kracht) || !(w1.hp > w0.hp)) faal("skill-levels maken je niet sterker");
+}
+// ---- aanpassingen (spel/kenmerken.js): uitrusting verandert wat acties kosten en doen
+{
+  const met = (aan) => { const s = vulAan({}); for (const [slot, id] of Object.entries(aan)) s.aan[slot] = geef(s, id).uid; return A({ ...vechtwaarden(s, s.aan) }); };
+  const kaal = A({ ...vechtwaarden(vulAan({}), {}) }), laars = met({ schoenen: "laarzen" }), lorica = met({ pantser: "lorica" });
+  if (!(kostVan(laars, "renvooruit", 10) < kostVan(kaal, "renvooruit", 10))) faal("laarzen maken rennen niet goedkoper");
+  if (!(kostVan(lorica, "renvooruit", 10) > kostVan(kaal, "renvooruit", 10))) faal("een lorica maakt rennen niet duurder");
+  if (kostVan(laars, "aanval", 10) !== kostVan(kaal, "aanval", 10)) faal("laarzen veranderen ook de kosten van een aanval");
+  const u = vulAan({}); geefXp(u, { uithouding: XP_VOOR[61] });
+  if (!(kostVan(A({ ...vechtwaarden(u, {}) }), "renvooruit", 30) < kostVan(kaal, "renvooruit", 30))) faal("uithouding maakt rennen niet goedkoper");
 }
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

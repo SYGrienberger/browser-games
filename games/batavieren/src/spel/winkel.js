@@ -1,7 +1,9 @@
-// Het kamp: wat je kunt kopen (smid en kleermaker), training, en hoe je uitrusting
-// je vechtkracht bepaalt. Geen graphics hier, zodat scripts/check.js het kan testen.
+// Het kamp: wat je kunt kopen (smid en kleermaker), en hoe je uitrusting en skills je
+// vechtkracht bepalen. Geen graphics hier, zodat scripts/check.js het kan testen.
 import { START } from "../data/tegenstanders.js";
-import { PANTSER, stuk, heel } from "./regels.js";
+import { PANTSER, WAPENS, stuk, heel } from "./regels.js";
+import { bouwAanpassingen } from "./kenmerken.js";
+import { skillAanpassingen, vanTraining } from "./skills.js";
 import { exemplaar, itemVan, waarden, heeft, vulInventaris, verfVan, LEEG, maxDuur, duurVanX } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
@@ -9,20 +11,13 @@ import { ITEMS, ITEM } from "../data/items.js";
 // Wat een winkel in dit gebied laat zien: wat er te koop is, plus wat je al hebt.
 export const inWinkel = (save, gebied, soort, tab) => ITEMS.filter((i) => i.winkel === soort && i.tab === tab && (i.waar.includes(gebied) || heeft(save, i.id)));
 
-export const TRAINING = [
-  { id: "kracht", naam: "Kracht", tekst: "Harder slaan", stat: "kracht", per: 1 },
-  { id: "beh", naam: "Behendigheid", tekst: "Vaker raak, minder vaak geraakt", stat: "beh", per: 1 },
-  { id: "hp", naam: "Gezondheid", tekst: "Meer leven", stat: "hp", per: 8 },
-  { id: "sta", naam: "Uithouding", tekst: "Langer volhouden", stat: "sta", per: 8 },
-  { id: "charisma", naam: "Charisma", tekst: "Het publiek sneller mee", stat: "charisma", per: 1 },
-];
-export const trainPrijs = (niveau) => 20 + niveau * 15;
 
 // Een nieuwe opslag, en oudere opslag aanvullen met wat later is bijgekomen.
 export function vulAan(save) {
   save.goud ??= 0; save.winst ??= 0; save.verlies ??= 0;
   vulInventaris(save);        // inventaris en aan: zie spel/inventaris.js
-  save.training ??= {};
+  vanTraining(save);          // de oude training (met geld) wordt xp (spel/skills.js)
+  save.xp ??= {};
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
   return save;
@@ -86,21 +81,27 @@ export function naGevecht(save, strijder, aan = save.aan) {
   }
 }
 
-// Vechtwaarden: start + training + uitrusting (zie waarden() in inventaris.js voor één exemplaar).
-// Geeft ook W (de wapenwaarden van jouw exemplaar) en mods voor maakStrijder.
+// Vechtwaarden: start + skills + uitrusting (zie waarden() in inventaris.js voor één exemplaar).
+// Alles wat je sterker maakt, is een aanpassing (spel/kenmerken.js): de bonussen van items, hun
+// aanpassingen per kenmerk en wat je skill-levels opleveren. Geeft ook W (de wapenwaarden van
+// jouw exemplaar), mods en aanp (per kenmerk: kost, schade, kans) voor maakStrijder.
 export function vechtwaarden(save, aan = save.aan) {
-  const s = { ...START.stats }, stukken = [], mods = [];
-  for (const t of TRAINING) s[t.stat] += (save.training[t.id] ?? 0) * t.per;
+  const s = { ...START.stats }, stukken = [], mods = [], lijst = [...skillAanpassingen(save)];
+  const c = { aan: {}, zwaar: 0, wapenCat: "vuist" };
   let W = null, blok = null;
   for (const [slot, ref] of Object.entries(aan)) {
     const x = exemplaar(save, ref), w = waarden(x); if (!w) continue;
-    for (const [k, v] of Object.entries(w.bonus)) s[k] += v;
-    if (slot === "wapen") W = w.wapen;
+    const it = itemVan(x);
+    c.aan[slot] = it.id; if (it.zwaar) c.zwaar++;
+    for (const [k, v] of Object.entries(w.bonus)) lijst.push({ stat: k, plus: v });
+    lijst.push(...w.aanpassingen);
+    if (slot === "wapen") { W = w.wapen; c.wapenCat = WAPENS[it.look.id]?.cat ?? "vuist"; }
     if (slot === "schild") blok = w.blok;
-    if (w.pantser) { const st = stuk(itemVan(x).look.id, duurVanX(x) ?? undefined, w.pantser, x.uid); if (heel(st)) stukken.push(st); }
+    if (w.pantser) { const st = stuk(it.look.id, duurVanX(x) ?? undefined, w.pantser, x.uid); if (heel(st)) stukken.push(st); }
     mods.push(...w.mods);
   }
+  const aanp = bouwAanpassingen(s, lijst, c);
   s.beh = Math.max(1, s.beh);
   const wapen = itemVan(exemplaar(save, aan.wapen))?.look.id ?? "geen";
-  return { ...s, wapen, W, blok: blok ?? 0.75, stukken, mods };
+  return { ...s, wapen, W, blok: blok ?? 0.75, stukken, mods, aanp };
 }

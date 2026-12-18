@@ -1,0 +1,65 @@
+// Handelingen vanuit het spel (spel/handelingen.js): meteen uitvoeren, en daarna in volgorde naar
+// de server (POST /api/handeling), die precies hetzelfde doet op het grootboek. Antwoordt de
+// server, dan nemen we zijn stand over (neemOver): de server wint.
+//
+//   handel(soort, args)  → wat het opleverde; gooit Nee als het niet mag (dan gebeurt er niks)
+//   await bijgewerkt()   wacht tot de server alles heeft (voor een gevecht begint)
+//   neemOver(boek)       de stand van de server overnemen (ook na een gevecht, of bij het opstarten)
+//
+// Zonder code of verbinding blijven de handelingen bewaard (localStorage) en gaan ze later mee.
+import { handel as doeHandeling, Nee } from "../spel/handelingen.js";
+import { GROOTBOEK } from "../spel/grootboek.js";
+import { vulAan } from "../spel/winkel.js";
+import { save, bewaar, api, wolk, DEMO } from "./opslag.js";
+
+export { Nee };
+const RIJ = "batavieren-handelingen";
+const rij = () => { try { return JSON.parse(localStorage.getItem(RIJ)) ?? []; } catch { return []; } };
+const zetRij = (r) => (r.length ? localStorage.setItem(RIJ, JSON.stringify(r)) : localStorage.removeItem(RIJ));
+
+export function handel(soort, args = {}) {
+  const r = doeHandeling(save, soort, args);
+  bewaar();
+  if (!DEMO) { zetRij([...rij(), { soort, args }]); stuur(); }
+  return r;
+}
+
+let bezig = null;
+// alles wat nog in de rij staat, een voor een naar de server
+function stuur() {
+  if (bezig) return bezig;
+  bezig = (async () => {
+    let boek = null;
+    for (;;) {
+      const r = rij(), h = r[0], code = wolk.code();
+      if (!h || !code) break;
+      try { ({ boek } = await api("handeling", { methode: "POST", code, data: h })); }
+      catch (e) {
+        // de server keurt hem af (422/404): weg ermee, zijn stand klopt. Anders (geen verbinding): later.
+        if ([400, 404, 409, 422].includes(e.status)) { zetRij(rij().slice(1)); boek = null; continue; }
+        break;
+      }
+      zetRij(rij().slice(1));
+    }
+    if (boek && !rij().length) neemOver(boek);
+  })().finally(() => { bezig = null; });
+  return bezig;
+}
+export const bijgewerkt = () => (rij().length ? stuur() : Promise.resolve());
+export const openHandelingen = () => rij().length;
+
+// De stand van de server overnemen (alleen de velden van het grootboek; alleen als er niets meer
+// onderweg is, anders is het een oude stand).
+export function neemOver(boek) {
+  if (!boek || !save || rij().length || localStorage.getItem("batavieren-melding")) return false;
+  let anders = false;
+  for (const k of GROOTBOEK) {
+    if (boek[k] === undefined || JSON.stringify(boek[k]) === JSON.stringify(save[k])) continue;
+    save[k] = structuredClone(boek[k]); anders = true;
+  }
+  if (anders) { vulAan(save); bewaar(); }
+  return anders;
+}
+
+// bij het opstarten: wat er nog in de rij stond, alsnog sturen
+if (!DEMO) setTimeout(() => { if (rij().length) stuur(); }, 1500);

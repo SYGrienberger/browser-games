@@ -25,7 +25,11 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `toeval.js`: voorspelbaar toeval (mulberry32) met een seed. In `spel/` nooit `Math.random` gebruiken voor iets dat de uitkomst bepaalt.
   - `inventaris.js`: je spullen als losse exemplaren (zie Inventaris hieronder).
   - `mods.js`: eigenschappen van uitrusting (betoveringen, elementen) met haakjes in het gevecht (nu: `drakenvuur` op de drakentand).
-  - `winkel.js`: training, slijtage en repareren, de look van je uitrusting en `vechtwaarden()`.
+  - `winkel.js`: slijtage en repareren, de look van je uitrusting en `vechtwaarden()` (basis + skills + uitrusting).
+  - `skills.js`: de skills met xp en levels (zie Skills en kenmerken hieronder).
+  - `kenmerken.js`: kenmerken op acties en de aanpassingen die uitrusting en skills daarop geven.
+  - `handelingen.js`: kopen, verkopen, repareren, verven en aantrekken; dezelfde code in het spel en op de server.
+  - `grootboek.js`: welke delen van de save de server bijhoudt (`GROOTBOEK`).
   - `figuur.js`: de 3D-pixelfiguren (three.js): lichaam met vaste keuzes en lagen eroverheen.
   - `modellen.js`: andere lijven dan mensen (`MODELLEN`, nu de draak). Een model is een rig met dezelfde poses als een mens (`zetPose`, `zetVal`), dus alle animaties werken vanzelf.
   - `vlaggen.js`: `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen (missies, unieke buit).
@@ -51,7 +55,7 @@ Alles staat **in het beeld**, ook op een telefoon (liggend): je strijder blijft 
 └ ui.onder: actiebalk met grote knoppen (wijkt als er een paneel open is)          ┘
 ```
 
-Een scherm vult ze met onderdelen: `zet(ui.links, terugKnop(…), titelbord("ARMAMENTARIUM"), geld(save))`, `ui.rechts.prepend(knop("", f, { icoon: "gezicht" }))` (de menuknop staat er al), `zet(ui.rail, rail(AFDELINGEN, actief, kies))`, `zet(ui.onder, knop("Training", f, { icoon: "vuist" }))`. Alle maten (knophoogte, letters, ruimte) komen uit een paar variabelen in `ui/ui.css` (`--knop`, `--pix`, `--tekst`, `--gat`) die meeschalen met de hoogte van het scherm: duimvriendelijk op een telefoon, niet te groot op een computer.
+Een scherm vult ze met onderdelen: `zet(ui.links, terugKnop(…), titelbord("ARMAMENTARIUM"), geld(save))`, `ui.rechts.prepend(knop("", f, { icoon: "gezicht" }))` (de menuknop staat er al), `zet(ui.rail, rail(AFDELINGEN, actief, kies))`, `zet(ui.onder, knop("Kaart", f, { icoon: "kaart" }))`. Alle maten (knophoogte, letters, ruimte) komen uit een paar variabelen in `ui/ui.css` (`--knop`, `--pix`, `--tekst`, `--gat`) die meeschalen met de hoogte van het scherm: duimvriendelijk op een telefoon, niet te groot op een computer.
 
 **Als app op een telefoon of tablet** (`kern/app.js`): geen kop, het spel vult het hele scherm (het beeld past erin; ernaast een vage versie van de achtergrond, waar de knoppen staan) en de eerste tik zet het op volledig scherm (Android). Op een iPhone kan dat niet vanuit Safari: daar zet je het op je beginscherm (`public/manifest.webmanifest`, `display: fullscreen`), dan start het zonder balken. Het menu heeft een schakelaar Volledig scherm.
 
@@ -78,7 +82,7 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 
 ## Gebieden, kampen, verhaal en vrij spel
 
-- Elk gebied heeft een eigen kamp (`gebied.kamp`: achtergrond, bordjes, naam). Staand staan de winkels en de training ook als grote tegels onder het beeld (`.plekken`; een knop met de klas `liggend` zie je alleen in landschap). Er is geen los kamp meer op de kaart; `ga("kamp", id)` opent het kamp van een gebied, zonder id dat van waar je bent.
+- Elk gebied heeft een eigen kamp (`gebied.kamp`: achtergrond, bordjes, naam). Staand staan de winkels en de skills (bordje training) ook als grote tegels onder het beeld (`.plekken`; een knop met de klas `liggend` zie je alleen in landschap). Er is geen los kamp meer op de kaart; `ga("kamp", id)` opent het kamp van een gebied, zonder id dat van waar je bent.
 - Elk gebied heeft een verhaal van vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`). Elk heeft een eigen stem (`stem`), een `intro` en `na` (wat ze zeggen nadat je ze voor het eerst verslaat).
 - Vrij spel (`data/vrijspel.js`): eindeloos vechten tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied, en per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
 - Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `data/gebied/gemeen.js`.
@@ -174,11 +178,13 @@ Elk gevecht bestaat uit twee lagen. De **regels** (zonder beeld, ook op de serve
 
 - `data/gevechten.js`: `soortVan(gebied, n)` (tegen, ploeg, baan, mag, verwerk, opgeven), `bouwOpzet(save, gebied, n, seed)` en `uitkomstVan(g, ik)`. De regels per gebied staan in `data/gebied/<id>.regels.js` (beloningen samen in `gebied/beloning.js`), per spelmodus in `data/modi/<modus>.regels.js`. De beeldbestanden (`gebied/<id>.js`, `modi/<modus>.js`) nemen de regels over (`...regels`) en roepen in hun `uitslag` `verwerk(save, n, ctx.uit)` aan.
 - Het spel vraagt bij elk gevecht de server om de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`). De server bouwt hem met dezelfde code en een eigen seed. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt het gevecht na (`speelNa`, de computerstrijders kiest hij zelf) en rekent de beloning uit (`worker/scheidsrechter.js`).
-- Wat de server zo bijhoudt, is het **grootboek**: winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel en tweegevechten. De ranglijst kijkt alleen daarnaar. Een speler van vóór de scheidsrechter telt zijn save één keer als beginstand.
+- Wat de server zo bijhoudt, is het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, en ook je geld, je spullen (inventaris, wat je aanhebt, de uid-teller) en je xp. De ranglijst kijkt alleen daarnaar.
+- Na een gevecht rekent de server ook de slijtage aan je pantser en je xp uit, met dezelfde code als het spel (`naGevecht`, `xpVan`, `geefXp`). Wie een tweegevecht opgeeft, krijgt geen xp. Een speler van vóór de scheidsrechter telt zijn save één keer als beginstand.
 - Een gevecht afbreken (een nieuw beginnen terwijl er nog een open staat) telt als opgegeven. Een melding die niet aankomt, bewaart het spel en stuurt het mee bij het volgende gevecht.
 - Offline, zonder code of in de demo speel je gewoon: het gevecht telt in je save, maar niet op de ranglijst.
 - **Unieke items** (`uniek: true` in `ITEMS`): er bestaat er maar één. De eerste die er een verdient, krijgt hem (tabel `uniek` in de Ranglijst); anderen geeft het spel hem terug, en op de lijst draagt alleen de eigenaar hem.
-- Nog niet op de server: geld en de winkel (kopen, trainen, repareren). Wie zijn save aanpast, kan dus sterker worden, maar zijn overwinningen telt alleen de server.
+- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, repareren, verven en aantrekken. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (localStorage `batavieren-handelingen`) en stuurt ze op volgorde naar `POST /api/handeling`; de server voert ze opnieuw uit op het grootboek en weigert wat niet mag (422: te duur, niet te koop hier, niet van jou). Uids zijn voorspelbaar (`save.teller`), zodat spel en server dezelfde exemplaren krijgen.
+- **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek van de server over (bij het opstarten, na elk gevecht en na een handeling; `neemOver`). Wat je offline of met de hand aan je save verandert, is dan weg. In de demo en zonder code speel je alleen lokaal.
 - `scripts/check.js` speelt gevechten via de scheidsrechter na en controleert dat die precies hetzelfde uitrekent als het spel, en vervalste of onaffe logs weigert.
 
 ## Raids (samen spelen)
@@ -202,6 +208,16 @@ Op de ranglijst zie je wie er nu **online** is (groen bolletje, en de tab "Onlin
 - Afwijzen: `POST /api/uitdaging/nee`; de wachtende uitdager hoort het meteen (`Raid.afgewezen`). Gaat de uitdager weg voor het begon, dan vervalt de uitdaging.
 - Het gevechtsscherm werkt voor beide kanten: wie `"b"` is, staat rechts en de pijltjestoetsen draaien mee; de uitslag komt uit `uitkomstVan(g, ik)`.
 
+## Skills en kenmerken
+
+Geen klassen: je wordt beter in wat je doet, en wat je draagt en kunt, maakt bepaalde acties beter.
+
+- **Skills** (`SKILLS` in `spel/skills.js`): kracht, behendigheid, gezondheid, uithouding en charisma, level 1 tot 99 op een curve als die van RuneScape (`XP_VOOR`, level 50 ≈ 10.000 xp). Xp komt uit wat er in het gevecht gebeurde: `xpVan(opzet, log, id)` speelt het gevecht na en telt per gebeurtenis (`XP_REGELS`: raak slaan → kracht, ontwijken → behendigheid, geraakt worden → gezondheid, lopen en rennen → uithouding, het publiek → charisma). `geefXp` telt het op en geeft de levels die erbij kwamen. Het kamp toont ze (bordje training), het gevecht toont de xp na afloop.
+- Elke skill geeft per level **aanpassingen** (`aanpassingen(L)`): meer kracht, leven, of rennen dat minder kost. De oude training met geld is omgezet naar xp (`vanTraining`), je houdt wat je had.
+- **Kenmerken** (`spel/kenmerken.js`): labels op acties (`ACTIE_KENMERKEN`: aanval, snel, zwaar, schop, lopen, ren, verdedig, rust, publiek, vaardigheid) en op vaardigheden (`kenmerken: [...]`).
+- **Aanpassingen** op items (`aanpassingen: [...]` in `ITEMS`) en skills: `{ kenmerk, kost }` (× uithouding), `{ kenmerk, kans }` (+ trefkans), `{ kenmerk, schade }` (× schade), `{ stat, plus }`, eventueel met een `voorwaarde` (`VOORWAARDEN`: zonderSchild, lichtGekleed, zwaarGepantserd …). `vechtwaarden` bouwt ze in `strijder.aanp`; de motor vraagt alleen `kostVan`, `kansErbij` en `schadeMaal`. Zo werken laarzen (rennen goedkoper), een lorica (rennen duurder) of een mouwloze tuniek (snelle aanvallen harder zonder schild) zonder dat de motor items kent.
+- Winkel en strijderscherm tonen de aanpassingen vanzelf (`aanpassingTekst`).
+
 ## Zo voeg je iets toe
 
 - **Een wapen**: waarden in `WAPENS` (`spel/regels.js`), een model in `LAYERS.wapen` (`spel/figuur.js`) en een item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Het plaatje, de getallen en de winkel volgen vanzelf.
@@ -215,6 +231,10 @@ Op de ranglijst zie je wie er nu **online** is (groen bolletje, en de tab "Onlin
 - **Een spelmodus**: de regels in `data/modi/<modus>.regels.js` (tegen, ploeg, baan, mag, verwerk, opgeven) met een regel in `MODUS_REGELS`, en het beeld in `data/modi/<modus>.js` met een regel in `MODI`. Server en ranglijst volgen vanzelf.
 - **Een schadesoort** (vuur, gif …): een regel in `SOORTEN` (`spel/regels.js`), `weer` erbij in `PANTSER` waar het tegen beschermt, en wapens of mods die `delen` ervan hebben. De getallen in de winkel volgen vanzelf.
 - **Een mod** (betovering, eigenschap van een uniek wapen): een regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; zet hem op een exemplaar met `mods: [{ id }]`.
+- **Een skill**: een regel in `SKILLS` (`spel/skills.js`: naam, icoon, uitleg, `aanpassingen(L)`) en regels in `XP_REGELS` die er xp voor geven. Kamp, xp-balk en server volgen vanzelf.
+- **Een item dat een actie beter maakt**: `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]` op het item; met een voorwaarde `{ ..., voorwaarde: "zonderSchild" }`.
+- **Een kenmerk of voorwaarde**: een label in `KENMERKEN` en op de acties of vaardigheden die het hebben; een voorwaarde is een functie in `VOORWAARDEN` (krijgt wat je aanhebt).
+- **Een handeling** (iets met je spullen buiten het gevecht): een functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert wat de speler meestuurt; in een scherm `handel(soort, args)` uit `kern/handel.js`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.
 - **Een paneel in een scherm**: `zijpaneel(scherm, { kant, titel, sluit })` en vul het met `P.vul(...)`; voor iets groots `venster(scherm, titel, ...)`.
 - **Knoppen en lijsten**: maak nooit zelf een `<button>`, maar gebruik de onderdelen uit `ui/onderdelen.js` (`knop`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `tegel`, `rail`, `tabs`). Dan ziet alles er hetzelfde uit en werkt het op een telefoon. Alleen het gevecht heeft eigen knoppen in podiumpixels (`ui/hud.js`).
