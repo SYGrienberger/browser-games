@@ -14,6 +14,7 @@ import { handel } from "../kern/handel.js";
 import { podium, figuur, startLoop, naarPose, lookSpeler, wisselLook } from "../kern/podium.js";
 import { heelAan, kapot, lookExemplaar } from "../spel/winkel.js";
 import { ITEM } from "../data/items.js";
+import { eisMist, eisTekst } from "../spel/skills.js";
 import { exemplaar, itemVan, isLeeg, standaardVoor, zeldzaamVan, verkoopPrijs, kanVerkopen } from "../spel/inventaris.js";
 import { GEBIED, kampVan } from "../data/gebieden.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, chip, filterknoppen } from "../ui/onderdelen.js";
@@ -124,15 +125,19 @@ registreer("uitrusting", (id = null) => {
     const it = itemVan(x), aan = draagt(x), stuk = kapot(save, x.uid), z = zeldzaamVan(x), naar = standaardVoor(it.slot);
     const doek = el("canvas", { className: "detbeeld" });
     draaitafel(doek, it.slot, lookExemplaar(save, x), { snel: 1.6 });
+    // een eis (spel/skills.js): pas aantrekken als je skills hoog genoeg zijn
+    const mist = aan ? [] : eisMist(save, it.eis);
     const knoppen = [
       aan && !stuk && naar !== x.uid ? knop("Uittrekken", () => trekAan(exemplaar(save, naar)), {}) : null,
-      !aan && !stuk ? knop("Aantrekken", () => trekAan(x), { hoofd: true }) : null,
+      !aan && !stuk && !mist.length ? knop("Aantrekken", () => trekAan(x), { hoofd: true }) : null,
+      !aan && mist.length ? knop(`Eerst ${mist.map((m) => `${m.naam} ${m.nodig}`).join(" en ")}`, null, { uit: true }) : null,
     ].filter(Boolean);
     const vp = kanVerkopen(x) ? verkoopPrijs(x) : 0;
     return el("div", { className: `detail kistdetail${stuk ? " kapot" : ""}`, style: `--z:${z.kleur}` },
       el("div", { className: "dkop" }, doek,
         el("div", { className: "dnaam" }, el("b", { textContent: it.naam, style: `color:${z.kleur}` }), el("small", { textContent: soortTekst(x) }),
           el("div", { className: "dchips" }, stuk ? chip("kapot", "rood", "Laat het repareren bij de smid") : aan ? chip("draag je", "groen") : null,
+            it.eis ? chip(`vanaf ${eisTekst(it.eis)}`, mist.length ? "rood" : "groen", "Zo hoog moeten je skills zijn om dit te dragen") : null,
             vp ? chip(`waard ${vp}`, "", `Bij de ${it.winkel === "smid" ? "smid" : "kleermaakster"} krijg je hier ${vp} sestertii voor`) : null)),
         el("div", { className: "dknoppen" }, ...knoppen)),
       pas?.uid === x.uid ? verschil(x) : it.tekst ? el("p", { className: "dtekst", textContent: it.tekst }) : null,

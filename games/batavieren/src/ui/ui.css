@@ -540,13 +540,18 @@ html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--t
 .skilluitleg { margin: 0 0 var(--gat); color: #e4dcc6; }
 .skill .itekst.skillvolgend { color: #e8c868; }
 .skill .itekst.skillxp { color: #c9b48e; font-weight: 500; }
+.skill .itekst.skillmijlpaal { color: #f2c84a; }
+.skill.later { opacity: 0.55; filter: grayscale(0.7); }
+.skillgroep { margin: var(--gat) 0 calc(var(--gat) * 0.5); font: 10px var(--font-pix); color: var(--goud); }
 .movekop { margin: calc(var(--gat) * 1.2) 0 calc(var(--gat) * 0.5); font: 12px var(--font-pix); color: var(--goud); }
 .movegrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.6); }
 .movegrid .knop.move { justify-content: flex-start; }
 .xpbalk { height: 8px; background: #1e1410; border: 2px solid #2b1b17; border-radius: 2px; overflow: hidden; }
 .xpbalk i { display: block; height: 100%; background: linear-gradient(#7fdc6a, #4f9a3e); }
 /* na een gevecht: de xp die je kreeg (schermen/gevecht.js) */
-.xpuit { position: absolute; z-index: 30; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: max-content; max-width: 96%; pointer-events: none; }
+/* onder de knoppen van de uitslag (.stagemenu), boven het verloop en de verteller */
+.xpuit { position: absolute; z-index: 21; left: 50%; top: 186px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: max-content; max-width: 96%; pointer-events: none; }
 .xpuit span { padding: 3px 6px; white-space: nowrap; background: #2a1a15e6; border: 2px solid #2b1b17; border-radius: 3px; font: 8px var(--font-pix); color: #9fd99a; animation: xpin 0.4s ease-out both; }
 @keyframes xpin { from { opacity: 0; transform: translateY(10px); } }
 .xpuit span.op { color: #1e1410; background: #e8b830; }
+.xpuit span.mijl { background: #f2c84a; box-shadow: 0 0 0 2px #fff6, 0 0 8px #f2c84a; }

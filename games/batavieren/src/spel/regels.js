@@ -142,16 +142,17 @@ export const SCHOP = { kost: 14, kans: 0.65, duw: 2, schade: [2, 4] };
 //   fases     (bazen) wat er gebeurt als zijn leven onder een grens zakt: [{ onder: 0.5, naam, tekst,
 //             stats: { kracht: 2 }, vaardigheden: ["brul"], brein: "woest" }], in volgorde
 //   brein     hoe de AI kiest (BREINEN in ai.js); niet: acties die hij niet kan (een draak schopt niet)
+//   slijt     hoe snel zijn pantser slijt (× slijtage; skill pantserdracht)
 //   aanp      aanpassingen per kenmerk van uitrusting en skills: { kost, schade, kans } (spel/kenmerken.js)
 export function maakStrijder({ id, team, naam, wapen = "framea", W = null, hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, blok = 0.45, stukken = [], mods = [], x, grootte = 1, besturing = "ai",
-  vaardigheden = null, fases = [], brein = "standaard", niet = [], aanp = null }) {
+  vaardigheden = null, fases = [], brein = "standaard", niet = [], aanp = null, slijt = 1 }) {
   if (!id || !team) throw new Error("maakStrijder: id en team zijn nodig");
   if (!WAPENS[wapen] && !W) wapen = "geen";
   W ??= WAPENS[wapen];
   return { id, team, naam, besturing, wapen, W: structuredClone(W), hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, grootte,
     verdedigt: false, verdoofd: false, mods: structuredClone(mods),
     vaardigheden: [...(vaardigheden ?? vaardighedenVan(W))], afkoel: {}, fases: structuredClone(fases), fase: 0, brein, niet: [...niet],
-    ...(aanp ? { aanp: structuredClone(aanp) } : {}),
+    ...(aanp ? { aanp: structuredClone(aanp) } : {}), ...(slijt !== 1 ? { slijt } : {}),
     stukken: stukken.filter(heel).map((s) => ({ ...s, dekt: { ...s.dekt }, weer: { ...s.weer } })) };
 }
 // Een tegenstander uit de data: zijn pantser, helm en kleding (uitrusting) worden echte stukken.

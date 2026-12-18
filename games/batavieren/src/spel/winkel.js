@@ -4,7 +4,7 @@ import { START } from "../data/tegenstanders.js";
 import { PANTSER, WAPENS, stuk, heel, vaardighedenVan } from "./regels.js";
 import { vulMoves, gekozenMoves, setAanpassingen } from "./moves.js";
 import { bouwAanpassingen } from "./kenmerken.js";
-import { skillAanpassingen, vanTraining } from "./skills.js";
+import { skillAanpassingen, vanTraining, migreerXp } from "./skills.js";
 import { exemplaar, itemVan, waarden, heeft, vulInventaris, verfVan, LEEG, maxDuur, duurVanX } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
@@ -17,8 +17,9 @@ export const inWinkel = (save, gebied, soort, tab) => ITEMS.filter((i) => i.wink
 export function vulAan(save) {
   save.goud ??= 0; save.winst ??= 0; save.verlies ??= 0;
   vulInventaris(save);        // inventaris en aan: zie spel/inventaris.js
-  vanTraining(save);          // de oude training (met geld) wordt xp (spel/skills.js)
-  save.xp ??= {};
+  migreerXp(save);            // xp van de oude kromme (tot 99) naar de nieuwe (tot 100, spel/skills.js)
+  vanTraining(save);          // de oude training (met geld) wordt xp
+  save.xp ??= { _v: 2 };
   vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
@@ -88,7 +89,7 @@ export function naGevecht(save, strijder, aan = save.aan) {
 // aanpassingen per kenmerk en wat je skill-levels opleveren. Geeft ook W (de wapenwaarden van
 // jouw exemplaar), mods en aanp (per kenmerk: kost, schade, kans) voor maakStrijder.
 export function vechtwaarden(save, aan = save.aan) {
-  const s = { ...START.stats }, stukken = [], mods = [], lijst = [...skillAanpassingen(save), ...setAanpassingen(save)];
+  const s = { ...START.stats, blok: 0, slijt: 1 }, stukken = [], mods = [], lijst = [...skillAanpassingen(save), ...setAanpassingen(save)];
   const c = { aan: {}, zwaar: 0, wapenCat: "vuist" };
   let W = null, blok = null;
   for (const [slot, ref] of Object.entries(aan)) {
@@ -107,5 +108,6 @@ export function vechtwaarden(save, aan = save.aan) {
   const wapen = itemVan(exemplaar(save, aan.wapen))?.look.id ?? "geen";
   // vaardigheden: die van je wapen, plus de moves die je meeneemt
   const moves = gekozenMoves(save), eigen = moves.length ? { vaardigheden: [...new Set([...vaardighedenVan(W ?? WAPENS[wapen] ?? WAPENS.geen), ...moves])] } : {};
-  return { ...s, wapen, W, blok: blok ?? 0.75, stukken, mods, aanp, ...eigen };
+  // blok: dat van je schild, plus wat je skills eraan doen (s.blok); nooit onder 0.1
+  return { ...s, wapen, W, blok: Math.round(Math.max(0.1, Math.min(1, (blok ?? 0.75) + s.blok)) * 1000) / 1000, stukken, mods, aanp, ...eigen };
 }

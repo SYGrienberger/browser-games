@@ -148,7 +148,7 @@ Op een computer vult het spel het venster zo breed als de hoogte toelaat (16:9; 
 Een computer laat ook meer zien dan een telefoon:
 - Zijpanelen zijn breder (`.zijpaneel` 50% van het beeld, winkel 58%) en de skills staan in drie kolommen.
 - In de winkel staat op elke tegel de naam, en het detail toont altijd de vergelijking met wat je draagt en de beschrijving.
-- Bij elke skill staat wat het volgende level oplevert en hoeveel xp dat nog kost.
+- Bij elke skill staat wat het volgende level oplevert, hoeveel xp dat nog kost en de volgende mijlpaal (★).
 - Tekst die alleen op een groot scherm hoort, krijgt de class `alleenruim`. Die is op een telefoon verborgen.
 - In een gevecht houdt `.verloop` (linksonder, `schermen/gevecht.js`) de laatste zeven gebeurtenissen bij. Klik erop om het in te klappen; die keuze blijft bewaard in `localStorage` (`batavieren-verloop`). Namen gaan door `esc()`.
 
@@ -219,8 +219,17 @@ Op de ranglijst zie je wie er nu **online** is (groen bolletje, en de tab "Onlin
 
 Geen klassen: je wordt beter in wat je doet, en wat je draagt en kunt, maakt bepaalde acties beter.
 
-- **Skills** (`SKILLS` in `spel/skills.js`): kracht, behendigheid, gezondheid, uithouding en charisma, level 1 tot 99 op een curve als die van RuneScape (`XP_VOOR`, level 50 ≈ 10.000 xp). Xp komt uit wat er in het gevecht gebeurde: `xpVan(opzet, log, id)` speelt het gevecht na en telt per gebeurtenis (`XP_REGELS`: raak slaan → kracht, ontwijken → behendigheid, geraakt worden → gezondheid, lopen en rennen → uithouding, het publiek → charisma). `geefXp` telt het op en geeft de levels die erbij kwamen. Het kamp toont ze (bordje training), het gevecht toont de xp na afloop.
-- Elke skill geeft per level **aanpassingen** (`aanpassingen(L)`): meer kracht, leven, of rennen dat minder kost. De oude training met geld is omgezet naar xp (`vanTraining`), je houdt wat je had.
+- **Skills** (`SKILLS` in `spel/skills.js`), level 1 tot **100**, om te grinden zoals in RuneScape. Tien skills die je nu al traint, in drie groepen:
+  - Strijd: **aanval** (raakkans), **kracht** (schade), **verdediging** (blokken: er komt minder door, `stat: "blok"`).
+  - Lijf en adem: **gezondheid** (leven), **behendigheid** (raken en ontwijken), **uithouding** (adem, rennen goedkoper), **pantserdracht** (zwaar pantser hindert minder en slijt minder, `stat: "slijt"`).
+  - Kunsten: **wapenkunst** (de vaardigheden van je wapen), **vechtkunst** (schoppen, blote handen, moves), **charisma** (het publiek).
+  - Vier staan al klaar maar zijn nog niet te trainen (`later`): **afstand** (bogen, slingers, werpsperen), **bezwering** (spreuken), **temmen** (dieren die meevechten) en **leiderschap** (bondgenoten). Het kamp toont ze grijs; `geefXp` geeft ze niets. Komt zo'n onderdeel erbij: regels in `XP_REGELS`, `aanpassingen` en `mijlpalen` invullen, `later` weghalen.
+- **De kromme** (`XP_VOOR`) verdubbelt elke 10 levels: level 2 = 70 xp, 10 ≈ 1.000, 20 ≈ 3.600, 50 ≈ 33.000, 70 ≈ 120.000, 100 ≈ 885.000; op level 89 ben je halverwege 100. Het idee: level ~5 na het woud, ~10–20 in Noviomagus, ~70 aan het eind van het tiende gebied, en 100 is voor wie blijft grinden. `scripts/check.js` bewaakt het tempo (na één gevecht hoogstens level 3, na het woud rond 5, na honderd gevechten rond 20).
+- **Xp** komt uit wat er in het gevecht gebeurde: `xpVan(opzet, log, id)` speelt het gevecht na en telt per gebeurtenis (`XP_REGELS`). Hoe je vecht, bepaalt wat je traint (zoals de aanvalsstijlen in RuneScape): snel → aanval, zwaar → kracht, normaal → allebei; met blote handen ook vechtkunst. Gezondheid groeit mee met de schade die je doet en opvangt. Blokken → verdediging, klappen op je pantser → pantserdracht, ontwijken → behendigheid, rennen en rusten → uithouding, je wapenvaardigheden → wapenkunst, het publiek → charisma. Xp hangt aan de schade, dus sterkere tegenstanders (latere gebieden) geven vanzelf meer.
+- Elk level levert een klein beetje op (`aanpassingen(L)`); op 25, 50, 75 en 100 komt er een **mijlpaal** bij (`mijlpalen`, iets extra's, ★ in het kamp en na het gevecht). `aanpassingenOp(id, L)` geeft beide. `strijdniveau(save)` is je gevechtswaarde in één getal (zoals het combat level).
+- **Eisen op uitrusting** (`eis: { verdediging: 10 }` in `ITEMS`): kopen en aantrekken mag pas met dat level (`koop` en `draag` in `spel/handelingen.js`, dus ook op de server). De winkel en de kist tonen het (`Eerst Aanval 10`); wat je al aanhebt, houd je aan.
+- Oude saves: de eerste kromme (tot 99, veel te snel) wordt één keer omgezet (`migreerXp`, `save.xp._v = 2`): ongeveer het halve level, want een level levert nu ongeveer twee keer zoveel op. Dat gebeurt in `vulAan`, dus ook in het grootboek van de server. De oude training met geld wordt ook xp (`vanTraining`).
+- Na een gevecht komen de xp-chips met de uitslag in beeld, onder de knoppen (`toonXp` in `schermen/gevecht.js`), dus nooit over de verteller. Goud: een level erbij; ★: een mijlpaal.
 - **Kenmerken** (`spel/kenmerken.js`): labels op acties (`ACTIE_KENMERKEN`: aanval, snel, zwaar, schop, lopen, ren, verdedig, rust, publiek, vaardigheid) en op vaardigheden (`kenmerken: [...]`).
 - **Aanpassingen** op items (`aanpassingen: [...]` in `ITEMS`) en skills: `{ kenmerk, kost }` (× uithouding), `{ kenmerk, kans }` (+ trefkans), `{ kenmerk, schade }` (× schade), `{ stat, plus }`, eventueel met een `voorwaarde` (`VOORWAARDEN`: zonderSchild, lichtGekleed, zwaarGepantserd …). `vechtwaarden` bouwt ze in `strijder.aanp`; de motor vraagt alleen `kostVan`, `kansErbij` en `schadeMaal`. Zo werken laarzen (rennen goedkoper), een lorica (rennen duurder) of een mouwloze tuniek (snelle aanvallen harder zonder schild) zonder dat de motor items kent.
 - Winkel en strijderscherm tonen de aanpassingen vanzelf (`aanpassingTekst`).
@@ -240,7 +249,8 @@ Geen klassen: je wordt beter in wat je doet, en wat je draagt en kunt, maakt bep
 - **Een spelmodus**: de regels in `data/modi/<modus>.regels.js` (tegen, ploeg, baan, mag, verwerk, opgeven) met een regel in `MODUS_REGELS`, en het beeld in `data/modi/<modus>.js` met een regel in `MODI`. Server en ranglijst volgen vanzelf.
 - **Een schadesoort** (vuur, gif …): een regel in `SOORTEN` (`spel/regels.js`), `weer` erbij in `PANTSER` waar het tegen beschermt, en wapens of mods die `delen` ervan hebben. De getallen in de winkel volgen vanzelf.
 - **Een mod** (betovering, eigenschap van een uniek wapen): een regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; zet hem op een exemplaar met `mods: [{ id }]`.
-- **Een skill**: een regel in `SKILLS` (`spel/skills.js`: naam, icoon, uitleg, `aanpassingen(L)`) en regels in `XP_REGELS` die er xp voor geven. Kamp, xp-balk en server volgen vanzelf.
+- **Een skill**: een regel in `SKILLS` (`spel/skills.js`: naam, icoon, groep, tekst, xp, `aanpassingen(L)`, `mijlpalen`) en regels in `XP_REGELS` die er xp voor geven. Kamp, xp-balk en server volgen vanzelf. Een skill die nog niet kan: `later: "tekst"`.
+- **Een eis op uitrusting**: `eis: { skill: level }` op het item in `ITEMS`.
 - **Een item dat een actie beter maakt**: `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]` op het item; met een voorwaarde `{ ..., voorwaarde: "zonderSchild" }`.
 - **Een move of moveset**: de move als vaardigheid in `VAARDIGHEDEN` met `set` en kenmerk `martiaal` (of een eigen kenmerk), de set in `MOVESETS` (`data/moves.js`) met zijn aanpassingen. Geef hem als beloning met `leer(save, id)`. Een korte naam voor de telefoonknoppen is `kort`.
 - **Een kenmerk of voorwaarde**: een label in `KENMERKEN` en op de acties of vaardigheden die het hebben; een voorwaarde is een functie in `VOORWAARDEN` (krijgt wat je aanhebt).
