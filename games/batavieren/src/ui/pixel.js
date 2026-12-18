@@ -53,6 +53,7 @@ export const ICON = {
   vuur: ["....K....", "...KRK...", "...KRRK..", "..KRYRK..", ".KRRYYRK.", ".KRYYYRK.", "KRYYWYYRK", "KRYWWWYRK", ".KRYYYRK.", "..KKKKK.."],
   geluid: ["....K.....", "...KWK..K.", "KKKWWK...K", "KWWWWK.K.K", "KWWWWK.K.K", "KKKWWK...K", "...KWK..K.", "....K....."],
   tril: ["..KKKKK..", "K.KWWWK.K", "K.KWWWK.K", "..KWWWK..", "K.KWWWK.K", "K.KWWWK.K", "..KKMKK..", "..KKKKK.."],
+  ren: ["...K...K..", "..KK..KK..", ".KWK.KWKKK", "KWWKKWWWWK", ".KWK.KWKKK", "..KK..KK..", "...K...K.."],
   dobbel: ["KKKKKKK", "KWWWWWK", "KWKWWWK", "KWWKWWK", "KWWWKWK", "KWWWWWK", "KKKKKKK"],
   kopie: ["KKKKK...", "KWWWK...", "KWKKKKKK", "KWKWWWWK", "KKKWWWWK", "..KWWWWK", "..KWWWWK", "..KKKKKK"],
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],

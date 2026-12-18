@@ -90,6 +90,12 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
   (volle Romeinse uitrusting), `&deuk` (gehavende lorica), `&lang` (lange strijder),
   `&kamp=noviomagus&aankomst` (de aankomst in de stad).
 
+## Staand spelen (telefoon rechtop)
+
+Op een telefoon werkt het liggend én staand (`html.staand`, zie `kern/app.js`). Staand staat het beeld bovenin over de hele breedte (`podium.js` zet `--podium-h`) en komt alles wat je bedient eronder; elk scherm met de vaste indeling doet dat vanzelf (`ui/ui.css`, blok "Staand").
+
+Het gevecht toont staand alleen de strijders (ingezoomd: `podium(bg, { smal: 480 })`, de camera volgt ze) en eronder het **pult** (`ui/pult.js`): levensbalken als in een vechtspel, het publiek, links lopen en rennen, rechts de drie aanvallen als ronde knoppen met kans en kosten, onderin schoppen, verdedigen, uitdagen en rusten. Na afloop staan de uitslagknoppen op het pult. Het gevecht voedt de HUD en het pult tegelijk (`samen()`), CSS laat de juiste zien: draaien midden in een gevecht kan gewoon. Een nieuwe actie in `spel/regels.js` krijgt een regel in `LOPEN`/`OVERIG`/`AANVALLEN` en staat dan vanzelf op het pult.
+
 ## Ranglijst
 
 Elke speler met een code staat op de ranglijst (rechtsboven in het kamp, of op het titelscherm): naam, uiterlijk, uitrusting, overwinningen, gebied en wanneer hij voor het laatst speelde. Je ziet de gekozen strijder groot op het podium en kunt hem ronddraaien. In **Meer → Instellingen** zet je jezelf er af ("Op de ranglijst").

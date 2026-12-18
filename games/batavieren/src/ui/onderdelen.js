@@ -31,9 +31,10 @@ export const zet = (zone, ...kids) => zone.replaceChildren(...kids.flat().filter
 
 // knop("Training", fn, { icoon: "vuist", hoofd: true, sub: "niveau 3" })
 //   icoon zonder tekst geeft een vierkante icoonknop (geef dan wel een titel mee).
-export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "", titel = "", sub = null, uit = false, aan = false } = {}) {
+// spiegel: het icoon omgedraaid (een pijl naar links wordt een pijl naar rechts)
+export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "", titel = "", sub = null, uit = false, aan = false, spiegel = false } = {}) {
   return el("button", { className: ["knop", hoofd && "hoofd", aan && "on", ic && !tekst && "vierkant", klas].filter(Boolean).join(" "), title: titel || tekst || "", onclick, disabled: uit },
-    ic ? icoon(ic, 2) : null,
+    ic ? icoon(ic, 2, { flip: spiegel }) : null,
     tekst ? el("span", {}, tekst, sub ? el("small", { textContent: sub }) : null) : null);
 }
 export const terugKnop = (onclick, titel = "Terug") => knop("", onclick, { icoon: "terug", titel, klas: "terug" });

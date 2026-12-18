@@ -8,7 +8,7 @@ import { uitrustingLook, heelAan, schadeVan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
-import { isApp } from "./app.js";
+import { isApp, isStaand, veiligBoven } from "./app.js";
 import { indeling } from "../ui/onderdelen.js";
 import { save } from "./opslag.js";
 
@@ -24,10 +24,14 @@ const R = makeRenderer(FIG_H, FIG_W, FIG_H / PX_PER_M, 1.02 + (FIG_H - 200) / 2 
 export const knoppenOnder = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 // Geeft { wrap (het blok voor app()), stage (640×360 podiumpixels), scherm (de laag erboven in
-// gewone pixels), ui (de vaste zones, zie ui/onderdelen.js), onder (balk op een computer), menu }.
+// gewone pixels), ui (de vaste zones, zie ui/onderdelen.js), onder (balk op een computer), menu,
+// zicht() (hoeveel podiumpixels breed je nu ziet) }.
 // ui: false voor een scherm met een eigen HUD (het gevecht): dan geen zones en blijft de
 // menuknop op het podium.
-export function podium(bg, { onder = false, menu = [], ui: metUi = true } = {}) {
+// smal: op een staande telefoon maar zoveel podiumpixels breed tonen (het gevecht: 420, dan zie
+// je de strijders groter; de camera volgt ze). Anders zie je staand de hele breedte.
+export const STAAND_HOOG = 0.45;                        // staand: het beeld neemt hoogstens de helft
+export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = BREED } = {}) {
   const wrap = el("div", { className: "wrap" }), stage = el("div", { className: "stage" });
   stage.append(el("img", { className: "bg", src: bg, alt: "" }));
   wrap.style.setProperty("--bg", `url(${bg})`);        // vage achtergrond naast het beeld (app op een breed scherm)
@@ -38,17 +42,23 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true } = {}) 
   let balk = null, rand = null;
   if (onder) { balk = el("div", { className: "onderstage" }); rand = el("div", { className: "onderbalk" }, balk); blok.append(rand); }
   // Op een computer vult het podium de breedte (16:9). Als app (telefoon) vult het het hele
-  // scherm: het beeld past er precies in en de rest is vage achtergrond waar de knoppen staan.
+  // scherm: liggend past het beeld er precies in en is de rest vage achtergrond waar de knoppen
+  // staan; staand staat het beeld bovenin over de hele breedte en komt de rest eronder.
+  let zicht = BREED;
   const fit = () => {
-    const W = wrap.clientWidth, H = wrap.clientHeight, s = isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
-    const x = isApp ? (W - BREED * s) / 2 : 0, y = isApp ? (H - HOOG * s) / 2 : 0;
+    const W = wrap.clientWidth, H = wrap.clientHeight, staand = isStaand();
+    zicht = staand ? smal : BREED;
+    stage.style.width = `${zicht}px`; stage.classList.toggle("smal", zicht < BREED);
+    const top = staand ? veiligBoven() : 0;
+    const s = staand ? Math.min(W / zicht, (H * STAAND_HOOG) / HOOG) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
+    const x = isApp ? (W - zicht * s) / 2 : 0, y = staand ? top : isApp ? (H - HOOG * s) / 2 : 0;
     stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-    wrap.style.setProperty("--podium-l", `${x}px`); wrap.style.setProperty("--podium-b", `${BREED * s}px`);
+    wrap.style.setProperty("--podium-l", `${x}px`); wrap.style.setProperty("--podium-b", `${zicht * s}px`); wrap.style.setProperty("--podium-h", `${top + HOOG * s}px`);
     if (balk) { const k = rand.clientWidth / BREED; balk.style.transform = `scale(${k})`; rand.style.height = `${ONDER * k + rand.offsetHeight - rand.clientHeight}px`; }
   };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
   bijVertrek(() => ro.disconnect());
-  return { wrap: blok, stage, onder: balk, scherm: wrap, ui, menu: pm };
+  return { wrap: blok, stage, onder: balk, scherm: wrap, ui, menu: pm, zicht: () => zicht };
 }
 
 // ------------------------------------------------------------------ uiterlijk

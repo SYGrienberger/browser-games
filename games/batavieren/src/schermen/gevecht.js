@@ -13,6 +13,7 @@ import { vechtwaarden, heelAan, naGevecht, ITEM } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { vrijStand } from "../data/vrijspel.js";
 import { maakHud } from "../ui/hud.js";
+import { maakPult, samen } from "../ui/pult.js";
 import * as S from "../kern/geluid.js";
 
 // vak → x op het podium; elke strijder staat een stukje terug in zijn vak, zodat ze elkaar niet overlappen
@@ -45,7 +46,7 @@ registreer("gevecht", async (gebiedId, n) => {
   const onder = knoppenOnder();
   // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
   const opgeven = () => { slijtage(); save.verlies++; if (n === "vrij") vrijStand(save, gebiedId).p++; bewaar(); ga("kamp", gebiedId); };
-  const { wrap, stage, onder: balk, scherm } = podium(G.bg(n), { onder, ui: false, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
+  const { wrap, stage, onder: balk, scherm, zicht } = podium(G.bg(n), { onder, ui: false, smal: 480, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${G.thema}`);
   // de wereld (achtergrond + figuren + vonken) hangt onder een camera
   const wereld = el("div", { className: "wereld" }); wereld.style.width = `${BREED_W}px`;
@@ -64,14 +65,18 @@ registreer("gevecht", async (gebiedId, n) => {
   };
   const figs = [F.a, F.b];
   const cam = { s: 640 / BREED_W, x: BREED_W / 2 };
+  // de camera houdt beide strijders in beeld en zoomt in als ze dichtbij staan. Staand op een
+  // telefoon is het beeld smaller (zicht() < 640): dan zie je ze groter (en staan ze aan het begin
+  // net niet helemaal in beeld).
   function camera() {
-    const sMin = 640 / BREED_W, xa = Math.max(0, Math.min(BREED_W, F.a.x)), xb = Math.max(0, Math.min(BREED_W, F.b.x));
-    const doelS = Math.max(sMin, Math.min(1, 560 / (Math.abs(xb - xa) + 230)));
+    const Z = zicht(), sMin = 640 / BREED_W,   // nooit verder uit dan de achtergrond hoog is
+    xa = Math.max(0, Math.min(BREED_W, F.a.x)), xb = Math.max(0, Math.min(BREED_W, F.b.x));
+    const doelS = Math.max(sMin, Math.min(Z < 640 ? 1.15 : 1, (Z - 80) / (Math.abs(xb - xa) + 230)));
     cam.s += (doelS - cam.s) * 0.06;
-    const half = 320 / cam.s;
+    const half = Z / 2 / cam.s;
     cam.x += (Math.max(half, Math.min(BREED_W - half, (xa + xb) / 2)) - cam.x) * 0.08;
     const x = Math.max(half, Math.min(BREED_W - half, cam.x));
-    wereld.style.transform = `translate(${320 - x * cam.s}px, ${GROND - GROND * cam.s}px) scale(${cam.s})`;
+    wereld.style.transform = `translate(${Z / 2 - x * cam.s}px, ${GROND - GROND * cam.s}px) scale(${cam.s})`;
   }
   startLoop(() => figs, camera);
   const V = verteller(stage, scherm);
@@ -80,12 +85,15 @@ registreer("gevecht", async (gebiedId, n) => {
 
   // HUD (ui/hud.js): op een computer staan de knoppen in de balk onder het beeld
   let wachten = null;
-  const H = maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies: (a) => wachten?.(a), knoplaag: balk });
+  // staand op een telefoon staat alles onder het beeld (ui/pult.js); CSS laat de juiste zien
+  const kies = (a) => wachten?.(a);
+  const H = samen(maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies, knoplaag: balk }), maakPult(scherm, { thema: G.thema, publiekNaam: G.publiek, kies }));
   const ticker = el("div", { className: "ticker" }), banner = el("div", { className: "banner" }), groot = el("div", { className: "groot" });
   const menu = el("div", { className: "stagemenu" }), overslaan = el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() });
   stage.append(ticker, banner, groot, menu);
   const hudBij = () => H.bij(g);
-  if (H.portret("a")) { portret(H.portret("a"), F.a.look, 28); portret(H.portret("b"), F.b.look, -28); }
+  for (const c of H.portretten("a")) portret(c, F.a.look, 28);
+  for (const c of H.portretten("b")) portret(c, F.b.look, -28);
   let tickerT;
   const roep = (tekst) => { ticker.textContent = tekst; ticker.classList.add("aan"); clearTimeout(tickerT); tickerT = setTimeout(() => ticker.classList.remove("aan"), 1800); };
   const fx = (x, y, tekst, kleur) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${x}px`; e.style.top = `${y}px`; wereld.append(e); setTimeout(() => e.remove(), 950); };
@@ -286,6 +294,7 @@ registreer("gevecht", async (gebiedId, n) => {
       if (titel) ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`);
       if (feest) confetti(feest);
       menu.replaceChildren(...knoppen.filter(Boolean).map(([tekst, actie, hoofd]) => el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: actie })));
+      H.uitslag(knoppen.filter(Boolean));
     },
   };
 

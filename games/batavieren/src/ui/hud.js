@@ -17,17 +17,17 @@ const MAXIKOON = 10;
 const verdeel = (max) => { const n = Math.min(MAXIKOON, Math.ceil(max / 10)); return [n, max / n]; };
 export const harten = (hp, max, k) => { const [n, per] = verdeel(max); return Array.from({ length: n }, (_, i) => hart((hp - i * per) / per, k)).join(""); };
 export const bliksems = (sta, max, k) => { const [n, per] = verdeel(max); return Array.from({ length: n }, (_, i) => px("bliksem", k, sta - i * per >= per / 2 ? {} : { map: { Y: "#5a4a2a" }, cls: "dof" })).join(""); };
-function amfora(level, k) {
+export function amfora(level, k) {
   const top = 3, bodem = AMFORA.length - 2, grens = Math.round(bodem - (bodem - top) * Math.max(0, Math.min(1, level)));
   const rows = AMFORA.map((r, y) => r.replace(/L/g, y >= grens ? (y === grens ? "H" : "L") : "D"));
   return px("", k, { rows, map: { L: "#c8323a", H: "#ff8a7a", D: "#3a2420", w: "#c9b48e" } });
 }
-const kosten = (n, k = 0.8) => Array.from({ length: n }, () => px("bliksem", k)).join("");
+export const kosten = (n, k = 0.8) => Array.from({ length: n }, () => px("bliksem", k)).join("");
 
 // ---------------------------------------------------------------- HUD + knoppen
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)}`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
-const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
+export const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)}`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
+export const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
 
 export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null }) {
   const laag = el("div", `spelhud t-${thema}`);

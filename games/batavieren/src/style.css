@@ -223,13 +223,6 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 
 /* de kaart in het kamp */
 
-/* telefoon: alleen liggend, en dan vult het podium het scherm */
-.draai { display: none; }
-@media (orientation: portrait) and (pointer: coarse) and (max-width: 700px) {
-  .draai { display: flex; position: fixed; inset: 0; z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #1c1210; font: 11px/1.8 PS2P, monospace; color: #e8b830; text-align: center; padding: 30px; }
-  .draai img { width: 64px; height: 64px; image-rendering: pixelated; animation: draai 1.6s ease-in-out infinite; }
-  @keyframes draai { 50% { transform: rotate(-90deg); } }
-}
 @media (orientation: landscape) and (max-height: 520px) {
   .top { display: none; }
   #app { padding: 0 0 20px; }

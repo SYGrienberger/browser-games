@@ -244,3 +244,95 @@ button.lijstrij:hover:not(:disabled) { background: #3a2620; }
 .stage .rangbord { position: absolute; z-index: 5; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px; background: #2a1a15ee; border: 3px solid #2b1b17; border-radius: 4px; box-shadow: 0 0 0 2px #e8b83066; white-space: nowrap; pointer-events: none; }
 .stage .rangbord b { font: 10px PS2P, monospace; color: #e8b830; }
 .stage .rangbord small { font: 7px PS2P, monospace; color: #f3e6cc; }
+
+/* ==========================================================================
+   Staand (telefoon rechtop, html.staand): het beeld bovenin over de hele breedte, alles wat je
+   bedient eronder. Het podium zet --podium-h (hoogte van het beeld). Elk scherm met de vaste
+   indeling werkt zo vanzelf; het gevecht heeft zijn eigen pult (ui/pult.js).
+   ========================================================================== */
+.stage.smal { overflow: hidden; }
+html.staand .wrap > .ui {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: calc(var(--podium-h) - var(--rand) - var(--gat)) auto minmax(0, 1fr) auto !important;
+  grid-template-areas: "links rechts" "rail rail" "paneel paneel" "onder onder" !important; }
+html.staand .ui > .onder { display: flex !important; flex-wrap: wrap; align-items: stretch; align-content: flex-end; }
+html.staand .ui > .onder > .knop { flex: 1 1 40%; }
+html.staand .zone.links, html.staand .zone.rechts { align-self: start; }
+html.staand .zone.rail { flex-direction: row; justify-content: center; align-items: center; }
+html.staand .zone.rail .railknoppen { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+html.staand .zijpaneel { width: 100%; margin: 0; }
+html.staand .stage { box-shadow: 0 6px 24px 4px #000c; }
+
+/* ---- het pult van het gevecht ------------------------------------------------ */
+.pult { display: none; }
+html.staand .stage > .spelhud, html.staand .stage > .stagemenu { display: none; }
+html.staand .stage > .menuknop { left: auto; right: 6px; }
+html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h); bottom: 0; z-index: 24; display: flex; flex-direction: column; gap: var(--gat);
+  padding: var(--gat) max(var(--rand), env(safe-area-inset-right)) max(var(--rand), env(safe-area-inset-bottom)) max(var(--rand), env(safe-area-inset-left));
+  --plaat: linear-gradient(#3a2620, #2a1a15); --kb: linear-gradient(#64402c, #4a2e22); --accent: var(--goud); color: var(--perkament); }
+.pult.pt-vaandel { --plaat: linear-gradient(#5a1a1e, #3a1012); --kb: linear-gradient(#cc343c, #9a242c); }
+.pult.pt-hout { --plaat: linear-gradient(#5a3a22, #3e2716); --kb: repeating-linear-gradient(0deg, #7a4e2e 0 6px, #6a4126 6px 7px); }
+/* de stand */
+.pstand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; padding: 7px 8px; background: var(--plaat); border: 3px solid var(--donker); border-radius: 10px; box-shadow: inset 0 0 0 1px #e8b83044; }
+.pkant { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.pkant.b { flex-direction: row-reverse; }
+.pportret { width: 38px; height: 38px; flex: none; border-radius: 50%; background: #6a8a4a; border: 2px solid var(--goud); image-rendering: pixelated; }
+.ptekst { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pkant.b .ptekst { align-items: flex-end; }
+.pnaam { font: calc(var(--pix) * 0.85) PS2P, monospace; color: var(--goud); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* een balk: icoon, en een gevulde balk met het getal erin; bij de ander loopt hij van rechts */
+.pbalk2 { display: flex; align-items: center; gap: 3px; width: 100%; }
+.pkant.b .pbalk2 { flex-direction: row-reverse; }
+.pbalk2 > .px { flex: none; }
+.pbalk2 > div { position: relative; flex: 1; height: 15px; background: #1a100c; border: 2px solid #0e0806; border-radius: 4px; overflow: hidden; }
+.pbalk2 i { position: absolute; left: 0; top: 0; bottom: 0; transition: width 0.35s; }
+.pkant.b .pbalk2 i { left: auto; right: 0; }
+.pbalk2.hp i { background: linear-gradient(#ff6a5a, #c8323a 60%, #8a1e24); }
+.pbalk2.sta i { background: linear-gradient(#ffe27a, #e8b830 60%, #a87a18); }
+.pbalk2.hp.laag i { animation: knipper 0.6s infinite alternate; }
+.pbalk2 .nr { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 11px/1 system-ui, sans-serif; font-style: normal; color: #fff; text-shadow: 1px 1px 0 #000, -1px 0 0 #000; }
+.pbalk2 .nr small { opacity: 0.75; font-size: 9px; }
+.pbalk2 .nr.min { animation: flitsrood 0.6s; } .pbalk2 .nr.plus { animation: flitsgroen 0.6s; }
+@keyframes flitsrood { 30% { color: #ff4a3a; transform: scale(1.25); } }
+@keyframes flitsgroen { 30% { color: #7fdc6a; transform: scale(1.25); } }
+/* het publiek */
+.ppubliek { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.ppubliek small { font: calc(var(--pix) * 0.8) PS2P, monospace; color: #c9b48e; flex: none; }
+.pmeter { flex: 1; display: flex; align-items: center; gap: 6px; }
+.pmeter span { line-height: 0; }
+.pbalk { position: relative; flex: 1; height: 10px; background: #2b1b17; border: 2px solid #1a100c; border-radius: 5px; }
+.pbalk::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #c9b48e; }
+.pbalk i { position: absolute; top: 0; bottom: 0; background: #5fbf5a; border-radius: 3px; transition: left 0.3s, right 0.3s; }
+.ppubliek.vol .pbalk { box-shadow: 0 0 10px #e8b830; }
+/* de knoppen */
+.pknoppen { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: var(--gat); }
+.pbesturing { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pult .knop { --knop: clamp(42px, 12.5vw, 54px); }
+.pult.wacht .pknoppen { opacity: 0.55; }
+.wrap:has(> .stage.verborgen) .pult .pknoppen { opacity: 0.3; pointer-events: none; }
+/* links: lopen en rennen, als een kruis op een plaatje */
+.pkruis { display: grid; grid-template-columns: repeat(2, var(--knop)); gap: 7px 9px; padding: 9px; background: var(--plaat); border: 3px solid var(--donker); border-radius: 18px; box-shadow: inset 0 0 0 1px #e8b83044; }
+.pkruis .p-renterug, .pkruis .p-renvooruit { min-height: calc(var(--knop) * 0.7); }
+.pkruis .p-renterug > .px, .pkruis .p-renvooruit > .px { height: calc(var(--knop) * 0.3); }
+.pkruis .p-terug, .pkruis .p-vooruit { width: auto; min-height: var(--knop); padding: 0; }
+/* rechts: de aanvallen, schuin oplopend zoals de knoppen op een spelcomputer */
+.paanval { display: flex; align-items: flex-end; gap: 4px; padding-top: 30px; }
+.pult .knop.rond { --kb: radial-gradient(circle at 35% 30%, #e85860, #a42a32 70%); width: clamp(50px, 16.5vw, 74px); height: clamp(50px, 16.5vw, 74px); min-width: 0; padding: 0; border-radius: 50%; border-color: #3a0e10; color: #fff; }
+.pult.pt-hout .knop.rond { --kb: radial-gradient(circle at 35% 30%, #a8743e, #6a4426 70%); border-color: #2b1b17; }
+.pult .knop.rond > span { align-items: center; gap: 4px; font-size: calc(var(--pix) * 0.78); }
+.pult .knop.rond small { font: 700 11px system-ui, sans-serif; display: flex; align-items: center; gap: 1px; }
+.pult .knop.rond.p-normaal { transform: translateY(-15px); }
+.pult .knop.rond.p-zwaar { transform: translateY(-30px); }
+.pult .knop.rond.p-normaal:active:not(:disabled) { transform: translateY(-13px); }
+.pult .knop.rond.p-zwaar:active:not(:disabled) { transform: translateY(-28px); }
+/* onder: de rest, als de pilknoppen van een spelcomputer */
+.poverig { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pult .knop.pil { flex-direction: column; gap: 3px; padding: 5px 2px; border-radius: 14px; min-width: 0; min-height: var(--knop); }
+.pult .knop.pil > .px { height: calc(var(--knop) * 0.32); }
+.pult .knop.pil > span { align-items: center; font-size: calc(var(--pix) * 0.72); }
+.pult .knop.pil small { font: 600 10px system-ui, sans-serif; display: flex; align-items: center; gap: 1px; white-space: nowrap; }
+.pult .knop small .px, .pult .knop small img { height: 11px; width: auto; }
+.puitslag { display: flex; flex-direction: column; gap: 10px; justify-content: center; flex: 1; }
+.puitslag .knop { min-height: 58px; justify-content: center; font-size: 11px; }
+html.staand .ui > .onder > .knop.hoofd { flex-basis: 100%; }
+@media (max-width: 340px) { .pkruis { padding: 6px; gap: 5px 6px; } .paanval { gap: 1px; } .pbesturing { gap: 4px; } .pult .knop.rond > span { font-size: 6px; } .pult .knop.rond small { font-size: 9px; } }
