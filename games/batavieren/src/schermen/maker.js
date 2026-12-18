@@ -6,6 +6,7 @@ import { lookVan } from "../kern/podium.js";
 import { SKINS, LENGTE, BUIK, SCHOUDERS, HAIRCOLORS, LAYERS, POSES, buildFigure, applyPose, makeRenderer, cm } from "../spel/figuur.js";
 import { vulAan, uitrustingLook } from "../spel/winkel.js";
 import { PROLOOG } from "../data/verhaal.js";
+import { knop, keuzes as kiesUit, stalen as kleurUit, tabs as tabbladen } from "../ui/onderdelen.js";
 
 export const NAMEN = ["Brinno", "Civilis", "Verax", "Flavus", "Gannascus", "Chariovalda", "Hrodo", "Hulda", "Wigbert", "Sjoerd"];
 export const nieuwKarakter = () => ({ naam: NAMEN[rnd(NAMEN.length)], huid: 2, lengte: 1, buik: 1, schouders: 1, kapsel: "knot", haarkleur: 3, baard: "kort" });
@@ -24,13 +25,14 @@ registreer("maker", (opts = {}) => {
   canvas.onpointerup = () => (drag = null);
 
   const sec = (t, ...k) => el("div", { className: "sec" }, el("b", { textContent: t.toUpperCase() }), ...k);
-  const keuzes = (lijst, key, label) => el("div", { className: "chips" }, ...lijst.map((v, i) => { const id = v.id ?? i; return el("button", { textContent: label(v), className: ch[key] === id ? "on" : "", onclick: () => { ch[key] = id; teken(); } }); }));
-  const stalen = (kleuren, key) => el("div", { className: "chips" }, ...kleuren.map((c, i) => { const b = el("button", { className: "sw" + (ch[key] === i ? " on" : ""), title: `Kleur ${i + 1}`, onclick: () => { ch[key] = i; teken(); } }); b.style.background = c; return b; }));
+  const kies = (key) => (id) => { ch[key] = id; teken(); };
+  const keuzes = (lijst, key, label) => kiesUit(lijst.map((v, i) => [v.id ?? i, label(v)]), ch[key], kies(key));
+  const stalen = (kleuren, key) => kleurUit(kleuren, ch[key], kies(key));
   let tab = "lichaam";
   const panel = el("div", { className: "panel" });
   function teken() {
     const naam = el("input", { className: "naam", value: ch.naam, maxLength: 16, placeholder: "Naam", oninput: () => { ch.naam = naam.value.trim(); bord.textContent = (ch.naam || "?").toUpperCase(); } });
-    const tabs = el("div", { className: "tabs" }, ...[["lichaam", "Lichaam"], ["haar", "Haar & baard"]].map(([id, t]) => el("button", { textContent: t, className: tab === id ? "on" : "", onclick: () => { tab = id; teken(); } })));
+    const tabs = tabbladen([["lichaam", "Lichaam"], ["haar", "Haar & baard"]], tab, (t) => { tab = t; teken(); });
     const kapsels = Object.entries(LAYERS.haar.items).map(([id, it]) => ({ id, naam: it.naam }));
     const baarden = Object.entries(LAYERS.baard.items).map(([id, it]) => ({ id, naam: it.naam }));
     const inhoud = tab === "lichaam"
@@ -38,10 +40,10 @@ registreer("maker", (opts = {}) => {
       : [sec("Kapsel", keuzes(kapsels, "kapsel", (o) => o.naam)), sec("Haarkleur", stalen(HAIRCOLORS, "haarkleur")), sec("Baard", keuzes(baarden, "baard", (o) => o.naam))];
     panel.replaceChildren(...[P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
       el("div", { className: "row makeracties" },
-        el("button", { className: "hoofd", textContent: P ? "Dit ben ik" : "Klaar ⚔", onclick: klaar }),
-        el("button", { textContent: "🎲 Willekeurig", onclick: () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); } }),
-        P ? null : el("button", { textContent: kleding ? "Zonder kleding" : "Met uitrusting", onclick: () => { kleding = !kleding; teken(); } }),
-        save?.ch && !P ? el("button", { textContent: "Annuleren", onclick: () => ga("kamp") }) : null)].filter(Boolean));
+        knop(P ? "Dit ben ik" : "Klaar", klaar, { hoofd: true, icoon: "zwaard" }),
+        knop("Willekeurig", () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); }, { icoon: "dobbel" }),
+        P ? null : knop(kleding ? "Zonder kleding" : "Met uitrusting", () => { kleding = !kleding; teken(); }),
+        save?.ch && !P ? knop("Annuleren", () => ga("kamp")) : null)].filter(Boolean));
     bouw();
   }
   function klaar() {

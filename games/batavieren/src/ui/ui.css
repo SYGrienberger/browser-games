@@ -4,8 +4,9 @@
    telefoon groot genoeg voor je duim en op een computer niet te groot.
    Nieuwe onderdelen: gebruik de variabelen hieronder, dan past het er vanzelf bij.
    ========================================================================== */
-.wrap {
-  container-type: size;
+/* de maten gelden overal (ook in Meer en het menu); binnen het podium meten ze naar het podium */
+.wrap { container-type: size; }
+:root {
   --knop: clamp(38px, 11.5cqh, 54px);       /* hoogte (en breedte) van een knop */
   --pix: clamp(8px, 2.5cqh, 11px);          /* pixelletters (Press Start 2P) */
   --tekst: clamp(12px, 3.5cqh, 15px);       /* gewone tekst */
@@ -216,3 +217,30 @@ html.app .maker button { min-height: 42px; }
 /* de knoppen van de maker blijven altijd onderin het paneel staan */
 .maker .makeracties { position: sticky; bottom: 0; z-index: 2; margin-top: 10px; padding: 8px 0; background: #2a1a15; border-top: 2px solid #3a2620; flex-wrap: wrap; gap: 6px; }
 html.app .maker .chips button.sw { width: 42px; height: 42px; }
+
+/* ---- lijstrij (onderdelen.js: lijstrij) ------------------------------------- */
+.lijstrij { display: flex; align-items: center; gap: calc(var(--gat) * 1.4); width: 100%; text-align: left; background: none; border: 0; border-top: 1px dashed #4a2e22; border-radius: 0; box-shadow: none; padding: calc(var(--gat) * 1.1) 2px; font: var(--tekst) system-ui, sans-serif; color: var(--perkament); }
+button.lijstrij:hover:not(:disabled) { background: #3a2620; }
+.lijstrij:first-child { border-top: 0; }
+.lijstrij .voor { width: calc(var(--knop) * 0.72); height: calc(var(--knop) * 0.72); flex: none; display: grid; place-items: center; background: #4a2e22; border: 2px solid var(--donker); border-radius: 50%; box-shadow: inset 0 0 0 1px #e8b83066; overflow: hidden; }
+.lijstrij .voor .px { height: 56%; width: auto; image-rendering: pixelated; }
+.lijstrij .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lijstrij .tx b { font: var(--pix)/1.3 PS2P, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lijstrij .tx small { color: #c9b48e; font-size: calc(var(--tekst) * 0.88); }
+.lijstrij .na { flex: none; color: var(--goud); font-size: calc(var(--tekst) * 1.4); }
+.knop.gevaar { --kb: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
+.meerrij .voor .px { height: 50%; }
+
+/* ---- ranglijst (schermen/ranglijst.js) --------------------------------------- */
+.rangrij .voor { background: #6a8a4a; }
+.rangportret { width: 100%; height: 100%; image-rendering: pixelated; }
+.rangrij.on { background: #4a2e22; box-shadow: inset 4px 0 var(--goud); }
+.rangrij.mijn .tx b { color: var(--goud); }
+.rangrij .na { font: calc(var(--tekst) * 0.85) system-ui, sans-serif; color: #c9b48e; }
+.rangrij .nuactief { color: #7fdc6a; font-weight: 700; }
+.rangrij .nuactief::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.35em; border-radius: 50%; background: #5fbf5a; box-shadow: 0 0 6px #5fbf5a; animation: puls 1.6s infinite; }
+@keyframes puls { 50% { opacity: 0.35; } }
+.rangscheiding { margin: var(--gat) 0 0; padding-top: var(--gat); border-top: 2px solid #4a2e22; font: var(--pix) PS2P, monospace; color: var(--goud); text-align: center; }
+.stage .rangbord { position: absolute; z-index: 5; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px; background: #2a1a15ee; border: 3px solid #2b1b17; border-radius: 4px; box-shadow: 0 0 0 2px #e8b83066; white-space: nowrap; pointer-events: none; }
+.stage .rangbord b { font: 10px PS2P, monospace; color: #e8b830; }
+.stage .rangbord small { font: 7px PS2P, monospace; color: #f3e6cc; }

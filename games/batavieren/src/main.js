@@ -2,7 +2,7 @@
 //   kern/      router (schermen), opslag + exportcode, instellingen, geluid, podium, verteller
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
-//   schermen/  titel, proloog, maker, kamp, winkel, reis (kaart), gevecht, meer
+//   schermen/  titel, proloog, maker, kamp, winkel, reis (kaart), gevecht, meer, ranglijst
 //   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, ui.css), pixel-iconen, HUD, strijder
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
@@ -18,6 +18,7 @@ import "./schermen/winkel.js";
 import "./schermen/reis.js";
 import "./schermen/gevecht.js";
 import "./schermen/meer.js";
+import "./schermen/ranglijst.js";
 
 // een nieuwere voortgang van de server (of een ingevoerde code): toon het opnieuw
 bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
@@ -25,7 +26,7 @@ bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
-// &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder)
+// &ranglijst, &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder)
 const q = new URLSearchParams(location.search);
 if (DEMO) {
   const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : 4;
@@ -40,6 +41,7 @@ if (DEMO) {
   if (q.has("kaart")) ga("reis");
   else if (q.has("verhaal")) ga("proloog");
   else if (q.has("meer")) ga("meer", "kamp");
+  else if (q.has("ranglijst")) ga("ranglijst");
   else if (q.has("bos")) ga("gevecht", "woud", 0);
   else if (q.has("woud") && !q.has("kamp")) ga("gevecht", "woud", woud);
   else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));

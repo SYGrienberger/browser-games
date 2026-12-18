@@ -11,6 +11,7 @@
 //   plek                het gebied waar je bent (kaart en kamp)
 //   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
 import { vulAan } from "../spel/winkel.js";
+import { instelling } from "./instellingen.js";
 
 const KEY = "arena.v1";
 const CODE_KEY = "arena.code";
@@ -100,7 +101,7 @@ export const wolk = {
     if (DEMO || !save) return;
     if (!wolk.code()) return wolk.maakCode();
     wolk.status = "bezig";
-    try { await api("spel", { methode: "PUT", code: wolk.code(), data: { data: save } }); wolk.status = "ok"; }
+    try { await api("spel", { methode: "PUT", code: wolk.code(), data: { data: save, lijst: instelling("ranglijst") } }); wolk.status = "ok"; }
     catch (e) { wolk.status = "offline"; throw e; }
   },
 
@@ -129,6 +130,20 @@ export const wolk = {
     return s;
   },
 };
+
+// ------------------------------------------------------------------ de ranglijst (worker/index.js)
+
+// Je publieke id op de ranglijst: een hash van het eerste deel van je code (zoals de server hem maakt).
+export async function mijnPid() {
+  const id = wolk.code()?.split(".")[0]; if (!id || !crypto.subtle) return null;
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`batavier:${id}`));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+}
+// soort: "sterk" (meeste overwinningen) of "actief" (laatst gespeeld) → { spelers, ik, totaal, actief, nu }
+export async function haalRanglijst(soort = "sterk") {
+  const ik = await mijnPid();
+  return api(`ranglijst?soort=${soort}${ik ? `&ik=${ik}` : ""}`);
+}
 
 function vervang(s) {
   save = s;

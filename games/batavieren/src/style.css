@@ -280,11 +280,11 @@ input.naam { font: 14px PS2P, monospace; width: 100%; padding: 10px 12px; backgr
 .meerrij { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px dashed #4a2e22; border-radius: 0; box-shadow: none; padding: 12px 2px; font: 14px system-ui, sans-serif; color: #f3e6cc; }
 .romeins > .meerrij:first-of-type, .romeins h2 + .meerrij { border-top: 0; }
 button.meerrij:hover:not(:disabled) { background: #3a2620; }
-.meerrij .ico { width: 32px; height: 32px; flex: none; display: grid; place-items: center; font-size: 16px; background: #4a2e22; border: 2px solid #2b1b17; border-radius: 50%; box-shadow: inset 0 0 0 1px #e8b83066; }
+.meerrij .voor { width: 32px; height: 32px; flex: none; display: grid; place-items: center; font-size: 16px; background: #4a2e22; border: 2px solid #2b1b17; border-radius: 50%; box-shadow: inset 0 0 0 1px #e8b83066; }
 .meerrij .tx { flex: 1; display: flex; flex-direction: column; }
 .meerrij .tx b { font: 9px PS2P, monospace; margin-bottom: 4px; }
 .meerrij .tx small { color: #c9b48e; font-size: 12px; }
-.meerrij .pijl { font-size: 22px; color: #e8b830; }
+.meerrij .na { font-size: 22px; color: #e8b830; }
 .code { display: flex; gap: 8px; align-items: stretch; }
 .code code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 11px/1.6 ui-monospace, monospace; color: #2b1b17; background: linear-gradient(#f3e6cc, #e4d4b0); border: 2px solid #2b1b17; border-radius: 3px; padding: 8px 10px; user-select: all; }
 button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px; font: 13px system-ui, sans-serif; color: #e8b830; text-decoration: underline; }

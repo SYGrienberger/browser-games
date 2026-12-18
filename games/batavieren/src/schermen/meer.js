@@ -7,6 +7,7 @@ import { instelling, zet, tril } from "../kern/instellingen.js";
 import { portret, lookSpeler } from "../kern/podium.js";
 import { GEBIEDEN } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
+import { knop, lijstrij, schakelaar, icoon } from "../ui/onderdelen.js";
 
 const UITLEG = [
   ["Gebieden en kampen", "Elk gebied op de kaart heeft een eigen kamp met een smid, een kleermaakster, een restaurant (nog dicht) en training, en een verhaal van vier mensen: drie uitdagers en een baas. Versla de baas en er gaat een nieuw gebied open."],
@@ -29,11 +30,11 @@ registreerPaneel("meer", ({ sluit }) => maakMeer({ terug: sluit, venster: true }
 function maakMeer({ terug, venster = false }) {
   const pagina = el("div", { className: "meer" });
   const kop = el("div", { className: "meerkop" },
-    el("button", { className: "terugknop", textContent: "← Terug", onclick: terug }),
+    knop("Terug", terug, { icoon: "terug", klas: "terugknop" }),
     el("div", { className: "vaandelkop", textContent: "MEER" }));
   pagina.append(kop);
   const blok = (titel, ...k) => el("section", { className: "romeins" }, titel ? el("h2", { textContent: titel }) : null, ...k);
-  const rij = (icoon, tekst, sub, actie) => el("button", { className: "meerrij", onclick: actie }, el("span", { className: "ico", textContent: icoon }), el("span", { className: "tx" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null), el("span", { className: "pijl", textContent: "›" }));
+  const rij = (ic, tekst, sub, actie) => lijstrij({ voor: icoon(ic, 2), tekst, sub, na: "›", onclick: actie, klas: "meerrij" });
 
   // ---- je strijder
   if (save?.ch) {
@@ -45,7 +46,7 @@ function maakMeer({ terug, venster = false }) {
       el("div", {}, el("b", { textContent: save.ch.naam }),
         el("div", { innerHTML: `<span class="goud">${save.goud}</span> sestertii · ${save.winst} gewonnen · ${save.verlies} verloren` }),
         el("small", { textContent: `Gebieden: ${gebieden}` }))),
-      venster ? null : rij("🪞", "Uiterlijk aanpassen", "Naam, lichaam, haar en baard", () => ga("maker"))));
+      venster ? null : rij("gezicht", "Uiterlijk aanpassen", "Naam, lichaam, haar en baard", () => ga("maker"))));
   }
 
   // ---- exportcode
@@ -53,19 +54,20 @@ function maakMeer({ terug, venster = false }) {
   const meld = (t, fout = false) => { melding.textContent = t; melding.classList.toggle("fout", fout); };
   const toonCode = () => {
     const c = wolk.code();
-    if (c) codeVak.replaceChildren(el("code", { textContent: c }), el("button", { className: "hoofd", textContent: "Kopiëren", onclick: async () => { try { await navigator.clipboard.writeText(c); meld("Gekopieerd! Bewaar hem goed."); } catch { meld("Selecteer de code en kopieer hem zelf."); } } }));
-    else if (save?.ch) codeVak.replaceChildren(el("button", { className: "hoofd", textContent: "Maak mijn code", onclick: async (e) => { e.target.disabled = true; try { await wolk.maakCode(); toonCode(); meld("Je voortgang wordt nu ook online bewaard."); } catch { e.target.disabled = false; meld("Geen verbinding. Probeer het later nog eens.", true); } } }));
+    if (c) codeVak.replaceChildren(el("code", { textContent: c }), knop("Kopiëren", async () => { try { await navigator.clipboard.writeText(c); meld("Gekopieerd! Bewaar hem goed."); } catch { meld("Selecteer de code en kopieer hem zelf."); } }, { hoofd: true, icoon: "kopie" }));
+    else if (save?.ch) codeVak.replaceChildren(knop("Maak mijn code", async (e) => { const b = e.currentTarget; b.disabled = true; try { await wolk.maakCode(); toonCode(); meld("Je voortgang wordt nu ook online bewaard."); } catch { b.disabled = false; meld("Geen verbinding. Probeer het later nog eens.", true); } }, { hoofd: true }));
     else codeVak.replaceChildren(el("p", { textContent: "Begin eerst een verhaal; daarna krijg je hier je code." }));
   };
   toonCode();
   const invoer = el("input", { className: "codeinvoer", placeholder: "Plak hier je code", spellcheck: false, autocomplete: "off" });
-  const invoeren = el("div", { className: "invoeren verborgen" }, invoer, el("button", { className: "hoofd", textContent: "Laden", onclick: async (e) => {
+  const invoeren = el("div", { className: "invoeren verborgen" }, invoer, knop("Laden", async (e) => {
+    const b = e.currentTarget;
     if (!leesCode(invoer.value)) return meld("Dat is geen geldige code.", true);
     if (save?.ch && !confirm(`Je huidige strijder (${save.ch.naam}) wordt vervangen. Doorgaan?`)) return;
-    e.target.disabled = true;
+    b.disabled = true;
     try { const s = await wolk.importeer(invoer.value); meld(`Welkom terug, ${s.ch.naam}!`); setTimeout(() => ga("kamp"), 700); }
-    catch (err) { e.target.disabled = false; meld(err.message, true); }
-  } }));
+    catch (err) { b.disabled = false; meld(err.message, true); }
+  }, { hoofd: true }));
   pagina.append(blok("EXPORTCODE",
     el("p", { textContent: "Je voortgang staat op dit apparaat en online. Met deze code speel je verder op een ander apparaat." }),
     codeVak,
@@ -73,23 +75,19 @@ function maakMeer({ terug, venster = false }) {
     invoeren, melding));
 
   // ---- instellingen
-  const schakel = (k, icoon, tekst, sub) => {
-    const s = el("button", { className: `schakel${instelling(k) ? " aan" : ""}`, role: "switch", ariaChecked: String(instelling(k)), onclick: () => {
-      zet(k, !instelling(k)); s.classList.toggle("aan", instelling(k)); s.ariaChecked = String(instelling(k));
-      if (k === "trillen") tril(40);
-    } }, el("i"));
-    return el("div", { className: "meerrij" }, el("span", { className: "ico", textContent: icoon }), el("span", { className: "tx" }, el("b", { textContent: tekst }), el("small", { textContent: sub })), s);
-  };
+  const schakel = (k, ic, tekst, sub) => lijstrij({ voor: icoon(ic, 2), tekst, sub, klas: "meerrij",
+    na: schakelaar(() => instelling(k), (v) => { zet(k, v); if (k === "trillen") tril(40); if (k === "ranglijst") wolk.later(); }) });
   pagina.append(blok("INSTELLINGEN",
-    schakel("geluid", "🔊", "Geluid", "Klappen, publiek en sfeer"),
-    schakel("stemmen", "🗣", "Stemmen", "De verteller en de personages"),
-    schakel("trillen", "📳", "Trillen", "Als je geraakt wordt (telefoon)")));
+    schakel("geluid", "geluid", "Geluid", "Klappen, publiek en sfeer"),
+    schakel("stemmen", "roep", "Stemmen", "De verteller en de personages"),
+    schakel("trillen", "tril", "Trillen", "Als je geraakt wordt (telefoon)"),
+    schakel("ranglijst", "lauwer", "Op de ranglijst", "Anderen zien je naam, je strijder en je overwinningen")));
 
   // ---- uitleg en opnieuw beginnen
   const uitleg = el("div", { className: "uitleg verborgen", innerHTML: UITLEG.map(([t, u]) => `<p><b>${esc(t)}</b>${esc(u)}</p>`).join("") });
   pagina.append(blok("SPEL",
-    rij("📜", "Uitleg", "Hoe werkt een gevecht?", () => uitleg.classList.toggle("verborgen")), uitleg,
-    save?.ch ? rij("🔥", "Opnieuw beginnen", "Nieuwe strijder op dit apparaat", () => {
+    rij("rol", "Uitleg", "Hoe werkt een gevecht?", () => uitleg.classList.toggle("verborgen")), uitleg,
+    save?.ch ? rij("vuur", "Opnieuw beginnen", "Nieuwe strijder op dit apparaat", () => {
       if (!confirm("Weet je het zeker? Je strijder op dit apparaat verdwijnt. Heb je je exportcode bewaard, dan kun je hem later nog terughalen.")) return;
       wis(); ga("titel");
     }) : null));

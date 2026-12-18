@@ -24,7 +24,7 @@ registreer("titel", () => {
     figs = [figuur(stage, lookTegen(STAD[2]), 470, -35)];
     menu.push(knop("Nieuw verhaal", () => ga("proloog"), { hoofd: true, icoon: "rol" }));
   }
-  menu.push(knop("Meer", () => ga("meer", "titel"), { icoon: "meer" }));
+  menu.push(knop("Ranglijst", () => ga("ranglijst", "titel"), { icoon: "lauwer" }), knop("Meer", () => ga("meer", "titel"), { icoon: "meer" }));
   zet(ui.onder, menu);
   app().replaceChildren(wrap);
   startLoop(() => figs);

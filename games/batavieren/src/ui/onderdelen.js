@@ -38,8 +38,33 @@ export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "
 }
 export const terugKnop = (onclick, titel = "Terug") => knop("", onclick, { icoon: "terug", titel, klas: "terug" });
 
-// Tabbladen in een paneel of venster: lijst [[id, tekst], …]; kies(id) bij klikken.
-export const tabs = (lijst, actief, kies) => el("div", { className: "tabs" }, ...lijst.map(([id, t]) => el("button", { textContent: t, className: id === actief ? "on" : "", onclick: () => kies(id) })));
+// Een rij keuzeknoppen waarvan er één aan staat: lijst [[id, tekst], …] of [{ id, tekst, titel }];
+// kies(id) bij klikken. tabs() is hetzelfde, als tabbladen bovenin een paneel of venster.
+const alsKeuze = (k) => (Array.isArray(k) ? { id: k[0], tekst: k[1] } : k);
+export const keuzes = (lijst, actief, kies, klas = "chips") => el("div", { className: klas }, ...lijst.map(alsKeuze).map(({ id, tekst, titel }) =>
+  el("button", { textContent: tekst, title: titel ?? "", className: id === actief ? "on" : "", onclick: () => kies(id) })));
+export const tabs = (lijst, actief, kies) => keuzes(lijst, actief, kies, "tabs");
+
+// Kleurstalen: vierkantjes in een kleur. waarde(kleur, i) is wat kies() krijgt (standaard de index).
+export const stalen = (kleuren, actief, kies, waarde = (c, i) => i) => el("div", { className: "chips" }, ...kleuren.map((c, i) => {
+  const w = waarde(c, i), b = el("button", { className: "sw" + (w === actief ? " on" : ""), title: `Kleur ${i + 1}`, onclick: () => kies(w) });
+  b.style.background = c; return b;
+}));
+
+// Een schuifje aan/uit. lees() geeft de stand, zet(v) verandert hem.
+export function schakelaar(lees, zet, titel = "") {
+  const s = el("button", { className: "schakel", role: "switch", title: titel, onclick: async () => { await zet(!lees()); bij(); } }, el("i"));
+  const bij = () => { s.classList.toggle("aan", !!lees()); s.ariaChecked = String(!!lees()); };
+  bij(); return s;
+}
+
+// Een rij in een lijst (meer-scherm, ranglijst …): iets ervoor (icoon, plaatje), een titel met een
+// regel eronder en iets erachter (pijl, schakelaar, tijd). Met onclick is het een knop.
+//   lijstrij({ voor: icoon("rol"), tekst: "Uitleg", sub: "Hoe werkt het?", na: "›", onclick })
+export function lijstrij({ voor = null, tekst, sub = null, na = null, onclick = null, klas = "", titel = "" }) {
+  const kids = [voor ? el("span", { className: "voor" }, voor) : null, el("span", { className: "tx" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null), na != null ? el("span", { className: "na" }, na) : null];
+  return el(onclick ? "button" : "div", { className: `lijstrij ${klas}`.trim(), title: titel, ...(onclick ? { onclick } : {}) }, ...kids);
+}
 
 // De rail: afdelingen onder elkaar met een icoon, rechts in beeld. lijst: [{ id, kort, naam, icoon }]
 export const rail = (lijst, actief, kies) => el("nav", { className: "railknoppen" }, ...lijst.map((a) =>

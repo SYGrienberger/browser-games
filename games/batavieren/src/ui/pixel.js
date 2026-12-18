@@ -49,6 +49,12 @@ export const ICON = {
   onder: ["KKKKKKKK", "KCCCCCCK", "KCCCCCCK", "KCCKKCCK", "KCcKKCcK", "KCCKKCCK", "KCcKKCcK", "KKKKKKKK"],
   schoenen: ["..KKKK....", "..KBBK....", "..KBBK....", "..KBBK....", "..KBBBKKK.", "..KBBBBBBK", "..KbbbbbbK", "..KKKKKKKK"],
   mantel: ["...KKKK...", "..KRGGRK..", ".KRRRRRRK.", ".KRRRRRRK.", "KRRRRRRrRK", "KRRRRRRrRK", "KRrRRRRrRK", "KKKKKKKKKK"],
+  lauwer: ["..K....K..", ".KCK..KCK.", "KCcK..KcCK", "KCCK..KCCK", "KcCK..KCcK", ".KCCKKCCK.", "..KCRRCK..", "...KRRK...", "..KRKKRK.."],
+  vuur: ["....K....", "...KRK...", "...KRRK..", "..KRYRK..", ".KRRYYRK.", ".KRYYYRK.", "KRYYWYYRK", "KRYWWWYRK", ".KRYYYRK.", "..KKKKK.."],
+  geluid: ["....K.....", "...KWK..K.", "KKKWWK...K", "KWWWWK.K.K", "KWWWWK.K.K", "KKKWWK...K", "...KWK..K.", "....K....."],
+  tril: ["..KKKKK..", "K.KWWWK.K", "K.KWWWK.K", "..KWWWK..", "K.KWWWK.K", "K.KWWWK.K", "..KKMKK..", "..KKKKK.."],
+  dobbel: ["KKKKKKK", "KWWWWWK", "KWKWWWK", "KWWKWWK", "KWWWKWK", "KWWWWWK", "KKKKKKK"],
+  kopie: ["KKKKK...", "KWWWK...", "KWKKKKKK", "KWKWWWWK", "KKKWWWWK", "..KWWWWK", "..KWWWWK", "..KKKKKK"],
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

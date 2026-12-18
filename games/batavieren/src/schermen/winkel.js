@@ -11,7 +11,7 @@ import { PATTERNS } from "../spel/figuur.js";
 import { ITEM, TABS, VERF, inWinkel, heelAan, kapot, reparatiePrijs, repareer } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
-import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip } from "../ui/onderdelen.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes } from "../ui/onderdelen.js";
 import { itemStats, strijderStats } from "../ui/stats.js";
 import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
@@ -132,10 +132,10 @@ registreer("winkel", (gebiedId, soort) => {
   // gratis verven: elk ding dat je aan hebt uit deze winkel met een kleur
   function verf() {
     const rij = (label, key, lijst = VERF) => el("div", { className: "verfrij" }, el("span", { textContent: label }),
-      el("div", { className: "chips" }, ...lijst.map((c) => { const b = el("button", { className: "sw" + (save.verf[key] === c ? " on" : ""), title: c, onclick: () => { save.verf[key] = c; bewaar(); herbouw(); teken(); } }); b.style.background = c; return b; })));
+      stalen(lijst, save.verf[key], (c) => { save.verf[key] = c; bewaar(); herbouw(); teken(); }, (c) => c));
     const blokken = TABS[soort].map((a) => ITEM[save.aan[a.id === "leden" ? "armen" : a.id]]).filter((it, i, l) => it?.kleur && l.indexOf(it) === i).map((it) => {
       const rijen = it.kleur === "boven" ? [rij("Stof", "boven"), rij("Rand", "trim")] : it.kleur === "schild" ? [rij("Kleur 1", "schild"), rij("Kleur 2", "schild2"),
-        el("div", { className: "verfrij" }, el("span", { textContent: "Patroon" }), el("div", { className: "chips" }, ...PATTERNS.map((p) => el("button", { textContent: p, className: save.verf.patroon === p ? "on" : "", onclick: () => { save.verf.patroon = p; bewaar(); herbouw(); teken(); } }))))] : [rij("Kleur", it.kleur)];
+        el("div", { className: "verfrij" }, el("span", { textContent: "Patroon" }), keuzes(PATTERNS.map((p) => [p, p]), save.verf.patroon, (p) => { save.verf.patroon = p; bewaar(); herbouw(); teken(); }))] : [rij("Kleur", it.kleur)];
       return el("div", { className: "verf" }, el("b", { textContent: it.naam }), ...rijen);
     });
     return blokken.length ? blokken : el("p", { className: "hint", textContent: "Je draagt nog niks uit deze winkel dat je kunt verven." });

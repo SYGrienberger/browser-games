@@ -25,7 +25,7 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `kaart.js`: plekken en paden op `/bg/kaart.webp`.
   - `verhaal.js`: alle verteltekst. Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst.
   - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug.
-- `src/schermen/`: titel, proloog, maker, kamp, winkel, reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag) en meer.
+- `src/schermen/`: titel, proloog, maker, kamp, winkel, reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag), meer en ranglijst.
 
 ### De UI: één vaste indeling
 
@@ -42,14 +42,14 @@ Een scherm vult ze met onderdelen: `zet(ui.links, terugKnop(…), titelbord("ARM
 **Als app op een telefoon of tablet** (`kern/app.js`): geen kop, het spel vult het hele scherm (het beeld past erin; ernaast een vage versie van de achtergrond, waar de knoppen staan) en de eerste tik zet het op volledig scherm (Android). Op een iPhone kan dat niet vanuit Safari: daar zet je het op je beginscherm (`public/manifest.webmanifest`, `display: fullscreen`), dan start het zonder balken. Het menu heeft een schakelaar Volledig scherm.
 
 - `src/ui/`: bouwstenen voor schermen.
-  - `onderdelen.js`: de indeling (`indeling`, `zet`) en de onderdelen: `knop()` (met pixel-icoon en kleine tekst eronder), `terugKnop()`, `titelbord()`, `geld()` (munt met bedrag; werkt zichzelf bij en laat +/− zien), `chip()`, `rail()`, `tabs()`, `zijpaneel()`, `venster()`, `balk()` (een rij met een balkje), `zweef()` (zwevende tekst) en `bordje()`.
+  - `onderdelen.js`: de indeling (`indeling`, `zet`) en de onderdelen: `knop()` (met pixel-icoon en kleine tekst eronder), `terugKnop()`, `titelbord()`, `geld()` (munt met bedrag; werkt zichzelf bij en laat +/− zien), `chip()`, `rail()`, `tabs()`, `keuzes()` (een rij keuzeknoppen), `stalen()` (kleurvakjes), `schakelaar()` (aan/uit), `lijstrij()` (een rij in een lijst: plaatje, titel, regel eronder, iets erachter), `zijpaneel()`, `venster()`, `balk()` (een rij met een balkje), `zweef()` (zwevende tekst) en `bordje()`.
   - `pixel.js`: alle pixel-iconen (munt, wapens, pantser, kaart …) als lijstjes letters; een nieuw icoon is één regel, daarna werkt `icoon("naam")` overal.
   - `ui.css`: de stijl van de onderdelen en de app-modus.
   - `stats.js`: alle getallen in beeld: `itemStats()`, `strijderStats()` (met ▲▼ als je iets past), `uitrustingLijst()`.
   - `strijder.js`: het strijderscherm (`toonStrijder(scherm, save)`): je strijder om te draaien, met alle getallen en je uitrusting.
   - `draaifiguur.js`: een strijder die je met muis of vinger ronddraait. `draaitafel.js`: ronddraaiende plaatjes van losse items (`buildItem` in `figuur.js` bouwt alleen het ding zelf).
 - `src/ui/hud.js`: de HUD tijdens een gevecht. Houten borden met hartjes in het woud, vaandels met een amfora in de arena; leven en uithouding altijd als getal. Op een telefoon staan de knoppen in beeld (alleen liggend), op een computer in een balk eronder.
-- `worker/index.js`: de server. Bewaart de save bij een exportcode (een Durable Object per speler, alleen een hash van de code). `POST /api/nieuw`, `GET/PUT /api/spel` met header `X-Code`.
+- `worker/index.js`: de server. Bewaart de save bij een exportcode (een Durable Object per speler, alleen een hash van de code). `POST /api/nieuw`, `GET/PUT /api/spel` met header `X-Code`. Bij elke PUT zet hij een samenvatting in de ranglijst (één Durable Object `Ranglijst` met een SQLite-tabel): `GET /api/ranglijst?soort=sterk|actief`.
 - `scripts/check.js`: speelt duizenden gevechten en controleert de balans, en of elk gebied op de kaart staat.
 
 ## Opslag
@@ -90,12 +90,21 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
   (volle Romeinse uitrusting), `&deuk` (gehavende lorica), `&lang` (lange strijder),
   `&kamp=noviomagus&aankomst` (de aankomst in de stad).
 
+## Ranglijst
+
+Elke speler met een code staat op de ranglijst (rechtsboven in het kamp, of op het titelscherm): naam, uiterlijk, uitrusting, overwinningen, gebied en wanneer hij voor het laatst speelde. Je ziet de gekozen strijder groot op het podium en kunt hem ronddraaien. In **Meer → Instellingen** zet je jezelf er af ("Op de ranglijst").
+
+- Spelers staan erop met een publiek id: een hash van hun code (`pidVan` in de worker, `mijnPid` in `opslag.js`). De code zelf komt nooit op de lijst.
+- De server neemt alleen over wat de lijst nodig heeft en schoont het op (`samenvatting()`): korte naam zonder tekens als `<`, alleen kleuren als `#rrggbb`, getallen begrensd. Wie in één keer veel meer overwinningen heeft dan een paar per minuut, gaat maar langzaam omhoog.
+- **Een nieuwe lijst** (bv. meeste sestertii): een `soort` in `Ranglijst.lijst()` (worker, met de juiste `ORDER BY`) en een regel in `SOORTEN` (`schermen/ranglijst.js`); hij verschijnt dan vanzelf in de rail.
+
 ## Zo voeg je iets toe
 
 - **Een wapen**: waarden in `WAPENS` (`spel/regels.js`), een model in `LAYERS.wapen` (`spel/figuur.js`) en een item in `ITEMS` (`spel/winkel.js`, met `waar` en `tab`). Het plaatje, de getallen en de winkel volgen vanzelf.
 - **Pantser of kleding die beschermt**: zelfde rijtje, met `PANTSER` in plaats van `WAPENS`. Een nieuw slot (zoals `armen`) krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.
 - **Een paneel in een scherm**: `zijpaneel(scherm, { kant, titel, sluit })` en vul het met `P.vul(...)`; voor iets groots `venster(scherm, titel, ...)`.
+- **Knoppen en lijsten**: maak nooit zelf een `<button>`, maar gebruik de onderdelen uit `ui/onderdelen.js` (`knop`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `rail`, `tabs`). Dan ziet alles er hetzelfde uit en werkt het op een telefoon. Alleen het gevecht heeft eigen knoppen in podiumpixels (`ui/hud.js`).
 - **Een knop of afdeling**: `knop(tekst, f, { icoon, hoofd, sub })` in een zone; een winkelafdeling is een regel in `TABS` (`spel/winkel.js`: id, naam, kort, icoon) en verschijnt dan in de rail. Een icoon dat nog niet bestaat teken je in `ui/pixel.js`.
 - **Een nieuw scherm**: `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … app().replaceChildren(wrap); })` en vul de zones; dan klopt het meteen op telefoon en computer.
 - **Een scène bij aankomst in een gebied**: `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`); `kamp.js` speelt hem één keer af (`save.gezien`).

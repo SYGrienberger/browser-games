@@ -3,6 +3,7 @@
 import { el } from "./dom.js";
 import { paneel, bijVertrek } from "./schermen.js";
 import { instelling, zet } from "./instellingen.js";
+import { knop as maakKnop, schakelaar } from "../ui/onderdelen.js";
 import { isApp, kanVolledig, isVolledig, volledigScherm, volledigSchermUitleg } from "./app.js";
 
 // Meer opent als venster over het spel: daarna ben je gewoon terug waar je was.
@@ -16,15 +17,9 @@ export function podiumMenu(stage, acties = [], plek = null) {
   for (const t of ["click", "pointerdown"]) { laag.addEventListener(t, stop); knop.addEventListener(t, stop); }
   laag.addEventListener("click", (e) => { if (e.target === laag) dicht(); });
 
-  const schakel = (k, tekst) => {
-    const s = el("button", { className: `schakel${instelling(k) ? " aan" : ""}`, onclick: () => { zet(k, !instelling(k)); s.classList.toggle("aan", instelling(k)); } }, el("i"));
-    return el("div", { className: "pauzerij" }, el("span", { textContent: tekst }), s);
-  };
-  // volledig scherm aan/uit (op een telefoon of tablet waar dat kan)
-  const volledig = () => {
-    const s = el("button", { className: `schakel${isVolledig() ? " aan" : ""}`, onclick: async () => { await volledigScherm(!isVolledig()); s.classList.toggle("aan", isVolledig()); } }, el("i"));
-    return el("div", { className: "pauzerij" }, el("span", { textContent: "Volledig scherm" }), s);
-  };
+  const rij = (tekst, lees, zet) => el("div", { className: "pauzerij" }, el("span", { textContent: tekst }), schakelaar(lees, zet));
+  const schakel = (k, tekst) => rij(tekst, () => instelling(k), (v) => zet(k, v));
+  const volledig = () => rij("Volledig scherm", isVolledig, volledigScherm);   // telefoon of tablet waar dat kan
   function open() {
     const lijst = (typeof acties === "function" ? acties() : acties).filter(Boolean);
     kaart.replaceChildren(...[
@@ -33,9 +28,9 @@ export function podiumMenu(stage, acties = [], plek = null) {
       isApp && kanVolledig() ? volledig() : null,
       isApp && volledigSchermUitleg() ? el("p", { className: "pauzeuitleg", textContent: volledigSchermUitleg() }) : null,
       el("div", { className: "pauzeknoppen" },
-        el("button", { className: "hoofd", textContent: "Verder", onclick: dicht }),
-        ...lijst.map(([tekst, f, gevaar]) => el("button", { className: gevaar ? "gevaar" : "", textContent: tekst, onclick: () => { dicht(); f(); } })),
-        el("button", { textContent: "Meer: uitleg, voortgang", onclick: () => paneel("meer") }))].filter(Boolean));
+        maakKnop("Verder", dicht, { hoofd: true }),
+        ...lijst.map(([tekst, f, gevaar]) => maakKnop(tekst, () => { dicht(); f(); }, { klas: gevaar ? "gevaar" : "" })),
+        maakKnop("Meer: uitleg, voortgang", () => paneel("meer")))].filter(Boolean));
     // het menu ligt over het hele scherm (gewone pixels), niet op het podium: zo blijft het leesbaar
     stage.parentElement.append(laag); stage.parentElement.classList.add("pauzeert");
   }

@@ -6,7 +6,12 @@
 //
 //   POST /api/nieuw                      -> { code }
 //   GET  /api/spel     (X-Code: <code>)  -> { data, t }
-//   PUT  /api/spel     (X-Code) { data } -> { t }
+//   PUT  /api/spel     (X-Code) { data, lijst } -> { t }   (lijst: false = niet op de ranglijst)
+//   GET  /api/ranglijst?soort=sterk|actief&ik=<pid> -> { spelers, ik, totaal, nu }
+//
+// De ranglijst is één Durable Object (Ranglijst) met een SQLite-tabel: bij elke PUT zet de server
+// een samenvatting van de save erin (naam, uiterlijk, uitrusting, overwinningen, laatst actief).
+// Spelers staan erin onder een publiek id (pid): een hash van hun id, zodat de code geheim blijft.
 import { DurableObject } from "cloudflare:workers";
 
 const MAX = 200_000;   // bytes; een save is een paar kB
@@ -59,6 +64,74 @@ export class Speler extends DurableObject {
   }
 }
 
+// ------------------------------------------------------------------ de ranglijst
+
+export const pidVan = async (id) => (await sha256(`batavier:${id}`)).slice(0, 12);
+const DAG = 86_400_000;
+
+// Alleen wat de ranglijst nodig heeft, en alleen in een veilige vorm (de save komt van de speler).
+const tekst = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, n) : "");
+const getal = (v, max = 1e7) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+const kleur = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined);
+function plat(o, maak, max = 16) {
+  const r = {};
+  if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, max)) { const w = maak(v); if (/^[a-z0-9_-]{1,20}$/i.test(k) && w !== undefined && w !== "") r[k] = w; }
+  return r;
+}
+export function samenvatting(data) {
+  const ch = data?.ch; if (!ch || typeof ch !== "object") return null;
+  const naam = tekst(ch.naam, 16); if (!naam) return null;
+  return {
+    naam, winst: getal(data.winst), verlies: getal(data.verlies),
+    info: {
+      ch: { ...plat(ch, (v) => (typeof v === "number" ? getal(v, 99) : tekst(v, 20))), naam },
+      aan: plat(data.aan, (v) => tekst(v, 30)),
+      verf: plat(data.verf, (v) => kleur(v) ?? (typeof v === "string" && /^[a-z]{1,12}$/.test(v) ? v : undefined)),
+      voortgang: plat(data.voortgang, (v) => getal(v, 99)),
+    },
+  };
+}
+
+export class Ranglijst extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS spelers (pid TEXT PRIMARY KEY, naam TEXT NOT NULL, winst INTEGER NOT NULL, verlies INTEGER NOT NULL, t INTEGER NOT NULL, info TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS op_winst ON spelers (winst DESC, t DESC);
+      CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);`);
+  }
+  // s = samenvatting(save), of null om de speler van de lijst te halen
+  bij(pid, s) {
+    if (!s) return void this.sql.exec("DELETE FROM spelers WHERE pid = ?", pid);
+    // De save komt van de speler zelf, dus een beetje wantrouwen: wie in één keer veel meer
+    // overwinningen heeft dan een paar gevechten per minuut toelaat, gaat maar langzaam omhoog.
+    const oud = this.sql.exec("SELECT winst, t FROM spelers WHERE pid = ?", pid).toArray()[0];
+    const max = oud ? oud.winst + 3 + 2 * Math.floor((Date.now() - oud.t) / 60_000) : 500;
+    s = { ...s, winst: Math.min(s.winst, max) };
+    this.sql.exec(`INSERT INTO spelers (pid, naam, winst, verlies, t, info) VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT (pid) DO UPDATE SET naam = excluded.naam, winst = excluded.winst, verlies = excluded.verlies, t = excluded.t, info = excluded.info`,
+      pid, s.naam, s.winst, s.verlies, Date.now(), JSON.stringify(s.info));
+  }
+  // soort "sterk": meeste overwinningen; "actief": wie het laatst speelde (afgelopen week)
+  lijst(soort = "sterk", ik = null, n = 50) {
+    const nu = Date.now();
+    const rij = (r) => ({ pid: r.pid, naam: r.naam, winst: r.winst, verlies: r.verlies, t: r.t, ...JSON.parse(r.info) });
+    const spelers = (soort === "actief"
+      ? this.sql.exec("SELECT * FROM spelers WHERE t > ? ORDER BY t DESC LIMIT ?", nu - 7 * DAG, n)
+      : this.sql.exec("SELECT * FROM spelers ORDER BY winst DESC, t DESC LIMIT ?", n)).toArray().map(rij);
+    const plek = (r) => this.sql.exec("SELECT COUNT(*) AS n FROM spelers WHERE winst > ? OR (winst = ? AND t > ?)", r.winst, r.winst, r.t).one().n + 1;
+    for (const s of spelers) s.plek = plek(s);
+    const mij = ik ? this.sql.exec("SELECT * FROM spelers WHERE pid = ?", ik).toArray()[0] : null;
+    return {
+      spelers, nu,
+      ik: mij ? { ...rij(mij), plek: plek(mij) } : null,
+      totaal: this.sql.exec("SELECT COUNT(*) AS n FROM spelers").one().n,
+      actief: this.sql.exec("SELECT COUNT(*) AS n FROM spelers WHERE t > ?", nu - 10 * 60_000).one().n,
+    };
+  }
+}
+const ranglijst = (env) => env.RANGLIJST.get(env.RANGLIJST.idFromName("ranglijst"));
+
 // ------------------------------------------------------------------ HTTP
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -86,7 +159,7 @@ async function alsSpeler(env, c, code, f) {
   catch (e) { if (e instanceof Fout && e.status === 401 && (await haalOud(env, c, code))) return f(); throw e; }
 }
 
-async function api(req, env, pad) {
+async function api(req, env, pad, ctx) {
   if (pad === "/api/nieuw" && req.method === "POST") {
     for (let i = 0; i < 3; i++) {
       const id = randomHex(5), token = randomHex(16);
@@ -103,20 +176,28 @@ async function api(req, env, pad) {
     if (req.method === "PUT") {
       const tekst = await req.text();
       if (tekst.length > MAX) throw new Fout(413, "Te veel data.");
-      let data;
-      try { data = JSON.parse(tekst).data; } catch { throw new Fout(400, "Ongeldige JSON."); }
+      let data, lijst;
+      try { ({ data, lijst } = JSON.parse(tekst)); } catch { throw new Fout(400, "Ongeldige JSON."); }
       if (!data || typeof data !== "object" || !data.ch) throw new Fout(400, "Geen strijder in de data.");
-      return json(await alsSpeler(env, c, code, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(data))));
+      const r = await alsSpeler(env, c, code, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(data)));
+      // pas na een geldige code: de ranglijst bijwerken (op de achtergrond)
+      if (env.RANGLIJST) ctx.waitUntil(pidVan(c.id).then((pid) => ranglijst(env).bij(pid, lijst === false ? null : samenvatting(data))).catch(() => {}));
+      return json(r);
     }
+  }
+  if (pad === "/api/ranglijst" && req.method === "GET") {
+    const q = new URL(req.url).searchParams, ik = q.get("ik");
+    const r = await ranglijst(env).lijst(q.get("soort") === "actief" ? "actief" : "sterk", /^[0-9a-f]{12}$/.test(ik ?? "") ? ik : null);
+    return json(r);
   }
   throw new Fout(404, "Niet gevonden.");
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const pad = new URL(req.url).pathname;
     if (pad.startsWith("/api/")) {
-      try { return await api(req, env, pad); }
+      try { return await api(req, env, pad, ctx); }
       catch (e) { return e instanceof Fout ? json({ fout: e.message }, e.status) : json({ fout: "Serverfout." }, 500); }
     }
     return env.ASSETS.fetch(req);
