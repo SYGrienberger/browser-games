@@ -156,7 +156,7 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .spelhud .meer { right: 128px; bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 5px; }
 .spelhud .lijst { bottom: 58px; width: 124px; display: none; flex-direction: column; gap: 4px; }
 .spelhud .lijst.open { display: flex; }
-.spelhud .lijst-aanval { right: 10px; width: 156px; } .spelhud .lijst-overig { right: 170px; width: 112px; }
+.spelhud .lijst-aanval { right: 10px; width: 156px; } .spelhud .lijst-overig { right: 128px; width: 112px; }
 /* met moves erbij (tot 7 regels) iets lager, zodat de lijst onder het publiek past */
 .spelhud .lijst-aanval:has(.optie:nth-child(6)) .optie { height: 24px; }
 .spelhud .optie { height: 27px; justify-content: flex-start; padding: 0 7px; font-size: 6px; }
@@ -271,6 +271,10 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 
 /* ---- Meer: Romeinse stijl (rode vaandels, goud, perkament) */
 .meer { max-width: 620px; margin: 0 auto; padding-top: 6px; }
+/* Meer en Uiterlijk staan buiten het podium (vaste pixels): op een groot computerscherm groeien ze mee */
+@media (min-height: 860px) { html:not(.app):not(.staand) :is(.meer, .maker) { zoom: 1.2; } }
+@media (min-height: 1000px) { html:not(.app):not(.staand) :is(.meer, .maker) { zoom: 1.4; } }
+@media (min-height: 1300px) { html:not(.app):not(.staand) :is(.meer, .maker) { zoom: 1.8; } }
 .meerkop { position: relative; display: flex; justify-content: center; margin-bottom: 18px; }
 .terugknop { position: absolute; left: 0; top: 10px; font-size: 9px; }
 .vaandelkop { font: 18px var(--font-pix); color: #ffe9a8; letter-spacing: 3px; padding: 14px 40px 26px; background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24); border-top: 5px solid #6b4428; text-shadow: 2px 2px #2b1b17;

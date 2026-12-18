@@ -153,7 +153,7 @@ registreer("kamp", (id = null) => {
 
   // Je skills (spel/skills.js): je wordt beter in wat je in gevechten doet, niet door te betalen.
   function tekenTraining() {
-    P.kop(`SKILLS · TOTAAL LEVEL ${totaalLevel(save)}`);
+    P.kop(`SKILLS · LEVEL ${totaalLevel(save)}`);
     P.vul(el("p", { className: "itekst skilluitleg", textContent: "Je wordt beter in wat je doet: elke klap, elke sprint en elke keer dat je het publiek opzweept, geeft xp." }),
       el("div", { className: "skillgrid" }, ...Object.entries(SKILLS).map(([id, K]) => {
         const xp = save.xp?.[id] ?? 0, L = levelVan(xp), max = L >= MAX_LEVEL;
