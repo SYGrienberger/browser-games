@@ -9,6 +9,8 @@ import { GEBIEDEN, ranglijstOpen } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 import { kopbalk } from "../ui/kopbalk.js";
 import { knop, lijstrij, schakelaar, icoon } from "../ui/onderdelen.js";
+import { SNELTOETSEN } from "../kern/toetsen.js";
+import { isApp } from "../kern/app.js";
 
 const UITLEG = [
   ["Gebieden en kampen", "Elk gebied op de kaart heeft een eigen kamp met een smid, een kleermaakster, een restaurant (nog dicht) en training, en een verhaal van vier mensen: drie uitdagers en een baas. Versla de baas en er gaat een nieuw gebied open."],
@@ -22,17 +24,32 @@ const UITLEG = [
   ["Aanvallen", "Snel kost weinig uithouding en raakt vaak. Zwaar doet veel schade, maar mist vaker. Elke aanval kost bliksems (uithouding)."],
   ["Overig", "Verdedigen blokt de volgende klap en geeft wat uithouding terug. Rusten geeft veel uithouding. Uitdagen maakt het publiek wild."],
   ["Het publiek", "Hoe meer het publiek van je houdt, hoe vaker je kritiek raakt en hoe meer sestertii je na afloop krijgt."],
-  ["Toetsen", "A/D of ←/→ lopen · Q/E rennen · 1, 2, 3 aanvallen · F schoppen · S verdedigen · W uitdagen · R rusten · Esc menu."],
+  ["Toetsen", "Alles kan ook met het toetsenbord: zie Sneltoetsen hierboven, of druk ergens in het spel op ?."],
 ];
 
 // Als los scherm (vanaf titel en kamp) of als venster over het spel heen (vanuit het menu ☰).
-registreer("meer", (terug = "titel") => app().replaceChildren(maakMeer({ terug: () => ga(save?.ch || terug === "titel" ? terug : "titel") })));
-registreerPaneel("meer", ({ sluit }) => maakMeer({ terug: sluit, venster: true }));
+// naar: "toetsen" = meteen bij de sneltoetsen (de toets ?)
+registreer("meer", (terug = "titel", naar = null) => { app().replaceChildren(maakMeer({ terug: () => ga(save?.ch || terug === "titel" ? terug : "titel"), naar })); });
+registreerPaneel("meer", ({ sluit }, naar = null) => maakMeer({ terug: sluit, venster: true, naar }));
 
-function maakMeer({ terug, venster = false }) {
+// Het overzicht van de sneltoetsen (kern/toetsen.js). Op een computer staat het open; op een
+// telefoon of tablet klapt het open (met een toetsenbord werken ze daar ook).
+function toetsenBlok(open) {
+  const lijst = el("div", { className: `toetsenlijst${open ? "" : " verborgen"}` }, ...SNELTOETSEN.map(([groep, rijen]) =>
+    el("div", { className: "toetsgroep" }, el("b", { textContent: groep }),
+      ...rijen.map(([t, wat]) => el("div", { className: "toetsrij" }, el("span", { className: "toetsen" }, ...t.split(" ").map((k) => el("kbd", { textContent: k }))), el("span", { textContent: wat }))))));
+  return el("section", { className: "romeins sneltoetsen" }, el("h2", { textContent: "SNELTOETSEN" }),
+    el("p", { className: "toetsuitleg", textContent: isApp
+      ? "Met een toetsenbord kan alles in het spel ook met toetsen."
+      : "Alles in het spel kan met het toetsenbord. Het kleine teken in de hoek van een knop is zijn toets. Druk overal op ? om dit overzicht te openen." }),
+    open ? null : lijstrij({ voor: icoon("rol", 2), tekst: "Alle sneltoetsen", sub: "Lopen, vechten, winkelen, kaart …", na: "›", klas: "meerrij", onclick: () => lijst.classList.toggle("verborgen") }),
+    lijst);
+}
+
+function maakMeer({ terug, venster = false, naar = null }) {
   const pagina = el("div", { className: "meer" });
   const kop = el("div", { className: "meerkop" },
-    knop("Terug", terug, { icoon: "terug", klas: "terugknop" }),
+    knop("Terug", terug, { icoon: "terug", klas: "terugknop", toets: "backspace" }),
     el("div", { className: "vaandelkop", textContent: "MEER" }));
   pagina.append(...[venster ? null : kopbalk({ terug, titel: "MEER" }), kop].filter(Boolean));
   const blok = (titel, ...k) => el("section", { className: "romeins" }, titel ? el("h2", { textContent: titel }) : null, ...k);
@@ -51,12 +68,17 @@ function maakMeer({ terug, venster = false }) {
       venster ? null : rij("gezicht", "Uiterlijk aanpassen", "Naam, lichaam, haar en baard", () => ga("maker"))));
   }
 
+  // ---- sneltoetsen: op een computer meteen in beeld
+  const toetsen = toetsenBlok(!isApp || naar === "toetsen");
+  pagina.append(toetsen);
+  if (naar === "toetsen") requestAnimationFrame(() => toetsen.scrollIntoView({ block: "start" }));
+
   // ---- exportcode
   const codeVak = el("div", { className: "code" }), melding = el("div", { className: "melding" });
   const meld = (t, fout = false) => { melding.textContent = t; melding.classList.toggle("fout", fout); };
   const toonCode = () => {
     const c = wolk.code();
-    if (c) codeVak.replaceChildren(el("code", { textContent: c }), knop("Kopiëren", async () => { try { await navigator.clipboard.writeText(c); meld("Gekopieerd! Bewaar hem goed."); } catch { meld("Selecteer de code en kopieer hem zelf."); } }, { hoofd: true, icoon: "kopie" }));
+    if (c) codeVak.replaceChildren(el("code", { textContent: c }), knop("Kopiëren", async () => { try { await navigator.clipboard.writeText(c); meld("Gekopieerd! Bewaar hem goed."); } catch { meld("Selecteer de code en kopieer hem zelf."); } }, { hoofd: true, icoon: "kopie", toets: "c" }));
     else if (save?.ch) codeVak.replaceChildren(knop("Maak mijn code", async (e) => { const b = e.currentTarget; b.disabled = true; try { await wolk.maakCode(); toonCode(); meld("Je voortgang wordt nu ook online bewaard."); } catch { b.disabled = false; meld("Geen verbinding. Probeer het later nog eens.", true); } }, { hoofd: true }));
     else codeVak.replaceChildren(el("p", { textContent: "Begin eerst een verhaal; daarna krijg je hier je code." }));
   };

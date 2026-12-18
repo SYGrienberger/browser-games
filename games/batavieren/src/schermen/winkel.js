@@ -14,6 +14,7 @@ import { ITEM, TABS, VERF, inWinkel, heelAan, kapot, reparatiePrijs } from "../s
 import { eisMist, eisTekst } from "../spel/skills.js";
 import { exemplaar, exemplarenVan, basisVan, isLeeg, kanVerkopen, verkoopPrijs, zeldzaamVan } from "../spel/inventaris.js";
 import { handel, Nee } from "../kern/handel.js";
+import { schermToetsen } from "../kern/toetsen.js";
 import { GEBIED } from "../data/gebieden.js";
 import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes } from "../ui/onderdelen.js";
@@ -75,8 +76,11 @@ registreer("winkel", (gebiedId, soort) => {
   const plaatje = itemPlaatje(save);
   const bord = titelbord(W.titel);
   zet(ui.links, terugKnop(() => vertrek(), "Terug naar het kamp"), bord, geld(save));
-  ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen" }));
+  ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen", toets: "j" }));
   app().replaceChildren(wrap);
+  // ← → (of ↑ ↓): het vorige of volgende ding in deze afdeling
+  const blader = (d) => () => { if (tab === "verf") return; const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); if (l.length) kiesItem(l[(i + d + l.length) % l.length]); };
+  schermToetsen({ arrowleft: blader(-1), arrowup: blader(-1), arrowright: blader(1), arrowdown: blader(1) });
 
   async function vertrek() {
     if (weggaan) return; weggaan = true;
@@ -129,11 +133,11 @@ registreer("winkel", (gebiedId, soort) => {
     const knoppen = [
       aan && !stuk ? knop("Draag je al", null, { uit: true }) : null,
       eerst && !aan ? knop(eerst, null, { uit: true, titel: `Je hebt ${mist.map((m) => `${m.naam} ${m.heb}`).join(" en ")}. Train in gevechten (bordje training).` }) : null,
-      heb && !aan && !stuk && !eerst ? knop("Aantrekken", () => trekAan(it), { hoofd: true }) : null,
-      !heb && !eerst ? knop(it.prijs ? `Kopen` : "Pakken", () => koop(it), { hoofd: true, icoon: it.prijs ? "munt" : null, sub: it.prijs ? `${it.prijs}` : null, klas: it.prijs > save.goud ? "teduur" : "" }) : null,
-      rep ? knop(stuk ? "Repareren" : "Opknappen", () => herstel(x, rep), { hoofd: stuk, icoon: "hamer", sub: `${rep}` }) : null,
-      heb && it.prijs ? knop("", () => koop(it), { icoon: "munt", titel: `Nog een kopen (${it.prijs})`, sub: `+1`, klas: it.prijs > save.goud ? "teduur" : "" }) : null,
-      vp ? knop(zeker === x.uid ? "Zeker?" : "Verkopen", () => verkoopX(x), { sub: `+${vp}`, klas: zeker === x.uid ? "teduur" : "", titel: `Verkopen voor ${vp} goud` }) : null,
+      heb && !aan && !stuk && !eerst ? knop("Aantrekken", () => trekAan(it), { hoofd: true, toets: "enter" }) : null,
+      !heb && !eerst ? knop(it.prijs ? `Kopen` : "Pakken", () => koop(it), { hoofd: true, icoon: it.prijs ? "munt" : null, sub: it.prijs ? `${it.prijs}` : null, klas: it.prijs > save.goud ? "teduur" : "", toets: "enter" }) : null,
+      rep ? knop(stuk ? "Repareren" : "Opknappen", () => herstel(x, rep), { hoofd: stuk, icoon: "hamer", sub: `${rep}`, toets: stuk ? "r enter" : "r" }) : null,
+      heb && it.prijs ? knop("", () => koop(it), { icoon: "munt", titel: `Nog een kopen (${it.prijs})`, sub: `+1`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
+      vp ? knop(zeker === x.uid ? "Zeker?" : "Verkopen", () => verkoopX(x), { sub: `+${vp}`, klas: zeker === x.uid ? "teduur" : "", titel: `Verkopen voor ${vp} goud`, toets: "v" }) : null,
     ];
     return el("div", { className: `detail${stuk ? " kapot" : ""}` },
       el("div", { className: "dkop" },

@@ -21,6 +21,7 @@ import { MOVESETS, MAX_GEKOZEN, leer, gekozenMoves } from "../src/spel/moves.js"
 import { MODS } from "../src/spel/mods.js";
 import { bosman, WOUD, woudTegen, STAD, AANKOMST } from "../src/data/verhaal.js";
 import { PLEKKEN, route } from "../src/data/kaart.js";
+import { PROLOOG_SPELER } from "../src/data/gebied/woud.regels.js";
 
 let seed = 1;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -34,14 +35,16 @@ const duel = (a, b, baan = 9) => maakGevecht({ strijders: [a, b], baan, seed: (r
 
 function winkans(save, n, N = 1500, naakt = false, baan = 9) {
   const me = vechtwaarden(save, naakt ? {} : save.aan), t = typeof n === "object" ? n : n === "bos" ? bosman(save, (a) => lookUitrusting(save, a)) : typeof n === "string" ? woudTegen(+n.slice(5), save, (a) => lookUitrusting(save, a)) : STAD[n];
-  let winst = 0;
+  if (n === "bos") Object.assign(me, { hp: Math.min(me.hp, PROLOOG_SPELER.hp), sta: Math.min(me.sta, PROLOOG_SPELER.sta) });
+  let winst = 0, mijn = 0;
   for (let i = 0; i < N; i++) {
     const g = duel(A({ naam: "Speler", ...me, x: 1 }), tegenStrijder(t, { x: baan - 2 }), baan);
     let stappen = 0;
-    while (!g.klaar && stappen++ < 600) doe(g, kiesActie(g, g.beurt));
+    while (!g.klaar && stappen++ < 600) { if (g.beurt === "a") mijn++; doe(g, kiesActie(g, g.beurt)); }
     if (!g.klaar) { faal(`gevecht tegen ${t.naam} eindigt niet`); return 0; }
     if (g.klaar === "a") winst++;
   }
+  winkans.beurten = mijn / N;
   return Math.round((winst / N) * 100);
 }
 
@@ -72,8 +75,10 @@ for (const id of Object.values(nieuw.aan)) if (!heeft(nieuw, id) || ITEM[id].pri
 
 // het eerste gevecht in het bos (naakt, vuisten) moet een nieuwe strijder meestal winnen
 const bos = winkans(nieuw, "bos", 1500, true);
-console.log(`  naakte nieuwe strijder tegen ${bosman(nieuw, (a) => lookUitrusting(nieuw, a)).naam}: ${bos}%`);
+console.log(`  naakte nieuwe strijder tegen ${bosman(nieuw, (a) => lookUitrusting(nieuw, a)).naam}: ${bos}% in ${winkans.beurten.toFixed(1)} beurten`);
 if (bos < 75 || bos > 97) faal("het gevecht in het bos is niet goed in balans");
+// en kort: het is het allereerste gevecht
+if (winkans.beurten > 14) faal(`het gevecht in het bos duurt te lang (${winkans.beurten.toFixed(1)} beurten)`);
 
 // gebied 1, het woud: oplopend, en de baas vraagt om wat training of uitrusting
 const woud = WOUD.map((_, n) => (n ? winkans(nieuw, `woud:${n}`) : null));
@@ -494,7 +499,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const { tafelRegels } = await import("../src/data/modi/raid.regels.js");
   const { uitkomstVan } = await import("../src/data/gevechten.js");
   const nee = (f, m) => { try { f(); faal(m); } catch (e) { if (!(e instanceof RT.Nee)) throw e; } };
-  const speler = (kr) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 2 } }); train(s, { kracht: kr, hp: 3, beh: 2 }); return s; };
+  const speler = (kr) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 4 } }); train(s, { kracht: kr, hp: 3, beh: 2 }); return s; };
   let winA = 0, sterkWint = 0;
   for (let i = 0; i < 200; i++) {
     const T = RT.nieuweTafel("duel", "DUEL1", { alleen: ["u", "v"] });
@@ -519,7 +524,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const s = speler(3), w0 = s.winst ?? 0;
   tafelRegels("duel").verwerk(s, { klaar: true, gewonnen: true }); tafelRegels("duel").verwerk(s, { klaar: true, gewonnen: false });
   if (s.duel.w !== 1 || s.duel.v !== 1 || (s.winst ?? 0) !== w0) faal("tweegevechten tellen niet apart");
-  if (tafelRegels("duel").magMee(speler(3)) !== true || tafelRegels("duel").magMee({ ...speler(3), voortgang: { woud: 2 } })) faal("tweegevechten: wie mag meedoen klopt niet");
+  if (tafelRegels("duel").magMee(speler(3)) !== true || tafelRegels("duel").magMee({ ...speler(3), voortgang: { woud: 4, noviomagus: 2 } })) faal("tweegevechten: wie mag meedoen klopt niet");
   console.log(`  tweegevechten: de uitdager wint ${Math.round(winA / 2)}%, de sterkere ${Math.round(sterkWint / 2)}%`);
 }
 // ---- handelingen (spel/handelingen.js): kopen, verkopen, repareren, verven, aantrekken; spel en server gelijk

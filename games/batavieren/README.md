@@ -68,7 +68,7 @@ Een scherm vult ze met onderdelen: `zet(ui.links, terugKnop(…), titelbord("ARM
   - `draaifiguur.js`: een strijder die je met muis of vinger ronddraait. `draaitafel.js`: ronddraaiende plaatjes van losse items (`buildItem` in `figuur.js` bouwt alleen het ding zelf).
 - `src/ui/hud.js`: de HUD tijdens een gevecht. Houten borden met hartjes in het woud, vaandels met een amfora in de arena; leven en uithouding altijd als getal. Op een telefoon staan de knoppen in beeld (alleen liggend), op een computer in een balk eronder.
 - `worker/index.js`: de server. Bewaart de save bij een exportcode (een Durable Object per speler, alleen een hash van de code). `POST /api/nieuw`, `GET/PUT /api/spel` met header `X-Code`. Bij elke PUT zet hij een samenvatting in de ranglijst (één Durable Object `Ranglijst` met een SQLite-tabel): `GET /api/ranglijst?soort=sterk|actief`.
-- `scripts/check.js`: speelt duizenden gevechten en controleert de balans, of elk gebied op de kaart staat, of naspelen precies hetzelfde gevecht geeft en of twee tegen twee en grote monsters kloppen.
+- `scripts/check.js`: speelt duizenden gevechten en controleert de balans (ook dat het eerste gevecht in het bos kort blijft: jij hebt daar minder leven en uithouding, `PROLOOG_SPELER` in `gebied/woud.regels.js`, en de kale man maar 18 leven), of elk gebied op de kaart staat, of naspelen precies hetzelfde gevecht geeft en of twee tegen twee en grote monsters kloppen.
 
 ## Opslag
 
@@ -152,6 +152,16 @@ Een computer laat ook meer zien dan een telefoon:
 - Tekst die alleen op een groot scherm hoort, krijgt de class `alleenruim`. Die is op een telefoon verborgen.
 - In een gevecht houdt `.verloop` (linksonder, `schermen/gevecht.js`) de laatste zeven gebeurtenissen bij. Klik erop om het in te klappen; die keuze blijft bewaard in `localStorage` (`batavieren-verloop`). Namen gaan door `esc()`.
 
+## Sneltoetsen (computer)
+
+Alles in het spel kan met het toetsenbord (`kern/toetsen.js`). Geef een knop een toets en hij werkt meteen, met het teken klein in de hoek (alleen op een computer; `kbd.toets` in `ui/ui.css`):
+
+- `knop(tekst, f, { toets: "k" })`, ook bij `tegel`, `lijstrij` en `bordje`. Meer toetsen voor één knop: `"enter 1"` (de eerste wordt getoond). `terugKnop` heeft altijd ⌫; de rail en de filterknoppen krijgen vanzelf 1, 2, 3 ….
+- Een toets werkt alleen in het bovenste venster (Meer, het menu ☰, een venster) en alleen als de knop zichtbaar is en aan staat. Iets met `.voorrang` (de uitdaging van een andere speler) gaat voor.
+- Een toets zonder knop, voor een heel scherm (← → door de waren in de winkel en je tas, ↑ ↓ op de ranglijst): `schermToetsen({ arrowleft: f })`.
+- Het gevecht heeft eigen toetsen (`TOETSEN` in `schermen/gevecht.js`); de HUD laat ze alleen zien (`toonToets`).
+- **?** opent overal het overzicht: het blok Sneltoetsen in Meer (`SNELTOETSEN` in `kern/toetsen.js`). Een nieuwe toets zet je daar ook in.
+
 ## Lettertypes en icoontjes
 - Twee lettertypes, als CSS-variabelen in `src/style.css`: `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans, variabel 400–700: alles wat je leest). Ander lettertype = één regel aanpassen. Beide in `public/fonts` met hun OFL-licentie.
 - De actiebalk van het kamp en de rail (winkelafdelingen, ranglijst) hebben alleen icoontjes; de naam staat in de tooltip (`knop("", …, { icoon, titel })`). Bordjes op het podium kunnen ook een icoon krijgen: `bordje(stage, naam, xy, klik, { icoon: "hamer" })`.
@@ -166,14 +176,14 @@ Het gevecht heeft geen zones, maar krijgt staand toch een balk bovenin met een t
 
 ## Ranglijst
 
-Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven in het kamp, of op het titelscherm): naam, uiterlijk, uitrusting, overwinningen, gebied en wanneer hij voor het laatst speelde. Je ziet de gekozen strijder groot op het podium en kunt hem ronddraaien. In **Meer → Instellingen** zet je jezelf er af ("Op de ranglijst").
+Elke speler met een code die Noviomagus heeft uitgespeeld (de kampioen verslagen) staat op de ranglijst (rechtsboven in het kamp, of op het titelscherm): naam, uiterlijk, uitrusting, overwinningen, gebied en wanneer hij voor het laatst speelde. Je ziet de gekozen strijder groot op het podium en kunt hem ronddraaien. In **Meer → Instellingen** zet je jezelf er af ("Op de ranglijst").
 
 - Spelers staan erop met een publiek id: een hash van hun code (`pidVan` in de worker, `mijnPid` in `opslag.js`). De code zelf komt nooit op de lijst.
 - De server neemt alleen over wat de lijst nodig heeft en schoont het op (`samenvatting()`): korte naam zonder tekens als `<`, alleen kleuren als `#rrggbb`, getallen begrensd. Wie in één keer veel meer overwinningen heeft dan een paar per minuut, gaat maar langzaam omhoog.
 - **Tegen valsspelen** (de save komt van de speler zelf; zie de kop van `worker/index.js`):
   - schrijven (POST/PUT) alleen vanaf de site zelf (Origin);
   - per speler maximaal 30 keer opslaan per minuut;
-  - op de lijst pas als je de stad in mag (`ranglijstOpen()` in `data/gebieden.js`, `STAD_VANAF` in de worker); daarvoor zie je de ranglijst ook niet;
+  - op de lijst pas als je Noviomagus hebt uitgespeeld (`ranglijstOpen()` in `data/gebieden.js`, `STAD_KLAAR` in de worker); daarvoor zie je de ranglijst ook niet en kun je niemand uitdagen;
   - overwinningen op de lijst: hooguit 3 + 2 per minuut sinds je code bestaat (nieuw), of sinds je vorige plek;
   - namen: alleen letters, cijfers en `' - .`; scheldwoorden worden "Batavier" (`schoneNaam()`);
   - overwinningen en voortgang komen uit het **grootboek** van de server (zie Scheidsrechter hieronder), niet uit de save.

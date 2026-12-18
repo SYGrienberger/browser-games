@@ -10,6 +10,10 @@
 
 import { AANVALLEN } from "../spel/regels.js";
 import { px, ICON, AMFORA } from "./pixel.js";
+import { toonToets } from "../kern/toetsen.js";
+
+// de toetsen van het gevecht (schermen/gevecht.js: TOETSEN), klein op de knoppen (alleen te zien op een computer)
+const TOETS = { renterug: "Q", terug: "A", vooruit: "D", renvooruit: "E", snel: "1", normaal: "2", zwaar: "3", schop: "F", verdedig: "S", uitdagen: "W", rust: "R" };
 
 const LEEG = { R: "#4a2e28", r: "#2f1e1a", W: "#6a4a40" };
 const HALF = ICON.hart.map((r) => [...r].map((c, x) => (x >= 5 && "RrW".includes(c) ? { R: "E", r: "e", W: "E" }[c] : c)).join(""));
@@ -77,11 +81,14 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   K.renterug.onclick = () => magKiezen && opties.renterug?.mag && kies("renterug");
   K.renvooruit.onclick = () => magKiezen && opties.renvooruit?.mag && kies("renvooruit");
   K.renterug.title = "Rennen (Q): tot 3 vakken terug"; K.renvooruit.title = "Rennen (E): tot 3 vakken vooruit";
+  K.terug.title = "Een stap terug (A of ←)"; K.vooruit.title = "Een stap vooruit (D of →)";
+  for (const k of ["renterug", "terug", "vooruit", "renvooruit"]) toonToets(K[k], TOETS[k]);
 
   function regel(id, naam, icoon, rechts, o) {
     const b = el("button", `optie${o.mag ? "" : " uit"}`, `${icoon}<b${hout ? ' class="o"' : ""}>${naam}</b><span${hout ? ' class="o"' : ""}>${o.mag ? rechts : o.waarom ?? ""}</span>`);
     b.disabled = !o.mag;
     b.onclick = () => { if (!magKiezen || !o.mag) return; toon(null); kies(id); };
+    if (TOETS[id]) { toonToets(b, TOETS[id]); b.title ||= `Toets ${TOETS[id]}`; }
     return b;
   }
   function vulLijsten() {
@@ -89,7 +96,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       regel(id, A.naam.toUpperCase(), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
       ...vaardigheden(opties).map(([id, o], i) => {
         const b = regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o);
-        b.classList.add("vaardig"); b.title = `${o.uitleg ?? ""} (toets ${4 + i})`; return b;
+        b.classList.add("vaardig"); b.title = `${o.uitleg ?? ""} (toets ${4 + i})`; if (i < 6) toonToets(b, String(4 + i)); return b;
       }));
     L.overig.replaceChildren(...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }

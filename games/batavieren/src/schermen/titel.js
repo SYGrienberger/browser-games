@@ -31,17 +31,17 @@ registreer("titel", () => {
     kaart.append(el("b", { textContent: save.ch.naam }), el("p", { textContent: stand }),
       el("p", { className: "geldregel" }, icoon("munt", 2), ` ${save.goud} sestertii`),
       t ? el("p", { className: "tegen" }, "Volgende tegenstander: ", el("b", { textContent: t.naam })) : "");
-    if (save.verhaal !== "klaar") menu.push(knop("Verder", () => ga("gevecht", "woud", 0), { hoofd: true, icoon: "rol", sub: save.ch.naam, klas: "start" }));
-    else menu.push(knop("Naar het kamp", () => ga("kamp"), { hoofd: true, icoon: "zwaard", sub: `${save.ch.naam} · ${save.winst} gewonnen`, klas: "start" }), knop("", () => ga("reis"), { icoon: "kaart", titel: "Naar de kaart" }));
+    if (save.verhaal !== "klaar") menu.push(knop("Verder", () => ga("gevecht", "woud", 0), { hoofd: true, icoon: "rol", sub: save.ch.naam, klas: "start", toets: "enter" }));
+    else menu.push(knop("Naar het kamp", () => ga("kamp"), { hoofd: true, icoon: "zwaard", sub: `${save.ch.naam} · ${save.winst} gewonnen`, klas: "start", toets: "enter" }), knop("", () => ga("reis"), { icoon: "kaart", titel: "Naar de kaart", toets: "k" }));
   } else {
     const start = vulAan({});
     wij = lookVan(nieuwKarakter(), lookUitrusting(start, start.aan)); zij = lookTegen(STAD[2]);
     kaart.append(el("b", { textContent: "Germania, het jaar 70" }),
       el("p", { textContent: "De Bataven komen in opstand tegen Rome. Jij bent een jonge Batavier uit het woud en je wilt een naam maken: eerst tussen de bomen, daarna in de arena." }));
-    menu.push(knop("Nieuw verhaal", () => ga("proloog"), { hoofd: true, icoon: "rol", sub: "Van woud tot arena", klas: "start" }));
+    menu.push(knop("Nieuw verhaal", () => ga("proloog"), { hoofd: true, icoon: "rol", sub: "Van woud tot arena", klas: "start", toets: "enter" }));
   }
-  if (ranglijstOpen(save)) menu.push(knop("", () => ga("ranglijst", "titel"), { icoon: "lauwer", titel: "Ranglijst" }));
-  menu.push(knop("", () => ga("meer", "titel"), { icoon: "meer", titel: "Meer: instellingen en uitleg" }));
+  if (ranglijstOpen(save)) menu.push(knop("", () => ga("ranglijst", "titel"), { icoon: "lauwer", titel: "Ranglijst", toets: "l" }));
+  menu.push(knop("", () => ga("meer", "titel"), { icoon: "meer", titel: "Meer: instellingen en uitleg", toets: "m" }));
   const figs = [figuur(stage, wij, 150, 40), figuur(stage, zij, 490, -40)];
   zet(ui.paneel, kaart);
   zet(ui.onder, menu);

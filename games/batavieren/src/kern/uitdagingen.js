@@ -10,6 +10,7 @@ import { ga, scherm } from "./schermen.js";
 import { api, wolk, save, DEMO } from "./opslag.js";
 import { ranglijstOpen, kampVan } from "../data/gebieden.js";
 import * as S from "./geluid.js";
+import { metToets } from "./toetsen.js";
 
 const ELKE = 8000;                                  // ms tussen twee keer vragen (de server: online = laatste 30 s)
 const NIET_NU = new Set(["gevecht", "raid", "proloog", "maker", "titel"]);   // daar geen balkje
@@ -30,11 +31,11 @@ function toon() {
   if (pop?.dataset.lobby === u.lobby) return;
   weg();
   S.speel("ooh", { vol: 0.5 }).catch(() => {});
-  pop = el("div", { className: "uitdaagpop" },
+  pop = el("div", { className: "uitdaagpop voorrang" },
     el("div", { className: "uitdaagtekst" }, el("b", { textContent: u.naam }), el("span", { textContent: " daagt je uit voor een tweegevecht!" })),
     el("div", { className: "uitdaagknoppen" },
-      el("button", { className: "hoofd", textContent: "Vecht!", onclick: () => { gehad.add(u.lobby); weg(); ga("raid", u.lobby, kampVan(save)); } }),
-      el("button", { textContent: "Nee", onclick: () => { gehad.add(u.lobby); weg(); api("uitdaging/nee", { methode: "POST", code: wolk.code(), data: { lobby: u.lobby } }).catch(() => {}); toon(); } })));
+      metToets(el("button", { className: "hoofd", textContent: "Vecht!", onclick: () => { gehad.add(u.lobby); weg(); ga("raid", u.lobby, kampVan(save)); } }), "enter"),
+      metToets(el("button", { textContent: "Nee", onclick: () => { gehad.add(u.lobby); weg(); api("uitdaging/nee", { methode: "POST", code: wolk.code(), data: { lobby: u.lobby } }).catch(() => {}); toon(); } }), "n")));
   pop.dataset.lobby = u.lobby;
   document.body.append(pop);
 }

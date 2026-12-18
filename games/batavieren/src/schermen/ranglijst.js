@@ -15,6 +15,7 @@ import { nieuwKarakter } from "./maker.js";
 import { PLEKKEN } from "../data/kaart.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, rail, lijstrij } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
+import { schermToetsen } from "../kern/toetsen.js";
 
 // De lijsten op de rail. Een nieuwe lijst = hier een regel en een soort in Ranglijst.lijst (worker).
 const SOORTEN = [
@@ -47,6 +48,8 @@ function geleden(s, nu) {
 }
 
 registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
+  // pas als je Noviomagus hebt uitgespeeld (de knop staat er dan ook pas); de demo mag altijd kijken
+  if (!DEMO && !ranglijstOpen(save)) return ga(terug);
   const { wrap, stage, scherm, ui } = podium("/bg/arena1.webp");
   S.sfeer("arena");
   const nogHier = hier();
@@ -65,6 +68,10 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
   addEventListener("pointermove", beweeg); addEventListener("pointerup", los);
   bijVertrek(() => { removeEventListener("pointermove", beweeg); removeEventListener("pointerup", los); });
 
+  // ↑ ↓ (of ← →): de vorige of volgende strijder op de lijst
+  const blader = (d) => () => { const l = data?.spelers ?? []; if (!l.length) return; const i = l.findIndex((s) => s.pid === gekozen); kies(l[(i + d + l.length) % l.length]); P.inhoud.querySelector(".rangrij.on")?.scrollIntoView({ block: "nearest" }); };
+  schermToetsen({ arrowup: blader(-1), arrowleft: blader(-1), arrowdown: blader(1), arrowright: blader(1) });
+
   function kies(s) {
     gekozen = s?.pid ?? null;
     if (fig) { fig.canvas.remove(); fig.schaduw.remove(); fig = null; }
@@ -76,7 +83,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
       const uitdaag = kan ? knop("Uitdagen", async (e) => {
         e.currentTarget.disabled = true;
         try { await daagUit(s.pid); } catch (err) { if (nogHier()) { fout.textContent = err.message; e.target.closest("button")?.removeAttribute("disabled"); } }
-      }, { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht` }) : null;
+      }, { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht`, toets: "u" }) : null;
       const duel = s.duel && s.duel.w + s.duel.v ? ` · ⚔ ${s.duel.w}–${s.duel.v}` : "";
       bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), s.level ? el("small", { textContent: `totaal level ${s.level}` }) : null, uitdaag, fout);
       bord.style.left = `${X}px`; bord.style.top = `${GROND - 268}px`;
@@ -123,7 +130,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
       kies(blijf ?? null);
     } catch {
       if (!nogHier()) return;
-      P.vul(el("p", { className: "dtekst", textContent: "Geen verbinding met de ranglijst." }), knop("Opnieuw", laad, { hoofd: true }));
+      P.vul(el("p", { className: "dtekst", textContent: "Geen verbinding met de ranglijst." }), knop("Opnieuw", laad, { hoofd: true, toets: "r enter" }));
     }
   }
   laad();

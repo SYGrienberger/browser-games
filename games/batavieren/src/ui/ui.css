@@ -555,3 +555,16 @@ html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--t
 @keyframes xpin { from { opacity: 0; transform: translateY(10px); } }
 .xpuit span.op { color: #1e1410; background: #e8b830; }
 .xpuit span.mijl { background: #f2c84a; box-shadow: 0 0 0 2px #fff6, 0 0 8px #f2c84a; }
+
+/* ---- Sneltoetsen (kern/toetsen.js): klein in de hoek van een knop, alleen op een computer.
+   :where() houdt de specificiteit op 0, zodat een knop die al absoluut staat (bordjes, HUD) zo blijft. */
+:where(.knop, .tegel, .lijstrij, .railknoppen button, .filterknoppen button, .stagemenu button, .spelhud .optie).met-toets { position: relative; }
+kbd.toets { position: absolute; top: 2px; right: 3px; z-index: 1; padding: 1px 3px; pointer-events: none;
+  font: 600 clamp(8px, calc(var(--tekst, 12px) * 0.55), 12px)/1 var(--font-tekst); letter-spacing: 0; text-shadow: none;
+  color: #f3e6cc; background: #0008; border: 1px solid #ffffff30; border-radius: 3px; opacity: 0.8; }
+.knop.hoofd kbd.toets, .knop.on kbd.toets { background: #0006; }
+/* op het podium (bordjes, HUD, stagemenu) zijn de maten podiumpixels */
+.stage kbd.toets, .spelhud kbd.toets { top: 1px; right: 1px; padding: 0 1.5px; font-size: 5px; border-radius: 1px; }
+.bord kbd.toets { top: -5px; right: -5px; }
+html.app kbd.toets { display: none; }
+html.app .toetsknop { display: none; }

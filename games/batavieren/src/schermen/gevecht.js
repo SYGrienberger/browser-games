@@ -27,6 +27,7 @@ import { modusVan } from "../data/modi/index.js";
 import { maakHud, vaardigheden } from "../ui/hud.js";
 import { maakPult, samen } from "../ui/pult.js";
 import * as S from "../kern/geluid.js";
+import { metToets } from "../kern/toetsen.js";
 
 // vak → x op het podium; elke strijder staat een stukje terug in zijn vak, zodat ze elkaar niet
 // overlappen. team: "a" of "b"; grootte: een groot monster staat midden in zijn vakken.
@@ -143,7 +144,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const kies = (a) => wachten?.(a);
   const H = samen(maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies, knoplaag: balk }), maakPult(scherm, { thema: G.thema, publiekNaam: G.publiek, kies }));
   const ticker = el("div", { className: "ticker" }), banner = el("div", { className: "banner" }), groot = el("div", { className: "groot" });
-  const menu = el("div", { className: "stagemenu" }), overslaan = el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() });
+  const menu = el("div", { className: "stagemenu" }), overslaan = metToets(el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() }), "o");
   stage.append(ticker, banner, groot, menu);
   // de HUD toont jou (a) en je doelwit (b)
   let portretVan = null;
@@ -444,7 +445,10 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     uitslag({ titel, sub, feest = 0, knoppen = [] }) {
       if (titel) ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`);
       if (feest) confetti(feest);
-      menu.replaceChildren(...knoppen.filter(Boolean).map(([tekst, actie, hoofd]) => el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: actie })));
+      // sneltoetsen: Enter voor de hoofdknop, K naar de kaart, H naar het kamp, de rest 1, 2, 3 …
+      let nr = 0;
+      const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
+      menu.replaceChildren(...knoppen.filter(Boolean).map(([tekst, actie, hoofd]) => metToets(el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: actie }), toets(tekst, hoofd))));
       H.uitslag(knoppen.filter(Boolean));
       // de xp pas nu, onder de knoppen: niet over de verteller heen
       if (xpBalkje) { stage.append(xpBalkje); if (xpBalkje.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 })); xpBalkje = null; }

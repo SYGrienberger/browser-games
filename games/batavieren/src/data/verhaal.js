@@ -87,7 +87,7 @@ export function bosman(save, look) {
     naam: "Kale Hrodulf", titel: "Draagt jouw kleren", beloning: 15,
     ch: { huid: 5, lengte: 2, buik: 2, schouders: 2 }, haar: { id: "kaal", kleur: "#4a3226" }, baard: { id: "lang" },
     uitrusting: { ...look({ boven, onder, schoenen }), wapen: { id: "geen" } },
-    stats: { hp: 44, sta: 55, kracht: 4, beh: 4, pantser: 0, charisma: 2, blok: 0.75 },
+    stats: { hp: 18, sta: 34, kracht: 4, beh: 4, pantser: 0, charisma: 2, blok: 0.75 },
   };
 }
 
