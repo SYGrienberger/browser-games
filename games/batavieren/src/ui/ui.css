@@ -251,18 +251,33 @@ button.lijstrij:hover:not(:disabled) { background: #3a2620; }
    indeling werkt zo vanzelf; het gevecht heeft zijn eigen pult (ui/pult.js).
    ========================================================================== */
 .stage.smal { overflow: hidden; }
+.zone.beeld { display: none; }
 html.staand .wrap > .ui {
   grid-template-columns: minmax(0, 1fr) auto !important;
-  grid-template-rows: calc(var(--podium-h) - var(--rand) - var(--gat)) auto minmax(0, 1fr) auto !important;
-  grid-template-areas: "links rechts" "rail rail" "paneel paneel" "onder onder" !important; }
+  grid-template-rows: auto var(--beeld-h, 0px) auto minmax(0, 1fr) auto !important;
+  grid-template-areas: "links rechts" "beeld beeld" "rail rail" "paneel paneel" "onder onder" !important; }
+html.staand .zone.beeld { display: block; grid-area: beeld; }
+/* de balk bovenin: je plek, je geld en de knoppen, los van het beeld (niets staat erover) */
+html.staand .wrap.met-balk > .ui::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(var(--balk-h, 0px) - var(--gat) / 2);
+  background: repeating-linear-gradient(0deg, #5a3a22 0 7px, #4e321d 7px 8px); border-bottom: 3px solid var(--donker); box-shadow: inset 0 -2px #a8742a55, 0 3px 10px #000a; }
+html.staand .zone.links, html.staand .zone.rechts { --knop: clamp(38px, 11vw, 46px); align-self: center; }
+html.staand .zone.links { flex-wrap: nowrap; align-items: center; }
+html.staand .zone.links > .titelbord { flex: 0 1 auto; background: none; border: 0; box-shadow: none; padding: 0 2px; min-height: 0; }
+html.staand .zone.links > .titelbord { flex: 1 1 0; }
+html.staand .zone.links > .geld { flex: none; --knop: clamp(32px, 9.5vw, 40px); padding-right: 0.7em; gap: 0.35em; }
+html.staand .zone.links > .titelbord small { font-size: min(calc(var(--tekst) * 0.78), 3vw); }
+@media (max-width: 360px) { html.staand .zone.links > .titelbord small { display: none; } html.staand .zone.links > .titelbord b { overflow-wrap: anywhere; } }
+html.staand .zone.links > .titelbord { gap: 2px; }
+html.staand .zone.links > .titelbord b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: min(var(--pix), 2.35vw); }
+html.staand .zone.links .tbrest { display: none; }
+html.staand .zone.links > .titelbord small { white-space: nowrap; }
 html.staand .ui > .onder { display: flex !important; flex-wrap: wrap; align-items: stretch; align-content: flex-end; }
 html.staand .ui > .onder > .knop { flex: 1 1 40%; }
-html.staand .zone.links, html.staand .zone.rechts { align-self: start; }
 html.staand .zone.rail { flex-direction: row; justify-content: center; align-items: center; }
 html.staand .zone.rail .railknoppen { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 html.staand .zijpaneel { width: 100%; margin: 0; }
 html.staand .stage { box-shadow: 0 6px 24px 4px #000c; }
-html.staand .titelbord { max-width: 100%; min-width: 0; padding: 0.3em 0.6em; }
+html.staand .titelbord { max-width: 100%; min-width: 0; }
 html.staand .titelbord b, html.staand .titelbord small { white-space: normal; }
 html.staand .titelbord b { font-size: min(var(--pix), 2.6vw); }
 html.staand .traingrid { grid-template-columns: 1fr; }

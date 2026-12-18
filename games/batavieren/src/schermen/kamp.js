@@ -44,8 +44,9 @@ registreer("kamp", (id = null) => {
     return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, dicht: doel === "restaurant" });
   };
   const plekken = el("div", { className: "plekken" });
+  const stuk = () => Object.values(save.aan).filter((id) => kapot(save, id)).map((id) => ITEM[id].naam.toLowerCase());
   const tekenPlekken = () => plekken.replaceChildren(...[
-    WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, VERKOPERS[WK.smid.verkoper]?.naam),
+    WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, stuk().length ? `Repareer: ${stuk().join(", ")}` : VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
     plekTegel("training", "TRAINING", "Word voor altijd sterker", open === "training"),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"),
@@ -54,7 +55,7 @@ registreer("kamp", (id = null) => {
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
   // en het menu, onderin wat je hier kunt doen
-  const kapotChip = el("span");
+  const kapotChip = el("span", { className: "liggend" });   // staand staat het op de tegel van de smid
   zet(ui.links, titelbord(K.naam(save), `${save.winst} gewonnen · ${save.verlies} verloren`), geld(save), kapotChip);
   ui.rechts.prepend(ranglijstOpen(save) ? knop("", () => ga("ranglijst", "kamp"), { icoon: "lauwer", titel: "Ranglijst: de andere Batavieren" }) : "", knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen en je uitrusting" }));
   app().replaceChildren(wrap);
@@ -67,8 +68,8 @@ registreer("kamp", (id = null) => {
   }
   function tekenBalk() {
     const n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null, vrij = G.vrijOpen(save) ? vrijTegen(save, G) : null;
-    const stuk = Object.values(save.aan).filter((id) => kapot(save, id)).map((id) => ITEM[id].naam.toLowerCase());
-    kapotChip.replaceChildren(stuk.length ? chip(`Kapot: ${stuk.join(", ")}`, "rood", "Laat het repareren bij de smid") : "");
+    const kapotte = stuk();
+    kapotChip.replaceChildren(kapotte.length ? chip(`Kapot: ${kapotte.join(", ")}`, "rood", "Laat het repareren bij de smid") : "");
     zet(ui.onder,
       volgende ? knop(volgende.baas ? "Baas" : "Verhaal", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", sub: volgende.naam, klas: "breed" }) : null,
       vrij ? knop("Vrij spel", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", sub: `${vrij.beloning} sestertii`, titel: vrij.naam }) : null,

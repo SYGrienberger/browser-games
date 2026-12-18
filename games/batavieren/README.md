@@ -92,7 +92,7 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 
 ## Staand spelen (telefoon rechtop)
 
-Op een telefoon werkt het liggend én staand (`html.staand`, zie `kern/app.js`). Staand staat het beeld bovenin over de hele breedte (`podium.js` zet `--podium-h`) en komt alles wat je bedient eronder; elk scherm met de vaste indeling doet dat vanzelf (`ui/ui.css`, blok "Staand").
+Op een telefoon werkt het liggend én staand (`html.staand`, zie `kern/app.js`). Staand komt bovenin een houten **balk** met wat er in de zones links en rechts staat (titel, geld, knoppen, menu), daaronder het beeld over de hele breedte (er staat niets overheen) en daaronder alles wat je bedient. Het podium meet waar het beeld komt via de lege zone `beeld` (`podium.js` zet `--balk-h`, `--beeld-h` en `--podium-h`); elk scherm met de vaste indeling doet dat vanzelf (`ui/ui.css`, blok "Staand"). In de balk zie je van een titel als "NOVIOMAGUS · DE MARKT" alleen het deel vóór de `·`.
 
 Het gevecht toont staand alleen de strijders (ingezoomd: `podium(bg, { smal: 480 })`, de camera volgt ze) en eronder het **pult** (`ui/pult.js`): levensbalken als in een vechtspel, het publiek, links lopen en rennen, rechts de drie aanvallen als ronde knoppen met kans en kosten, onderin schoppen, verdedigen, uitdagen en rusten. Na afloop staan de uitslagknoppen op het pult. Het gevecht voedt de HUD en het pult tegelijk (`samen()`), CSS laat de juiste zien: draaien midden in een gevecht kan gewoon. Een nieuwe actie in `spel/regels.js` krijgt een regel in `LOPEN`/`OVERIG`/`AANVALLEN` en staat dan vanzelf op het pult.
 

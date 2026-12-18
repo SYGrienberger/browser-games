@@ -48,15 +48,25 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
   const fit = () => {
     const W = wrap.clientWidth, H = wrap.clientHeight, staand = isStaand();
     zicht = staand ? smal : BREED;
+    wrap.classList.toggle("met-balk", staand && !!ui);
     stage.style.width = `${zicht}px`; stage.classList.toggle("smal", zicht < BREED);
     const top = staand ? veiligBoven() : 0;
     const s = staand ? Math.min(W / zicht, (H * STAAND_HOOG) / HOOG) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
-    const x = isApp ? (W - zicht * s) / 2 : 0, y = staand ? top : isApp ? (H - HOOG * s) / 2 : 0;
+    // staand met de vaste indeling: bovenin een balk (links en rechts), het beeld eronder op de
+    // plek van de zone "beeld"
+    let y = staand ? top : isApp ? (H - HOOG * s) / 2 : 0;
+    if (staand && ui) {
+      wrap.style.setProperty("--beeld-h", `${HOOG * s}px`);
+      y = ui.beeld.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
+      wrap.style.setProperty("--balk-h", `${y}px`);
+    }
+    const x = isApp ? (W - zicht * s) / 2 : 0;
     stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
     wrap.style.setProperty("--podium-l", `${x}px`); wrap.style.setProperty("--podium-b", `${zicht * s}px`); wrap.style.setProperty("--podium-h", `${top + HOOG * s}px`);
     if (balk) { const k = rand.clientWidth / BREED; balk.style.transform = `scale(${k})`; rand.style.height = `${ONDER * k + rand.offsetHeight - rand.clientHeight}px`; }
   };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
+  if (ui) { ro.observe(ui.links); ro.observe(ui.rechts); }     // de balk wordt hoger of lager
   bijVertrek(() => ro.disconnect());
   return { wrap: blok, stage, onder: balk, scherm: wrap, ui, menu: pm, zicht: () => zicht };
 }

@@ -20,8 +20,9 @@ export { icoon };
 
 export function indeling(scherm) {
   const zone = (k) => el("div", { className: `zone ${k}` });
-  const Z = { links: zone("links"), rechts: zone("rechts"), paneel: zone("paneel"), rail: zone("rail"), onder: zone("onder") };
-  scherm.append(el("div", { className: "ui" }, Z.links, Z.rechts, Z.paneel, Z.rail, Z.onder));
+  // beeld: een lege plek waar staand het podium komt (onder de balk); podium() meet hem op
+  const Z = { links: zone("links"), rechts: zone("rechts"), beeld: zone("beeld"), paneel: zone("paneel"), rail: zone("rail"), onder: zone("onder") };
+  scherm.append(el("div", { className: "ui" }, Z.links, Z.rechts, Z.beeld, Z.paneel, Z.rail, Z.onder));
   return Z;
 }
 // Vervang wat er in een zone staat (null en false worden overgeslagen).
@@ -74,7 +75,11 @@ export const rail = (lijst, actief, kies) => el("nav", { className: "railknoppen
 // ------------------------------------------------------------------ bordjes en badges
 
 // Het titelbord linksboven (houten plank met gouden letters).
-export const titelbord = (tekst, sub = null) => el("div", { className: "titelbord" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null);
+// Een tekst als "NOVIOMAGUS · DE MARKT": in de smalle balk (staand) zie je alleen het eerste deel.
+export const titelbord = (tekst, sub = null) => {
+  const [kop, ...rest] = String(tekst).split(" · ");
+  return el("div", { className: "titelbord" }, el("b", {}, kop, rest.length ? el("span", { className: "tbrest", textContent: ` · ${rest.join(" · ")}` }) : null), sub ? el("small", { textContent: sub }) : null);
+};
 
 // Je geld: een munt met het bedrag. Werkt zichzelf bij als er iets gekocht of gewonnen wordt
 // (bij elke bewaar()) en laat dan kort zien hoeveel erbij of eraf ging.
