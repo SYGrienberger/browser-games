@@ -145,6 +145,13 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 
 Op een computer vult het spel het venster zo breed als de hoogte toelaat (16:9; `#app` en `.top` in `style.css`). Knoppen en tekst groeien mee met het beeld: `html:not(.app) .wrap` zet de maten (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) in `cqh` met een hoge bovengrens (`ui/ui.css`). Gebruik in nieuwe onderdelen die variabelen in plaats van vaste pixels, dan schaalt het vanzelf mee.
 
+Een computer laat ook meer zien dan een telefoon:
+- Zijpanelen zijn breder (`.zijpaneel` 50% van het beeld, winkel 58%) en de skills staan in drie kolommen.
+- In de winkel staat op elke tegel de naam, en het detail toont altijd de vergelijking met wat je draagt en de beschrijving.
+- Bij elke skill staat wat het volgende level oplevert en hoeveel xp dat nog kost.
+- Tekst die alleen op een groot scherm hoort, krijgt de class `alleenruim`. Die is op een telefoon verborgen.
+- In een gevecht houdt `.verloop` (linksonder, `schermen/gevecht.js`) de laatste zeven gebeurtenissen bij. Klik erop om het in te klappen; die keuze blijft bewaard in `localStorage` (`batavieren-verloop`). Namen gaan door `esc()`.
+
 ## Lettertypes en icoontjes
 - Twee lettertypes, als CSS-variabelen in `src/style.css`: `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans, variabel 400–700: alles wat je leest). Ander lettertype = één regel aanpassen. Beide in `public/fonts` met hun OFL-licentie.
 - De actiebalk van het kamp en de rail (winkelafdelingen, ranglijst) hebben alleen icoontjes; de naam staat in de tooltip (`knop("", …, { icoon, titel })`). Bordjes op het podium kunnen ook een icoon krijgen: `bordje(stage, naam, xy, klik, { icoon: "hamer" })`.

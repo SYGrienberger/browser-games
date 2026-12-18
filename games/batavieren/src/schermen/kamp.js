@@ -158,12 +158,18 @@ registreer("kamp", (id = null) => {
       el("div", { className: "skillgrid" }, ...Object.entries(SKILLS).map(([id, K]) => {
         const xp = save.xp?.[id] ?? 0, L = levelVan(xp), max = L >= MAX_LEVEL;
         const balk = el("div", { className: "xpbalk" }, el("i", { style: `width:${Math.round(voortgang(xp) * 100)}%` }));
-        const wat = K.aanpassingen(L).filter((a) => (a.plus ?? 0) !== 0 || (a.kost && Math.round((1 - a.kost) * 100) !== 0)).map(aanpassingTekst).join(" · ");
+        const effect = (n) => K.aanpassingen(n).filter((a) => (a.plus ?? 0) !== 0 || (a.kost && Math.round((1 - a.kost) * 100) !== 0)).map(aanpassingTekst).join(" · ");
+        const wat = effect(L);
+        // (computer) het eerste level waarop het effect verandert
+        let volgend = null;
+        for (let n = L + 1; n <= MAX_LEVEL && !volgend; n++) if (effect(n) !== wat) volgend = { n, tekst: effect(n), xp: XP_VOOR[n] - xp };
         return el("div", { className: "skill", title: K.tekst },
           el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: `${L}` })),
           balk,
           el("small", { textContent: max ? `${xp} xp · maximaal` : `${xp} / ${XP_VOOR[L + 1]} xp` }),
-          el("p", { className: "itekst", textContent: wat || K.tekst }));
+          el("p", { className: "itekst", textContent: wat || K.tekst }),
+          volgend ? el("p", { className: "itekst skillvolgend alleenruim", textContent: `Level ${volgend.n} (nog ${volgend.xp} xp): ${volgend.tekst}` }) : null,
+          wat ? el("p", { className: "itekst skillxp alleenruim", textContent: K.tekst }) : null);
       })),
       ...tekenMoves());
   }

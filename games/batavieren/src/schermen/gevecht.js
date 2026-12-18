@@ -10,6 +10,7 @@ import { el, esc, wait, tween, ease, rnd, app } from "../kern/dom.js";
 import { registreer, hier, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { tril } from "../kern/instellingen.js";
+import { isApp } from "../kern/app.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTegen, portret, knoppenOnder, wisselLook, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { POSES, blendPose } from "../spel/figuur.js";
@@ -193,10 +194,46 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   bijVertrek(() => removeEventListener("keydown", opToets));
   const kiesSpeler = () => new Promise((res) => { knoppen(true); wachten = (a) => { wachten = null; knoppen(false); res(a); }; });
 
+  // ---- het verloop (alleen op de computer): wat er precies gebeurde, in woorden. Klik = in- of uitklappen.
+  const verloop = isApp ? null : el("div", { className: "verloop" + (localStorage.getItem("batavieren-verloop") === "dicht" ? " dicht" : ""), title: "Wat er gebeurde (klik om in of uit te klappen)" },
+    el("b", { textContent: "VERLOOP" }), el("ol"));
+  if (verloop) {
+    verloop.onclick = () => { verloop.classList.toggle("dicht"); localStorage.setItem("batavieren-verloop", verloop.classList.contains("dicht") ? "dicht" : "open"); };
+    stage.append(verloop);
+  }
+  const naamVan = (id) => esc(g.s[id]?.naam ?? "?");   // namen van andere spelers: altijd escapen (innerHTML)
+  function regelVan(e) {
+    const A = naamVan(e.wie), B = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
+    switch (e.type) {
+      case "aanval": return e.raak ? `${A} raakt ${B}${zone}: <b>-${e.schade}</b>${e.crit ? " kritiek!" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${B}`;
+      case "schop": return e.raak ? `${A} schopt ${B}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis`;
+      case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;
+      case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
+      case "verdedig": return `${A} verdedigt`;
+      case "rust": return `${A} rust: +${e.erbij} uithouding`;
+      case "uitdagen": return `${A} zweept het publiek op`;
+      case "herstel": return `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
+      case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
+      case "verdoofd": return `${A} is verdoofd`;
+      case "suf": return `${A} slaat een beurt over`;
+      case "pantserweg": return `${A}: ${esc(e.naam)} is kapot`;
+      case "fase": return `${A}: <i>${esc(e.naam)}</i>`;
+      case "ko": return `<b>${A} gaat neer!</b>`;
+      default: return null;
+    }
+  }
+  function schrijf(e) {
+    const t = verloop && regelVan(e); if (!t) return;
+    const lijst = verloop.querySelector("ol"), team = g.s[e.wie]?.team === ik.team ? "wij" : "zij";
+    lijst.append(el("li", { className: team, innerHTML: t }));
+    while (lijst.children.length > 7) lijst.firstChild.remove();
+  }
+
   // ---- animaties per gebeurtenis (zie spel/regels.js: doe)
   async function speel(ev) {
     for (const e of ev) {
       if (!actief()) return;
+      schrijf(e);
       if (e.type === "lopen") {
         const f = F[e.wie], vakken = Math.abs(e.naar - e.van);
         if (e.ren) { S.speel("zwaai", { vol: 0.3, toon: 0.7 }); vonken(f.x, GROND - 4, ["#c9a77a", "#a8875a"], 6, 0.6); }

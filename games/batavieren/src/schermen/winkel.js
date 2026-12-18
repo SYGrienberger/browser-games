@@ -4,6 +4,7 @@
 // (spel/inventaris.js): je kunt het verkopen (voor een derde) en hetzelfde nog eens kopen. Bij de
 // smid kun je pantser laten repareren; verven (afdeling Verf) is gratis en per exemplaar.
 // ga("winkel", gebiedId, "smid" | "kleermaker")
+import { isApp } from "../kern/app.js";
 import { el, tween, wait, app } from "../kern/dom.js";
 import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
@@ -109,7 +110,7 @@ registreer("winkel", (gebiedId, soort) => {
       const doek = el("canvas", { className: "iplaatje" });
       plaatje(doek, x ?? it);                   // alleen het ding zelf, ronddraaiend
       return el("button", { className: ["tegel", aan && "aan", kies?.id === it.id && "gekozen", stuk && "kapot", !heb && it.prijs > save.goud && "duur"].filter(Boolean).join(" "), title: it.naam, style: `--z:${zeldzaamVan(x ?? exemplaar(save, it.id)).kleur}`, onclick: () => kiesItem(it) },
-        doek, el("small", { textContent: stuk ? "kapot" : aan ? "aan" : heb ? (n > 1 ? `van jou ×${n}` : "van jou") : it.prijs ? `${it.prijs}` : "gratis" }));
+        doek, el("span", { className: "tnaam", textContent: it.naam }), el("small", { textContent: stuk ? "kapot" : aan ? "aan" : heb ? (n > 1 ? `van jou ×${n}` : "van jou") : it.prijs ? `${it.prijs}` : "gratis" }));
     });
     P.vul(el("div", { className: "tegels" }, ...tegels), kies ? detail(kies) : el("p", { className: "hint", textContent: "Hier verkopen ze niks van deze soort." }));
   }
@@ -135,8 +136,10 @@ registreer("winkel", (gebiedId, soort) => {
           stuk ? chip("kapot", "rood") : aan ? chip("draag je", "groen") : heb ? chip("van jou") : null,
           it.waar.includes(gebiedId) ? null : chip("niet van hier", "", "Dit verkopen ze hier niet, maar het is wel van jou")),
         el("div", { className: "dknoppen" }, ...knoppen.filter(Boolean))),
-      // past je het, dan zie je wat er verandert; anders wat het is
-      pas?.id === it.id ? verschil(it) : it.tekst ? el("p", { className: "dtekst", textContent: it.tekst }) : null,
+      // past je het, dan zie je wat er verandert; anders wat het is (op de computer allebei, en het
+      // verschil met wat je nu draagt ook zonder te passen)
+      !aan && (pas?.id === it.id || !isApp) ? verschil(it) : null,
+      it.tekst && (isApp ? pas?.id !== it.id : true) ? el("p", { className: "dtekst", textContent: it.tekst }) : null,
       itemStats(x ?? it, save), historie(it));
   }
   // gratis verven: elk ding dat je aan hebt uit deze winkel met een kleur (elk exemplaar zijn eigen kleur)

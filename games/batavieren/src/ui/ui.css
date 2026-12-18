@@ -18,8 +18,18 @@
 /* computer: alles groeit mee met het beeld, ook op een groot scherm (op een telefoon blijven de
    maten hierboven, met een vaste ondergrens voor je duim) */
 html:not(.app) .wrap {
-  --knop: clamp(38px, 8cqh, 100px); --pix: clamp(8px, 1.75cqh, 22px); --tekst: clamp(12px, 2.3cqh, 28px);
-  --gat: clamp(5px, 1.2cqh, 18px); --rand: clamp(6px, 1.6cqh, 24px); }
+  --knop: clamp(38px, 7cqh, 84px); --pix: clamp(8px, 1.5cqh, 18px); --tekst: clamp(12px, 1.95cqh, 22px);
+  --gat: clamp(5px, 1.1cqh, 16px); --rand: clamp(6px, 1.5cqh, 22px); }
+/* computer: ruim. Panelen nemen de helft van het beeld (geen vaste bovengrens meer), zodat er naast
+   grotere letters ook meer past: namen onder tegels, uitleg en vergelijkingen tegelijk (zie .ruim-*) */
+html:not(.app) .zijpaneel { width: 50cqw; }
+html:not(.app) .zijpaneel.kist { width: 58cqw; }
+html:not(.app) .skillgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html:not(.app) .tegels { grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.9), 1fr)); }
+html:not(.app) .tegel .tnaam { display: block; }
+/* alleen op de computer: extra regels */
+.alleenruim { display: none; }
+html:not(.app) .alleenruim { display: revert; }
 /* computer: het hele podium past in het venster */
 .podium:not(.met-onder) { max-width: calc((100dvh - 86px) * 16 / 9); }
 
@@ -189,6 +199,7 @@ html.staand .popvak small { font-size: 9px; }
 .tegel:hover:not(:disabled) { background: #4a3226; }
 .tegel .iplaatje { width: 100%; max-width: calc(var(--knop) * 1.3); height: auto; aspect-ratio: 1; border-width: 2px; }
 .tegel small { white-space: nowrap; }
+.tegel .tnaam { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(var(--tekst) * 0.72)/1.2 var(--font-tekst); color: #f3e6cc; }
 .tegel.aan { background: #2f4a22; } .tegel.aan small { color: #c0f0a8; }
 .tegels > .tegel { border-color: color-mix(in srgb, var(--z, #2a1a10) 70%, #2a1a10); }
 .tegel.gekozen { border-color: var(--goud); box-shadow: 0 0 0 2px var(--goud), inset 0 -3px #0004; }
@@ -527,6 +538,8 @@ html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--t
 .skill small { font: 600 calc(var(--tekst) * 0.8) var(--font-tekst); color: #c9b48e; }
 .skill .itekst { margin: 0; font: 600 calc(var(--tekst) * 0.85)/1.3 var(--font-tekst); color: #9fd99a; }
 .skilluitleg { margin: 0 0 var(--gat); color: #e4dcc6; }
+.skill .itekst.skillvolgend { color: #e8c868; }
+.skill .itekst.skillxp { color: #c9b48e; font-weight: 500; }
 .movekop { margin: calc(var(--gat) * 1.2) 0 calc(var(--gat) * 0.5); font: 12px var(--font-pix); color: var(--goud); }
 .movegrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.6); }
 .movegrid .knop.move { justify-content: flex-start; }
