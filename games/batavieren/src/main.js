@@ -22,6 +22,7 @@ import { MISSIES } from "./data/missies.js";
 import "./schermen/meer.js";
 import "./schermen/ranglijst.js";
 import "./schermen/raid.js";
+import { start as uitdagingen } from "./kern/uitdagingen.js";
 
 // een nieuwere voortgang van de server (of een ingevoerde code): toon het opnieuw
 bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
@@ -63,4 +64,5 @@ if (DEMO) {
 } else {
   ga("titel");
   wolk.ophalen();
+  uitdagingen();          // tweegevechten: wie daagt je uit (en de ranglijst weet dat je online bent)
 }

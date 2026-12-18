@@ -3,7 +3,9 @@
 // het groot, rond te draaien. ga("ranglijst", terug) — terug: het scherm waar je vandaan kwam.
 import { el, app } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
-import { save, wolk, haalRanglijst } from "../kern/opslag.js";
+import { save, wolk, haalRanglijst, DEMO } from "../kern/opslag.js";
+import { daagUit } from "../kern/uitdagingen.js";
+import { ranglijstOpen } from "../data/gebieden.js";
 import { podium, figuur, startLoop, lookVan, lookSpeler, portret, GROND } from "../kern/podium.js";
 import { uitrustingLook, vulAan, verfVan } from "../spel/winkel.js";
 import { STANDAARD_AAN, basisVan } from "../spel/inventaris.js";
@@ -18,7 +20,9 @@ import * as S from "../kern/geluid.js";
 const SOORTEN = [
   { id: "sterk", kort: "Sterkst", naam: "Meeste overwinningen", icoon: "lauwer" },
   { id: "actief", kort: "Actief", naam: "Wie speelde er net", icoon: "vuur" },
+  { id: "online", kort: "Online", naam: "Nu online: daag iemand uit", icoon: "zwaard" },
 ];
+const KOPPEN = { sterk: "DE STERKSTE BATAVIEREN", actief: "WIE SPEELDE ER NET", online: "NU ONLINE" };
 const STANDAARD_VERF = verfVan(vulAan({}));
 const plat = (o = {}, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
 const X = 470;                                    // waar de gekozen strijder staat (podiumpixels)
@@ -34,10 +38,11 @@ export function lookVanSpeler(s, eigen = false) {
   return lookVan(ch, uit);
 }
 const gebiedVan = (s) => { const v = { voortgang: { woud: 1, noviomagus: 0, ...s.voortgang } }; const g = GEBIEDEN.filter((g) => !g.later && g.open(v)).at(-1); return PLEKKEN[g?.id]?.naam ?? ""; };
-// "nu" (afgelopen 10 minuten), anders hoe lang geleden
-function geleden(t, nu) {
-  const m = Math.floor((nu - t) / 60_000);
-  if (m < 10) return el("span", { className: "nuactief", textContent: "nu" });
+// "online" (het spel staat nu open), "net" (afgelopen 10 minuten), anders hoe lang geleden
+function geleden(s, nu) {
+  if (s.online) return el("span", { className: "nuactief", textContent: "online" });
+  const m = Math.floor((nu - s.t) / 60_000);
+  if (m < 10) return el("span", { className: "geleden", textContent: "net" });
   return el("span", { className: "geleden", textContent: m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} u` : `${Math.floor(m / 1440)} d` });
 }
 
@@ -65,7 +70,15 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
     if (fig) { fig.canvas.remove(); fig.schaduw.remove(); fig = null; }
     if (s) {
       try { fig = figuur(stage, lookVanSpeler(s, s.pid === data?.ik?.pid), X, -25); } catch { fig = null; }
-      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren` }));
+      // uitdagen: iemand anders die nu online is (en jij mag zelf ook op de ranglijst)
+      const kan = s.online && s.pid !== data?.ik?.pid && !DEMO && !!wolk.code() && ranglijstOpen(save);
+      const fout = el("small", { className: "rangfout" });
+      const uitdaag = kan ? knop("Uitdagen", async (e) => {
+        e.currentTarget.disabled = true;
+        try { await daagUit(s.pid); } catch (err) { if (nogHier()) { fout.textContent = err.message; e.target.closest("button")?.removeAttribute("disabled"); } }
+      }, { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht` }) : null;
+      const duel = s.duel && s.duel.w + s.duel.v ? ` · ⚔ ${s.duel.w}–${s.duel.v}` : "";
+      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), uitdaag, fout);
       bord.style.left = `${X}px`; bord.style.top = `${GROND - 268}px`;
     }
     bord.hidden = !s;
@@ -78,7 +91,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
     const ik = s.pid === data?.ik?.pid;
     return lijstrij({
       voor: gezicht, tekst: `${s.plek}. ${s.naam}${ik ? " (jij)" : ""}`,
-      sub: `${s.winst} verslagen · ${gebiedVan(s)}`, na: geleden(s.t, data.nu),
+      sub: `${s.winst} verslagen · ${gebiedVan(s)}`, na: geleden(s, data.nu),
       onclick: () => kies(s), klas: ["rangrij", ik && "mijn", gekozen === s.pid && "on"].filter(Boolean).join(" "),
     });
   }
@@ -86,11 +99,11 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
   function teken() {
     zet(ui.rail, rail(SOORTEN, soort, (id) => { soort = id; laad(); }));
     const S_ = SOORTEN.find((x) => x.id === soort);
-    P.kop(S_.id === "sterk" ? "DE STERKSTE BATAVIEREN" : "WIE SPEELDE ER NET");
+    P.kop(KOPPEN[S_.id]);
     if (!data) return;
     const lijst = data.spelers, ikErin = data.ik && lijst.some((s) => s.pid === data.ik.pid);
     P.vul(
-      lijst.length ? null : el("p", { className: "dtekst", textContent: soort === "actief" ? "De afgelopen week heeft niemand gespeeld." : "Nog niemand op de lijst." }),
+      lijst.length ? null : el("p", { className: "dtekst", textContent: { actief: "De afgelopen week heeft niemand gespeeld.", online: "Er is nu niemand anders online. Kom straks nog eens kijken!" }[soort] ?? "Nog niemand op de lijst." }),
       ...lijst.map(rij),
       data.ik && !ikErin ? [el("div", { className: "rangscheiding", textContent: "jouw plek" }), rij(data.ik)] : null,
       !data.ik && save?.ch ? el("p", { className: "dtekst", textContent: "Jij staat er nog niet op. Zet in Meer → Instellingen ‘Op de ranglijst’ aan, of speel een gevecht." }) : null);
@@ -105,7 +118,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
       const d = await haalRanglijst(soort);
       if (!nogHier()) return;
       data = d;
-      kop.replaceChildren(el("b", { textContent: "RANGLIJST" }), el("small", { textContent: `${d.totaal} strijders · ${d.actief} nu actief` }));
+      kop.replaceChildren(el("b", { textContent: "RANGLIJST" }), el("small", { textContent: `${d.totaal} strijders · ${d.online ?? d.actief} online` }));
       const blijf = d.spelers.find((s) => s.pid === gekozen) ?? d.spelers[0] ?? d.ik;
       kies(blijf ?? null);
     } catch {

@@ -7,11 +7,19 @@
 //   POST /api/nieuw                      -> { code }
 //   GET  /api/spel     (X-Code: <code>)  -> { data, t }
 //   PUT  /api/spel     (X-Code) { data, lijst } -> { t }   (lijst: false = niet op de ranglijst)
-//   GET  /api/ranglijst?soort=sterk|actief&ik=<pid> -> { spelers, ik, totaal, nu }
+//   GET  /api/ranglijst?soort=sterk|actief|online&ik=<pid> -> { spelers, ik, totaal, actief, online, nu }
 //   POST /api/gevecht        (X-Code) { gebied, n, data }        -> { id, opzet, bron }
 //   POST /api/gevecht/klaar  (X-Code) { id, acties, opgegeven }  -> { uitkomst, weg }
 //   POST /api/raid           (X-Code) { raid }                   -> { lobby }   (een nieuwe raid)
 //   GET  /api/raid/<LOBBY>   WebSocket: meedoen aan een raid (zie worker/raid.js)
+//   GET  /api/uitdagingen    (X-Code)                            -> { uitdagingen: [{ van, naam, lobby, t }] }
+//                            (ook: "ik ben online"; het spel vraagt dit om de paar seconden)
+//   POST /api/uitdaging      (X-Code) { naar: pid }              -> { lobby }   (een tweegevecht)
+//   POST /api/uitdaging/nee  (X-Code) { lobby }                  -> { ok }
+//
+// Tweegevechten: op de ranglijst daag je iemand uit die nu online is. De uitdaging staat in de
+// Ranglijst (tabel uitdaging); het gevecht zelf is een tafel in de Raid-server (raid "duel"),
+// waar alleen jullie twee in mogen.
 //
 // Gevechten: de server is scheidsrechter (worker/scheidsrechter.js). Hij deelt elk gevecht uit
 // met een eigen seed, speelt het na afloop na met de acties van de speler en houdt in een
@@ -32,7 +40,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { begin, beoordeel, grootboekVan, metGrootboek, uniekeIn, Ongeldig } from "./scheidsrechter.js";
 import { randomHex, sha256, gelijk, leesCode, pidVan, Fout, roep } from "./gemeen.js";
-import { raidRegels } from "../src/data/modi/raid.regels.js";
+import { raidRegels, tafelRegels } from "../src/data/modi/raid.regels.js";
 import { RAIDS } from "../src/data/raids.js";
 
 export { leesCode, pidVan };
@@ -41,14 +49,16 @@ export { Raid } from "./raid.js";
 const MAX = 100_000;   // bytes; een save is een paar kB
 const SCHRIJF_PER_MIN = 30;
 const WINST_PER_MIN = 2, WINST_START = 3;
-const STAD_VANAF = 4;   // voortgang.woud: de baas van het woud verslagen
+const STAD_VANAF = 4;
+const ONLINE_MS = 30_000;          // zo lang na je laatste "ik ben er" ben je online (het spel vraagt elke 8 s)
+const UITDAGING_MS = 120_000;      // zo lang staat een uitdaging open   // voortgang.woud: de baas van het woud verslagen
 
 // ------------------------------------------------------------------ één speler
 
 export class Speler extends DurableObject {
   // Fouten gaan als waarde terug: eigen eigenschappen van een Error overleven RPC niet.
   async call(methode, ...args) {
-    if (!["maak", "lees", "schrijf", "begin", "klaar", "raidSpeler", "raidKlaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
+    if (!["maak", "lees", "schrijf", "begin", "klaar", "controleer", "raidSpeler", "raidKlaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
     try { return { ok: await this[methode](...args) }; }
     catch (e) {
       if (e instanceof Fout) return { err: { status: e.status, bericht: e.message } };
@@ -117,7 +127,7 @@ export class Speler extends DurableObject {
     const spel = await this.ctx.storage.get("spel"); if (!spel) return null;
     const data = JSON.parse(spel.json), boek = await this.boek(data);
     const save = metGrootboek(data, boek);
-    raidRegels({ id: RAIDS[raid].gebied }, { id: raid }).verwerk(save, uit);
+    tafelRegels(raid).verwerk(save, uit);
     const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
     await this.ctx.storage.put("boek", nieuw);
     // de ranglijst bij (met de naam en het uiterlijk uit de save)
@@ -192,6 +202,7 @@ export function samenvatting(data, boek = null) {
       aan: plat(data.aan, (v) => tekst(String(v).split("~")[0], 30)),
       verf: plat(verfVan(data), (v) => kleur(v) ?? (typeof v === "string" && /^[a-z]{1,12}$/.test(v) ? v : undefined)),
       voortgang: plat(data.voortgang, (v) => getal(v, 99)),
+      duel: { w: getal(boek?.duel?.w ?? 0), v: getal(boek?.duel?.v ?? 0) },
     },
   };
 }
@@ -203,7 +214,40 @@ export class Ranglijst extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spelers (pid TEXT PRIMARY KEY, naam TEXT NOT NULL, winst INTEGER NOT NULL, verlies INTEGER NOT NULL, t INTEGER NOT NULL, info TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS op_winst ON spelers (winst DESC, t DESC);
       CREATE INDEX IF NOT EXISTS op_tijd ON spelers (t DESC);
-      CREATE TABLE IF NOT EXISTS uniek (basis TEXT PRIMARY KEY, pid TEXT NOT NULL, t INTEGER NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS uniek (basis TEXT PRIMARY KEY, pid TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS aanwezig (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS uitdaging (lobby TEXT PRIMARY KEY, van TEXT NOT NULL, naam TEXT NOT NULL, naar TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS uitdaging_naar ON uitdaging (naar, t);`);
+  }
+  // ---- tweegevechten
+  // Je bent er (het spel vraagt elke paar seconden naar uitdagingen). Geeft de open uitdagingen voor jou.
+  hier(pid) {
+    const nu = Date.now();
+    this.sql.exec("INSERT INTO aanwezig (pid, t) VALUES (?, ?) ON CONFLICT (pid) DO UPDATE SET t = excluded.t", pid, nu);
+    // af en toe opruimen
+    if (Math.random() < 0.05) { this.sql.exec("DELETE FROM aanwezig WHERE t < ?", nu - DAG); this.sql.exec("DELETE FROM uitdaging WHERE t < ?", nu - UITDAGING_MS); }
+    return this.sql.exec("SELECT van, naam, lobby, t FROM uitdaging WHERE naar = ? AND t > ? ORDER BY t DESC LIMIT 3", pid, nu - UITDAGING_MS).toArray();
+  }
+  online(pid) { return (this.sql.exec("SELECT t FROM aanwezig WHERE pid = ?", pid).toArray()[0]?.t ?? 0) > Date.now() - ONLINE_MS; }
+  // Mag van naar uitdagen? Geeft een reden als het niet mag (RPC: geen Error-eigenschappen), anders null.
+  magUitdagen(van, naar) {
+    if (van === naar) return "Jezelf uitdagen gaat niet.";
+    if (!this.sql.exec("SELECT 1 FROM spelers WHERE pid = ?", naar).toArray().length) return "Die Batavier staat niet op de ranglijst.";
+    if (!this.online(naar)) return "Die Batavier is nu niet online.";
+    const nu = Date.now();
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM uitdaging WHERE van = ? AND t > ?", van, nu - UITDAGING_MS).one().n >= 3) return "Je hebt al genoeg uitdagingen openstaan. Wacht even.";
+    if (this.sql.exec("SELECT 1 FROM uitdaging WHERE van = ? AND naar = ? AND t > ?", van, naar, nu - UITDAGING_MS).toArray().length) return "Je hebt deze Batavier net al uitgedaagd.";
+    return null;
+  }
+  uitdaag(van, naam, naar, lobby) {
+    this.sql.exec("INSERT INTO uitdaging (lobby, van, naam, naar, t) VALUES (?, ?, ?, ?, ?)", lobby, van, naam, naar, Date.now());
+  }
+  // Een uitdaging weg (aangenomen, afgewezen of vervallen). pid: alleen als die erbij hoort. Geeft hem terug.
+  uitdagingWeg(lobby, pid = null) {
+    const r = this.sql.exec("SELECT * FROM uitdaging WHERE lobby = ?", lobby).toArray()[0];
+    if (!r || (pid && r.naar !== pid && r.van !== pid)) return null;
+    this.sql.exec("DELETE FROM uitdaging WHERE lobby = ?", lobby);
+    return r;
   }
   // Een uniek item (er bestaat er maar één): wie het eerst komt, krijgt het. true = van jou.
   claim(basis, pid) {
@@ -234,13 +278,16 @@ export class Ranglijst extends DurableObject {
       ON CONFLICT (pid) DO UPDATE SET naam = excluded.naam, winst = excluded.winst, verlies = excluded.verlies, t = excluded.t, info = excluded.info`,
       pid, s.naam, s.winst, s.verlies, Date.now(), JSON.stringify(s.info));
   }
-  // soort "sterk": meeste overwinningen; "actief": wie het laatst speelde (afgelopen week)
+  // soort "sterk": meeste overwinningen; "actief": wie het laatst speelde (afgelopen week);
+  // "online": wie het spel nu open heeft (om uit te dagen)
   lijst(soort = "sterk", ik = null, n = 50) {
     const nu = Date.now();
-    const rij = (r) => ({ pid: r.pid, naam: r.naam, winst: r.winst, verlies: r.verlies, t: r.t, ...JSON.parse(r.info) });
+    const rij = (r) => ({ pid: r.pid, naam: r.naam, winst: r.winst, verlies: r.verlies, t: r.t, online: this.online(r.pid), ...JSON.parse(r.info) });
     const spelers = (soort === "actief"
       ? this.sql.exec("SELECT * FROM spelers WHERE t > ? ORDER BY t DESC LIMIT ?", nu - 7 * DAG, n)
-      : this.sql.exec("SELECT * FROM spelers ORDER BY winst DESC, t DESC LIMIT ?", n)).toArray().map(rij);
+      : soort === "online"
+        ? this.sql.exec("SELECT s.* FROM spelers s JOIN aanwezig a ON a.pid = s.pid WHERE a.t > ? ORDER BY s.winst DESC LIMIT ?", nu - ONLINE_MS, n)
+        : this.sql.exec("SELECT * FROM spelers ORDER BY winst DESC, t DESC LIMIT ?", n)).toArray().map(rij);
     const plek = (r) => this.sql.exec("SELECT COUNT(*) AS n FROM spelers WHERE winst > ? OR (winst = ? AND t > ?)", r.winst, r.winst, r.t).one().n + 1;
     for (const s of spelers) s.plek = plek(s);
     const mij = ik ? this.sql.exec("SELECT * FROM spelers WHERE pid = ?", ik).toArray()[0] : null;
@@ -249,6 +296,7 @@ export class Ranglijst extends DurableObject {
       ik: mij ? { ...rij(mij), plek: plek(mij) } : null,
       totaal: this.sql.exec("SELECT COUNT(*) AS n FROM spelers").one().n,
       actief: this.sql.exec("SELECT COUNT(*) AS n FROM spelers WHERE t > ?", nu - 10 * 60_000).one().n,
+      online: this.sql.exec("SELECT COUNT(*) AS n FROM aanwezig WHERE t > ?", nu - ONLINE_MS).one().n,
     };
   }
 }
@@ -349,9 +397,46 @@ async function api(req, env, pad, ctx) {
     if (!eigenSite(req)) throw new Fout(403, "Alleen vanaf de site zelf.");
     return raidVan(env, rm[1]).fetch(req);
   }
+  // tweegevechten (zie boven)
+  if (pad === "/api/uitdagingen" && req.method === "GET") {
+    const c = leesCode(req.headers.get("X-Code"));
+    if (!c) throw new Fout(401, "Geen geldige code.");
+    await roep(env, c.id, "controleer", c.token);
+    return json({ uitdagingen: await ranglijst(env).hier(await pidVan(c.id)) });
+  }
+  if (pad === "/api/uitdaging" && req.method === "POST") {
+    const c = leesCode(req.headers.get("X-Code"));
+    if (!c) throw new Fout(401, "Geen geldige code.");
+    let b; try { b = JSON.parse(await req.text()); } catch { throw new Fout(400, "Ongeldige JSON."); }
+    const naar = String(b?.naar ?? "");
+    if (!/^[0-9a-f]{12}$/.test(naar)) throw new Fout(400, "Wie wil je uitdagen?");
+    const { data, boek } = await roep(env, c.id, "raidSpeler", c.token);
+    const naam = schoneNaam(data?.ch?.naam);
+    if (!naam) throw new Fout(400, "Bij deze code hoort nog geen strijder.");
+    if (!tafelRegels("duel").magMee(metGrootboek(data, boek ?? {}))) throw new Fout(403, "Tweegevechten zijn er pas als je de stad in mag.");
+    const van = await pidVan(c.id), R = ranglijst(env);
+    const nee = await R.magUitdagen(van, naar);
+    if (nee) throw new Fout(409, nee);
+    for (let i = 0; i < 5; i++) {
+      const lobby = lobbyCode();
+      if (await raidVan(env, lobby).maak("duel", lobby, { alleen: [van, naar] })) { await R.uitdaag(van, naam, naar, lobby); return json({ lobby }); }
+    }
+    throw new Fout(500, "Probeer het nog eens.");
+  }
+  if (pad === "/api/uitdaging/nee" && req.method === "POST") {
+    const c = leesCode(req.headers.get("X-Code"));
+    if (!c) throw new Fout(401, "Geen geldige code.");
+    let b; try { b = JSON.parse(await req.text()); } catch { throw new Fout(400, "Ongeldige JSON."); }
+    await roep(env, c.id, "controleer", c.token);
+    const lobby = String(b?.lobby ?? "");
+    if (!/^[A-Z0-9]{5}$/.test(lobby)) throw new Fout(400, "Welke uitdaging?");
+    const r = await ranglijst(env).uitdagingWeg(lobby, await pidVan(c.id));
+    if (r) await raidVan(env, lobby).afgewezen("Je tegenstander wil nu niet vechten.");
+    return json({ ok: !!r });
+  }
   if (pad === "/api/ranglijst" && req.method === "GET") {
     const q = new URL(req.url).searchParams, ik = q.get("ik");
-    const r = await ranglijst(env).lijst(q.get("soort") === "actief" ? "actief" : "sterk", /^[0-9a-f]{12}$/.test(ik ?? "") ? ik : null);
+    const r = await ranglijst(env).lijst(["actief", "online"].includes(q.get("soort")) ? q.get("soort") : "sterk", /^[0-9a-f]{12}$/.test(ik ?? "") ? ik : null);
     return json(r);
   }
   throw new Fout(404, "Niet gevonden.");

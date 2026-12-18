@@ -1,7 +1,7 @@
 // Spelmodus raid zonder beeld: hoe een raid begint (met de saves van alle spelers) en wat hij
 // oplevert. De server (worker/raid.js) bouwt het gevecht en elke speler rekent zelf zijn beloning
 // uit met verwerk(); de server doet hetzelfde in het grootboek.
-import { RAIDS } from "../raids.js";
+import { RAIDS, TAFELS, DUEL } from "../raids.js";
 import { heeftVlag, zetVlag } from "../../spel/vlaggen.js";
 import { maakStrijder, tegenStrijder } from "../../spel/regels.js";
 import { vechtwaarden, heelAan, lookUitrusting } from "../../spel/winkel.js";
@@ -18,8 +18,10 @@ export const spelerBron = (save) => ({
 });
 
 // De opzet van raid id met de saves van de spelers (in volgorde van binnenkomst): de spelers naast
-// elkaar links ("a", "a2" …), de vijanden rechts.
+// elkaar links ("a", "a2" …), de vijanden rechts. Een tweegevecht: de eerste links ("a"), de
+// tweede rechts ("b"), allebei bestuurd door een speler.
 export function raidOpzet(id, saves, seed) {
+  if (id === "duel") return duelOpzet(saves, seed);
   const R = RAIDS[id], n = saves.length, baan = R.baan;
   const strijders = [], bron = {};
   saves.forEach((save, i) => {
@@ -34,6 +36,36 @@ export function raidOpzet(id, saves, seed) {
   });
   return { opzet: { baan, strijders, seed }, bron };
 }
+
+function duelOpzet([s1, s2], seed) {
+  const baan = DUEL.baan;
+  const strijder = (save, id, team, x) => maakStrijder({ id, team, naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x });
+  return {
+    opzet: { baan, seed, strijders: [strijder(s1, "a", "a", 1), strijder(s2, "b", "b", baan - 2)] },
+    bron: { a: spelerBron(s1), b: { ...spelerBron(s2), intro: DUEL.intro } },
+  };
+}
+export const DUEL_IDS = ["a", "b"];
+
+// Het tweegevecht: winnen of verliezen telt apart (save.duel), niet voor je overwinningen in het
+// verhaal (anders kun je met twee codes de ranglijst opklimmen).
+export function duelRegels(G) {
+  return {
+    R: DUEL,
+    tegen: () => null, ploeg: () => ({ vijanden: [] }), baan: () => DUEL.baan,
+    mag: () => false,
+    magMee: (save) => DUEL.open(save),
+    verwerk(save, uit) {
+      save.duel ??= { w: 0, v: 0 };
+      if (uit.gewonnen) { save.duel.w++; save.goud += DUEL.beloning.goud; return { goud: DUEL.beloning.goud }; }
+      save.duel.v++;
+      return { goud: 0 };
+    },
+  };
+}
+
+// De regels van iets op een raidtafel (een raid of het tweegevecht).
+export const tafelRegels = (id) => (id === "duel" ? duelRegels({ id: DUEL.gebied }) : raidRegels({ id: TAFELS[id].gebied }, { id }));
 
 export function raidRegels(G, { id }) {
   const R = RAIDS[id];

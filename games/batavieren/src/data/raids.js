@@ -37,3 +37,15 @@ export const RAIDS = {
     beloning: { goud: 420 },
   },
 };
+
+// Het tweegevecht: twee spelers tegen elkaar, live. Je daagt iemand uit vanaf de ranglijst
+// (worker/index.js: /api/uitdaging); daarna loopt het als een raid met twee teams van één.
+export const DUEL = {
+  naam: "Tweegevecht", gebied: "noviomagus", min: 2, max: 2, baan: 9, duel: true,
+  tekst: "Batavier tegen Batavier, live. Telt niet voor je overwinningen in het verhaal, wel voor je tweegevechten.",
+  open: (save) => (save.voortgang.woud ?? 0) >= 4,          // zoals de ranglijst: als je de stad in mag
+  intro: ["Twee Bataven, één arena. Het publiek kiest geen kant."],
+  beloning: { goud: 25 },
+};
+// Alles wat op een raidtafel gespeeld wordt (worker/raid.js): de raids en het tweegevecht.
+export const TAFELS = { ...RAIDS, duel: DUEL };

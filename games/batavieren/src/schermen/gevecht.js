@@ -58,12 +58,15 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const scheids = vooraf ? null : await scheidsrechter.start(gebiedId, n);
   if (!actief()) return;
   const { opzet, bron } = vooraf ? alsRaid(vooraf) : scheids ?? lokaal;
-  const T = bron.b, ploeg = { vijanden: Object.keys(bron).filter((id) => id.startsWith("b")).map((id) => bron[id]) };
+  // wie jij bent (in een tweegevecht kan dat ook rechts zijn: "b") en wie je tegenstanders zijn
+  const IK = vooraf?.ik ?? "a", mijnTeam = opzet.strijders.find((x) => x.id === IK)?.team ?? "a";
+  const tegenIds = opzet.strijders.filter((x) => x.team !== mijnTeam).map((x) => x.id);
+  const T = bron[tegenIds[0]] ?? bron.b, ploeg = { vijanden: tegenIds.map((id) => bron[id]).filter(Boolean) };
   // de baan: standaard 9 vakken (precies het beeld), grotere arena's meer (dan zoomt de camera uit)
   const baan = opzet.baan ?? BAAN;
   const BREED_W = 64 * (baan + 1);                    // breedte van de wereld in podiumpixels
   const g = maakGevecht(opzet);
-  const IK = vooraf?.ik ?? "a", ik = g.s[IK];
+  const ik = g.s[IK];
   // twee bondgenoten mogen op hetzelfde vak staan: de latere schuift dan een stukje naar achteren
   // (alleen in beeld; de motor rekent gewoon met het vak)
   const plek = (id, v = g.s[id].x) => {
@@ -78,7 +81,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
   const opgeven = () => {
     // een raid verlaat je alleen (je strijder blijft staan en verdedigt; de uitslag telt gewoon)
-    if (vooraf) { vooraf.verbinding.weg(); return ga("kamp", gebiedId); }
+    // (een tweegevecht: weglopen is opgeven, dat telt als verlies)
+    if (vooraf) { vooraf.verbinding.weg(); G.opgeven?.(save); return ga("kamp", gebiedId); }
     slijtage(); geefOp(save, gebiedId, n); scheidsrechter.klaar(scheids?.id, g.log, { opgegeven: true }); bewaar(); ga("kamp", gebiedId); };
   const { wrap, stage, onder: balk, scherm, zicht } = podium(G.bg(n), { onder, ui: false, smal: 480,
     balk: { titel: G.titel?.(save, n, T) ?? (T.baas ? (G.baasTitel ?? "DE BAAS") : n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${n + 1}`), sub: `tegen ${ploeg.vijanden.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
@@ -178,7 +182,9 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     if (e.key === "Tab" && wachten) { const v = vijanden(g, ik); if (v.length > 1) { e.preventDefault(); kiesDoel(v[(v.findIndex((x) => x.id === doel) + 1) % v.length].id); } return; }
     // 4, 5, 6 …: je vaardigheden, in de volgorde van de knoppen
     const o = opties(g, IK, doel), v = /^[4-9]$/.test(e.key) ? vaardigheden(o)[+e.key - 4]?.[0] : null;
-    const a = v ?? TOETSEN[e.key.toLowerCase()]; if (a && wachten && o[a]?.mag) { e.preventDefault(); wachten(a); }
+    // de pijltjes in de richting van het scherm (sta je rechts, dan is links vooruit)
+    const pijl_ = ik.team === "b" && { arrowleft: "vooruit", arrowright: "terug" }[e.key.toLowerCase()];
+    const a = v ?? (pijl_ || TOETSEN[e.key.toLowerCase()]); if (a && wachten && o[a]?.mag) { e.preventDefault(); wachten(a); }
   };
   addEventListener("keydown", opToets);
   bijVertrek(() => removeEventListener("keydown", opToets));
@@ -444,6 +450,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   while (!g.klaar && actief()) {
     const x = aanZet(g), a = await (KIEZERS[x.besturing] ?? KIEZERS.ai)(x);
     if (!actief()) return;
+    // je tegenstander in een tweegevecht gaf op: jij wint
+    if (a?.opgegeven) { g.klaar = a.winnaar; roep(`${a.opgegeven} geeft op!`); break; }
     // in een raid moet de zet van de server bij wie er aan zet is horen (anders lopen we uit de pas)
     if (vooraf && a.wie && a.wie !== x.id) { banner.textContent = "VERBINDING KWIJT"; return; }
     await speel(doe(g, a));
@@ -453,7 +461,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const gewonnen = g.klaar === ik.team;
   slijtage();
   // de uitkomst voor de beloning (G.verwerk); de server rekent hetzelfde na en houdt het bij
-  ctx.uit = uitkomstVan(g);
+  ctx.uit = uitkomstVan(g, IK);
   scheidsrechter.klaar(scheids?.id, g.log).then((r) => {
     // een uniek item dat iemand anders al had: terug (er bestaat er maar één)
     for (const basis of r?.weg ?? []) { const x = save.inventaris.findLast((x) => x.basis === basis); if (x) { neem(save, x.uid); bewaar(); } }

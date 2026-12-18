@@ -172,9 +172,9 @@ Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven i
 
 Elk gevecht bestaat uit twee lagen. De **regels** (zonder beeld, ook op de server): wie er vechten, de baan, of je het al mag en wat het oplevert. Het **beeld**: intro, animaties en het eindscherm.
 
-- `data/gevechten.js`: `soortVan(gebied, n)` (tegen, ploeg, baan, mag, verwerk, opgeven), `bouwOpzet(save, gebied, n, seed)` en `uitkomstVan(g)`. De regels per gebied staan in `data/gebied/<id>.regels.js` (beloningen samen in `gebied/beloning.js`), per spelmodus in `data/modi/<modus>.regels.js`. De beeldbestanden (`gebied/<id>.js`, `modi/<modus>.js`) nemen de regels over (`...regels`) en roepen in hun `uitslag` `verwerk(save, n, ctx.uit)` aan.
+- `data/gevechten.js`: `soortVan(gebied, n)` (tegen, ploeg, baan, mag, verwerk, opgeven), `bouwOpzet(save, gebied, n, seed)` en `uitkomstVan(g, ik)`. De regels per gebied staan in `data/gebied/<id>.regels.js` (beloningen samen in `gebied/beloning.js`), per spelmodus in `data/modi/<modus>.regels.js`. De beeldbestanden (`gebied/<id>.js`, `modi/<modus>.js`) nemen de regels over (`...regels`) en roepen in hun `uitslag` `verwerk(save, n, ctx.uit)` aan.
 - Het spel vraagt bij elk gevecht de server om de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`). De server bouwt hem met dezelfde code en een eigen seed. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt het gevecht na (`speelNa`, de computerstrijders kiest hij zelf) en rekent de beloning uit (`worker/scheidsrechter.js`).
-- Wat de server zo bijhoudt, is het **grootboek**: winst, verlies, voortgang, verhaal, vlaggen, overleven en vrij spel. De ranglijst kijkt alleen daarnaar. Een speler van vóór de scheidsrechter telt zijn save één keer als beginstand.
+- Wat de server zo bijhoudt, is het **grootboek**: winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel en tweegevechten. De ranglijst kijkt alleen daarnaar. Een speler van vóór de scheidsrechter telt zijn save één keer als beginstand.
 - Een gevecht afbreken (een nieuw beginnen terwijl er nog een open staat) telt als opgegeven. Een melding die niet aankomt, bewaart het spel en stuurt het mee bij het volgende gevecht.
 - Offline, zonder code of in de demo speel je gewoon: het gevecht telt in je save, maar niet op de ranglijst.
 - **Unieke items** (`uniek: true` in `ITEMS`): er bestaat er maar één. De eerste die er een verdient, krijgt hem (tabel `uniek` in de Ranglijst); anderen geeft het spel hem terug, en op de lijst draagt alleen de eigenaar hem.
@@ -190,6 +190,17 @@ Twee tot vier spelers vechten samen tegen een sterke vijand, om de beurt zoals a
 - `worker/raid.js`: één Durable Object (`Raid`) per lobbycode, met een WebSocket per speler (hibernation). De server houdt het gevecht bij en stuurt elke zet, ook die van de computer, in volgorde naar iedereen. Je strijder komt uit je save op de server, niet uit wat je browser stuurt.
 - In het spel: `kern/raid.js` (de verbinding, opnieuw verbinden als hij wegvalt), `schermen/raid.js` (de lobby) en het gewone gevechtsscherm: de andere spelers hebben daar besturing `"afstand"`, hun zetten komen van de verbinding.
 - Na afloop rekent elke speler zijn beloning uit en de server doet hetzelfde in ieders grootboek (ranglijst).
+
+## Tweegevechten (1 tegen 1, live)
+
+Op de ranglijst zie je wie er nu **online** is (groen bolletje, en de tab "Online"). Kies iemand en tik **Uitdagen**: de ander krijgt over elk scherm een balkje "X daagt je uit" (niet midden in een gevecht; dan na afloop). Neemt hij aan, dan begint het gevecht meteen, live en om de beurt.
+
+- Een tweegevecht is een tafel op de raid-server (`raid: "duel"`, `DUEL` in `data/raids.js`): twee teams van één (`"a"` links, de uitdager; `"b"` rechts), alleen die twee mogen erin (`alleen`), en het begint vanzelf zodra ze er allebei zijn. De regels staan in `data/modi/raid.regels.js` (`duelRegels`, `tafelRegels(id)` kiest raid of duel).
+- Telt **apart** (`save.duel = { w, v }`, ook in het grootboek en op de ranglijst als ⚔ w–v), niet bij je overwinningen in het verhaal: anders klim je met twee codes de ranglijst op. Winnen geeft 25 sestertii.
+- Weglopen (menu → Opgeven, of de verbinding sluiten met Opgeven) is verliezen: de server zet de uitslag en de ander wint meteen. Wie gewoon de verbinding kwijt is, verdedigt na 8 seconden vanzelf, zoals in een raid.
+- **Online**: het spel vraagt elke 8 seconden `GET /api/uitdagingen` (`kern/uitdagingen.js`); dat is ook "ik ben er" (tabel `aanwezig` in de Ranglijst, online = afgelopen 30 s). Een uitdaging staat 2 minuten open (tabel `uitdaging`); hooguit 3 tegelijk per speler.
+- Afwijzen: `POST /api/uitdaging/nee`; de wachtende uitdager hoort het meteen (`Raid.afgewezen`). Gaat de uitdager weg voor het begon, dan vervalt de uitdaging.
+- Het gevechtsscherm werkt voor beide kanten: wie `"b"` is, staat rechts en de pijltjestoetsen draaien mee; de uitslag komt uit `uitkomstVan(g, ik)`.
 
 ## Zo voeg je iets toe
 

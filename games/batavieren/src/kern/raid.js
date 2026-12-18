@@ -5,7 +5,10 @@
 //   v.start()                              de host begint
 //   v.zet(actie)                           jouw zet ({ type, doel })
 //   await v.volgende()                     de volgende actie in het gevecht (van wie dan ook, in volgorde)
-//   v.weg()                                de lobby verlaten / de verbinding sluiten
+//   v.weg()                                de lobby verlaten / de verbinding sluiten (in een tweegevecht: opgeven)
+//
+// Geeft je tegenstander in een tweegevecht op, dan komt er in plaats van een actie
+// { opgegeven: naam, winnaar } uit volgende(): het gevecht is dan voorbij.
 //
 // Valt de verbinding weg, dan verbinden we opnieuw; de server stuurt dan de hele log en we slaan
 // over wat we al hadden (vanaf).
@@ -36,6 +39,9 @@ export function verbind(lobby, { bij = () => {} } = {}) {
         gehad = Math.max(gehad, m.vanaf + m.acties.length);
         verder();
       }
+      // de server sluit de tafel (afgewezen, opgeruimd): niet opnieuw verbinden
+      if (m.type === "fout" && m.einde) dicht = true;
+      if (m.type === "klaar" && m.opgegeven) { acties.push({ opgegeven: m.opgegeven, winnaar: m.winnaar }); verder(); }
       V.bij(m);
     };
     ws.onclose = () => {

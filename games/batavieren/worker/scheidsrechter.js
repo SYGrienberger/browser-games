@@ -15,7 +15,7 @@ import { vulAan } from "../src/spel/winkel.js";
 import { ITEM } from "../src/data/items.js";
 
 // de velden van de save die de server zelf bijhoudt
-export const GROOTBOEK = ["winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij"];
+export const GROOTBOEK = ["winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij", "duel"];
 export const MAX_DUUR = 2 * 3600_000;      // een gevecht dat langer open staat, telt niet meer
 
 export class Ongeldig extends Error {}

@@ -8,7 +8,7 @@
 //
 //   soortVan(gebiedId, n)       -> { tegen, ploeg, baan, mag, verwerk, opgeven } (alles met save)
 //   bouwOpzet(save, gebiedId, n, seed) -> de opzet voor maakGevecht (spel/strijd.js)
-//   uitkomstVan(g)              -> { klaar, gewonnen, publiek, hp, maxHp } van een afgelopen gevecht
+//   uitkomstVan(g, id = "a")    -> { klaar, gewonnen, publiek, hp, maxHp } van een afgelopen gevecht
 import woud from "./gebied/woud.regels.js";
 import noviomagus from "./gebied/noviomagus.regels.js";
 import { MODUS_REGELS } from "./modi/regels.js";
@@ -71,7 +71,7 @@ export function bouwOpzet(save, gebiedId, n, seed) {
 }
 
 // Hoe het gevecht afliep, voor verwerk(): gewonnen = jouw team ("a") staat als laatste.
-export function uitkomstVan(g) {
-  const ik = g.s.a;     // g.klaar: het team dat won (of nog niets)
-  return { klaar: !!g.klaar, gewonnen: g.klaar === "a", publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp };
+export function uitkomstVan(g, id = "a") {
+  const ik = g.s[id];   // g.klaar: het team dat won (of nog niets); id: wie jij bent (in een tweegevecht ook "b")
+  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp };
 }
