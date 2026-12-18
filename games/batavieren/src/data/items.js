@@ -5,6 +5,9 @@
 // waar: in welke gebieden het te koop is (in het woud eenvoudig spul, in de stad Romeins)
 // tab: onder welk tabblad het in de winkel staat
 // Wapenwaarden staan in spel/regels.js (WAPENS), pantser en helmen in PANTSER.
+// zeldzaam: hoe bijzonder (ZELDZAAM in spel/inventaris.js); standaard volgt het uit de prijs.
+// geschiedenis: een stukje echte geschiedenis (data/geschiedenis.js).
+import { GESCHIEDENIS } from "./geschiedenis.js";
 const W = ["woud"], N = ["noviomagus"], WN = ["woud", "noviomagus"];
 export const ITEMS = [
   // ---- smid: wapens
@@ -66,7 +69,11 @@ export const ITEMS = [
   { id: "torques", slot: "sieraad", winkel: "kleermaker", waar: WN, naam: "Gouden halsring", prijs: 60, look: { id: "torques" }, bonus: { charisma: 2 } },
   { id: "beide", slot: "sieraad", winkel: "kleermaker", waar: N, naam: "Halsring + armbanden", prijs: 85, look: { id: "beide" }, bonus: { charisma: 3 } },
 ];
-for (const i of ITEMS) i.tab ??= i.slot;
+for (const i of ITEMS) {
+  i.tab ??= i.slot;
+  i.zeldzaam ??= i.prijs > 150 ? "zeldzaam" : i.prijs > 60 ? "goed" : "gewoon";
+  i.geschiedenis ??= GESCHIEDENIS[i.id];
+}
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 // De afdelingen van een winkel (de rail rechts in beeld): id = item.tab, icoon uit ui/pixel.js.
 // Een nieuwe afdeling = een regel hier en items met die tab.

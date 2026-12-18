@@ -115,8 +115,15 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
   `bijGeraakt` worden aangeroepen vanuit `regels.js`. Een element (vuur, ijs) is een regel in
   `SOORTEN`, weerstanden in `PANTSER` en een mod die een deel van de klap omzet (`meng`).
 - Oude saves (v3: `bezit`, `slijt`, één `verf`) worden bij het laden exemplaren (`naarExemplaren`).
-- Het scherm Uitrusting (kist-knop in het kamp): per soort je spullen als tegels, aantrekken en
-  uittrekken met het verschil in getallen. Verkopen en repareren doe je in de winkels.
+- Het scherm Uitrusting (kist-knop in het kamp), zoals een RPG-inventaris: om je strijder heen
+  de gedragen vakken (liggend over het beeld, staand bovenin het paneel), daaronder de tas als
+  raster met filterknopjes per soort (`filterknoppen` in `ui/onderdelen.js`). Elk vakje toont de
+  zeldzaamheid (kleur van de rand, `zeldzaamVan`) en de belangrijkste waarde (`kernWaarde` in
+  `ui/stats.js`). Het gekozen ding toont alle getallen, het verschil als je het aantrekt en een
+  stukje geschiedenis. Verkopen en repareren doe je in de winkels.
+- Zeldzaamheid van de catalogus volgt uit de prijs (tot 60 gewoon, tot 150 goed, daarboven
+  zeldzaam), tenzij een item `zeldzaam` zelf zet; een exemplaar kan het overschrijven.
+- `data/geschiedenis.js`: per item een of twee zinnen echte geschiedenis (ook in de winkel).
 
 ## Groot scherm (computer)
 

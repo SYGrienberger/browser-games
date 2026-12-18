@@ -3,7 +3,8 @@
 import { el } from "../kern/dom.js";
 import { WAPENS, ZONES, SOORTEN, bescherming, beschermingPerZone } from "../spel/regels.js";
 import { TRAINING, vechtwaarden, heelAan } from "../spel/winkel.js";
-import { exemplaar, itemVan, waarden, duurVanX, isLeeg, ZELDZAAM } from "../spel/inventaris.js";
+import { exemplaar, itemVan, waarden, duurVanX, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
+import { icoon } from "./pixel.js";
 import { balk } from "./onderdelen.js";
 
 export const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma" };
@@ -41,7 +42,6 @@ export function pantserRijen(P, d) {
 export function itemStats(x, save) {
   if (!x?.basis) x = exemplaar(save, x?.id);           // een item uit de catalogus
   const it = itemVan(x), w = waarden(x), rijen = [];
-  if (x.niveau || (x.zeldzaam && x.zeldzaam !== "gewoon")) rijen.push(el("div", { className: "ibonus zeld", style: `color:${ZELDZAAM[x.zeldzaam ?? "gewoon"].kleur}`, textContent: [ZELDZAAM[x.zeldzaam ?? "gewoon"].naam, x.niveau ? `niveau ${x.niveau}` : ""].filter(Boolean).join(" · ") }));
   if (w.wapen) rijen.push(...wapenRijen(w.wapen));
   else if (it.slot === "schild") rijen.push(balk("Blokt", 1 - w.blok, pct(1 - w.blok), "Hoeveel schade het tegenhoudt als je verdedigt."));
   if (w.pantser) rijen.push(...pantserRijen(w.pantser, x.los ? null : duurVanX(x)));
@@ -49,6 +49,25 @@ export function itemStats(x, save) {
   if (b) rijen.push(el("div", { className: "ibonus", textContent: b }));
   if (!rijen.length && !isLeeg(it.id)) rijen.push(el("div", { className: "ibonus sier", textContent: "Alleen voor de sier" }));
   return el("div", { className: "istats" }, ...rijen);
+}
+
+// Een stukje geschiedenis bij een item (data/geschiedenis.js).
+export const historie = (it) => (it?.geschiedenis ? el("p", { className: "historie" }, icoon("rol", 2), el("span", { textContent: it.geschiedenis })) : null);
+// Wat het soort ding is: "Zeldzaam · Wapen (speer) · niveau 2".
+const SOORTNAAM = { wapen: "Wapen", schild: "Schild", helm: "Helm", pantser: "Borstpantser", armen: "Armen", benen: "Benen", boven: "Bovenkleding", onder: "Broek", schoenen: "Schoenen", mantel: "Mantel", sieraad: "Sieraad" };
+export const soortTekst = (x) => { const it = itemVan(x), w = waarden(x); return [zeldzaamVan(x).naam, `${SOORTNAAM[it.slot]}${w.wapen ? ` (${CAT[w.wapen.cat]})` : ""}`, x.niveau ? `niveau ${x.niveau}` : ""].filter(Boolean).join(" · "); };
+// De belangrijkste waarde van een exemplaar, kort, met een icoontje (tegels in de inventaris).
+const STATICOON = { hp: "hart", sta: "bliksem", kracht: "vuist", beh: "voet", charisma: "blij" };
+export function kernWaarde(x) {
+  const it = itemVan(x), w = waarden(x), r = (v) => Math.round(v * 10) / 10;
+  const gem = (P) => r(Object.values(P.weer).reduce((a, b) => a + b, 0) / Object.keys(P.weer).length);
+  if (w.wapen) return { icoon: "zwaard", tekst: `${w.wapen.schade[0]}-${w.wapen.schade[1]}`, uitleg: "schade" };
+  if (it.slot === "schild" && !isLeeg(it.id)) return { icoon: "schild", tekst: pct(1 - w.blok), uitleg: "blokt" };
+  if (w.pantser && !w.pantser.vast) return { icoon: "pantser", tekst: `${gem(w.pantser)}`, uitleg: "gemiddelde weerstand" };
+  const [k, v] = Object.entries(w.bonus)[0] ?? [];
+  if (k) return { icoon: STATICOON[k], tekst: `${v > 0 ? "+" : ""}${v}`, uitleg: STATNAAM[k] };
+  if (w.pantser) return { icoon: "pantser", tekst: `${gem(w.pantser)}`, uitleg: "gemiddelde weerstand" };
+  return null;
 }
 
 // Alles van je strijder, in blokken (lichaam, wapen, verdediging). straks: een andere uitrusting om mee te vergelijken (▲▼).

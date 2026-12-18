@@ -136,11 +136,53 @@ html:not(.app) .wrap {
 .stattabel tr.sectie td { font: calc(var(--pix) * 0.85) var(--font-pix); padding-top: 4px; }
 .stkant { padding: var(--gat) !important; }
 
-/* ---- uitrusting (inventaris): per plek een kopje met tegels ----------------- */
-.kistgroep { display: flex; flex-direction: column; gap: 4px; }
-.kistkop { font: calc(var(--pix) * 0.8) var(--font-pix); color: #e8c87a; text-shadow: 1px 1px #2a1a10; }
+/* ---- uitrusting (inventaris): de tas als raster, gedragen vakken naast je strijder ------- */
+.zijpaneel.kist { width: clamp(300px, 50cqw, 600px); }
+.filterknoppen { display: flex; gap: 4px; }
+.filterknoppen button { flex: 1 1 0; min-width: 0; height: calc(var(--knop) * 0.78); display: grid; place-items: center; padding: 0; background: #2a1a10; border: 2px solid #5a3a22; border-radius: 6px; cursor: pointer; box-shadow: 0 2px 0 #0008; }
+.filterknoppen button:hover { background: #3a2618; }
+.filterknoppen button.on { background: #6a4a1c; border-color: var(--goud); }
+.filterknoppen img { width: min(60%, 26px); height: auto; image-rendering: pixelated; }
+.tas { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 6px; background: #1a100b; border: 2px solid #4a2e1a; border-radius: 8px; box-shadow: inset 0 0 14px #000c; }
+.cel { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; overflow: hidden; cursor: pointer;
+  border: 2px solid color-mix(in srgb, var(--z, #3a2618) 75%, #1a100b); border-radius: 5px;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--z, #2a1a10) 34%, #2a1a10), #150d09 78%); }
+.cel.leeg { border-color: #3a2618; background: #20140e; cursor: default; }
+button.cel.leeg { cursor: pointer; }
+button.cel:hover { filter: brightness(1.25); }
+.cel.gekozen { border-color: var(--goud); box-shadow: 0 0 0 1px var(--goud), 0 0 10px #ffd34a99; }
+.cel.past { outline: 2px dashed var(--goud); outline-offset: -5px; }
+.cel.kapot .celbeeld { filter: grayscale(0.7) brightness(0.6); }
+.celbeeld { width: 92%; height: 92%; image-rendering: pixelated; }
+.celleeg { width: 46%; height: auto; opacity: 0.22; filter: grayscale(1); image-rendering: pixelated; }
+.celwaarde { position: absolute; left: 2px; bottom: 1px; display: flex; align-items: center; gap: 2px; font: 700 max(9px, calc(var(--tekst) * 0.62))/1 var(--font-tekst); color: #fff3d0; text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.celwaarde img { width: 9px; height: auto; image-rendering: pixelated; }
+.celniv { position: absolute; right: 3px; top: 2px; font: max(7px, calc(var(--pix) * 0.55)) var(--font-pix); color: var(--z); text-shadow: 1px 1px #000; }
+.celkapot { position: absolute; left: -10%; right: -10%; top: 40%; padding: 1px 0; text-align: center; transform: rotate(-14deg); font: max(7px, calc(var(--pix) * 0.5)) var(--font-pix); color: #fff; background: #8a1e24dd; }
+.kistdetail { border-color: color-mix(in srgb, var(--z) 55%, var(--donker)); }
+.kistdetail .dkop { align-items: flex-start; }
+.kistdetail .dnaam { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kistdetail .dnaam small { font: 600 calc(var(--tekst) * 0.74)/1.2 var(--font-tekst); color: #c9b48e; }
+.dchips { display: flex; flex-wrap: wrap; gap: 4px; }
+.detbeeld { flex: none; width: calc(var(--knop) * 1.3); height: auto; aspect-ratio: 1; image-rendering: pixelated; border: 2px solid var(--z); border-radius: 6px;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--z) 34%, #2a1a10), #150d09 78%); }
+.historie { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 6px 9px; font: calc(var(--tekst) * 0.8)/1.4 var(--font-tekst); color: #e8d6b0; background: #2a1a10; border-left: 3px solid #8a6a3a; border-radius: 4px; }
+.historie img { flex: none; margin-top: 3px; image-rendering: pixelated; }
+/* liggend: de gedragen vakken links en rechts van je strijder, over het beeld */
+.pop { position: absolute; z-index: 6; pointer-events: none; left: var(--podium-l, 0px); top: calc(var(--podium-h) - var(--podium-b) * 0.5625); width: var(--podium-b); height: calc(var(--podium-b) * 0.5625); --cel: calc(var(--podium-b) * 0.056); }
+.popkolom { position: absolute; top: 15%; bottom: 3%; display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); align-items: center; pointer-events: auto; }
+.popkolom.links { left: calc(59% - var(--cel) / 2); } .popkolom.rechts { left: calc(87% - var(--cel) / 2); }
+.popvak { display: flex; flex-direction: column; align-items: center; gap: 1px; width: var(--cel); }
+.popvak .cel { width: 100%; box-shadow: 0 2px 6px #000a; }
+.popvak small { font: 600 max(9px, calc(var(--cel) * 0.18))/1 var(--font-tekst); color: #f0d8a8; text-shadow: 1px 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
+/* staand: dezelfde vakken bovenin het paneel, en de tas 6 breed */
+html.staand .tas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.popstaand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 4px; }
+html.staand .popstaand.alleenstaand { display: grid !important; }
+.popstaand .popvak { width: auto; min-width: 0; }
+.popstaand .popvak small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: min(calc(var(--tekst) * 0.7), 2.8vw); }
 
-/* ---- winkel: tegels en het gekozen ding ------------------------------------ */
+/* ---- winkel: tegels/* ---- winkel: tegels en het gekozen ding ------------------------------------ */
 .tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.45), 1fr)); gap: calc(var(--gat) * 0.7); }
 .tegel { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 3px 4px; min-width: 0; font: calc(var(--pix) * 0.82) var(--font-pix); color: #ffe58a;
   background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; box-shadow: inset 0 -3px #0004; }
@@ -148,6 +190,7 @@ html:not(.app) .wrap {
 .tegel .iplaatje { width: 100%; max-width: calc(var(--knop) * 1.3); height: auto; aspect-ratio: 1; border-width: 2px; }
 .tegel small { white-space: nowrap; }
 .tegel.aan { background: #2f4a22; } .tegel.aan small { color: #c0f0a8; }
+.tegels > .tegel { border-color: color-mix(in srgb, var(--z, #2a1a10) 70%, #2a1a10); }
 .tegel.gekozen { border-color: var(--goud); box-shadow: 0 0 0 2px var(--goud), inset 0 -3px #0004; }
 .tegel.kapot small { color: #ff8a7a; } .tegel.duur small { color: #d09080; }
 .detail { display: flex; flex-direction: column; gap: calc(var(--gat) * 0.6); padding: calc(var(--gat) * 0.8) var(--gat); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }

@@ -72,6 +72,10 @@ export function lijstrij({ voor = null, tekst, sub = null, na = null, onclick = 
 export const rail = (lijst, actief, kies) => el("nav", { className: "railknoppen" }, ...lijst.map((a) =>
   el("button", { className: a.id === actief ? "on" : "", title: a.naam ?? a.kort, ariaLabel: a.naam ?? a.kort, onclick: () => kies(a.id) }, icoon(a.icoon ?? a.id, 2))));
 
+// Filterknopjes (alleen een icoon, de naam in de tooltip): lijst [{ id, naam, icoon }].
+export const filterknoppen = (lijst, actief, kies) => el("nav", { className: "filterknoppen" }, ...lijst.map((f) =>
+  el("button", { className: f.id === actief ? "on" : "", title: f.naam, ariaLabel: f.naam, onclick: () => kies(f.id) }, icoon(f.icoon, 2))));
+
 // ------------------------------------------------------------------ bordjes en badges
 
 // Het titelbord linksboven (houten plank met gouden letters).

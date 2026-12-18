@@ -1,54 +1,93 @@
-// Je uitrusting (de inventaris): alles wat je hebt, als losse exemplaren (spel/inventaris.js).
-// Het kamp op de achtergrond en jij ernaast; rechts de soorten (rail), links per plek je spullen
-// als tegels en daaronder het gekozen ding met aantrekken/uittrekken. Tik iets aan om het te passen.
-// Verkopen en repareren doe je bij de smid en de kleermaakster.
+// Je uitrusting (de inventaris), zoals in een RPG: je strijder staat in het kamp met om zich heen
+// de vakken van wat hij draagt (paperdoll), en in het paneel je tas als raster van vakjes. Elk
+// vakje toont meteen hoe bijzonder het ding is (kleur van de rand) en zijn belangrijkste waarde.
+// Bovenin de tas filterknopjes per soort; tik een gedragen vak aan om op die plek te filteren.
+// Onderin het gekozen ding: alle getallen, wat er verandert als je het aantrekt, en een stukje
+// geschiedenis. Verkopen en repareren doe je bij de smid en de kleermaakster.
+// Liggend staan de gedragen vakken naast je strijder in beeld; staand bovenin het paneel.
 // ga("uitrusting", gebiedId)
 import { el, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, lookSpeler, wisselLook } from "../kern/podium.js";
-import { heelAan, kapot } from "../spel/winkel.js";
+import { heelAan, kapot, lookExemplaar } from "../spel/winkel.js";
 import { ITEM } from "../data/items.js";
-import { exemplaar, itemVan, isLeeg, LEEG, standaardVoor, ZELDZAAM } from "../spel/inventaris.js";
+import { exemplaar, itemVan, isLeeg, standaardVoor, zeldzaamVan, verkoopPrijs, kanVerkopen } from "../spel/inventaris.js";
 import { GEBIED, kampVan } from "../data/gebieden.js";
-import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip } from "../ui/onderdelen.js";
-import { itemStats, strijderStats } from "../ui/stats.js";
-import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, geld, chip, filterknoppen } from "../ui/onderdelen.js";
+import { itemStats, strijderStats, historie, soortTekst, kernWaarde } from "../ui/stats.js";
+import { toonStrijder } from "../ui/strijder.js";
+import { draaitafel } from "../ui/draaitafel.js";
+import { icoon } from "../ui/pixel.js";
 import * as S from "../kern/geluid.js";
 
-// De soorten op de rail, met de plekken (slots) die erbij horen.
-const SOORT = [
-  { id: "wapens", naam: "Wapens en schilden", icoon: "zwaard", slots: ["wapen", "schild"] },
-  { id: "pantser", naam: "Pantser en helmen", icoon: "helm", slots: ["helm", "pantser", "armen", "benen"] },
-  { id: "kleding", naam: "Kleding", icoon: "boven", slots: ["boven", "onder", "schoenen"] },
+// De gedragen vakken: links van je strijder (bescherming en opsmuk), rechts (wapen en kleding).
+const LINKS = ["helm", "pantser", "armen", "benen", "mantel", "sieraad"];
+const RECHTS = ["wapen", "schild", "boven", "onder", "schoenen"];
+// Het icoon van een leeg vak.
+const SLOTICOON = { wapen: "zwaard", schild: "schild", helm: "helm", pantser: "pantser", armen: "leden", benen: "leden", boven: "boven", onder: "onder", schoenen: "schoenen", mantel: "mantel", sieraad: "sieraad" };
+// De filterknopjes boven de tas.
+const FILTERS = [
+  { id: "alles", naam: "Alles", icoon: "kist", slots: null },
+  { id: "wapen", naam: "Wapens", icoon: "zwaard", slots: ["wapen"] },
+  { id: "schild", naam: "Schilden", icoon: "schild", slots: ["schild"] },
+  { id: "helm", naam: "Helmen", icoon: "helm", slots: ["helm"] },
+  { id: "pantser", naam: "Borstpantser", icoon: "pantser", slots: ["pantser"] },
+  { id: "leden", naam: "Armen en benen", icoon: "leden", slots: ["armen", "benen"] },
+  { id: "kleding", naam: "Kleding en schoenen", icoon: "boven", slots: ["boven", "onder", "schoenen"] },
   { id: "opsmuk", naam: "Mantels en sieraden", icoon: "mantel", slots: ["mantel", "sieraad"] },
 ];
-const SLOTNAAM = { wapen: "Wapen", schild: "Schild", helm: "Helm", pantser: "Borst", armen: "Armen", benen: "Benen", boven: "Boven", onder: "Broek", schoenen: "Schoenen", mantel: "Mantel", sieraad: "Sieraden" };
+const filterVan = (slot) => FILTERS.find((f) => f.slots?.includes(slot)) ?? FILTERS[0];
+const VOLGORDE = [...RECHTS, ...LINKS];
+// vakjes per rij in de tas (liggend breder, zie .tas in ui.css)
+const rij = () => (document.documentElement.classList.contains("staand") ? 6 : 8);
 
 registreer("uitrusting", (id = null) => {
   const G = GEBIED[id && GEBIED[id]?.kamp ? id : kampVan(save)], K = G.kamp;
   const { wrap, stage, scherm, ui } = podium(K.bg);
   S.sfeer(K.sfeer);
-  const ik = figuur(stage, lookSpeler(), 470, -28);
+  const ik = figuur(stage, lookSpeler(), 470, -20);
   startLoop(() => [ik]);
   naarPose(ik, "borst", 10).then(() => naarPose(ik, "staan", 500));
 
-  let tab = SOORT[0].id, kies = null, pas = null;
+  let filter = "alles", kies = null, pas = null;
   const P = zijpaneel(scherm, { kant: "links" });
-  const plaatje = itemPlaatje(save);
+  P.inhoud.parentElement.classList.add("kist");
   const herbouw = () => wisselLook(ik, lookSpeler(save, heelAan(save, pas ? { ...save.aan, [itemVan(pas).slot]: pas.uid } : save.aan)));
-  const telling = () => `${save.inventaris.length} spullen`;
-  const bord = titelbord("UITRUSTING", telling());
+  const bord = titelbord("UITRUSTING", "");
   zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug naar het kamp"), bord, geld(save));
   ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen" }));
+  // liggend: de gedragen vakken naast je strijder, over het beeld heen
+  const pop = el("div", { className: "pop liggend" });
+  scherm.append(pop);
   app().replaceChildren(wrap);
 
-  // alles wat op een plek kan: wat je hebt, plus "niks" (geen helm, blootsvoets …)
-  const opPlek = (slot) => [
-    ...save.inventaris.filter((x) => ITEM[x.basis].slot === slot).sort((a, b) => (save.aan[slot] === b.uid) - (save.aan[slot] === a.uid) || ITEM[a.basis].prijs - ITEM[b.basis].prijs),
-    ...(LEEG[slot] ? [exemplaar(save, LEEG[slot])] : []),
-  ];
-  const draagt = (x) => save.aan[itemVan(x).slot] === x.uid;
+  const draagt = (x) => save.aan[itemVan(x)?.slot] === x.uid;
+  const gedragen = (slot) => exemplaar(save, save.aan[slot]);
+  // de tas: wat je hebt en niet draagt
+  const tas = () => save.inventaris.filter((x) => !draagt(x) && (!FILTERS.find((f) => f.id === filter).slots || FILTERS.find((f) => f.id === filter).slots.includes(ITEM[x.basis].slot)))
+    .sort((a, b) => VOLGORDE.indexOf(ITEM[a.basis].slot) - VOLGORDE.indexOf(ITEM[b.basis].slot) || ITEM[b.basis].prijs - ITEM[a.basis].prijs || (b.niveau ?? 0) - (a.niveau ?? 0));
+
+  // één vakje: plaatje (stil), rand in de kleur van de zeldzaamheid, waarde en niveau erop
+  function vak(x, { slot = null, klik } = {}) {
+    const leeg = !x || isLeeg(itemVan(x).id), z = leeg ? null : zeldzaamVan(x), stuk = x && kapot(save, x.uid);
+    const k = ["cel", leeg && "leeg", stuk && "kapot", kies && x && kies.uid === x.uid && "gekozen", pas && x && pas.uid === x.uid && "past"].filter(Boolean).join(" ");
+    const b = el("button", { className: k, style: z ? `--z:${z.kleur}` : "", title: leeg ? `${slot ? slotNaam(slot) : ""}: niks` : `${itemVan(x).naam} (${z.naam})`, onclick: klik });
+    if (leeg) { b.append(icoon(SLOTICOON[slot] ?? "kist", 3, { cls: "celleeg" })); return b; }
+    const doek = el("canvas", { className: "celbeeld" });
+    draaitafel(doek, itemVan(x).slot, lookExemplaar(save, x), { snel: 0, yaw: 35 });
+    b.append(doek);
+    const w = kernWaarde(x);
+    if (w) b.append(el("span", { className: "celwaarde", title: w.uitleg }, icoon(w.icoon, 1), w.tekst));
+    if (x.niveau) b.append(el("span", { className: "celniv", textContent: `+${x.niveau}` }));
+    if (stuk) b.append(el("span", { className: "celkapot", textContent: "kapot" }));
+    return b;
+  }
+  const slotNaam = (slot) => ({ wapen: "Wapen", schild: "Schild", helm: "Helm", pantser: "Borst", armen: "Armen", benen: "Benen", boven: "Boven", onder: "Broek", schoenen: "Schoenen", mantel: "Mantel", sieraad: "Sieraad" })[slot];
+  const gedragenVak = (slot) => {
+    const x = gedragen(slot);
+    return el("div", { className: "popvak" }, vak(x, { slot, klik: () => { filter = filterVan(slot).id; kies = x && !isLeeg(itemVan(x).id) ? x : null; pas = null; herbouw(); teken(); } }), el("small", { textContent: slotNaam(slot) }));
+  };
 
   // wat er verandert als je dit aantrekt (zoals in de winkel)
   function verschil(x) {
@@ -62,48 +101,44 @@ registreer("uitrusting", (id = null) => {
   }
 
   function teken() {
-    const soort = SOORT.find((s) => s.id === tab);
-    zet(ui.rail, rail(SOORT, tab, (t) => { tab = t; kies = null; pas = null; herbouw(); teken(); P.inhoud.scrollTop = 0; }));
-    bord.querySelector("small, .sub")?.replaceChildren(telling());
-    P.kop(soort.naam.toUpperCase());
-    const alle = soort.slots.flatMap(opPlek);
-    kies = (kies && alle.find((x) => x.uid === kies.uid)) ?? alle.find(draagt) ?? alle[0];
-    const groepen = soort.slots.map((slot) => el("div", { className: "kistgroep" },
-      el("div", { className: "kistkop", textContent: SLOTNAAM[slot] }),
-      el("div", { className: "tegels" }, ...opPlek(slot).map(tegelVan))));
-    P.vul(...groepen, kies ? detail(kies) : null);
+    const lijst = tas();
+    bord.querySelector("small")?.remove();
+    bord.append(el("small", { textContent: `${save.inventaris.length} spullen` }));
+    zet(pop, el("div", { className: "popkolom links" }, ...LINKS.map(gedragenVak)), el("div", { className: "popkolom rechts" }, ...RECHTS.map(gedragenVak)));
+    P.kop("TAS");
+    const cellen = lijst.map((x) => vak(x, { klik: () => kiesX(x) }));
+    const R = rij(), n = Math.max(R * 2, Math.ceil((cellen.length + 1) / R) * R);
+    while (cellen.length < n) cellen.push(el("div", { className: "cel leeg" }));
+    P.vul(
+      el("div", { className: "popstaand alleenstaand" }, ...[...RECHTS, ...LINKS].map(gedragenVak)),
+      filterknoppen(FILTERS, filter, (f) => { filter = f; pas = null; kies = null; herbouw(); teken(); }),
+      el("div", { className: "tas" }, ...cellen),
+      kies ? detail(kies) : el("p", { className: "hint", textContent: lijst.length ? "Tik iets aan om het te bekijken en te passen." : "Hier zit niks van deze soort in je tas. De smid en de kleermaakster verkopen meer." }));
   }
-  function tegelVan(x) {
-    const it = itemVan(x), aan = draagt(x), stuk = kapot(save, x.uid), z = ZELDZAAM[x.zeldzaam ?? "gewoon"];
-    const doek = el("canvas", { className: "iplaatje" });
-    plaatje(doek, x);
-    const label = stuk ? "kapot" : aan ? "aan" : x.niveau ? `+${x.niveau}` : isLeeg(it.id) ? "niks" : "";
-    return el("button", { className: ["tegel", aan && "aan", kies?.uid === x.uid && "gekozen", stuk && "kapot"].filter(Boolean).join(" "), title: it.naam,
-      style: x.zeldzaam && x.zeldzaam !== "gewoon" ? `border-color:${z.kleur}` : "", onclick: () => kiesX(x) },
-    doek, el("small", { textContent: label || "\u00a0" }));
-  }
-  function kiesX(x) { kies = x; pas = draagt(x) ? null : x; herbouw(); teken(); }
+  function kiesX(x) { kies = x; pas = draagt(x) ? null : x; herbouw(); teken(); P.inhoud.querySelector(".kistdetail")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 
+  // het gekozen ding (zoals een tooltip in een RPG)
   function detail(x) {
-    const it = itemVan(x), aan = draagt(x), stuk = kapot(save, x.uid), leeg = isLeeg(it.id), z = ZELDZAAM[x.zeldzaam ?? "gewoon"];
-    const naar = standaardVoor(it.slot);
+    const it = itemVan(x), aan = draagt(x), stuk = kapot(save, x.uid), z = zeldzaamVan(x), naar = standaardVoor(it.slot);
+    const doek = el("canvas", { className: "detbeeld" });
+    draaitafel(doek, it.slot, lookExemplaar(save, x), { snel: 1.6 });
     const knoppen = [
-      aan && !stuk && !leeg && naar !== x.uid ? knop("Uittrekken", () => trekAan(exemplaar(save, naar)), {}) : null,
-      aan && !stuk ? knop("Draag je al", null, { uit: true }) : null,
-      !aan && !stuk ? knop(leeg ? "Uittrekken" : "Aantrekken", () => trekAan(x), { hoofd: true }) : null,
-    ];
-    const hint = stuk ? "Kapot: laat het repareren bij de smid." : !leeg && it.prijs ? `Verkopen kan bij de ${it.winkel === "smid" ? "smid" : "kleermaakster"}.` : "";
-    return el("div", { className: `detail${stuk ? " kapot" : ""}` },
-      el("div", { className: "dkop" },
-        el("div", { className: "dnaam" }, el("b", { textContent: it.naam, style: x.zeldzaam && x.zeldzaam !== "gewoon" ? `color:${z.kleur}` : "" }),
-          stuk ? chip("kapot", "rood") : aan ? chip("draag je", "groen") : null),
-        el("div", { className: "dknoppen" }, ...knoppen.filter(Boolean))),
+      aan && !stuk && naar !== x.uid ? knop("Uittrekken", () => trekAan(exemplaar(save, naar)), {}) : null,
+      !aan && !stuk ? knop("Aantrekken", () => trekAan(x), { hoofd: true }) : null,
+    ].filter(Boolean);
+    const vp = kanVerkopen(x) ? verkoopPrijs(x) : 0;
+    return el("div", { className: `detail kistdetail${stuk ? " kapot" : ""}`, style: `--z:${z.kleur}` },
+      el("div", { className: "dkop" }, doek,
+        el("div", { className: "dnaam" }, el("b", { textContent: it.naam, style: `color:${z.kleur}` }), el("small", { textContent: soortTekst(x) }),
+          el("div", { className: "dchips" }, stuk ? chip("kapot", "rood", "Laat het repareren bij de smid") : aan ? chip("draag je", "groen") : null,
+            vp ? chip(`waard ${vp}`, "", `Bij de ${it.winkel === "smid" ? "smid" : "kleermaakster"} krijg je hier ${vp} sestertii voor`) : null)),
+        el("div", { className: "dknoppen" }, ...knoppen)),
       pas?.uid === x.uid ? verschil(x) : it.tekst ? el("p", { className: "dtekst", textContent: it.tekst }) : null,
       itemStats(x, save),
-      hint ? el("p", { className: "hint", textContent: hint }) : null);
+      historie(it));
   }
   function trekAan(x) {
-    save.aan[itemVan(x).slot] = x.uid; kies = x; pas = null; bewaar();
+    save.aan[itemVan(x).slot] = x.uid; kies = isLeeg(itemVan(x).id) ? null : x; pas = null; bewaar();
     S.speel("ritsel", { vol: 0.5 }); herbouw(); teken();
   }
   teken();

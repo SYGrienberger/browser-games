@@ -31,7 +31,9 @@ function tick(nu) {
 export function draaitafel(canvas, slot, look, { snel = 2.2, yaw = 30 } = {}) {
   if (!look?.id || look.id === "geen") { canvas.classList.add("leeg"); return { stop() {} }; }
   const d = { canvas, model: model(slot, look), yaw, snel };
-  actief.add(d); R.draw(d.model, canvas, d.yaw);
+  R.draw(d.model, canvas, d.yaw);
+  if (!snel) return { stop() {} };                 // stil: één keer tekenen is genoeg
+  actief.add(d);
   if (!lus && snel) lus = requestAnimationFrame(tick);
   return { stop: () => actief.delete(d) };
 }

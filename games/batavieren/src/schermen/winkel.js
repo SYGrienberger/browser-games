@@ -10,11 +10,11 @@ import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook } from "../kern/podium.js";
 import { PATTERNS } from "../spel/figuur.js";
 import { ITEM, TABS, VERF, inWinkel, heelAan, kapot, reparatiePrijs, repareer } from "../spel/winkel.js";
-import { exemplaar, exemplarenVan, basisVan, isLeeg, geef, verkoop, kanVerkopen, verkoopPrijs } from "../spel/inventaris.js";
+import { exemplaar, exemplarenVan, basisVan, isLeeg, geef, verkoop, kanVerkopen, verkoopPrijs, zeldzaamVan } from "../spel/inventaris.js";
 import { GEBIED } from "../data/gebieden.js";
 import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes } from "../ui/onderdelen.js";
-import { itemStats, strijderStats } from "../ui/stats.js";
+import { itemStats, strijderStats, historie, soortTekst } from "../ui/stats.js";
 import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
 
@@ -107,7 +107,7 @@ registreer("winkel", (gebiedId, soort) => {
       const x = mijn(it), n = exemplarenVan(save, it.id).length, heb = !!x || isLeeg(it.id), aan = draagt(it), stuk = !!x && kapot(save, x.uid);
       const doek = el("canvas", { className: "iplaatje" });
       plaatje(doek, x ?? it);                   // alleen het ding zelf, ronddraaiend
-      return el("button", { className: ["tegel", aan && "aan", kies?.id === it.id && "gekozen", stuk && "kapot", !heb && it.prijs > save.goud && "duur"].filter(Boolean).join(" "), title: it.naam, onclick: () => kiesItem(it) },
+      return el("button", { className: ["tegel", aan && "aan", kies?.id === it.id && "gekozen", stuk && "kapot", !heb && it.prijs > save.goud && "duur"].filter(Boolean).join(" "), title: it.naam, style: `--z:${zeldzaamVan(x ?? exemplaar(save, it.id)).kleur}`, onclick: () => kiesItem(it) },
         doek, el("small", { textContent: stuk ? "kapot" : aan ? "aan" : heb ? (n > 1 ? `van jou ×${n}` : "van jou") : it.prijs ? `${it.prijs}` : "gratis" }));
     });
     P.vul(el("div", { className: "tegels" }, ...tegels), kies ? detail(kies) : el("p", { className: "hint", textContent: "Hier verkopen ze niks van deze soort." }));
@@ -130,13 +130,13 @@ registreer("winkel", (gebiedId, soort) => {
     ];
     return el("div", { className: `detail${stuk ? " kapot" : ""}` },
       el("div", { className: "dkop" },
-        el("div", { className: "dnaam" }, el("b", { textContent: it.naam }),
+        el("div", { className: "dnaam" }, el("b", { textContent: it.naam, style: `color:${zeldzaamVan(x ?? exemplaar(save, it.id)).kleur}`, title: soortTekst(x ?? exemplaar(save, it.id)) }),
           stuk ? chip("kapot", "rood") : aan ? chip("draag je", "groen") : heb ? chip("van jou") : null,
           it.waar.includes(gebiedId) ? null : chip("niet van hier", "", "Dit verkopen ze hier niet, maar het is wel van jou")),
         el("div", { className: "dknoppen" }, ...knoppen.filter(Boolean))),
       // past je het, dan zie je wat er verandert; anders wat het is
       pas?.id === it.id ? verschil(it) : it.tekst ? el("p", { className: "dtekst", textContent: it.tekst }) : null,
-      itemStats(x ?? it, save));
+      itemStats(x ?? it, save), historie(it));
   }
   // gratis verven: elk ding dat je aan hebt uit deze winkel met een kleur (elk exemplaar zijn eigen kleur)
   function verf() {

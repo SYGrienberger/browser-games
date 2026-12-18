@@ -70,6 +70,8 @@ export function exemplaar(save, ref) {
   return { uid: ref, basis, los: true, ...(ITEM[basis].kleur ? { verf: { ...STANDAARD_VERF[ITEM[basis].kleur] } } : {}) };
 }
 export const itemVan = (x) => ITEM[x?.basis];
+// Hoe bijzonder een exemplaar is: van zichzelf (gevonden, uniek) of van zijn soort.
+export const zeldzaamVan = (x) => ZELDZAAM[x?.zeldzaam ?? itemVan(x)?.zeldzaam] ?? ZELDZAAM.gewoon;
 export const exemplarenVan = (save, basis) => save.inventaris.filter((x) => x.basis === basis);
 export const heeft = (save, basis) => isLeeg(basis) || save.inventaris.some((x) => x.basis === basis);
 export const draagt = (save, x) => save.aan[itemVan(x)?.slot] === x.uid;
