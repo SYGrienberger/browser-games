@@ -35,7 +35,7 @@
 // - per speler maximaal SCHRIJF_PER_MIN keer opslaan per minuut;
 // - overwinningen en voortgang op de ranglijst komen uit het grootboek: alleen gevechten die de
 //   server zelf heeft nagespeeld tellen (een oude save telt één keer mee als beginstand);
-// - op de ranglijst kom je pas als je de stad in mag (de baas van het woud verslagen), en daar
+// - op de ranglijst kom je pas als je Noviomagus hebt uitgespeeld (de kampioen verslagen), en daar
 //   stijg je hooguit een paar overwinningen per minuut sinds je code bestaat;
 // - namen: alleen letters, cijfers en een paar leestekens, zonder scheldwoorden.
 import { DurableObject } from "cloudflare:workers";
@@ -56,7 +56,7 @@ const MAX = 100_000;   // bytes; een save is een paar kB
 const SCHRIJF_PER_MIN = 30;
 const HANDEL_PER_MIN = 120;
 const WINST_PER_MIN = 2, WINST_START = 3;
-const STAD_VANAF = 4;
+const STAD_KLAAR = 4;               // voortgang.noviomagus: de kampioen van de arena verslagen
 const ONLINE_MS = 30_000;          // zo lang na je laatste "ik ben er" ben je online (het spel vraagt elke 8 s)
 const UITDAGING_MS = 120_000;      // zo lang staat een uitdaging open   // voortgang.woud: de baas van het woud verslagen
 
@@ -234,8 +234,9 @@ export function samenvatting(data, boek = null) {
   const ch = data?.ch; if (!ch || typeof ch !== "object") return null;
   const naam = schoneNaam(ch.naam); if (!naam) return null;
   if (boek) data = { ...data, winst: boek.winst, verlies: boek.verlies, voortgang: boek.voortgang };
-  // pas op de lijst als je de stad in mag (zoals GEBIED.noviomagus.open in het spel)
-  if (!(getal(data.voortgang?.woud, 99) >= STAD_VANAF)) return null;
+  // pas op de lijst als je Noviomagus hebt uitgespeeld (zoals ranglijstOpen in het spel); wie er al
+  // op stond maar nog niet zo ver is, gaat er bij de volgende keer opslaan af
+  if (!(getal(data.voortgang?.noviomagus, 99) >= STAD_KLAAR)) return null;
   return {
     naam, winst: getal(data.winst), verlies: getal(data.verlies),
     info: {
@@ -463,7 +464,7 @@ async function api(req, env, pad, ctx) {
     const { data, boek } = await roep(env, c.id, "raidSpeler", c.token);
     const naam = schoneNaam(data?.ch?.naam);
     if (!naam) throw new Fout(400, "Bij deze code hoort nog geen strijder.");
-    if (!tafelRegels("duel").magMee(metGrootboek(data, boek ?? {}))) throw new Fout(403, "Tweegevechten zijn er pas als je de stad in mag.");
+    if (!tafelRegels("duel").magMee(metGrootboek(data, boek ?? {}))) throw new Fout(403, "Tweegevechten zijn er pas als je Noviomagus hebt uitgespeeld.");
     const van = await pidVan(c.id), R = ranglijst(env);
     const nee = await R.magUitdagen(van, naar);
     if (nee) throw new Fout(409, nee);
