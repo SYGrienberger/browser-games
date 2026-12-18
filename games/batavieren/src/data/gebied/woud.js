@@ -3,7 +3,7 @@
 // Noviomagus (gebied 2). Alle teksten staan in data/verhaal.js. Het kamp van je stam ligt hier
 // aan de rivier; vrij spel kan na de proloog.
 import { BOS, BAAS, WOUD, bosman, RONSELAAR } from "../verhaal.js";
-import { uitrustingLook } from "../../spel/winkel.js";
+import { lookUitrusting } from "../../spel/winkel.js";
 import { POSES } from "../../spel/figuur.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
@@ -36,7 +36,7 @@ export default {
   bg: (n) => (n === 2 || n === 0 ? "/bg/bos2.webp" : "/bg/bos1.webp"),
   tegen(save, n) {
     if (n === "vrij") return vrijTegen(save, this);
-    return n === 0 ? { ...bosman(save, uitrustingLook), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n];
+    return n === 0 ? { ...bosman(save, (aan) => lookUitrusting(save, aan)), naakt: true, vakken: { a: 2, b: 6 } } : WOUD[n];
   },
   volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
   ladder(save) { return verhaalLadder(this, save); },

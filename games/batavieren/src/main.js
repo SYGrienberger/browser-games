@@ -2,7 +2,7 @@
 //   kern/      router (schermen), opslag + exportcode, instellingen, geluid, podium, verteller
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
-//   schermen/  titel, proloog, maker, kamp, winkel, reis (kaart), gevecht, meer, ranglijst
+//   schermen/  titel, proloog, maker, kamp, winkel, uitrusting, reis (kaart), gevecht, meer, ranglijst
 //   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, ui.css), pixel-iconen, HUD, strijder
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
@@ -15,6 +15,7 @@ import "./schermen/titel.js";
 import "./schermen/proloog.js";
 import "./schermen/kamp.js";
 import "./schermen/winkel.js";
+import "./schermen/uitrusting.js";
 import "./schermen/reis.js";
 import "./schermen/gevecht.js";
 import "./schermen/meer.js";
@@ -30,12 +31,18 @@ bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 const q = new URLSearchParams(location.search);
 if (DEMO) {
   const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : 4;
-  zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) } }));
+  // de uitrusting als in een oude save (bezit, slijt): migreer maakt er exemplaren van
+  const aan = {}, slijt = {};
+  if (q.has("pantser") || q.has("kapot")) Object.assign(aan, { pantser: "leer", helm: "kap" });
+  if (q.has("kapot")) Object.assign(slijt, { leer: 0, kap: 7 });
+  if (q.has("romein") || q.has("deuk")) Object.assign(aan, { pantser: "lorica", helm: "galea", armen: "manica", benen: "ocreae", wapen: "gladius", schild: "scutum" });
+  if (q.has("deuk")) Object.assign(slijt, { lorica: 12, galea: 20 });
+  if (q.has("kist")) Object.assign(slijt, { leer: 11 });
+  const bezit = [...Object.values(aan), ...(q.has("kist") ? ["leer", "wambuis", "kap", "seax", "knots", "parma", "mantel", "torques"] : [])];
+  zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) }, bezit, slijt }));
+  Object.assign(save.aan, aan);
+  if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
   if (q.has("sterk")) save.training = { kracht: 8, hp: 5, beh: 3 };
-  if (q.has("pantser")) { save.bezit.push("leer", "kap"); Object.assign(save.aan, { pantser: "leer", helm: "kap" }); }
-  if (q.has("kapot")) { save.bezit.push("leer", "kap"); Object.assign(save.aan, { pantser: "leer", helm: "kap" }); save.slijt = { leer: 0, kap: 7 }; }
-  if (q.has("romein") || q.has("deuk")) { const r = { pantser: "lorica", helm: "galea", armen: "manica", benen: "ocreae", wapen: "gladius", schild: "scutum" }; save.bezit.push(...Object.values(r)); Object.assign(save.aan, r); }
-  if (q.has("deuk")) save.slijt = { lorica: 12, galea: 20 };
   if (q.has("lang")) save.ch.lengte = 2;
   save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
   if (q.has("kaart")) ga("reis");

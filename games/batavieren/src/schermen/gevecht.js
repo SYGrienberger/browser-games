@@ -9,7 +9,7 @@ import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTe
 import { verteller } from "../kern/verteller.js";
 import { POSES, blendPose } from "../spel/figuur.js";
 import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, opties, BAAN } from "../spel/regels.js";
-import { vechtwaarden, heelAan, naGevecht, ITEM } from "../spel/winkel.js";
+import { vechtwaarden, heelAan, naGevecht } from "../spel/winkel.js";
 import { GEBIED } from "../data/gebieden.js";
 import { vrijStand } from "../data/vrijspel.js";
 import { maakHud } from "../ui/hud.js";
@@ -57,9 +57,10 @@ registreer("gevecht", async (gebiedId, n) => {
   const F = { a: figuur(wereld, T.naakt ? lookVan(save.ch, {}) : lookSpeler(), -60, 62), b: figuur(wereld, lookTegen(T), BREED_W + 60, -62) };
   // hoe de strijder er nu bij staat: afgevallen stukken weg, gehavende stukken gedeukt
   const weg = { a: [], b: [] };
-  const schade = (w) => (lookId) => { const st = g[w].stukken.find((p) => p.id === lookId && !p.vast); return st ? 1 - st.duur / st.max : 0; };
+  // a: per exemplaar (ref), b: per look-id
+  const schade = (w) => (sleutel) => { const st = g[w].stukken.find((p) => (w === "a" ? p.ref : p.id) === sleutel && !p.vast); return st ? 1 - st.duur / st.max : 0; };
   const lookNu = (w) => {
-    if (w === "a") return T.naakt ? lookVan(save.ch, {}) : lookSpeler(save, { ...aan, ...Object.fromEntries(weg.a.map((p) => [p, `geen-${p}`])) }, (id) => schade("a")(ITEM[id]?.look.id));
+    if (w === "a") return T.naakt ? lookVan(save.ch, {}) : lookSpeler(save, { ...aan, ...Object.fromEntries(weg.a.map((p) => [p, `geen-${p}`])) }, schade("a"));
     const l = lookTegen(T); for (const p of weg.b) delete l[p];
     for (const [slot, v] of Object.entries(l)) if (v?.id && slot !== "ch") { const k = schade("b")(v.id); if (k > 0) l[slot] = { ...v, schade: k }; }
     return l;

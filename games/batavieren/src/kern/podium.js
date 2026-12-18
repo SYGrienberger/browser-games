@@ -4,7 +4,7 @@
 // (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
 // extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, buildFigure, applyPose, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
-import { uitrustingLook, heelAan, schadeVan } from "../spel/winkel.js";
+import { lookUitrusting, heelAan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
@@ -87,7 +87,8 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
 
 export const lookVan = (ch, uitrusting) => ({ ...uitrusting, ch, haar: { id: ch.kapsel, kleur: HAIRCOLORS[ch.haarkleur] }, baard: { id: ch.baard } });
 // schade: per item-id hoe gehavend (standaard uit de opslag; in een gevecht uit de strijder)
-export const lookSpeler = (s = save, aan = heelAan(s), schade = (id) => schadeVan(s, id)) => lookVan(s.ch, uitrustingLook(aan, s.verf, schade));
+// aan: per slot een ref (uid van een exemplaar); schade(ref): hoe gehavend (standaard uit de opslag)
+export const lookSpeler = (s = save, aan = heelAan(s), schade) => lookVan(s.ch, lookUitrusting(s, aan, schade));
 export const lookTegen = (t) => ({ ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
 
 // ------------------------------------------------------------------ figuren

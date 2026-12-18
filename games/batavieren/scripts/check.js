@@ -4,7 +4,9 @@
 import fs from "node:fs";
 import { maakStrijder, tegenStrijder, maakGevecht, doe, kiesActie, WAPENS, PANTSER, ZONES, bescherming } from "../src/spel/regels.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
-import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, uitrustingLook, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
+import { ITEM, ITEMS, vulAan, vechtwaarden, trainPrijs, lookUitrusting, naGevecht, heelAan, kapot, reparatiePrijs, repareer } from "../src/spel/winkel.js";
+import { geef, verkoop, waarden, exemplaar, heeft, verfVan, basisVan } from "../src/spel/inventaris.js";
+import { MODS } from "../src/spel/mods.js";
 import { bosman, WOUD, woudTegen, STAD, AANKOMST } from "../src/data/verhaal.js";
 import { PLEKKEN, route } from "../src/data/kaart.js";
 
@@ -14,7 +16,7 @@ let fout = 0;
 const faal = (m) => { console.error("✗ " + m); fout++; };
 
 function winkans(save, n, N = 1500, naakt = false, baan = 9) {
-  const me = vechtwaarden(save, naakt ? {} : save.aan), t = typeof n === "object" ? n : n === "bos" ? bosman(save, uitrustingLook) : typeof n === "string" ? woudTegen(+n.slice(5), save, uitrustingLook) : STAD[n];
+  const me = vechtwaarden(save, naakt ? {} : save.aan), t = typeof n === "object" ? n : n === "bos" ? bosman(save, (a) => lookUitrusting(save, a)) : typeof n === "string" ? woudTegen(+n.slice(5), save, (a) => lookUitrusting(save, a)) : STAD[n];
   let winst = 0;
   for (let i = 0; i < N; i++) {
     const g = maakGevecht(maakStrijder({ naam: "Speler", kant: "a", ...me, x: 1 }), tegenStrijder(t, baan - 2), rnd, baan);
@@ -49,16 +51,16 @@ for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD]]) {
 // alle items bestaan in de juiste lagen en de startuitrusting is gratis
 for (const i of ITEMS) if (!i.slot || !i.look) faal(`item ${i.id} mist slot of look`);
 const nieuw = vulAan({});
-for (const id of Object.values(nieuw.aan)) if (!nieuw.bezit.includes(id)) faal(`startitem ${id} is niet in bezit`);
+for (const id of Object.values(nieuw.aan)) if (!heeft(nieuw, id) || ITEM[id].prijs) faal(`startitem ${id} is niet in bezit of niet gratis`);
 
 // het eerste gevecht in het bos (naakt, vuisten) moet een nieuwe strijder meestal winnen
 const bos = winkans(nieuw, "bos", 1500, true);
-console.log(`  naakte nieuwe strijder tegen ${bosman(nieuw, uitrustingLook).naam}: ${bos}%`);
+console.log(`  naakte nieuwe strijder tegen ${bosman(nieuw, (a) => lookUitrusting(nieuw, a)).naam}: ${bos}%`);
 if (bos < 75 || bos > 97) faal("het gevecht in het bos is niet goed in balans");
 
 // gebied 1, het woud: oplopend, en de baas vraagt om wat training of uitrusting
 const woud = WOUD.map((_, n) => (n ? winkans(nieuw, `woud:${n}`) : null));
-WOUD.forEach((_, n) => n && console.log(`  nieuwe strijder tegen ${woudTegen(n, nieuw, uitrustingLook).naam}: ${woud[n]}%`));
+WOUD.forEach((_, n) => n && console.log(`  nieuwe strijder tegen ${woudTegen(n, nieuw, (a) => lookUitrusting(nieuw, a)).naam}: ${woud[n]}%`));
 if (woud[1] < 65) faal("de eerste tegenstander in het woud is te zwaar");
 if (woud.at(-1) > 40) faal("de baas van het woud is te makkelijk zonder training");
 const geoefend = vulAan({}); Object.assign(geoefend.aan, { helm: "kap" }); geoefend.training = { kracht: 2 };
@@ -102,9 +104,9 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
 // wapens en pantser: elk wapen bestaat als plaatje, knotsen zijn beter tegen zwaar pantser dan zwaarden
 {
   const fig = fs.readFileSync(new URL("../src/spel/figuur.js", import.meta.url), "utf8");
-  const heeft = (id) => new RegExp(`\\b${id}: \\{ naam:`).test(fig);
-  for (const id of Object.keys(WAPENS)) if (!heeft(id)) faal(`wapen ${id} heeft geen plaatje in spel/figuur.js`);
-  for (const id of Object.keys(PANTSER)) if (!heeft(id)) faal(`pantser ${id} heeft geen plaatje in spel/figuur.js`);
+  const heeftPlaatje = (id) => new RegExp(`\\b${id}: \\{ naam:`).test(fig);
+  for (const id of Object.keys(WAPENS)) if (!heeftPlaatje(id)) faal(`wapen ${id} heeft geen plaatje in spel/figuur.js`);
+  for (const id of Object.keys(PANTSER)) if (!heeftPlaatje(id)) faal(`pantser ${id} heeft geen plaatje in spel/figuur.js`);
   for (const i of ITEMS) if (i.slot === "wapen" && !WAPENS[i.look.id]) faal(`item ${i.id} heeft geen wapenwaarden`);
   for (const i of ITEMS) if (!i.waar?.length) faal(`item ${i.id} ligt in geen enkele winkel`);
   for (const g of ["woud", "noviomagus"]) for (const w of ["smid", "kleermaker"]) if (ITEMS.filter((i) => i.winkel === w && i.waar.includes(g) && i.prijs > 0).length < 5) faal(`te weinig te koop bij de ${w} in ${g}`);
@@ -128,7 +130,7 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   if (!af) faal("pantser valt er nooit af");
   if (g.b.stukken.length) faal("afgevallen pantser zit er nog");
   // slijtage gaat mee naar het kamp; kapot pantser telt niet en de smid repareert het
-  const s = vulAan({}); s.bezit.push("leer"); s.aan.pantser = "leer";
+  const s = vulAan({}); s.aan.pantser = geef(s, "leer").uid;
   naGevecht(s, { stukken: [] }); if (!kapot(s, "leer")) faal("afgevallen pantser is na het gevecht niet kapot");
   const ijzer = (st) => st.filter((p) => !p.vast);
   if (ijzer(vechtwaarden(s, heelAan(s)).stukken).length) faal("kapot pantser beschermt nog");
@@ -144,8 +146,58 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
     if (!deuk) faal("pantser deukt niet zichtbaar voordat het eraf valt");
   }
   const wb = bescherming(vechtwaarden(Object.assign(vulAan({}), { aan: { ...vulAan({}).aan, pantser: "wambuis" } })).stukken), lb = bescherming(vechtwaarden(Object.assign(vulAan({}), { aan: { ...vulAan({}).aan, pantser: "leer" } })).stukken);
-  console.log(`  bescherming wambuis ${wb.snij}/${wb.stomp}, leren borststuk ${lb.snij}/${lb.stomp} (snij/stomp)`);
+  console.log(`  bescherming wambuis ${wb.snij}/${wb.doorboor}/${wb.stomp}, leren borststuk ${lb.snij}/${lb.doorboor}/${lb.stomp} (snij/prik/stomp)`);
   if (wb.stomp <= lb.stomp) faal("een gewatteerd wambuis beschermt niet beter tegen stomp dan leer");
+  // elk wapen bestaat uit schadesoorten die samen 1 zijn, elk pantser heeft tegen elke soort een weerstand
+  for (const [id, W] of Object.entries(WAPENS)) if (Math.abs(Object.values(W.delen).reduce((a, b) => a + b, 0) - 1) > 1e-9) faal(`de delen van ${id} tellen niet op tot 1`);
+  for (const [id, P] of Object.entries(PANTSER)) for (const k of ["snij", "stomp", "doorboor"]) if (!(P.weer[k] >= 0)) faal(`${id} heeft geen weerstand tegen ${k}`);
+  // speren (doorboren) doen het tegen maliën beter dan zwaarden (snijden), tegen een wambuis minder dan knotsen (stomp)
+  {
+    const klap = (wapen, pantser) => { const T = { ...legionair, uitrusting: { pantser: { id: pantser } } }; let tot = 0, n = 0;
+      for (let i = 0; i < 4000; i++) { const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", wapen, kracht: 4, beh: 30, x: 3 }), tegenStrijder(T, 4), rnd); const e = doe(g, "normaal").find((e) => e.type === "aanval" && e.raak); if (e) { tot += e.schade / ((WAPENS[wapen].schade[0] + WAPENS[wapen].schade[1]) / 2); n++; } }
+      return tot / n; };
+    const sm = klap("seax", "malien"), hm = klap("hasta", "malien");
+    console.log(`  tegen maliën (per gemiddelde wapenschade): seax ${sm.toFixed(2)}, hasta ${hm.toFixed(2)}`);
+    if (hm <= sm) faal("een speer komt niet beter door maliën dan een snijwapen");
+  }
+  // oude saves (bezit, slijt, verf) worden exemplaren; wat je droeg blijft aan, met je kleuren
+  {
+    // opslag.js is voor de browser: een nep-localStorage zodat migreer hier ook draait
+    const mem = {}; globalThis.localStorage ??= { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
+    globalThis.location ??= { search: "", hostname: "localhost" };
+    const { migreer } = await import("../src/kern/opslag.js");
+    const oud = migreer({ v: 3, ch: { naam: "Oud" }, goud: 5, bezit: ["framea", "rond", "tuniek", "ruit", "sandalen", "leer", "kap", "mantel"], aan: { wapen: "framea", schild: "rond", pantser: "leer", helm: "kap", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "mantel", sieraad: "geen-sieraad" },
+      slijt: { leer: 12 }, verf: { boven: "#b8323a", trim: "#2e2a30", onder: "#d9b44a", mantel: "#2f5d8a", schild: "#6a3f8a", schild2: "#e4dcc6", patroon: "kruis" }, voortgang: { woud: 4 } });
+    if (oud.v !== 4 || oud.bezit || oud.slijt || oud.verf) faal("migratie naar v4 laat bezit/slijt/verf staan");
+    if (exemplaar(oud, oud.aan.pantser)?.duur !== 12) faal("migratie: de slijtage van het pantser is weg");
+    if (oud.aan.armen !== "geen-armen" || oud.aan.helm !== "kap") faal("migratie: aan klopt niet meer");
+    const v = verfVan(oud);
+    if (v.boven !== "#b8323a" || v.trim !== "#2e2a30" || v.mantel !== "#2f5d8a" || v.schild2 !== "#e4dcc6" || v.patroon !== "kruis") faal("migratie: de kleuren zijn weg");
+    if (migreer(JSON.parse(JSON.stringify(oud))).inventaris.length !== oud.inventaris.length) faal("nog eens migreren verandert de inventaris");
+    // twee keer hetzelfde: twee exemplaren, elk met eigen kleur en slijtage
+    const tweede = geef(oud, "leer");
+    if (tweede.uid === oud.aan.pantser || basisVan(tweede.uid) !== "leer") faal("tweede exemplaar heeft geen eigen uid");
+    oud.aan.pantser = tweede.uid; naGevecht(oud, { stukken: [] });
+    if (exemplaar(oud, "leer").duur !== 12 || tweede.duur !== 0) faal("slijtage komt op het verkeerde exemplaar");
+    // verkopen: een derde (beschadigd minder), wat je droeg gaat uit, gratis spul blijf je houden
+    const goud = oud.goud, kreeg = verkoop(oud, tweede.uid);
+    if (kreeg < 1 || kreeg > ITEM.leer.prijs / 3 || oud.goud !== goud + kreeg) faal(`verkopen geeft ${kreeg} goud`);
+    if (oud.aan.pantser !== "geen-pantser") faal("verkocht pantser draag je nog");
+    if (verkoop(oud, "framea") || !heeft(oud, "framea")) faal("gratis spul kun je verkopen of kwijtraken");
+  }
+  // niveau en mods veranderen de waarden van één exemplaar, en mods doen mee in het gevecht
+  {
+    const s = vulAan({}), x = geef(s, "gladius", { niveau: 3 });
+    if (waarden(x).wapen.schade[1] <= WAPENS.gladius.schade[1] || WAPENS.gladius.schade[1] !== 12) faal("niveau maakt het wapen niet sterker (of verandert de catalogus)");
+    MODS.test = { pas: (w) => { w.wapen.delen = { stomp: 1 }; }, bijRaak: ({ ik }) => { ik.geraakt = (ik.geraakt ?? 0) + 1; } };
+    x.mods = [{ id: "test" }]; s.aan.wapen = x.uid;
+    const vw = vechtwaarden(s);
+    if (vw.W.delen.stomp !== 1 || vw.mods.length !== 1) faal("een mod past de wapenwaarden niet aan");
+    const g = maakGevecht(maakStrijder({ naam: "A", kant: "a", ...vw, beh: 40, x: 3 }), tegenStrijder({ ...STAD[0] }, 4), rnd);
+    for (let i = 0; i < 30 && !g.a.geraakt; i++) { g.beurt = "a"; g.a.sta = 99; doe(g, "normaal"); }
+    if (!g.a.geraakt) faal("de haak bijRaak van een mod wordt niet aangeroepen");
+    delete MODS.test;
+  }
   // verdoofd: je slaat een beurt over
   const v = maakGevecht(maakStrijder({ naam: "A", kant: "a", x: 3 }), maakStrijder({ naam: "B", kant: "b", x: 4 }), rnd);
   v.a.verdoofd = true; const ev = doe(v, "zwaar");

@@ -7,6 +7,7 @@ import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { TRAINING, trainPrijs, vechtwaarden, kapot, ITEM } from "../spel/winkel.js";
+import { basisVan } from "../spel/inventaris.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
@@ -44,7 +45,7 @@ registreer("kamp", (id = null) => {
     return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, dicht: doel === "restaurant" });
   };
   const plekken = el("div", { className: "plekken" });
-  const stuk = () => Object.values(save.aan).filter((id) => kapot(save, id)).map((id) => ITEM[id].naam.toLowerCase());
+  const stuk = () => Object.values(save.aan).filter((ref) => kapot(save, ref)).map((ref) => ITEM[basisVan(ref)].naam.toLowerCase());
   const tekenPlekken = () => plekken.replaceChildren(...[
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, stuk().length ? `Repareer: ${stuk().join(", ")}` : VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
@@ -75,6 +76,7 @@ registreer("kamp", (id = null) => {
       volgende ? knop("", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}` }) : null,
       vrij ? knop("", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)` }) : null,
       knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend", titel: "Training" }),
+      knop("", () => ga("uitrusting", G.id), { icoon: "kist", titel: "Uitrusting: al je spullen" }),
       knop("", () => ga("maker"), { icoon: "gezicht", titel: "Uiterlijk" }),
       knop("", () => ga("reis"), { icoon: "kaart", titel: "Kaart" }));
   }

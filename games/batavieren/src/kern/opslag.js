@@ -1,10 +1,10 @@
 // De voortgang van de speler: lokaal in localStorage en (op de achtergrond) op de server van
 // batavieren.grienberger.net, zodat je met een exportcode op een ander apparaat verder kunt.
 //
-// Opbouw van een save (versie 3):
+// Opbouw van een save (versie 4):
 //   ch                  het karakter (naam, huid, lengte, …)
 //   goud, winst, verlies
-//   bezit, aan, verf, training   zie spel/winkel.js
+//   inventaris, aan, training   zie spel/inventaris.js en spel/winkel.js (tot v4: bezit, slijt, verf)
 //   verhaal             "bos" (proloog bezig) of "klaar"
 //   voortgang           per gebied: hoeveel verhaalgevechten gewonnen, bv. { woud: 2, noviomagus: 1 }
 //   vrij                per gebied het vrije spel: { w: overwinningen, p: gespeeld } (data/vrijspel.js)
@@ -15,7 +15,7 @@ import { instelling } from "./instellingen.js";
 
 const KEY = "arena.v1";
 const CODE_KEY = "arena.code";
-export const VERSIE = 3;
+export const VERSIE = 4;
 export const DEMO = new URLSearchParams(location.search).has("demo");   // ?demo: niets opslaan
 
 // Oude saves bijwerken naar de huidige opbouw. Voeg hier een stap toe als de opbouw verandert.
@@ -34,6 +34,8 @@ export function migreer(s) {
     if (s.plek === "kamp") s.plek = s.voortgang.woud >= 4 ? "noviomagus" : "woud";
     s.v = 3;
   }
+  // v4: je spullen zijn losse exemplaren (spel/inventaris.js); vulAan zet bezit, slijt en verf om.
+  if (s.v < 4) s.v = 4;
   s.voortgang ??= {};
   s.voortgang.woud ??= 1;
   s.voortgang.noviomagus ??= 0;

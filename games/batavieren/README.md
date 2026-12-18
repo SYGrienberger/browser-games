@@ -8,7 +8,7 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
 
 - `src/kern/`: wat elk scherm gebruikt.
   - `schermen.js`: de router. `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen) en `hier()` (is dit scherm nog open?).
-  - `opslag.js`: de save (versie 2, met `voortgang` per gebied), `migreer()` voor oude saves, `bewaar()`, en `wolk`: de exportcode en de kopie op de server.
+  - `opslag.js`: de save (versie 4: `voortgang` per gebied, spullen als exemplaren), `migreer()` voor oude saves, `bewaar()`, en `wolk`: de exportcode en de kopie op de server.
   - `instellingen.js`: geluid, stemmen en trillen (per apparaat, niet in de save).
   - `geluid.js`: Web Audio. Effecten (`speel`; `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt), sfeer (`sfeer("bos"|"arena")`) en ingesproken regels (`zeg`).
   - `podium.js`: het 640×360 podium (geschaald), figuren, poses, portretjes. Op een computer kan er een balk onder voor de knoppen.
@@ -17,7 +17,9 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `dom.js`: kleine hulpjes (`el`, `tween`, …).
 - `src/spel/`: zonder graphics-afhankelijkheden waar het kan.
   - `regels.js`: de spelregels van een gevecht: lopen, rennen (tot 3 vakken), aanvallen, schoppen (duwt 2 vakken weg), verdedigen, uitdagen, rusten. De baan is standaard 9 vakken; een gebied kan een grotere arena geven (`baan`), dan zoomt de camera uit. Het publiek is de derde speler: een meter van -100 tot +100.
-  - `winkel.js`: smid, kleermaker, training en `vechtwaarden()`.
+  - `inventaris.js`: je spullen als losse exemplaren (zie Inventaris hieronder).
+  - `mods.js`: eigenschappen van uitrusting (betoveringen, elementen) met haakjes in het gevecht. Nog leeg: de plek voor later.
+  - `winkel.js`: training, slijtage en repareren, de look van je uitrusting en `vechtwaarden()`.
   - `figuur.js`: de 3D-pixelfiguren (three.js): lichaam met vaste keuzes en lagen eroverheen.
 - `src/data/`: inhoud.
   - `gebieden.js`: de lijst met gebieden en hoe een gebied eruitziet. **Een nieuw gebied**: zie de uitleg bovenin dat bestand.
@@ -25,7 +27,8 @@ Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud
   - `kaart.js`: plekken en paden op `/bg/kaart.webp`.
   - `verhaal.js`: alle verteltekst. Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst.
   - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug.
-- `src/schermen/`: titel, proloog, maker, kamp, winkel, reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag), meer en ranglijst.
+- `src/data/items.js`: de catalogus: alle soorten spullen (naam, prijs, look, waar te koop, tabblad).
+- `src/schermen/`: titel, proloog, maker, kamp, winkel, uitrusting (je inventaris), reis (de kaart), gevecht (algemeen; het gebied doet intro en uitslag), meer en ranglijst.
 
 ### De UI: één vaste indeling
 
@@ -78,17 +81,42 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
 - `schermen/winkel.js`: het winkelscherm (`ga("winkel", gebied, "smid" | "kleermaker")`). De
   verkoper staat kleiner achter de toonbank; de toonbank is een uitsnede van de achtergrond die
   over hem heen ligt.
-- `spel/winkel.js`: de items. `waar` zegt in welke gebieden iets te koop is, `tab` onder welk
-  tabblad. Slijtage van pantser staat in `save.slijt` (item-id → wat er over is).
-- `spel/regels.js`: `WAPENS` (snij/stomp, doorboren, pantser breken, door schild, kritiek,
-  verdoven) en `PANTSER`. Een klap valt op een zone (`ZONES`: hoofd, romp, armen, benen). Elk
-  stuk dekt een deel van een of meer zones (`dekt`) en houdt snijwerk (`snij`) en stomp werk
-  (`stomp`) apart tegen; `zit` en `duur` bepalen de slijtage. Kleding beschermt ook een beetje
+- `data/items.js`: de items. `waar` zegt in welke gebieden iets te koop is, `tab` onder welk
+  tabblad. Wat je koopt wordt een exemplaar (zie Inventaris); je kunt hetzelfde nog eens kopen
+  (munt-knop) en verkopen voor ongeveer een derde (twee keer tikken: "Zeker?").
+- `spel/regels.js`: `SOORTEN` (schadesoorten: snijden, doorboren, stomp), `WAPENS` (`delen`:
+  uit welke soorten een klap bestaat, samen 1; door pantser, pantser breken, door schild,
+  kritiek, verdoven) en `PANTSER`. Een klap valt op een zone (`ZONES`: hoofd, romp, armen,
+  benen). Elk stuk dekt een deel van een of meer zones (`dekt`) en heeft per soort een
+  weerstand (`weer`); wat het tegenhoudt is Σ deel × weerstand. Speren en de pugio doorboren
+  (goed tegen maliën en leer), zwaarden snijden (ijzer houdt dat tegen), knotsen zijn stomp (een
+  wambuis vangt dat op). `zit` en `duur` bepalen de slijtage. Kleding beschermt ook een beetje
   (`vast`: slijt niet). Onder de helft en onder een kwart deukt en scheurt pantser zichtbaar
   (`e.deuk`), op 0 valt het eraf (`pantserweg`). Verdoofd: `verdoofd`, de volgende beurt `suf`.
 - Demo: `?demo&winkel=woud:smid`, `&pantser` (leer en kap aan), `&kapot` (en kapot), `&romein`
   (volle Romeinse uitrusting), `&deuk` (gehavende lorica), `&lang` (lange strijder),
-  `&kamp=noviomagus&aankomst` (de aankomst in de stad).
+  `&kamp=noviomagus&aankomst` (de aankomst in de stad), `&kist` (een volle inventaris, met een
+  rode mantel en een zeldzame seax +2).
+
+## Inventaris
+
+- `save.inventaris`: alle exemplaren, `{ uid, basis, duur?, verf?, niveau?, zeldzaam?, mods? }`.
+  `basis` is het item-id uit de catalogus; het eerste exemplaar van een soort heeft dat ook als
+  `uid`, een volgende `basis~xxxx` (dus `basisVan(uid)` werkt overal, ook in de worker).
+- `save.aan`: per slot de `uid` van wat je draagt. "Niks" (geen helm, blootsvoets, …) is geen
+  exemplaar: daar staat het item-id (`LEEG`). Gratis spul heb je altijd.
+- Elk exemplaar heeft zijn eigen slijtage (`duur`) en kleuren (`verf`). Het gevecht krijgt de
+  `uid` mee in elk stuk pantser (`stuk.ref`), zodat `naGevecht` het juiste exemplaar bijwerkt.
+- `waarden(x)` in `spel/inventaris.js` is de enige plek waar de waarden van een exemplaar
+  ontstaan: catalogus + `niveau` (+8% schade en weerstand per niveau) + `mods`
+  (`MODS[id].pas`). Upgrades bij de smid, betoveringen en gevonden legendarisch spul hoeven
+  daar alleen `niveau`, `zeldzaam` en `mods` te zetten.
+- Mods (`spel/mods.js`) kunnen ook iets doen in het gevecht: `beurt`, `bijRaak` en
+  `bijGeraakt` worden aangeroepen vanuit `regels.js`. Een element (vuur, ijs) is een regel in
+  `SOORTEN`, weerstanden in `PANTSER` en een mod die een deel van de klap omzet (`meng`).
+- Oude saves (v3: `bezit`, `slijt`, één `verf`) worden bij het laden exemplaren (`naarExemplaren`).
+- Het scherm Uitrusting (kist-knop in het kamp): per soort je spullen als tegels, aantrekken en
+  uittrekken met het verschil in getallen. Verkopen en repareren doe je in de winkels.
 
 ## Groot scherm (computer)
 
@@ -123,12 +151,14 @@ Elke speler met een code die de stad in mag staat op de ranglijst (rechtsboven i
 
 ## Zo voeg je iets toe
 
-- **Een wapen**: waarden in `WAPENS` (`spel/regels.js`), een model in `LAYERS.wapen` (`spel/figuur.js`) en een item in `ITEMS` (`spel/winkel.js`, met `waar` en `tab`). Het plaatje, de getallen en de winkel volgen vanzelf.
+- **Een wapen**: waarden in `WAPENS` (`spel/regels.js`), een model in `LAYERS.wapen` (`spel/figuur.js`) en een item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Het plaatje, de getallen en de winkel volgen vanzelf.
 - **Pantser of kleding die beschermt**: zelfde rijtje, met `PANTSER` in plaats van `WAPENS`. Een nieuw slot (zoals `armen`) krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`.
+- **Een schadesoort** (vuur, gif …): een regel in `SOORTEN` (`spel/regels.js`), `weer` erbij in `PANTSER` waar het tegen beschermt, en wapens of mods die `delen` ervan hebben. De getallen in de winkel volgen vanzelf.
+- **Een mod** (betovering, eigenschap van een uniek wapen): een regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; zet hem op een exemplaar met `mods: [{ id }]`.
 - **Een stat**: zet hem in `WAPENS`/`PANTSER` en voeg één regel toe in `ui/stats.js`; dan staat hij in de winkel en in het strijderscherm.
 - **Een paneel in een scherm**: `zijpaneel(scherm, { kant, titel, sluit })` en vul het met `P.vul(...)`; voor iets groots `venster(scherm, titel, ...)`.
 - **Knoppen en lijsten**: maak nooit zelf een `<button>`, maar gebruik de onderdelen uit `ui/onderdelen.js` (`knop`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `tegel`, `rail`, `tabs`). Dan ziet alles er hetzelfde uit en werkt het op een telefoon. Alleen het gevecht heeft eigen knoppen in podiumpixels (`ui/hud.js`).
-- **Een knop of afdeling**: `knop(tekst, f, { icoon, hoofd, sub })` in een zone; een winkelafdeling is een regel in `TABS` (`spel/winkel.js`: id, naam, kort, icoon) en verschijnt dan in de rail. Een icoon dat nog niet bestaat teken je in `ui/pixel.js`.
+- **Een knop of afdeling**: `knop(tekst, f, { icoon, hoofd, sub })` in een zone; een winkelafdeling is een regel in `TABS` (`data/items.js`: id, naam, kort, icoon) en verschijnt dan in de rail. Een icoon dat nog niet bestaat teken je in `ui/pixel.js`.
 - **Een nieuw scherm**: `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … app().replaceChildren(wrap); })` en vul de zones; dan klopt het meteen op telefoon en computer.
 - **Een scène bij aankomst in een gebied**: `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`); `kamp.js` speelt hem één keer af (`save.gezien`).
 - **Een gebied, verkoper of verhaalregel**: zie hierboven. `node scripts/check.js` controleert balans, opnames en plaatjes.

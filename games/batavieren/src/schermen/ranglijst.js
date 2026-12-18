@@ -5,7 +5,8 @@ import { el, app } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { save, wolk, haalRanglijst } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookVan, lookSpeler, portret, GROND } from "../kern/podium.js";
-import { uitrustingLook, vulAan } from "../spel/winkel.js";
+import { uitrustingLook, vulAan, verfVan } from "../spel/winkel.js";
+import { STANDAARD_AAN, basisVan } from "../spel/inventaris.js";
 import { LAYERS, SKINS, LENGTE, BUIK, SCHOUDERS, HAIRCOLORS } from "../spel/figuur.js";
 import { GEBIEDEN } from "../data/gebieden.js";
 import { nieuwKarakter } from "./maker.js";
@@ -18,7 +19,8 @@ const SOORTEN = [
   { id: "sterk", kort: "Sterkst", naam: "Meeste overwinningen", icoon: "lauwer" },
   { id: "actief", kort: "Actief", naam: "Wie speelde er net", icoon: "vuur" },
 ];
-const STANDAARD = vulAan({});
+const STANDAARD_VERF = verfVan(vulAan({}));
+const plat = (o = {}, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
 const X = 470;                                    // waar de gekozen strijder staat (podiumpixels)
 
 // Hoe iemand van de ranglijst eruitziet (zoals hij de laatste keer opsloeg). Klopt er iets niet
@@ -26,7 +28,7 @@ const X = 470;                                    // waar de gekozen strijder st
 const CH = { ...nieuwKarakter(), kapsel: "knot", baard: "kort" };
 export function lookVanSpeler(s, eigen = false) {
   if (eigen && save?.ch) return lookSpeler();
-  const ch = { ...CH, ...s.ch }, uit = uitrustingLook({ ...STANDAARD.aan, ...s.aan }, { ...STANDAARD.verf, ...s.verf });
+  const ch = { ...CH, ...s.ch }, uit = uitrustingLook({ ...STANDAARD_AAN, ...plat(s.aan, basisVan) }, { ...STANDAARD_VERF, ...s.verf });
   const ok = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
   if (!ok(ch.huid, SKINS.length) || !ok(ch.lengte, LENGTE.length) || !ok(ch.buik, BUIK.length) || !ok(ch.schouders, SCHOUDERS.length) || !ok(ch.haarkleur, HAIRCOLORS.length) || !LAYERS.haar.items[ch.kapsel] || !LAYERS.baard.items[ch.baard]) return lookVan({ ...CH, naam: s.naam }, uit);
   return lookVan(ch, uit);

@@ -8,7 +8,7 @@
 //   gekocht (3)      als je iets koopt of laat repareren
 //   duur (2)         als je iets wilt wat je niet kunt betalen
 //   dag (2)          als je weggaat
-// Wat een winkel verkoopt staat bij de items zelf (spel/winkel.js, veld "waar").
+// Wat een winkel verkoopt staat bij de items zelf (data/items.js, veld "waar").
 
 export const VERKOPERS = {
   brand: {

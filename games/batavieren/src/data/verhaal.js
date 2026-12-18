@@ -78,12 +78,13 @@ export const BAAS = {
 };
 
 // De kale man draagt de kleren van de speler (zonder wapen en schild).
-export function bosman(save, uitrustingLook) {
+// look(aan): hoe die kleren eruitzien (lookUitrusting uit spel/winkel.js, met de save erbij).
+export function bosman(save, look) {
   const { boven, onder, schoenen } = save.aan;
   return {
     naam: "Kale Hrodulf", titel: "Draagt jouw kleren", beloning: 15,
     ch: { huid: 5, lengte: 2, buik: 2, schouders: 2 }, haar: { id: "kaal", kleur: "#4a3226" }, baard: { id: "lang" },
-    uitrusting: { ...uitrustingLook({ boven, onder, schoenen }, save.verf), wapen: { id: "geen" } },
+    uitrusting: { ...look({ boven, onder, schoenen }), wapen: { id: "geen" } },
     stats: { hp: 44, sta: 55, kracht: 4, beh: 4, pantser: 0, charisma: 2, blok: 0.75 },
   };
 }
@@ -95,7 +96,7 @@ export const RONSELAAR = {
 };
 
 // Tegenstander n in het woud (0 = de kale man uit de proloog).
-export const woudTegen = (n, save, uitrustingLook) => (n === 0 ? bosman(save, uitrustingLook) : WOUD[n]);
+export const woudTegen = (n, save, look) => (n === 0 ? bosman(save, look) : WOUD[n]);
 
 // Gebied 2, Noviomagus: de arena. Titus, Gaius, Marcus en de kampioen, Ursus de Beer.
 export const STAD = [

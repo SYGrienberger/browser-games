@@ -57,6 +57,7 @@ export const ICON = {
   ren: ["...K...K..", "..KK..KK..", ".KWK.KWKKK", "KWWKKWWWWK", ".KWK.KWKKK", "..KK..KK..", "...K...K.."],
   dobbel: ["KKKKKKK", "KWWWWWK", "KWKWWWK", "KWWKWWK", "KWWWKWK", "KWWWWWK", "KKKKKKK"],
   kopie: ["KKKKK...", "KWWWK...", "KWKKKKKK", "KWKWWWWK", "KKKWWWWK", "..KWWWWK", "..KWWWWK", "..KKKKKK"],
+  kist: [".KKKKKKKK.", "KBBBBBBBBK", "KbbbbbbbbK", "KKKKYYKKKK", "KBBBKKBBBK", "KBBBYYBBBK", "KbBBBBBBbK", "KbbbbbbbbK", "KKKKKKKKKK"],
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

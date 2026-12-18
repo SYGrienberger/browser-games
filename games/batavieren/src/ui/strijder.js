@@ -2,14 +2,19 @@
 // toonStrijder(scherm) opent het als venster over het podium; ✕ of Esc sluit het.
 import { el, esc } from "../kern/dom.js";
 import { lookSpeler } from "../kern/podium.js";
-import { uitrustingLook, schadeVan } from "../spel/winkel.js";
+import { lookExemplaar } from "../spel/winkel.js";
+import { exemplaar } from "../spel/inventaris.js";
+import { ITEM } from "../data/items.js";
 import { draaiFiguur } from "./draaifiguur.js";
 import { draaitafel } from "./draaitafel.js";
 import { venster, tabs } from "./onderdelen.js";
 import { strijderStats, uitrustingLijst, trainingTekst } from "./stats.js";
 
-// het plaatje van één item zoals jij het draagt (met jouw kleuren)
-export const itemPlaatje = (save) => (doek, it, opties) => draaitafel(doek, it.slot, uitrustingLook({ [it.slot]: it.id }, save.verf, (id) => schadeVan(save, id))[it.slot], opties);
+// het plaatje van één exemplaar, met zijn eigen kleuren en deuken (een item uit de catalogus mag ook)
+export const itemPlaatje = (save) => (doek, x, opties) => {
+  if (!x.basis) x = exemplaar(save, x.id);
+  return draaitafel(doek, ITEM[x.basis].slot, lookExemplaar(save, x), opties);
+};
 
 export function toonStrijder(scherm, save) {
   const fig = draaiFiguur(lookSpeler(save));

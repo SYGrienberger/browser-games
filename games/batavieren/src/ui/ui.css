@@ -136,6 +136,10 @@ html:not(.app) .wrap {
 .stattabel tr.sectie td { font: calc(var(--pix) * 0.85) var(--font-pix); padding-top: 4px; }
 .stkant { padding: var(--gat) !important; }
 
+/* ---- uitrusting (inventaris): per plek een kopje met tegels ----------------- */
+.kistgroep { display: flex; flex-direction: column; gap: 4px; }
+.kistkop { font: calc(var(--pix) * 0.8) var(--font-pix); color: #e8c87a; text-shadow: 1px 1px #2a1a10; }
+
 /* ---- winkel: tegels en het gekozen ding ------------------------------------ */
 .tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.45), 1fr)); gap: calc(var(--gat) * 0.7); }
 .tegel { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 3px 4px; min-width: 0; font: calc(var(--pix) * 0.82) var(--font-pix); color: #ffe58a;

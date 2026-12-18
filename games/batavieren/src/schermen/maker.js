@@ -4,7 +4,7 @@ import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar, nieuweSave } from "../kern/opslag.js";
 import { lookVan } from "../kern/podium.js";
 import { SKINS, LENGTE, BUIK, SCHOUDERS, HAIRCOLORS, LAYERS, POSES, buildFigure, applyPose, makeRenderer, cm } from "../spel/figuur.js";
-import { vulAan, uitrustingLook } from "../spel/winkel.js";
+import { vulAan, lookUitrusting } from "../spel/winkel.js";
 import { PROLOOG } from "../data/verhaal.js";
 import { kopbalk } from "../ui/kopbalk.js";
 import { knop, keuzes as kiesUit, stalen as kleurUit, tabs as tabbladen } from "../ui/onderdelen.js";
@@ -20,7 +20,7 @@ registreer("maker", (opts = {}) => {
   const canvas = el("canvas"), bord = el("div", { className: "naambord" });
   const preview = el("div", { className: P ? "preview bos" : "preview" }, bord, el("div", { className: "shadow" }), canvas);
   const standaard = vulAan({});
-  const bouw = () => { rig = buildFigure(lookVan(ch, kleding ? uitrustingLook(save?.aan ?? standaard.aan, save?.verf ?? standaard.verf) : {})); applyPose(rig, POSES.staan); bord.textContent = (ch.naam || "?").toUpperCase(); };
+  const bouw = () => { rig = buildFigure(lookVan(ch, kleding ? lookUitrusting(save ?? standaard) : {})); applyPose(rig, POSES.staan); bord.textContent = (ch.naam || "?").toUpperCase(); };
   canvas.onpointerdown = (e) => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = (e) => { if (drag !== null) { yaw += (e.clientX - drag) * 0.8; drag = e.clientX; } };
   canvas.onpointerup = () => (drag = null);

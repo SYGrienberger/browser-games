@@ -106,6 +106,18 @@ export function schoneNaam(v) {
   const vies = SCHELD_IN.test(woorden.join("")) || woorden.some((w) => SCHELD_WOORD.has(w)) || SCHELD_WOORD.has(woorden.join(""));
   return vies ? "Batavier" : n;
 }
+// De kleuren van wat iemand draagt, als één verf-object (zoals verfVan in spel/inventaris.js).
+// Sinds save v4 heeft elk exemplaar in data.inventaris zijn eigen verf; daarvoor stond het in data.verf.
+const OUDE_VERF = { boven: ["boven", "kleur"], trim: ["boven", "trim"], onder: ["onder", "kleur"], mantel: ["mantel", "kleur"], schild: ["schild", "kleur"], schild2: ["schild", "kleur2"], patroon: ["schild", "patroon"] };
+function verfVan(data) {
+  if (!Array.isArray(data.inventaris)) return data.verf;
+  const v = {};
+  for (const [slot, uid] of Object.entries(data.aan ?? {})) {
+    const x = data.inventaris.find((x) => x?.uid === uid); if (!x?.verf || typeof x.verf !== "object") continue;
+    for (const [oud, [s, veld]] of Object.entries(OUDE_VERF)) if (s === slot && x.verf[veld] != null) v[oud] = x.verf[veld];
+  }
+  return v;
+}
 export function samenvatting(data) {
   const ch = data?.ch; if (!ch || typeof ch !== "object") return null;
   const naam = schoneNaam(ch.naam); if (!naam) return null;
@@ -115,8 +127,9 @@ export function samenvatting(data) {
     naam, winst: getal(data.winst), verlies: getal(data.verlies),
     info: {
       ch: { ...plat(ch, (v) => (typeof v === "number" ? getal(v, 99) : tekst(v, 20))), naam },
-      aan: plat(data.aan, (v) => tekst(v, 30)),
-      verf: plat(data.verf, (v) => kleur(v) ?? (typeof v === "string" && /^[a-z]{1,12}$/.test(v) ? v : undefined)),
+      // aan: per slot de uid van een exemplaar ("leer~k3x9"): op de lijst alleen de soort
+      aan: plat(data.aan, (v) => tekst(String(v).split("~")[0], 30)),
+      verf: plat(verfVan(data), (v) => kleur(v) ?? (typeof v === "string" && /^[a-z]{1,12}$/.test(v) ? v : undefined)),
       voortgang: plat(data.voortgang, (v) => getal(v, 99)),
     },
   };

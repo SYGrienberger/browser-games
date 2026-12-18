@@ -10,7 +10,7 @@ import { huidigGebied, ranglijstOpen } from "../data/gebieden.js";
 import { knop, zet } from "../ui/onderdelen.js";
 import { icoon } from "../ui/pixel.js";
 import { nieuwKarakter } from "./maker.js";
-import { vulAan, uitrustingLook } from "../spel/winkel.js";
+import { vulAan, lookUitrusting } from "../spel/winkel.js";
 import * as S from "../kern/geluid.js";
 
 const logo = () => el("div", { className: "titellogo" },
@@ -35,7 +35,7 @@ registreer("titel", () => {
     else menu.push(knop("Naar het kamp", () => ga("kamp"), { hoofd: true, icoon: "zwaard", sub: `${save.ch.naam} · ${save.winst} gewonnen`, klas: "start" }), knop("", () => ga("reis"), { icoon: "kaart", titel: "Naar de kaart" }));
   } else {
     const start = vulAan({});
-    wij = lookVan(nieuwKarakter(), uitrustingLook(start.aan, start.verf)); zij = lookTegen(STAD[2]);
+    wij = lookVan(nieuwKarakter(), lookUitrusting(start, start.aan)); zij = lookTegen(STAD[2]);
     kaart.append(el("b", { textContent: "Germania, het jaar 70" }),
       el("p", { textContent: "De Bataven komen in opstand tegen Rome. Jij bent een jonge Batavier uit het woud en je wilt een naam maken: eerst tussen de bomen, daarna in de arena." }));
     menu.push(knop("Nieuw verhaal", () => ga("proloog"), { hoofd: true, icoon: "rol", sub: "Van woud tot arena", klas: "start" }));
