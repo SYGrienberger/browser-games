@@ -411,7 +411,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     fx(f.x, GROND - 230, `${e.naam.toUpperCase()} KAPOT!`, "rood");
     await wait(350);
   }
-  // een stuk pantser vangt een klap op en houdt het nog één keer: je ziet het deuken
+  // een stuk pantser zakt onder de helft of een kwart van zijn stevigheid: je ziet het deuken
   function deuk(id, e) {
     const f = F[id];
     wisselLook(f, lookNu(id));

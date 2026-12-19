@@ -15,7 +15,7 @@ export const MONSTERS = {
     stats: { hp: 400, sta: 90, kracht: 6, beh: 2, charisma: 0, blok: 0.6 },
     W: { naam: "Klauwen en tanden", cat: "klauw", schade: [9, 15], bereik: 1, soort: "slag", delen: { snij: 0.6, doorboor: 0.4 }, door: 0.15, breek: 3, schild: 0.3, krit: 0.06, verdoof: 0.08 },
     // snijden glijdt van de schubben af, een speerpunt gaat ertussen: hier telt je wapenkeuze
-    stukken: [schubben({ snij: 5, doorboor: 1.8, stomp: 2.5, vuur: 20 })],
+    stukken: [schubben({ snij: 0.45, doorboor: 0.2, stomp: 0.25, vuur: 0.75 })],
     vaardigheden: ["vuuradem", "staartzwaai", "brul"],
     fases: [
       { onder: 0.5, naam: "DE DRAAK RIJST OP", tekst: "Nidhögg spreidt zijn vleugels. De grond trilt.", stats: { kracht: 2 }, herstel: true },

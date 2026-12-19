@@ -144,19 +144,16 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   const d = Object.fromEntries(["gladius", "spatha", "knots", "vleugel", "framea"].map((w) => [w, gem(w)]));
   console.log(`  gemiddelde klap op lorica + galea: ${Object.entries(d).map(([w, v]) => `${w} ${v.toFixed(1)}`).join(", ")}`);
   if (d.vleugel <= d.gladius) faal("een vleugelknots doet tegen lorica niet meer dan een gladius");
-  // pantser houdt 1 of 2 klappen stevig vast en valt er dan af (gemikt op de romp, met een gladius)
+  // pantser slijt en valt er na een paar klappen af: een lorica houdt langer dan leer, en een hamer
+  // (stomp, hoge breek) slaat het veel sneller kapot dan een gladius (gemikt op de romp)
   const raakRomp = (g) => { let n = 0, af = false; for (let i = 0; i < 80 && !af; i++) { g.beurt = "a"; g.s.a.sta = 99; g.s.a.reeks = 0; const ev = doe(g, { type: "normaal", zone: "romp" }); if (ev.some((e) => e.type === "aanval" && e.raak && e.stuk)) n++; af = ev.some((e) => e.type === "pantserweg"); } return [af, n]; };
   {
-    const g = duel(A({ naam: "A", wapen: "gladius", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "leer" } } }, { x: 4 }));
-    const [af, n] = raakRomp(g);
-    if (!af || n !== 1) faal(`leer valt er niet na één klap af (${n})`);
-    if (g.s.b.stukken.some((p) => !p.vast)) faal("afgevallen pantser zit er nog");
-    const g2 = duel(A({ naam: "A", wapen: "gladius", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "lorica" } } }, { x: 4 }));
-    const [af2, n2] = raakRomp(g2);
-    if (!af2 || n2 !== 2) faal(`een lorica houdt geen twee klappen (${n2})`);
-    const g3 = duel(A({ naam: "A", wapen: "hamer", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "lorica" } } }, { x: 4 }));
-    const [, n3] = raakRomp(g3);
-    if (n3 !== 1) faal(`een hamer slaat een lorica niet in één keer kapot (${n3})`);
+    const klappen = (wapen, pantser) => { const g = duel(A({ naam: "A", wapen, kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: pantser } } }, { x: 4 })); const [af, n] = raakRomp(g); if (af && g.s.b.stukken.some((p) => !p.vast)) faal("afgevallen pantser zit er nog"); return af ? n : Infinity; };
+    const leer = klappen("gladius", "leer"), lorica = klappen("gladius", "lorica"), hamer = klappen("hamer", "lorica");
+    console.log(`  klappen tot het eraf ligt: leer ${leer} en lorica ${lorica} met een gladius, lorica ${hamer} met een hamer`);
+    if (!(leer < Infinity && lorica < Infinity)) faal("pantser valt er met een gladius nooit af");
+    if (!(lorica > leer)) faal("een lorica houdt niet langer dan leer");
+    if (!(hamer * 2 <= lorica)) faal("een hamer slaat een lorica niet veel sneller kapot dan een gladius");
   }
   // na het gevecht is alles weer heel: er is geen slijtage meer
   {

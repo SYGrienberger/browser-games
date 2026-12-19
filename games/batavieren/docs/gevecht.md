@@ -41,16 +41,24 @@ Elke actie heeft een `doel` (standaard de dichtstbijzijnde vijand).
 
 - `SOORTEN`: schadesoorten (snijden, doorboren, stomp; elementen als vuur).
 - `WAPENS`: `delen` (uit welke soorten een klap bestaat, samen 1), `door` (door pantser), `breek` (pantser breken), `schild`, `krit`, `verdoof`.
-- `PANTSER`: elk stuk dekt een deel van een of meer zones (`dekt`) en heeft per soort een weerstand (`weer`). Wat het tegenhoudt: Σ deel × weerstand × (1 − door).
-- Pantser vangt een klap stevig op (`TANK` ×) maar houdt maar 1 of 2 klappen (`houdt`); daarna ligt het eraf, tot het eind van het gevecht. Onder de helft en onder een kwart deukt en scheurt het zichtbaar (`e.deuk`), op 0 valt het eraf (`pantserweg`).
-- Kleding (`vast`) beschermt een beetje en slijt niet.
+- `PANTSER`: elk stuk dekt een deel van een of meer zones (`dekt`), heeft per soort een **bescherming** (`weer`, max 75%) en een **stevigheid** (`houdt`). Zelfde model als [balans/schaal.md](balans/schaal.md).
 
-| Wapen | Schade | Sterk tegen |
-|---|---|---|
-| Speer, pugio | doorboren | maliën en leer |
-| Zwaard | snijden | licht pantser; ijzer houdt het tegen |
-| Knots | stomp | ijzer; een wambuis vangt het op |
-| Bijl | snijden + stomp | schilden |
+  | Stap | Formule |
+  |---|---|
+  | Wat het tegenhoudt | Σ deel × bescherming × (1 − door); een voltreffer gaat er half doorheen |
+  | Slijtage per treffer | ruwe schade × `breek` × graad (schampt ½, voltreffer 1¼) × pantserdracht |
+  | Op 0 | het stuk ligt eraf tot het eind van het gevecht (`pantserweg`) |
+
+- Onder de helft en onder een kwart van zijn stevigheid deukt het zichtbaar (`e.deuk`). Na het gevecht is alles weer heel.
+- Kleding (`vast`) beschermt een beetje en slijt niet.
+- De AI mikt op blote plekken: een los stuk pantser helpt weinig, een volle set veel.
+
+| Wapen | Schade | Breek | Sterk tegen |
+|---|---|---|---|
+| Speer, pugio | doorboren | 0,6–1,2 | maliën en leer |
+| Zwaard | snijden | 0,6–0,8 | licht pantser; ijzer houdt het tegen |
+| Knots, hamer | stomp | 2,2–2,8 | ijzer: gaat erdoor en slaat het in een paar klappen kapot; een wambuis vangt het op |
+| Bijl | snijden + stomp | 1,3 | schilden |
 
 Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt.
 

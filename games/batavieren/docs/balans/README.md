@@ -40,7 +40,7 @@
 | 3 · Tactiek | model | afwisselen verslaat steeds hetzelfde; slim verslaat alles |
 | 4 · Uithouding | model | – (overzicht) |
 | 5 · Tier en level | model | tier hoger 58–80%, 10 levels hoger 55–90%, in elk gebied |
-| 6 · Spullen in het spel | **echte motor** | duurder ≥ goedkoper − 5% (zelfde slot, ≥ 20 sestertii verschil), niets boven 62% |
+| 6 · Spullen in het spel | **echte motor** | duurder ≥ goedkoper − 5% (zelfde slot, ≥ 20 sestertii verschil), niets boven 62%; elke pantserset ≥ 8% beter dan niets, metaal ≥ 10% beter tegen zwaarden dan tegen knotsen, gewatteerd andersom |
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 

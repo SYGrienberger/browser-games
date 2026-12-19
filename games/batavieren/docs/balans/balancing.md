@@ -68,8 +68,11 @@ Gemeten met vaste seeds, dus elke run geeft dezelfde getallen.
 | 10 levels hoger | 55% – 90% | 5 |
 | Echt item: duurder tegen goedkoper (zelfde slot, ≥ 20 verschil) | hooguit 5% zwakker | 6 |
 | Echt item: gemiddelde winst | ≤ 62% | 6 |
+| Echte pantserset: voordeel op geen pantser | ≥ 8% | 6 |
+| Echt metaal: voordeel tegen zwaarden − tegen knotsen | ≥ 10% | 6 |
+| Echt gewatteerd tegenover leer: beter tegen knotsen dan tegen zwaarden | ≥ 5% | 6 |
 
-De 5% marge in hoofdstuk 6 is ruis: 800 duels per item geven ongeveer ±2%.
+De 5% marge in hoofdstuk 6 is ruis: 800 duels per item geven ongeveer ±2%. Items worden getest op een strijder in een leren basisuitrusting, pantser in volle sets: de AI mikt op blote plekken, dus een los stuk op een verder blote strijder zegt weinig.
 
 ## Een wijziging ontwerpen
 

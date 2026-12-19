@@ -37,7 +37,7 @@
 // Een nieuwe actie: een regel in opties() (wanneer mag het) en een tak in ACTIES (wat doet het);
 // de HUD (ui/hud.js, ui/pult.js) laat hem zien. Iets dat maar sommige strijders kunnen, is een
 // vaardigheid (vaardigheden.js): die hoeft hier niet bij.
-import { BAAN, AANVALLEN, REN, SCHOP, GRADEN, ZONES, BREEKT, graadVan, raaktStuk, kiesZone, vangtOp } from "./regels.js";
+import { BAAN, AANVALLEN, REN, SCHOP, GRADEN, ZONES, graadVan, raaktStuk, kiesZone, vangtOp } from "./regels.js";
 import { VAARDIGHEDEN, bereikVan } from "./vaardigheden.js";
 import { haak } from "./mods.js";
 import { kenmerkenVan, kostVan, kansErbij, schadeMaal } from "./kenmerken.js";
@@ -287,8 +287,10 @@ function klap(g, ik, hij, ev, o) {
   e.zone = mik ?? kiesZone(R);
   if (mik) e.gemikt = true;
   const st = raaktStuk(hij.stukken, e.zone, W, R);
-  s -= hij.pantser + (st ? vangtOp(st, W, 1 / (hij.slijt ?? 1)) * (G?.pantser ?? 1) : 0);
   s *= ZONES[e.zone].maal;
+  const ruw = s;                                          // wat er op het pantser terechtkomt (slijtage)
+  // het stuk houdt een deel tegen (een voltreffer gaat er half doorheen), dan de vaste pantserwaarde
+  s = s * (1 - (st ? vangtOp(st, W) * (G?.pantser ?? 1) : 0)) - hij.pantser;
   s *= (1 + 0.3 * Math.max(0, gunst(g, ik))) * (G?.maal ?? 1);
   if (e.open) s *= OPEN.schade;
   // een schampende klap is nooit kritiek (een volle meter wacht dan op de volgende echte treffer)
@@ -305,10 +307,13 @@ function klap(g, ik, hij, ev, o) {
   const naVerlies = [];
   verlies(g, hij, e.schade, naVerlies);
   if (st && !st.vast) {
-    // pantser vangt maar 1 of 2 klappen op; knotsen, hamers, bijlen en voltreffers slaan het meteen stuk
+    // pantser slijt: ruwe schade × breek (knotsen en hamers het hardst; pantserdracht: hij.slijt).
+    // Zakt het onder de helft of onder een kwart, dan deukt het zichtbaar.
     e.stuk = st.id;
-    st.over = Math.max(0, st.over - (W.breek * (o.breek ?? 1) >= BREEKT || graad === "voltreffer" ? 2 : 1));
-    if (st.over > 0) e.deuk = { id: st.id, plek: st.plek, naam: st.naam, over: st.over / st.houdt };
+    const voor = st.over / st.houdt;
+    st.over = Math.max(0, st.over - ruw * W.breek * (o.breek ?? 1) * (G?.slijt ?? 1) * (hij.slijt ?? 1));
+    const na = st.over / st.houdt;
+    if (na > 0 && ((voor > 0.5 && na <= 0.5) || (voor > 0.25 && na <= 0.25))) e.deuk = { id: st.id, plek: st.plek, naam: st.naam, over: na };
   }
   ev.push(e, ...naVerlies);
   if (st && !st.vast && st.over <= 0) {

@@ -71,4 +71,4 @@ Zo heeft elk gebied 30 stukken met dezelfde prijsklasse, en kiest een speler op 
 
 ## Stand
 
-Het model is het doel; de motor (`strijd.js`) en de spullen in `ITEMS` volgen het nog niet helemaal. Hoofdstuk 6 van het rapport rekent daarom de echte spullen apart door. Een nieuw gebied krijgt zijn getallen uit het model (`wapenVan`, `pantserVan`, `schildVan`).
+Het pantser in de motor (`strijd.js`, `PANTSER` in `regels.js`) volgt het model: bescherming in procenten per schadesoort en stevigheid die slijt met ruwe schade × breek. Wapens en items zijn nog de spullen van gebied 1 en 2, met eigen getallen; hoofdstuk 6 van het rapport rekent ze met de echte motor door. Een nieuw gebied krijgt zijn getallen uit het model (`wapenVan`, `pantserVan`, `schildVan`).
