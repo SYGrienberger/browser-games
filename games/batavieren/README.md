@@ -25,6 +25,7 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 | [Uitrusting](docs/uitrusting.md) | Winkels, items, inventaris en exemplaren, mods |
 | [Progressie](docs/progressie.md) | Skills tot 100, xp, kenmerken en aanpassingen, moves |
 | [Wereld](docs/wereld.md) | Gebieden, kampen, verhaal, vrij spel, spelmodi |
+| [Verhaal](VERHAAL.md) | Verhaalontwerp: tien gebieden, personages, keuzes en raids |
 | [UI](docs/ui.md) | Vaste indeling, telefoon staand/liggend, groot scherm, sneltoetsen |
 | [Server](docs/server.md) | Opslag, scheidsrechter, ranglijst, raids, tweegevechten |
 | [Toevoegen](docs/toevoegen.md) | Recepten: een wapen, actie, skill, gebied, scherm … |
