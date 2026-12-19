@@ -44,7 +44,7 @@ export const WAPENS = {
   spatha: { naam: "Spatha", cat: "zwaard", schade: [8, 14], bereik: 1, soort: "slag", delen: { snij: 1 }, door: 0.1, breek: 1.5, schild: 0.05, krit: 0.08, verdoof: 0.03 },
   knots: { naam: "Knots", cat: "knots", schade: [5, 10], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.1, breek: 4, schild: 0.35, krit: 0.04, verdoof: 0.1 },
   hamer: { naam: "Smidshamer", cat: "knots", schade: [6, 10], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.15, breek: 5, schild: 0.4, krit: 0.04, verdoof: 0.14 },
-  vleugel: { naam: "Vleugelknots", cat: "knots", schade: [6, 11], bereik: 1, soort: "slag", delen: { snij: 0.1, stomp: 0.9 }, door: 0.3, breek: 6, schild: 0.45, krit: 0.05, verdoof: 0.14 },
+  vleugel: { naam: "Vleugelknots", cat: "knots", schade: [7, 13], bereik: 1, soort: "slag", delen: { snij: 0.1, stomp: 0.9 }, door: 0.35, breek: 6, schild: 0.45, krit: 0.05, verdoof: 0.14 },
   bijl: { naam: "Bijl", cat: "bijl", schade: [8, 13], bereik: 1, soort: "slag", delen: { snij: 0.6, stomp: 0.4 }, door: 0.15, breek: 3, schild: 0.3, krit: 0.06, verdoof: 0.06 },
 };
 // Wat je met een soort wapen extra kunt: vaardigheden (spel/vaardigheden.js). Een wapen in WAPENS

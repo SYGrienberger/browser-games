@@ -46,9 +46,7 @@ Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied gr
 
 ## Bekende afwijkingen
 
-Hoofdstuk 6 vindt nu een paar problemen in de echte spullen die nog niet opgelost zijn. Die staan met een reden in `scripts/balans/bekend.js` en laten de run niet falen; **een nieuwe afwijking wel**. Los je er een op, dan meldt de run `ℹ … haal hem weg`.
-
-Een afwijking bewust accepteren (zeldzaam, met een goede reden): zet hem met uitleg in `bekend.js`.
+Een afwijking in hoofdstuk 6 die je (nog) niet oplost, zet je met een reden in `scripts/balans/bekend.js`: die laat de run niet falen, **een nieuwe afwijking wel**. Nu staat er niets in. Los je er een op, dan meldt de run `ℹ … haal hem weg`.
 
 ## Opties
 
