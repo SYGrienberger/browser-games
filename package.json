@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "check": "node scripts/check.mjs",
+    "balans": "node games/batavieren/scripts/balans.js",
     "new-game": "node scripts/new-game.mjs",
     "dev": "node scripts/dev.mjs",
     "deploy": "node scripts/deploy.mjs"

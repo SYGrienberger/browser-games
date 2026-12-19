@@ -1,29 +1,33 @@
-// De balansrekenmachine: rekent duels door met het model uit src/spel/balans.js en laat zien of
-// de balans klopt. Zelfde level en zelfde tier = zelfde geld uitgegeven, en dan moet elke keuze
-// ongeveer even sterk zijn, met duidelijke voor- en nadelen tegen bepaalde uitrusting.
+// De balansrekenmachine. Draai hem na elke wijziging aan wapens, pantser, schilden, items of
+// gevechtsregels (werkwijze: docs/balans/README.md).
 //
-//   node scripts/balans.js            alles, met controles (stopt met code 1 als iets niet klopt)
-//   node scripts/balans.js --snel     minder duels per paar (sneller, iets meer ruis)
-//   node scripts/balans.js --md f.md  schrijft het rapport ook als markdown
-//   node scripts/balans.js --tier 10  de matrix voor een ander gebied
-//   node scripts/balans.js --spullen  alleen de tabel met alle spullen per gebied (markdown)
+//   npm run balans                     alles; schrijft docs/balans/{rapport,spullen}.md en, als alles
+//                                      klopt, de stempel die scripts/check.js controleert
+//   node scripts/balans.js --snel      snelle controle, schrijft niets
+//   node scripts/balans.js --tier 10   het model voor een ander gebied, schrijft niets
+//   node scripts/balans.js --spullen   alleen de tabel met alle spullen per gebied
 //
-// Uitkomsten zijn vast (vaste seeds): dezelfde getallen geven dezelfde tabellen.
+// Stopt met code 1 als iets buiten de grenzen valt. Uitkomsten zijn vast (vaste seeds).
 import fs from "node:fs";
 import { AFSTAND, strijder, simuleer, set, levelVoorGebied, WAPEN, PANTSER, SCHILD, wapenVan, pantserVan, schildVan, tegen, kost, GEBIEDEN, AANVAL, TACTIEKEN } from "../src/spel/balans.js";
 import { SPULLEN } from "../src/data/spullen.js";
+import { rekenSpel, TEGEN, REGELS, LEVEL } from "./balans/spel.js";
+import { vingerafdruk, zetStempel } from "./balans/stempel.js";
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] ?? true; };
 const SNEL = process.argv.includes("--snel");
 const N = SNEL ? 25 : 60;
 const TIER = +(arg("--tier") ?? 1);
-const uit = [];
+const VOL = !SNEL && TIER === 1;           // de volle run: schrijft rapporten en stempel
+const DOCS = new URL("../docs/balans/", import.meta.url);
+let uit = [];
 const p = (s = "") => { uit.push(s); console.log(s); };
 const pc = (x) => `${Math.round(x * 100)}%`;
 const n1 = (x) => (Math.round(x * 10) / 10).toString().replace(".", ",");
 const tabel = (kop, rijen) => { p(`| ${kop.join(" | ")} |`); p(`|${kop.map(() => "---").join("|")}|`); for (const r of rijen) p(`| ${r.join(" | ")} |`); p(); };
 let fouten = 0;
 const eis = (ok, tekst) => { if (!ok) { fouten++; p(`✗ ${tekst}`); } };
+const GEGENEREERD = "<!-- Gegenereerd door `npm run balans`. Niet met de hand aanpassen. -->";
 
 const SETS = { A: "leer (A)", B: "metaal (B)", C: "gewatteerd (C)" };
 const WAPENS = [];
@@ -32,13 +36,15 @@ for (const v of "ABC") WAPENS.push(["afstand", v]);
 const wnaam = ([c, v]) => (c === "afstand" ? WAPEN.afstand.v[v].naam : `${WAPEN[c].naam.toLowerCase()} ${v}`);
 
 // ── alle spullen per gebied ──────────────────────────────────────────────────────────────────
-if (process.argv.includes("--spullen")) {
+function spullen() {
   const pcs = (x) => `${Math.round(x * 100)}%`;
   const eig = (V) => [V.door ? `${pcs(V.door)} doorslag` : null, V.krit ? `${pcs(V.krit)} krit` : null, `breek ${String(V.breek).replace(".", ",")}`, V.verdoof ? `${pcs(V.verdoof)} verdoof` : null,
     V.kans ? `${V.kans > 0 ? "+" : "−"}${pcs(Math.abs(V.kans))} trefkans` : null, V.gewicht ? `+${pcs(V.gewicht)} uithouding per klap` : null, V.tweehandig ? "tweehandig (geen schild)" : null, V.herladen ? "1 beurt herladen" : null].filter(Boolean).join(", ");
+  p(GEGENEREERD);
+  p();
   p("# Spullen per gebied");
   p();
-  p("Elk gebied heeft per categorie drie stukken: A gebalanceerd, B zwaar, C specialist. Het gebied is de tier (T): zelfde tier is zelfde prijsklasse. Alle getallen komen uit src/spel/balans.js, deze tabel komt uit `node scripts/balans.js --spullen`.");
+  p("Elk gebied heeft per categorie drie stukken: A gebalanceerd, B zwaar, C specialist. Het gebied is de tier (T): zelfde tier is zelfde prijsklasse. Alle getallen komen uit `src/spel/balans.js`; ontwerp in [schaal.md](schaal.md).");
   p();
   tabel(["T", "Gebied", "Level"], GEBIEDEN.map((g, i) => [i + 1, g, levelVoorGebied(i + 1)]));
   for (const c of ["speer", "zwaard", "knots", "bijl", "afstand"]) {
@@ -63,13 +69,15 @@ if (process.argv.includes("--spullen")) {
   p();
   tabel(["T", "A", "B", "C"], SPULLEN.schild.map((namen, i) => [i + 1, ...namen.map((nm, j) => { const st = schildVan("ABC"[j], i + 1); return `${nm}: blok ${pcs(st.blok)} · S ${Math.round(st.S)}`; })]));
   p("Zwaar pantser (B) kost uithouding: helm, armen en benen +2% per klap, borst +4%.");
-  const md = arg("--md");
-  if (md && md !== true) fs.writeFileSync(md, uit.join("\n"));
-  process.exit(0);
 }
+if (process.argv.includes("--spullen")) { spullen(); process.exit(0); }
 
 // ── 1. wat een klap doet tegen elk pantser (zonder toeval) ─────────────────────────────────
+p(GEGENEREERD);
+p();
 p(`# Balansrapport, gebied ${TIER} (${GEBIEDEN[TIER - 1]}), level ${levelVoorGebied(TIER)}`);
+p();
+p("Hoofdstuk 1 t/m 5 rekenen met het balansmodel (`src/spel/balans.js`), hoofdstuk 6 met de echte motor en de spullen die nu in het spel zitten. Ontwerp en grenzen: [balancing.md](balancing.md).");
 p();
 p("## 1. Een normale klap op de romp, per wapen en borststuk");
 p();
@@ -176,7 +184,29 @@ p();
   tabel(["Gebied", "Level", "Leven", "Wapenschade", "Treffers per gevecht", "Tier hoger", "10 levels hoger"], rijen);
 }
 
+// ── 6. de spullen die nu in het spel zitten ────────────────────────────────────────────────
+p("## 6. Spullen in het spel (echte motor)");
+p();
+p(`Elk item uit \`data/items.js\` op een strijder met alle skills op level ${LEVEL}; de rest van zijn uitrusting is de startuitrusting. Winstkans tegen ${Object.keys(TEGEN).length} vaste tegenstanders. Regels: duurder mag hooguit ${pc(REGELS.marge)} zwakker zijn dan ${REGELS.prijsVerschil}+ sestertii goedkoper in hetzelfde slot, en niets wint gemiddeld meer dan ${pc(REGELS.max)}.`);
+p();
+{
+  const r = rekenSpel(SNEL ? 100 : 200);
+  for (const slot of new Set(r.items.map((i) => i.slot))) {
+    p(`### ${slot[0].toUpperCase() + slot.slice(1)}`);
+    p();
+    tabel(["Item", "Prijs", ...Object.keys(TEGEN), "Gemiddeld"], r.items.filter((i) => i.slot === slot).sort((a, b) => a.prijs - b.prijs).map((i) => [i.naam, i.prijs, ...i.tegen.map(pc), `**${pc(i.gem)}**`]));
+  }
+  for (const f of r.fouten) eis(false, f);
+  for (const k of r.opgelost) p(`ℹ ${k} staat in scripts/balans/bekend.js maar klopt nu: haal hem weg.`);
+  if (r.opgelost.length) p();
+}
+
 p(fouten ? `✗ ${fouten} controle(s) mislukt` : "OK: de balans klopt binnen de grenzen.");
-const md = arg("--md");
-if (md && md !== true) fs.writeFileSync(md, uit.filter((r) => !r.startsWith("✗") || true).join("\n"));
+if (VOL) {
+  fs.writeFileSync(new URL("rapport.md", DOCS), uit.join("\n") + "\n");
+  uit = []; const log = console.log; console.log = () => {}; spullen(); console.log = log;
+  fs.writeFileSync(new URL("spullen.md", DOCS), uit.join("\n") + "\n");
+  if (!fouten) zetStempel({ vingerafdruk: await vingerafdruk(), let_op: "Gezet door npm run balans. Niet met de hand aanpassen." });
+  console.log(fouten ? "Geen stempel: los eerst de fouten op." : "Rapporten en stempel bijgewerkt (docs/balans/).");
+}
 process.exit(fouten ? 1 : 0);

@@ -1,0 +1,38 @@
+# Wereld
+
+## Gebieden
+
+`data/gebieden.js` heeft de lijst en de uitleg voor een nieuw gebied (bovenin dat bestand).
+
+| Gebied | Bestanden |
+|---|---|
+| 1 · Woud | `gebied/woud.js` (proloog en baas), `woud.regels.js` |
+| 2 · Noviomagus | `gebied/noviomagus.js` (de arena), `noviomagus.regels.js` |
+| 3–10 | `gebied/later.js` (staan al op de kaart) |
+
+Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `gebied/gemeen.js`; beloningen in `gebied/beloning.js`.
+
+- **Kamp**: elk gebied heeft er een (`gebied.kamp`: achtergrond, bordjes, naam). `ga("kamp", id)`, zonder id het kamp van waar je bent. Staand staan winkels en training ook als tegels onder het beeld (`.plekken`).
+- **Aankomst**: `aankomst(ctx)` in het gebied; `kamp.js` speelt hem één keer af (`save.gezien`).
+
+## Verhaal
+
+- Elk gebied heeft vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`), elk met een eigen `stem`, een `intro` en `na`.
+- Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. `check.js` controleert dat.
+- `tegenstanders.js`: de arena; na de laatste komen ze sterker terug. `monsters.js`: monsters en bazen die geen mens zijn (Nidhögg).
+
+## Vrij spel
+
+`data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied, per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
+
+## Spelmodi
+
+`ga("gevecht", gebied, n)` met een getal (arena), `"vrij"`, of `{ modus: "missie", id }` / `{ modus: "overleven" }`.
+
+Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je leven), `titel`, `baan`, `intro`, `uitslag` en `opgeven`; het gevechtsscherm weet niets van missies. Regels (ook op de server) in `modi/<modus>.regels.js`, beeld in `modi/<modus>.js`.
+
+| Modus | Waar |
+|---|---|
+| Missies | `data/missies.js`: eenmalig, op het missiebord in het kamp |
+| Overleven | `modi/golven.js` maakt de golven (puur, getest) |
+| Raids en tweegevechten | zie [server.md](server.md) |

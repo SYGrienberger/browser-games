@@ -1,0 +1,69 @@
+# Gevecht
+
+De motor staat in `src/spel/strijd.js`: puur, voorspelbaar, elke actie gaat in `g.log`.
+
+## Het veld
+
+- Twee teams (`"a"` links, `"b"` rechts) met elk één of meer strijders op een **baan** van vakken (standaard 9; een gebied kan een grotere arena geven, dan zoomt de camera uit).
+- De teams wisselen om de beurt; binnen een team is steeds de volgende aan de beurt, wie knock-out is slaat over.
+- Een strijder is gewone data (JSON): `id`, `team`, vak `x`, `grootte` (een groot monster neemt meer vakken in) en `besturing` (`"speler"`, `"ai"` of `"afstand"`).
+
+## Acties
+
+| Actie | Wat |
+|---|---|
+| Lopen / rennen | 1 vak / tot 3 vakken (`REN`) |
+| Aanvallen | snel, normaal of zwaar (`AANVALLEN`), eventueel gemikt op een zone |
+| Schoppen | duwt 2 vakken weg (`SCHOP`) |
+| Verdedigen | blokken met je schild; niet geraakt → je komt op adem |
+| Uitdagen | voor het publiek |
+| Rusten | uithouding terug |
+| Vaardigheid | van je wapen of een move (`VAARDIGHEDEN`) |
+
+Elke actie heeft een `doel` (standaard de dichtstbijzijnde vijand).
+
+## Raken
+
+- **Zones** (`ZONES`): hoofd, romp, armen, benen. Je mikt zelf (`actie.zone`) of de klap valt willekeurig. Het hoofd is lastig te raken maar doet pijn.
+- **Graden** (`GRADEN`, `graadVan`): hoe ver de worp onder de trefkans blijft.
+
+  | Graad | Effect |
+  |---|---|
+  | `mis` | focus +1, je staat open |
+  | `schampt` | halve schade, nooit kritiek of verdoving, minder slijtage |
+  | `raak` | gewoon |
+  | `voltreffer` | ×1,3 schade, pantser vangt de helft op |
+
+- **Missen heeft gevolgen**: je bouwt focus op (tot 3, meer trefkans en kritiekkans voor je volgende treffer), maar je staat open tot je volgende beurt: de ander raakt je makkelijker en harder, en wie verdedigde slaat meteen terug.
+- **Verdoofd**: `verdoofd`, je volgende beurt ben je `suf`.
+
+## Wapens en pantser
+
+- `SOORTEN`: schadesoorten (snijden, doorboren, stomp; elementen als vuur).
+- `WAPENS`: `delen` (uit welke soorten een klap bestaat, samen 1), `door` (door pantser), `breek` (pantser breken), `schild`, `krit`, `verdoof`.
+- `PANTSER`: elk stuk dekt een deel van een of meer zones (`dekt`) en heeft per soort een weerstand (`weer`). Wat het tegenhoudt: Σ deel × weerstand × (1 − door).
+- Pantser vangt een klap stevig op (`TANK` ×) maar houdt maar 1 of 2 klappen (`houdt`); daarna ligt het eraf, tot het eind van het gevecht. Onder de helft en onder een kwart deukt en scheurt het zichtbaar (`e.deuk`), op 0 valt het eraf (`pantserweg`).
+- Kleding (`vast`) beschermt een beetje en slijt niet.
+
+| Wapen | Schade | Sterk tegen |
+|---|---|---|
+| Speer, pugio | doorboren | maliën en leer |
+| Zwaard | snijden | licht pantser; ijzer houdt het tegen |
+| Knots | stomp | ijzer; een wambuis vangt het op |
+| Bijl | snijden + stomp | schilden |
+
+Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt.
+
+## Het publiek
+
+De derde speler: een meter van −100 tot +100. Treffers en combo's maken het blij, steeds hetzelfde en rusten niet.
+
+## AI en bazen
+
+- `ai.js` kiest actie en doelwit met een **eigen toevalsstroom**, zodat zijn keuzes de worpen van het gevecht niet verschuiven. Karakter: een `brein` uit `BREINEN` (standaard, woest, voorzichtig, showman, beest).
+- Bazen met **fases**: `fases: [{ onder: 0.35, naam, tekst, stats, vaardigheden, brein, herstel }]`. Zakt het leven onder de grens, dan verandert hij (één keer per fase) met een aankondiging.
+- Een vaardigheid krijgt een klein, veilig gereedschap (`klap`, `duw`, `moe`, `publiek`, `vijanden`) en hoeft de motor niet te kennen. Monsters hebben eigen vaardigheden (vuuradem, staartzwaai, brul).
+
+## Balans
+
+Verander je hier een getal, volg dan [balans/README.md](balans/README.md).

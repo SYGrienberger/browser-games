@@ -729,5 +729,11 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (simuleer(z({ level: 15 }), z({}), 1000).winA < 0.6) faal("balans: 10 levels hoger moet vaker winnen");
   for (const [k, rij] of Object.entries(SPULLEN)) if (rij.length !== 10 || rij.some((r) => r.length !== 3)) faal(`spullen: ${k} heeft niet 10 gebieden × 3 stukken`);
 }
+// de balansstempel: zijn wapens, pantser, items of gevechtsregels veranderd sinds de laatste balansrun?
+{
+  const { vingerafdruk, leesStempel } = await import("./balans/stempel.js");
+  const st = leesStempel(), nu = await vingerafdruk();
+  if (st?.vingerafdruk !== nu) faal("balans: wapens, pantser, items of gevechtsregels zijn veranderd sinds de laatste balansrun. Draai `npm run balans` (docs/balans/README.md) en commit docs/balans/");
+}
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

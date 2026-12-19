@@ -3,7 +3,7 @@
 // "rekensom" waar de motor later naartoe gaat. scripts/balans.js gebruikt het om tabellen te maken
 // en te controleren of de balans klopt (zelfde level en tier = zelfde geld uitgegeven).
 //
-// Kort de formules (zie ook het balansdocument):
+// Kort de formules (ontwerp: docs/balans/schaal.md en balancing.md):
 //   leven        60 · (1 + 4% · (level − 1))
 //   uithouding   60 · (1 + 1% · (Uithouding − 1)), kosten × (1 + 1% · (level − 1))
 //   schade       wapenbasis · variant · 1,12^(T−1) · (1 + 0,8% · (level − 1)) · aanval · zone · graad · krit · open · publiek
