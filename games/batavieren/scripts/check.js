@@ -3,7 +3,7 @@
 // en met skill-levels en betere uitrusting uit het kamp lukt dat wel.
 import fs from "node:fs";
 import { maakStrijder, tegenStrijder, WAPENS, PANTSER, ZONES, bescherming } from "../src/spel/regels.js";
-import { maakGevecht, doe, opties, afstand, vijanden } from "../src/spel/strijd.js";
+import { maakGevecht, doe, opties, afstand, vijanden, trefkans, FOCUS, OPEN } from "../src/spel/strijd.js";
 import { kiesActie } from "../src/spel/ai.js";
 import { toeval } from "../src/spel/toeval.js";
 import { speelNa, stand } from "../src/spel/naspel.js";
@@ -374,6 +374,28 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (l < 35 || l > 90) faal("de missie twee tegen twee is niet in balans");
   if (d < 15 || d > 70) faal("de draak (met Ursus) is niet in balans");
 }
+// ---- missers: focus bouwt op tot de volgende treffer, wie mist staat open, wie verdedigt slaat terug
+{
+  let focusOp = 0, focusWeg = 0, tegen = 0, openRaak = 0;
+  for (let i = 0; i < 300; i++) {
+    const g = duel(A({ hp: 60, sta: 60, x: 3 }), maakStrijder({ id: "b", team: "b", naam: "B", hp: 60, sta: 60, x: 4 }));
+    while (!g.klaar && g.log.length < 400) {
+      const wie = g.s[g.beurt], voor = wie.focus ?? 0;
+      for (const e of doe(g, kiesActie(g, g.beurt))) {
+        if (e.type === "aanval" && !e.raak && e.focus && e.wie === wie.id) { if (e.focus !== Math.min(FOCUS.max, voor + 1)) faal("focus loopt niet op na een misser"); focusOp++; }
+        if (e.type === "aanval" && e.raak && e.metFocus) { if (g.s[e.wie].focus) faal("focus blijft na een treffer"); focusWeg++; }
+        if (e.type === "tegenaanval") tegen++;
+        if (e.type === "aanval" && e.raak && e.open) openRaak++;
+      }
+    }
+  }
+  if (!focusOp || !focusWeg || !tegen || !openRaak) faal(`missers doen niets: focus ${focusOp}/${focusWeg}, tegenaanvallen ${tegen}, raak op open ${openRaak}`);
+  const g = duel(A({ x: 3 }), maakStrijder({ id: "b", team: "b", naam: "B", x: 4 })), a = g.s.a, b = g.s.b, k = trefkans(g, a, b, "normaal");
+  a.focus = 2; b.open = true;
+  if (Math.abs(trefkans(g, a, b, "normaal") - Math.min(0.95, k + 2 * FOCUS.kans + OPEN.kans)) > 1e-9) faal("focus en open tellen niet mee in de trefkans");
+  console.log(`  missers: ${focusOp} keer focus erbij, ${focusWeg} treffers met focus, ${tegen} tegenaanvallen, ${openRaak} treffers in een opening`);
+}
+
 // ---- de server als scheidsrechter (worker/scheidsrechter.js): dezelfde opzet en beloning als het spel
 {
   const { bouwOpzet: _b, soortVan, uitkomstVan } = await import("../src/data/gevechten.js");

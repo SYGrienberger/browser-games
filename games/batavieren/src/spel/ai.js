@@ -18,6 +18,8 @@ export const BREINEN = {
   showman: { uitdagen: 3, zwaar: 1.3 },
   beest: { uitdagen: 0, schop: 0, verdedig: 0.4, vaardigheid: 2, doelwit: "sterkste" },
 };
+// staat de ander open (hij miste), dan liever hard erop en niet afwachten
+const OPEN_ERBIJ = { zwaar: 1.8, normaal: 1.2, verdedig: 0.5, uitdagen: 0.5 };
 const brein = (ik) => BREINEN[ik.brein] ?? BREINEN.standaard;
 const gewicht = (B, a, n) => n * (B[a] ?? (VAARDIGHEDEN[a] ? B.vaardigheid ?? 1 : 1));
 
@@ -57,6 +59,6 @@ export function kiesActie(g, id, R = g.rndAi) {
     ["schop", hij.verdedigt ? 2 : 0.6],
     ...Object.keys(AANVALLEN).map((a) => [a, { snel: 3, normaal: 4, zwaar: hij.hp < hij.maxHp * 0.35 ? 4 : 2 }[a] ?? 2]),
     ["verdedig", ik.hp < ik.maxHp * 0.35 ? 2.5 : 1], ["uitdagen", gunst(g, ik) > 0.7 ? 0.2 : 0.7],
-  ].map(([a, n]) => [a, gewicht(B, a, n)]);
+  ].map(([a, n]) => [a, gewicht(B, a, n) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1)]);
   return kies([...basis, ...vaard]) ?? doe("verdedig");
 }

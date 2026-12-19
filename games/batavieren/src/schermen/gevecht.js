@@ -206,8 +206,9 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   function regelVan(e) {
     const A = naamVan(e.wie), B = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
     switch (e.type) {
-      case "aanval": return e.raak ? `${A} raakt ${B}${zone}: <b>-${e.schade}</b>${e.crit ? " kritiek!" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${B}`;
-      case "schop": return e.raak ? `${A} schopt ${B}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis`;
+      case "aanval": return e.raak ? `${A} raakt ${B}${zone}: <b>-${e.schade}</b>${e.crit ? " kritiek!" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${B}${e.focus ? ` · focus ${e.focus}` : ""}`;
+      case "schop": return e.raak ? `${A} schopt ${B}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis${e.focus ? ` · focus ${e.focus}` : ""}`;
+      case "tegenaanval": return `<b>${A} slaat terug!</b>`;
       case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;
       case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
       case "verdedig": return `${A} verdedigt`;
@@ -259,6 +260,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       else if (e.type === "herstel") { const f = F[e.wie]; await naarPose(f, "uitpuffen", 260); if (e.sta) fx(f.x, GROND - 170, `+${e.sta} ⚡`, "groen"); if (e.hp) fx(f.x, GROND - 195, `+${e.hp} ♥`, "groen"); vonken(f.x, GROND - 110, ["#bfe8ff", "#fff"], 8, 0.5); await wait(350); await naarPose(f, rustPose(e.wie), 300); }
       else if (e.type === "moe") { const f = F[e.wie]; fx(f.x, GROND - 190, `-${e.schade} ⚡`, "grijs"); await naarPose(f, "uitpuffen", 200); await naarPose(f, rustPose(e.wie), 200); }
       else if (e.type === "pantserweg") await pantserWeg(e);
+      else if (e.type === "tegenaanval") { const f = F[e.wie]; fx(f.x, GROND - 230, "TEGENAANVAL!", "geel"); vonken(f.x, GROND - 120, ["#fff", "#ffd84a"], 8, 0.6); S.speel("blok", { vol: 0.7, toon: 1.3 }); await wait(200); }
       else if (e.type === "verdoofd") { const f = F[e.wie]; fx(f.x, GROND - 215, "VERDOOFD!", "geel"); sterretjes(f); await wait(250); }
       else if (e.type === "suf") { const f = F[e.wie]; sterretjes(f); fx(f.x, GROND - 190, "SLAAT EEN BEURT OVER", "grijs"); await tween(700, (t) => { f.pose = blendPose(POSES.staan, POSES.uitpuffen, Math.sin(t * Math.PI)); f.dy = 0; }); await naarPose(f, rustPose(e.wie), 200); }
       hudBij();
@@ -292,6 +294,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       if (benIk(e.doel)) tril(e.crit || e.soort === "zwaar" ? 120 : 60);
       fx(d.x, GROND - 185, `-${e.schade}`, e.crit ? "geel" : "rood");
       if (e.crit) fx(d.x, GROND - 215, "KRITIEK!", "geel");
+      else if (e.open) fx(d.x, GROND - 215, "IN DE OPENING!", "geel");
       vonken(hx, hy, ["#fff", "#ffd84a", "#ff8a4a"], e.crit ? 22 : 12, e.crit ? 1.6 : 1);
       if (e.soort === "zwaar" || e.crit) schud();
       if (e.deuk) deuk(e.doel, e);
@@ -310,6 +313,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       await wait(200);
     } else {
       fx(d.x, GROND - 185, "MIS", "grijs");
+      if (e.focus) fx(f.x, GROND - 205, `FOCUS ${e.focus}`, "geel");
       const dx0 = d.x;
       await tween(140, (t) => { d.x = dx0 + dir * 18 * Math.sin(t * Math.PI * 0.5); d.pose = blendPose(POSES[rustPose(e.doel)], POSES.raak, 0.4 * t); });
       tween(240, (t) => { d.x = dx0 + dir * 18 * (1 - t); });
@@ -333,7 +337,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       if (benIk(e.doel)) { S.speel(auw(), { vol: 0.9 }); tril(90); }
       if (e.deuk) deuk(e.doel, e);
       await naarPose(d, "raak", 120);
-    } else fx(d.x, GROND - 185, "ONTWIJKT", "grijs");
+    } else { fx(d.x, GROND - 185, "ONTWIJKT", "grijs"); if (e.focus) fx(f.x, GROND - 205, `FOCUS ${e.focus}`, "geel"); }
     hudBij();
     await Promise.all([naarPose(f, rustPose(e.wie), 300), g.s[e.doel].hp > 0 ? naarPose(d, rustPose(e.doel), 300) : null]);
   }
@@ -373,7 +377,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       d.x = naar; d.dy = 0;
       vonken(d.x, GROND - 4, ["#c9a77a", "#a8875a"], 10, 0.8);
       if (e.muur) { schud(); S.speel("blok", { vol: 1, toon: 0.6 }); fx(d.x, GROND - 210, "TEGEN DE MUUR!", "geel"); }
-    } else fx(d.x, GROND - 185, "MIS", "grijs");
+    } else { fx(d.x, GROND - 185, "MIS", "grijs"); if (e.focus) fx(f.x, GROND - 205, `FOCUS ${e.focus}`, "geel"); }
     hudBij();
     await tween(220, (t) => { f.x = x0 + dir * 14 * (1 - t); f.pose = blendPose(POSES.schop, POSES[rustPose(e.wie)], ease(t)); });
     f.x = x0;

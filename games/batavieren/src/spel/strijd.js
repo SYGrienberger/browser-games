@@ -14,7 +14,12 @@
 //   zone, stuk, crit, geblokt, deuk }   pantserweg { plek, id, naam }   verdoofd   suf   verdedig
 //   uitdagen   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
-//   moe { schade } (uithouding kwijt)
+//   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
+//
+// Missen is niet alleen een verloren beurt. Wie mist, bouwt focus op (strijder.focus, tot FOCUS.max):
+// elk punt geeft meer trefkans en kritiekkans, en de volgende treffer verbruikt alles. Maar wie mist
+// met een klap staat ook open (strijder.open, tot zijn volgende beurt): de ander raakt hem makkelijker
+// en harder, en wie stond te verdedigen slaat meteen terug (een tegenaanval, gratis).
 //
 // Het publiek is de derde partij: een meter van -100 (voor team b) tot +100 (voor team a).
 // Spektakel trekt het publiek naar je toe, saai of laf spel duwt het weg. Wie het publiek mee
@@ -34,6 +39,10 @@ import { toeval, afgeleid, nieuwSeed } from "./toeval.js";
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const LOOP = 3;               // uithouding voor één vak lopen
+// focus per misser: + trefkans en + kritiekkans per punt, tot max punten
+export const FOCUS = { max: 3, kans: 0.08, krit: 0.05 };
+// open na een misser: de ander krijgt + trefkans en × schade; een tegenaanval slaat met maal × wapenschade
+export const OPEN = { kans: 0.15, schade: 1.25, tegen: 0.8 };
 
 // ---- een gevecht beginnen
 // opzet: { strijders: [maakStrijder …], baan?, seed? }. De opzet wordt bewaard (g.opzet) om het
@@ -96,14 +105,17 @@ function schuifPubliek(g, ik, n, ev, tekst) {
 }
 
 export function trefkans(g, ik, hij, soort) {
-  let k = AANVALLEN[soort].kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, kenmerkenVan(soort));
+  let k = AANVALLEN[soort].kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, kenmerkenVan(soort)) + bijKans(ik, hij);
   if (hij.verdedigt) k -= 0.15;
   if (ik.sta < ik.maxSta * 0.2) k -= 0.1;
   return clamp(k, 0.1, 0.95);
 }
 export function schopkans(g, ik, hij) {
-  return clamp(SCHOP.kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, ["schop"]) - (ik.sta < ik.maxSta * 0.2 ? 0.1 : 0), 0.2, 0.95);
+  return clamp(SCHOP.kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, ["schop"]) + bijKans(ik, hij) - (ik.sta < ik.maxSta * 0.2 ? 0.1 : 0), 0.2, 0.95);
 }
+// wat missers opleveren: jouw focus, en de ander die open staat
+const bijKans = (ik, hij) => (ik.focus ?? 0) * FOCUS.kans + (hij.open ? OPEN.kans : 0);
+const meerFocus = (ik) => { ik.focus = Math.min(FOCUS.max, (ik.focus ?? 0) + 1); return ik.focus; };
 
 // ---- wat mag er?
 // Welke acties mag strijder id nu doen, tegen doel (standaard de dichtstbijzijnde vijand)?
@@ -211,25 +223,36 @@ function duw(g, ik, hij, n, ev) {
 // Eén klap van ik op hij: raak of mis, waar, welk pantser, hoeveel schade, slijtage, publiek.
 // o: maal (× wapenschade), kans (trefkans), W (wapenwaarden, standaard die van ik), zwaar (telt als
 // zware klap), verdoof (× kans op verdoven), breek (× slijtage), geenBlok (schild helpt niet),
-// soort/anim (voor het scherm), kenmerken (voor de aanpassingen van ik). Geeft de gebeurtenis terug.
+// soort/anim (voor het scherm), kenmerken (voor de aanpassingen van ik), tegen (dit is zelf een
+// tegenaanval: daar volgt er geen op). Geeft de gebeurtenis terug.
 function klap(g, ik, hij, ev, o) {
   const W = o.W ?? ik.W, R = g.rnd, maal = o.maal ?? 1, zwaar = !!o.zwaar;
-  const raak = R() < (o.kans ?? trefkans(g, ik, hij, "normaal"));
-  const e = { type: "aanval", wie: ik.id, doel: hij.id, soort: o.anim ?? o.soort ?? "normaal", wapen: W.soort, raak, schade: 0, crit: false, geblokt: false };
-  if (!raak) {
+  const e = { type: "aanval", wie: ik.id, doel: hij.id, soort: o.anim ?? o.soort ?? "normaal", wapen: W.soort, raak: false, schade: 0, crit: false, geblokt: false };
+  if (o.tegen) e.tegen = true;
+  if (!overeind(ik) || !overeind(hij)) return e;          // neergegaan (bv. door een tegenaanval): niets meer
+  e.raak = R() < (o.kans ?? trefkans(g, ik, hij, "normaal"));
+  if (!e.raak) {
+    // mis: focus erbij, maar je staat open
+    e.focus = meerFocus(ik); ik.open = true;
     ev.push(e);
     if (zwaar) schuifPubliek(g, ik, -6, ev, "Mis! Het publiek lacht.");
+    tegenaanval(g, hij, ik, ev, o);
     return e;
   }
+  // raak: de opgebouwde focus is op (de kritiekkans telt hem nog mee)
+  const focus = ik.focus ?? 0; ik.focus = 0;
+  if (focus) e.metFocus = focus;
+  if (hij.open) e.open = true;
   let s = ((W.schade[0] + R() * (W.schade[1] - W.schade[0])) * maal + ik.kracht * 0.5) * schadeMaal(ik, o.kenmerken ?? [], W.delen);
   // waar valt de klap, en welk stuk pantser (of kleding) vangt hem op?
   e.zone = kiesZone(R);
   const st = raaktStuk(hij.stukken, e.zone, W, R);
   s -= hij.pantser + (st ? tegenhoudt(st, W) : 0);
   s *= 1 + 0.3 * Math.max(0, gunst(g, ik));
+  if (e.open) s *= OPEN.schade;
   let volMeter = false;
   if (gunst(g, ik) >= 1) { e.crit = volMeter = true; g.publiek = teken(ik) * 50; }
-  else if (R() < W.krit) e.crit = true;
+  else if (R() < W.krit + focus * FOCUS.krit) e.crit = true;
   if (e.crit) s *= 1.6;
   // een schild vangt een deel op; knotsen en bijlen slaan er beter doorheen
   if (hij.verdedigt && !o.geenBlok) { e.geblokt = true; s *= 1 - (1 - hij.blok) * (1 - W.schild); }
@@ -265,6 +288,16 @@ function klap(g, ik, hij, ev, o) {
   return e;
 }
 
+// Wie verdedigt en de misser kan raken, slaat meteen terug: één keer per beurt, niet als hij verdoofd
+// is, en niet op een tegenaanval.
+function tegenaanval(g, hij, ik, ev, o) {
+  if (o.tegen || !hij.verdedigt || hij.verdoofd || !overeind(hij) || !overeind(ik) || g.klaar) return;
+  if ((hij.niet ?? []).includes("normaal") || afstand(hij, ik) > hij.W.bereik || hij.tegenBeurt === g.log.length) return;
+  hij.tegenBeurt = g.log.length;
+  ev.push({ type: "tegenaanval", wie: hij.id, doel: ik.id });
+  klap(g, hij, ik, ev, { soort: "normaal", maal: OPEN.tegen, kans: trefkans(g, hij, ik, "normaal"), kenmerken: kenmerkenVan("normaal"), tegen: true });
+}
+
 // De volgende in de beurtvolgorde die nog overeind staat; na de laatste begint een nieuwe ronde.
 function volgende(g) {
   let i = g.volgorde.indexOf(g.beurt);
@@ -273,6 +306,7 @@ function volgende(g) {
     const x = g.s[g.volgorde[i]];
     if (!overeind(x)) continue;
     g.beurt = x.id;
+    x.open = false;            // je opening is voorbij zodra je weer aan de beurt bent
     // afkoelen: als je aan de beurt komt een tel minder (zodat de knoppen meteen kloppen)
     for (const v of Object.keys(x.afkoel ?? {})) if (--x.afkoel[v] <= 0) delete x.afkoel[v];
     return;
@@ -298,7 +332,9 @@ const ACTIES = {
     const R = g.rnd, dir = richting(ik);
     const raak = R() < schopkans(g, ik, hij);
     const e = { type: "schop", wie: ik.id, doel: hij.id, raak, schade: 0, van: hij.x, naar: hij.x, muur: false };
-    if (!raak) { ev.push(e); return; }
+    // een misse schop geeft focus, maar zet je niet open (je wapen blijft voor je)
+    if (!raak) { e.focus = meerFocus(ik); ev.push(e); return; }
+    if (ik.focus) { e.metFocus = ik.focus; ik.focus = 0; }
     // een schop gaat door een verdediging heen, maar duwt dan minder ver
     const duw = hij.verdedigt ? 1 : SCHOP.duw;
     const naar = clamp(hij.x + dir * duw, 0, g.baan - (hij.grootte ?? 1));

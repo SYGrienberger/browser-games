@@ -30,6 +30,13 @@ export function amfora(level, k) {
 }
 export const kosten = (n, k = 0.8) => Array.from({ length: n }, () => px("bliksem", k)).join("");
 
+// Focus (een ster per misser, zie FOCUS in spel/strijd.js) en OPEN (hij miste: raak hem nu).
+function staat(s, hout) {
+  const f = s.focus ?? 0, o = hout ? ' class="o"' : "";
+  return (f ? `<span class="focus" title="Focus: +${f * 8}% trefkans, meer kans op kritiek">${Array.from({ length: f }, () => px("ster", 0.8)).join("")}<b${o}>FOCUS</b></span>` : "")
+    + (s.open ? `<span class="open" title="Open na een misser: makkelijker en harder te raken"><b${o}>OPEN</b></span>` : "");
+}
+
 // ---------------------------------------------------------------- HUD + knoppen
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 export const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)}`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
@@ -49,8 +56,8 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   const kant = (w) => {
     const h = el("div", `zij ${w} ${hout ? "plank" : "vaandel"}`);
     h.innerHTML = hout
-      ? `<div class="kader"><canvas class="portret"></canvas></div><div class="info"><div class="naam o"></div><div class="rij hp"><span class="tekens"></span><b class="nr o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div></div>`
-      : `<div class="naam o"></div><div class="vrij"><div class="kruik"></div><div class="info"><div class="rij hp"><span class="tekens">${px("hart", 1)}</span><b class="nr dik o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div></div></div>`;
+      ? `<div class="kader"><canvas class="portret"></canvas></div><div class="info"><div class="naam o"></div><div class="rij hp"><span class="tekens"></span><b class="nr o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div><div class="rij staat"></div></div>`
+      : `<div class="naam o"></div><div class="vrij"><div class="kruik"></div><div class="info"><div class="rij hp"><span class="tekens">${px("hart", 1)}</span><b class="nr dik o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div><div class="rij staat"></div></div></div>`;
     laag.append(h); return h;
   };
   const Z = { a: kant("a"), b: kant("b") };
@@ -117,7 +124,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
     bij(g) {
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w];
-        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}`;
+        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}`;
         if (laatst[w] === sleutel) continue;
         const voor = laatst[w]?.split("|").map(Number);
         laatst[w] = sleutel;
@@ -128,6 +135,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
         z.querySelector(".sta .tekens").innerHTML = bliksems(s.sta, s.maxSta, hout ? 0.9 : 0.8);
         zetGetal(z.querySelector(".hp .nr"), s.hp, s.maxHp, voor?.[1]);
         zetGetal(z.querySelector(".sta .nr"), s.sta, s.maxSta, voor?.[3]);
+        z.querySelector(".staat").innerHTML = staat(s, hout);
       }
       const p = g.publiek;
       if (hout) {
