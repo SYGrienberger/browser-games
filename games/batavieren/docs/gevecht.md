@@ -24,7 +24,18 @@ Elke actie heeft een `doel` (standaard de dichtstbijzijnde vijand).
 
 ## Raken
 
-- **Zones** (`ZONES`): hoofd, romp, armen, benen. Je mikt zelf (`actie.zone`) of de klap valt willekeurig. Het hoofd is lastig te raken maar doet pijn.
+- **Zones** (`ZONES`): je mikt zelf (`actie.zone`) of de klap valt willekeurig. Elke plek doet iets eigens bij een echte treffer (niet geschampt, niet geblokt):
+
+  | Zone | Raken | Schade | Effect |
+  |---|---|---|---|
+  | Hoofd | −12% | ×1,35 | +8% kans op verdoven |
+  | Romp | +5% | ×1 | geen: de veilige keuze |
+  | Armen | gewoon | ×0,85 | `zwak`: zijn volgende klap ×0,8 (`ZWAK`) |
+  | Benen | gewoon | ×0,9 | `mank`: kan niet rennen, +5% om hem te raken (`MANK`) |
+
+  Zwak en mank duren tot na zijn volgende beurt. Een groot monster (`grootte` > 1) merkt niets van zone-effecten.
+- **Mikrij**: per zone hoeveel zijn pantser tegenhoudt van jouw wapen (`opties().dekking`, `dekkingTegen`); onder 10% staat er "bloot". Eronder één regel met wat de gekozen plek doet.
+- **Voornemens**: de AI kiest zijn volgende zet al vooraf (`ik.plan`). In beeld staan alleen dreigingen: een zware klap, een trap of een vaardigheid, met waar hij op mikt.
 - **Graden** (`GRADEN`, `graadVan`): hoe ver de worp onder de trefkans blijft.
 
   | Graad | Effect |
@@ -51,7 +62,7 @@ Elke actie heeft een `doel` (standaard de dichtstbijzijnde vijand).
 
 - Onder de helft en onder een kwart van zijn stevigheid deukt het zichtbaar (`e.deuk`). Na het gevecht is alles weer heel.
 - Kleding (`vast`) beschermt een beetje en slijt niet.
-- De AI mikt op blote plekken: een los stuk pantser helpt weinig, een volle set veel.
+- De AI mikt op blote plekken: een los stuk pantser helpt weinig, een volle set veel. In een tweegevecht mikt hij ook op het effect: de benen van wie verder reikt, de armen van wie hard slaat.
 
 | Wapen | Schade | Breek | Sterk tegen |
 |---|---|---|---|

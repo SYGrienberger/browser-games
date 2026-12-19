@@ -36,16 +36,33 @@ export function staat(s, hout) {
   const f = s.focus ?? 0, o = hout ? ' class="o"' : "";
   return (f ? `<span class="focus" title="Woede: +${f * 8}% trefkans en meer kans op kritiek bij je volgende klap">${Array.from({ length: f }, () => px("ster", 0.8)).join("")}<b${o}>WOEDE</b></span>` : "")
     + ((s.reeks ?? 0) >= 3 ? `<span class="combo" title="Drie keer raak: je volgende aanval telt als een zware klap"><b${o}>COMBO</b></span>` : (s.reeks ?? 0) > 0 ? `<span class="reeks" title="Treffers op rij (bij 3: combo)"><b${o}>${s.reeks}×</b></span>` : "")
-    + (s.open ? `<span class="open" title="Open na een misser: makkelijker en harder te raken"><b${o}>OPEN</b></span>` : "");
+    + (s.open ? `<span class="open" title="Open na een misser: makkelijker en harder te raken"><b${o}>OPEN</b></span>` : "")
+    + (s.zwak != null ? `<span class="open" title="In de armen geraakt: zijn volgende aanval doet minder schade"><b${o}>ZWAK</b></span>` : "")
+    + (s.mank != null ? `<span class="open" title="In de benen geraakt: kan niet rennen en is makkelijker te raken"><b${o}>MANK</b></span>` : "");
 }
-// Waar je op mikt: een rij met de zones (kies({ mik })); de gekozen staat aan.
+// Waar je op mikt: een rij met de zones (kies({ mik })); de gekozen staat aan. Onder elke zone hoeveel
+// zijn pantser daar tegenhoudt van jouw wapen ("bloot" als er een gat zit), en eronder in één regel
+// wat de gekozen plek doet. zet(zone, dekking) met dekking uit opties() (strijd.js).
+const BLOOT = 10;
 export function mikRij(kies, cls = "mik") {
-  const rij = el("div", cls);
-  const knoppen = Object.entries(ZONES).map(([id, Z]) => { const b = el("button", "mikz", Z.naam.toUpperCase()); b.dataset.zone = id;
-    b.title = `Mik op ${Z.naam.toLowerCase()}: ${Z.mik > 0 ? `+${Math.round(Z.mik * 100)}% raak` : Z.mik < 0 ? `${Math.round(Z.mik * 100)}% raak` : "gewone kans"}, ${Z.maal > 1 ? `×${Z.maal} schade` : Z.maal < 1 ? `×${Z.maal} schade` : "gewone schade"} (toets Z wisselt)`;
+  const rij = el("div", cls), uitleg = el("div", "mikuitleg"), blok = el("div", "mikblok");
+  blok.append(rij, uitleg);
+  const knoppen = Object.entries(ZONES).map(([id, Z]) => { const b = el("button", "mikz", `<b>${Z.naam.toUpperCase()}</b><small></small>`); b.dataset.zone = id;
+    b.title = `Mik op ${Z.naam.toLowerCase()}: ${Z.effect}${Z.mik ? `, ${Z.mik > 0 ? "+" : ""}${Math.round(Z.mik * 100)}% raak` : ""}${Z.maal !== 1 ? `, ×${Z.maal} schade` : ""} (toets Z wisselt)`;
     b.onclick = (e) => { e.stopPropagation(); kies({ mik: id }); }; return b; });
   rij.append(...knoppen);
-  return { rij, zet: (zone) => knoppen.forEach((b) => b.classList.toggle("aan", b.dataset.zone === zone)) };
+  return {
+    rij: blok,
+    zet(zone, dekking = null) {
+      for (const b of knoppen) {
+        const id = b.dataset.zone, d = dekking?.[id], bloot = d != null && d < BLOOT;
+        b.classList.toggle("aan", id === zone); b.classList.toggle("bloot", bloot);
+        b.querySelector("small").textContent = d == null ? "" : bloot ? "bloot" : `${d}%`;
+      }
+      const Z = ZONES[zone], d = dekking?.[zone];
+      uitleg.textContent = Z ? `${Z.naam}: ${Z.effect}${d == null ? "" : d < BLOOT ? " · geen pantser" : ` · pantser houdt ${d}% tegen`}` : "";
+    },
+  };
 }
 
 // ---------------------------------------------------------------- HUD + knoppen
@@ -111,7 +128,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   }
   const M = mikRij(kies);
   function vulLijsten() {
-    M.zet(opties.mik);
+    M.zet(opties.mik, opties.dekking);
     L.aanval.replaceChildren(M.rij, ...Object.entries(AANVALLEN).map(([id, A]) =>
       regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
       ...vaardigheden(opties).map(([id, o], i) => {
@@ -137,7 +154,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
     bij(g) {
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w];
-        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}|${s.reeks ?? 0}`;
+        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}|${s.reeks ?? 0}|${s.zwak ?? ""}|${s.mank ?? ""}`;
         if (laatst[w] === sleutel) continue;
         const voor = laatst[w]?.split("|").map(Number);
         laatst[w] = sleutel;

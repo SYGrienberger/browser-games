@@ -195,9 +195,19 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .spelhud .staat .reeks { color: #ffd84a; }
 /* mikken: hoofd, romp, armen, benen (bovenin de aanvalslijst en op het pult) */
 .mik { display: flex; gap: 2px; justify-content: stretch; }
-.mik .mikz { flex: 1; font: inherit; font-size: 6px; padding: 3px 2px; background: #3a2420; color: #e8dcc0; border: 1px solid #2b1b17; cursor: pointer; }
-.mik .mikz.aan { background: #ffd84a; color: #2b1b17; }
-.mik.pmik .mikz { font-size: calc(var(--pix, 8px) * 0.7); padding: 6px 2px; }
+.mikblok { display: flex; flex-direction: column; gap: 2px; }
+.mik { display: flex; gap: 2px; justify-content: stretch; }
+.mik .mikz { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; font-size: 6px; padding: 3px 1px 2px; background: #3a2420; color: #e8dcc0; border: 1px solid #2b1b17; cursor: pointer; }
+.mik .mikz b { font-weight: normal; }
+.mik .mikz small { font: 600 6px/1 var(--font-tekst); color: #c9b48e; min-height: 6px; }
+/* een gat in zijn pantser: groen, daar is het raak */
+.mik .mikz.bloot small { color: #8fe07a; }
+.mik .mikz.aan { background: #ffd84a; color: #2b1b17; } .mik .mikz.aan small { color: #5a3a10; } .mik .mikz.aan.bloot small { color: #1d6a12; }
+.mikuitleg { font: 600 6px/1.2 var(--font-tekst); color: #c9b48e; text-align: center; padding: 1px 2px; }
+.t-vaandel .rol .mikuitleg { color: #5a3a2a; }
+.mik.pmik .mikz { font-size: calc(var(--pix, 8px) * 0.7); padding: 5px 2px 4px; }
+.mik.pmik .mikz small { font-size: calc(var(--tekst, 12px) * 0.7); }
+.pknoppen .mikuitleg { font-size: calc(var(--tekst, 12px) * 0.72); color: #e8d6b0; }
 /* wat een tegenstander van plan is, boven zijn hoofd */
 /* wat een tegenstander van plan is: een denkwolkje boven zijn hoofd */
 .voornemen { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font: 600 9px/1.2 var(--font-tekst); color: #2b1b17; background: #f7ecd4e8; border: 2px solid #2b1b17; border-radius: 8px; padding: 2px 7px 3px; box-shadow: 0 2px #0005; }

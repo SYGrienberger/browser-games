@@ -75,8 +75,9 @@ export function rekenSpel(n = 200) {
   }
   // pantser telt, en de driehoek: metaal tegen zwaarden, gewatteerd tegen knotsen
   const pantser = [];
+  // 4× zoveel gevechten: het gaat om verschillen van verschillen, en die schommelen anders meer dan de eis
   const tegenCat = (set) => Object.fromEntries(Object.entries(AANVALLERS).map(([cat, ws]) => [cat,
-    ws.reduce((t, w, j) => t + winst(waardenMet({ ...set, wapen: "hasta" }), waardenMet({ wapen: w }), n, 31 + j), 0) / ws.length]));
+    ws.reduce((t, w, j) => t + winst(waardenMet({ ...set, wapen: "hasta" }), waardenMet({ wapen: w }), n * 4, 31 + j), 0) / ws.length]));
   const kaal = tegenCat({});
   for (const [id, S] of Object.entries(SETS)) {
     const r = tegenCat(S.set), voor = Object.fromEntries(Object.keys(r).map((c) => [c, r[c] - kaal[c]]));

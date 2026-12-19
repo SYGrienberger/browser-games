@@ -45,12 +45,17 @@ export function kiesDoel(g, ik) {
   return binnen[0] ?? dichtste(g, ik);
 }
 
-// Waar mikt hij op? Ligt een stuk pantser eraf, dan vaak daar (het hoofd het liefst); anders meestal
+// Waar mikt hij op? Ligt een stuk pantser eraf, dan vaak daar (het hoofd het liefst). Anders om wat
+// een plek doet (ZONES), in een tweegevecht: de benen van wie verder reikt, de armen van wie hard slaat. Verder meestal
 // de romp (makkelijk te raken), soms zomaar ergens (null: waar de klap valt).
 export function kiesZone(g, ik, hij, R = g.rndAi) {
   const bloot = Object.keys(ZONES).filter((z) => !hij.stukken.some((p) => !p.vast && heel(p) && p.dekt[z] >= 0.5));
   if (bloot.includes("hoofd") && R() < 0.55) return "hoofd";
   if (bloot.length && R() < 0.5) return bloot[Math.floor(R() * bloot.length)];
+  // alleen in een tweegevecht (met meer om je heen loont het niet) en niet tegen een groot monster
+  const loont = (hij.grootte ?? 1) === 1 && vijanden(g, ik).length === 1;
+  if (loont && hij.mank == null && hij.W.bereik > ik.W.bereik && R() < 0.4) return "benen";
+  if (loont && hij.zwak == null && hij.W.schade[1] >= 13 && R() < 0.3) return "armen";
   return R() < 0.6 ? "romp" : null;
 }
 

@@ -136,9 +136,11 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     pijl.style.display = toon ? "" : "none";
     if (toon) { pijl.style.left = `${d.x - 6}px`; pijl.style.top = `${GROND - 250}px`; }
     for (const [id, v] of Object.entries(voornemens)) {
-      const x = g.s[id], t = toonPlannen && x.hp > 0 ? voornemenTekst(x.plan) : null;
+      // alleen wat je moet zien aankomen: een zware klap, een trap of een vaardigheid
+      const x = g.s[id], dreigt = ["zwaar", "schop"].includes(x.plan?.toon) || !!VAARDIGHEDEN[x.plan?.toon];
+      const t = toonPlannen && x.hp > 0 && dreigt ? voornemenTekst(x.plan) : null;
       v.style.display = t ? "" : "none"; if (!t) continue;
-      if (v.textContent !== t) { v.textContent = t; v.classList.toggle("dreig", ["zwaar", "schop"].includes(x.plan.toon) || !!VAARDIGHEDEN[x.plan.toon]); }
+      if (v.textContent !== t) { v.textContent = t; v.classList.add("dreig"); }
       v.style.left = `${F[id].x}px`; v.style.top = `${GROND - (x.grootte > 1 ? 300 : 222) - (toon && id === doel ? 30 : 0)}px`;
     }
   }
@@ -230,6 +232,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       case "herstel": return e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
       case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
       case "verdoofd": return `${A} is verdoofd`;
+      case "zwak": return `${A} is in de arm geraakt: zijn volgende klap is slapper`;
+      case "mank": return `${A} is in het been geraakt: kan niet rennen`;
       case "suf": return `${A} slaat een beurt over`;
       case "pantserweg": return `${A}: ${esc(e.naam)} is kapot`;
       case "fase": return `${A}: <i>${esc(e.naam)}</i>`;
@@ -274,6 +278,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       else if (e.type === "moe") { const f = F[e.wie]; fx(f.x, GROND - 190, `-${e.schade} ⚡`, "grijs"); await naarPose(f, "uitpuffen", 200); await naarPose(f, rustPose(e.wie), 200); }
       else if (e.type === "pantserweg") await pantserWeg(e);
       else if (e.type === "tegenaanval") { const f = F[e.wie]; fx(f.x, GROND - 230, "TEGENAANVAL!", "geel"); vonken(f.x, GROND - 120, ["#fff", "#ffd84a"], 8, 0.6); S.speel("blok", { vol: 0.7, toon: 1.3 }); await wait(200); }
+      else if (e.type === "zwak" || e.type === "mank") { const f = F[e.wie]; fx(f.x, GROND - 205, e.type === "zwak" ? "ZWAK!" : "MANK!", "grijs"); await wait(200); }
       else if (e.type === "verdoofd") { const f = F[e.wie]; fx(f.x, GROND - 215, "VERDOOFD!", "geel"); sterretjes(f); await wait(250); }
       else if (e.type === "suf") { const f = F[e.wie]; sterretjes(f); fx(f.x, GROND - 190, "SLAAT EEN BEURT OVER", "grijs"); await tween(700, (t) => { f.pose = blendPose(POSES.staan, POSES.uitpuffen, Math.sin(t * Math.PI)); f.dy = 0; }); await naarPose(f, rustPose(e.wie), 200); }
       hudBij();

@@ -55,7 +55,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies }) {
 
   // wat er onder een knop staat: de kans en de kosten (of waarom het nu niet kan)
   function vul() {
-    M.zet(opties.mik);
+    M.zet(opties.mik, opties.dekking);
     const vs = vaardigheden(opties), ids = vs.map(([id]) => id).join();
     if (ids !== vaardigIds) {
       for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id];

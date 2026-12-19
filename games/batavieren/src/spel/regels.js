@@ -61,13 +61,20 @@ export const vaardighedenVan = (W) => W.vaardigheden ?? WAPENSOORTEN[W.cat] ?? [
 // Metaal houdt zwaarden goed tegen, maar een knots (stomp, hoge breek) gaat erdoor en slaat het
 // snel kapot; gewatteerd vangt stomp op. vast: kleding, beschermt een beetje en slijt niet.
 // ZONES: waar een klap valt. Je kiest zelf waar je op mikt (actie.zone); zonder keuze valt hij
-// willekeurig (kans). mik: + trefkans, maal: × schade (het hoofd is lastig te raken, maar doet pijn).
+// willekeurig (kans). mik: + trefkans, maal: × schade. Elke plek doet ook iets eigens bij een echte
+// treffer (niet geschampt of geblokt), zodat mikken een keuze is en geen rekensom:
+//   hoofd  verdoof: + kans op verdoven (lastig te raken, doet pijn)
+//   romp   makkelijk te raken, gewone schade
+//   armen  zwak: zijn volgende aanval doet × ZWAK schade (tegen wie hard slaat)
+//   benen  mank: tot na zijn volgende beurt rent hij niet en raak je hem makkelijker (+ MANK)
+// Een groot monster (grootte > 1) merkt niets van die effecten.
 export const ZONES = {
-  hoofd: { naam: "Hoofd", kans: 0.18, mik: -0.12, maal: 1.35 },
-  romp: { naam: "Romp", kans: 0.46, mik: 0.05, maal: 1 },
-  armen: { naam: "Armen", kans: 0.18, mik: 0, maal: 0.85 },
-  benen: { naam: "Benen", kans: 0.18, mik: 0, maal: 0.9 },
+  hoofd: { naam: "Hoofd", kans: 0.18, mik: -0.12, maal: 1.35, verdoof: 0.08, effect: "kan verdoven" },
+  romp: { naam: "Romp", kans: 0.46, mik: 0.05, maal: 1, effect: "makkelijk raak" },
+  armen: { naam: "Armen", kans: 0.18, mik: 0, maal: 0.85, zwak: true, effect: "zijn klap wordt zwakker" },
+  benen: { naam: "Benen", kans: 0.18, mik: 0, maal: 0.9, mank: true, effect: "hij kan niet rennen" },
 };
+export const ZWAK = 0.8, MANK = 0.05;
 export const MAX_WEER = 0.75;
 export const PANTSER = {
   // borst (slot pantser)
@@ -114,17 +121,22 @@ export function raaktStuk(stukken, zone, W, R) {
   return stukken.filter((p) => heel(p) && p.dekt[zone]).sort((a, b) => vangtOp(b, W) - vangtOp(a, W)).find((p) => R() < p.dekt[zone]);
 }
 export function kiesZone(R) { let r = R(); for (const [z, Z] of Object.entries(ZONES)) if ((r -= Z.kans) < 0) return z; return "romp"; }
-// Verwachte bescherming per zone tegen een klap van elke schadesoort, in procenten (om te laten zien).
-export function beschermingPerZone(stukken) {
+// Hoeveel het pantser per zone gemiddeld tegenhoudt van een klap met wapen W, in procenten (de mikrij
+// laat het zien: zo zie je waar een gat zit).
+export function dekkingTegen(stukken, W) {
   const uit = {};
   for (const zone of Object.keys(ZONES)) {
-    uit[zone] = {};
-    for (const [soort, W] of Object.keys(SOORTEN).map((k) => [k, zuiver(k)])) {
-      let over = 1, v = 0;
-      for (const p of stukken.filter((p) => heel(p) && p.dekt[zone]).sort((a, b) => vangtOp(b, W) - vangtOp(a, W))) { v += over * p.dekt[zone] * vangtOp(p, W); over *= 1 - p.dekt[zone]; }
-      uit[zone][soort] = Math.round(v * 100);
-    }
+    let over = 1, v = 0;
+    for (const p of stukken.filter((p) => heel(p) && p.dekt[zone]).sort((a, b) => vangtOp(b, W) - vangtOp(a, W))) { v += over * p.dekt[zone] * vangtOp(p, W); over *= 1 - p.dekt[zone]; }
+    uit[zone] = Math.round(v * 100);
   }
+  return uit;
+}
+// Verwachte bescherming per zone tegen een klap van elke schadesoort, in procenten (om te laten zien).
+export function beschermingPerZone(stukken) {
+  const per = Object.fromEntries(Object.keys(SOORTEN).map((k) => [k, dekkingTegen(stukken, zuiver(k))]));
+  const uit = {};
+  for (const zone of Object.keys(ZONES)) uit[zone] = Object.fromEntries(Object.keys(SOORTEN).map((k) => [k, per[k][zone]]));
   return uit;
 }
 // Gemiddeld over het hele lichaam, in procenten: per schadesoort ({ snij, doorboor, stomp }).
