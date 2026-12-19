@@ -29,6 +29,7 @@ Dit document is het verhaalontwerp voor Batavieren, samen bedacht in gesprekken 
 - De kampvuurgesprekken met de makkers: wat ze zeggen en hoe hun mening verschuift.
 - De lijst met bijnamen en hoe de meter Germaan en Romein in beeld komt.
 - Raid 4 (Nidhögg) is nog een "misschien".
+- Vijf gaten in het verhaal, elk met opties en een voorstel: zie "Open voorstellen" onderaan.
 
 **Wat dit betekent voor de code (later, nog niets gedaan)**
 
@@ -307,3 +308,77 @@ Het hele spel heeft maar 3 of 4 raids, verspreid over het verhaal. De meeste baz
 * **Je “echte naam” is “zoon van” je vader.** De speler kiest zelf een naam in de karaktermaker, maar die kan niet ingesproken worden. Daarom roept Brinno in het brandende dorp “Zoon van Hartwig!”. Je vader, Hartwig, was de smid van het dorp, geen bekende aanvoerder.
 
 - **Magische winkels zijn zeldzaam.** Elk gebied heeft een eigen kamp, maar alleen een paar kampen hebben iemand die magische spullen verkoopt. Zo blijft dat bijzonder. Gebied 4: Moeder Wiske, de Veenheks (de eerste betoveringen). Gebied 7: de zieneres van de stam in het Hoogland (de tweede magische winkel).
+
+## Open voorstellen
+
+Toegevoegd op 19 december 2026. Niets hiervan is besloten. Per punt staan het probleem, de opties en een voorstel. Wat hierboven al besloten is, blijft staan tot de maker kiest.
+
+### A. Waarom word je generaal, ook als Germaan?
+
+**Probleem.** Je wordt altijd generaal van Rome, nadat je een Romeinse generaal hebt verslagen. Sta je sterk aan de Germaanse kant, dan is niet duidelijk wie jou benoemt.
+
+**Opties.**
+
+1. De stadhouder, voor wie je in Colonia het toernooi vocht, komt terug en benoemt je.
+2. De generaal pleegt zelf verraad tegen Rome. Hij wil bijvoorbeeld de macht grijpen, zoals in het jaar van de vier keizers (69). Jij houdt hem tegen.
+3. Je troepen roepen je uit tot generaal en Rome bevestigt dat achteraf, omdat het niet anders kan.
+
+**Voorstel: 1 en 2 samen.** De generaal wil na de slag Brinno's dorp uitroeien, tegen het bevel van de stadhouder in. De stadhouder zag je in Colonia vechten en benoemt jou. De meter bepaalt hoe dat voelt:
+
+- **Romeins:** het is een eer, met een triomftocht.
+- **Germaans:** Rome benoemt je omdat alleen jij de Bataven rustig kunt houden, net als bij Julius Civilis: een Bataaf aan het hoofd van Romeinse troepen.
+
+### B. Waarom zwijgt Gerulf?
+
+**Probleem.** Gerulf weet in gebied 1 al dat je een opstandeling bent met een prijs op je hoofd. Spaar je hem, dan is hij vanaf Castellum je makker. Waarom haalde hij die prijs niet op, en waarom zegt hij tot gebied 5 niets?
+
+**Opties.**
+
+1. **Schuld:** hij vocht naast je in de opstand en liet je achter toen je gewond raakte.
+2. **Angst:** als hij je aangeeft, komt uit dat hij zelf ook in de opstand vocht.
+3. **Hebzucht:** hij wacht op een beter bod. Hoe hoger je komt, hoe meer je hoofd waard is.
+
+**Voorstel: 2.** Gerulf kan je niet aangeven zonder zichzelf te verraden. Daarom liet hij je alleen beroven en liet hij je verder liggen. In Castellum zwijgt hij, omdat jullie elkaar nu allebei in de hand hebben. Als Brinno in het brandende dorp je naam roept, geeft Gerulf in een kampvuurgesprek toe dat hij het al die tijd wist.
+
+Heb je Gerulf afgemaakt, dan verandert er niets: Hrolf wist het nooit.
+
+### C. De keuze over Brinno in de Venen
+
+**Probleem.** Volgens de besluiten ontsnapt Brinno altijd, en bepaalt sparen of uitleveren of hij je later dankbaar is of haat. Gebied 4 heeft voor die keuze nog geen scène. Gebied 10 zegt bovendien "als je hem ooit spaarde", alsof er meer dan één moment is.
+
+**Opties.**
+
+1. Na het korte gevecht in de mist ligt Brinno verslagen en je makkers komen eraan. Je laat hem gaan (Germaan +) of je roept ze (Romein +). Roep je ze, dan ontsnapt hij toch, maar hij heeft gezien wat je deed.
+2. Brinno zakt weg in het veen. Je trekt hem eruit, of je laat hem zitten tot de patrouille komt.
+3. De keuze komt later in het gebied: geef je Brinno's schuilplaats door aan de centurio of niet?
+
+**Voorstel: 1.** Eén moment en één keuze, en het past bij "hij ontsnapt altijd". In gebied 10 wordt "ooit" dan "in de Venen".
+
+### D. Hoe komt Lucius in Colonia terecht?
+
+**Probleem.** Gaf je Lucius aan, dan zou hij als deserteur zijn terechtgesteld. Liet je hem gaan, dan kan hij niet zomaar rondlopen in een Romeinse stad.
+
+**Opties.**
+
+1. **Aangegeven:** Calvus kocht hem vrij van de doodstraf en sindsdien is Lucius zijn man.
+2. **Aangegeven:** hij werd veroordeeld tot de arena. Dat was een echte Romeinse straf. Calvus kocht hem uit de gladiatorenschool van Colonia.
+3. **Liet je hem gaan:** hij werkt onder een andere naam in de haven van Colonia en hoort daar de plannen van Calvus.
+
+**Voorstel: 2 voor aangegeven, 3 voor laten gaan.** In beide gevallen hoort de arena van Colonia bij Lucius. Dat sluit aan op het open punt wie Lucius vervangt als je hem liet gaan (voorstel: een omgekochte gladiator). Het past ook bij de zijquest in de arena.
+
+### E. Is Rome altijd de slechterik?
+
+**Probleem.** De besluiten zeggen dat er geen goede of foute kant is. Toch is bij de grote keuzes de Romeinse optie vaak moreel fout: het dorp verbranden, of de stam als slaven laten werken. Ook veel Romeinse personages zijn schurken: Pomponius, Saturninus, Navius, Cornelius Vulpes en Calvus. Echte Germaanse schurken zijn er minder: Wulfric, Wado en de Veenheks.
+
+**Opties.**
+
+1. Geef de Germaanse keuze een prijs die de speler later voelt, zodat de Romeinse keuze verdedigbaar wordt.
+2. Voeg Germaanse schurken toe die echt pijn doen, of maak bestaande schurken scherper.
+3. Accepteer dat het spel bewust tegen Rome is, en haal "geen goede of foute kant" uit de besluiten.
+
+**Voorstel: 1 en 2.** Een paar voorbeelden:
+
+- **Brandend dorp:** laat je dorpelingen ontsnappen, dan krijgt een makker uit je eenheid de straf in jouw plaats.
+- **Hoogland:** sluit je een eerlijke vrede, dan haalt Brinno de stam over voor de nieuwe opstand en staan ze in gebied 10 tegenover je. Ontwapenen voorkomt dat.
+- **Over de Rijn:** laat je Veleda gaan, dan voorspelt ze de opstand die in gebied 10 veel doden kost. Lever je haar uit, dan redt dat levens, maar je volk vergeeft het je niet.
+- **Kust:** Wado Zoutbaard plundert ook Bataafse vissersdorpen. Daar is Rome de beschermer.
