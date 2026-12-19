@@ -472,7 +472,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       let nr = 0;
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
       const kn = knoppen.filter(Boolean);
-      uitslagpaneel(stage, { titel, sub, goed: g.klaar === ik.team, chips: xpBalkje, knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
+      uitslagpaneel(stage, { titel, sub, goed: g.klaar === ik.team, chips: xpBalkje, vermijd: Object.values(F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
       H.uitslag(kn);
       if (xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
       xpBalkje = null;
