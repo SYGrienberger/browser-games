@@ -10,8 +10,8 @@
 // Een actie is { type, doel? }: type uit opties() (vooruit, snel, schop …), doel het id van een
 // vijand (standaard de dichtstbijzijnde). Een tekst ("snel") mag ook. doe() geeft een lijst
 // gebeurtenissen terug voor animaties en tekst, elk met wie (id) en waar nodig doel:
-//   herstel { wie, hp, sta }   lopen { van, naar, ren }   schop { raak, schade, van, naar, muur }   aanval { soort, raak, schade,
-//   zone, stuk, crit, geblokt, deuk }   pantserweg { plek, id, naam }   verdoofd   suf   verdedig
+//   herstel { wie, hp, sta }   lopen { van, naar, ren }   schop { raak, schade, van, naar, muur }   aanval { soort, raak, graad, schade,
+//   zone, stuk, crit, geblokt, deuk } (graad: mis, schampt, raak of voltreffer; raak is waar bij alles behalve mis)   pantserweg { plek, id, naam }   verdoofd   suf   verdedig
 //   uitdagen   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
 //   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
@@ -31,7 +31,7 @@
 // Een nieuwe actie: een regel in opties() (wanneer mag het) en een tak in ACTIES (wat doet het);
 // de HUD (ui/hud.js, ui/pult.js) laat hem zien. Iets dat maar sommige strijders kunnen, is een
 // vaardigheid (vaardigheden.js): die hoeft hier niet bij.
-import { BAAN, AANVALLEN, REN, SCHOP, raaktStuk, kiesZone, tegenhoudt } from "./regels.js";
+import { BAAN, AANVALLEN, REN, SCHOP, GRADEN, graadVan, raaktStuk, kiesZone, tegenhoudt } from "./regels.js";
 import { VAARDIGHEDEN, bereikVan } from "./vaardigheden.js";
 import { haak } from "./mods.js";
 import { kenmerkenVan, kostVan, kansErbij, schadeMaal } from "./kenmerken.js";
@@ -220,17 +220,18 @@ function duw(g, ik, hij, n, ev) {
   valt(g, ik, hij, ev);
 }
 
-// Eén klap van ik op hij: raak of mis, waar, welk pantser, hoeveel schade, slijtage, publiek.
+// Eén klap van ik op hij: mis, schampt, raak of voltreffer (graadVan in regels.js), waar, welk pantser, hoeveel schade, slijtage, publiek.
 // o: maal (× wapenschade), kans (trefkans), W (wapenwaarden, standaard die van ik), zwaar (telt als
 // zware klap), verdoof (× kans op verdoven), breek (× slijtage), geenBlok (schild helpt niet),
 // soort/anim (voor het scherm), kenmerken (voor de aanpassingen van ik), tegen (dit is zelf een
 // tegenaanval: daar volgt er geen op). Geeft de gebeurtenis terug.
 function klap(g, ik, hij, ev, o) {
   const W = o.W ?? ik.W, R = g.rnd, maal = o.maal ?? 1, zwaar = !!o.zwaar;
-  const e = { type: "aanval", wie: ik.id, doel: hij.id, soort: o.anim ?? o.soort ?? "normaal", wapen: W.soort, raak: false, schade: 0, crit: false, geblokt: false };
+  const e = { type: "aanval", wie: ik.id, doel: hij.id, soort: o.anim ?? o.soort ?? "normaal", wapen: W.soort, raak: false, graad: "mis", schade: 0, crit: false, geblokt: false };
   if (o.tegen) e.tegen = true;
   if (!overeind(ik) || !overeind(hij)) return e;          // neergegaan (bv. door een tegenaanval): niets meer
-  e.raak = R() < (o.kans ?? trefkans(g, ik, hij, "normaal"));
+  const graad = graadVan(R(), o.kans ?? trefkans(g, ik, hij, "normaal")), G = GRADEN[graad];
+  e.graad = graad; e.raak = graad !== "mis";
   if (!e.raak) {
     // mis: focus erbij, maar je staat open
     e.focus = meerFocus(ik); ik.open = true;
@@ -247,12 +248,13 @@ function klap(g, ik, hij, ev, o) {
   // waar valt de klap, en welk stuk pantser (of kleding) vangt hem op?
   e.zone = kiesZone(R);
   const st = raaktStuk(hij.stukken, e.zone, W, R);
-  s -= hij.pantser + (st ? tegenhoudt(st, W) : 0);
-  s *= 1 + 0.3 * Math.max(0, gunst(g, ik));
+  s -= hij.pantser + (st ? tegenhoudt(st, W) * (G?.pantser ?? 1) : 0);
+  s *= (1 + 0.3 * Math.max(0, gunst(g, ik))) * (G?.maal ?? 1);
   if (e.open) s *= OPEN.schade;
+  // een schampende klap is nooit kritiek (een volle meter wacht dan op de volgende echte treffer)
   let volMeter = false;
-  if (gunst(g, ik) >= 1) { e.crit = volMeter = true; g.publiek = teken(ik) * 50; }
-  else if (R() < W.krit + focus * FOCUS.krit) e.crit = true;
+  if (graad !== "schampt" && gunst(g, ik) >= 1) { e.crit = volMeter = true; g.publiek = teken(ik) * 50; }
+  else if (R() < W.krit + focus * FOCUS.krit && graad !== "schampt") e.crit = true;
   if (e.crit) s *= 1.6;
   // een schild vangt een deel op; knotsen en bijlen slaan er beter doorheen
   if (hij.verdedigt && !o.geenBlok) { e.geblokt = true; s *= 1 - (1 - hij.blok) * (1 - W.schild); }
@@ -266,7 +268,7 @@ function klap(g, ik, hij, ev, o) {
     // slijtage: stomp werk en zware klappen slopen het meest; goed zittend pantser minder
     e.stuk = st.id;
     const voor = st.duur / st.max;
-    st.duur = Math.max(0, st.duur - W.breek * (o.breek ?? 1) * maal * (1.4 - st.zit) * (e.geblokt ? 0.4 : 1) * (hij.slijt ?? 1));
+    st.duur = Math.max(0, st.duur - W.breek * (o.breek ?? 1) * maal * (G?.slijt ?? 1) * (1.4 - st.zit) * (e.geblokt ? 0.4 : 1) * (hij.slijt ?? 1));
     const na = st.duur / st.max;
     // over de helft of driekwart heen: je ziet het pantser deuken en scheuren
     if (na > 0 && ((voor > 0.5 && na <= 0.5) || (voor > 0.25 && na <= 0.25))) e.deuk = { id: st.id, plek: st.plek, naam: st.naam, over: na };
@@ -277,12 +279,14 @@ function klap(g, ik, hij, ev, o) {
     ev.push({ type: "pantserweg", wie: hij.id, plek: st.plek, id: st.id, naam: st.naam });
     schuifPubliek(g, ik, 8, ev, `${hij.naam} verliest zijn ${st.naam.toLowerCase()}!`);
   }
-  if (!e.geblokt && hij.hp > 0 && R() < W.verdoof * (o.verdoof ?? (zwaar ? 1.5 : 1))) {
+  if (!e.geblokt && graad !== "schampt" && hij.hp > 0 && R() < W.verdoof * (o.verdoof ?? (zwaar ? 1.5 : 1))) {
     hij.verdoofd = true; ev.push({ type: "verdoofd", wie: hij.id });
   }
   if (volMeter) ev.push({ type: "publiek", publiek: g.publiek, delta: 0, tekst: "Kritieke treffer! Het publiek ontploft!" });
   else if (e.crit) schuifPubliek(g, ik, Math.round(e.schade * 1.6) + 10, ev, "Kritieke treffer! Het publiek ontploft!");
   else if (e.geblokt) schuifPubliek(g, hij, 4, ev, `${hij.naam} vangt de klap op!`);
+  else if (graad === "schampt") schuifPubliek(g, ik, Math.round(e.schade), ev, "Geschampt! Het publiek houdt de adem in.");
+  else if (graad === "voltreffer") schuifPubliek(g, ik, Math.round(e.schade * 1.8 + (zwaar ? 8 : 0)) + 4, ev, "Voltreffer! Recht tussen de naden!");
   else schuifPubliek(g, ik, Math.round(e.schade * 1.6 + (zwaar ? 8 : 0)), ev, zwaar ? "Wat een klap! Het publiek brult!" : "Raak! Het publiek juicht.");
   valt(g, ik, hij, ev);
   return e;
