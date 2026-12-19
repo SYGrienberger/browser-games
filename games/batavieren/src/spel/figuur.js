@@ -617,16 +617,25 @@ export function buildItem(slot, sel = {}) {
   for (const m of lichaam) m.visible = false;
   // wapens en schilden recht overeind, niet zoals ze in de hand hangen
   if (slot === "wapen" || slot === "schild") { const g = slot === "wapen" ? rig.weapon : rig.shield; g.removeFromParent(); g.rotation.set(0, slot === "schild" ? Math.PI : 0, 0); g.position.set(0, 0, 0); const r = new THREE.Group(); r.add(g); rig.root = r; }
-  rig.root.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  rig.root.traverse((m) => { if (m.isMesh && m.visible) { let zicht = true; for (let p = m; p; p = p.parent) if (!p.visible) zicht = false; if (zicht) box.expandByObject(m); } });
-  const midden = box.getCenter(new THREE.Vector3()), maat = box.getSize(new THREE.Vector3());
-  const k = 1 / Math.max(0.25, maat.y, Math.hypot(maat.x, maat.z) * 0.9);
+  const doos = () => {
+    rig.root.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    rig.root.traverse((m) => { if (m.isMesh && m.visible) { let zicht = true; for (let p = m; p; p = p.parent) if (!p.visible) zicht = false; if (zicht) box.expandByObject(m); } });
+    return box;
+  };
+  let box = doos(), maat = box.getSize(new THREE.Vector3()), vul = 1;
+  // lange, slanke wapens (speren, zwaarden) schuin, zoals een icoon: zo vullen ze hun vierkante
+  // plaatje in plaats van een smal streepje in het midden. Heel slanke (speren) ook wat dikker, anders
+  // is de schacht in een klein plaatje dunner dan een pixel en zie je bij sommige hoeken alleen de punt.
+  if (slot === "wapen" && maat.y > 2.2 * Math.max(maat.x, maat.z)) {
+    const g = rig.weapon, breed = Math.max(maat.x, maat.z), dik = maat.y > 6 * breed ? Math.min(2.2, maat.y / (6 * breed)) : 1;
+    g.scale.set(dik, 1, dik); g.rotation.z = -Math.PI / 4;
+    box = doos(); maat = box.getSize(new THREE.Vector3()); vul = 1.18;
+  }
+  const midden = box.getCenter(new THREE.Vector3());
+  const k = vul / Math.max(0.25, maat.y, Math.hypot(maat.x, maat.z) * 0.9);
   const draai = new THREE.Group(), houder = new THREE.Group();
-  // heel slanke dingen (speren) in de breedte wat dikker, anders is de schacht in een klein plaatje
-  // dunner dan een pixel en verdwijnt hij bij sommige draaihoeken (dan zie je alleen de punt)
-  const breed = Math.max(maat.x, maat.z), dik = maat.y > 6 * breed ? Math.min(2.2, maat.y / (6 * breed)) : 1;
-  houder.add(rig.root); rig.root.position.sub(midden); houder.scale.set(k * dik, k, k * dik); draai.add(houder);
+  houder.add(rig.root); rig.root.position.sub(midden); houder.scale.setScalar(k); draai.add(houder);
   return draai;
 }
 

@@ -29,6 +29,7 @@ import { maakHud, vaardigheden } from "../ui/hud.js";
 import { maakPult, samen } from "../ui/pult.js";
 import * as S from "../kern/geluid.js";
 import { metToets } from "../kern/toetsen.js";
+import { uitslagpaneel } from "../ui/onderdelen.js";
 
 // vak → x op het podium; elke strijder staat een stukje terug in zijn vak, zodat ze elkaar niet
 // overlappen. team: "a" of "b"; grootte: een groot monster staat midden in zijn vakken.
@@ -154,8 +155,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const kies = (a) => { if (a?.mik) { mik = a.mik; if (wachten) knoppen(true); return; } wachten?.(a); };
   const H = samen(maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies, knoplaag: balk }), maakPult(scherm, { thema: G.thema, publiekNaam: G.publiek, kies }));
   const ticker = el("div", { className: "ticker" }), banner = el("div", { className: "banner" }), groot = el("div", { className: "groot" });
-  const menu = el("div", { className: "stagemenu" }), overslaan = metToets(el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() }), "o");
-  stage.append(ticker, banner, groot, menu);
+  const overslaan = metToets(el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() }), "o");
+  stage.append(ticker, banner, groot);
   // de HUD toont jou (a) en je doelwit (b)
   let portretVan = null;
   const hudBij = () => {
@@ -464,16 +465,17 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       await ctx.aankondiging(T.baas ? (G.baasTitel ?? "DE BAAS") : "VECHT!", `${esc(T.naam)} · ${esc(T.titel)}`, 1400, 20, T.baas ? "16px" : "");
     },
     // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]
+    // (ui/onderdelen.js: uitslagpaneel; staand staan de knoppen in het pult)
     uitslag({ titel, sub, feest = 0, knoppen = [] }) {
-      if (titel) ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`);
       if (feest) confetti(feest);
       // sneltoetsen: Enter voor de hoofdknop, K naar de kaart, H naar het kamp, de rest 1, 2, 3 …
       let nr = 0;
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
-      menu.replaceChildren(...knoppen.filter(Boolean).map(([tekst, actie, hoofd]) => metToets(el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: actie }), toets(tekst, hoofd))));
-      H.uitslag(knoppen.filter(Boolean));
-      // de xp pas nu, onder de knoppen: niet over de verteller heen
-      if (xpBalkje) { stage.append(xpBalkje); if (xpBalkje.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 })); xpBalkje = null; }
+      const kn = knoppen.filter(Boolean);
+      uitslagpaneel(stage, { titel, sub, goed: g.klaar === ik.team, chips: xpBalkje, knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
+      H.uitslag(kn);
+      if (xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
+      xpBalkje = null;
     },
   };
 

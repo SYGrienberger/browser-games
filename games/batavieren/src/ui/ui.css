@@ -197,7 +197,7 @@ html.staand .popvak small { font-size: 9px; }
 .tegel { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 3px 4px; min-width: 0; font: calc(var(--pix) * 0.82) var(--font-pix); color: #ffe58a;
   background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; box-shadow: inset 0 -3px #0004; }
 .tegel:hover:not(:disabled) { background: #4a3226; }
-.tegel .iplaatje { width: 100%; max-width: calc(var(--knop) * 1.3); height: auto; aspect-ratio: 1; border-width: 2px; }
+.tegel .iplaatje { width: 100%; height: auto; aspect-ratio: 1; border-width: 2px; }
 .tegel small { white-space: nowrap; }
 .tegel .tnaam { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(var(--tekst) * 0.72)/1.2 var(--font-tekst); color: #f3e6cc; }
 .tegel.aan { background: #2f4a22; } .tegel.aan small { color: #c0f0a8; }
@@ -386,7 +386,7 @@ html.staand .paneel:has(> .zijpaneel) > .plekken { display: none; }
 
 /* ---- het pult van het gevecht ------------------------------------------------ */
 .pult { display: none; }
-html.staand .stage > .spelhud, html.staand .stage > .stagemenu { display: none; }
+html.staand .stage > .spelhud { display: none; }
 html.staand .stage > .menuknop { left: auto; right: 6px; }
 /* de balk bovenin voor een scherm zonder zones (het gevecht): titel en menu, het beeld eronder */
 .staandbalk { display: none; }
@@ -549,21 +549,39 @@ html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--t
 .xpbalk { height: 8px; background: #1e1410; border: 2px solid #2b1b17; border-radius: 2px; overflow: hidden; }
 .xpbalk i { display: block; height: 100%; background: linear-gradient(#7fdc6a, #4f9a3e); }
 /* na een gevecht: de xp die je kreeg (schermen/gevecht.js) */
-/* onder de knoppen van de uitslag (.stagemenu), boven het verloop en de verteller */
-.xpuit { position: absolute; z-index: 21; left: 50%; top: 186px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: max-content; max-width: 96%; pointer-events: none; }
-.xpuit span { padding: 3px 6px; white-space: nowrap; background: #2a1a15e6; border: 2px solid #2b1b17; border-radius: 3px; font: 8px var(--font-pix); color: #9fd99a; animation: xpin 0.4s ease-out both; }
-@keyframes xpin { from { opacity: 0; transform: translateY(10px); } }
-.xpuit span.op { color: #1e1410; background: #e8b830; }
+/* ---- het eindscherm van een gevecht (onderdelen.js: uitslagpaneel), in podiumpixels. Een kaart in
+   het midden, tussen de twee strijders in; het beeld erachter iets donkerder. */
+.uitslag { position: absolute; z-index: 21; left: 50%; top: 34px; transform: translateX(-50%); width: 276px; max-height: 236px; overflow: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px 10px; text-align: center;
+  background: linear-gradient(#2e1d17f2, #1e1410f2); border: 3px solid #2b1b17; border-radius: 8px;
+  box-shadow: 0 0 0 1px #e8b83088, 0 0 0 999px #0000003a, 0 4px 0 #0007; animation: uitin 0.35s ease-out both; }
+.uitslag.slecht { box-shadow: 0 0 0 1px #c8323a99, 0 0 0 999px #00000055, 0 4px 0 #0007; }
+@keyframes uitin { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.96); } }
+.utitel { font: 15px/1.2 var(--font-pix); color: #e8b830; text-shadow: 2px 2px #2b1b17; }
+.uitslag.slecht .utitel { color: #e87a6a; }
+.usub { display: flex; flex-direction: column; gap: 2px; margin: 0; font: 600 9px/1.3 var(--font-tekst); color: #f3e6cc; }
+.usub span:first-child { color: #ffe58a; font-size: 10px; }
+.uknoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 100%; margin-top: 2px; }
+.uknoppen button { flex: 1 1 100px; font-size: 7px; padding: 8px 8px; border-width: 2px; }
+.uknoppen button.hoofd { flex-basis: 100%; font-size: 8px; padding: 10px 8px; }
+/* staand (telefoon): de knoppen staan in het pult onder het beeld */
+html.staand .uitslag { top: 40px; } html.staand .uknoppen { display: none; }
+
+/* de xp die je kreeg: chips in het uitslagpaneel */
+.xpuit { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding-top: 6px; width: 100%; border-top: 1px dashed #c9b48e55; }
+.xpuit span { padding: 2px 5px; white-space: nowrap; background: #2a1a15; border: 2px solid #3e2a22; border-radius: 3px; font: 6px/1.3 var(--font-pix); color: #9fd99a; animation: xpin 0.4s ease-out both; }
+.xpuit span.op { color: #1e1410; background: #e8b830; border-color: #2b1b17; }
 .xpuit span.mijl { background: #f2c84a; box-shadow: 0 0 0 2px #fff6, 0 0 8px #f2c84a; }
+@keyframes xpin { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---- Sneltoetsen (kern/toetsen.js): klein in de hoek van een knop, alleen op een computer.
    :where() houdt de specificiteit op 0, zodat een knop die al absoluut staat (bordjes, HUD) zo blijft. */
-:where(.knop, .tegel, .lijstrij, .railknoppen button, .filterknoppen button, .stagemenu button, .spelhud .optie).met-toets { position: relative; }
+:where(.knop, .tegel, .lijstrij, .railknoppen button, .filterknoppen button, .uknoppen button, .spelhud .optie).met-toets { position: relative; }
 kbd.toets { position: absolute; top: 2px; right: 3px; z-index: 1; padding: 1px 3px; pointer-events: none;
   font: 600 clamp(8px, calc(var(--tekst, 12px) * 0.55), 12px)/1 var(--font-tekst); letter-spacing: 0; text-shadow: none;
   color: #f3e6cc; background: #0008; border: 1px solid #ffffff30; border-radius: 3px; opacity: 0.8; }
 .knop.hoofd kbd.toets, .knop.on kbd.toets { background: #0006; }
-/* op het podium (bordjes, HUD, stagemenu) zijn de maten podiumpixels */
+/* op het podium (bordjes, HUD, uitslag) zijn de maten podiumpixels */
 .stage kbd.toets, .spelhud kbd.toets { top: 1px; right: 1px; padding: 0 1.5px; font-size: 5px; border-radius: 1px; }
 .bord kbd.toets { top: -5px; right: -5px; }
 html.app kbd.toets { display: none; }

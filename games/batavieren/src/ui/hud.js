@@ -169,5 +169,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       K.aanval.disabled = K.overig.disabled = !aan;
     },
     sluit: () => toon(null),
+    // na afloop: de besturing weg (de knoppen van de uitslag staan in het uitslagpaneel op het podium)
+    uitslag() { toon(null); laag.classList.add("klaar"); kl.classList.add("klaar"); },
   };
 }

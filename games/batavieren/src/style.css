@@ -156,11 +156,16 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .spelhud .meer { right: 128px; bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 5px; }
 .spelhud .lijst { bottom: 58px; width: 124px; display: none; flex-direction: column; gap: 4px; }
 .spelhud .lijst.open { display: flex; }
-.spelhud .lijst-aanval { right: 10px; width: 156px; } .spelhud .lijst-overig { right: 128px; width: 112px; }
+.spelhud .lijst-aanval { right: 10px; width: 156px; } .spelhud .lijst-overig { right: 128px; width: 196px; }
+/* na afloop (hud.uitslag): geen besturing meer, de knoppen staan in het uitslagpaneel */
+.spelhud.klaar .kn, .spelhud.klaar .lijst { visibility: hidden; }
 /* met moves erbij (tot 7 regels) iets lager, zodat de lijst onder het publiek past */
 .spelhud .lijst-aanval:has(.optie:nth-child(6)) .optie { height: 24px; }
 .spelhud .optie { height: 27px; justify-content: flex-start; padding: 0 7px; font-size: 6px; }
-.spelhud .optie span { margin-left: auto; display: flex; gap: 2px; align-items: center; font-size: 5px; white-space: nowrap; }
+.spelhud .optie b { flex: none; }
+/* rechts wat het kost of doet; een lange uitleg breekt af op twee regels in plaats van uit de lijst te lopen */
+.spelhud .optie span { margin-left: auto; padding-left: 6px; min-width: 0; display: block; text-align: right; text-wrap: balance; font-size: 5px; line-height: 1.35; }
+.spelhud .optie span .px { display: inline-block; vertical-align: -1px; margin: 0 1px; }
 .spelhud .optie.uit { opacity: 0.55; }
 .spelhud .optie.vaardig b { color: #ffd84a; }
 .spelhud .kn.on { filter: brightness(1.2); }
@@ -194,8 +199,10 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 .mik .mikz.aan { background: #ffd84a; color: #2b1b17; }
 .mik.pmik .mikz { font-size: calc(var(--pix, 8px) * 0.7); padding: 6px 2px; }
 /* wat een tegenstander van plan is, boven zijn hoofd */
-.voornemen { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-size: 8px; color: #fff; background: rgba(20, 12, 10, 0.78); border: 1px solid #ffd84a; padding: 2px 4px; text-shadow: 1px 1px #2b1b17; }
-.voornemen.dreig { border-color: #ff5a4a; color: #ffd0c8; }
+/* wat een tegenstander van plan is: een denkwolkje boven zijn hoofd */
+.voornemen { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font: 600 9px/1.2 var(--font-tekst); color: #2b1b17; background: #f7ecd4e8; border: 2px solid #2b1b17; border-radius: 8px; padding: 2px 7px 3px; box-shadow: 0 2px #0005; }
+.voornemen::after { content: ""; position: absolute; left: 50%; top: 100%; width: 5px; height: 5px; margin: 2px 0 0 -3px; border: 2px solid #2b1b17; border-radius: 50%; background: #f7ecd4; }
+.voornemen.dreig { background: #ffe1d8f0; border-color: #8a1e24; color: #8a1e24; }
 .spelhud .nr { font-weight: normal; font-size: 7px; color: #fff; margin-left: 4px; white-space: nowrap; letter-spacing: -0.5px; }
 .spelhud .nr small { font-size: 5px; color: #f3e6cc; opacity: 0.85; }
 .spelhud .hp .nr { color: #ffd0c8; } .spelhud .sta .nr { color: #ffe9a8; }
@@ -246,8 +253,6 @@ input.naam { font: 14px var(--font-pix); width: 100%; padding: 10px 12px; backgr
 
 /* menu en overslaan op het podium */
 .groot { z-index: 12; }
-.stagemenu { position: absolute; left: 0; right: 0; top: 150px; z-index: 21; display: flex; justify-content: center; gap: 8px; }
-.stagemenu button { font-size: 7px; padding: 8px 11px; border-width: 2px; }
 .stage .overslaan { position: absolute; top: 8px; right: 34px; z-index: 22; font-size: 6px !important; padding: 5px 7px !important; border-width: 2px !important; opacity: 0.85; }
 
 /* de kaart in het kamp */
@@ -334,9 +339,11 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 
 /* winkels */
 .toonbank { position: absolute; z-index: 2; background-size: 640px 360px; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; }
-.ballon { position: absolute; z-index: 6; width: max-content; max-width: 230px; transform: translateX(-50%) translateY(-100%); background: #f3e6cc; color: #2b1b17; border: 3px solid #2b1b17; border-radius: 6px; padding: 8px 10px; font: 600 11px/1.3 var(--font-tekst); box-shadow: 0 3px #0006; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
-.ballon::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 7px solid transparent; border-top-color: #2b1b17; }
-.ballon.aan { opacity: 1; }
+/* tekstballon (ui/onderdelen.js): de plek rekent hij zelf uit; --staart wijst naar wie er praat */
+.ballon { position: absolute; z-index: 6; width: max-content; max-width: 220px; background: #f7ecd4; color: #2b1b17; border: 2px solid #2b1b17; border-radius: 7px; padding: 6px 9px; font: 600 10px/1.3 var(--font-tekst); text-wrap: pretty; box-shadow: 0 2px #0005, inset 0 -2px #e2cfa8; opacity: 0; transform: translateY(3px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ballon::after { content: ""; position: absolute; left: var(--staart, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #2b1b17; }
+.ballon::before { content: ""; position: absolute; left: var(--staart, 50%); top: 100%; margin-left: -4px; margin-top: -1px; z-index: 1; border: 4px solid transparent; border-top-color: #f7ecd4; }
+.ballon.aan { opacity: 1; transform: none; }
 .winkelnaam { position: absolute; left: 10px; top: 10px; z-index: 5; font: 9px var(--font-pix); color: #e8b830; text-shadow: 2px 2px #2b1b17, -1px 0 #2b1b17; }
 .winkelnaam small { display: block; font-size: 7px; color: #f3e6cc; margin-top: 4px; }
 .item .ikop { display: flex; gap: 10px; align-items: center; }

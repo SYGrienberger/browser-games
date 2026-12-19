@@ -46,5 +46,7 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 | **Scherm** | `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … app().replaceChildren(wrap); })` en vul de zones. |
 | **Knop of afdeling** | `knop(tekst, f, { icoon, hoofd, sub })` in een zone; afdeling is een regel in `TABS` (`data/items.js`). Nieuw icoon: `ui/pixel.js`. |
 | **Paneel** | `zijpaneel(scherm, { kant, titel, sluit })` + `P.vul(...)`; groot: `venster(scherm, titel, ...)`. |
+| **Iemand laten praten** | `const b = tekstballon(stage, [x, y])` met de punt boven zijn hoofd, dan `b.zeg(tekst)`. |
+| **Eindscherm** | In een gebied of modus: `ctx.uitslag({ titel, sub, feest, knoppen })`; dat gebruikt `uitslagpaneel`. Delen van `sub` scheid je met ` · `: elk een eigen regel. |
 | **Knoppen en lijsten** | Altijd uit `ui/onderdelen.js`, nooit een eigen `<button>` (alleen de gevechts-HUD heeft eigen knoppen). |
 | **Sneltoets** | `{ toets }` op de knop en een regel in `SNELTOETSEN`. |

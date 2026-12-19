@@ -25,7 +25,7 @@ Alle maten komen uit een paar variabelen in `ui/ui.css` (`--knop`, `--pix`, `--t
 
 | Bestand | Inhoud |
 |---|---|
-| `onderdelen.js` | `indeling`, `zet`, `knop`, `terugKnop`, `titelbord`, `geld`, `chip`, `rail`, `tabs`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `tegel`, `zijpaneel`, `venster`, `balk`, `zweef`, `bordje`, `filterknoppen` |
+| `onderdelen.js` | `indeling`, `zet`, `knop`, `terugKnop`, `titelbord`, `geld`, `chip`, `rail`, `tabs`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `tegel`, `zijpaneel`, `venster`, `balk`, `zweef`, `bordje`, `filterknoppen`; op het podium ook `tekstballon` (wie praat; blijft naast een open zijpaneel) en `uitslagpaneel` (eindscherm van een gevecht: titel, beloning, xp-chips, knoppen) |
 | `pixel.js` | Alle pixel-iconen als lijstjes letters; een nieuw icoon is één regel, daarna werkt `icoon("naam")` overal |
 | `stats.js` | Alle getallen in beeld: `itemStats`, `strijderStats` (▲▼ als je iets past), `uitrustingLijst`, `kernWaarde` |
 | `strijder.js` | Het strijderscherm (`toonStrijder`) |
