@@ -31,6 +31,10 @@ const TEGEN_PLAN = {
   verdedig: { schop: 3, zwaar: 0.5, normaal: 0.7 },        // hij zet zich schrap: trap hem omver
   rust: { zwaar: 2.2, verdedig: 0.3 },                     // hij gaat rusten: sla hard
 };
+// Hoe graag hij verdedigt, hangt af van zijn schild: ((1 − blok) / ijk)^macht. Zonder schild (blok 0,75)
+// ×0,4, rond schild ×1,9, parma ×2,4, scutum ×3,2. blok = het deel van de klap dat doorkomt.
+export const SCHILD_AI = { ijk: 0.4, macht: 2 };
+export const schildMaal = (ik) => ((1 - (ik.blok ?? 0.75)) / SCHILD_AI.ijk) ** SCHILD_AI.macht;
 const brein = (ik) => BREINEN[ik.brein] ?? BREINEN.standaard;
 const gewicht = (B, a, n) => n * (B[a] ?? (VAARDIGHEDEN[a] ? B.vaardigheid ?? 1 : 1));
 
@@ -108,6 +112,6 @@ function kiesVers(g, id, R) {
     ["schop", hij.verdedigt ? 2 : 0.6],
     ...Object.keys(AANVALLEN).map((a) => [a, { snel: 3, normaal: 4, zwaar: hij.hp < hij.maxHp * 0.35 ? 4 : 2 }[a] ?? 2]),
     ["verdedig", ik.hp < ik.maxHp * 0.35 ? 2.5 : 1], ["uitdagen", gunst(g, ik) > 0.7 ? 0.2 : 0.7],
-  ].map(([a, n]) => [a, gewicht(B, a, n) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1) * (TEGEN_PLAN[hij.plan?.toon]?.[a] ?? 1)]);
+  ].map(([a, n]) => [a, gewicht(B, a, n) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1) * (TEGEN_PLAN[hij.plan?.toon]?.[a] ?? 1) * (a === "verdedig" ? schildMaal(ik) : 1)]);
   return kies([...basis, ...vaard]) ?? doe("verdedig");
 }

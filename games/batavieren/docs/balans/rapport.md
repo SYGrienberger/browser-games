@@ -130,64 +130,64 @@ Elk item uit `data/items.js` op een strijder met alle skills op level 12; de res
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Framea | 0 | 46% | 52% | 33% | 17% | **37%** |
-| Blote handen | 0 | 8% | 11% | 3% | 2% | **6%** |
-| Seax | 40 | 39% | 57% | 33% | 18% | **37%** |
-| Everspeer | 55 | 49% | 57% | 38% | 20% | **41%** |
-| Knots | 70 | 38% | 41% | 41% | 26% | **36%** |
-| Pugio | 80 | 41% | 59% | 38% | 18% | **39%** |
-| Smidshamer | 95 | 41% | 45% | 43% | 25% | **38%** |
-| Hasta | 110 | 52% | 56% | 40% | 25% | **43%** |
-| Strijdbijl | 120 | 57% | 60% | 52% | 32% | **50%** |
-| Gladius | 130 | 52% | 66% | 52% | 26% | **49%** |
-| Pilum | 190 | 56% | 59% | 48% | 28% | **48%** |
-| Vleugelknots | 210 | 49% | 57% | 58% | 38% | **50%** |
-| Spatha | 230 | 51% | 65% | 48% | 31% | **49%** |
+| Framea | 0 | 46% | 60% | 36% | 24% | **41%** |
+| Blote handen | 0 | 8% | 12% | 4% | 0% | **6%** |
+| Seax | 40 | 44% | 54% | 33% | 22% | **38%** |
+| Everspeer | 55 | 48% | 61% | 41% | 26% | **44%** |
+| Knots | 70 | 45% | 50% | 38% | 22% | **38%** |
+| Pugio | 80 | 45% | 55% | 34% | 22% | **39%** |
+| Smidshamer | 95 | 48% | 54% | 40% | 25% | **41%** |
+| Hasta | 110 | 53% | 62% | 44% | 30% | **47%** |
+| Strijdbijl | 120 | 56% | 66% | 51% | 30% | **50%** |
+| Gladius | 130 | 57% | 63% | 46% | 30% | **49%** |
+| Pilum | 190 | 57% | 64% | 52% | 38% | **53%** |
+| Vleugelknots | 210 | 54% | 62% | 52% | 36% | **51%** |
+| Spatha | 230 | 57% | 62% | 42% | 31% | **48%** |
 
 ### Pantser
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Geen pantser | 0 | 46% | 52% | 33% | 17% | **37%** |
-| Leren borststuk | 60 | 51% | 55% | 37% | 20% | **40%** |
-| Gewatteerd wambuis | 70 | 48% | 64% | 32% | 18% | **40%** |
-| Maliënkolder | 160 | 48% | 50% | 32% | 16% | **36%** |
-| Schubbenpantser | 210 | 46% | 53% | 34% | 18% | **38%** |
-| Lorica | 260 | 46% | 55% | 39% | 22% | **40%** |
+| Geen pantser | 0 | 46% | 60% | 36% | 24% | **41%** |
+| Leren borststuk | 60 | 45% | 61% | 39% | 26% | **43%** |
+| Gewatteerd wambuis | 70 | 44% | 62% | 39% | 24% | **42%** |
+| Maliënkolder | 160 | 46% | 54% | 43% | 24% | **41%** |
+| Schubbenpantser | 210 | 44% | 54% | 36% | 27% | **40%** |
+| Lorica | 260 | 44% | 53% | 38% | 28% | **41%** |
 
 ### Helm
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Geen helm | 0 | 46% | 52% | 33% | 17% | **37%** |
-| Leren kap | 35 | 57% | 53% | 43% | 24% | **44%** |
-| Bronzen helm | 90 | 61% | 52% | 40% | 24% | **44%** |
-| Wolfskop | 120 | 57% | 52% | 44% | 24% | **44%** |
-| Galea | 150 | 62% | 54% | 40% | 24% | **45%** |
+| Geen helm | 0 | 46% | 60% | 36% | 24% | **41%** |
+| Leren kap | 35 | 52% | 56% | 35% | 23% | **41%** |
+| Bronzen helm | 90 | 56% | 57% | 37% | 25% | **44%** |
+| Wolfskop | 120 | 54% | 61% | 35% | 23% | **43%** |
+| Galea | 150 | 58% | 61% | 40% | 28% | **47%** |
 
 ### Armen
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Blote armen | 0 | 46% | 52% | 33% | 17% | **37%** |
-| Leren armstukken | 30 | 45% | 53% | 33% | 16% | **36%** |
-| Manica | 95 | 45% | 53% | 34% | 16% | **37%** |
+| Blote armen | 0 | 46% | 60% | 36% | 24% | **41%** |
+| Leren armstukken | 30 | 44% | 59% | 37% | 24% | **41%** |
+| Manica | 95 | 45% | 59% | 38% | 25% | **42%** |
 
 ### Benen
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Blote schenen | 0 | 46% | 52% | 33% | 17% | **37%** |
-| Leren beenkappen | 30 | 44% | 53% | 33% | 16% | **36%** |
-| Ocreae | 100 | 46% | 53% | 34% | 16% | **37%** |
+| Blote schenen | 0 | 46% | 60% | 36% | 24% | **41%** |
+| Leren beenkappen | 30 | 45% | 59% | 37% | 24% | **41%** |
+| Ocreae | 100 | 45% | 60% | 38% | 24% | **41%** |
 
 ### Schild
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Geen schild | 0 | 47% | 57% | 33% | 17% | **39%** |
-| Rond schild | 0 | 46% | 52% | 33% | 17% | **37%** |
-| Parma | 70 | 47% | 55% | 35% | 19% | **39%** |
-| Scutum | 120 | 48% | 59% | 38% | 15% | **40%** |
+| Geen schild | 0 | 48% | 56% | 33% | 23% | **40%** |
+| Rond schild | 0 | 46% | 60% | 36% | 24% | **41%** |
+| Parma | 70 | 48% | 64% | 42% | 25% | **44%** |
+| Scutum | 120 | 55% | 64% | 42% | 28% | **47%** |
 
 OK: de balans klopt binnen de grenzen.

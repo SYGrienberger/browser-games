@@ -650,9 +650,13 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   }
   if (strijdniveau(vulAan({})) !== 1) faal("een nieuwe strijder heeft geen strijdniveau 1");
   // xp uit een gevecht: wie raakt krijgt kracht, wie geraakt wordt gezondheid
-  const g = duel(A({ hp: 60, sta: 60, kracht: 3, beh: 3, x: 1 }), tegenStrijder(STAD[0], { x: 7 }));
-  while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
-  const xa = xpVan(g.opzet, g.log, "a");
+  // (opgeteld over drie gevechten: in één gevecht kan hij toevallig alleen snel raken)
+  const xa = {};
+  for (let i = 0; i < 3; i++) {
+    const g = duel(A({ hp: 60, sta: 60, kracht: 3, beh: 3, x: 1 }), tegenStrijder(STAD[0], { x: 7 }));
+    while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
+    for (const [k, v] of Object.entries(xpVan(g.opzet, g.log, "a"))) xa[k] = (xa[k] ?? 0) + v;
+  }
   if (!(xa.kracht > 0) || !(xa.gezondheid > 0)) faal(`xpVan mist kracht of gezondheid: ${JSON.stringify(xa)}`);
   const sterker = vulAan({}); geefXp(sterker, { kracht: XP_VOOR[40], gezondheid: XP_VOOR[40] });
   const w0 = vechtwaarden(vulAan({}), {}), w1 = vechtwaarden(sterker, {});
