@@ -206,7 +206,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   function regelVan(e) {
     const A = naamVan(e.wie), B = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
     switch (e.type) {
-      case "aanval": return e.raak ? `${A} raakt ${B}${zone}: <b>-${e.schade}</b>${e.crit ? " kritiek!" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${B}`;
+      case "aanval": return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${B}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${B}`;
       case "schop": return e.raak ? `${A} schopt ${B}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis`;
       case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;
       case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
@@ -286,14 +286,17 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     if (e.raak && !e.geblokt) {
       d.flits = 1; tween(260, (t) => { d.flits = 1 - t; });
       const vuist = g.s[e.wie].wapen === "geen";
-      S.speel(vuist ? "vuist" : "snee", { vol: e.crit || e.soort === "zwaar" ? 1 : 0.8, toon: e.soort === "zwaar" ? 0.85 : 1 });
+      const schampt = e.graad === "schampt", vol = e.graad === "voltreffer";
+      S.speel(vuist ? "vuist" : "snee", { vol: e.crit || vol || e.soort === "zwaar" ? 1 : schampt ? 0.55 : 0.8, toon: schampt ? 1.2 : e.soort === "zwaar" ? 0.85 : 1 });
       // auw als jij geraakt wordt, een grom als de tegenstander geraakt wordt
       wait(90).then(() => S.speel(benIk(e.doel) ? auw() : "grom", { vol: 0.9, toon: benIk(e.doel) ? 1 : 0.9 + Math.random() * 0.25 }));
-      if (benIk(e.doel)) tril(e.crit || e.soort === "zwaar" ? 120 : 60);
-      fx(d.x, GROND - 185, `-${e.schade}`, e.crit ? "geel" : "rood");
+      if (benIk(e.doel)) tril(e.crit || vol || e.soort === "zwaar" ? 120 : schampt ? 30 : 60);
+      fx(d.x, GROND - 185, `-${e.schade}`, e.crit || vol ? "geel" : "rood");
       if (e.crit) fx(d.x, GROND - 215, "KRITIEK!", "geel");
-      vonken(hx, hy, ["#fff", "#ffd84a", "#ff8a4a"], e.crit ? 22 : 12, e.crit ? 1.6 : 1);
-      if (e.soort === "zwaar" || e.crit) schud();
+      if (vol) fx(d.x, GROND - (e.crit ? 240 : 215), "VOLTREFFER!", "geel");
+      if (schampt) fx(d.x, GROND - 205, "SCHAMPT", "grijs");
+      vonken(hx, hy, schampt ? ["#fff", "#c3cbd4"] : ["#fff", "#ffd84a", "#ff8a4a"], e.crit ? 22 : vol ? 18 : schampt ? 6 : 12, e.crit ? 1.6 : vol ? 1.3 : schampt ? 0.7 : 1);
+      if (e.soort === "zwaar" || e.crit || vol) schud();
       if (e.deuk) deuk(e.doel, e);
       const dx0 = d.x;
       naarPose(d, "raak", 90);
@@ -330,6 +333,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       d.flits = 1; tween(300, (t) => { d.flits = 1 - t; });
       vonken(d.x, GROND - 100, ["#ff8a2a", "#ffd84a", "#c8323c", "#fff"], 18, 1.3);
       fx(d.x, GROND - 185, `-${e.schade}`, e.crit ? "geel" : "rood");
+      if (e.graad === "voltreffer") fx(d.x, GROND - 215, "VOLTREFFER!", "geel");
+      else if (e.graad === "schampt") fx(d.x, GROND - 205, "SCHAMPT", "grijs");
       if (benIk(e.doel)) { S.speel(auw(), { vol: 0.9 }); tril(90); }
       if (e.deuk) deuk(e.doel, e);
       await naarPose(d, "raak", 120);

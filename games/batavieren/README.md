@@ -108,6 +108,10 @@ De voortgang staat in localStorage en (op de achtergrond) op de server. Bij de e
   wambuis vangt dat op). `zit` en `duur` bepalen de slijtage. Kleding beschermt ook een beetje
   (`vast`: slijt niet). Onder de helft en onder een kwart deukt en scheurt pantser zichtbaar
   (`e.deuk`), op 0 valt het eraf (`pantserweg`). Verdoofd: `verdoofd`, de volgende beurt `suf`.
+  Hoe goed een klap raakt (`GRADEN`, `graadVan`) hangt af van hoe ver de worp onder de trefkans
+  blijft: net eronder schampt hij (halve schade, nooit kritiek of verdoving, minder slijtage), ver
+  eronder is het een voltreffer (pantserstuk vangt de helft op, ×1,3 schade), daartussen gewoon
+  raak. De gebeurtenis heeft `graad`: `mis`, `schampt`, `raak` of `voltreffer`.
 - Demo: `?demo&winkel=woud:smid`, `&pantser` (leer en kap aan), `&kapot` (en kapot), `&romein`
   (volle Romeinse uitrusting), `&deuk` (gehavende lorica), `&lang` (lange strijder),
   `&kamp=noviomagus&aankomst` (de aankomst in de stad), `&kist` (een volle inventaris, met een
