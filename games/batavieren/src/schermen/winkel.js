@@ -6,7 +6,7 @@
 // ga("winkel", gebiedId, "smid" | "kleermaker")
 import { isApp } from "../kern/app.js";
 import { el, tween, wait, app } from "../kern/dom.js";
-import { registreer, ga, bijVertrek } from "../kern/schermen.js";
+import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook } from "../kern/podium.js";
 import { PATTERNS } from "../spel/figuur.js";
@@ -17,7 +17,7 @@ import { handel, Nee } from "../kern/handel.js";
 import { schermToetsen } from "../kern/toetsen.js";
 import { GEBIED } from "../data/gebieden.js";
 import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
-import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes } from "../ui/onderdelen.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes, tekstballon } from "../ui/onderdelen.js";
 import { itemStats, strijderStats, historie, soortTekst } from "../ui/stats.js";
 import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
@@ -36,24 +36,20 @@ registreer("winkel", (gebiedId, soort) => {
   const ik = figuur(stage, lookSpeler(), -40, 40);
   ik.canvas.style.zIndex = 3;
   startLoop(() => [npc, ik]);
-  const ballon = el("div", { className: "ballon" });
-  ballon.style.left = `${Math.min(470, Math.max(390, nx))}px`; ballon.style.top = `${Math.max(70, ny - 180 * nk)}px`;
-  stage.append(ballon);
+  const ballon = tekstballon(stage, [nx, Math.max(80, ny - 172 * nk)]);   // boven het hoofd van de verkoper
   const ikX = Math.max(330, nx - 55);                 // naast de toonbank, rechts van het paneel
 
   // wat de verkoper zegt: een ballon en de stem
-  let ballonT, vorigePose = null;
+  let vorigePose = null;
   async function zeg(soortRegel) {
     const t = regel(W.verkoper, soortRegel);
-    ballon.textContent = t; ballon.classList.add("aan"); clearTimeout(ballonT);
+    ballon.zeg(t);
     const pose = { welkom: "borst", niks: "uitpuffen", gekocht: "juich", duur: "verdedig", dag: "juich" }[soortRegel];
     if (vorigePose !== pose) { vorigePose = pose; naarPose(npc, pose, 300).then(() => wait(900)).then(() => { naarPose(npc, "staan", 400); vorigePose = null; }); }
     const klaar = S.zeg(t);
-    ballonT = setTimeout(() => ballon.classList.remove("aan"), 2200 + t.length * 45);
-    klaar.then((ja) => { if (ja) { clearTimeout(ballonT); ballonT = setTimeout(() => ballon.classList.remove("aan"), 900); } });
+    klaar.then((ja) => ja && ballon.stil(900));
     return klaar;
   }
-  bijVertrek(() => clearTimeout(ballonT));
 
   // naar binnen lopen; wie de vorige keer niks kocht, krijgt dat te horen
   const bezoek = save.winkels[W.verkoper] ??= {};

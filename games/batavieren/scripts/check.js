@@ -144,19 +144,16 @@ if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaa
   const d = Object.fromEntries(["gladius", "spatha", "knots", "vleugel", "framea"].map((w) => [w, gem(w)]));
   console.log(`  gemiddelde klap op lorica + galea: ${Object.entries(d).map(([w, v]) => `${w} ${v.toFixed(1)}`).join(", ")}`);
   if (d.vleugel <= d.gladius) faal("een vleugelknots doet tegen lorica niet meer dan een gladius");
-  // pantser houdt 1 of 2 klappen stevig vast en valt er dan af (gemikt op de romp, met een gladius)
+  // pantser slijt en valt er na een paar klappen af: een lorica houdt langer dan leer, en een hamer
+  // (stomp, hoge breek) slaat het veel sneller kapot dan een gladius (gemikt op de romp)
   const raakRomp = (g) => { let n = 0, af = false; for (let i = 0; i < 80 && !af; i++) { g.beurt = "a"; g.s.a.sta = 99; g.s.a.reeks = 0; const ev = doe(g, { type: "normaal", zone: "romp" }); if (ev.some((e) => e.type === "aanval" && e.raak && e.stuk)) n++; af = ev.some((e) => e.type === "pantserweg"); } return [af, n]; };
   {
-    const g = duel(A({ naam: "A", wapen: "gladius", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "leer" } } }, { x: 4 }));
-    const [af, n] = raakRomp(g);
-    if (!af || n !== 1) faal(`leer valt er niet na één klap af (${n})`);
-    if (g.s.b.stukken.some((p) => !p.vast)) faal("afgevallen pantser zit er nog");
-    const g2 = duel(A({ naam: "A", wapen: "gladius", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "lorica" } } }, { x: 4 }));
-    const [af2, n2] = raakRomp(g2);
-    if (!af2 || n2 !== 2) faal(`een lorica houdt geen twee klappen (${n2})`);
-    const g3 = duel(A({ naam: "A", wapen: "hamer", kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: "lorica" } } }, { x: 4 }));
-    const [, n3] = raakRomp(g3);
-    if (n3 !== 1) faal(`een hamer slaat een lorica niet in één keer kapot (${n3})`);
+    const klappen = (wapen, pantser) => { const g = duel(A({ naam: "A", wapen, kracht: 6, beh: 30, x: 3 }), tegenStrijder({ ...legionair, uitrusting: { pantser: { id: pantser } } }, { x: 4 })); const [af, n] = raakRomp(g); if (af && g.s.b.stukken.some((p) => !p.vast)) faal("afgevallen pantser zit er nog"); return af ? n : Infinity; };
+    const leer = klappen("gladius", "leer"), lorica = klappen("gladius", "lorica"), hamer = klappen("hamer", "lorica");
+    console.log(`  klappen tot het eraf ligt: leer ${leer} en lorica ${lorica} met een gladius, lorica ${hamer} met een hamer`);
+    if (!(leer < Infinity && lorica < Infinity)) faal("pantser valt er met een gladius nooit af");
+    if (!(lorica > leer)) faal("een lorica houdt niet langer dan leer");
+    if (!(hamer * 2 <= lorica)) faal("een hamer slaat een lorica niet veel sneller kapot dan een gladius");
   }
   // na het gevecht is alles weer heel: er is geen slijtage meer
   {
@@ -650,9 +647,13 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   }
   if (strijdniveau(vulAan({})) !== 1) faal("een nieuwe strijder heeft geen strijdniveau 1");
   // xp uit een gevecht: wie raakt krijgt kracht, wie geraakt wordt gezondheid
-  const g = duel(A({ hp: 60, sta: 60, kracht: 3, beh: 3, x: 1 }), tegenStrijder(STAD[0], { x: 7 }));
-  while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
-  const xa = xpVan(g.opzet, g.log, "a");
+  // (opgeteld over drie gevechten: in één gevecht kan hij toevallig alleen snel raken)
+  const xa = {};
+  for (let i = 0; i < 3; i++) {
+    const g = duel(A({ hp: 60, sta: 60, kracht: 3, beh: 3, x: 1 }), tegenStrijder(STAD[0], { x: 7 }));
+    while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
+    for (const [k, v] of Object.entries(xpVan(g.opzet, g.log, "a"))) xa[k] = (xa[k] ?? 0) + v;
+  }
   if (!(xa.kracht > 0) || !(xa.gezondheid > 0)) faal(`xpVan mist kracht of gezondheid: ${JSON.stringify(xa)}`);
   const sterker = vulAan({}); geefXp(sterker, { kracht: XP_VOOR[40], gezondheid: XP_VOOR[40] });
   const w0 = vechtwaarden(vulAan({}), {}), w1 = vechtwaarden(sterker, {});
@@ -728,6 +729,12 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (simuleer(z({ T: 2 }), z({}), 1000).winA < 0.56) faal("balans: een tier beter spul moet vaker winnen");
   if (simuleer(z({ level: 15 }), z({}), 1000).winA < 0.6) faal("balans: 10 levels hoger moet vaker winnen");
   for (const [k, rij] of Object.entries(SPULLEN)) if (rij.length !== 10 || rij.some((r) => r.length !== 3)) faal(`spullen: ${k} heeft niet 10 gebieden × 3 stukken`);
+}
+// de balansstempel: zijn wapens, pantser, items of gevechtsregels veranderd sinds de laatste balansrun?
+{
+  const { vingerafdruk, leesStempel } = await import("./balans/stempel.js");
+  const st = leesStempel(), nu = await vingerafdruk();
+  if (st?.vingerafdruk !== nu) faal("balans: wapens, pantser, items of gevechtsregels zijn veranderd sinds de laatste balansrun. Draai `npm run balans` (docs/balans/README.md) en commit docs/balans/");
 }
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

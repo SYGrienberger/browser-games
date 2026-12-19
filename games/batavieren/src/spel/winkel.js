@@ -60,7 +60,7 @@ export function lookUitrusting(save, aan = heelAan(save), schade) {
 }
 export { verfVan };
 
-// ---- pantser: houdt per gevecht 1 of 2 klappen stevig tegen en is daarna weer heel (geen slijtage,
+// ---- pantser: slijt in een gevecht (stevigheid, zie PANTSER in regels.js) en is daarna weer heel (geen slijtage,
 // geen smid nodig). ref = uid uit aan.
 export const beschermtVan = (id) => PANTSER[ITEM[id]?.look.id];                  // ook kleding
 // Wat je aan hebt (een kopie, om in te passen).

@@ -171,3 +171,61 @@ export function bordje(stage, tekst, [x, y], onclick, { icoon: ic, toets = null 
   if (ic) { b.append(icoon(ic, 2)); b.title = tekst; b.setAttribute("aria-label", tekst); } else b.textContent = tekst;
   b.style.left = `${x}px`; b.style.top = `${y}px`; stage.append(b); return metToets(b, toets);
 }
+
+// Een tekstballon boven iemand die praat (de verkoper …). punt [x, y]: waar het staartje naar wijst,
+// in podiumpixels. De ballon blijft binnen het podium en schuift opzij voor een open zijpaneel, zodat
+// je de tekst altijd helemaal leest. zeg(tekst, ms) toont hem een tijdje; stil() haalt hem weg.
+export function tekstballon(stage, [x, y], { breed = 220 } = {}) {
+  const b = el("div", { className: "ballon" });
+  stage.append(b);
+  let t = 0;
+  bijVertrek(() => clearTimeout(t));
+  function plaats() {
+    const S = stage.getBoundingClientRect(), k = S.width / 640 || 1;
+    // een paneel dat links over het podium ligt (computer): de ballon komt ernaast
+    let min = 6;
+    for (const p of document.querySelectorAll(".zijpaneel.links")) {
+      const r = p.getBoundingClientRect();
+      if (r.width && r.left <= S.left + 40 && r.top < S.bottom && r.bottom > S.top && r.right < S.right - 120) min = Math.max(min, (r.right - S.left) / k + 8);
+    }
+    b.style.maxWidth = `${Math.min(breed, 634 - min)}px`;
+    const w = b.offsetWidth, h = b.offsetHeight;
+    const links = Math.max(min, Math.min(634 - w, x - w / 2));
+    b.style.left = `${links}px`; b.style.top = `${Math.max(4, y - h - 9)}px`;
+    b.style.setProperty("--staart", `${Math.max(12, Math.min(w - 12, x - links))}px`);
+  }
+  return {
+    el: b,
+    zeg(tekst, ms = 2200 + tekst.length * 45) {
+      b.textContent = tekst; b.classList.add("aan"); plaats();
+      clearTimeout(t); t = setTimeout(() => b.classList.remove("aan"), ms);
+    },
+    stil(ms = 0) { clearTimeout(t); t = setTimeout(() => b.classList.remove("aan"), ms); },
+  };
+}
+
+// Het eindscherm van een gevecht: een kaart midden op het podium met de titel, wat je kreeg (één
+// regel per stukje, gescheiden door " · "), chips (bv. de xp) en de knoppen [tekst, actie, hoofd?, toets?].
+// Staand (telefoon) staan de knoppen in het pult eronder; CSS verbergt ze dan hier.
+// vermijd: elementen op het podium (bv. de schaduwen van de strijders) waar de kaart niet overheen
+// mag; hij kiest dan het midden, links of rechts, waar hij het minst bedekt.
+export function uitslagpaneel(stage, { titel = "", sub = "", chips = null, knoppen = [], goed = true, vermijd = [] } = {}) {
+  stage.querySelector(":scope > .uitslag")?.remove();
+  const p = el("div", { className: `uitslag${goed ? "" : " slecht"}` },
+    titel ? el("b", { className: "utitel", textContent: titel }) : null,
+    sub ? el("p", { className: "usub", innerHTML: sub.split(" · ").map((s) => `<span>${s}</span>`).join("") }) : null,
+    chips,
+    knoppen.length ? el("div", { className: "uknoppen" }, ...knoppen.map(([tekst, actie, hoofd, toets]) =>
+      metToets(el("button", { className: hoofd ? "hoofd" : "", textContent: tekst, onclick: actie }), toets))) : null);
+  for (const t of ["click", "pointerdown"]) p.addEventListener(t, (e) => e.stopPropagation());
+  stage.append(p);
+  if (vermijd.length && !document.documentElement.classList.contains("staand")) {
+    const S = stage.getBoundingClientRect(), k = S.width / 640 || 1, w = p.offsetWidth;
+    // waar ze staan, in podiumpixels, met wat ruimte voor armen en wapens (of wie er languit ligt)
+    const plekken = vermijd.map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => (r.left + r.width / 2 - S.left) / k);
+    const bedekt = (l) => plekken.reduce((n, x) => n + Math.max(0, Math.min(l + w, x + 48) - Math.max(l, x - 48)), 0);
+    const [beste] = [(640 - w) / 2, 8, 632 - w].map((l) => [l, bedekt(l)]).sort((a, b) => a[1] - b[1]);
+    p.style.left = `${beste[0]}px`; p.classList.add("opzij");
+  }
+  return { el: p, weg: () => p.remove() };
+}

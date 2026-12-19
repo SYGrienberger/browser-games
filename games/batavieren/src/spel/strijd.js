@@ -15,9 +15,11 @@
 //   uitdagen   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
 //   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
+//   zwak (in de armen geraakt)   mank (in de benen geraakt)
 //
 // Een actie mag ook een zone hebben (hoofd, romp, armen, benen: ZONES in regels.js): daar mik je op.
-// Pantser vangt een klap daar stevig op, maar maar één of twee keer; daarna ligt het eraf.
+// Pantser vangt een klap daar stevig op, maar maar één of twee keer; daarna ligt het eraf. Elke zone
+// doet ook iets eigens (verdoven, zwak, mank: zie ZONES); zwak en mank duren tot na zijn volgende beurt.
 // Verdedigen geeft alleen uithouding (ADEM) als niemand je raakt voor je weer aan de beurt bent.
 // Ritme (RITME): drie treffers op rij en je volgende aanval is een combo (telt als zwaar); afwisselen
 // tussen snel, normaal en zwaar geeft wat trefkans, steeds hetzelfde verveelt het publiek.
@@ -37,7 +39,7 @@
 // Een nieuwe actie: een regel in opties() (wanneer mag het) en een tak in ACTIES (wat doet het);
 // de HUD (ui/hud.js, ui/pult.js) laat hem zien. Iets dat maar sommige strijders kunnen, is een
 // vaardigheid (vaardigheden.js): die hoeft hier niet bij.
-import { BAAN, AANVALLEN, REN, SCHOP, GRADEN, ZONES, BREEKT, graadVan, raaktStuk, kiesZone, vangtOp } from "./regels.js";
+import { BAAN, AANVALLEN, REN, SCHOP, GRADEN, ZONES, ZWAK, MANK, graadVan, raaktStuk, kiesZone, vangtOp, dekkingTegen } from "./regels.js";
 import { VAARDIGHEDEN, bereikVan } from "./vaardigheden.js";
 import { haak } from "./mods.js";
 import { kenmerkenVan, kostVan, kansErbij, schadeMaal } from "./kenmerken.js";
@@ -135,7 +137,7 @@ export function schopkans(g, ik, hij) {
   return clamp(SCHOP.kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, ["schop"]) + bijKans(ik, hij) - (ik.sta < ik.maxSta * 0.2 ? 0.1 : 0), 0.2, 0.95);
 }
 // wat missers opleveren: jouw focus, en de ander die open staat
-const bijKans = (ik, hij) => (ik.focus ?? 0) * FOCUS.kans + (hij.open ? OPEN.kans : 0);
+const bijKans = (ik, hij) => (ik.focus ?? 0) * FOCUS.kans + (hij.open ? OPEN.kans : 0) + (hij.mank ? MANK : 0);
 const meerFocus = (ik) => { ik.focus = Math.min(FOCUS.max, (ik.focus ?? 0) + 1); return ik.focus; };
 
 // ---- wat mag er?
@@ -147,11 +149,13 @@ export function opties(g, id, doel, zone = null) {
   const bereik = d <= ik.W.bereik, k = (type, basis) => kostVan(ik, type, basis);
   o.vooruit = { mag: voor > 0 && ik.sta >= k("vooruit", LOOP), kost: k("vooruit", LOOP), waarom: voor <= 0 ? "Je staat er al tegenaan" : "Te moe" };
   o.terug = { mag: achter > 0 && ik.sta >= k("terug", LOOP), kost: k("terug", LOOP), waarom: achter ? "Te moe" : "Je staat tegen de muur" };
-  o.renvooruit = { mag: voor > 1 && ik.sta >= k("renvooruit", REN.kost), kost: k("renvooruit", REN.kost), waarom: voor <= 1 ? "Te dichtbij om te rennen" : "Te moe" };
-  o.renterug = { mag: achter > 1 && ik.sta >= k("renterug", REN.kost), kost: k("renterug", REN.kost), waarom: achter > 1 ? "Te moe" : "Geen ruimte" };
+  o.renvooruit = { mag: !ik.mank && voor > 1 && ik.sta >= k("renvooruit", REN.kost), kost: k("renvooruit", REN.kost), waarom: ik.mank ? "Mank" : voor <= 1 ? "Te dichtbij om te rennen" : "Te moe" };
+  o.renterug = { mag: !ik.mank && achter > 1 && ik.sta >= k("renterug", REN.kost), kost: k("renterug", REN.kost), waarom: ik.mank ? "Mank" : achter > 1 ? "Te moe" : "Geen ruimte" };
   o.schop = { mag: !!hij && d === 1 && ik.sta >= k("schop", SCHOP.kost), kost: k("schop", SCHOP.kost), waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
   for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s, zone) : 0, combo: (ik.reeks ?? 0) >= RITME.combo };
   o.verdedig = { mag: true }; o.uitdagen = { mag: true }; o.rust = { mag: true };
+  // hoeveel zijn pantser per zone tegenhoudt van jouw wapen (de mikrij laat het zien)
+  o.dekking = hij ? dekkingTegen(hij.stukken, ik.W) : null;
   for (const n of ik.niet ?? []) if (o[n]) o[n] = { mag: false, waarom: "Kan dit niet" };
   // vaardigheden: genoeg uithouding, niet aan het afkoelen, en het doelwit dichtbij genoeg
   for (const v of ik.vaardigheden ?? []) {
@@ -199,6 +203,8 @@ export function doe(g, actie) {
   // treffers op rij (een combo): een misser breekt de reeks, lopen of verdedigen niet
   if (g.missers) ik.reeks = 0; else if (g.treffers) ik.reeks = (ik.reeks ?? 0) + 1;
   delete g.mik; delete g.treffers; delete g.missers;
+  // zwak of mank van een eerdere klap: na deze beurt is het over (wat in deze beurt gebeurde, blijft)
+  for (const k of ["zwak", "mank"]) if (ik[k] != null && ik[k] < g.log.length) delete ik[k];
   plan(g, ik);
   if (!g.klaar) volgende(g);
   return ev;
@@ -287,10 +293,13 @@ function klap(g, ik, hij, ev, o) {
   e.zone = mik ?? kiesZone(R);
   if (mik) e.gemikt = true;
   const st = raaktStuk(hij.stukken, e.zone, W, R);
-  s -= hij.pantser + (st ? vangtOp(st, W, 1 / (hij.slijt ?? 1)) * (G?.pantser ?? 1) : 0);
   s *= ZONES[e.zone].maal;
+  const ruw = s;                                          // wat er op het pantser terechtkomt (slijtage)
+  // het stuk houdt een deel tegen (een voltreffer gaat er half doorheen), dan de vaste pantserwaarde
+  s = s * (1 - (st ? vangtOp(st, W) * (G?.pantser ?? 1) : 0)) - hij.pantser;
   s *= (1 + 0.3 * Math.max(0, gunst(g, ik))) * (G?.maal ?? 1);
   if (e.open) s *= OPEN.schade;
+  if (ik.zwak != null) { s *= ZWAK; e.zwak = true; }        // in de armen geraakt: slapper
   // een schampende klap is nooit kritiek (een volle meter wacht dan op de volgende echte treffer)
   let volMeter = false;
   if (graad !== "schampt" && gunst(g, ik) >= 1) { e.crit = volMeter = true; g.publiek = teken(ik) * 50; }
@@ -305,10 +314,13 @@ function klap(g, ik, hij, ev, o) {
   const naVerlies = [];
   verlies(g, hij, e.schade, naVerlies);
   if (st && !st.vast) {
-    // pantser vangt maar 1 of 2 klappen op; knotsen, hamers, bijlen en voltreffers slaan het meteen stuk
+    // pantser slijt: ruwe schade × breek (knotsen en hamers het hardst; pantserdracht: hij.slijt).
+    // Zakt het onder de helft of onder een kwart, dan deukt het zichtbaar.
     e.stuk = st.id;
-    st.over = Math.max(0, st.over - (W.breek * (o.breek ?? 1) >= BREEKT || graad === "voltreffer" ? 2 : 1));
-    if (st.over > 0) e.deuk = { id: st.id, plek: st.plek, naam: st.naam, over: st.over / st.houdt };
+    const voor = st.over / st.houdt;
+    st.over = Math.max(0, st.over - ruw * W.breek * (o.breek ?? 1) * (G?.slijt ?? 1) * (hij.slijt ?? 1));
+    const na = st.over / st.houdt;
+    if (na > 0 && ((voor > 0.5 && na <= 0.5) || (voor > 0.25 && na <= 0.25))) e.deuk = { id: st.id, plek: st.plek, naam: st.naam, over: na };
   }
   ev.push(e, ...naVerlies);
   if (st && !st.vast && st.over <= 0) {
@@ -316,9 +328,13 @@ function klap(g, ik, hij, ev, o) {
     ev.push({ type: "pantserweg", wie: hij.id, plek: st.plek, id: st.id, naam: st.naam });
     schuifPubliek(g, ik, 8, ev, `${hij.naam} verliest zijn ${st.naam.toLowerCase()}!`);
   }
-  if (!e.geblokt && graad !== "schampt" && hij.hp > 0 && R() < W.verdoof * (o.verdoof ?? (zwaar ? 1.5 : 1))) {
+  // wat de plek doet (ZONES): een groot monster, zoals een draak, merkt daar niets van
+  const klein = (hij.grootte ?? 1) === 1, Z = klein ? ZONES[e.zone] : {}, echt = !e.geblokt && graad !== "schampt" && hij.hp > 0;
+  if (echt && R() < W.verdoof * (o.verdoof ?? (zwaar ? 1.5 : 1)) + (Z.verdoof ?? 0)) {
     hij.verdoofd = true; ev.push({ type: "verdoofd", wie: hij.id });
   }
+  // armen: zijn volgende klap is slapper; benen: hij rent niet en is makkelijker te raken
+  for (const k of ["zwak", "mank"]) if (echt && Z[k] && hij[k] == null) { hij[k] = g.log.length; ev.push({ type: k, wie: hij.id }); }
   if (volMeter) ev.push({ type: "publiek", publiek: g.publiek, delta: 0, tekst: "Kritieke treffer! Het publiek ontploft!" });
   else if (e.crit) schuifPubliek(g, ik, Math.round(e.schade * 1.6) + 10, ev, "Kritieke treffer! Het publiek ontploft!");
   else if (e.geblokt) schuifPubliek(g, hij, 4, ev, `${hij.naam} vangt de klap op!`);

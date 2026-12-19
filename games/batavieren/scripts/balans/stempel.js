@@ -1,0 +1,27 @@
+// De balansstempel: een vingerafdruk van alle getallen die de balans bepalen. `npm run balans`
+// zet hem (docs/balans/stempel.json) als alle controles slagen; scripts/check.js weigert als de
+// getallen sindsdien veranderd zijn. Zo gaat geen wijziging aan wapens of pantser live zonder balansrun.
+import fs from "node:fs";
+import crypto from "node:crypto";
+
+export const STEMPEL = new URL("../../docs/balans/stempel.json", import.meta.url);
+
+// alles wat geen functie is: de data van een module
+const data = (mod) => Object.fromEntries(Object.entries(mod).filter(([, v]) => typeof v !== "function"));
+// alleen de velden van een item die in een gevecht meetellen (naam en tekst niet)
+const VELDEN = ["id", "slot", "prijs", "eis", "bonus", "blok", "aanpassingen", "zwaar", "look", "mods", "niveau"];
+
+export async function vingerafdruk() {
+  const [regels, strijd, ai, model, items, spullen] = await Promise.all([
+    import("../../src/spel/regels.js"), import("../../src/spel/strijd.js"), import("../../src/spel/ai.js"),
+    import("../../src/spel/balans.js"), import("../../src/data/items.js"), import("../../src/data/spullen.js"),
+  ]);
+  const invoer = {
+    regels: data(regels), strijd: data(strijd), ai: data(ai), model: data(model), spullen: spullen.SPULLEN,
+    items: items.ITEMS.map((i) => Object.fromEntries(VELDEN.filter((k) => k in i).map((k) => [k, i[k]]))),
+  };
+  return crypto.createHash("sha256").update(JSON.stringify(invoer)).digest("hex").slice(0, 16);
+}
+
+export const leesStempel = () => (fs.existsSync(STEMPEL) ? JSON.parse(fs.readFileSync(STEMPEL, "utf8")) : null);
+export const zetStempel = (inhoud) => fs.writeFileSync(STEMPEL, JSON.stringify(inhoud, null, 2) + "\n");

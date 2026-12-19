@@ -1,7 +1,7 @@
 // Alle getallen in beeld: van een item (winkel) en van je strijder (strijderscherm, winkel).
 // Een nieuwe stat? Zet hem in WAPENS/PANTSER (spel/regels.js) en voeg hier één regel toe.
 import { el } from "../kern/dom.js";
-import { WAPENS, ZONES, SOORTEN, TANK, BREEKT, bescherming, beschermingPerZone, vaardighedenVan } from "../spel/regels.js";
+import { WAPENS, ZONES, SOORTEN, MAX_WEER, bescherming, beschermingPerZone, vaardighedenVan } from "../spel/regels.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { vechtwaarden, heelAan } from "../spel/winkel.js";
 import { SKILLS, levels, totaalLevel, strijdniveau } from "../spel/skills.js";
@@ -14,8 +14,6 @@ export const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh:
 export const pct = (v) => `${Math.round(v * 100)}%`;
 const CAT = { speer: "speer", zwaard: "zwaard", knots: "knots", bijl: "bijl", vuist: "vuisten" };
 export const bonusTekst = (b = {}) => Object.entries(b).map(([k, v]) => `${v > 0 ? "+" : "−"}${Math.abs(v)} ${STATNAAM[k]}`).join(" · ");
-// hoe vol een balkje is: de hoogste weerstand die er ongeveer is, per schadesoort
-const WEER_MAX = { snij: 6, doorboor: 5.5, stomp: 3.5, vuur: 2 };
 const delenTekst = (delen) => Object.entries(delen).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${SOORTEN[k]?.kort.toLowerCase() ?? k} ${pct(v)}`).join(" · ");
 const zonesTekst = (dekt) => Object.entries(dekt).map(([z, v]) => `${ZONES[z].naam.toLowerCase()} ${pct(v)}`).join(", ");
 
@@ -27,7 +25,7 @@ export function wapenRijen(W) {
     ...vaardighedenVan(W).map((id) => VAARDIGHEDEN[id]).filter(Boolean).map((V) => el("div", { className: "ibonus vaardig", title: V.uitleg }, icoon(V.icoon ?? "bliksem", 1.5), el("span", { textContent: `${V.naam}: ${V.uitleg}` }))),
     ...Object.entries(SOORTEN).filter(([k]) => W.delen[k]).map(([k, S]) => balk(S.naam, W.delen[k], pct(W.delen[k]), `Deel van de klap: ${S.uitleg}`)),
     balk("Door pantser", W.door, pct(W.door), "Welk deel van het pantser van de ander niet telt."),
-    balk("Pantser breken", W.breek / 6, W.breek >= BREEKT ? "in één klap" : `${W.breek}`, `Vanaf ${BREEKT} slaat een treffer pantser in één keer kapot (anders kost elke treffer het pantser één klap).`),
+    balk("Pantser breken", W.breek / 2.8, `×${String(W.breek).replace(".", ",")}`, "Hoe hard een treffer het pantser van de ander sloopt (× de schade, van zijn stevigheid af)."),
     balk("Door schild", W.schild / 0.5, pct(W.schild), "Hoeveel van een blok het wapen alsnog doorslaat."),
     balk("Kritiek", W.krit / 0.2, pct(W.krit), "Kans op een kritieke treffer (×1,6)."),
     balk("Verdoven", W.verdoof / 0.2, pct(W.verdoof), "Kans dat de ander een beurt overslaat."),
@@ -37,9 +35,9 @@ export function wapenRijen(W) {
 export function pantserRijen(P) {
   const r = [el("div", { className: "skop", textContent: `Dekt ${zonesTekst(P.dekt)}` }),
     // bijzondere soorten (vuur) alleen als het er iets tegen doet
-    ...Object.entries(SOORTEN).filter(([k, S]) => !S.bijzonder || P.weer[k] > 0).map(([k, S]) => balk(`Tegen ${S.kort.toLowerCase()}`, (P.weer[k] ?? 0) / (WEER_MAX[k] ?? 6), `−${Math.round((P.weer[k] ?? 0) * (P.vast ? 1 : TANK) * 10) / 10}`, `Zoveel minder schade van een klap die erop valt, als die helemaal ${S.naam.toLowerCase()} is.`))];
+    ...Object.entries(SOORTEN).filter(([k, S]) => !S.bijzonder || P.weer[k] > 0).map(([k, S]) => balk(`Tegen ${S.kort.toLowerCase()}`, Math.min(MAX_WEER, P.weer[k] ?? 0) / MAX_WEER, pct(Math.min(MAX_WEER, P.weer[k] ?? 0)), `Zoveel procent van een klap die ${S.naam.toLowerCase()} is, houdt het tegen (op de plekken die het dekt).`))];
   if (P.vast) r.push(el("div", { className: "ibonus sier", textContent: "Kleding: houdt altijd een beetje tegen" }));
-  else r.push(balk("Houdt", (P.houdt ?? 1) / 2, `${P.houdt ?? 1} ${(P.houdt ?? 1) === 1 ? "klap" : "klappen"}`, `Vangt per gevecht zoveel klappen stevig op (×${TANK}), daarna ligt het eraf. Na het gevecht is het weer heel.`));
+  else r.push(balk("Stevigheid", P.houdt / 60, `${P.houdt}`, "Elke treffer haalt er schade × het breken van het wapen af; op 0 ligt het eraf. Na het gevecht is het weer heel."));
   return r;
 }
 
@@ -67,13 +65,13 @@ export const soortTekst = (x) => { const it = itemVan(x), w = waarden(x); return
 const STATICOON = { hp: "hart", sta: "bliksem", kracht: "vuist", beh: "voet", charisma: "blij" };
 export function kernWaarde(x) {
   const it = itemVan(x), w = waarden(x), r = (v) => Math.round(v * 10) / 10;
-  const gem = (P) => r(Object.values(P.weer).reduce((a, b) => a + b, 0) / Object.keys(P.weer).length);
+  const gem = (P) => pct(["snij", "doorboor", "stomp"].reduce((a, k) => a + (P.weer[k] ?? 0), 0) / 3);
   if (w.wapen) return { icoon: "zwaard", tekst: `${w.wapen.schade[0]}-${w.wapen.schade[1]}`, uitleg: "schade" };
   if (it.slot === "schild" && !isLeeg(it.id)) return { icoon: "schild", tekst: pct(1 - w.blok), uitleg: "blokt" };
-  if (w.pantser && !w.pantser.vast) return { icoon: "pantser", tekst: `${gem(w.pantser)}`, uitleg: "gemiddelde weerstand" };
+  if (w.pantser && !w.pantser.vast) return { icoon: "pantser", tekst: `${gem(w.pantser)}`, uitleg: "gemiddelde bescherming" };
   const [k, v] = Object.entries(w.bonus)[0] ?? [];
   if (k) return { icoon: STATICOON[k], tekst: `${v > 0 ? "+" : ""}${v}`, uitleg: STATNAAM[k] };
-  if (w.pantser) return { icoon: "pantser", tekst: `${gem(w.pantser)}`, uitleg: "gemiddelde weerstand" };
+  if (w.pantser) return { icoon: "pantser", tekst: `${gem(w.pantser)}`, uitleg: "gemiddelde bescherming" };
   return null;
 }
 
@@ -105,8 +103,8 @@ export function strijderStats(save, { aan = heelAan(save), straks = null } = {})
       rij("Kritiek", W0.krit, W.krit, pct), rij("Verdoven", W0.verdoof, W.verdoof, pct)),
     sectie("Verdediging",
       rij("Schild blokt", nu.blok, na.blok, (v) => pct(1 - v), true),
-      ...Object.entries(SOORTEN).filter(([k, S]) => !S.bijzonder || b0[k] > 0 || b1[k] > 0).map(([k, S]) => rij(`Gem. tegen ${S.kort.toLowerCase()}`, b0[k], b1[k], (v) => `−${v}`, false, `Gemiddeld minder schade per klap die helemaal ${S.naam.toLowerCase()} is, over je hele lichaam`)),
-      ...Object.entries(ZONES).map(([z, Z]) => rij(`${Z.naam} (${pct(Z.kans)} van de klappen)`, 0, 0, () => Object.keys(SOORTEN).map((k) => `−${zones[z][k]}`).join(" / "), false, `Tegen ${Object.values(SOORTEN).map((S) => S.kort.toLowerCase()).join(" / ")}`))));
+      ...Object.entries(SOORTEN).filter(([k, S]) => !S.bijzonder || b0[k] > 0 || b1[k] > 0).map(([k, S]) => rij(`Gem. tegen ${S.kort.toLowerCase()}`, b0[k], b1[k], (v) => `${v}%`, false, `Gemiddeld zoveel procent minder schade per klap die helemaal ${S.naam.toLowerCase()} is, over je hele lichaam`)),
+      ...Object.entries(ZONES).map(([z, Z]) => rij(`${Z.naam} (${pct(Z.kans)} van de klappen)`, 0, 0, () => Object.keys(SOORTEN).map((k) => `${zones[z][k]}%`).join(" / "), false, `Tegen ${Object.values(SOORTEN).map((S) => S.kort.toLowerCase()).join(" / ")}`))));
 }
 
 // Je uitrusting stuk voor stuk, met hoe heel het nog is.
@@ -123,7 +121,7 @@ export function korteStats(x) {
   const it = itemVan(x), w = waarden(x);
   if (w.wapen) return el("small", { textContent: `${w.wapen.schade.join("–")} schade · ${delenTekst(w.wapen.delen)} · ${w.wapen.bereik === 2 ? "lang" : "kort"}` });
   if (it.slot === "schild") return el("small", { textContent: `blokt ${pct(1 - w.blok)}` });
-  if (w.pantser && !w.pantser.vast) return el("small", { textContent: `pantser · houdt ${w.pantser.houdt ?? 1} · dekt ${zonesTekst(w.pantser.dekt)}` });
+  if (w.pantser && !w.pantser.vast) return el("small", { textContent: `pantser · stevigheid ${w.pantser.houdt} · dekt ${zonesTekst(w.pantser.dekt)}` });
   return el("small", { textContent: w.pantser ? `kleding · dekt ${zonesTekst(w.pantser.dekt)}` : bonusTekst(w.bonus) || "voor de sier" });
 }
 

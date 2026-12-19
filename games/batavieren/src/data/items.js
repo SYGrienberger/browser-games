@@ -33,8 +33,8 @@ export const ITEMS = [
   // ---- smid: schilden
   { id: "geen-schild", slot: "schild", tab: "schild", winkel: "smid", waar: WN, naam: "Geen schild", prijs: 0, look: { id: "geen" }, blok: 0.75, bonus: { beh: 1 }, tekst: "Lichter en wendbaarder, maar blokken doet pijn.", aanpassingen: [{ kenmerk: "snel", kans: 0.04 }] },
   { id: "rond", slot: "schild", tab: "schild", winkel: "smid", waar: WN, naam: "Rond schild", prijs: 0, look: { id: "rond" }, blok: 0.45, kleur: "schild", tekst: "Lindehout met een ijzeren knop. Blokt de helft." },
-  { id: "parma", slot: "schild", tab: "schild", winkel: "smid", waar: N, naam: "Parma", prijs: 70, eis: { verdediging: 4 }, look: { id: "parma" }, blok: 0.38, kleur: "schild", tekst: "Klein rond schild met een ijzeren rand." },
-  { id: "scutum", slot: "schild", tab: "schild", winkel: "smid", waar: N, naam: "Scutum", prijs: 120, eis: { verdediging: 10 }, look: { id: "scutum" }, blok: 0.28, bonus: { beh: -1 }, kleur: "schild", tekst: "Groot Romeins schild: blokt bijna alles, maar is zwaar.", aanpassingen: [{ kenmerk: "ren", kost: 1.25 }] },
+  { id: "parma", slot: "schild", tab: "schild", winkel: "smid", waar: N, naam: "Parma", prijs: 70, eis: { verdediging: 4 }, look: { id: "parma" }, blok: 0.38, bonus: { hp: 4 }, kleur: "schild", tekst: "Klein rond schild met een ijzeren rand." },
+  { id: "scutum", slot: "schild", tab: "schild", winkel: "smid", waar: N, naam: "Scutum", prijs: 120, eis: { verdediging: 10 }, look: { id: "scutum" }, blok: 0.28, bonus: { hp: 8 }, kleur: "schild", tekst: "Groot Romeins schild: blokt bijna alles en dekt je hele lijf, maar is zwaar.", aanpassingen: [{ kenmerk: "ren", kost: 1.1 }] },
   // ---- smid: pantser en helmen (bescherming: zie PANTSER in spel/regels.js)
   { id: "geen-pantser", slot: "pantser", tab: "pantser", winkel: "smid", waar: WN, naam: "Geen pantser", prijs: 0, look: { id: "geen" } },
   { id: "leer", slot: "pantser", tab: "pantser", winkel: "smid", waar: WN, naam: "Leren borststuk", prijs: 60, look: { id: "leer" }, tekst: "Gehard leer met klinknagels." },

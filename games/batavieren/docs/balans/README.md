@@ -1,0 +1,64 @@
+# ⚖ Balans: werkwijze
+
+**Elke wijziging aan wapens, pantser, schilden, items of gevechtsregels gaat door de balansrun.** `scripts/check.js` (en dus CI en de deploy) weigert zolang de getallen veranderd zijn sinds de laatste geslaagde run.
+
+## Na een wijziging
+
+1. **Pas de getallen aan.**
+
+   | Je verandert | Bestand |
+   |---|---|
+   | Een wapen, pantser of kleding in het spel | `WAPENS` / `PANTSER` in `src/spel/regels.js` |
+   | Prijs, eis, bonus, blok of aanpassingen van een item | `ITEMS` in `src/data/items.js` |
+   | Regels van het gevecht (zones, graden, ren, schop, AI) | `src/spel/regels.js`, `strijd.js`, `ai.js` |
+   | Het model en de spullen van gebied 1–10 | `src/spel/balans.js`, `src/data/spullen.js` |
+
+2. **Snel proberen** (schrijft niets, ±15 s):
+
+   ```bash
+   node games/batavieren/scripts/balans.js --snel
+   ```
+
+3. **Volle run** (±30 s):
+
+   ```bash
+   npm run balans
+   ```
+
+   Groen: `docs/balans/rapport.md`, `spullen.md` en `stempel.json` zijn bijgewerkt. Rood: lees de ✗-regels, pas aan, terug naar 2. Bij rood komt er geen stempel.
+
+4. **Lees de diff van `rapport.md`**: die laat zien wat je wijziging met elke winstkans deed. Klopt dat met wat je bedoelde?
+
+5. **Commit `docs/balans/` mee** met je wijziging.
+
+## Wat er gecontroleerd wordt
+
+| Hoofdstuk in het rapport | Rekent met | Grens |
+|---|---|---|
+| 1 · Klap per wapen en borststuk | model | – (overzicht) |
+| 2 · Iedereen tegen iedereen | model | elk wapen 42–58%, elke pantserset 44–56%, geen paar boven 85%, counters ≥ 5% |
+| 3 · Tactiek | model | afwisselen verslaat steeds hetzelfde; slim verslaat alles |
+| 4 · Uithouding | model | – (overzicht) |
+| 5 · Tier en level | model | tier hoger 58–80%, 10 levels hoger 55–90%, in elk gebied |
+| 6 · Spullen in het spel | **echte motor** | duurder ≥ goedkoper − 5% (zelfde slot, ≥ 20 sestertii verschil), niets boven 62%; elke pantserset ≥ 8% beter dan niets, metaal ≥ 10% beter tegen zwaarden dan tegen knotsen, gewatteerd andersom (die pantsermeting met 4× zoveel gevechten: het zijn verschillen van verschillen) |
+
+Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
+
+## Bekende afwijkingen
+
+Een afwijking in hoofdstuk 6 die je (nog) niet oplost, zet je met een reden in `scripts/balans/bekend.js`: die laat de run niet falen, **een nieuwe afwijking wel**. Nu staat er niets in. Los je er een op, dan meldt de run `ℹ … haal hem weg`.
+
+## Opties
+
+| Commando | Doet |
+|---|---|
+| `npm run balans` | Alles, schrijft rapporten en stempel |
+| `… balans.js --snel` | Minder duels, schrijft niets |
+| `… balans.js --tier 7` | Het rapport voor een ander gebied, schrijft niets |
+| `… balans.js --spullen` | Alleen de tabel met alle spullen per gebied |
+
+## Hoe de stempel werkt
+
+`scripts/balans/stempel.js` maakt een vingerafdruk van alle data die de balans bepaalt: de exports van `regels.js`, `strijd.js`, `ai.js` en `balans.js` (zonder functies), de gevechtsvelden van `ITEMS` (geen namen of teksten) en `SPULLEN`. Een tekst of comment aanpassen vraagt dus geen nieuwe run; een getal wel.
+
+Verander je de **code** van de motor (een functie in `strijd.js` of `ai.js`), dan ziet de vingerafdruk dat niet: draai `npm run balans` dan zelf.

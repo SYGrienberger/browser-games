@@ -118,7 +118,7 @@ export function waarden(x) {
   const n = Math.min(MAX_NIVEAU, x.niveau ?? 0);
   if (n) {
     if (w.wapen) w.wapen.schade = w.wapen.schade.map((v) => Math.round(v * (1 + 0.08 * n)));
-    if (w.pantser) { for (const k in w.pantser.weer) w.pantser.weer[k] = Math.round(w.pantser.weer[k] * (1 + 0.08 * n) * 10) / 10}
+    if (w.pantser) { for (const k in w.pantser.weer) w.pantser.weer[k] = Math.round(w.pantser.weer[k] * (1 + 0.08 * n) * 100) / 100; if (w.pantser.houdt) w.pantser.houdt = Math.round(w.pantser.houdt * (1 + 0.08 * n)); }
   }
   for (const m of w.mods) MODS[m.id]?.pas?.(w, m);
   return w;

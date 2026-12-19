@@ -1,0 +1,60 @@
+# Server
+
+`worker/index.js` is een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van dat bestand.
+
+## Opslag
+
+- De voortgang staat in localStorage en (op de achtergrond) op de server, bij een **exportcode** (een Durable Object per speler, alleen een hash van de code).
+- Bij de eerste keer opslaan krijg je ongemerkt een code; die staat in **Meer** (☰). Op een ander apparaat: "Code van een ander apparaat invoeren". Bij het opstarten wint de nieuwste versie.
+- `POST /api/nieuw`, `GET/PUT /api/spel` met header `X-Code`.
+
+## Scheidsrechter
+
+Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en het **beeld** (intro, animaties, eindscherm).
+
+1. `data/gevechten.js`: `soortVan(gebied, n)`, `bouwOpzet(save, gebied, n, seed)`, `uitkomstVan(g, ik)`. Regels per gebied in `data/gebied/<id>.regels.js`, per modus in `data/modi/<modus>.regels.js`; de beeldbestanden nemen ze over (`...regels`).
+2. Het spel vraagt de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`); de server bouwt hem met een eigen seed.
+3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning, slijtage en xp uit (`worker/scheidsrechter.js`).
+
+- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, xp. De ranglijst kijkt alleen daarnaar.
+- Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Opgegeven tweegevecht: geen xp.
+- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, repareren, verven, aantrekken. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`).
+- **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
+- **Unieke items** (`uniek: true`): er bestaat er maar één; de eerste krijgt hem (tabel `uniek`).
+
+## Ranglijst
+
+Wie Noviomagus heeft uitgespeeld (`ranglijstOpen()`, `STAD_KLAAR`) staat erop: naam, uiterlijk, uitrusting, overwinningen, gebied, laatst gespeeld. Uitzetten: **Meer → Instellingen → Op de ranglijst**.
+
+- Eén Durable Object `Ranglijst` met SQLite. `GET /api/ranglijst?soort=sterk|actief`.
+- Publiek id: hash van de code (`pidVan`, `mijnPid`); de code zelf komt nooit op de lijst. `samenvatting()` schoont op.
+
+| Tegen valsspelen | |
+|---|---|
+| Schrijven | alleen vanaf de site zelf (Origin), max 30× per minuut |
+| Overwinningen | hooguit 3 + 2 per minuut sinds je code of je vorige plek |
+| Namen | letters, cijfers en `' - .`; scheldwoorden worden "Batavier" (`schoneNaam()`) |
+| Bron | overwinningen en voortgang uit het grootboek, niet uit de save |
+
+Een nieuwe lijst: een `soort` in `Ranglijst.lijst()` (met de juiste `ORDER BY`) en een regel in `SOORTEN` (`schermen/ranglijst.js`).
+
+## Raids
+
+Twee tot vier spelers samen tegen een sterke vijand, om de beurt. Op het missiebord maak je een raid (code van 5 tekens) of doe je mee; wie hem maakte, begint.
+
+| Bestand | Rol |
+|---|---|
+| `data/raids.js` | De raids; de vijand groeit mee met het aantal spelers |
+| `data/modi/raid.regels.js` | Opzet uit alle saves, beloning (`verwerk`) |
+| `spel/raidtafel.js` | Verloop zonder netwerk: lobby, beurt, klok (30 s per zet, daarna verdedig je) |
+| `worker/raid.js` | Durable Object `Raid` per code, WebSocket per speler (hibernation) |
+| `kern/raid.js`, `schermen/raid.js` | Verbinding en lobby; andere spelers hebben besturing `"afstand"` |
+
+## Tweegevechten
+
+Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst): **Uitdagen**, de ander krijgt een balkje (niet midden in een gevecht).
+
+- Een tafel op de raid-server (`raid: "duel"`, `DUEL` in `data/raids.js`; `duelRegels`, `tafelRegels(id)`). Uitdager links (`"a"`).
+- Telt **apart** (`save.duel = { w, v }`, ⚔ w–v op de lijst); winnen geeft 25 sestertii.
+- Weglopen is verliezen; verbinding kwijt → na 8 s verdedig je vanzelf.
+- Online: elke 8 s `GET /api/uitdagingen` (tabel `aanwezig`, online = afgelopen 30 s). Een uitdaging staat 2 minuten open, hooguit 3 tegelijk. Afwijzen: `POST /api/uitdaging/nee`.
