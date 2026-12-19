@@ -2,6 +2,8 @@
 
 Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud, dan de Romeinse arena van Nijmegen, en daarna steeds meer gebieden op de reiskaart.
 
+Het verhaalontwerp (tien gebieden, personages, keuzes en raids) staat in [VERHAAL.md](VERHAAL.md).
+
 ## Opbouw
 
 `src/main.js` start alleen het spel. De rest staat in mappen; schermen kennen elkaar alleen bij naam (`ga("kamp")`), dus er zijn geen kringverwijzingen.
