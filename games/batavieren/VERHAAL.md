@@ -26,6 +26,7 @@ Dit document is het verhaalontwerp voor Batavieren, samen bedacht in gesprekken 
 **Nog te bespreken**
 
 - Wie in het brandende dorp de straf krijgt als jij dorpelingen laat ontsnappen.
+- Vijf voorstellen voor keuzes in gebied 1 tot en met 4 waarbij de Romeinse keuze achteraf de goede blijkt (gemarkeerd als **Voorstel** in die gebieden).
 - Zijmissies. De huidige missies in `src/data/missies.js` ("Rovers in de nacht", "Twee tegen twee") wil de maker anders doen. Missies mogen geen raids zijn.
 - De kampvuurgesprekken met de makkers: wat ze zeggen en hoe hun mening verschuift.
 - De lijst met bijnamen en hoe de meter Germaan en Romein in beeld komt.
@@ -84,9 +85,11 @@ Je wordt naakt wakker aan de rand van een dorpje, een halve dag lopen van Noviom
 | Personage | Rol | Wat hij wil | Keuze | Later |
 | --- | --- | --- | --- | --- |
 | Kale Hrodulf | Uitdager 1 | Vond je naakt en nam je kleren: “Wie niet waakt, verliest zijn tuniek.” | Laat je hem naakt lopen, of geef je hem zijn lompen terug? | Alleen de meter |
-| Ansgar de Stroper | Uitdager 2 | Jaagt illegaal in het woud; Rome is voor hem gewoon de nieuwe landheer | Laat je hem de haas houden, of breng je hem bij de Romeinse wacht? | Alleen de meter |
+| Ansgar de Stroper | Uitdager 2 | Jaagt illegaal in het woud; Rome is voor hem gewoon de nieuwe landheer | Laat je hem de haas houden, of breng je hem bij de Romeinse wacht? | Alleen de meter (zie het voorstel hieronder) |
 | Lucius de Deserteur | Uitdager 3 | Romein die uit het leger vluchtte, moe van vechten | Geef je hem aan (Romein +) of laat je hem gaan (Germaan +)? | Komt terug in Colonia. Aangegeven: hij werd veroordeeld tot de arena en Calvus kocht hem uit de gladiatorenschool; nu is hij je vijand. Laten gaan: hij werkt onder een andere naam in de haven en waarschuwt je |
 | Gerulf Wolfshoofd | Baas | Liet je beroven omdat hij weet dat je een opstandeling bent met een prijs op je hoofd. Aangeven kan hij niet: dan komt uit dat hij zelf in de opstand vocht | Afmaken of laten gaan? | Gespaard: hij wordt in Castellum je makker (de twijfelende Germaan). In het Hoogland vecht hij naast je, of wacht hij je op als je hem verraadde. Afgemaakt: Hrolf neemt zijn plek als makker in, en in het Hoogland zweert Gerulfs zoon wraak |
+
+**Voorstel: Ansgar komt terug.** Laat je hem gaan, dan duikt hij op in de Venen als de man die reizigers voor geld naar Moeder Wiske lokt; daar ben jij er een van. Breng je hem bij de wacht, dan zit hij vast en heeft Wiske in de Venen niemand die haar slachtoffers aanbrengt: er verdwijnen minder reizigers en de veenboeren bedanken je. De Romeinse keuze beschermt hier je eigen volk.
 
 **Einde van het gebied.** De Romeinse ronselaar, Aulus Crispus, heeft alles gezien. Hoe je met Lucius omging, bepaalt zijn eerste zin: “Een Bataaf die deserteurs aangeeft. Rome kan jou gebruiken.” of “Je liet een deserteur lopen. Gevaarlijk, Bataaf. Maar je kunt vechten.”
 
@@ -113,7 +116,7 @@ De arena zit al in het spel: Titus de Rekruut, Gaius Ferox, Centurio Marcus Varr
 
 - **Titus sparen of niet.** Na het gevecht kies je of je Titus spaart. Gespaard wordt hij later de Romeinse jongen onder je vaste makkers. Niet gespaard: dan is het een onbekende rekruut met hetzelfde karakter en een andere naam.
 - **Gaius Ferox biedt je zilver** als je hem laat winnen. Aannemen levert geld op, maar het publiek merkt het.
-- **Marcus Varro spuugt op je volk.** Na het gevecht verneder je hem voor het publiek (Germaan +) of toon je respect (Romein +). Dat bepaalt hoe hij je straks bij het leger ontvangt.
+- **Marcus Varro spuugt op je volk.** Na het gevecht verneder je hem voor het publiek (Germaan +) of toon je respect (Romein +). Dat bepaalt hoe hij je straks bij het leger ontvangt. **Voorstel:** toonde je respect, dan vertrouwt Varro je in het brandende dorp en zet hij jouw eenheid op de wacht bij de vluchtelingen. Laat je dan dorpelingen ontsnappen, dan merkt niemand het en krijgt niemand de straf in jouw plaats. Een vroege Romeinse keuze maakt een latere Germaanse keuze makkelijker.
 - **Ursus krijgt geen keuze:** hij is gewoon de kampioen.
 - **Het bevel.** Na Ursus neemt de ronselaar je mee en stelt je voor aan Marcus Varro, die je eerder in de arena versloeg. Via hem word je opgeroepen voor het leger.
 - **Brinno komt in Noviomagus niet voor.**
@@ -132,7 +135,8 @@ De arena zit al in het spel: Titus de Rekruut, Gaius Ferox, Centurio Marcus Varr
 Je komt via Marcus Varro als Bataafse rekruut in het legerkamp van het Tiende Legioen. Hier ontmoet je je drie vaste makkers. Twee verhaallijnen lopen door elkaar:
 
 - **De proef.** De Romeinen geloven niet dat een Germaan een echte soldaat kan worden. Je bewijst je tot je de eed aflegt aan Rome.
-- **De dief in het kamp.** Er verdwijnen wapens en iedereen wijst naar de Germanen. Met je makkers zoek je uit wie het echt is. De dief blijkt de twijfelende Germaan uit je eigen makkers (Gerulf of Hrolf): hij geeft wapens aan zijn familie aan de overkant. Jij kiest of je hem verraadt (Romein +) of dekt (Germaan +); het spel onthoudt deze keuze apart. Verraad je hem, dan wordt hij gestraft en neemt Ebbo, een stillere Germaan, zijn plaats in. Dek je hem, dan komt het later uit: je rivaal in Colonia ontdekt het en gebruikt het tegen je.
+- **De dief in het kamp.** Er verdwijnen wapens en iedereen wijst naar de Germanen. Met je makkers zoek je uit wie het echt is. De dief blijkt de twijfelende Germaan uit je eigen makkers (Gerulf of Hrolf): hij geeft wapens aan zijn familie aan de overkant. Jij kiest of je hem verraadt (Romein +) of dekt (Germaan +); het spel onthoudt deze keuze apart. Verraad je hem, dan wordt hij gestraft en neemt Ebbo, een stillere Germaan, zijn plaats in. Dek je hem, dan komt het later uit: je rivaal in Colonia ontdekt het en gebruikt het tegen je. **Voorstel:** de gestolen wapens komen niet bij zijn familie terecht, maar bij de opstandelingen in de Venen. Dekte je hem, dan worden Gnaeus Pullo en zijn verkenners daar met zwaarden uit jouw eigen kamp aangevallen; verraadde je hem, dan gebeurt dat niet.
+- **Voorstel: de vluchtende rekruut.** De nacht voor de eed wil een jonge Bataafse rekruut weglopen. Je helpt hem (Germaan +) of meldt het bij de drilmeester (Romein +). Meld je het, dan krijgt hij latrinedienst en legt hij de eed alsnog af; vóór de eed is weglopen geen desertie. Help je hem, dan wordt hij na de eed alsnog opgepakt, en dan staat er de doodstraf op. Hij komt terug in de Venen: gemeld als dankbare hulptroeper naast je, geholpen als gevangene van de Romeinen. Zijn naam is nog open.
 
 Brinno komt hier niet voor; je ontmoet hem voor het eerst in de Venen. De gevechten: (1) een legionair die Germanen haat, (2) een Germaanse hulptroeper die jou te Romeins vindt, (3) een oefengevecht tegen je makker de veteraan, die je test. Baas: de drilmeester, als laatste proef voor je eed.
 
@@ -155,7 +159,7 @@ Je eerste opdracht als hulptroeper: opstandelingen opjagen in het mistige veen. 
 | Rol | Personage | Wat we weten |
 | --- | --- | --- |
 | Uitdager | Oude Hemmo, de veenboer | Volgens de centurio verstopt hij opstandelingen. Hij geeft niets toe en vecht alleen om zijn huis te beschermen, beleefd: “Sorry jongen, ik moet wel.” Hij kent je stiekem van vroeger maar zegt niets; pas in het brandende dorp snap je waarom hij je zo aankeek |
-| Uitdager | Gnaeus Pullo, de verdwaalde Romeinse verkenner | Half gek van de dwaallichten; valt iedereen aan, ook jou. Na het gevecht mompelt hij over “de vrouw met de lichtjes”: de eerste keer dat je van de Veenheks hoort |
+| Uitdager | Gnaeus Pullo, de verdwaalde Romeinse verkenner | Half gek van de dwaallichten; valt iedereen aan, ook jou. Na het gevecht mompelt hij over “de vrouw met de lichtjes”: de eerste keer dat je van de Veenheks hoort. **Voorstel:** daarna kies je of je hem in het veen laat liggen (Germaan +) of terugdraagt naar het kamp (Romein +). Draag je hem terug, dan vertelt hij in het brandende dorp aan de tribuun dat jij hem redde, en dat maakt het oefengevecht tegen de tribuun eerlijker |
 | Uitdager | Moeder Wiske, de Veenheks | Laatste uitdager. Lokt reizigers met lichtjes het veen in en berooft ze |
 | Baas | Moerwortel | Een veenreus van modder en wortels: het eerste monster van het spel. Je verslaat hem samen met je drie kampvuurmakkers. Zijn klappen vergiftigen je. Bij de helft van zijn leven scheurt hij wortels uit de grond en wordt hij groter |
 
