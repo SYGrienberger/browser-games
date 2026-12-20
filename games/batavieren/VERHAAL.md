@@ -80,7 +80,7 @@ Keuzes veranderen het pad niet, wel wie je later tegenkomt en hoe mensen je noem
 
 ## Gebied 1: het dorp en het woud bij Noviomagus
 
-Je wordt naakt wakker aan de rand van een dorpje, een halve dag lopen van Noviomagus. De vier vechters hieronder zitten al in het spel; nieuw is de keuze na elk gevecht. Elke keuze schuift de meter; alleen Lucius en Gerulf komen later terug.
+Je wordt naakt wakker aan de rand van een dorpje, een halve dag lopen van Noviomagus. De vier vechters hieronder zitten al in het spel; nieuw is de keuze na elk gevecht. Elke keuze schuift de meter; alleen Ansgar, Lucius en Gerulf komen later terug.
 
 | Personage | Rol | Wat hij wil | Keuze | Later |
 | --- | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ Je wordt naakt wakker aan de rand van een dorpje, een halve dag lopen van Noviom
 
 ## De tien gebieden
 
-De volgorde van de tien gebieden ligt vast. Gebied 1 tot en met 4 zijn uitgewerkt; voor 5 tot en met 10 staat de baas hieronder als voorstel. Tien gebieden van naakt wakker worden tot generaal, met de ontdekking van wie je bent precies halverwege (gebied 5). Gebied 1 en 2 zitten al in het spel; 3 tot en met 7 staan al op de kaart; 8 tot en met 10 zijn nieuw. Wat je onderweg meemaakt, werken we per gebied samen uit.
+De volgorde van de tien gebieden ligt vast. Hoe ver elk gebied is uitgewerkt, staat in "Stand van zaken" bovenaan. Tien gebieden van naakt wakker worden tot generaal, met de ontdekking van wie je bent precies halverwege (gebied 5). Gebied 1 en 2 zitten al in het spel; 3 tot en met 7 staan al op de kaart; 8 tot en met 10 zijn nieuw. Wat je onderweg meemaakt, werken we per gebied samen uit.
 
 | # | Gebied | Wat er gebeurt | Baas | Jouw rang |
 | --- | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ De arena zit al in het spel: Titus de Rekruut, Gaius Ferox, Centurio Marcus Varr
 
 - **Titus sparen of niet.** Na het gevecht kies je of je Titus spaart. Gespaard wordt hij later de Romeinse jongen onder je vaste makkers. Niet gespaard: dan is het een onbekende rekruut met hetzelfde karakter en een andere naam.
 - **Gaius Ferox biedt je zilver** als je hem laat winnen. Aannemen levert geld op, maar het publiek merkt het.
-- **Marcus Varro spuugt op je volk.** Na het gevecht verneder je hem voor het publiek (Germaan +) of toon je respect (Romein +). Dat bepaalt hoe hij je straks bij het leger ontvangt. Toonde je respect, dan vertrouwt Varro je in het brandende dorp en zet hij jouw eenheid op de wacht bij de vluchtelingen. Laat je dan dorpelingen ontsnappen, dan merkt niemand het en krijgt niemand de straf in jouw plaats. Een vroege Romeinse keuze maakt een latere Germaanse keuze makkelijker.
+- **Marcus Varro spuugt op je volk.** Na het gevecht verneder je hem voor het publiek (Germaan +) of toon je respect (Romein +). Dat bepaalt hoe hij je straks bij het leger ontvangt. Toonde je respect, dan vertrouwt Varro je in het brandende dorp en zet hij jouw eenheid op de wacht bij de vluchtelingen. Laat je dan dorpelingen ontsnappen, dan houdt Marcus Afer je nog steeds tegen, maar Varro gelooft jou en niet hem: niemand krijgt de straf in jouw plaats. Een vroege Romeinse keuze maakt een latere Germaanse keuze makkelijker.
 - **Ursus krijgt geen keuze:** hij is gewoon de kampioen.
 - **Het bevel.** Na Ursus neemt de ronselaar je mee en stelt je voor aan Marcus Varro, die je eerder in de arena versloeg. Via hem word je opgeroepen voor het leger.
 - **Brinno komt in Noviomagus niet voor.**
@@ -135,7 +135,7 @@ De arena zit al in het spel: Titus de Rekruut, Gaius Ferox, Centurio Marcus Varr
 Je komt via Marcus Varro als Bataafse rekruut in het legerkamp van het Tiende Legioen. Hier ontmoet je je drie vaste makkers. Twee verhaallijnen lopen door elkaar:
 
 - **De proef.** De Romeinen geloven niet dat een Germaan een echte soldaat kan worden. Je bewijst je tot je de eed aflegt aan Rome.
-- **De dief in het kamp.** Er verdwijnen wapens en iedereen wijst naar de Germanen. Met je makkers zoek je uit wie het echt is. De dief blijkt de twijfelende Germaan uit je eigen makkers (Gerulf of Hrolf): hij geeft wapens aan zijn familie aan de overkant. Jij kiest of je hem verraadt (Romein +) of dekt (Germaan +); het spel onthoudt deze keuze apart. Verraad je hem, dan wordt hij gestraft en neemt Ebbo, een stillere Germaan, zijn plaats in. Dek je hem, dan komt het later uit: je rivaal in Colonia ontdekt het en gebruikt het tegen je. De gestolen wapens komen niet bij zijn familie terecht, maar bij de opstandelingen in de Venen. Dekte je hem, dan worden Gnaeus Pullo en zijn verkenners daar met zwaarden uit jouw eigen kamp aangevallen; verraadde je hem, dan gebeurt dat niet.
+- **De dief in het kamp.** Er verdwijnen wapens en iedereen wijst naar de Germanen. Met je makkers zoek je uit wie het echt is. De dief blijkt de twijfelende Germaan uit je eigen makkers (Gerulf of Hrolf): hij geeft wapens door aan zijn familie aan de overkant (Hrolf) of aan zijn oude struikrovers (Gerulf). Jij kiest of je hem verraadt (Romein +) of dekt (Germaan +); het spel onthoudt deze keuze apart. Verraad je hem, dan wordt hij gestraft en neemt Ebbo, een stillere Germaan, zijn plaats in. Dek je hem, dan komt het later uit: je rivaal in Colonia ontdekt het en gebruikt het tegen je. Via hen komen de gestolen wapens bij de opstandelingen in de Venen terecht. Dekte je hem, dan worden Gnaeus Pullo en zijn verkenners daar met zwaarden uit jouw eigen kamp aangevallen; verraadde je hem, dan gebeurt dat niet.
 - **De vluchtende rekruut.** De nacht voor de eed wil een jonge Bataafse rekruut weglopen. Je helpt hem (Germaan +) of meldt het bij de drilmeester (Romein +). Meld je het, dan krijgt hij latrinedienst en legt hij de eed alsnog af; vóór de eed is weglopen geen desertie. Help je hem, dan sluit hij zich aan bij de opstandelingen en wordt hij in de Venen opgepakt; daar staat de doodstraf op. Hij komt terug in de Venen: gemeld als dankbare hulptroeper naast je, geholpen als gevangene van de Romeinen. Zijn naam is nog open.
 
 Brinno komt hier niet voor; je ontmoet hem voor het eerst in de Venen. De gevechten: (1) een legionair die Germanen haat, (2) een Germaanse hulptroeper die jou te Romeins vindt, (3) een oefengevecht tegen je makker de veteraan, die je test. Baas: de drilmeester, als laatste proef voor je eed.
@@ -146,7 +146,7 @@ Brinno komt hier niet voor; je ontmoet hem voor het eerst in de Venen. De gevech
 | Wulfric | Uitdager 2 | Bataafse hulptroeper die alleen voor het geld dient, Rome haat en jou te Romeins vindt |
 | Decimus | Uitdager 3, vaste makker | Veteraan die je test in een oefengevecht; zegt weinig, maar het klopt |
 | Optio Rufus Tertius | Baas | Drilmeester; keihard maar eerlijk, heeft nog nooit een rekruut gespaard |
-| Hrolf (of Gerulf Wolfshoofd) | Vaste makker, de dief | Twijfelende Germaan die tussen twee kanten in staat. Spaarde je Gerulf Wolfshoofd in het Woud, dan is hij het in plaats van Hrolf (hij geeft wapens door aan zijn oude struikrovers) |
+| Hrolf (of Gerulf Wolfshoofd) | Vaste makker, de dief | Twijfelende Germaan die tussen twee kanten in staat. Spaarde je Gerulf Wolfshoofd in het Woud, dan is hij het in plaats van Hrolf (hij geeft wapens door aan zijn oude struikrovers; via hen komen ze bij de opstandelingen in de Venen) |
 | Ebbo | Vaste makker na het verraad | Stille Germaan die zijn mond houdt en zijn werk doet |
 | Titus of Felix | Vaste makker | De Romeinse jongen uit de arena |
 
@@ -177,7 +177,7 @@ Gebied 5 tot en met 8 zijn uitgewerkt, gebied 9 bijna, gebied 10 alleen in grote
 
 - **Vast:** je moet het dorp straffen, herkent het als je eigen dorp, Brinno roept je echte naam en je geheugen komt terug.
 - **Uitgewerkt:** Marcus Varro stuurt je eenheid om een dorp te straffen dat opstandelingen hielp. Uitdagers: een Romeinse plunderaar die te ver gaat; de dorpssmid, de oude leerling van je vader Hartwig, die het smeedwerk van Hartwig op je armband herkent en stopt met vechten; en een soldaat uit je eigen eenheid die je tegenhoudt als je dorpelingen laat ontsnappen (dit gevecht krijg je alleen bij die keuze). Voer je het bevel uit, dan is de derde uitdager een jonge dorpeling met een hooivork, en die moet je echt doden. Het moment dat Brinno je naam roept, staat hier los van: het gaat om het besef dat je uit dit dorp komt. Baas: de tribuun die het bevel geeft alles te verbranden; een oefengevecht met hem loopt uit de hand en wordt een serieus gevecht.
-- **Keuze:** het bevel uitvoeren, of stiekem dorpelingen laten ontsnappen. Oude Hemmo staat tussen de vluchtelingen; nu snap je waarom hij je zo aankeek. Laat je dorpelingen ontsnappen, dan krijgt een soldaat uit je eenheid de straf in jouw plaats (wie precies is nog open). Toonde je in de arena respect aan Marcus Varro, dan sta jij op de wacht bij de vluchtelingen en wordt niemand gestraft.
+- **Keuze:** het bevel uitvoeren, of stiekem dorpelingen laten ontsnappen. Oude Hemmo staat tussen de vluchtelingen; nu snap je waarom hij je zo aankeek. Laat je dorpelingen ontsnappen, dan krijgt een soldaat uit je eenheid de straf in jouw plaats (wie precies is nog open). Toonde je in de arena respect aan Marcus Varro, dan sta jij op de wacht bij de vluchtelingen en gelooft Varro jou; dan wordt niemand gestraft.
 - **Gerulf:** is hij je makker, dan geeft hij die avond bij het kampvuur toe dat hij al die tijd wist wie je bent. Hij zweeg omdat jullie elkaar in de hand hadden: wie de ander aangeeft, verraadt zichzelf. Is Hrolf je makker, dan wist die het nooit.
 
 | Personage | Rol |
@@ -307,7 +307,7 @@ Het hele spel heeft maar 3 of 4 raids, verspreid over het verhaal. De meeste baz
 
 - **Keuzes: een meter plus een paar losse keuzes.**
   - De meter Germaan ↔ Romein (-100 tot +100) schuift bij elke keuze en bepaalt het algemene: stemregels, prijzen per plek, welke wapens je vrijspeelt, je bijnaam en hoe het einde voelt.
-  - Voor een handvol belangrijke personen (Brinno, Titus, Lucius, Gerulf en de dief in Castellum) onthoudt het spel apart wat je deed, zodat zij later terugkomen.
+  - Voor een handvol belangrijke personen (Ansgar, Lucius, Gerulf, Titus, Marcus Varro, de dief en de vluchtende rekruut in Castellum, Gnaeus Pullo en Brinno) onthoudt het spel apart wat je deed, zodat zij later terugkomen.
   - Geen goede of foute kant: beide kanten leveren iets op. Daarom heeft een Germaanse keuze ook een prijs die je later voelt (zie gebied 5, 7 en 8), en zijn er Germaanse schurken die echt pijn doen, zoals Wado Zoutbaard.
   - Veel kleine keuzes onderweg, zoals een Germaanse bedelaar geld geven of niet.
 - **Gebied 10 heeft twee eindbazen: eerst Brinno, dan een Romeinse generaal.** Na de slag wil de generaal, Calvus, Brinno’s dorp uitroeien of jou ophangen omdat je in de opstand vocht. Titus (of Felix) vecht met je mee tegen hem, en Brinno ook als je hem in de Venen spaarde. Je verslaat de generaal en de stadhouder benoemt je in zijn plaats.
