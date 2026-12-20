@@ -27,6 +27,7 @@ Dit document is het verhaalontwerp voor Batavieren, samen bedacht in gesprekken 
 
 - Wie in het brandende dorp de straf krijgt als jij dorpelingen laat ontsnappen.
 - De naam van de vluchtende rekruut in Castellum.
+- Acht punten met opties en een voorstel: zie "Open voorstellen" onderaan.
 - Zijmissies. De huidige missies in `src/data/missies.js` ("Rovers in de nacht", "Twee tegen twee") wil de maker anders doen. Missies mogen geen raids zijn.
 - De kampvuurgesprekken met de makkers: wat ze zeggen en hoe hun mening verschuift.
 - De lijst met bijnamen en hoe de meter Germaan en Romein in beeld komt.
@@ -315,3 +316,117 @@ Het hele spel heeft maar 3 of 4 raids, verspreid over het verhaal. De meeste baz
 * **Je “echte naam” is “zoon van” je vader.** De speler kiest zelf een naam in de karaktermaker, maar die kan niet ingesproken worden. Daarom roept Brinno in het brandende dorp “Zoon van Hartwig!”. Je vader, Hartwig, was de smid van het dorp, geen bekende aanvoerder.
 
 - **Magische winkels zijn zeldzaam.** Elk gebied heeft een eigen kamp, maar alleen een paar kampen hebben iemand die magische spullen verkoopt. Zo blijft dat bijzonder. Gebied 4: Moeder Wiske, de Veenheks (de eerste betoveringen). Gebied 7: de zieneres van de stam in het Hoogland (de tweede magische winkel).
+
+## Open voorstellen
+
+Toegevoegd op 20 december 2026. Niets hiervan is besloten. Per punt staan het probleem, de opties en een voorstel.
+
+### 6. Hoe komt Gerulf na zijn verraad in het Hoogland?
+
+**Probleem.** Verraad je Gerulf in Castellum, dan wordt hij gestraft. In het Hoogland wacht hij je toch op. Op wapendiefstal uit het legioen stond de dood.
+
+**Opties.**
+
+1. Hij wordt gegeseld en met schande uit het leger gezet. Daarna trekt hij naar de stam in het Hoogland.
+2. Hij wordt ter dood veroordeeld, maar ontsnapt.
+3. Hij wordt veroordeeld tot de mijnen in het Hoogland, de mijnen van Cornelius Vulpes. Daar ontsnapt hij naar de stam.
+
+**Voorstel: 3.** Zo hangt zijn wraak meteen samen met het verhaal over de slavenmijnen. Is 3 te veel, dan is 1 de simpelste uitleg.
+
+### 7. Wat gebeurt er met Brinno na het duel?
+
+**Probleem.** Spaarde je Brinno in de Venen, dan vecht hij daarna met je mee tegen Calvus. Maar je hebt hem net verslagen. Wat er met hem gebeurt als je hem níét spaarde, staat nergens.
+
+**Opties.**
+
+1. **Gespaard:** hij overleeft en vecht mee. **Uitgeleverd:** hij sterft in het duel.
+2. Na het duel kies je opnieuw: je doodt hem of je laat hem gaan.
+3. Hij overleeft altijd. Calvus wil hem laten executeren, en daardoor keert de generaal zich tegen je.
+
+**Voorstel: 1.** Leverde je hem uit, dan sterft hij in het duel en zijn laatste woorden zijn "Zoon van Hartwig". Spaarde je hem, dan vecht hij mee en staat hij bij je benoeming aan je zijde. Er komt geen extra keuze bij, en de Venen-keuze krijgt een duidelijk einde.
+
+### 8. Wat gebeurt er met de vluchtende rekruut als gevangene?
+
+**Probleem.** Hielp je hem vluchten, dan zit hij gevangen en wacht hem de doodstraf. Of daar nog een scène of een keuze bij hoort, staat nergens.
+
+**Opties.**
+
+1. Een korte scène zonder keuze. Je hoort het alleen, bijvoorbeeld in één zin van Decimus bij het kampvuur.
+2. Een keuze: je bevrijdt hem (Germaan +) of je laat het gebeuren (Romein +).
+3. Hij komt niet in de Venen terug, maar in het brandende dorp (zie punt 10).
+
+**Voorstel: 1 en 3.** Hij zit tussen de opstandelingen in het dorp en wordt daar opgepakt. Decimus zegt die avond één zin. Dit is de prijs van de Germaanse keuze, zonder dat er nog een keuze bij komt.
+
+### 9. Prefect is geen promotie
+
+**Probleem.** In gebied 8 ben je aanvoerder van een cohort, en in gebied 9 prefect. Maar de aanvoerder van een cohort hulptroepen wás al een prefect (*praefectus cohortis*).
+
+**Opties.**
+
+1. In gebied 9 word je prefect van een ruiterafdeling (*ala*). Dat was de echte volgende stap.
+2. In gebied 9 word je kampprefect (*praefectus castrorum*).
+3. In gebied 8 word je centurio en in gebied 9 prefect.
+
+**Voorstel: 1.** De Bataven stonden bekend om hun ruiters, die met paard en al de Rijn overzwommen. Het past dus bij je volk.
+
+### 10. De Venen zijn te vol
+
+**Probleem.** Gebied 4 heeft nu:
+
+- Brinno met een keuze
+- Hemmo
+- Pullo met een keuze
+- Moeder Wiske
+- Ansgar als haar lokvogel
+- de hinderlaag met wapens uit je kamp
+- de vluchtende rekruut
+- Moerwortel
+
+Dat is veel voor je eerste opdracht. Ansgar staat ook niet in de tabel van gebied 4.
+
+**Opties.**
+
+1. Verplaats de vluchtende rekruut naar het brandende dorp.
+2. Maak van de hinderlaag geen scène, maar één zin van Pullo: "Mijn mannen vielen door zwaarden met het stempel van jouw kamp."
+3. Doe 1 en 2 allebei.
+
+**Voorstel: 3.** Zet Ansgar daarnaast bij Moeder Wiske in de tabel van gebied 4.
+
+### 11. Adalbert is te zwaar voor de toon
+
+**Probleem.** Voer je het bevel uit, dan moet je een jongen met een hooivork doden. Dat is heel zwaar naast de droge humor van de rest.
+
+**Opties.**
+
+1. Het gevecht blijft. Daarna beveelt tribuun Saturninus je de jongen te doden. Gehoorzaam je (Romein +), dan sterft hij. Weiger je (Germaan +), dan begint het oefengevecht met de tribuun, dat uit de hand loopt.
+2. Je verslaat Adalbert, en de tribuun doodt hem zelf.
+3. Vervang Adalbert door een volwassen dorpeling.
+
+**Voorstel: 1.** Het moment blijft zwaar, maar het is nu een keuze van de speler, en het leidt meteen naar het baasgevecht.
+
+### 12. Namen die te veel op elkaar lijken
+
+**Probleem.** Een paar namen lijken te veel op elkaar, en bij ingesproken tekst valt dat nog meer op. De vechters uit gebied 1 en 2 zitten al in de code, dus die namen laten we staan.
+
+**Voorstel.** Hernoem alleen de nieuwe personages:
+
+| Nu | Lijkt op | Voorstel |
+| --- | --- | --- |
+| Hrolf | Hrodulf, Hrodgar | Tammo |
+| Hrodgar Rotsvast | Hrodulf, Hrolf | Adelmar Rotsvast |
+| Wado Zoutbaard | de Wadworm | Okke Zoutbaard |
+| Tribuun Lucilius Saturninus | Lucius de Deserteur | Tribuun Septimius Saturninus |
+| Marcus Afer | Marcus Varro | Flavius Afer |
+| Senator Gaius Venenus (voorstel) | Gaius Ferox | Senator Publius Venenus |
+
+### 13. Twee draken
+
+**Probleem.** Fafnar (gebied 8, raid 3) en Nidhögg (raid 4) zijn allebei draken. Daardoor voelt een draak als fantasy-uitstapje minder bijzonder.
+
+**Opties.**
+
+1. Schrap raid 4. Er blijven dan drie raids over.
+2. Geef raid 4 een ander wezen.
+3. Maak de draak bij Veleda's toren Nidhögg, het monster dat al in `src/data/monsters.js` staat, en laat raid 4 vervallen.
+
+**Voorstel: 3.** Eén draak, en een monster dat al bestaat. Fafnar vervalt als naam.
