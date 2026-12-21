@@ -438,4 +438,4 @@ Een eerste ideeënlijst: kort en grappig, met personages die je al kent, en nooi
   - **de Genadige:** je spaarde Lucius, Gerulf en Brinno
   - **de Slachter:** je doodde Adalbert en maakte Gerulf af
 
-  Zo blijft het aantal ingesproken bijnamen klein: zeven in totaal.
+  Zo blijft het aantal ingesproken bijnamen klein: acht in totaal.
