@@ -19,22 +19,17 @@ Dit document is het verhaalontwerp voor Batavieren, samen bedacht in gesprekken 
 
 | Gebied | Stand |
 | --- | --- |
-| 1 tot en met 8 | Uitgewerkt: verhaal, uitdagers, baas, keuzes en namen |
-| 9, Colonia | Bijna (voorstellen: zie Open voorstellen, punt D): nog open zijn wie Lucius vervangt als je hem liet gaan (voorstel: een omgekochte gladiator), namen voor de senator en de praetoriaan (voorstel: senator Publius Venenus, praetoriaan Severus Ferro) en wie in de arenaquest aan je twijfelt (voorstel: een jonge legionair die alleen verhalen over jou kent) |
-| 10, Vetera | De kern ligt vast (twee eindbazen: eerst Brinno, dan de Romeinse generaal). De generaal is Calvus, intussen legaat; de stadhouder benoemt jou. Nog open: de uitdagers en de namen (voorstellen: zie Open voorstellen, punt E) |
+| 1 tot en met 10 | Uitgewerkt: verhaal, uitdagers, baas, keuzes en namen |
+| Raids, zijmissies, kampvuur, bijnamen | Uitgewerkt |
 
-**Nog te bespreken** (voor alles hieronder staat een voorstel in "Open voorstellen" onderaan)
+**Nog te bespreken**
 
-- Welke Germaanse god raid 4 wordt.
-- Wie in het brandende dorp de straf krijgt als jij dorpelingen laat ontsnappen.
-- De naam van de vluchtende rekruut in Castellum.
-- Zijmissies. De huidige missies in `src/data/missies.js` ("Rovers in de nacht", "Twee tegen twee") wil de maker anders doen. Missies mogen geen raids zijn.
-- De kampvuurgesprekken met de makkers: wat ze zeggen en hoe hun mening verschuift.
-- De lijst met bijnamen en hoe de meter Germaan en Romein in beeld komt.
+- Op dit moment niets. Nieuwe vragen komen hier.
 
 **Wat dit betekent voor de code (later, nog niets gedaan)**
 
 - De missie "De draak van de Veluwe" (Nidhögg) in `src/data/missies.js` gaat eruit; Nidhögg (`src/data/monsters.js`) komt terug als de draak bij Veleda’s toren in gebied 8, en daarna als raid 3.
+- De huidige missies in `src/data/missies.js` ("Rovers in de nacht", "Twee tegen twee") worden vervangen door de zijmissies uit dit document.
 - Raids verschijnen pas in het menu als ze zijn vrijgespeeld.
 - Alle verteltekst staat in `src/data/verhaal.js` en is ingesproken. Een nieuwe of gewijzigde regel heeft een nieuwe opname nodig. Daarom roept Brinno "Zoon van Hartwig!" en niet de naam die de speler kiest in de karaktermaker (`src/schermen/maker.js`; je speelt altijd een man).
 - De ronselaar heeft in de code nog geen naam; hier heet hij Aulus Crispus.
@@ -48,15 +43,15 @@ Alleen wat besloten is. De details staan verderop bij elk gebied.
 | --- | --- | --- | --- |
 | 1 | Het Woud | Niemand | Je wordt naakt wakker en vecht je kleren terug van Kale Hrodulf, stroper Ansgar, deserteur Lucius en baas Gerulf Wolfshoofd. Eerste keuzes: Lucius aangeven of niet, Gerulf sparen of niet. Ronselaar Aulus Crispus ziet alles. |
 | 2 | Noviomagus | Arenavechter | De arena: Titus, Gaius Ferox, centurio Marcus Varro en kampioen Ursus de Beer. Spaar je Titus, dan wordt hij je makker; Varro respecteer of verneder je. Via Varro word je opgeroepen voor het leger. |
-| 3 | Castellum | Rekruut | Training tot je eed aan Rome. Je leert je makkers kennen: Titus of Felix, Decimus, en Gerulf of Tammo. Je eigen Germaanse makker blijkt de wapendief: verraden of dekken? Een rekruut wil vluchten. Baas: drilmeester Rufus Tertius. |
+| 3 | Castellum | Rekruut | Training tot je eed aan Rome. Je leert je makkers kennen: Titus of Felix, Decimus, en Gerulf of Tammo. Je eigen Germaanse makker blijkt de wapendief: verraden of dekken? Rekruut Odo wil vluchten. Baas: drilmeester Rufus Tertius. |
 | 4 | De Venen | Hulptroeper | Opstandelingen opjagen in de mist, terwijl Veenheks Moeder Wiske reizigers het veen in lokt. Je eerste ontmoeting met Brinno: sparen of uitleveren? Baas Moerwortel versla je met je makkers (daarna raid 1). Wiske wordt de eerste magische winkel. |
 | 5 | Het brandende dorp | Hulptroeper | Je moet je eigen dorp straffen. Brinno roept “Zoon van Hartwig!” en je geheugen komt terug: je vocht in de opstand. Je voert het bevel uit of laat dorpelingen ontsnappen. Baas: tribuun Septimius Saturninus. |
 | 6 | De Kust | Onderofficier | Met je eerste eigen groep bescherm je de graanschepen tegen Friese zeerovers. Baas: zeeroverskoning Okke Zoutbaard; daarnaast de Wadworm (daarna raid 2). Buit delen met je mannen of afdragen aan Rome? |
 | 7 | Het Hoogland | Onderofficier | Een stam die nooit boog, moet buigen vóór de winter. Gerulf (of zijn zoon) komt terug. Je meter bepaalt de baas: stamhoofd Adelmar Rotsvast of mijnopzichter Cornelius Vulpes. Ontwapenen of vrede? Zieneres Gunna wordt de tweede magische winkel. |
 | 8 | Over de Rijn | Aanvoerder van een cohort | Je moet zieneres Veleda gevangennemen in haar toren aan de Lippe; hier zit de meeste fantasy. Baas: de draak Nidhögg (daarna raid 3). Veleda uitleveren of laten gaan? |
 | 9 | Colonia | Prefect van een ruiterafdeling | Je wordt als held gehuldigd, maar rivaal tribuun Calvus speelt je eerdere keuzes tegen je uit. Lucius komt terug. Baas: Draco de Onverslagen, de kampioen van Calvus in het toernooi. Optioneel: één keer terug in de arena. |
-| 10 | Vetera | Generaal | De laatste slag tegen het Germaanse leger van Brinno eindigt in een duel. Daarna keert legaat Calvus zich tegen je. Met Titus of Felix, en Brinno als je hem spaarde, versla je hem, en de stadhouder benoemt je tot generaal. |
-| Na het verhaal | Raid 4 | Generaal | Een Germaanse god, alleen met vrienden. |
+| 10 | Vetera | Generaal | De laatste slag tegen het Germaanse leger van Brinno eindigt in een duel. Daarna keert legaat Calvus zich tegen je. Met Titus of Felix, en Brinno als je hem spaarde, versla je hem, en stadhouder Petillius Cerialis benoemt je tot generaal. |
+| Na het verhaal | Raid 4 | Generaal | Magusanus, de Bataafse god die ook Hercules is, alleen met vrienden. |
 
 ## Kern en toon
 
@@ -154,7 +149,7 @@ Je komt via Marcus Varro als Bataafse rekruut in het legerkamp van het Tiende Le
 
 - **De proef.** De Romeinen geloven niet dat een Germaan een echte soldaat kan worden. Je bewijst je tot je de eed aflegt aan Rome.
 - **De dief in het kamp.** Er verdwijnen wapens en iedereen wijst naar de Germanen. Met je makkers zoek je uit wie het echt is. De dief blijkt de twijfelende Germaan uit je eigen makkers (Gerulf of Tammo): hij geeft wapens door aan zijn familie aan de overkant (Tammo) of aan zijn oude struikrovers (Gerulf). Jij kiest of je hem verraadt (Romein +) of dekt (Germaan +); het spel onthoudt deze keuze apart. Verraad je hem, dan wordt hij gestraft (Gerulf wordt veroordeeld tot de mijnen in het Hoogland) en neemt Ebbo, een stillere Germaan, zijn plaats in. Dek je hem, dan komt het later uit: je rivaal in Colonia ontdekt het en gebruikt het tegen je. Via hen komen de gestolen wapens bij de opstandelingen in de Venen terecht. Dekte je hem, dan zegt Gnaeus Pullo in de Venen: “Mijn mannen vielen door zwaarden met het stempel van jouw kamp.”
-- **De vluchtende rekruut.** De nacht voor de eed wil een jonge Bataafse rekruut weglopen. Je helpt hem (Germaan +) of meldt het bij de drilmeester (Romein +). Meld je het, dan krijgt hij latrinedienst en legt hij de eed alsnog af; vóór de eed is weglopen geen desertie. Help je hem, dan sluit hij zich aan bij de opstandelingen; daar staat de doodstraf op. Hij komt terug in het brandende dorp: gemeld als dankbare hulptroeper naast je, geholpen als een van de opstandelingen die daar worden opgepakt. Zijn naam is nog open.
+- **De vluchtende rekruut.** De nacht voor de eed wil Odo, een jonge Bataafse rekruut, weglopen. Je helpt hem (Germaan +) of meldt het bij de drilmeester (Romein +). Meld je het, dan krijgt hij latrinedienst en legt hij de eed alsnog af; vóór de eed is weglopen geen desertie. Help je hem, dan sluit hij zich aan bij de opstandelingen; daar staat de doodstraf op. Hij komt terug in het brandende dorp: gemeld als dankbare hulptroeper naast je, geholpen als een van de opstandelingen die daar worden opgepakt.
 
 Brinno komt hier niet voor; je ontmoet hem voor het eerst in de Venen. De gevechten: (1) een legionair die Germanen haat, (2) een Germaanse hulptroeper die jou te Romeins vindt, (3) een oefengevecht tegen je makker de veteraan, die je test. Baas: de drilmeester, als laatste proef voor je eed.
 
@@ -195,8 +190,8 @@ Gebied 5 tot en met 8 zijn uitgewerkt, gebied 9 bijna, gebied 10 alleen in grote
 
 - **Vast:** je moet het dorp straffen, herkent het als je eigen dorp, Brinno roept je echte naam en je geheugen komt terug.
 - **Uitgewerkt:** Marcus Varro stuurt je eenheid om een dorp te straffen dat opstandelingen hielp. Uitdagers: een Romeinse plunderaar die te ver gaat; de dorpssmid, de oude leerling van je vader Hartwig, die het smeedwerk van Hartwig op je armband herkent en stopt met vechten; en een soldaat uit je eigen eenheid die je tegenhoudt als je dorpelingen laat ontsnappen (dit gevecht krijg je alleen bij die keuze). Voer je het bevel uit, dan is de derde uitdager een jonge dorpeling met een hooivork. Na het gevecht beveelt de tribuun je hem te doden. Gehoorzaam je (Romein +), dan sterft hij. Weiger je (Germaan +), dan begint meteen het oefengevecht met de tribuun, dat uit de hand loopt. Het moment dat Brinno je naam roept, staat hier los van: het gaat om het besef dat je uit dit dorp komt. Baas: de tribuun die het bevel geeft alles te verbranden; een oefengevecht met hem loopt uit de hand en wordt een serieus gevecht.
-- **Keuze:** het bevel uitvoeren, of stiekem dorpelingen laten ontsnappen. Oude Hemmo staat tussen de vluchtelingen; nu snap je waarom hij je zo aankeek. Laat je dorpelingen ontsnappen, dan krijgt een soldaat uit je eenheid de straf in jouw plaats (wie precies is nog open). Toonde je in de arena respect aan Marcus Varro, dan sta jij op de wacht bij de vluchtelingen en gelooft Varro jou; dan wordt niemand gestraft.
-- **De vluchtende rekruut:** hielp je hem in Castellum vluchten, dan zit hij tussen de opstandelingen in het dorp en wordt hij opgepakt. Er komt geen keuze bij; Decimus zegt die avond bij het kampvuur één zin erover. Meldde je hem, dan staat hij als hulptroeper naast je.
+- **Keuze:** het bevel uitvoeren, of stiekem dorpelingen laten ontsnappen. Oude Hemmo staat tussen de vluchtelingen; nu snap je waarom hij je zo aankeek. Laat je dorpelingen ontsnappen, dan neemt Decimus de straf op zich: “Ik stond op wacht.” Hij wordt gegeseld en zegt er nooit iets over, behalve bij het kampvuur: “Eén keer. Niet nog een keer.” Toonde je in de arena respect aan Marcus Varro, dan sta jij op de wacht bij de vluchtelingen en gelooft Varro jou; dan wordt niemand gestraft.
+- **Odo, de vluchtende rekruut:** hielp je hem in Castellum vluchten, dan zit hij tussen de opstandelingen in het dorp en wordt hij opgepakt. Er komt geen keuze bij; Decimus zegt die avond bij het kampvuur één zin erover. Meldde je hem, dan staat hij als hulptroeper naast je.
 - **Gerulf:** is hij je makker, dan geeft hij die avond bij het kampvuur toe dat hij al die tijd wist wie je bent. Hij zweeg omdat jullie elkaar in de hand hadden: wie de ander aangeeft, verraadt zichzelf. Is Tammo je makker, dan wist die het nooit.
 
 | Personage | Rol |
@@ -267,21 +262,32 @@ Gebied 8 is uitgewerkt.
 **Het rivaalsysteem (besloten).** Je rivaal, tribuun Calvus, wil niet dat jij slaagt in het Romeinse leger. Hoe meer je de Germanen hebt geholpen, hoe sterker hij en de drie uitdagers van Colonia worden: hij gebruikt alles wat je deed tegen je, beledigt je ermee en geeft zijn vechters er buffs door. De speler ziet precies welke buff er is en waardoor. Speelde je juist Romeins, dan heeft Calvus weinig tegen je en zijn hij en zijn uitdagers zwakker; om dat te compenseren is de baas van Colonia dan moeilijker.
 
 - **Buffs per keuze en via de meter.** Elke belangrijke keuze geeft een eigen, benoemde buff (bijvoorbeeld: je liet Brinno gaan, dus uitdager 1 doet meer schade). De meter bepaalt daarnaast hoe sterk het geheel is.
-- **Eenmalige zijquest: terug in de arena.** In Colonia trekt iemand in twijfel of je echt zo goed bent als men zegt. Je kunt dat bewijzen door één keer als gladiator in de arena van Colonia te vechten, voor een leuke beloning. Het is optioneel en staat het hoofdverhaal niet in de weg: je verliest je rang niet.
+- **Eenmalige zijquest: terug in de arena.** In Colonia trekt iemand in twijfel of je echt zo goed bent als men zegt. Meldde je Odo in Castellum, dan is hij het: nu legionair, hij kent alleen verhalen over jou en wil zien of ze kloppen. Anders is het een onbekende jonge legionair. Je kunt dat bewijzen door één keer als gladiator in de arena van Colonia te vechten, voor een leuke beloning. Het is optioneel en staat het hoofdverhaal niet in de weg: je verliest je rang niet.
 - **Hoofdverhaal blijft:** je wordt als held binnengehaald, Calvus probeert je te laten vallen, en de baas is zijn kampioen in een toernooi.
 
 | Personage | Rol |
 | --- | --- |
 | Tribuun Aemilius Calvus | Je rivaal; geeft zijn vechters buffs op basis van jouw keuzes |
-| Een sluwe senator | Uitdager 1: vecht liever met gif dan met een zwaard |
-| Lucius de Deserteur | Uitdager 2 als je hem in het Woud aangaf: hij werd veroordeeld tot de arena en Calvus kocht hem uit de gladiatorenschool van Colonia. Liet je hem gaan, dan werkt hij onder een andere naam in de haven, hoort de plannen van Calvus en waarschuwt je; een ander neemt zijn plek in |
-| Een praetoriaan | Uitdager 3: elitesoldaat van de lijfwacht |
+| Senator Publius Venenus | Uitdager 1: sluwe senator die liever met gif vecht dan met een zwaard |
+| Lucius de Deserteur | Uitdager 2 als je hem in het Woud aangaf: hij werd veroordeeld tot de arena en Calvus kocht hem uit de gladiatorenschool van Colonia. Liet je hem gaan, dan werkt hij onder een andere naam in de haven, hoort de plannen van Calvus en waarschuwt je. Dan neemt Spiculus zijn plek in, een gladiator die Calvus heeft omgekocht |
+| Praetoriaan Severus Ferro | Uitdager 3: elitesoldaat van de lijfwacht |
 | Draco de Onverslagen | Baas: de kampioen van Calvus in het toernooi |
 
 ### 10. Vetera (generaal)
 
 - **Vast:** twee eindbazen. Eerst Brinno: een eerlijk duel als je hem spaarde, anders vecht hij vuil. Leverde je hem in de Venen uit, dan sterft hij in het duel; zijn laatste woorden zijn “Zoon van Hartwig”. Daarna keert de Romeinse generaal zich tegen je; Titus (of Felix) vecht mee, en Brinno ook als je hem in de Venen spaarde. Dan staat hij ook bij je benoeming aan je zijde. Je verslaat de generaal en neemt zijn plek in.
 - **Besloten:** de generaal is Calvus, intussen legaat geworden. Hij wil na de slag Brinno’s dorp uitroeien, tegen het bevel van de stadhouder in. De stadhouder, die je in Colonia zag vechten, benoemt jou. Je meter bepaalt hoe dat voelt: Romeins is het een eer, met een triomftocht; Germaans benoemt Rome je omdat alleen jij de Bataven rustig kunt houden, net als Julius Civilis. Ook bepaalt de meter wie er naast je staat bij je benoeming en hoe je volk je noemt.
+- **De stadhouder** is Petillius Cerialis, de echte Romeinse bevelhebber die in het jaar 70 bij Vetera tegen Civilis vocht. Calvus is zijn legaat.
+- **Uitdagers:** de drie aanvoerders van Brinno, allemaal oude bekenden.
+
+| Personage | Rol |
+| --- | --- |
+| Wulfric | Uitdager 1: uit Castellum; vond je altijd al te Romeins |
+| Adelmar Rotsvast of Ulfhednar | Uitdager 2: Adelmar als je in het Hoogland vrede sloot (zijn stam vecht mee), anders Ulfhednar de berserker |
+| Sigrun | Uitdager 3: wil wraak als je Veleda uitleverde; liet je Veleda gaan, dan vecht ze voor de opstand die Veleda voorspelde |
+| Brinno | Eerste eindbaas |
+| Legaat Aemilius Calvus | Tweede eindbaas |
+| Stadhouder Petillius Cerialis | Benoemt jou tot generaal |
 
 ## Raids
 
@@ -292,7 +298,7 @@ Het hele spel heeft maar 4 raids, verspreid over het verhaal. De meeste bazen zi
 | 1 | Gebied 4, de Venen | Moerwortel, de veenreus |
 | 2 | Gebied 6, de Kust | De Wadworm, een zeemonster uit de wadden |
 | 3 | Gebied 8, over de Rijn | Nidhögg, de draak bij Veleda’s toren |
-| 4 | Gebied 10, na het verhaal | Een Germaanse god (welke: zie Open voorstellen, punt A) |
+| 4 | Gebied 10, na het verhaal | Magusanus, de hoofdgod van de Bataven |
 
 - **Minimaal 1 vriend.** Zonder een andere speler zegt het spel: “Te gevaarlijk.” Maximaal 4 spelers, net als in het verhaal; met minder spelers is het moeilijker maar niet onmogelijk.
 - **Zeldzame drops.** Met een vriend kun je een zeldzaam wapen krijgen dat sterk is tegen die baas.
@@ -300,8 +306,58 @@ Het hele spel heeft maar 4 raids, verspreid over het verhaal. De meeste bazen zi
 
 * **De baas is sterker als raid:** meer leven per extra speler, en een nieuwe fase die je in het verhaal niet zag. Bij Moerwortel: wortels die spelers vastgrijpen.
 
+**Raid 4: Magusanus.** De hoofdgod van de Bataven; zijn tempel stond bij Empel en is echt opgegraven. De Romeinen vereerden hem als Hercules Magusanus, dus hij is Germaans en Romeins tegelijk.
+
+- **Waarom:** jouw benoeming, een Bataaf aan het hoofd van Rome, wekt hem in zijn tempel. Hij wil weten aan welke kant je staat.
+- **Twee fasen:** eerst Magusanus met knots en donder (Germaans); op de helft van zijn leven wordt hij Hercules, met leeuwenhuid en Romeinse discipline. Je meter bepaalt met welke fase hij begint.
+- **Zeldzame drop:** de knots van Magusanus.
+
 - **Pas zichtbaar als ze open zijn.** Een raid verschijnt pas in het menu op het moment dat je hem hebt vrijgespeeld; eerder zie je hem niet en kun je hem niet doen.
 - **Geen missies die als raid werken.** De huidige missie “De draak van de Veluwe” (Nidhögg, in Noviomagus) gaat eruit; Nidhögg komt terug als de draak in gebied 8 en daarna als raid 3.
+
+## Zijmissies
+
+Kort en grappig, met personages die je al kent, en nooit een raid. Per gebied één missie, met een wapen of geld als beloning.
+
+| Gebied | Missie | Idee |
+| --- | --- | --- |
+| 1 | De tuniek van Hrodulf | Kale Hrodulf heeft het koud. Gaf je hem zijn lompen terug, dan wil hij een betere tuniek; liet je hem naakt lopen, dan wil hij wraak, en die is vooral sneu. |
+| 2 | De gokschuld van Gaius | Schuldeisers zitten achter Gaius Ferox aan. Je vecht tegen twee knokploegen of betaalt zijn schuld af. |
+| 3 | Het zwaard van Decimus | Het oude zwaard van Decimus ligt tussen de gestolen wapens. Je haalt het terug voordat iemand vragen stelt. |
+| 4 | De koe van Hemmo | De koe van Oude Hemmo is het veen in gelopen, achter de dwaallichtjes aan. |
+| 6 | Snoet is weg | Tjallings zeehond is ontsnapt en bijt nu Romeinse soldaten. |
+| 7 | Licht in de mijn | Ruthard Steenhand durft zijn mijn niet meer in. Er zit iets in het donker. |
+| 8 | Het drinkgelag | De Bructeren vertrouwen je pas als je een berserker onder tafel drinkt, en daarna verslaat. |
+
+## Kampvuurgesprekken
+
+- **Opbouw:** per gebied één gesprek, en jij kiest met welke makker.
+- **Mening:** elke makker heeft een mening over jou van -3 tot +3. Elke makker let op iets anders:
+  - **Titus (of Felix):** gaat omhoog bij Romeinse keuzes.
+  - **Gerulf (of Tammo):** gaat omhoog bij Germaanse keuzes.
+  - **Decimus:** let niet op de kant, maar op eerlijkheid: doe je wat je zegt? Het zilver van Gaius weigeren en niemand voor jou laten opdraaien, telt bij hem.
+- **Gevolgen:**
+  - Op +3 krijgt een makker een kleine bonus in gevechten: Titus beschermt je met zijn schild, Decimus geeft raad, Gerulf raakt in woede.
+  - Op -3 zegt hij niets meer bij het kampvuur.
+
+## Bijnamen en de meter
+
+- **De meter:** een balk op je bord, met een wolfskop (Germaan) links en een adelaar (Romein) rechts.
+- **Bijnamen volgens de meter:**
+
+  | Meter | Bijnaam |
+  | --- | --- |
+  | -100 tot -60 | de Rode Bataaf |
+  | -60 tot -20 | Wolfshart |
+  | -20 tot +20 | de Bataaf |
+  | +20 tot +60 | de Trouwe |
+  | +60 tot +100 | de Romeinse Hond. Romeinen noemen je dan de Adelaar. |
+
+- **Bijnamen voor daden** gaan voor de meter:
+  - **de Genadige:** je spaarde Lucius, Gerulf en Brinno
+  - **de Slachter:** je doodde Adalbert en maakte Gerulf af
+
+  Zo blijft het aantal ingesproken bijnamen klein: acht in totaal.
 
 ## Besluiten
 
@@ -327,7 +383,7 @@ Het hele spel heeft maar 4 raids, verspreid over het verhaal. De meeste bazen zi
 
 - **Keuzes: een meter plus een paar losse keuzes.**
   - De meter Germaan ↔ Romein (-100 tot +100) schuift bij elke keuze en bepaalt het algemene: stemregels, prijzen per plek, welke wapens je vrijspeelt, je bijnaam en hoe het einde voelt.
-  - Voor een handvol belangrijke personen (Ansgar, Lucius, Gerulf, Titus, Marcus Varro, de dief en de vluchtende rekruut in Castellum, Gnaeus Pullo en Brinno) onthoudt het spel apart wat je deed, zodat zij later terugkomen.
+  - Voor een handvol belangrijke personen (Ansgar, Lucius, Gerulf, Titus, Marcus Varro, de dief en Odo in Castellum, Gnaeus Pullo en Brinno) onthoudt het spel apart wat je deed, zodat zij later terugkomen.
   - Geen goede of foute kant: beide kanten leveren iets op. Daarom heeft een Germaanse keuze ook een prijs die je later voelt (zie gebied 5, 7 en 8), en zijn er Germaanse schurken die echt pijn doen, zoals Okke Zoutbaard.
   - Veel kleine keuzes onderweg, zoals een Germaanse bedelaar geld geven of niet.
 - **Gebied 10 heeft twee eindbazen: eerst Brinno, dan een Romeinse generaal.** Na de slag wil de generaal, Calvus, Brinno’s dorp uitroeien of jou ophangen omdat je in de opstand vocht. Titus (of Felix) vecht met je mee tegen hem, en Brinno ook als je hem in de Venen spaarde. Je verslaat de generaal en de stadhouder benoemt je in zijn plaats.
@@ -335,107 +391,3 @@ Het hele spel heeft maar 4 raids, verspreid over het verhaal. De meeste bazen zi
 * **Je “echte naam” is “zoon van” je vader.** De speler kiest zelf een naam in de karaktermaker, maar die kan niet ingesproken worden. Daarom roept Brinno in het brandende dorp “Zoon van Hartwig!”. Je vader, Hartwig, was de smid van het dorp, geen bekende aanvoerder.
 
 - **Magische winkels zijn zeldzaam.** Elk gebied heeft een eigen kamp, maar alleen een paar kampen hebben iemand die magische spullen verkoopt. Zo blijft dat bijzonder. Gebied 4: Moeder Wiske, de Veenheks (de eerste betoveringen). Gebied 7: de zieneres van de stam in het Hoogland (de tweede magische winkel).
-
-## Open voorstellen
-
-Toegevoegd op 21 december 2026. Niets hiervan is besloten. Per punt staan het probleem, de opties en een voorstel.
-
-### A. Raid 4: welke Germaanse god?
-
-**Besloten:** raid 4 komt er, na het verhaal, en de baas is een Germaanse god. **Open:** welke god.
-
-**Opties.**
-
-1. **Magusanus**, de hoofdgod van de Bataven. Zijn tempel stond bij Empel en is echt opgegraven. De Romeinen vereerden hem als Hercules Magusanus: hij is Germaans en Romeins tegelijk.
-2. **Donar**, de dondergod, met bliksem en een hamer.
-3. **Nehalennia**, de godin van de zee en de reizigers, met tempels aan de Zeeuwse kust.
-
-**Voorstel: 1, Magusanus.** Hij past precies bij het thema Germaan of Romein:
-
-- **Waarom je tegen hem vecht:** jouw benoeming, een Bataaf aan het hoofd van Rome, wekt hem in zijn tempel. Hij wil weten aan welke kant je staat.
-- **Twee fasen:** eerst Magusanus, met knots en donder (Germaans). Op de helft van zijn leven wordt hij Hercules, met leeuwenhuid en Romeinse discipline. Je meter bepaalt met welke fase hij begint.
-- **Zeldzame drop:** de knots van Magusanus.
-
-### B. Wie krijgt de straf als je dorpelingen laat ontsnappen?
-
-Dit geldt alleen als je Varro in de arena niet respecteerde.
-
-**Opties.**
-
-1. Decimus neemt het op zich: “Ik stond op wacht.” Hij wordt gegeseld en zegt er nooit iets over.
-2. Titus (of Felix) wordt gestraft, juist de makker die jou begon te vertrouwen.
-3. Flavius Afer wordt gestraft, de soldaat die je probeerde tegen te houden.
-
-**Voorstel: 1, Decimus.** Het past bij de vaste rots in de groep, en de prijs voelt echt. Bij het kampvuur zegt hij alleen: “Eén keer. Niet nog een keer.”
-
-### C. De naam van de vluchtende rekruut
-
-**Opties:** Odo, Ludo of Sibo.
-
-**Voorstel: Odo.** De naam is kort en lijkt op geen enkele andere naam in het spel.
-
-### D. Colonia: de laatste open punten
-
-- **Wie vervangt Lucius als je hem liet gaan?** Voorstel: Spiculus, een gladiator die Calvus heeft omgekocht. Spiculus was de naam van een echte, beroemde gladiator.
-- **De senator en de praetoriaan:** de eerdere voorstellen blijven staan: senator Publius Venenus en praetoriaan Severus Ferro.
-- **Wie twijfelt aan je in de arenaquest?** Voorstel: meldde je Odo in Castellum, dan is hij het. Hij is nu legionair, kent alleen verhalen over jou en wil zien of ze kloppen. Anders is het een onbekende jonge legionair.
-
-### E. Vetera: uitdagers en namen
-
-**Opties.**
-
-1. De drie uitdagers zijn de aanvoerders van Brinno, allemaal oude bekenden.
-2. Drie nieuwe personages.
-3. Een mix van oude bekenden en nieuwe personages.
-
-**Voorstel: 1.** Je verleden komt terug in de laatste slag:
-
-- **Uitdager 1, Wulfric** uit Castellum. Hij vond je altijd al te Romeins.
-- **Uitdager 2:** sloot je in het Hoogland vrede, dan is het **Adelmar Rotsvast**, wiens stam nu meevecht. Ontwapende je de stam, dan is het **Ulfhednar** de berserker.
-- **Uitdager 3, Sigrun** de schildmaagd. Leverde je Veleda uit, dan wil ze wraak. Liet je Veleda gaan, dan vecht ze voor de opstand die Veleda voorspelde.
-
-**De stadhouder:** voorstel is Petillius Cerialis, de echte Romeinse bevelhebber die in het jaar 70 bij Vetera tegen Civilis vocht. Dat versterkt de historische haak. Calvus is zijn legaat.
-
-### F. Zijmissies
-
-Een eerste ideeënlijst: kort en grappig, met personages die je al kent, en nooit een raid. Per gebied één missie, met een wapen of geld als beloning.
-
-| Gebied | Missie | Idee |
-| --- | --- | --- |
-| 1 | De tuniek van Hrodulf | Kale Hrodulf heeft het koud. Gaf je hem zijn lompen terug, dan wil hij een betere tuniek; liet je hem naakt lopen, dan wil hij wraak, en die is vooral sneu. |
-| 2 | De gokschuld van Gaius | Schuldeisers zitten achter Gaius Ferox aan. Je vecht tegen twee knokploegen of betaalt zijn schuld af. |
-| 3 | Het zwaard van Decimus | Het oude zwaard van Decimus ligt tussen de gestolen wapens. Je haalt het terug voordat iemand vragen stelt. |
-| 4 | De koe van Hemmo | De koe van Oude Hemmo is het veen in gelopen, achter de dwaallichtjes aan. |
-| 6 | Snoet is weg | Tjallings zeehond is ontsnapt en bijt nu Romeinse soldaten. |
-| 7 | Licht in de mijn | Ruthard Steenhand durft zijn mijn niet meer in. Er zit iets in het donker. |
-| 8 | Het drinkgelag | De Bructeren vertrouwen je pas als je een berserker onder tafel drinkt, en daarna verslaat. |
-
-### G. Kampvuurgesprekken
-
-- **Opbouw:** per gebied één gesprek, en jij kiest met welke makker.
-- **Mening:** elke makker heeft een mening over jou van -3 tot +3. Elke makker let op iets anders:
-  - **Titus (of Felix):** gaat omhoog bij Romeinse keuzes.
-  - **Gerulf (of Tammo):** gaat omhoog bij Germaanse keuzes.
-  - **Decimus:** let niet op de kant, maar op eerlijkheid: doe je wat je zegt? Het zilver van Gaius weigeren en niemand voor jou laten opdraaien, telt bij hem.
-- **Gevolgen:**
-  - Op +3 krijgt een makker een kleine bonus in gevechten: Titus beschermt je met zijn schild, Decimus geeft raad, Gerulf raakt in woede.
-  - Op -3 zegt hij niets meer bij het kampvuur.
-
-### H. Bijnamen en de meter in beeld
-
-- **De meter:** een balk op je bord, met een wolfskop (Germaan) links en een adelaar (Romein) rechts.
-- **Bijnamen volgens de meter:**
-
-  | Meter | Bijnaam |
-  | --- | --- |
-  | -100 tot -60 | de Rode Bataaf |
-  | -60 tot -20 | Wolfshart |
-  | -20 tot +20 | de Bataaf |
-  | +20 tot +60 | de Trouwe |
-  | +60 tot +100 | de Romeinse Hond. Romeinen noemen je dan de Adelaar. |
-
-- **Bijnamen voor daden** gaan voor de meter:
-  - **de Genadige:** je spaarde Lucius, Gerulf en Brinno
-  - **de Slachter:** je doodde Adalbert en maakte Gerulf af
-
-  Zo blijft het aantal ingesproken bijnamen klein: acht in totaal.
