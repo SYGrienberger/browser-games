@@ -24,7 +24,7 @@ Dit document is het verhaalontwerp voor Batavieren, samen bedacht in gesprekken 
 
 **Nog te bespreken**
 
-- Op dit moment niets. Nieuwe vragen komen hier.
+- Zes gaten in het verhaal, elk met opties en een voorstel: zie "Open voorstellen" onderaan.
 
 **Wat dit betekent voor de code (later, nog niets gedaan)**
 
@@ -70,7 +70,7 @@ Je speelt een Bataaf uit Noviomagus (Nijmegen) die na de verloren opstand van he
 1. **Wakker worden (gebied 1).** Naakt in het dorp naast Noviomagus. Je vecht je kleren terug en hoort de naam Wolfshoofd. Je weet nog niet wie je bent.
 2. **Terug naar de stad (gebied 2).** In Noviomagus herkennen mensen je half. De arena geeft geld en een naam. Na je overwinning neemt de ronselaar je mee naar Marcus Varro: Bataven moeten weer dienen voor Rome.
 3. **Opgeroepen (gebied 3 en 4).** In Castellum word je rekruut en leer je je drie vaste makkers kennen. In de Venen vecht je als hulptroeper (auxilia) tegen andere Germanen en ontmoet je Brinno. Hier beginnen de echte keuzes: spaar je de Germaan, of doe je wat de centurio zegt?
-4. **Opklimmen.** Van soldaat naar onderofficier, dan aanvoerder van je eigen cohort. Elke rang is een gebied met een eigen baas.
+4. **Opklimmen.** Van hulptroeper naar onderofficier, dan aanvoerder van je eigen cohort en prefect van een ruiterafdeling. Elke rang is een gebied met een eigen baas.
 5. **Wie ben je echt?** In het brandende dorp (gebied 5) roept Brinno je echte naam en ontdek je dat je zelf in de opstand vocht, aan de kant van de Germanen. Daarom werd je beroofd en voor dood achtergelaten.
 6. **Generaal.** Het einde (gebied 10): eerst versla je Brinno, dan keert de Romeinse generaal zich tegen je. Je verslaat hem en neemt zijn plek in. Hoe je volk, je oude vijanden en je bondgenoten op je reageren, hangt af van alles wat je hebt gespaard en verslagen.
 
@@ -85,11 +85,11 @@ Keuzes veranderen het pad niet, wel wie je later tegenkomt en hoe mensen je noem
 | Sparen of afmaken | Na de winst: laat je hem gaan of lever je hem uit? | Bij belangrijke personen: hij komt terug als makker, bondgenoot of wraakzuchtige vijand |
 | Germaan of Romein | Een gevangen Germaan smeekt om genade; de centurio kijkt toe | Schuift je meter Germaan ↔ Romein |
 | Kleine keuzes | Een Germaanse bedelaar geld geven of niet | Schuift je meter Germaan ↔ Romein |
-| Wat zeg je? | Een korte reactie na een gevecht: genadig, trots of grappig | Bepaalt je bijnaam |
+| Wat zeg je? | Een korte reactie na een gevecht: genadig, trots of grappig | Schuift je meter; je bijnaam komt van de meter en je daden (zie Bijnamen en de meter) |
 
 **De meter Germaan ↔ Romein.** Elke keuze schuift een meter van -100 (Germaan) tot +100 (Romein). Hij bepaalt stemregels, prijzen per plek, welke wapens je vrijspeelt, je bijnaam en hoe het einde voelt.
 
-**Bijnamen.** Dorpelingen en tegenstanders noemen je naar wat je deed: de Genadige, de Slachter, de Rode Bataaf, de Romeinse Hond. Een bijnaam staat op je bord en wordt in teksten uitgesproken.
+**Bijnamen.** Dorpelingen en tegenstanders noemen je naar wat je deed: de Genadige, de Slachter, de Rode Bataaf, de Romeinse Hond. Een bijnaam staat op je bord en wordt in teksten uitgesproken. Hoe je bijnaam wordt gekozen, staat in "Bijnamen en de meter".
 
 ## Gebied 1: het dorp en het woud bij Noviomagus
 
@@ -108,7 +108,7 @@ Je wordt naakt wakker aan de rand van een dorpje, een halve dag lopen van Noviom
 
 ## De tien gebieden
 
-De volgorde van de tien gebieden ligt vast. Hoe ver elk gebied is uitgewerkt, staat in "Stand van zaken" bovenaan. Tien gebieden van naakt wakker worden tot generaal, met de ontdekking van wie je bent precies halverwege (gebied 5). Gebied 1 en 2 zitten al in het spel; 3 tot en met 7 staan al op de kaart; 8 tot en met 10 zijn nieuw. Wat je onderweg meemaakt, werken we per gebied samen uit.
+De volgorde van de tien gebieden ligt vast. Hoe ver elk gebied is uitgewerkt, staat in "Stand van zaken" bovenaan. Tien gebieden van naakt wakker worden tot generaal, met de ontdekking van wie je bent precies halverwege (gebied 5). Gebied 1 en 2 zitten al in het spel; 3 tot en met 7 staan al op de kaart; 8 tot en met 10 zijn nieuw.
 
 | # | Gebied | Wat er gebeurt | Baas | Jouw rang |
 | --- | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ Je eerste opdracht als hulptroeper: opstandelingen opjagen in het mistige veen. 
 
 ## Gebied 5 tot en met 10: hoofdverhaal
 
-Gebied 5 tot en met 8 zijn uitgewerkt, gebied 9 bijna, gebied 10 alleen in grote lijnen (zie "Stand van zaken" bovenaan). Zijmissies komen later.
+Hoe ver elk gebied is, staat in "Stand van zaken" bovenaan. De zijmissies staan in een eigen sectie verderop.
 
 ### 5. Het brandende dorp (hulptroeper)
 
@@ -205,11 +205,9 @@ Gebied 5 tot en met 8 zijn uitgewerkt, gebied 9 bijna, gebied 10 alleen in grote
 ### 6. De Kust (onderofficier)
 
 - **Vast:** Friese zeerovers, duinen en wadden.
-- **Uitgewerkt:** je krijgt je eerste eigen groep (je makkers) en moet de graanschepen van Rome beschermen tegen Friese zeerovers. Gevechten in de duinen en op schepen. Uitdagers (besloten): een Romeinse scheepskapitein die zelf graan steelt en de zeerovers de schuld geeft, een Friese strandjutter die het wrak van een Romeins schip leegroofde, en een zeerover met een getemde zeehond. Baas: zeeroverskoning Okke Zoutbaard op zijn eigen schip, die ook Bataafse vissersdorpen plundert. Daarnaast vecht je met je makkers tegen de Wadworm, een zeemonster uit de wadden dat de zeerovers vereren: daarna raid 2.
+- **Uitgewerkt:** je krijgt je eerste eigen groep (je makkers) en moet de graanschepen van Rome beschermen tegen Friese zeerovers. Gevechten in de duinen en op schepen. Uitdagers: een Romeinse scheepskapitein die zelf graan steelt en de zeerovers de schuld geeft, een Friese strandjutter die het wrak van een Romeins schip leegroofde, en een zeerover met een getemde zeehond. Baas: zeeroverskoning Okke Zoutbaard op zijn eigen schip, die ook Bataafse vissersdorpen plundert. Daarnaast vecht je met je makkers tegen de Wadworm, een zeemonster uit de wadden dat de zeerovers vereren: daarna raid 2.
 - **Brinno:** de echte Brinno kwam van deze kust. Je ziet hem wapens ruilen met de zeerovers.
 - **Keuze:** de buit delen met je mannen, of afdragen aan Rome.
-
-Gebied 6 is uitgewerkt.
 
 | Personage | Rol |
 | --- | --- |
@@ -222,7 +220,7 @@ Gebied 6 is uitgewerkt.
 ### 7. Het Hoogland (onderofficier)
 
 - **Vast:** een stam die nooit voor Rome boog. Gerulf vecht hier naast je, wacht je op na je verraad, of zijn zoon neemt wraak. Verraadde je Gerulf in Castellum, dan werd hij veroordeeld tot de mijnen van Cornelius Vulpes. Hij ontsnapte naar de stam en wacht je daar op.
-- **Uitgewerkt:** je moet de stam laten buigen vóór de winter. Gevechten in de mijnen en op de rotsen. Uitdagers (besloten): een mijnwerker met een houweel die in het donker van de mijn vecht, een zieneres van de stam die voorspelt dat jij hun ondergang bent (na het gevecht wordt zij de tweede magische winkel in het kamp), en een Romeinse mijnopzichter die de stam als slaven wil laten werken, eigenlijk de echte schurk. Baas: het stamhoofd, in een duel om de eer van de stam.
+- **Uitgewerkt:** je moet de stam laten buigen vóór de winter. Gevechten in de mijnen en op de rotsen. Uitdagers: een mijnwerker met een houweel die in het donker van de mijn vecht, een zieneres van de stam die voorspelt dat jij hun ondergang bent (na het gevecht wordt zij de tweede magische winkel in het kamp), en een Romeinse mijnopzichter die de stam als slaven wil laten werken, eigenlijk de echte schurk. Baas: het stamhoofd, in een duel om de eer van de stam.
 - **Brinno:** hij probeert de stam over te halen om mee te doen aan een nieuwe opstand.
 - **Keuze:** de stam verslaan en ontwapenen, of een eerlijke vrede sluiten. Sluit je vrede, dan haalt Brinno de stam toch over voor de nieuwe opstand en staan ze in gebied 10 tegenover je. Ontwapenen voorkomt dat.
 
@@ -238,11 +236,9 @@ Gebied 6 is uitgewerkt.
 ### 8. Over de Rijn (aanvoerder van een cohort)
 
 - **Vast:** de vrije Germanen en de zieneres Veleda; de meeste fantasy.
-- **Uitgewerkt:** Rome stuurt je met je cohort over de Rijn om Veleda gevangen te nemen, voordat ze een nieuwe opstand voorspelt. Haar toren staat aan de Lippe. Uitdagers (besloten): een Bructerse berserker die geen pijn voelt, een schildmaagd die Veleda beschermt, en een overgelopen Romein die nu voor de Germanen vecht. Baas: Nidhögg, de draak uit de oude verhalen, die Veleda’s toren bewaakt; daarna is hij raid 3. Het is de enige draak in het spel.
+- **Uitgewerkt:** Rome stuurt je met je cohort over de Rijn om Veleda gevangen te nemen, voordat ze een nieuwe opstand voorspelt. Haar toren staat aan de Lippe. Uitdagers: een Bructerse berserker die geen pijn voelt, een schildmaagd die Veleda beschermt, en een overgelopen Romein die nu voor de Germanen vecht. Baas: Nidhögg, de draak uit de oude verhalen, die Veleda’s toren bewaakt; daarna is hij raid 3. Het is de enige draak in het spel.
 - **Brinno:** Veleda voorspelt hem iets over jou, en jij hoort het.
 - **Keuze:** Veleda uitleveren aan Rome, of haar laten gaan. Laat je haar gaan, dan voorspelt ze de opstand die in gebied 10 veel doden kost. Lever je haar uit, dan redt dat levens, maar je volk vergeeft het je niet.
-
-Gebied 8 is uitgewerkt.
 
 | Personage | Rol |
 | --- | --- |
@@ -259,7 +255,7 @@ Gebied 8 is uitgewerkt.
 - **Brinno:** een boodschap op je kamer: “We zien elkaar bij Vetera.”
 - **Keuze:** Calvus terugpakken met zijn eigen geheimen, of eerlijk blijven.
 
-**Het rivaalsysteem (besloten).** Je rivaal, tribuun Calvus, wil niet dat jij slaagt in het Romeinse leger. Hoe meer je de Germanen hebt geholpen, hoe sterker hij en de drie uitdagers van Colonia worden: hij gebruikt alles wat je deed tegen je, beledigt je ermee en geeft zijn vechters er buffs door. De speler ziet precies welke buff er is en waardoor. Speelde je juist Romeins, dan heeft Calvus weinig tegen je en zijn hij en zijn uitdagers zwakker; om dat te compenseren is de baas van Colonia dan moeilijker.
+**Het rivaalsysteem.** Je rivaal, tribuun Calvus, wil niet dat jij slaagt in het Romeinse leger. Hoe meer je de Germanen hebt geholpen, hoe sterker hij en de drie uitdagers van Colonia worden: hij gebruikt alles wat je deed tegen je, beledigt je ermee en geeft zijn vechters er buffs door. De speler ziet precies welke buff er is en waardoor. Speelde je juist Romeins, dan heeft Calvus weinig tegen je en zijn hij en zijn uitdagers zwakker; om dat te compenseren is de baas van Colonia dan moeilijker.
 
 - **Buffs per keuze en via de meter.** Elke belangrijke keuze geeft een eigen, benoemde buff (bijvoorbeeld: je liet Brinno gaan, dus uitdager 1 doet meer schade). De meter bepaalt daarnaast hoe sterk het geheel is.
 - **Eenmalige zijquest: terug in de arena.** In Colonia trekt iemand in twijfel of je echt zo goed bent als men zegt. Meldde je Odo in Castellum, dan is hij het: nu legionair, hij kent alleen verhalen over jou en wil zien of ze kloppen. Anders is het een onbekende jonge legionair. Je kunt dat bewijzen door één keer als gladiator in de arena van Colonia te vechten, voor een leuke beloning. Het is optioneel en staat het hoofdverhaal niet in de weg: je verliest je rang niet.
@@ -276,7 +272,7 @@ Gebied 8 is uitgewerkt.
 ### 10. Vetera (generaal)
 
 - **Vast:** twee eindbazen. Eerst Brinno: een eerlijk duel als je hem spaarde, anders vecht hij vuil. Leverde je hem in de Venen uit, dan sterft hij in het duel; zijn laatste woorden zijn “Zoon van Hartwig”. Daarna keert de Romeinse generaal zich tegen je; Titus (of Felix) vecht mee, en Brinno ook als je hem in de Venen spaarde. Dan staat hij ook bij je benoeming aan je zijde. Je verslaat de generaal en neemt zijn plek in.
-- **Besloten:** de generaal is Calvus, intussen legaat geworden. Hij wil na de slag Brinno’s dorp uitroeien, tegen het bevel van de stadhouder in. De stadhouder, die je in Colonia zag vechten, benoemt jou. Je meter bepaalt hoe dat voelt: Romeins is het een eer, met een triomftocht; Germaans benoemt Rome je omdat alleen jij de Bataven rustig kunt houden, net als Julius Civilis. Ook bepaalt de meter wie er naast je staat bij je benoeming en hoe je volk je noemt.
+- **De generaal** is Calvus, intussen legaat geworden. Hij wil na de slag Brinno’s dorp uitroeien, tegen het bevel van de stadhouder in. De stadhouder, die je in Colonia zag vechten, benoemt jou. Je meter bepaalt hoe dat voelt: Romeins is het een eer, met een triomftocht; Germaans benoemt Rome je omdat alleen jij de Bataven rustig kunt houden, net als Julius Civilis. Ook bepaalt de meter wie er naast je staat bij je benoeming en hoe je volk je noemt.
 - **De stadhouder** is Petillius Cerialis, de echte Romeinse bevelhebber die in het jaar 70 bij Vetera tegen Civilis vocht. Calvus is zijn legaat.
 - **Uitdagers:** de drie aanvoerders van Brinno, allemaal oude bekenden.
 
@@ -317,7 +313,7 @@ Het hele spel heeft maar 4 raids, verspreid over het verhaal. De meeste bazen zi
 
 ## Zijmissies
 
-Kort en grappig, met personages die je al kent, en nooit een raid. Per gebied één missie, met een wapen of geld als beloning.
+Kort en grappig, met personages die je al kent, en nooit een raid. Eén missie per gebied, met een wapen of geld als beloning. Uitzonderingen: het brandende dorp (gebied 5) is daar te serieus voor, Colonia (gebied 9) heeft de arenaquest en Vetera (gebied 10) is de eindslag.
 
 | Gebied | Missie | Idee |
 | --- | --- | --- |
@@ -334,10 +330,10 @@ Kort en grappig, met personages die je al kent, en nooit een raid. Per gebied é
 - **Opbouw:** per gebied één gesprek, en jij kiest met welke makker.
 - **Mening:** elke makker heeft een mening over jou van -3 tot +3. Elke makker let op iets anders:
   - **Titus (of Felix):** gaat omhoog bij Romeinse keuzes.
-  - **Gerulf (of Tammo):** gaat omhoog bij Germaanse keuzes.
+  - **Gerulf, Tammo of Ebbo:** gaat omhoog bij Germaanse keuzes.
   - **Decimus:** let niet op de kant, maar op eerlijkheid: doe je wat je zegt? Het zilver van Gaius weigeren en niemand voor jou laten opdraaien, telt bij hem.
 - **Gevolgen:**
-  - Op +3 krijgt een makker een kleine bonus in gevechten: Titus beschermt je met zijn schild, Decimus geeft raad, Gerulf raakt in woede.
+  - Op +3 krijgt een makker een kleine bonus in gevechten: Titus beschermt je met zijn schild, Decimus geeft raad, je Germaanse makker (Gerulf, Tammo of Ebbo) raakt in woede.
   - Op -3 zegt hij niets meer bij het kampvuur.
 
 ## Bijnamen en de meter
@@ -391,3 +387,82 @@ Kort en grappig, met personages die je al kent, en nooit een raid. Per gebied é
 * **Je “echte naam” is “zoon van” je vader.** De speler kiest zelf een naam in de karaktermaker, maar die kan niet ingesproken worden. Daarom roept Brinno in het brandende dorp “Zoon van Hartwig!”. Je vader, Hartwig, was de smid van het dorp, geen bekende aanvoerder.
 
 - **Magische winkels zijn zeldzaam.** Elk gebied heeft een eigen kamp, maar alleen een paar kampen hebben iemand die magische spullen verkoopt. Zo blijft dat bijzonder. Gebied 4: Moeder Wiske, de Veenheks (de eerste betoveringen). Gebied 7: de zieneres van de stam in het Hoogland (de tweede magische winkel).
+
+## Open voorstellen
+
+Toegevoegd op 21 december 2026. Niets hiervan is besloten. Per punt staan het probleem, de opties en een voorstel.
+
+### 1. Hoe weet Calvus dat je in de opstand vocht?
+
+**Probleem.** In gebied 10 wil Calvus je ophangen omdat je in de opstand vocht, maar nergens staat hoe hij dat weet.
+
+**Opties.**
+
+1. Brinno roept in gebied 5 je naam waar tribuun Saturninus bij is. Het komt in diens verslag, en Calvus vindt dat verslag in Colonia.
+2. Calvus hoort het van iemand die je eerder tegenkwam: van Gerulf als je hem dekte, of van Lucius als je hem aangaf.
+3. Brinno zegt het bij Vetera hardop, waar het hele leger bij is.
+
+**Voorstel: 1.** Het verslag wordt in Colonia een van de buffs van Calvus: "Hij weet wie je bent." In Vetera gebruikt hij het tegen je.
+
+### 2. Wie wil Calvus uitroeien?
+
+**Probleem.** "Brinno's dorp" heeft geen duidelijke plek. Brinno komt van de kust (gebied 6), en je eigen dorp is in gebied 5 al gestraft.
+
+**Opties.**
+
+1. De gevangen opstandelingen na de slag: Calvus wil ze allemaal laten executeren.
+2. Brinno's dorp aan de kust, dat ver van Vetera ligt.
+3. De Bataafse hulptroepen in Vetera, jouw eigen mannen. Calvus wil ze decimeren, elke tiende man ter dood, omdat Bataven in opstand kwamen.
+
+**Voorstel: 3.** Decimeren was een echte Romeinse straf, en het raakt precies het thema: een Germaan in Romeinse dienst die zijn eigen mannen moet beschermen. De tekst "Brinno's dorp" wordt dan "de Bataafse hulptroepen".
+
+### 3. Je makkers aan het einde
+
+**Probleem.** Alleen Titus (of Felix) vecht mee tegen Calvus. Decimus en je Germaanse makker komen in het einde niet voor, terwijl hun mening daar het mooist zou uitbetalen.
+
+**Opties.**
+
+1. Alle drie je makkers vechten altijd mee.
+2. Titus vecht altijd mee. Decimus en je Germaanse makker vechten alleen mee als hun mening over jou 0 of hoger is.
+3. Elke makker krijgt een eigen moment in de slag, bij een van de drie uitdagers.
+
+**Voorstel: 2.** Zo tellen de kampvuurgesprekken echt mee voor het einde.
+
+### 4. Gerulf in het Hoogland en daarna
+
+**Probleem.** Gerulf (of zijn zoon) komt terug in het Hoogland, maar staat niet bij de uitdagers, en na gebied 7 staat nergens wat er met hem gebeurt.
+
+**Opties.**
+
+1. Als vijand (je verraadde Gerulf, of het is zijn zoon) neemt hij de plek in van uitdager 1, Ruthard Steenhand. Ruthard blijft in de zijmissie "Licht in de mijn". Na zijn nederlaag vlucht hij, en daarmee is zijn verhaal klaar. Als makker vecht Gerulf mee in het baasgevecht en blijft hij je makker tot het einde.
+2. Als vijand is hij een extra gevecht vóór de baas.
+3. Hij vecht niet, maar je hebt alleen een gesprek met hem.
+
+**Voorstel: 1.** Het past in de vaste opbouw van 3 uitdagers en 1 baas, en Gerulfs verhaal krijgt een duidelijk einde.
+
+### 5. Waarom word je na gebied 5 gepromoveerd?
+
+**Probleem.** Je oefengevecht met tribuun Saturninus loopt uit de hand, en in gebied 6 ben je onderofficier. Waarom word je niet gestraft?
+
+**Opties.**
+
+1. Saturninus overleeft en dient een klacht in, maar Varro of Pullo dekt je.
+2. Saturninus sterft in de chaos van het brandende dorp, en de opstandelingen krijgen de schuld.
+3. Je wordt weggestuurd naar de kust, uit het zicht van de tribuun. Daar heeft Rome iemand nodig die de Friezen verstaat.
+
+**Voorstel: 1 en 3, met droge humor.** Saturninus dient een klacht in, en Rome stuurt je zo ver mogelijk weg: naar de kust, als onderofficier. Hoe dat voelt, hangt af van je eerdere keuzes:
+
+- Toonde je Varro respect of redde je Pullo: dan is het een eervolle promotie.
+- Anders: dan is het een strafpost, die toevallig ook een promotie is.
+
+### 6. De tijdlijn
+
+**Probleem.** Het spel begint na de verloren opstand van het jaar 70. Maar Cerialis versloeg Civilis juist in 70 bij Vetera. Brinno's opstand speelt dus ná de echte slag.
+
+**Opties.**
+
+1. Het spel speelt in 70 en 71. Brinno's opstand is een laatste opflakkering na Civilis. Cerialis is "de stadhouder die het jaar ervoor Civilis bij Vetera versloeg".
+2. Vervang Cerialis door een verzonnen stadhouder, en laat de echte jaartallen los.
+3. De slag in gebied 10 ís de echte slag bij Vetera. Dan begint het spel eerder, in 69, maar dan klopt "de verloren opstand" aan het begin niet meer.
+
+**Voorstel: 1.** De historische haak blijft, en alleen de jaartallen in de tekst veranderen.
