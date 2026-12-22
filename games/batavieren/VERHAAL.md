@@ -1,6 +1,6 @@
 # Batavieren: verhaallijn en script
 
-Laatst bijgewerkt: 22 december 2026. Dit is een ontwerpdocument: de code in `src/` volgt het nog niet.
+Laatst bijgewerkt: 22 december 2026. Dit is een ontwerpdocument: van de code in `src/` volgt alleen gebied 1 het al (zie [hoofdstuk 9](#9-gevolgen-voor-de-code)).
 
 **Inhoud**
 
@@ -29,7 +29,11 @@ Het verhaalontwerp is samen bedacht in gesprekken met de maker van het spel. Wie
 
 **Stand:** gebied 1 tot en met 10, de raids, zijmissies, kampvuurgesprekken en bijnamen zijn uitgewerkt.
 
-**Nog te bespreken:** op dit moment niets. Nieuwe vragen komen hier.
+**Nog te bespreken** (staat zo in het spel, maar is een voorstel):
+
+- Hoeveel een keuze schuift: 5 bij Hrodulf, 10 bij Ansgar, Lucius en Gerulf.
+- Welke kant Ansgar en Gerulf op schuiven: laten gaan is Germaan, naar de wacht of afmaken is Romein.
+- De nieuwe regels van gebied 1 zelf: ze staan in `scripts/nog-inspreken.json` en krijgen pas een stem als ze zijn nagelezen.
 
 ## 2. Het verhaal in het kort
 
@@ -170,7 +174,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 
 **Rang:** niemand. **Baas:** Gerulf Wolfshoofd.
 
-**Verhaal.** Je wordt naakt wakker aan de rand van een dorpje, een halve dag lopen van Noviomagus, en vecht je kleren terug. De vier vechters zitten al in het spel; nieuw is de keuze na elk gevecht.
+**Verhaal.** Je wordt naakt wakker aan de bosrand, vlak bij een dorpje aan de rivier, een halve dag lopen van Noviomagus, en vecht je kleren terug. Dat dorpje is het kamp van dit gebied. De vier vechters zitten al in het spel; nieuw is de keuze na elk gevecht.
 
 | Rol | Personage | Wie is het |
 | --- | --- | --- |
@@ -181,7 +185,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 
 **Keuzes**
 
-- **Hrodulf:** laat je hem naakt lopen, of geef je hem zijn lompen terug? Dit schuift alleen de meter.
+- **Hrodulf:** laat je hem naakt lopen (Romein +), of geef je hem zijn lompen terug (Germaan +)? Dit schuift alleen de meter.
 - **Ansgar:** laat je hem de haas houden, of breng je hem bij de Romeinse wacht?
   - *Laten gaan:* hij lokt in de Venen voor geld reizigers naar Moeder Wiske, en jij bent er een van.
   - *Naar de wacht:* hij zit vast, er verdwijnen in de Venen minder reizigers en de veenboeren bedanken je. De Romeinse keuze beschermt hier je eigen volk.
@@ -503,7 +507,9 @@ Kort en grappig, met personages die je al kent. Eén missie per gebied, met een 
 
 ## 9. Gevolgen voor de code
 
-Nog niets hiervan is gedaan.
+**Gedaan: gebied 1.** De keuze na elk van de vier gevechten (`src/data/keuzes.js`), de meter en de bijnaam volgens de meter (`src/spel/keuzes.js`), de naam en eerste zin van Aulus Crispus, en het dorpje. Wie het woud al had uitgespeeld, krijgt de keuzes alsnog in het kamp.
+
+**Nog niet van gebied 1:** de stemmen bij de nieuwe regels, de zijmissie van Hrodulf en de bijnamen voor een daad (die kunnen pas vanaf gebied 4). Van de andere gebieden is nog niets gedaan.
 
 **Wat er al in het spel zit:** de proloog (wakker worden zonder kleren), het woud met 4 vechters, de arena van Noviomagus met 4 vechters en de draak als missie.
 
@@ -512,7 +518,6 @@ Nog niets hiervan is gedaan.
 - **De draak.** De missie “De draak van de Veluwe” in `src/data/missies.js` gaat eruit. Nidhögg (`src/data/monsters.js`) komt terug als baas van gebied 8 en daarna als raid 3.
 - **Missies.** “Rovers in de nacht” en “Twee tegen twee” in `src/data/missies.js` worden vervangen door de zijmissies uit hoofdstuk 8.
 - **Raids** verschijnen pas in het menu als ze zijn vrijgespeeld.
-- **De ronselaar** heeft in de code nog geen naam; hier heet hij Aulus Crispus.
 
 **Waar je rekening mee houdt**
 

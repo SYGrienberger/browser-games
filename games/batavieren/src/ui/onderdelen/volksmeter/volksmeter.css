@@ -1,0 +1,5 @@
+.volksmeter { width: min(80%, 240px); margin: 4px auto 0; text-align: center; }
+.volksmeter > b { font: var(--pix) var(--font-pix); color: var(--goud); }
+.vmrij { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.vmbalk { position: relative; flex: 1; height: 8px; border: 2px solid var(--donker); border-radius: 4px; background: linear-gradient(90deg, #4f9f56, #6a5a4a 50%, #b8323a); }
+.vmbalk i { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #fff; border: 1px solid var(--donker); }

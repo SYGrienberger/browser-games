@@ -18,8 +18,14 @@ Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `gebied/gemeen.js`
 ## Verhaal
 
 - Elk gebied heeft vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`), elk met een eigen `stem`, een `intro` en `na`.
-- Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. `check.js` controleert dat.
+- Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. Nieuwe tekst die nog nagelezen moet worden, staat in `scripts/nog-inspreken.json` (`{ stem, tekst }`). `check.js verhaal` controleert dat elke regel een opname heeft of daarin staat.
 - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug. `monsters.js`: monsters en bazen die geen mens zijn (Nidhögg).
+
+### Keuzes en de meter
+
+- `data/keuzes.js`: wat je na een eerste overwinning kiest, hoeveel elke optie schuift (min = Germaan, plus = Romein) en wat er dan gezegd wordt. `maakKeuze` (`gebied/gemeen.js`) speelt het af.
+- Een keuze gaat via de handeling `kies` en staat in `save.keuzes`: één keer en voorgoed. De meter en je bijnaam worden daaruit uitgerekend (`spel/keuzes.js`), nooit los bewaard.
+- Een gemiste keuze (een oudere save, of halverwege gestopt) vraagt het kamp alsnog (`schermen/kamp/herinnering.js`). Uitproberen: `?demo&woud=4&kamp=woud&vergeten`.
 
 ## Vrij spel
 

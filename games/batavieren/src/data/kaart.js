@@ -3,7 +3,7 @@
 // (zie data/gebieden.js), dus er is geen los kamp op de kaart.
 
 export const PLEKKEN = {
-  woud: { naam: "Het Woud", gebied: 1, x: 92, y: 214, tekst: "Oeroude eiken, stropers en de struikrovers van Gerulf Wolfshoofd. Aan de rivier ligt het kamp van je stam.", label: "r" },
+  woud: { naam: "Het Woud", gebied: 1, x: 92, y: 214, tekst: "Oeroude eiken, stropers en de struikrovers van Gerulf Wolfshoofd. Aan de rivier ligt een dorpje.", label: "r" },
   noviomagus: { naam: "Noviomagus", gebied: 2, x: 383, y: 146, tekst: "De Romeinse stad aan de Waal. Je kampeert op de markt, vlak bij de arena waar het publiek om bloed roept.", label: "r" },
   venen: { naam: "De Venen", gebied: 3, x: 296, y: 84, tekst: "Mistig veen vol dwaallichten, smokkelaars en verdwenen reizigers.", later: true, label: "l" },
   castellum: { naam: "Castellum", gebied: 4, x: 520, y: 98, tekst: "Een legerkamp van het Tiende Legioen. Hier trainen de beste Romeinse soldaten.", later: true, label: "l" },

@@ -1,0 +1,27 @@
+// De keuzes in het verhaal en wat eruit volgt: de meter Germaan ↔ Romein en je bijnaam. De meter
+// wordt altijd uit save.keuzes uitgerekend (nooit los bewaard), dus hij klopt vanzelf.
+// Maken gaat met de handeling "kies" (spel/handelingen.js), ook op de server.
+import { KEUZES } from "../data/keuzes.js";
+
+export const METER_MAX = 100;                         // -100 = Germaan, +100 = Romein
+
+const optieVan = (id, optie) => (Object.hasOwn(KEUZES, id) && Object.hasOwn(KEUZES[id].opties, optie) ? KEUZES[id].opties[optie] : null);
+export const gekozen = (save, id) => save.keuzes?.[id] ?? null;
+// mag deze keuze al: het gevecht dat erbij hoort, is gewonnen
+export const keuzeOpen = (save, id) => Object.hasOwn(KEUZES, id) && (save.voortgang?.[KEUZES[id].gebied] ?? 0) > KEUZES[id].n;
+export const bestaatOptie = (id, optie) => !!optieVan(id, optie);
+// de keuze die bij verhaalgevecht n van een gebied hoort (of null)
+export const keuzeBij = (gebied, n) => Object.keys(KEUZES).find((id) => KEUZES[id].gebied === gebied && KEUZES[id].n === n) ?? null;
+// keuzes die je in dit gebied nog niet maakte, terwijl het gevecht al gewonnen is
+export const gemist = (save, gebied) => Object.keys(KEUZES).filter((id) => KEUZES[id].gebied === gebied && keuzeOpen(save, id) && !gekozen(save, id));
+
+export function meter(save) {
+  const som = Object.entries(save.keuzes ?? {}).reduce((n, [id, o]) => n + (optieVan(id, o)?.schuif ?? 0), 0);
+  return Math.max(-METER_MAX, Math.min(METER_MAX, som));
+}
+// "Germaan +10" / "Romein +5"
+export const schuifTekst = (id, optie) => { const s = optieVan(id, optie)?.schuif ?? 0; return s ? `${s < 0 ? "Germaan" : "Romein"} +${Math.abs(s)}` : ""; };
+
+// Bijnamen volgens de meter: de eerste regel waar de meter onder (of op) zit.
+const BIJNAMEN = [[-60, "de Rode Bataaf"], [-20, "Wolfshart"], [20, "de Bataaf"], [60, "de Trouwe"], [METER_MAX, "de Romeinse Hond"]];
+export const bijnaam = (save) => BIJNAMEN.find(([tot]) => meter(save) <= tot)[1];

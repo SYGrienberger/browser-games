@@ -58,6 +58,7 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `pixel.js` | Hun materialen en renderer: vaste tinten, omtrek en binnenlijnen |
 | `aanvallen.js`, `aanvallen/` | Hoe een aanval eruitziet: bewegingen (`SLAGEN`) per wapen, aanval en zone (`PER_WAPEN`) |
 | `raidbazen.js`, `baasaanvallen.js` (elk een map met een bestand per baas) | De vier raidbazen en hun zestien aanvallen; nog niet aangesloten (zie raidbazen.md) |
+| `keuzes.js` | Keuzes in het verhaal, de meter Germaan ↔ Romein en je bijnaam |
 | `vlaggen.js` | `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen |
 
 ## `src/schermen/`
@@ -67,7 +68,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | Map | Stukken |
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
-| `kamp/` | `missies`, `moves`, `aankomst` |
+| `kamp/` | `missies`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
 | `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
 
 ## `src/data/`

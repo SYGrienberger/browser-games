@@ -11,6 +11,7 @@
 //   vrij                per gebied het vrije spel: { w: overwinningen, p: gespeeld } (data/vrijspel.js)
 //   plek                het gebied waar je bent (kaart en kamp)
 //   vlaggen             wat er eenmalig gebeurd is: { "missie:draak": tijdstip, … } (spel/vlaggen.js)
+//   keuzes              keuzes in het verhaal: { ansgar: "laten", … } (data/keuzes.js); de meter volgt eruit
 //   overleven           de spelmodus overleven: { beste: golf, run: { golf, hp } | null } (data/modi/overleven.js)
 //   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
 import { REGELS } from "../data/gevechten.js";

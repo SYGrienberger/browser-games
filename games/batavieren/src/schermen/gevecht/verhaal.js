@@ -30,6 +30,18 @@ export function maakVerhaal(B) {
       ctx.toon();
       await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
     },
+    // een vraag met knoppen [tekst, id]; geeft het gekozen id. (staand staan de knoppen in het pult)
+    // Even wachten met luisteren: wie nog op de aanvalstoets ramt, kiest anders per ongeluk.
+    kies(titel, opties) {
+      const vanaf = Date.now() + 700;
+      return new Promise((klaar) => {
+        const kn = opties.map(([tekst, id], i) => [tekst, () => { if (Date.now() < vanaf) return; P.weg(); B.H.uitslag([]); klaar(id); }, false, String(i + 1)]);
+        const P = uitslagpaneel(B.stage, { titel, knoppen: kn, vermijd: Object.values(B.F).map((f) => f.schaduw) });
+        B.H.uitslag(kn);
+      });
+    },
+    // klaar als de server de uitslag heeft en zijn stand is overgenomen (schermen/gevecht.js)
+    gemeld: () => Promise.resolve(),
     // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]
     // (ui/onderdelen.js: uitslagpaneel; staand staan de knoppen in het pult)
     uitslag({ titel, sub, feest = 0, knoppen = [] }) {

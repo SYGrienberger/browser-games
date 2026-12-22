@@ -72,8 +72,9 @@ html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h);
 .pbesturing { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 /* knoppen schalen mee met breedte én hoogte: in een browsertab (met adresbalk) past dan ook alles */
 .pult .knop { --knop: clamp(36px, min(12.5vw, 6.2dvh), 54px); }
-.pult.wacht .pknoppen { opacity: 0.55; }
-.wrap:has(> .stage.verborgen) .pult .pknoppen { opacity: 0.3; pointer-events: none; }
+/* (niet bij een vraag of de uitslag: daar kies je juist, ook na een verteld stuk) */
+.pult.wacht .pknoppen:not(:has(.puitslag)) { opacity: 0.55; }
+.wrap:has(> .stage.verborgen) .pult .pknoppen:not(:has(.puitslag)) { opacity: 0.3; pointer-events: none; }
 /* links: lopen en rennen, als een kruis op een plaatje */
 .pkruis { display: grid; grid-template-columns: repeat(2, var(--knop)); gap: 7px 9px; padding: 9px; background: var(--plaat); border: 3px solid var(--donker); border-radius: 18px; box-shadow: inset 0 0 0 1px #e8b83044; }
 .pkruis .p-renterug, .pkruis .p-renvooruit { min-height: calc(var(--knop) * 0.7); }
