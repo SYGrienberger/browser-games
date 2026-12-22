@@ -7,6 +7,7 @@
 //   wachtend()                   hoeveel er bij Vrienden op je wacht (verzoeken en nieuwe berichten); bijWachtend(f) hoort elke
 //                                wijziging en geeft de stopfunctie
 //   clanWacht()                  hetzelfde bij Clan (uitnodigingen, en verzoeken als je mensen mag aannemen)
+//   clanGelezen()                de clanchat staat open: niets meer te melden
 //   zetVerzoeken(lijst)          een scherm weet het al nieuwer
 //   praatMet(pid)                dit gesprek staat open (null: geen): zijn berichten hoef je dan niet te melden
 import { ga, scherm } from "./schermen.js";
@@ -34,12 +35,15 @@ const SOORTEN = {
   clan: { tekst: (u) => `nodigt je uit voor de clan ${u.clan}`, ja: ["Bekijk", () => ga("clan", "kamp", "zoeken")], nee: ["Later", () => {}] },
   // je clan is in oorlog en jij kunt nog aanvallen
   oorlog: { tekst: (u) => `is met jullie in oorlog. Je mag nog ${u.over} keer aanvallen`, ja: ["Naar de oorlog", () => ga("clan", "kamp", "oorlog")], nee: ["Later", () => {}] },
+  // één keer, tot je de chat opent: niet bij elk bericht een balkje
+  clanchat: { tekst: (u) => (u.n > 1 ? `en je clan schreven ${u.n} berichten` : "schreef iets in de clanchat"), ja: ["Lees", () => ga("clan", "kamp", "chat")], nee: ["Later", () => {}] },
   bericht: { tekst: (u) => (u.n > 1 ? `stuurde je ${u.n} berichten` : "stuurde je een bericht"), ja: ["Lees", (u) => ga("gesprek", u.van)], nee: ["Later", () => {}] },
 };
 
 const luisteraars = new Set();
 export const wachtend = () => vragen.length + brieven.length;
-export const clanWacht = () => clan.uitnodigingen.length + clan.verzoeken + (clan.oorlog ? 1 : 0);
+export const clanWacht = () => clan.uitnodigingen.length + clan.verzoeken + (clan.oorlog ? 1 : 0) + (clan.chat?.n ?? 0);
+export function clanGelezen() { clan = { ...clan, chat: null }; vertel(); }
 export function bijWachtend(f) { luisteraars.add(f); return () => luisteraars.delete(f); }
 const vertel = () => { for (const f of luisteraars) f(wachtend()); };
 export function zetVerzoeken(lijst) { vragen = lijst ?? []; vertel(); }
@@ -59,11 +63,11 @@ async function vraag() {
 
 const sleutel = (u) => u.lobby ?? `${u.soort}:${u.van}:${u.id ?? ""}`;
 function toon() {
-  const stil = [...vragen.map((v) => ({ soort: "vriend", ...v })), ...clan.uitnodigingen.map((c) => ({ soort: "clan", ...c })), ...(clan.oorlog?.over ? [{ soort: "oorlog", naam: clan.oorlog.tegen, ...clan.oorlog }] : []), ...brieven.map((b) => ({ soort: "bericht", ...b }))];
+  const stil = [...vragen.map((v) => ({ soort: "vriend", ...v })), ...clan.uitnodigingen.map((c) => ({ soort: "clan", ...c })), ...(clan.oorlog?.over ? [{ soort: "oorlog", naam: clan.oorlog.tegen, ...clan.oorlog }] : []), ...(clan.chat ? [{ soort: "clanchat", ...clan.chat }] : []), ...brieven.map((b) => ({ soort: "bericht", ...b }))];
   const alles = [...open, ...stil].filter((x) => SOORTEN[x.soort]);
   if (NIET_NU.has(scherm())) return;
   // op het scherm waar ze staan, hoef je ze niet te melden
-  for (const u of stil) if (scherm() === (u.soort === "clan" || u.soort === "oorlog" ? "clan" : "vrienden")) gehad.add(sleutel(u));
+  for (const u of stil) if (scherm() === (["clan", "oorlog", "clanchat"].includes(u.soort) ? "clan" : "vrienden")) gehad.add(sleutel(u));
   const u = alles.find((x) => !gehad.has(sleutel(x)));
   if (!u) return weg();
   if (pop?.sleutel === sleutel(u)) return;

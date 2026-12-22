@@ -13,7 +13,7 @@ for (const [pid, naam, nov, lijst] of [["a", "Anna", 4, true], ["b", "Brecht", 4
 // ---- kaart en online
 is(kaart("Kut").naam, "Batavier", "een scheldnaam komt op de kaart");
 if (M.kaart("a").online) faal("wie niets zei, is online");
-is(hier(D, "a"), { bekend: true, oproepen: [], verzoeken: [], berichten: [], clan: { uitnodigingen: [], verzoeken: 0, oorlog: null } }, "\"ik ben er\"");
+is(hier(D, "a"), { bekend: true, oproepen: [], verzoeken: [], berichten: [], clan: { uitnodigingen: [], verzoeken: 0, chat: null, oorlog: null } }, "\"ik ben er\"");
 is(hier(D, "vreemd").bekend, false, "een onbekende speler is bekend");
 is(M.kaart("a").online, true, "online");
 M.zet("d", kaart("Doutzen")); is(M.kaart("d").lijst, false, "een nieuwe kaart zet je terug op de ranglijst");

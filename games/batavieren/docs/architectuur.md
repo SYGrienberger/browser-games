@@ -72,7 +72,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
 | `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn) |
 | `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
-| `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `oorlog`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
+| `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `chat`, `oorlog`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
 
 ## `src/data/`
 

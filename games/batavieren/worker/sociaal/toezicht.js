@@ -29,9 +29,9 @@ export class Toezicht {
     oproepen.wegTussen(wie, pid);
   }
 
-  // ---- melden
-  meld(door, over) {
-    const nu = Date.now(), berichten = this.delen.inbox.lees(door, over).slice(-MEE);
+  // ---- melden. waar: "clan" = wat hij in de clanchat schreef, anders jullie gesprek
+  meld(door, over, waar = null) {
+    const nu = Date.now(), berichten = waar === "clan" ? this.delen.clanchat.bewijs(door, over) : this.delen.inbox.lees(door, over).slice(-MEE);
     if (!berichten.some((b) => !b.mijn)) throw new Fout(409, "Er is nog niets om te melden.");
     if (this.sql.exec("SELECT 1 FROM melding WHERE door = ? AND over = ? AND klaar = 0", door, over).toArray().length) throw new Fout(409, "Je hebt dit al gemeld. De beheerder kijkt ernaar.");
     if (this.sql.exec("SELECT COUNT(*) AS n FROM melding WHERE door = ? AND t > ?", door, nu - 86_400_000).one().n >= PER_DAG) throw new Fout(429, "Je hebt vandaag al genoeg gemeld.");
@@ -41,7 +41,7 @@ export class Toezicht {
 
   // ---- de beheerder (codes: de vriendcodes uit BEHEER)
   isBeheer(pid, codes) { const c = String(codes ?? "").toUpperCase().split(/[\s,]+/).filter(Boolean); return c.length > 0 && c.includes(this.delen.vrienden.code(pid)); }
-  // Open meldingen, oudste eerst. In berichten is "mijn": van wie het meldde.
+  // Open meldingen, oudste eerst. In berichten is "mijn": van wie het meldde; naam: wie het schreef (alleen in een clan).
   meldingen() {
     return this.sql.exec("SELECT * FROM melding WHERE klaar = 0 ORDER BY t LIMIT 20").toArray().map((r) => ({ id: r.id, t: r.t, door: this.naam(r.door), over: this.naam(r.over), berichten: JSON.parse(r.berichten) }));
   }

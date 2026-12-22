@@ -11,6 +11,7 @@ import { BEGIN_DORP } from "../data/clandorp.js";
 import * as S from "../kern/geluid.js";
 import { dorpsbeeld } from "./clan/beeld.js";
 import { gebouw } from "./clan/gebouw.js";
+import { chat } from "./clan/chat.js";
 import { oorlog } from "./clan/oorlog.js";
 import { kas } from "./clan/kas.js";
 import { leden } from "./clan/leden.js";
@@ -20,9 +21,10 @@ import { zoeken } from "./clan/zoeken.js";
 import { oprichten } from "./clan/oprichten.js";
 
 const VERS = 15_000;                              // zo vaak kijken we of er iets veranderd is
-// De delen op de rail: teken(P, D, S) vult het paneel. Een nieuw deel = een bestand in clan/ en een regel hier.
+// De delen op de rail: teken(P, D, S) vult het paneel; tip(C): een stip; gezien(C): je bent er, de stip mag weg. Een nieuw deel = een bestand in clan/ en een regel hier.
 const DELEN = [
   { id: "dorp", kort: "Dorp", naam: "Het dorp", icoon: "hamer" },
+  { id: "chat", kort: "Chat", naam: "De clanchat", icoon: "brief", teken: chat, tip: (C) => C.chat > 0, gezien: (C) => { C.chat = 0; } },
   { id: "oorlog", kort: "Oorlog", naam: "De clanoorlog", icoon: "zwaard", teken: oorlog, tip: ({ oorlog: O }) => O.buit > 0 || O.nu?.over > 0 },
   { id: "kas", kort: "Kas", naam: "De kas", icoon: "munt", teken: kas, tip: (C) => C.kist.mag },
   { id: "leden", kort: "Leden", naam: "De leden", icoon: "vrienden", teken: leden, tip: (C) => C.verzoeken.length > 0 },
@@ -64,6 +66,7 @@ registreer("clan", (terug = "kamp", begin = null) => {
   function teken() {
     if (!D) return;
     const d = nu(), C = D.clan;
+    if (C) d.gezien?.(C);
     zet(ui.rail, rail(delen().map((x) => ({ ...x, tip: !!C && !!x.tip?.(C) })), d.id, naar));
     beeld.richt(d.id === "dorp" ? gekozen : "hal", d.id !== "dorp" || !!gekozen);
     beeld.namen(!!C);
@@ -82,8 +85,8 @@ registreer("clan", (terug = "kamp", begin = null) => {
       if (eerst) { gekozen = null; if (!delen().some((x) => x.id === deel)) deel = delen()[0].id; }
       const C = D.clan;
       kop.bij(C ? C.naam.toUpperCase() : "CLAN", C ? `${C.leden.length} van ${C.max} leden · kas ${C.kas.toLocaleString("nl-NL")}` : "samen een dorp bouwen");
-      // wie net een schild kiest of een naam typt, laten we met rust
-      if (stil && ["oprichten", "instellen", "zoeken"].includes(nu().id)) return;
+      // wie net een schild kiest, een naam typt of praat, laten we met rust
+      if (stil && ["oprichten", "instellen", "zoeken", "chat"].includes(nu().id)) return;
       beeld.toon(C ?? PROEF); teken();
     } catch {
       if (!nogHier() || stil) return;
