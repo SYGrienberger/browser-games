@@ -1,0 +1,51 @@
+/* Meer dan twee strijders (ui/ploeg.js). */
+/* meer dan twee strijders (ui/ploeg.js): naam en leven boven elk hoofd, je doelwit, de beurtvolgorde */
+.stage.groep { cursor: pointer; }
+.stage.groep .ticker { top: 86px; }
+/* in het woud staan knoppen absoluut; deze horen in een rij */
+.t-hout .mikz, .t-hout .doelk { position: relative; }
+.wbord { position: absolute; z-index: 5; width: 56px; pointer-events: none; transform-origin: 50% 100%; font-family: var(--font-tekst); --k: #d8454a; }
+.wbord.wij { --k: #5fbf5a; } .wbord.mij { --k: #e8b830; }
+.wnaam { display: flex; justify-content: space-between; gap: 2px; font-size: 8px; line-height: 9px; color: #fff; white-space: nowrap; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17; }
+.wnaam b { overflow: hidden; text-overflow: ellipsis; font-weight: 600; } .wbord.mij .wnaam b { color: #ffd84a; }
+.wnaam span { flex: none; display: flex; align-items: center; gap: 1px; color: #ff9a8a; font-size: 7px; font-weight: 700; } .wnaam span.goed { color: #8fe07a; }
+.wbalk { position: relative; height: 8px; background: #1a100c; border: 1px solid #0e0806; border-radius: 2px; overflow: hidden; }
+.wbalk i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#fff5, #0000 50%), var(--k); transition: width 0.35s; }
+.wbalk em { position: absolute; inset: 0; text-align: center; font: 700 7px/7px var(--font-tekst); color: #fff; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000; }
+.wbord.laag .wbalk i { animation: knipper 0.6s infinite alternate; }
+.wbord.doel .wbalk { border-color: #ffd84a; box-shadow: 0 0 0 1px #ffd84a; }
+.wbord.neer .wbalk { display: none; } .wbord.neer { opacity: 0.85; }
+.wbord.wijs { animation: wijs 0.5s 6 alternate; } @keyframes wijs { to { filter: brightness(1.7) drop-shadow(0 0 4px #ffd84a); } }
+.wereld > .doelpijl { z-index: 6; } .wereld > .voornemen { z-index: 7; }
+.doelring { position: absolute; height: 20px; border: 2px solid #ffd84a; border-radius: 50%; box-shadow: 0 0 6px #ffd84a88, inset 0 0 6px #ffd84a55; pointer-events: none; animation: knipper 0.9s infinite alternate; }
+.beurtrij { position: absolute; z-index: 9; left: 50%; top: 44px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 3px; }
+.bpion { position: relative; width: 24px; padding: 0; border: 1px solid #0e0806; border-radius: 3px; overflow: hidden; background: #3a2620; box-shadow: 0 0 0 1px var(--k); --k: #d8454a; cursor: pointer; }
+.bpion.wij { --k: #5fbf5a; } .bpion.mij { --k: #e8b830; }
+.bpion canvas { display: block; width: 22px; height: 22px; image-rendering: pixelated; background: #6a8a4a; } .bpion.zij canvas { background: #8a5a4a; }
+.bpion div { position: relative; height: 4px; background: #1a100c; } .bpion i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--k); transition: width 0.35s; }
+.bpion.nu { width: 30px; margin-right: 5px; box-shadow: 0 0 0 1px var(--k), 0 0 7px 2px #fff8; } .bpion.nu canvas { width: 28px; height: 28px; }
+.bpion.doel::after { content: ""; position: absolute; inset: 0; border: 2px solid #ffd84a; border-radius: 2px; }
+.bpion.neer { filter: grayscale(1); opacity: 0.6; }
+.stage.verborgen :is(.beurtrij, .wbord, .doelring, .doelpijl, .kreten) { display: none !important; }
+.banner.haast { color: #ff8a7a; animation: knipper 0.4s infinite alternate; }
+
+/* wie je aanvalt: de vijanden als knoppen bij de aanvallen (HUD en pult) */
+.doelen { display: grid; grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: 3px; }
+.doelen .doelk { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 3px; height: 17px; padding: 0 4px 3px; overflow: hidden; min-width: 0; font: 600 7px/1 var(--font-tekst); color: #fff; background: #3a2420; border: 1px solid #2b1b17; border-radius: 3px; cursor: pointer; }
+.doelen .doelk::before, .doelen .doelk::after { display: none; }
+.doelk b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .doelk small { flex: none; color: #ffd0c8; } .doelk small.goed { color: #8fe07a; }
+.doelk i { position: absolute; left: 0; bottom: 0; height: 3px; background: #ff5a4a; }
+.doelen .doelk.ver { color: #c9b48e; } .doelk.ver small { color: #c9b48e; }
+.doelen .doelk.aan { background: #7a1a20; color: #fff; border-color: #ffd84a; box-shadow: inset 0 0 0 1px #ffd84a; }
+.pdoelen .doelk { height: 32px; padding: 0 8px 4px; font-size: 13px; border-width: 2px; border-radius: 7px; } .pdoelen .doelk i { height: 5px; }
+.pdoelen { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 5px; }
+.spelhud .kn.roept { animation: gloei 0.6s infinite alternate; }
+
+/* kreten in een raid of tweegevecht */
+.kreten { position: absolute; z-index: 11; left: 8px; top: 94px; display: flex; gap: 4px; align-items: flex-start; }
+html.staand .kreten { top: 6px; }
+.kreten button { position: relative; font: 600 9px/1.2 var(--font-tekst); color: #2b1b17; background: #f7ecd4; border: 2px solid #2b1b17; border-radius: 6px; padding: 5px 8px; text-align: left; box-shadow: 0 2px #0005; cursor: pointer; }
+.kreten button:hover { background: #fff; } .kreten .kreetknop { padding: 5px 6px; line-height: 0; }
+.kreetlijst { display: none; flex-direction: column; gap: 3px; } .kreten.open .kreetlijst { display: flex; }
+.kreet { position: absolute; z-index: 8; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none; font: 700 12px/1.2 var(--font-tekst); color: #2b1b17; background: #fff; border: 2px solid #2b1b17; border-radius: 9px; padding: 4px 9px; animation: kreet 0.2s ease-out; }
+@keyframes kreet { from { scale: 0.4; opacity: 0; } }

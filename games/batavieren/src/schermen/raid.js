@@ -1,13 +1,13 @@
 // De lobby van een raid: wie er meedoen, de code om door te geven, en (voor wie hem maakte) de
 // knop om te beginnen. ga("raid", lobby, gebiedId). Zodra de host begint, gaat iedereen tegelijk
 // het gevecht in (schermen/gevecht.js, met de verbinding als bron van alle zetten).
-import { el, app } from "../kern/dom.js";
+import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { mijnPid } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler } from "../kern/podium.js";
 import { verbind } from "../kern/raid.js";
 import { TAFELS as RAIDS } from "../data/raids.js";
-import { zijpaneel, zet, knop, terugKnop, titelbord, chip, lijstrij } from "../ui/onderdelen.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, chip, lijstrij, kaartje, kaartjes, kaartvoet, uitlegregel } from "../ui/onderdelen.js";
 
 registreer("raid", async (lobby, gebiedId) => {
   const actief = hier();
@@ -17,10 +17,10 @@ registreer("raid", async (lobby, gebiedId) => {
   const terug = () => { v.weg(); ga("kamp", gebiedId); };
   zet(ui.links, terugKnop(terug, "Raid verlaten"), kop);
   const P = zijpaneel(scherm, { kant: "links", titel: "WACHTEN OP BATAVIEREN…" });
-  P.vul(el("p", { className: "itekst", textContent: "Verbinden…" }));
+  P.vul(uitlegregel("Verbinden…"));
   const f = figuur(stage, lookSpeler(), 470, -20);
   startLoop(() => [f]);
-  app().replaceChildren(wrap);
+  vulMet(app(), wrap);
   const ik = await mijnPid();
 
   // een tweegevecht: wachten tot de ander de uitdaging aanneemt (dan begint het vanzelf)
@@ -28,18 +28,18 @@ registreer("raid", async (lobby, gebiedId) => {
   let klok = null;
   bijVertrek(() => clearInterval(klok));
   function toonDuel(T) {
-    kop.replaceChildren(el("b", { textContent: "TWEEGEVECHT" }), el("small", { textContent: "wachten op je tegenstander" }));
+    kop.bij("TWEEGEVECHT", "wachten op je tegenstander");
     P.kop("TWEEGEVECHT");
-    const wacht = el("p", { className: "itekst" });
+    const wacht = uitlegregel("");
     const bij = () => {
       const s = Math.max(0, Math.round((wachtTot - Date.now()) / 1000));
       wacht.textContent = s ? `Wachten tot je tegenstander de uitdaging aanneemt… (${s} s)` : "Geen antwoord. Misschien een andere keer!";
     };
     bij(); clearInterval(klok); klok = setInterval(bij, 1000);
-    P.vul(el("div", { className: "missies" },
-      el("div", { className: "missie" }, el("div", { className: "inaam", textContent: "Uitdaging verstuurd" }), wacht),
+    P.vul(kaartjes(
+      kaartje({ naam: "Uitdaging verstuurd", inhoud: wacht }),
       ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "daagde uit" : "neemt aan", na: s.pid === ik ? chip("jij", "goud") : null })),
-      el("div", { className: "mvoet" }, knop("Annuleren", terug, { icoon: "terug", toets: "backspace" }))));
+      kaartvoet( knop("Annuleren", terug, { icoon: "terug", toets: "backspace" }))));
   }
 
   function toon(T) {
@@ -47,16 +47,14 @@ registreer("raid", async (lobby, gebiedId) => {
     const R = RAIDS[T.raid];
     const host = T.host === ik, genoeg = T.spelers.length >= R.min;
     P.kop(`${R.naam.toUpperCase()} · ${T.spelers.length}/${R.max}`);
-    P.vul(el("div", { className: "missies" },
-      el("div", { className: "missie" },
-        el("div", { className: "inaam", textContent: "Geef deze code door" }),
-        el("div", { className: "lobbycode", textContent: lobby }),
-        el("p", { className: "itekst", textContent: "Andere spelers kiezen op het missiebord \"Meedoen\" en typen deze code." }),
-        el("div", { className: "mvoet" }, knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol", toets: "c" }))),
+    P.vul(kaartjes(
+      kaartje({ naam: "Geef deze code door", inhoud: el("div", { className: "lobbycode", textContent: lobby }),
+        tekst: "Andere spelers kiezen op het missiebord \"Meedoen\" en typen deze code.",
+        voet: [knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol", toets: "c" })] }),
       ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "maakte de raid" : "doet mee", na: s.pid === ik ? chip("jij", "goud") : null })),
-      el("div", { className: "mvoet" },
+      kaartvoet(
         host ? knop(genoeg ? "Begin de raid" : `Nog ${R.min - T.spelers.length} nodig`, () => v.start(), { hoofd: true, icoon: "zwaard", uit: !genoeg, toets: "enter" })
-          : el("p", { className: "itekst", textContent: "Wachten tot de maker begint…" }))));
+          : uitlegregel("Wachten tot de maker begint…"))));
   }
 
   const v = verbind(lobby, {
@@ -70,8 +68,8 @@ registreer("raid", async (lobby, gebiedId) => {
       }
       if (m.type === "fout") {
         clearInterval(klok);
-        P.vul(el("div", { className: "missies" }, el("p", { className: "itekst", textContent: m.tekst }),
-          el("div", { className: "mvoet" }, knop("Terug naar het kamp", terug, { hoofd: true, toets: "enter h" }))));
+        P.vul(kaartjes( uitlegregel(m.tekst),
+          kaartvoet( knop("Terug naar het kamp", terug, { hoofd: true, toets: "enter h" }))));
       }
     },
   });

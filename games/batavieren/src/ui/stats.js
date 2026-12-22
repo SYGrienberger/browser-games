@@ -4,11 +4,11 @@ import { el } from "../kern/dom.js";
 import { WAPENS, ZONES, SOORTEN, MAX_WEER, bescherming, beschermingPerZone, vaardighedenVan } from "../spel/regels.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { vechtwaarden, heelAan } from "../spel/winkel.js";
-import { STATS, STAT_IDS, levelNu, puntenIn } from "../spel/level.js";
+import { STATS, STAT_IDS, levelNu, puntenIn, eisTekst } from "../spel/level.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
 import { icoon } from "./pixel.js";
-import { balk } from "./onderdelen.js";
+import { balk, chip } from "./onderdelen.js";
 
 export const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma" };
 export const pct = (v) => `${Math.round(v * 100)}%`;
@@ -55,6 +55,20 @@ export function itemStats(x, save) {
   if (!rijen.length && !isLeeg(it.id)) rijen.push(el("div", { className: "ibonus sier", textContent: "Alleen voor de sier" }));
   return el("div", { className: "istats" }, ...rijen);
 }
+
+// Wat er verandert als je dit aantrekt (winkel en tas): alleen wat beter (▲) of slechter (▼) wordt, als
+// chips. aan: hoe save.aan er dan uitziet.
+export function verschil(save, aan) {
+  const rijen = [...strijderStats(save, { straks: heelAan(save, aan) }).querySelectorAll("tr")].filter((tr) => tr.querySelector(".beter, .slechter"));
+  if (!rijen.length) return el("div", { className: "verschil leeg", textContent: "Verandert niks aan je getallen." });
+  return el("div", { className: "verschil" }, rijen.map((tr) => {
+    const [l, w] = tr.cells, beter = !!w.querySelector(".beter");
+    return el("span", { className: beter ? "beter" : "slechter", title: tr.title }, `${beter ? "▲" : "▼"} ${l.textContent.replace(/ \(.*\)$/, "")} `, el("b", { textContent: w.firstChild.textContent }));
+  }));
+}
+// Een eis op uitrusting (spel/level.js): het label, en de tekst voor een knop die nog niet mag.
+export const eisChip = (eis, mist) => (eis ? chip(`vanaf ${eisTekst(eis)}`, mist.length ? "rood" : "groen", "Zoveel punten heb je in die stat nodig om dit te dragen (training)") : null);
+export const eerstTekst = (mist) => (mist.length ? `Eerst ${mist.map((m) => `${m.naam} ${m.nodig}`).join(" en ")}` : null);
 
 // Een stukje geschiedenis bij een item (data/geschiedenis.js).
 export const historie = (it) => (it?.geschiedenis ? el("p", { className: "historie" }, icoon("rol", 2), el("span", { textContent: it.geschiedenis })) : null);

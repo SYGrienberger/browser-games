@@ -2,14 +2,13 @@
 //   kern/      router (schermen), opslag + exportcode, instellingen, geluid, podium, verteller
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
-//   schermen/  titel, proloog, maker, kamp, winkel, uitrusting, reis (kaart), gevecht, meer, ranglijst, raid (lobby)
-//   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, ui.css), pixel-iconen, HUD, strijder
+//   schermen/  titel, proloog, maker, kamp, winkel, uitrusting, reis (kaart), gevecht, meer, ranglijst, raid (lobby), galerij (alleen in de demo)
+//   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, css/), pixel-iconen, HUD, strijder
 import { XP_VOOR } from "./spel/level.js";
 import { MOVESETS, leer } from "./spel/moves.js";
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
-import "./style.css";
-import "./ui/ui.css";
+import "./ui/css/index.css";
 import { ga, scherm, paneel } from "./kern/schermen.js";
 import { bijOverzicht } from "./kern/toetsen.js";
 import { save, zetSave, migreer, wolk, bijVervangen, DEMO } from "./kern/opslag.js";
@@ -43,6 +42,7 @@ bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &monnik (moves), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
+// &galerij (alle UI-onderdelen in elke stand), &galerij=uitslag, &naam=…, &goud=…,
 // &ranglijst, &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder)
 const q = new URLSearchParams(location.search);
 if (DEMO) {
@@ -62,8 +62,11 @@ if (DEMO) {
   if (q.has("level")) save.ervaring = XP_VOOR[+q.get("level")] ?? 0;   // ?demo&level=12: zo veel punten te verdelen
   if (q.has("sterk")) Object.assign(save, { ervaring: XP_VOOR[60], punten: { aanval: 12, kracht: 12, verdediging: 8, gezondheid: 14, behendigheid: 8, pantserdracht: 5 } });
   if (q.has("lang")) save.ch.lengte = 2;
+  if (q.has("naam")) save.ch.naam = q.get("naam").slice(0, 16);
+  if (q.has("goud")) save.goud = +q.get("goud") || 0;
   save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
-  if (q.has("kaart")) ga("reis");
+  if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
+  else if (q.has("kaart")) ga("reis");
   else if (q.has("verhaal")) ga("proloog");
   else if (q.has("meer")) ga("meer", "kamp");
   else if (q.has("ranglijst")) ga("ranglijst");

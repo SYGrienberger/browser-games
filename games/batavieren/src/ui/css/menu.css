@@ -1,0 +1,15 @@
+/* Het menu ☰ (kern/menu.js) en het beeld tijdens een verhaal. */
+/* ---- het menu (kern/menu.js), over het hele scherm --------------------------- */
+.pauze { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--veilig); background: #120a08c4; }
+.pauzekaart { position: relative; width: min(max(360px, calc(var(--knop) * 7.5)), 84cqw); max-height: 100%; overflow-y: auto; padding: calc(var(--knop) * 0.7) calc(var(--gat) * 1.4) var(--gat);
+  background: #2a1a15; border: 3px solid var(--donker); border-radius: 8px; box-shadow: inset 0 0 0 2px #e8b83066, 0 6px #0008; }
+.pauzekop { position: absolute; left: 50%; top: 0; transform: translateX(-50%); padding: 0.6em 2em 1.2em; font: var(--pix) var(--font-pix); letter-spacing: 2px; color: #ffe9a8; text-shadow: 1px 1px var(--donker);
+  background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24); clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 78%, 50% 100%, 25% 78%, 0 100%); }
+.pauzerij { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--knop) * 0.9); border-bottom: 1px dashed #4a2e22; font: var(--pix) var(--font-pix); color: var(--perkament); }
+.pauzeuitleg { margin: 6px 0 0; font: calc(var(--tekst) * 0.85)/1.4 var(--font-tekst); color: #c9b48e; }
+.pauzeknoppen { display: flex; flex-direction: column; gap: 6px; margin-top: var(--gat); }
+.pauzeknoppen button { white-space: normal; min-height: var(--knop); font: var(--pix) var(--font-pix); }
+.pauzeknoppen button.gevaar { background: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
+
+/* ---- verhaal: tijdens een verteld stuk alleen Overslaan en het menu ------------ */
+.wrap.verhaalt .ui > .zone:not(.rechts), .wrap.verhaalt .ui > .rechts > :not(.overslaan, .menuknop) { visibility: hidden; }

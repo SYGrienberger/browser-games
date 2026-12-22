@@ -1,0 +1,12 @@
+/* Uitdagen op de ranglijst en het balkje (kern/uitdagingen.js). */
+/* Tweegevechten: uitdagen op de ranglijst, en het balkje als iemand jou uitdaagt (kern/uitdagingen.js) */
+.stage .rangbord .knop { pointer-events: auto; margin-top: 4px; }
+.stage .rangbord .rangfout { color: #ff9a8a; white-space: normal; max-width: 220px; text-align: center; }
+.stage .rangbord .rangfout:empty { display: none; }
+.uitdaagpop { position: fixed; z-index: 1000; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 56px); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; width: min(92vw, 520px); padding: 10px 14px; background: #2a1a15f4; border: 3px solid #2b1b17; border-radius: 4px; box-shadow: 0 0 0 2px #e8b830, 0 6px 24px #000a; font: 9px var(--font-pix); color: #f3e6cc; animation: uitdaagin 0.35s ease-out; }
+.uitdaagpop b { color: #e8b830; }
+.uitdaagtekst { flex: 1 1 220px; line-height: 1.6; text-align: center; }
+.uitdaagknoppen { display: flex; gap: 8px; }
+.uitdaagknoppen button { font: 9px var(--font-pix); padding: 8px 12px; border: 3px solid #2b1b17; border-radius: 3px; background: #5a3a28; color: #f3e6cc; cursor: pointer; }
+.uitdaagknoppen button.hoofd { background: #b8323a; color: #fff; }
+@keyframes uitdaagin { from { transform: translate(-50%, -30px); opacity: 0; } }

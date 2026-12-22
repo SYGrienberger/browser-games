@@ -1,0 +1,22 @@
+/* Sneltoetsen in de hoek van een knop, en lage telefoons. Als laatste: dit gaat over alles heen. */
+/* ---- Sneltoetsen (kern/toetsen.js): klein in de hoek van een knop, alleen op een computer.
+   :where() houdt de specificiteit op 0, zodat een knop die al absoluut staat (bordjes, HUD) zo blijft. */
+:where(.knop, .tegel, .waar, .lijstrij, .railknoppen button, .filterknoppen button, .uknoppen button, .spelhud .optie).met-toets { position: relative; }
+kbd.toets { position: absolute; top: 2px; right: 3px; z-index: 1; padding: 1px 3px; pointer-events: none;
+  font: 600 clamp(8px, calc(var(--tekst, 12px) * 0.55), 12px)/1 var(--font-tekst); letter-spacing: 0; text-shadow: none;
+  color: #f3e6cc; background: #0008; border: 1px solid #ffffff30; border-radius: 3px; opacity: 0.8; }
+.knop.hoofd kbd.toets, .knop.on kbd.toets { background: #0006; }
+/* op het podium (bordjes, HUD, uitslag) zijn de maten podiumpixels */
+.stage kbd.toets, .spelhud kbd.toets { top: 1px; right: 1px; padding: 0 1.5px; font-size: 5px; border-radius: 1px; }
+.bord kbd.toets { top: -5px; right: -5px; }
+html.app kbd.toets { display: none; }
+html.app .toetsknop { display: none; }
+/* lage telefoon (browser met adresbalk): alles compacter, zodat ook de onderste rij op het scherm past */
+@media (max-height: 740px) {
+  html.staand .pult { gap: 5px; } .pult .pknoppen { gap: 5px; } .pult .mikuitleg { display: none; }
+  .pult .knop.pil { min-height: calc(var(--knop) * 0.72); padding: 3px 2px; } .pult .knop.pil > .px { display: none; }
+  .pult.groep .pstand { padding: 4px 8px; } .pult.groep .pnaam { display: none; } .pult.groep .pportret { width: 28px; height: 28px; }
+  .pult.groep .pdoelen { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 4px; } .pult.groep .doelk { height: 26px; }
+}
+/* knoppen met een lange naam (DEK HILDE) of uitleg blijven binnen de knop */
+.pult .knop.pil > span, .pult .knop.pil small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

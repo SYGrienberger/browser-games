@@ -19,15 +19,42 @@ zet(ui.rail, rail(AFDELINGEN, actief, kies));
 zet(ui.onder, knop("Kaart", f, { icoon: "kaart" }));
 ```
 
-Alle maten komen uit een paar variabelen in `ui/ui.css` (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) die meeschalen met de hoogte. Gebruik die in plaats van vaste pixels.
+Alle maten komen uit een paar variabelen in `ui/css/maten.css` (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) die meeschalen met de hoogte. Gebruik die in plaats van vaste pixels.
+
+## Zo blijft het heel
+
+| Regel | Wie let erop |
+|---|---|
+| Alles wat je kunt aantikken komt uit `ui/onderdelen.js` (de basis is `drukknop`) | `check.js` |
+| Inhoud zetten met `el()` en `vulMet()` (`kern/dom.js`): `null` en `false` vallen weg, lijsten mogen genest. Nooit `innerHTML` of `replaceChildren`; tekst met `<b>` of een `px()`-plaatje gaat door `opmaak()`, namen eerst door `esc()` | `check.js` |
+| Elke klasse heeft één eigenaar: één bestand in `ui/css/` | `check.js` |
+| Elk onderdeel staat in de galerij (`?demo&galerij`), in elke stand en met een te lange tekst | `check.js` |
+| Elk scherm ziet er goed uit op computer, telefoon liggend, staand en heel klein | `npm run ui` |
+
+**UI aangeraakt? Draai `npm run ui`** (ruim een minuut) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, en knoppen die buiten beeld of achter iets anders liggen. Zonder verse stempel is `check.js` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar. Eén scherm: `npm run ui -- tas,kamp staand`.
+
+Nieuw scherm of paneel: zet het in `scripts/ui/schermen.js`. Een bug die `npm run ui` niet zag: leer hem die eerst (`scripts/ui/keur.js`), los hem dan op.
 
 ## Bouwstenen (`src/ui/`)
 
+Wat zoek je? Kijk in de galerij hoe het eruitziet.
+
+| Onderdeel (`onderdelen.js`) | Waarvoor |
+|---|---|
+| `knop`, `terugKnop`, `menuKnop`, `linkknop` | Knoppen: `knop(tekst, f, { icoon, hoofd, sub, uit, aan, toets, klas, titel })` |
+| `drukknop` | De basis van elke knop; alleen voor een nieuw onderdeel |
+| `tabs`, `keuzes`, `stalen`, `filterknoppen`, `rail`, `schakelaar`, `stapper` | Kiezen en instellen |
+| `titelbord` (met `.bij(tekst, sub)`), `geld`, `chip`, `balk`, `voortgangsbalk` | Laten zien hoe het staat |
+| `vak`, `waar`, `tegel` | Een ding in je tas, een ding in de winkel, een plek om heen te gaan |
+| `kaartje`, `kaartjes`, `kaartvoet`, `lijstrij`, `uitlegregel`, `hint` | Een missie, een rij in een lijst, uitleg |
+| `zijpaneel`, `venster`, `uitslagpaneel` | Panelen |
+| `bordje`, `tekstballon`, `zweef` | Op het podium (podiumpixels) |
+
 | Bestand | Inhoud |
 |---|---|
-| `onderdelen.js` | `indeling`, `zet`, `knop`, `terugKnop`, `titelbord`, `geld`, `chip`, `rail`, `tabs`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `tegel`, `zijpaneel`, `venster`, `balk`, `zweef`, `bordje`, `filterknoppen`; op het podium ook `tekstballon` (wie praat; blijft naast een open zijpaneel) en `uitslagpaneel` (eindscherm van een gevecht: titel, beloning, xp-chips, knoppen; `vermijd` houdt de strijders vrij) |
+| `css/` | Eén bestand per onderdeel; de volgorde staat in `css/index.css`. Regels voor een kleiner scherm staan in hetzelfde bestand als het onderdeel |
 | `pixel.js` | Alle pixel-iconen als lijstjes letters; een nieuw icoon is één regel, daarna werkt `icoon("naam")` overal |
-| `stats.js` | Alle getallen in beeld: `itemStats`, `strijderStats` (▲▼ als je iets past), `uitrustingLijst`, `kernWaarde` |
+| `stats.js` | Alle getallen in beeld: `itemStats`, `strijderStats` (▲▼ als je iets past), `uitrustingLijst`, `kernWaarde`, `verschil` (▲▼ met iets anders aan), `eisChip`, `eerstTekst` |
 | `strijder.js` | Het strijderscherm (`toonStrijder`) |
 | `draaifiguur.js`, `draaitafel.js` | Ronddraaien van een strijder of los item (`buildItem` in `figuur.js`) |
 | `kopbalk.js` | Houten balk bovenin voor schermen zonder podium |
@@ -49,7 +76,7 @@ Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op 
 ## Groot scherm
 
 - Het spel vult het venster op 16:9; maten in `cqh` met een hoge bovengrens (`html:not(.app) .wrap`).
-- Zijpanelen breder (50%, winkel 58%), stats in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij stats de mijlpalen die je hebt.
+- Zijpanelen breder (50%, tas 54%), stats in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij stats de mijlpalen die je hebt.
 - Tekst alleen voor een groot scherm: class `alleenruim`.
 - `.verloop` (linksonder in een gevecht) houdt de laatste zeven gebeurtenissen bij; inklappen blijft bewaard (`batavieren-verloop`). Namen door `esc()`.
 
@@ -64,6 +91,6 @@ Alles kan met het toetsenbord (`kern/toetsen.js`).
 
 ## Lettertypes en iconen
 
-- `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans: alles wat je leest) in `src/style.css`, met OFL-licentie in `public/fonts`.
+- `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans: alles wat je leest) in `src/ui/css/basis.css`, met OFL-licentie in `public/fonts`.
 - Actiebalk van het kamp en de rail hebben alleen iconen; de naam staat in de tooltip (`knop("", …, { icoon, titel })`).
 - Titelscherm: logo met lint, je strijder tegenover je volgende tegenstander, één grote startknop.

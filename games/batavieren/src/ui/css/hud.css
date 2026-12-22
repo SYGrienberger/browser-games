@@ -1,0 +1,123 @@
+/* De HUD en knoppen in een gevecht (ui/hud.js), in podiumpixels. */
+/* ---- HUD en knoppen op het podium (zie hud.js); maten in podium-pixels (640×360) */
+.spelhud { position: absolute; inset: 0; z-index: 10; pointer-events: none; transition: opacity 0.5s; }
+.spelhud > * { position: absolute; pointer-events: auto; }
+.spelhud .px { display: block; image-rendering: pixelated; }
+.spelhud .px.dof { opacity: 0.6; }
+.spelhud .rij { display: flex; gap: 1px; align-items: center; }
+.o { text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17, 1px 0 #2b1b17; }
+.spelhud button { font: 6px var(--font-pix); color: #fff; padding: 0; border-radius: 2px; box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.spelhud button:disabled { opacity: 0.45; cursor: default; }
+.spelhud.wacht .kn { opacity: 0.5; }
+.spelhud .loop { bottom: 10px; width: 48px; height: 42px; }
+.spelhud .loop.rl { left: 10px; } .spelhud .loop.l { left: 62px; } .spelhud .loop.r { left: 114px; } .spelhud .loop.rr { left: 166px; }
+.spelhud .loop.ren { width: 46px; }
+.spelhud .dubbel { display: flex; } .spelhud .dubbel .px + .px { margin-left: -12px; }
+.spelhud .aanval { right: 10px; bottom: 10px; width: 112px; height: 42px; font-size: 8px; }
+.spelhud .meer { right: 128px; bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 5px; }
+.spelhud .lijst { bottom: 58px; width: 124px; display: none; flex-direction: column; gap: 4px; }
+.spelhud .lijst.open { display: flex; }
+.spelhud .lijst-aanval { right: 10px; width: 156px; } .spelhud .lijst-overig { right: 128px; width: 196px; }
+/* na afloop (hud.uitslag): geen besturing meer, de knoppen staan in het uitslagpaneel */
+.spelhud.klaar .kn, .spelhud.klaar .lijst { visibility: hidden; }
+/* met moves erbij (tot 7 regels) iets lager, zodat de lijst onder het publiek past */
+.spelhud .lijst-aanval:has(.optie:nth-child(6)) .optie { height: 24px; }
+.spelhud .optie { height: 27px; justify-content: flex-start; padding: 0 7px; font-size: 6px; }
+.spelhud .optie b { flex: none; }
+/* rechts wat het kost of doet; een lange uitleg breekt af op twee regels in plaats van uit de lijst te lopen */
+.spelhud .optie span { margin-left: auto; padding-left: 6px; min-width: 0; display: block; text-align: right; text-wrap: balance; font-size: 5px; line-height: 1.35; }
+.spelhud .optie span .px { display: inline-block; vertical-align: -1px; margin: 0 1px; }
+.spelhud .optie.uit { opacity: 0.55; }
+.spelhud .optie.vaardig b { color: #ffd84a; }
+.spelhud .kn.on { filter: brightness(1.2); }
+
+/* hout (het woud) */
+.t-hout .plank, .t-hout button { background: repeating-linear-gradient(0deg, #7a4e2e 0 6px, #6a4126 6px 7px); border: 2px solid #2b1b17; border-radius: 2px; box-shadow: inset 0 1px #a8744a, inset 0 -2px #4a2c18, 0 2px #0006; }
+.t-hout .plank::before, .t-hout .plank::after, .t-hout button::before, .t-hout button::after { content: ""; position: absolute; top: 2px; width: 2px; height: 2px; background: #c9b48e; }
+.t-hout .plank::before, .t-hout button::before { left: 2px; } .t-hout .plank::after, .t-hout button::after { right: 2px; }
+.t-hout button { position: absolute; }
+.t-hout .optie { position: relative; }
+.t-hout button:hover:not(:disabled) { background: repeating-linear-gradient(0deg, #8a5a36 0 6px, #7a4e2e 6px 7px); }
+.t-hout .aanval { background: repeating-linear-gradient(0deg, #b8323a 0 6px, #a42a32 6px 7px); box-shadow: inset 0 1px #e85a5a, inset 0 -2px #7a1a20, 0 2px #0006; }
+.t-hout .aanval:hover:not(:disabled) { background: repeating-linear-gradient(0deg, #c83a42 0 6px, #b8323a 6px 7px); }
+.t-hout .zij { top: 6px; display: flex; gap: 5px; padding: 4px 7px 4px 5px; }
+.t-hout .zij.a { left: 8px; } .t-hout .zij.b { right: 8px; flex-direction: row-reverse; text-align: right; }
+.t-hout .zij.b .rij { justify-content: flex-end; }
+.t-hout .kader { border: 2px solid #2b1b17; background: #e8b830; padding: 1px; align-self: flex-start; }
+.t-hout .portret { display: block; width: 30px; height: 30px; image-rendering: pixelated; background: #6a8a4a; }
+.t-hout .naam { font-size: 6px; color: #fff; margin: 1px 0 4px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.t-hout .hp { margin-bottom: 3px; }
+.spelhud .rij .tekens { display: flex; gap: 1px; align-items: center; }
+.spelhud .rij.staat { min-height: 9px; gap: 4px; font-size: 6px; }
+.spelhud .staat .focus { display: flex; gap: 1px; align-items: center; color: #ffd84a; }
+.spelhud .staat .focus b { margin-left: 2px; }
+.spelhud .staat .open { color: #fff; background: #c8323a; padding: 1px 2px; animation: knipper 0.8s steps(2) infinite; }
+.spelhud .staat .combo { color: #2b1b17; background: #ffd84a; padding: 1px 2px; }
+.spelhud .staat .reeks { color: #ffd84a; }
+/* mikken: hoofd, romp, armen, benen (bovenin de aanvalslijst en op het pult) */
+.mik { display: flex; gap: 2px; justify-content: stretch; }
+.mikblok { display: flex; flex-direction: column; gap: 2px; }
+.mik { display: flex; gap: 2px; justify-content: stretch; }
+.mik .mikz { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; font-size: 6px; padding: 3px 1px 2px; background: #3a2420; color: #e8dcc0; border: 1px solid #2b1b17; cursor: pointer; }
+.mik .mikz b { font-weight: normal; }
+.mik .mikz small { font: 600 6px/1 var(--font-tekst); color: #c9b48e; min-height: 6px; }
+/* een gat in zijn pantser: groen, daar is het raak */
+.mik .mikz.bloot small { color: #8fe07a; }
+.mik .mikz.aan { background: #ffd84a; color: #2b1b17; } .mik .mikz.aan small { color: #5a3a10; } .mik .mikz.aan.bloot small { color: #1d6a12; }
+.mikuitleg { font: 600 6px/1.2 var(--font-tekst); color: #c9b48e; text-align: center; padding: 1px 2px; }
+.t-vaandel .rol .mikuitleg { color: #5a3a2a; }
+.mik.pmik .mikz { font-size: calc(var(--pix, 8px) * 0.7); padding: 5px 2px 4px; }
+.mik.pmik .mikz small { font-size: calc(var(--tekst, 12px) * 0.7); }
+.pknoppen .mikuitleg { font-size: calc(var(--tekst, 12px) * 0.72); color: #e8d6b0; }
+/* wat een tegenstander van plan is, boven zijn hoofd */
+/* wat een tegenstander van plan is: een denkwolkje boven zijn hoofd */
+.voornemen { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font: 600 9px/1.2 var(--font-tekst); color: #2b1b17; background: #f7ecd4e8; border: 2px solid #2b1b17; border-radius: 8px; padding: 2px 7px 3px; box-shadow: 0 2px #0005; }
+.voornemen::after { content: ""; position: absolute; left: 50%; top: 100%; width: 5px; height: 5px; margin: 2px 0 0 -3px; border: 2px solid #2b1b17; border-radius: 50%; background: #f7ecd4; }
+.voornemen.dreig { background: #ffe1d8f0; border-color: #8a1e24; color: #8a1e24; }
+.spelhud .nr { font-weight: normal; font-size: 7px; color: #fff; margin-left: 4px; white-space: nowrap; letter-spacing: -0.5px; }
+.spelhud .nr small { font-size: 5px; color: #f3e6cc; opacity: 0.85; }
+.spelhud .hp .nr { color: #ffd0c8; } .spelhud .sta .nr { color: #ffe9a8; }
+.spelhud .nr.laag { color: #ff6a5a; animation: knipper 0.8s steps(2) infinite; }
+.spelhud .nr.min { animation: tikmin 0.5s; } .spelhud .nr.plus { animation: tikplus 0.5s; }
+@keyframes knipper { 50% { opacity: 0.55; } }
+@keyframes tikmin { 0% { transform: scale(1.5); color: #ff3a2a; } }
+@keyframes tikplus { 0% { transform: scale(1.4); color: #7ee07a; } }
+.spelhud .zij.b .nr { margin: 0 4px 0 0; } .t-hout .zij.b .rij { flex-direction: row-reverse; }
+.t-hout .pub { left: 50%; top: 6px; transform: translateX(-50%); width: 140px; padding: 4px 8px 5px; text-align: center; }
+.t-hout .pub small { display: block; font-size: 5px; color: #f3e6cc; margin-bottom: 3px; }
+.t-hout .pub .schaal { display: flex; align-items: center; gap: 4px; }
+.t-hout .pub .balk { flex: 1; position: relative; height: 7px; background: #2b1b17; border: 1px solid #2b1b17; }
+.t-hout .pub .balk i { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #e8b830 0 4px, #c8962a 4px 5px); transition: all 0.4s; }
+.t-hout .pub .balk::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #f3e6cc; }
+.t-hout .optie b { font-weight: normal; }
+
+/* vaandels (de arena) */
+.t-vaandel .zij { top: 0; width: 150px; padding: 8px 9px 20px; background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24); border-top: 4px solid #6b4428;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 88%, 50% 100%, 25% 88%, 0 100%); }
+.t-vaandel .zij::after { content: ""; position: absolute; left: 4px; right: 4px; top: 3px; bottom: 14px; border: 1px dashed #e8b830aa; pointer-events: none; }
+.t-vaandel .zij.a { left: 8px; } .t-vaandel .zij.b { right: 8px; text-align: right; }
+.t-vaandel .naam { font-size: 6px; color: #ffe9a8; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-vaandel .vrij { display: flex; gap: 6px; align-items: flex-end; }
+.t-vaandel .zij.b .vrij { flex-direction: row-reverse; } .t-vaandel .zij.b .rij { justify-content: flex-end; }
+.t-vaandel .info { display: flex; flex-direction: column; gap: 4px; }
+.t-vaandel .nr.dik { font-size: 10px; margin-left: 3px; }
+.t-vaandel .nr.dik small { font-size: 6px; }
+.t-vaandel .zij.b .rij { flex-direction: row-reverse; }
+.t-vaandel .pub { left: 50%; top: 6px; transform: translateX(-50%); width: 130px; text-align: center; font-size: 5px; color: #f3e6cc; }
+.t-vaandel .pub .gezichten { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; padding: 4px 7px; background: #2a1a15; border: 2px solid #2b1b17; box-shadow: inset 0 0 0 1px #e8b83066; }
+.t-vaandel .pub .gezichten .px { opacity: 0.4; transition: transform 0.3s; } .t-vaandel .pub .gezichten .px.aan { opacity: 1; transform: scale(1.35); }
+.t-vaandel .pub.vol .gezichten { animation: gloei 0.6s infinite alternate; }
+.t-hout .pub.vol { animation: gloei 0.6s infinite alternate; }
+@keyframes gloei { to { box-shadow: 0 0 6px 2px #e8b830; } }
+.t-vaandel .kn { background: linear-gradient(#c8323a, #9a242c); border: 2px solid #2b1b17; box-shadow: inset 0 0 0 1px #e8b830, 0 2px #0006; }
+.t-vaandel .kn.loop, .t-vaandel .kn.meer { background: linear-gradient(#e8dcc0, #c9b48e); box-shadow: inset 0 0 0 1px #fff8, 0 2px #0006; color: #2b1b17; }
+.t-vaandel .kn:hover:not(:disabled) { background: linear-gradient(#d83a42, #a82a32); }
+.t-vaandel .kn.loop:hover:not(:disabled), .t-vaandel .kn.meer:hover:not(:disabled) { background: linear-gradient(#f3e6cc, #d8c8a4); }
+.t-vaandel .rol { background: linear-gradient(90deg, #d8c8a4, #f3e6cc 8%, #f3e6cc 92%, #d8c8a4); border: 2px solid #2b1b17; border-radius: 2px; padding: 1px 0; gap: 0; box-shadow: 0 2px #0006; }
+.t-vaandel .rol::before, .t-vaandel .rol::after { content: ""; position: absolute; left: -4px; right: -4px; height: 5px; background: #8a5a34; border: 1px solid #2b1b17; border-radius: 3px; }
+.t-vaandel .rol::before { top: -6px; } .t-vaandel .rol::after { bottom: -6px; }
+.t-vaandel .rol .optie { background: none; border: 0; border-bottom: 1px dashed #c9b48e; color: #2b1b17; gap: 6px; }
+.t-vaandel .rol .optie:last-child { border-bottom: 0; }
+.t-vaandel .rol .optie span { color: #8a1e24; }
+.t-vaandel .rol .optie.vaardig b { color: #9a5a00; }
+.t-vaandel .rol .optie:hover:not(:disabled) { background: #fff6; }

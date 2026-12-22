@@ -4,11 +4,11 @@
 //               beurtvolgorde: portretjes, wie nu aan de beurt is vooraan. Tik op een portret = kiezen
 //   doelRij     de vijanden als knoppen bij de aanvallen (HUD en pult), zoals mikRij in hud.js
 //   maakKreten  de knop met kreten voor de andere spelers (KRETEN in data/raids.js) en de ballonnen
-import { el } from "../kern/dom.js";
+import { el, vulMet } from "../kern/dom.js";
 import { overeind, samenspel } from "../spel/strijd.js";
 import { portret, GROND } from "../kern/podium.js";
-import { toonToets } from "../kern/toetsen.js";
-import { px } from "./pixel.js";
+import { drukknop } from "./onderdelen.js";
+import { icoon } from "./pixel.js";
 
 const deel = (x) => `${Math.max(0, (x.hp / x.maxHp) * 100)}%`;
 const kort = (naam) => (naam.length > 10 ? naam.split(" ")[0] : naam);
@@ -33,7 +33,7 @@ export function maakPloeg(stage, wereld, { g, F, ikId, kies }) {
   for (const x of Object.values(g.s)) {
     const c = el("canvas"), vul = el("i");
     portret(c, F[x.id].look, x.team === "a" ? 28 : -28);
-    P[x.id] = { vul, e: el("button", { className: `bpion ${kant(x)}`, title: x.naam, onclick: (e) => { e.stopPropagation(); kies(x.id); } }, c, el("div", {}, vul)) };
+    P[x.id] = { vul, e: drukknop({ klas: `bpion ${kant(x)}`, titel: x.naam, stil: true, onclick: () => kies(x.id) }, c, el("div", {}, vul)) };
   }
   stage.append(rij);
 
@@ -51,13 +51,13 @@ export function maakPloeg(stage, wereld, { g, F, ikId, kies }) {
         b.e.classList.toggle("neer", !overeind(x));
         const dekt = x.verdedigt && x.dekt ? `DEKT ${g.s[x.dekt].id === ikId ? "JOU" : g.s[x.dekt].naam.split(" ")[0]}` : "";
         const t = !overeind(x) ? (x.geholpen ? "UIT" : "NEER") : samenspel(g, ik, x) ? "SAMEN!" : x.open ? "OPEN" : dekt;
-        if (b.staat.dataset.t !== `${t}${x.verdedigt}`) { b.staat.dataset.t = `${t}${x.verdedigt}`; b.staat.className = t === "SAMEN!" ? "goed" : ""; b.staat.innerHTML = x.verdedigt && overeind(x) ? px("schild", 0.8) : ""; b.staat.append(t); }
+        if (b.staat.dataset.t !== `${t}${x.verdedigt}`) { b.staat.dataset.t = `${t}${x.verdedigt}`; b.staat.className = t === "SAMEN!" ? "goed" : ""; vulMet(b.staat, x.verdedigt && overeind(x) ? icoon("schild", 0.8) : null, t); }
         P[x.id].e.classList.toggle("doel", x.id === doel); P[x.id].e.classList.toggle("neer", !overeind(x));
       }
       const i = Math.max(0, g.volgorde.indexOf(aan)), orde = [...g.volgorde.slice(i), ...g.volgorde.slice(0, i)].map((id) => g.s[id]);
       const lijst = [...orde.filter(overeind), ...orde.filter((x) => !overeind(x) && x.team === ik.team)].map((x) => P[x.id].e);
       // alleen als er iets verandert (anders verlies je een tik die net bezig is)
-      if (lijst.length !== rij.children.length || lijst.some((e, j) => rij.children[j] !== e)) rij.replaceChildren(...lijst);
+      if (lijst.length !== rij.children.length || lijst.some((e, j) => rij.children[j] !== e)) vulMet(rij, lijst);
       lijst.forEach((e, j) => e.classList.toggle("nu", j === 0));
     },
     // elke frame: de borden boven de hoofden, even groot hoe ver de camera ook uitzoomt. Zouden ze
@@ -94,10 +94,10 @@ export function doelRij(kies, cls = "doelen") {
     rij,
     zet(doelen = []) {
       rij.style.display = doelen.length > 1 ? "" : "none";
-      rij.replaceChildren(...doelen.map((d) => {
+      vulMet(rij, doelen.map((d) => {
         const vul = el("i"); vul.style.width = deel(d);
-        return el("button", { className: `doelk${d.aan ? " aan" : ""}${d.ver ? " ver" : ""}`, title: `Val ${d.naam} aan, ${d.afstand} ${d.afstand === 1 ? "vak" : "vakken"} van je af (Tab wisselt)${d.samen ? ": een bondgenoot raakte hem net, je klap doet meer" : ""}`,
-          onclick: (e) => { e.stopPropagation(); kies({ doel: d.id }); } },
+        return drukknop({ klas: `doelk${d.aan ? " aan" : ""}${d.ver ? " ver" : ""}`, titel: `Val ${d.naam} aan, ${d.afstand} ${d.afstand === 1 ? "vak" : "vakken"} van je af (Tab wisselt)${d.samen ? ": een bondgenoot raakte hem net, je klap doet meer" : ""}`,
+          stil: true, onclick: () => kies({ doel: d.id }) },
           el("b", { textContent: d.naam }), el("small", { className: d.samen && !d.ver ? "goed" : "", textContent: d.ver ? "te ver" : d.samen ? "samen!" : `${d.hp}` }), vul);
       }));
     },
@@ -109,11 +109,10 @@ export function doelRij(kies, cls = "doelen") {
 export function maakKreten(stage, wereld, { F, kreten, stuur, doel, boven }) {
   const invul = (k, naam) => k.tekst.replace("{doel}", naam);
   const lijst = el("div", { className: "kreetlijst" });
-  const knop = el("button", { className: "kreetknop", title: "Roep iets naar de anderen (C)", innerHTML: px("roep", 1.8), onclick: (e) => { e.stopPropagation(); wissel(); } });
-  toonToets(knop, "C");
+  const knop = drukknop({ klas: "kreetknop", titel: "Roep iets naar de anderen (C)", label: "C", stil: true, onclick: () => wissel() }, icoon("roep", 1.8));
   const laag = el("div", { className: "kreten" }, knop, lijst);
   function wissel(open = !laag.classList.contains("open")) {
-    if (open) lijst.replaceChildren(...kreten.map((k) => el("button", { textContent: invul(k, doel()?.naam ?? "hem"), onclick: (e) => { e.stopPropagation(); wissel(false); stuur(k.i, k.doel ? doel()?.id : undefined); } })));
+    if (open) vulMet(lijst, kreten.map((k) => drukknop({ stil: true, onclick: () => { wissel(false); stuur(k.i, k.doel ? doel()?.id : undefined); } }, invul(k, doel()?.naam ?? "hem"))));
     laag.classList.toggle("open", open);
   }
   stage.append(laag);

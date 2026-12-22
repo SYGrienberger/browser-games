@@ -7,7 +7,7 @@
 // Animaties werken per gebeurtenis met wie en doel, dus ook voor meer strijders per team. Jij bent
 // "a"; staan er meer vijanden, dan kies je je doelwit: tik op hem, op zijn portret in de beurtvolgorde
 // of op zijn knop bij de aanvallen, of druk op Tab. Tik op een bondgenoot om hem te dekken (ui/ploeg.js).
-import { el, esc, wait, tween, ease, rnd, app } from "../kern/dom.js";
+import { el, esc, wait, tween, ease, rnd, app, vulMet, opmaak } from "../kern/dom.js";
 import { registreer, hier, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { tril } from "../kern/instellingen.js";
@@ -33,8 +33,7 @@ import { maakPult, samen } from "../ui/pult.js";
 import * as S from "../kern/geluid.js";
 import { maakPloeg, maakKreten } from "../ui/ploeg.js";
 import { KRETEN } from "../data/raids.js";
-import { metToets } from "../kern/toetsen.js";
-import { uitslagpaneel } from "../ui/onderdelen.js";
+import { uitslagpaneel, drukknop } from "../ui/onderdelen.js";
 
 // vak → x op het podium; elke strijder staat een stukje terug in zijn vak, zodat ze elkaar niet
 // overlappen. team: "a" of "b"; grootte: een groot monster staat midden in zijn vakken.
@@ -172,7 +171,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const kies = (a) => { if (a?.doel) return kiesDoel(a.doel); if (a?.mik) { mik = a.mik; if (wachten) knoppen(true); return; } wachten?.(a); };
   const H = samen(maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies, knoplaag: balk }), maakPult(scherm, { thema: G.thema, publiekNaam: G.publiek, kies, groep: Object.keys(g.s).length > 2 }));
   const ticker = el("div", { className: "ticker" }), banner = el("div", { className: "banner" }), groot = el("div", { className: "groot" });
-  const overslaan = metToets(el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() }), "o");
+  const overslaan = drukknop({ klas: "overslaan", onclick: () => V.slaOver(), toets: "o" }, "Overslaan ⏭");
   stage.append(ticker, banner, groot);
   // de HUD toont jou (a) en je doelwit (b)
   let portretVan = null;
@@ -220,7 +219,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const benIk = (id) => g.s[id]?.besturing === "speler";
 
   // knoppen en toetsen
-  app().replaceChildren(wrap);
+  vulMet(app(), wrap);
   const nuOpties = () => {
     const o = { ...opties(g, IK, doel, mik, vriend), mik };
     if (ploeg_) o.doelen = vijanden(g, ik).map((x) => ({ id: x.id, naam: x.naam, hp: x.hp, maxHp: x.maxHp, afstand: afstand(ik, x), ver: afstand(ik, x) > ik.W.bereik, samen: samenspel(g, ik, x), aan: x.id === doel }));
@@ -288,7 +287,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     verloop.onclick = () => { verloop.classList.toggle("dicht"); localStorage.setItem("batavieren-verloop", verloop.classList.contains("dicht") ? "dicht" : "open"); };
     stage.append(verloop);
   }
-  const naamVan = (id) => esc(g.s[id]?.naam ?? "?");   // namen van andere spelers: altijd escapen (innerHTML)
+  const naamVan = (id) => esc(g.s[id]?.naam ?? "?");   // namen van andere spelers: altijd escapen (opmaak)
   function regelVan(e) {
     const A = naamVan(e.wie), B = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
     switch (e.type) {
@@ -318,7 +317,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   function schrijf(e) {
     const t = verloop && regelVan(e); if (!t) return;
     const lijst = verloop.querySelector("ol"), team = g.s[e.wie]?.team === ik.team ? "wij" : "zij";
-    lijst.append(el("li", { className: team, innerHTML: t }));
+    lijst.append(el("li", { className: team }, opmaak(t)));
     while (lijst.children.length > 7) lijst.firstChild.remove();
   }
 
@@ -560,7 +559,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     // de HUD wegschuiven voor een stukje verhaal (met een knop om het over te slaan), en weer terug
     verberg() { stage.classList.add("verborgen"); stage.append(overslaan); },
     toon() { V.weg(); stage.classList.remove("verborgen"); overslaan.remove(); },
-    groot(html, grootte = "") { groot.innerHTML = html; groot.style.fontSize = grootte; },
+    groot(html, grootte = "") { vulMet(groot, opmaak(html)); groot.style.fontSize = grootte; },
     async aankondiging(titel, sub, ms, feest = 20, grootte = "") {
       ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`, grootte); confetti(feest);
       await wait(ms); ctx.groot("");

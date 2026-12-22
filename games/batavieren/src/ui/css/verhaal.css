@@ -1,0 +1,17 @@
+/* De verteller. */
+/* verhaal: verteller, zwart beeld en oogleden */
+.verteller { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 26px 40px 16px; min-height: 74px; text-align: center; font-size: 10px; line-height: 1.7; color: #fff;
+  background: linear-gradient(transparent, #000b 38%); text-shadow: 1px 1px #000; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.verteller.aan { opacity: 1; }
+.verteller.stem2 { color: #ffe9a8; }
+.verteller i { display: inline-block; width: 0; height: 0; margin-left: 10px; border: 5px solid transparent; border-top: 6px solid #e8b830; border-bottom: 0; vertical-align: middle; animation: knipper 0.8s infinite alternate; }
+@keyframes knipper { to { opacity: 0.2; } }
+.zwart { position: absolute; inset: 0; z-index: 15; background: #000; transition: opacity 1.2s; }
+.ooglid { position: absolute; left: -20px; right: -20px; height: 52%; z-index: 14; background: #000; }
+.ooglid.boven { top: 0; border-radius: 0 0 50% 50% / 0 0 30px 30px; }
+.ooglid.onder { bottom: 0; border-radius: 50% 50% 0 0 / 30px 30px 0 0; }
+.stage img.bg { transition: filter 1.2s; }
+.stage.verborgen .spelhud, .stage.verborgen .banner, .stage.verborgen .ticker { opacity: 0; pointer-events: none; }
+.stage.verborgen .spelhud > * { pointer-events: none; }
+.preview.bos { background-image: url(/bg/bos2.webp); background-position: 45% center; }
+.spiegel { font: 9px/1.7 var(--font-pix); color: #ffe9a8; margin: 0 0 14px; }

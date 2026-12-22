@@ -11,11 +11,11 @@
 // Elke aanval staat er in één keer, met de kans en wat hij kost. maakPult() heeft dezelfde vorm
 // als maakHud() (ui/hud.js), zodat het gevecht ze allebei kan voeden: liggend zie je de HUD op het
 // podium, staand dit pult (CSS kiest, dus draaien tijdens een gevecht kan gewoon).
-import { el } from "../kern/dom.js";
+import { el, vulMet, opmaak } from "../kern/dom.js";
 import { AANVALLEN } from "../spel/regels.js";
 import { knop } from "./onderdelen.js";
 import { px } from "./pixel.js";
-import { kosten, OVERIG, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst } from "./hud.js";
+import { kosten, OVERIG, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
 import { doelRij } from "./ploeg.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
@@ -31,12 +31,12 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     el("canvas", { className: "pportret" }),
     el("div", { className: "ptekst" },
       el("b", { className: "pnaam" }),
-      el("div", { className: "pbalk2 hp", innerHTML: px("hart", 1.3) }, el("div", {}, el("i"), el("em", { className: "nr" }))),
-      el("div", { className: "pbalk2 sta", innerHTML: px("bliksem", 1.3) }, el("div", {}, el("i"), el("em", { className: "nr" })))));
+      el("div", { className: "pbalk2 hp" }, opmaak(px("hart", 1.3)), el("div", {}, el("i"), el("em", { className: "nr" }))),
+      el("div", { className: "pbalk2 sta" }, opmaak(px("bliksem", 1.3)), el("div", {}, el("i"), el("em", { className: "nr" })))));
   const Z = { a: kant("a"), b: kant("b") };
   const meter = el("i");
   const publiek = el("div", { className: "ppubliek" }, el("small", { textContent: publiekNaam }),
-    el("div", { className: "pmeter" }, el("span", { innerHTML: px("boos", 1.6) }), el("div", { className: "pbalk" }, meter), el("span", { innerHTML: px("blij", 1.6) })));
+    el("div", { className: "pmeter" }, el("span", {}, opmaak(px("boos", 1.6))), el("div", { className: "pbalk" }, meter), el("span", {}, opmaak(px("blij", 1.6)))));
 
   // ---- de knoppen
   const K = {};
@@ -63,26 +63,22 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     if (ids !== vaardigIds) {
       for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id.split(":")[0]];
       vaardigIds = ids;
-      vaardig.replaceChildren(...vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: "pil vaardig", sub: " ", titel: o.uitleg }))));
+      vulMet(vaardig, vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: "pil vaardig", sub: " ", titel: o.uitleg }))));
     }
     for (const [id, b] of Object.entries(K)) {
       const o = opties[id] ?? {}, small = b.querySelector("small");
       b.dataset.titel ??= b.title;
       b.disabled = !magKiezen || !o.mag; b.title = o.mag || !magKiezen ? b.dataset.titel : `${b.dataset.titel}: ${o.waarom ?? "kan nu niet"}`;
       if (!small) continue;
-      if (SNELHEID[id]) small.innerHTML = o.mag ? `${o.combo ? "COMBO " : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? "");
-      else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) small.innerHTML = o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "");
-      else { const r = OVERIG.find((x) => x[0] === id)?.[3] ?? ""; small.innerHTML = id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r; }
+      if (SNELHEID[id]) vulMet(small, opmaak(o.mag ? `${o.combo ? "COMBO " : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? "")));
+      else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "")));
+      else {
+        const r = OVERIG.find((x) => x[0] === id)?.[3].split(" als ")[0] ?? "";   // alleen het getal: de knoppen zijn smal
+        vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));
+      }
     }
   }
 
-  // het getal met een flits als het verandert (zoals in de HUD)
-  function zetGetal(e, nu, max, voor) {
-    e.innerHTML = `${nu}<small>/${max}</small>`;
-    e.classList.toggle("laag", nu <= max * 0.25);
-    if (voor == null || voor === nu) return;
-    e.classList.remove("min", "plus"); void e.offsetWidth; e.classList.add(nu < voor ? "min" : "plus");
-  }
   const laatst = {};
   return {
     laag: pult,
@@ -112,7 +108,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     sluit() {},
     // na afloop: de knoppen van de uitslag (naar het kamp, nog een keer …) in plaats van de besturing
     uitslag(knoppen) {
-      knoppenVak.replaceChildren(el("div", { className: "puitslag" }, ...knoppen.map(([tekst, actie, hoofd]) => knop(tekst, actie, { hoofd, klas: "vol" }))));
+      vulMet(knoppenVak, el("div", { className: "puitslag" }, ...knoppen.map(([tekst, actie, hoofd]) => knop(tekst, actie, { hoofd, klas: "vol" }))));
     },
   };
 }

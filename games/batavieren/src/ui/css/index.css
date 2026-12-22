@@ -1,0 +1,34 @@
+/* Alle opmaak, per onderdeel een bestand. Elke klasse heeft één eigenaar: de regel ".naam { … }" staat
+   maar in één bestand (scripts/ui/regels.js controleert dat). De volgorde telt: later gaat voor. */
+@import "./basis.css";
+@import "./maten.css";
+@import "./podium.css";
+@import "./indeling.css";
+@import "./knoppen.css";
+@import "./labels.css";
+@import "./rail.css";
+@import "./paneel.css";
+@import "./titel.css";
+@import "./maker.css";
+@import "./tekst.css";
+@import "./verhaal.css";
+@import "./hud.css";
+@import "./strijder.css";
+@import "./uitrusting.css";
+@import "./winkel.css";
+@import "./reis.css";
+@import "./menu.css";
+@import "./meer.css";
+@import "./app.css";
+@import "./lijst.css";
+@import "./ranglijst.css";
+@import "./gevecht.css";
+@import "./ploeg.css";
+@import "./staand.css";
+@import "./tegel.css";
+@import "./pult.css";
+@import "./kaartjes.css";
+@import "./uitdaging.css";
+@import "./training.css";
+@import "./uitslag.css";
+@import "./toetsen.css";

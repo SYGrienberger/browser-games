@@ -1,0 +1,38 @@
+// Alle schermen die `npm run ui` opent: naam → [adres (zie ?demo in src/main.js), toetsen of klikken
+// om er te komen]. Een nieuw scherm of paneel? Zet het hier erbij.
+// Een stap is een toets ("t") of een klik ("klik:.kn.aanval"). gevecht: wacht tot je aan de beurt bent.
+const KAMP = "?demo=4&kamp=noviomagus&level=12", LANG = "&naam=Wolfgang%20Wwwwww&goud=123456";
+export const SCHERMEN = {
+  galerij: ["?demo&galerij"],
+  titel: [""],
+  proloog: ["?demo&verhaal"],
+  maker: [KAMP, "u"],
+  kamp: [KAMP],
+  "kamp-lang": [KAMP + LANG],
+  "kamp-woud": ["?demo&woud=2&kamp=woud"],
+  training: [KAMP, "t"],
+  respec: [`${KAMP}&sterk`, "t", "klik:.stapknop:not(.plus):enabled"],
+  missies: [KAMP, "b"],
+  strijder: [`${KAMP}&romein${LANG}`, "j"],
+  "strijder-uitrusting": [`${KAMP}&romein`, "j", "klik:.venster .tabs button:last-child"],
+  menu: [KAMP, "Escape"],
+  tas: [`${KAMP}&romein&kist${LANG}`, "i"],
+  "tas-gekozen": [`${KAMP}&romein&kist`, "i", "ArrowRight"],
+  smid: [`?demo=2&winkel=noviomagus:smid${LANG}`],
+  "smid-gekozen": ["?demo=2&winkel=noviomagus:smid", "5", "ArrowRight"],
+  kleermaker: ["?demo=2&winkel=woud:kleermaker"],
+  verf: ["?demo=2&winkel=woud:kleermaker", "klik:.railknoppen button:last-child"],
+  kaart: ["?demo=2&kaart"],
+  meer: ["?demo&meer"],
+  ranglijst: ["?demo&ranglijst"],
+  gevecht: [`?demo=2&romein${LANG}`, "gevecht"],
+  aanval: ["?demo=2&romein&monnik", "gevecht", "klik:.kn.aanval"],
+  overig: ["?demo=2", "gevecht", "klik:.kn.meer"],
+  woud: ["?demo&woud=1", "gevecht"],
+  groep: ["?demo&missie=rovers", "gevecht"],
+  "groep-aanval": ["?demo&missie=draak", "gevecht", "klik:.kn.aanval"],
+  uitslag: ["?demo&galerij=uitslag"],
+};
+// De ranglijst zonder server: met een lange naam, iemand online en een nul-stand.
+const sp = (plek, naam, lv, o = {}) => ({ pid: `p${plek}`, plek, naam, lv, winst: 412, verlies: 97, t: 1e12, ch: {}, aan: {}, verf: {}, voortgang: { woud: 4, noviomagus: 4 }, ...o });
+export const RANGLIJST = { nu: 1e12, totaal: 3, online: 1, actief: 2, ik: null, spelers: [sp(1, "Wolfgang Wwwwww", 100, { online: true, duel: { w: 12, v: 8 } }), sp(2, "Brecht", 17, { t: 1e12 - 9e7 }), sp(3, "Al", 1, { winst: 0, verlies: 0 })] };

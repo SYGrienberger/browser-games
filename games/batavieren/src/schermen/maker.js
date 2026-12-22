@@ -1,5 +1,5 @@
 // Karaktermaker: naam, lichaam, haar en baard. In de proloog is het je spiegelbeeld in het water.
-import { el, rnd, app } from "../kern/dom.js";
+import { el, rnd, app, vulMet } from "../kern/dom.js";
 import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar, nieuweSave } from "../kern/opslag.js";
 import { lookVan } from "../kern/podium.js";
@@ -39,12 +39,12 @@ registreer("maker", (opts = {}) => {
     const inhoud = tab === "lichaam"
       ? [sec("Huidskleur", stalen(SKINS, "huid")), sec("Lengte", keuzes(LENGTE, "lengte", (o) => `${o.naam} · ${cm(o.height)} cm`)), sec("Buik", keuzes(BUIK, "buik", (o) => o.naam)), sec("Schouders", keuzes(SCHOUDERS, "schouders", (o) => o.naam))]
       : [sec("Kapsel", keuzes(kapsels, "kapsel", (o) => o.naam)), sec("Haarkleur", stalen(HAIRCOLORS, "haarkleur")), sec("Baard", keuzes(baarden, "baard", (o) => o.naam))];
-    panel.replaceChildren(...[P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
+    vulMet(panel, P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
       el("div", { className: "row makeracties" },
         knop(P ? "Dit ben ik" : "Klaar", klaar, { hoofd: true, icoon: "zwaard", toets: "enter" }),
         knop("", () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); }, { icoon: "dobbel", titel: "Willekeurig", toets: "r" }),
         P ? null : knop("", () => { kleding = !kleding; teken(); }, { icoon: "boven", aan: !kleding, titel: kleding ? "Zonder kleding bekijken" : "Met uitrusting bekijken", toets: "k" }),
-        save?.ch && !P ? knop("Annuleren", () => ga("kamp"), { klas: "annuleer", toets: "backspace" }) : null)].filter(Boolean));
+        save?.ch && !P ? knop("Annuleren", () => ga("kamp"), { klas: "annuleer", toets: "backspace" }) : null));
     bouw();
   }
   function klaar() {
@@ -54,7 +54,7 @@ registreer("maker", (opts = {}) => {
   }
   teken();
   const terug = () => ga(P ? "titel" : save?.ch ? "kamp" : "titel");
-  app().replaceChildren(el("div", { className: "maker" }, kopbalk({ terug, titel: P ? "WIE BEN JIJ?" : "UITERLIJK", metGeld: !P }), preview, panel));
+  vulMet(app(), el("div", { className: "maker" }, kopbalk({ terug, titel: P ? "WIE BEN JIJ?" : "UITERLIJK", metGeld: !P }), preview, panel));
   let id;
   const tick = () => { if (drag === null) yaw += 0.8; MR.draw(rig.root, canvas, yaw); id = requestAnimationFrame(tick); };
   tick();

@@ -1,7 +1,7 @@
 // De ranglijst: alle Batavieren die online spelen (worker/index.js, Ranglijst). Links de lijst
 // (hoogste level, meeste overwinningen, of wie het laatst speelde), rechts op het podium de gekozen strijder in
 // het groot, rond te draaien. ga("ranglijst", terug) — terug: het scherm waar je vandaan kwam.
-import { el, app } from "../kern/dom.js";
+import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { save, wolk, haalRanglijst, DEMO } from "../kern/opslag.js";
 import { daagUit } from "../kern/uitdagingen.js";
@@ -60,7 +60,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
   const kop = titelbord("RANGLIJST", "even kijken wie er vecht…");
   zet(ui.links, terugKnop(() => ga(terug)), kop);
   const P = zijpaneel(scherm, { kant: "links", titel: "HOOGSTE LEVEL" });
-  app().replaceChildren(wrap);
+  vulMet(app(), wrap);
 
   // de gekozen strijder op het podium; sleep om te draaien
   startLoop(() => (fig ? [fig] : []), () => { if (fig && sleep === null) fig.yaw += 0.5; });
@@ -86,7 +86,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
         try { await daagUit(s.pid); } catch (err) { if (nogHier()) { fout.textContent = err.message; e.target.closest("button")?.removeAttribute("disabled"); } }
       }, { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht`, toets: "u" }) : null;
       const duel = s.duel && s.duel.w + s.duel.v ? ` · ⚔ ${s.duel.w}–${s.duel.v}` : "";
-      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), el("small", { textContent: `level ${s.lv}` }), ...[uitdaag, fout].filter(Boolean));
+      vulMet(bord, el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), el("small", { textContent: `level ${s.lv}` }), uitdaag, fout);
       bord.style.left = `${X}px`; bord.style.top = `${GROND - 268}px`;
     }
     bord.hidden = !s;
@@ -126,7 +126,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
       const d = await haalRanglijst(soort);
       if (!nogHier()) return;
       data = d;
-      kop.replaceChildren(el("b", { textContent: "RANGLIJST" }), el("small", { textContent: `${d.totaal} strijders · ${d.online ?? d.actief} online` }));
+      kop.bij("RANGLIJST", `${d.totaal} strijders · ${d.online ?? d.actief} online`);
       const blijf = d.spelers.find((s) => s.pid === gekozen) ?? d.spelers[0] ?? d.ik;
       kies(blijf ?? null);
     } catch {

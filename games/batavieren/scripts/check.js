@@ -793,5 +793,11 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const st = leesStempel(), nu = await vingerafdruk();
   if (st?.vingerafdruk !== nu) faal("balans: wapens, pantser, items of gevechtsregels zijn veranderd sinds de laatste balansrun. Draai `npm run balans` (docs/balans/README.md) en commit docs/balans/");
 }
+// de UI: vaste regels (geen eigen knoppen, geen botsende klassen), en is elk scherm nog bekeken?
+{
+  const { uiRegels, uiAfdruk, leesUiStempel } = await import("./ui/regels.js");
+  for (const r of uiRegels()) faal(`ui: ${r}`);
+  if (leesUiStempel() !== uiAfdruk()) faal("ui: de schermen zijn veranderd sinds de laatste keuring. Draai `npm run ui` (docs/ui.md) en commit scripts/ui/stempel.json");
+}
 if (fout) process.exit(1);
 console.log("OK: gevechten eindigen, de moeilijkheid loopt op en het kamp helpt");

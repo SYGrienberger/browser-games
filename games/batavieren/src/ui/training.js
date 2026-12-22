@@ -5,11 +5,11 @@
 //
 //   const T = maakTraining(P, { save, extra, klaar })     P: een zijpaneel (ui/onderdelen.js)
 //   T.teken()        opnieuw tekenen;  extra(): wat er onder de stats komt;  klaar(r): na bevestigen
-import { el } from "../kern/dom.js";
+import { el, vulMet } from "../kern/dom.js";
 import { bijVertrek } from "../kern/schermen.js";
 import { handel, Nee } from "../kern/handel.js";
 import * as S from "../kern/geluid.js";
-import { knop, chip } from "./onderdelen.js";
+import { knop, chip, stapper, voortgangsbalk, uitlegregel } from "./onderdelen.js";
 import { icoon } from "./pixel.js";
 import { aanpassingTekst } from "../spel/kenmerken.js";
 import { teZwaar } from "../spel/handelingen.js";
@@ -25,7 +25,7 @@ export function levelBalk(save) {
   const { L, heb, van } = voortgang(save);
   return el("div", { className: "levelbalk", title: van ? `Nog ${getal(van - heb)} ervaring tot level ${L + 1}` : "Het hoogste level" },
     el("b", { textContent: `LEVEL ${L}` }),
-    el("div", { className: "xpbalk" }, el("i", { style: `width:${van ? Math.round((heb / van) * 100) : 100}%` })),
+    voortgangsbalk(van ? heb / van : 1),
     el("small", { textContent: van ? `${getal(heb)} / ${getal(van)}` : "maximaal" }));
 }
 
@@ -35,7 +35,7 @@ export function maakTraining(P, { save, extra = () => [], klaar = () => {} }) {
   const zetSoul = () => {
     const { n, straks } = soulStand(save);
     soulchip.title = `Elke twee uur krijg je er een, tot ${SOUL_MAX}. Een respec (je punten opnieuw verdelen) kost er ${RESPEC}.`;
-    soulchip.replaceChildren(icoon("ziel", 1), `${n}/${SOUL_MAX} Soulpoints${straks ? ` · +1 over ${wachtTekst(straks)}` : ""}`);
+    vulMet(soulchip, icoon("ziel", 1), `${n}/${SOUL_MAX} Soulpoints${straks ? ` · +1 over ${wachtTekst(straks)}` : ""}`);
   };
   const klok = setInterval(zetSoul, 20_000); bijVertrek(() => clearInterval(klok));
 
@@ -50,14 +50,13 @@ export function maakTraining(P, { save, extra = () => [], klaar = () => {} }) {
     const mp = MIJLPALEN.find((m) => m > n), gehaald = MIJLPALEN.filter((m) => m <= n);
     return el("div", { className: `skill stat${n !== was ? " anders" : ""}`, title: K.tekst },
       el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: `${n}` })),
-      el("div", { className: "stapper" },
-        knop("−", () => zet(id, -1), { klas: "stapknop", titel: n > was ? `${K.naam}: een punt terug` : `${K.naam}: een punt weg (respec, ${RESPEC} Soulpoints)`, uit: n <= 0 || (n <= was && !genoegSoul) }),
-        el("div", { className: "xpbalk puntbalk", title: `${n} van ${MAX_PUNTEN}` }, el("i", { style: `width:${(n / MAX_PUNTEN) * 100}%` })),
-        knop("+", () => zet(id, 1), { klas: "stapknop plus", hoofd: vrij() > 0 && n < MAX_PUNTEN, titel: `${K.naam}: een punt erbij`, uit: vrij() <= 0 || n >= MAX_PUNTEN })),
-      el("p", { className: "itekst", textContent: n ? tekstVan(K.per(n)) : K.tekst }),
-      n < MAX_PUNTEN ? el("p", { className: "itekst perpunt", textContent: `Per punt: ${tekstVan(K.per(1))}` }) : null,
-      gehaald.length ? el("p", { className: "itekst skillmijlpaal alleenruim", textContent: `★ Gehaald: ${gehaald.map((m) => tekstVan(K.mijlpalen[m])).join(" · ")}` }) : null,
-      mp ? el("p", { className: "itekst skillmijlpaal straks", textContent: `★ Bij ${mp}: ${tekstVan(K.mijlpalen[mp])}` }) : null);
+      stapper(n, MAX_PUNTEN, (d) => zet(id, d), {
+        min: { titel: n > was ? `${K.naam}: een punt terug` : `${K.naam}: een punt weg (respec, ${RESPEC} Soulpoints)`, uit: n <= was && !genoegSoul },
+        plus: { titel: `${K.naam}: een punt erbij`, hoofd: vrij() > 0 && n < MAX_PUNTEN, uit: vrij() <= 0 } }),
+      uitlegregel(n ? tekstVan(K.per(n)) : K.tekst),
+      n < MAX_PUNTEN ? uitlegregel(`Per punt: ${tekstVan(K.per(1))}`, "perpunt") : null,
+      gehaald.length ? uitlegregel(`★ Gehaald: ${gehaald.map((m) => tekstVan(K.mijlpalen[m])).join(" · ")}`, "skillmijlpaal alleenruim") : null,
+      mp ? uitlegregel(`★ Bij ${mp}: ${tekstVan(K.mijlpalen[mp])}`, "skillmijlpaal straks") : null);
   }
 
   // onderaan, alleen als je iets hebt veranderd: wat het kost en de knop

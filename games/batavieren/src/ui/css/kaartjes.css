@@ -1,0 +1,14 @@
+/* Het missiebord en de raidlobby. */
+/* het missiebord in het kamp (schermen/kamp.js) */
+.missies { display: grid; gap: calc(var(--gat) * 0.8); }
+.missie { display: grid; gap: 4px; padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.8); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
+.missie .inaam { font: 700 calc(var(--tekst) * 0.95)/1.2 var(--font-tekst); color: #ffe58a; }
+.missie .itekst { font: 500 calc(var(--tekst) * 0.85)/1.35 var(--font-tekst); color: #e4dcc6; }
+.missie.gedaan { opacity: 0.7; }
+.missie .itekst { margin: 0; }
+.missie .mvoet { display: flex; align-items: center; justify-content: space-between; gap: var(--gat); }
+/* raids op het missiebord en in de lobby */
+.missie.raid { border-color: #8a6a1a; box-shadow: inset 0 0 0 2px #e8b83055; }
+.missie.dicht { opacity: 0.6; }
+.missie .codeinvoer { flex: 1; max-width: 9em; font: 16px var(--font-pix); letter-spacing: 0.2em; text-transform: uppercase; text-align: center; }
+.lobbycode { font: 28px var(--font-pix); letter-spacing: 0.25em; color: #ffe58a; text-align: center; padding: 6px 0; user-select: all; }

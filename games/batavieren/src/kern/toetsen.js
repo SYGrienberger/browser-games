@@ -12,7 +12,7 @@ import { bijVertrek } from "./schermen.js";
 const NAMEN = { enter: "↵", backspace: "⌫", escape: "Esc", " ": "Spatie", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", tab: "Tab" };
 export const toetsNaam = (t) => NAMEN[String(t).toLowerCase()] ?? String(t).toUpperCase();
 
-// Het kleine labeltje in de hoek (alleen op een computer zichtbaar, zie ui.css: kbd.toets).
+// Het kleine labeltje in de hoek (alleen op een computer zichtbaar, zie ui/css/toetsen.css).
 export function toonToets(e, label) {
   if (!e || label == null) return e;
   e.querySelector(":scope > kbd.toets")?.remove();

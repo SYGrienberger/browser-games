@@ -1,5 +1,5 @@
 // Proloog: in het donker, dan wakker worden in het bos. Daarna de karaktermaker (je spiegelbeeld).
-import { el, wait, tween, ease, app } from "../kern/dom.js";
+import { el, wait, tween, ease, app, vulMet } from "../kern/dom.js";
 import { registreer, hier, ga } from "../kern/schermen.js";
 import { podium } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
@@ -17,7 +17,7 @@ registreer("proloog", async () => {
   stage.append(...lid, zwart);
   const V = verteller(stage, scherm);
   ui.rechts.prepend(knop("Overslaan", () => V.slaOver(), { klas: "overslaan", toets: "o" }));
-  app().replaceChildren(wrap);
+  vulMet(app(), wrap);
   const doorgaan = () => actief() && !V.vlug;
   const ogen = (open, ms) => { const van = lid.open ?? 0; return tween(ms, (t) => { lid.open = van + (open - van) * ease(t); lid[0].style.transform = `translateY(${-lid.open * 100}%)`; lid[1].style.transform = `translateY(${lid.open * 100}%)`; }); };
   for (const r of PROLOOG.donker) { if (doorgaan()) await V.zeg(r); }

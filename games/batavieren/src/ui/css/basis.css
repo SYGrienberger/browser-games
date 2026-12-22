@@ -1,0 +1,19 @@
+/* Lettertypes, de pagina en een kale knop. Al het andere bouwt hierop. */
+@font-face { font-family: "PS2P"; src: url(/fonts/press-start-2p.woff2) format("woff2"); font-display: block; }
+/* Pixelify Sans is een variabel lettertype: één bestand voor alle diktes */
+@font-face { font-family: "Pixelify"; src: url(/fonts/pixelify-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* --font-pix: koppen, knoppen en bordjes; --font-tekst: alles wat je leest */
+:root { --font-pix: PS2P, monospace; --font-tekst: Pixelify, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1c1210; color: #f3e6cc; font: 15px/1.45 var(--font-tekst); }
+button { font: 10px var(--font-pix); color: #f3e6cc; background: #4a2e22; border: 3px solid #2b1b17; border-radius: 4px; padding: 9px 12px; cursor: pointer; box-shadow: inset 0 -3px #0005; }
+button:hover:not(:disabled) { background: #5e3a2a; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button.on, button.hoofd { background: #b8323a; color: #fff; }
+button.hoofd:hover:not(:disabled) { background: #cf3d46; }
+
+.top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 72px 0 18px; max-width: max(1316px, calc((100dvh - 86px) * 16 / 9 + 36px)); margin: auto; }
+.logo { font: 13px var(--font-pix); color: #e8b830; text-decoration: none; letter-spacing: 1px; }
+.logo span { color: #c9b48e; font-size: 9px; margin-left: 6px; }
+/* een groot scherm: zo breed als de hoogte toelaat (het podium past altijd in het venster) */
+#app { max-width: max(1316px, calc((100dvh - 86px) * 16 / 9 + 36px)); margin: auto; padding: 0 18px 30px; }

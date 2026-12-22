@@ -1,0 +1,13 @@
+/* lijstrij. */
+/* ---- lijstrij (onderdelen.js: lijstrij) ------------------------------------- */
+.lijstrij { display: flex; align-items: center; gap: calc(var(--gat) * 1.4); width: 100%; text-align: left; background: none; border: 0; border-top: 1px dashed #4a2e22; border-radius: 0; box-shadow: none; padding: calc(var(--gat) * 1.1) 2px; font: var(--tekst) var(--font-tekst); color: var(--perkament); }
+button.lijstrij:hover:not(:disabled) { background: #3a2620; }
+.lijstrij:first-child { border-top: 0; }
+.lijstrij .voor { width: calc(var(--knop) * 0.72); height: calc(var(--knop) * 0.72); flex: none; display: grid; place-items: center; background: #4a2e22; border: 2px solid var(--donker); border-radius: 50%; box-shadow: inset 0 0 0 1px #e8b83066; overflow: hidden; }
+.lijstrij .voor .px { height: 56%; width: auto; image-rendering: pixelated; }
+.lijstrij .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lijstrij .tx b { font: var(--pix)/1.3 var(--font-pix); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lijstrij .tx small { color: #c9b48e; font-size: calc(var(--tekst) * 0.88); }
+.lijstrij .na { flex: none; color: var(--goud); font-size: calc(var(--tekst) * 1.4); }
+.knop.gevaar { --kb: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
+.meerrij .voor .px { height: 50%; }

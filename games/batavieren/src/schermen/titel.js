@@ -1,7 +1,7 @@
 // Titelscherm: een Batavier en een legionair tegenover elkaar in de arena, het logo erboven en
 // één grote knop om te beginnen (of verder te gaan). De rest zijn icoontjes.
 // Staand (telefoon) komt onder het beeld een kaartje met je strijder, of het begin van het verhaal.
-import { el, app } from "../kern/dom.js";
+import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen, lookVan } from "../kern/podium.js";
@@ -45,6 +45,6 @@ registreer("titel", () => {
   const figs = [figuur(stage, wij, 150, 40), figuur(stage, zij, 490, -40)];
   zet(ui.paneel, kaart);
   zet(ui.onder, menu);
-  app().replaceChildren(wrap);
+  vulMet(app(), wrap);
   startLoop(() => figs);
 });

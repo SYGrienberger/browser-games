@@ -1,12 +1,12 @@
 // De app-schil: op een telefoon of tablet (aanraakscherm) draait het spel als een app op het
 // hele scherm, liggend of staand. html krijgt dan de klasse "app": geen kop, het podium vult het scherm (zie
-// podium.js en ui/ui.css) en bij de eerste tik vraagt het om volledig scherm.
+// podium.js en ui/css/) en bij de eerste tik vraagt het om volledig scherm.
 // Op een iPhone kan dat niet vanuit de browser: daar zet je het op je beginscherm (manifest),
 // dan opent het zonder balken. Het menu legt dat uit (volledigSchermUitleg).
 
 export const isApp = matchMedia("(hover: none) and (pointer: coarse)").matches;
 // Rechtop (staand) heeft een eigen indeling: het beeld bovenin, alles wat je bedient eronder
-// (html krijgt de klasse "staand"; zie podium.js, ui/ui.css en voor het gevecht ui/pult.js).
+// (html krijgt de klasse "staand"; zie podium.js, ui/css/ en voor het gevecht ui/pult.js).
 const rechtop = matchMedia("(orientation: portrait)");
 export const isStaand = () => isApp && rechtop.matches;
 // hoeveel pixels bovenin voor de klok en de camera van de telefoon zijn (staand: het beeld begint eronder)

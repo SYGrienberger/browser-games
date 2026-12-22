@@ -1,0 +1,16 @@
+/* Doelwit en verloop in een gevecht (schermen/gevecht.js). */
+/* de pijl boven je doelwit als er meer vijanden zijn (schermen/gevecht.js) */
+.doelpijl { position: absolute; z-index: 4; font-size: 12px; color: #ffd84a; text-shadow: 1px 1px #2b1b17; pointer-events: none; animation: doelpijl 0.9s ease-in-out infinite; }
+@keyframes doelpijl { 50% { transform: translateY(5px); } }
+
+/* het verloop van een gevecht (computer, schermen/gevecht.js): linksonder, in podiumpixels */
+.verloop { position: absolute; z-index: 9; left: 6px; bottom: 6px; width: 210px; padding: 3px 5px 4px; background: #1a100cc8; border: 1px solid #000; border-radius: 3px; cursor: pointer;
+  font: 7px/1.3 var(--font-tekst); color: #e8dcc0; }
+.verloop > b { display: block; font: 5px var(--font-pix); color: #e8b830; margin-bottom: 2px; }
+.verloop ol { margin: 0; padding: 0; list-style: none; }
+.verloop li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.6; }
+.verloop li:nth-last-child(-n + 3) { opacity: 1; }
+.verloop li.wij b { color: #9fd99a; } .verloop li.zij b { color: #ff8a7a; }
+.verloop li i { color: #ffd84a; font-style: normal; }
+.verloop.dicht ol { display: none; }
+.verloop.dicht > b { margin: 0; } .verloop.dicht > b::after { content: " ▸"; }

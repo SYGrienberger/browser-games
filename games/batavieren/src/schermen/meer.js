@@ -1,6 +1,6 @@
 // "Meer": je strijder, je exportcode (verder spelen op een ander apparaat), instellingen,
 // uitleg en opnieuw beginnen. Romeinse stijl: rode vaandels met gouden randen.
-import { el, esc, app } from "../kern/dom.js";
+import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, registreerPaneel, ga } from "../kern/schermen.js";
 import { save, wolk, wis, leesCode } from "../kern/opslag.js";
 import { instelling, zet, tril } from "../kern/instellingen.js";
@@ -8,7 +8,7 @@ import { portret, lookSpeler } from "../kern/podium.js";
 import { GEBIEDEN, ranglijstOpen } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 import { kopbalk } from "../ui/kopbalk.js";
-import { knop, lijstrij, schakelaar, icoon } from "../ui/onderdelen.js";
+import { knop, linkknop, lijstrij, schakelaar, icoon } from "../ui/onderdelen.js";
 import { SNELTOETSEN } from "../kern/toetsen.js";
 import { isApp } from "../kern/app.js";
 
@@ -33,7 +33,7 @@ const UITLEG = [
 
 // Als los scherm (vanaf titel en kamp) of als venster over het spel heen (vanuit het menu ☰).
 // naar: "toetsen" = meteen bij de sneltoetsen (de toets ?)
-registreer("meer", (terug = "titel", naar = null) => { app().replaceChildren(maakMeer({ terug: () => ga(save?.ch || terug === "titel" ? terug : "titel"), naar })); });
+registreer("meer", (terug = "titel", naar = null) => { vulMet(app(), maakMeer({ terug: () => ga(save?.ch || terug === "titel" ? terug : "titel"), naar })); });
 registreerPaneel("meer", ({ sluit }, naar = null) => maakMeer({ terug: sluit, venster: true, naar }));
 
 // Het overzicht van de sneltoetsen (kern/toetsen.js). Op een computer staat het open; op een
@@ -67,7 +67,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
     pagina.append(blok(null, el("div", { className: "strijder" },
       el("div", { className: "medaillon" }, gezicht),
       el("div", {}, el("b", { textContent: save.ch.naam }),
-        el("div", { innerHTML: `<span class="goud">${save.goud}</span> sestertii · ${save.winst} gewonnen · ${save.verlies} verloren` }),
+        el("div", {}, el("span", { className: "goud" }, save.goud), ` sestertii · ${save.winst} gewonnen · ${save.verlies} verloren`),
         el("small", { textContent: `Gebieden: ${gebieden}` }))),
       venster ? null : rij("gezicht", "Uiterlijk aanpassen", "Naam, lichaam, haar en baard", () => ga("maker"))));
   }
@@ -82,9 +82,9 @@ function maakMeer({ terug, venster = false, naar = null }) {
   const meld = (t, fout = false) => { melding.textContent = t; melding.classList.toggle("fout", fout); };
   const toonCode = () => {
     const c = wolk.code();
-    if (c) codeVak.replaceChildren(el("code", { textContent: c }), knop("Kopiëren", async () => { try { await navigator.clipboard.writeText(c); meld("Gekopieerd! Bewaar hem goed."); } catch { meld("Selecteer de code en kopieer hem zelf."); } }, { hoofd: true, icoon: "kopie", toets: "c" }));
-    else if (save?.ch) codeVak.replaceChildren(knop("Maak mijn code", async (e) => { const b = e.currentTarget; b.disabled = true; try { await wolk.maakCode(); toonCode(); meld("Je voortgang wordt nu ook online bewaard."); } catch { b.disabled = false; meld("Geen verbinding. Probeer het later nog eens.", true); } }, { hoofd: true }));
-    else codeVak.replaceChildren(el("p", { textContent: "Begin eerst een verhaal; daarna krijg je hier je code." }));
+    if (c) vulMet(codeVak, el("code", { textContent: c }), knop("Kopiëren", async () => { try { await navigator.clipboard.writeText(c); meld("Gekopieerd! Bewaar hem goed."); } catch { meld("Selecteer de code en kopieer hem zelf."); } }, { hoofd: true, icoon: "kopie", toets: "c" }));
+    else if (save?.ch) vulMet(codeVak, knop("Maak mijn code", async (e) => { const b = e.currentTarget; b.disabled = true; try { await wolk.maakCode(); toonCode(); meld("Je voortgang wordt nu ook online bewaard."); } catch { b.disabled = false; meld("Geen verbinding. Probeer het later nog eens.", true); } }, { hoofd: true }));
+    else vulMet(codeVak, el("p", { textContent: "Begin eerst een verhaal; daarna krijg je hier je code." }));
   };
   toonCode();
   const invoer = el("input", { className: "codeinvoer", placeholder: "Plak hier je code", spellcheck: false, autocomplete: "off" });
@@ -99,7 +99,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
   pagina.append(blok("EXPORTCODE",
     el("p", { textContent: "Je voortgang staat op dit apparaat en online. Met deze code speel je verder op een ander apparaat." }),
     codeVak,
-    el("button", { className: "link", textContent: "Code van een ander apparaat invoeren", onclick: () => { invoeren.classList.toggle("verborgen"); invoer.focus(); } }),
+    linkknop("Code van een ander apparaat invoeren", () => { invoeren.classList.toggle("verborgen"); invoer.focus(); }),
     invoeren, melding));
 
   // ---- instellingen
@@ -112,7 +112,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
     ranglijstOpen(save) ? schakel("ranglijst", "lauwer", "Op de ranglijst", "Anderen zien je naam, je strijder en je overwinningen") : null));
 
   // ---- uitleg en opnieuw beginnen
-  const uitleg = el("div", { className: "uitleg verborgen", innerHTML: UITLEG.map(([t, u]) => `<p><b>${esc(t)}</b>${esc(u)}</p>`).join("") });
+  const uitleg = el("div", { className: "uitleg verborgen" }, UITLEG.map(([t, u]) => el("p", {}, el("b", {}, t), u)));
   pagina.append(blok("SPEL",
     rij("rol", "Uitleg", "Hoe werkt een gevecht?", () => uitleg.classList.toggle("verborgen")), uitleg,
     save?.ch ? rij("vuur", "Opnieuw beginnen", "Nieuwe strijder op dit apparaat", () => {
