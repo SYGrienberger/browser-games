@@ -5,11 +5,12 @@
 //   zetPose(rig, p, dy)    een pose uit POSES (staan, stoot, klap, juich …): een monster vertaalt
 //                          die zelf naar zijn lijf (nek, kaak, vleugels, poten, staart)
 //   zetVal(rig, v)         omvallen (0 = staat, 1 = ligt)
-// Een nieuw monster = een functie in MODELLEN die een rig teruggeeft met root, zetPose en zetVal
+// Een nieuw monster = een functie in MODELLEN die een rig teruggeeft met root, zetPose en zetVal, en
+// die elk onderdeel een nummer geeft met nummerDeel (zie pixel.js; zonder nummer zie je het niet)
 // (en eventueel schaduw: hoe breed zijn schaduw is in podiumpixels).
 import { buildFigure, applyPose, BOUW, shade } from "./figuur.js";
 
-const { THREE, mat, box, cyl, ball, cone, joint, add, D } = BOUW;
+const { THREE, mat, nummerDeel, box, cyl, ball, cone, joint, add, D } = BOUW;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 export const MODELLEN = { draak };
@@ -101,6 +102,10 @@ function draak(look) {
     return { zwaai, til, s };
   };
   const V = { r: vleugel(1), l: vleugel(-1) };
+
+  // nummers voor de binnenlijnen (pixel.js): eerst het lijf, dan wat eraan vastzit
+  nummerDeel(root, 1); [P.vr, P.vl, P.ar, P.al].forEach((p, i) => nummerDeel(p.heup, i + 2));
+  nummerDeel(nek[0], 6); nummerDeel(kop, 7); nummerDeel(staart[0], 8); for (const v of [V.r, V.l]) nummerDeel(v.zwaai, 9);
 
   const rig = { root, monster: "draak", schaduw: 190 };
   rig.zetPose = (p, dy = 0) => {

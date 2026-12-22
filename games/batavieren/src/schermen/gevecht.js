@@ -14,6 +14,8 @@ import { isApp } from "../kern/app.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookVan, lookSpeler, lookTegen, portret, knoppenOnder, wisselLook, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
 import { POSES, blendPose } from "../spel/figuur.js";
+import { aanvalVan } from "../spel/aanvallen.js";
+import { maakSlag } from "../kern/slag.js";
 import { BAAN, AANVALLEN, ZONES } from "../spel/regels.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { bouwOpzet, uitkomstVan, geefOp } from "../data/gevechten.js";
@@ -249,7 +251,9 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   }
 
   // ---- animaties per gebeurtenis (zie spel/regels.js: doe)
+  let beurt = null;                                      // de vaardigheid die nu bezig is: { wie, id, keer }
   async function speel(ev) {
+    beurt = null;
     for (const e of ev) {
       if (!actief()) return;
       schrijf(e);
@@ -271,7 +275,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       else if (e.type === "rust") { const f = F[e.wie]; await naarPose(f, "uitpuffen", 300); fx(f.x, GROND - 170, `+${e.erbij} ⚡`, "groen"); await wait(350); await naarPose(f, rustPose(e.wie), 300); }
       else if (e.type === "publiek") { publiekGeluid(e); roep(G.publiekTekst?.() ?? e.tekst); if (Math.abs(e.delta) >= 10 || e.tekst.includes("Kritieke")) confetti(Math.min(60, 10 + Math.abs(e.delta) * 2)); }
       else if (e.type === "ko") await ko(e);
-      else if (e.type === "vaardigheid") { const f = F[e.wie]; fx(f.x, GROND - 230, `${e.naam.toUpperCase()}!`, "geel"); vonken(f.x, GROND - 120, ["#ffd84a", "#fff"], 10, 0.8); await naarPose(f, "borst", 200); }
+      else if (e.type === "vaardigheid") { beurt = { wie: e.wie, id: e.id, keer: 0 }; const f = F[e.wie]; fx(f.x, GROND - 230, `${e.naam.toUpperCase()}!`, "geel"); vonken(f.x, GROND - 120, ["#ffd84a", "#fff"], 10, 0.8); await naarPose(f, "borst", 200); }
       else if (e.type === "fase") await fase(e);
       else if (e.type === "duw") await duw(e);
       else if (e.type === "herstel") { const f = F[e.wie]; await naarPose(f, "uitpuffen", 260); if (e.sta) fx(f.x, GROND - 170, `+${e.sta} ⚡`, "groen"); if (e.hp) fx(f.x, GROND - 195, `+${e.hp} ♥`, "groen"); vonken(f.x, GROND - 110, ["#bfe8ff", "#fff"], 8, 0.5); await wait(350); await naarPose(f, rustPose(e.wie), 300); }
@@ -294,15 +298,18 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     const f = F[e.wie], d = F[e.doel], dir = richting(g.s[e.wie]);
     const snel = { snel: 0.6, normaal: 1, zwaar: 1.6, vuur: 1.3 }[e.soort] ?? 1;
     if (e.soort === "vuur") return vuur(e);
-    const [aan, slag] = e.soort === "schop" ? [rustPose(e.wie), "schop"] : e.wapen === "slag" ? ["klap", "slag"] : ["stoot_aan", "stoot"];
     f.canvas.style.zIndex = 3; d.canvas.style.zIndex = 2;
-    const x0 = f.x;
-    await naarPose(f, aan, 230 * snel);
-    if (e.soort === "zwaar") await wait(120);
-    S.speel("zwaai", { vol: 0.5, toon: 1.25 / snel ** 0.4 });
-    const lunge = 26 + (e.soort === "zwaar" ? 10 : 0);
-    await tween(110 * Math.sqrt(snel), (t) => { f.pose = blendPose(POSES[aan], POSES[slag], ease(t)); f.x = x0 + dir * lunge * t; });
-    const hx = d.x - dir * 14, hy = GROND - 120;
+    // welke beweging: spel/aanvallen.js, naar wapen, aanval, waar hij op mikt en de hoeveelste klap van een vaardigheid
+    const wie = g.s[e.wie], zone = e.zone ?? (benIk(e.wie) && !e.tegen ? mik : "romp"), speciaal = !e.tegen && beurt?.wie === e.wie ? beurt : null;
+    const beweging = aanvalVan({ cat: wie.W.cat, wapen: wie.wapen, soort: e.soort, zone, vaardigheid: speciaal?.id, keer: speciaal ? speciaal.keer++ : 0, schild: (f.look.schild?.id ?? "geen") !== "geen" });
+    const { raak, duur } = beweging, uithaal = beweging.k.filter(([t]) => t < raak).at(-1)[0];
+    const slag = maakSlag(f, beweging, dir, d.x - dir * ((g.s[e.doel].grootte ?? 1) - 1) * 30);
+    const x0 = slag.x0;
+    f.adem = false;
+    wait(uithaal * 1000).then(() => S.speel("zwaai", { vol: 0.5, toon: 1.25 / snel ** 0.4 }));
+    await tween(raak * 1000, (t) => slag.zet(t * raak));
+    const uitslag = tween((duur - raak) * 1000, (t) => slag.zet(raak + t * (duur - raak)));
+    const hx = d.x - dir * 14, hy = GROND - ({ hoofd: 148, benen: 48 }[zone] ?? 112);
     if (e.raak && !e.geblokt) {
       d.flits = 1; tween(260, (t) => { d.flits = 1 - t; });
       const vuist = g.s[e.wie].wapen === "geen";
@@ -341,9 +348,10 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       tween(240, (t) => { d.x = dx0 + dir * 18 * (1 - t); });
     }
     hudBij();
-    await tween(240, (t) => { f.x = x0 + dir * lunge * (1 - ease(t)); });
+    await uitslag; slag.weg(); f.adem = true;
+    const x1 = f.x;
+    await Promise.all([tween(260, (t) => { f.x = x1 + (x0 - x1) * ease(t); }), naarPose(f, rustPose(e.wie), 260), g.s[e.doel].hp > 0 ? naarPose(d, rustPose(e.doel), 260) : null]);
     f.x = x0;
-    await Promise.all([naarPose(f, rustPose(e.wie), 220), g.s[e.doel].hp > 0 ? naarPose(d, rustPose(e.doel), 260) : null]);
   }
   // vuur: de bek gaat open en er rolt een vlammenzee naar het doelwit
   async function vuur(e) {

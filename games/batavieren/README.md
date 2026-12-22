@@ -28,6 +28,7 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 | [Verhaal](VERHAAL.md) | Verhaalontwerp: tien gebieden, personages, keuzes en raids |
 | [UI](docs/ui.md) | Vaste indeling, telefoon staand/liggend, groot scherm, sneltoetsen |
 | [Server](docs/server.md) | Opslag, scheidsrechter, ranglijst, raids, tweegevechten |
+| [Raidbazen](docs/raidbazen.md) | De vier bazen en hun zestien aanvallen: klaargezet, nog niet in het spel |
 | [Toevoegen](docs/toevoegen.md) | Recepten: een wapen, actie, skill, gebied, scherm … |
 
 ### Balans

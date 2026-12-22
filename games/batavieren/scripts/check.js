@@ -9,7 +9,8 @@ import { toeval } from "../src/spel/toeval.js";
 import { speelNa, stand } from "../src/spel/naspel.js";
 import { bouwOpzet } from "../src/data/gevechten.js";
 import { VAARDIGHEDEN } from "../src/spel/vaardigheden.js";
-import { WAPENSOORTEN } from "../src/spel/regels.js";
+import { WAPENSOORTEN, AANVALLEN } from "../src/spel/regels.js";
+import { aanvalVan, houdingOp } from "../src/spel/aanvallen.js";
 import { MONSTERS } from "../src/data/monsters.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
 import { ITEM, ITEMS, vulAan, vechtwaarden, lookUitrusting, heelAan } from "../src/spel/winkel.js";
@@ -121,6 +122,27 @@ const vrij0 = Math.round(Array.from({ length: 12 }, (_, p) => winkans(geoefend, 
 const vrij20 = Math.round(Array.from({ length: 12 }, (_, p) => winkans(ervaren, vs(20, p), 200)).reduce((a, b) => a + b) / 12);
 console.log(`  vrij spel in Noviomagus: geoefende strijder ${vrij0}%, ervaren strijder na 20 vrije overwinningen (×${vrijGroei(20).toFixed(2)}) ${vrij20}%`);
 if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaar met de baas van het woud");
+
+// aanvalsanimaties: elk wapen heeft voor elke aanval, zone en vaardigheid een beweging; speren steken
+// alleen, knotsen en bijlen slaan alleen, zwaarden allebei, en geen twee aanvallen zien er hetzelfde uit
+{
+  const MAG = { speer: ["steek"], zwaard: ["steek", "slag"], bijl: ["slag"], knots: ["slag"], vuist: ["stoot"] };
+  for (const [id, W] of Object.entries(WAPENS)) {
+    const gezien = new Map(), soorten = new Set(), eigen = WAPENSOORTEN[W.cat];
+    for (const a of [...Object.keys(AANVALLEN), ...eigen]) {
+      const serie = Object.keys(ZONES).map((zone) => [0, 1, 2].map((keer) => {
+        const s = aanvalVan({ cat: W.cat, wapen: id, soort: AANVALLEN[a] ? a : "zwaar", vaardigheid: AANVALLEN[a] ? null : a, zone, keer });
+        if (!MAG[W.cat].includes(s.soort)) faal(`${id}: ${a} (${zone}) is een ${s.soort}, dat past niet bij een ${W.cat}`);
+        if (!s.k.some(([t]) => t === s.raak)) faal(`beweging ${s.id} heeft geen houding op het moment van de klap`);
+        if (Object.values(houdingOp(s, s.duur / 2, s.k[0][1])).flat().some((v) => !Number.isFinite(v))) faal(`beweging ${s.id} geeft een kapotte houding`);
+        soorten.add(s.soort); return s.id;
+      }).join()).join();
+      if (gezien.has(serie)) faal(`${id}: ${a} en ${gezien.get(serie)} zien er hetzelfde uit`);
+      gezien.set(serie, a);
+    }
+    if (W.cat === "zwaard" && id !== "pugio" && soorten.size < 2) faal(`${id} moet kunnen steken en slaan`);
+  }
+}
 
 // wapens en pantser: elk wapen bestaat als plaatje, knotsen zijn beter tegen zwaar pantser dan zwaarden
 {
@@ -729,6 +751,37 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (simuleer(z({ T: 2 }), z({}), 1000).winA < 0.56) faal("balans: een tier beter spul moet vaker winnen");
   if (simuleer(z({ level: 15 }), z({}), 1000).winA < 0.6) faal("balans: 10 levels hoger moet vaker winnen");
   for (const [k, rij] of Object.entries(SPULLEN)) if (rij.length !== 10 || rij.some((r) => r.length !== 3)) faal(`spullen: ${k} heeft niet 10 gebieden × 3 stukken`);
+}
+// de raidbazen (docs/raidbazen.md): elke aanval speelt helemaal af zonder scherm, raakt de speler en laat alles
+// weer staan zoals het was; en elk soort wapen kan de baas raken
+{
+  const { document: echt } = globalThis, leeg = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : leeg), apply: () => leeg, set: () => true });
+  globalThis.document = { createElement: () => ({ getContext: () => leeg, style: {} }) };
+  const { Baastoneel } = await import("../src/kern/baastoneel.js"), { BAASAANVALLEN } = await import("../src/spel/baasaanvallen.js"), { BAZEN } = await import("../src/spel/raidbazen.js");
+  const look = (wapen) => ({ ch: { huid: 2, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "knot", kleur: "#c0581e" }, baard: { id: "kort" }, wapen: { id: wapen }, schild: { id: "geen" } });
+  const heel = (o) => (typeof o === "number" ? Number.isFinite(o) : Object.values(o).every(heel)), ids = new Set(), DT = 1 / 40;
+  if (Object.keys(BAZEN).join() !== Object.keys(BAASAANVALLEN).join()) faal("raidbazen: niet elke baas heeft een model en aanvallen");
+  for (const [baas, { aanvallen }] of Object.entries(BAASAANVALLEN)) {
+    if (aanvallen.length !== 4) faal(`${baas} heeft ${aanvallen.length} aanvallen in plaats van 4`);
+    const T = new Baastoneel(baas, look("hasta")), rust = Object.keys(T.B.rust);
+    for (const A of aanvallen) {
+      const wat = `${baas}: ${A.id}`, op = (l) => l.every(([t], i) => t > 0 && t < A.duur && (!i || t >= l[i - 1][0]));
+      if (ids.has(A.id)) faal(`${wat} bestaat twee keer`); ids.add(A.id);
+      if (!A.naam || !A.tekst || !A.regel || !(A.piek < A.duur) || !op(A.b) || !op(A.h) || !op(A.los)) faal(`${wat} is niet compleet, of de tijden kloppen niet`);
+      for (const [, h] of A.b) for (const k in h) if (!rust.includes(k)) faal(`${wat}: ${baas} heeft geen "${k}"`);
+      let geraakt = false, goed = true, n = 0; T.begin(A.id);
+      while (T.bezig && n++ < A.duur / DT + 5) { T.stap(DT); geraakt ||= T.hflits > 0; goed &&= heel(T.hs) && heel(T.h.pose) && heel(T.hpunt.position.toArray()) && heel(T.bpunt.position.toArray()) && (!T.nu || heel(T.nu)); }
+      if (T.bezig) faal(`${wat} houdt niet op`); if (!geraakt) faal(`${wat} raakt de speler nooit`); if (!goed) faal(`${wat} geeft een kapotte houding`);
+      if (T.hs.zicht !== 1 || T.golf.visible || T.wortels.some((w) => w.visible)) { T.stap(DT); if (T.hs.zicht !== 1 || T.golf.visible || T.wortels.some((w) => w.visible)) faal(`${wat} laat iets achter`); }
+    }
+    for (const wapen of ["hasta", "spatha", "bijl", "knots", "geen"]) {
+      T.kleed(look(wapen)); T.val({ soort: "zwaar" }); let geraakt = false, n = 0;
+      while (T.bezig && n++ < 400) { T.stap(DT); geraakt ||= T.bflits > 0; }
+      if (T.bezig || !geraakt) faal(`${baas}: een speler met ${wapen} raakt hem niet of komt niet terug`);
+    }
+    T.weg();
+  }
+  if (echt) globalThis.document = echt; else delete globalThis.document;
 }
 // de balansstempel: zijn wapens, pantser, items of gevechtsregels veranderd sinds de laatste balansrun?
 {
