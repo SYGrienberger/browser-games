@@ -32,7 +32,7 @@ html.staand .ui > .onder > .knop:not(.hoofd) { flex: 1 1 28%; flex-direction: co
 html.staand .ui > .onder > .knop:not(.hoofd) > .px { height: calc(var(--knop) * 0.4); width: auto; }
 html.staand .ui > .onder > .knop:not(.hoofd) > span { align-items: center; text-align: center; }
 html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--tekst) * 0.75), 3vw); }
-html.staand .ui > .onder > .knop.stapel { flex: 1 1 22%; padding: 5px 2px; min-width: 0; min-height: calc(var(--knop) * 1.15); font: 700 min(var(--tekst), 3.1vw)/1.1 var(--font-tekst); }
+html.staand .ui > .onder > .knop.stapel { flex: 1 1 15%; padding: 5px 2px; min-width: 0; min-height: calc(var(--knop) * 1.15); font: 700 min(var(--tekst), 2.75vw)/1.1 var(--font-tekst); }
 html.staand .zone.rechts > .knop.stapel, html.staand .zone.links > .knop.stapel, html.staand .staandbalk .knop.stapel { min-width: var(--knop); padding: 3px 2px; font-size: clamp(9px, 2.6vw, 11px); }
 /* er is hier iets voor je te doen (punten te verdelen) */
 .knop.tip, .railknoppen button.tip { position: relative; }
