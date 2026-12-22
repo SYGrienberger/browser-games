@@ -24,6 +24,8 @@ export function keur() {
     let knipt = false; for (let p = e; p && p !== k?.parentElement; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") knipt = true;
     // hard afgeknipt in een knop (zonder …)
     if (k && knipt) for (let p = e; p && p !== k.parentElement; p = p.parentElement) { const s = getComputedStyle(p), q = doos(p); if (s.overflowX === "visible") continue; if ((s.textOverflow !== "ellipsis" || /flex|grid/.test(s.display)) && !/auto|scroll/.test(s.overflowX) && (t.left < q.left - 1 || t.right > q.right + 1)) mis.push(`tekst afgeknipt in ${naam(k)}`); break; }
+    // onder of boven weggevallen in een knop die te laag is geworden
+    if (k && knipt && getComputedStyle(k).overflowY === "hidden" && (t.bottom > doos(k).bottom + 2 || t.top < doos(k).top - 2)) mis.push(`tekst valt weg in ${naam(k)}`);
     if (k && !knipt && !k.matches(".speld, .mikz") && !e.matches("kbd")) { const q = doos(k); if (t.left < q.left - 2 || t.right > q.right + 2 || t.top < q.top - 3 || t.bottom > q.bottom + 3) mis.push(`tekst loopt uit ${naam(k)}`); }
     if (!knipt && !e.closest(".stage") && !scrolt(e, "x") && (t.left < -2 || t.right > W + 2)) mis.push(`tekst loopt uit beeld: ${naam(e)}`);
   }
