@@ -86,7 +86,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
         try { await daagUit(s.pid); } catch (err) { if (nogHier()) { fout.textContent = err.message; e.target.closest("button")?.removeAttribute("disabled"); } }
       }, { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht`, toets: "u" }) : null;
       const duel = s.duel && s.duel.w + s.duel.v ? ` · ⚔ ${s.duel.w}–${s.duel.v}` : "";
-      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), el("small", { textContent: `level ${s.lv}` }), uitdaag, fout);
+      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), el("small", { textContent: `level ${s.lv}` }), ...[uitdaag, fout].filter(Boolean));
       bord.style.left = `${X}px`; bord.style.top = `${GROND - 268}px`;
     }
     bord.hidden = !s;
