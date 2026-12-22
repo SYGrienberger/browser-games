@@ -45,10 +45,10 @@ export default {
     const r = this.verwerk(save, n, ctx.uit);
     if (r.baas) return baasEinde(ctx, r);
     bewaar();
-    const schuif = gewonnen && r.eerste ? await zegNa(ctx) : "";
+    if (gewonnen && r.eerste) await zegNa(ctx);
     const verder = this.volgende(save);
     ctx.uitslag({
-      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii${erbijTekst(r)}${achter(schuif)}` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
+      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii${erbijTekst(r)}` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
       knoppen: [
         gewonnen && r.eerste && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
         // verloren, of een gevecht (bv. de baas) dat je al eerder won: meteen nog een keer
@@ -60,7 +60,6 @@ export default {
   },
 };
 
-const achter = (schuif) => (schuif ? ` · ${schuif}` : "");      // wat je keuze met de meter deed
 const LOMPEN = { boven: { id: "mouwloos", kleur: "#7a6a52", trim: "#5a4a3a" }, onder: { id: "lendendoek", kleur: "#6a5a42" } };
 
 // ---- de proloog: wakker in het bos, de kale man komt eraan in jouw kleren
@@ -103,7 +102,7 @@ async function bosEinde(ctx, gewonnen) {
   await V.zeg(BOS.regel);
   await V.zeg(BOS.lompen);
   // met of zonder lompen: hij rent hoe dan ook het bos in
-  const schuif = await maakKeuze(ctx, "hrodulf", async (optie) => {
+  await maakKeuze(ctx, "hrodulf", async (optie) => {
     if (optie === "lompen") { wisselLook(b, lookTegen({ ...T, uitrusting: LOMPEN })); await wait(V.vlug ? 300 : 2600); }
     b.yaw = 62; await loop_(b, ctx.breed + 120, 1300);
   });
@@ -115,7 +114,7 @@ async function bosEinde(ctx, gewonnen) {
   await V.zeg(BOS.kamp);
   await V.zeg(BOS.dreiging);
   V.stop(); V.weg(); ctx.overslaan.remove();
-  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${r.buit} sestertii${achter(schuif)}`, knoppen: [["Naar het dorpje", () => ga("kamp", "woud"), true]] });
+  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${r.buit} sestertii`, knoppen: [["Naar het dorpje", () => ga("kamp", "woud"), true]] });
 }
 
 // ---- de baas is verslagen: jij beslist over hem; de toeschouwer in de struiken blijkt een ronselaar
@@ -126,7 +125,7 @@ async function baasEinde(ctx, r) {
   naarPose(F.a, "staan", 500);
   await V.zeg(BAAS.val);
   F.b.adem = true; await V.zeg(BAAS.gerulf); F.b.adem = false;
-  const schuif = await maakKeuze(ctx, "gerulf");
+  await maakKeuze(ctx, "gerulf");
   await V.zeg(BAAS.stil);
   const c = ctx.figuur(RONSELAAR, ctx.breed + 80, -62);
   await V.zeg(BAAS.applaus);
@@ -140,7 +139,7 @@ async function baasEinde(ctx, r) {
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}${achter(schuif)}`, feest: 60,
+    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}`, feest: 60,
     knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud")],
   });
 }

@@ -49,7 +49,7 @@ export function maakVerhaal(B) {
       // sneltoetsen: Enter voor de hoofdknop, K naar de kaart, H naar het kamp, de rest 1, 2, 3 …
       let nr = 0;
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
-      const kn = knoppen.filter(Boolean), balk = () => (this.schoof ? volksmeter({ ...this.schoof, naam: bijnaam(save) }) : null);
+      const kn = knoppen.filter(Boolean), balk = () => (this.schoof ? volksmeter({ ...this.schoof, naam: `${bijnaam(save)} · ${this.schoof.wat}` }) : null);
       uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: [balk(), B.xpBalkje], vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
       B.H.uitslag(kn, balk());
       if (B.xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
