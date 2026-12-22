@@ -2,5 +2,6 @@
 import { missieRegels } from "./missie.regels.js";
 import { overlevenRegels } from "./overleven.regels.js";
 import { raidRegels } from "./raid.regels.js";
+import { oorlogRegels } from "./oorlog.regels.js";
 
-export const MODUS_REGELS = { missie: missieRegels, overleven: overlevenRegels, raid: raidRegels };
+export const MODUS_REGELS = { missie: missieRegels, overleven: overlevenRegels, raid: raidRegels, oorlog: oorlogRegels };

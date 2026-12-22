@@ -18,12 +18,15 @@ import { vechtwaarden, heelAan } from "../spel/winkel.js";
 
 export const REGELS = { woud, noviomagus };
 
+// Het verste gebied waar je bent.
+export const versteGebied = (save) => Object.values(REGELS).filter((G) => G.open(save)).at(-1);
+
 // Een sleutel die van buiten komt (de server krijgt hem van de speler): klopt hij?
 export function geldigeSleutel(gebiedId, n) {
   if (!Object.hasOwn(REGELS, gebiedId)) return false;
   if (n === "vrij") return true;
   if (Number.isInteger(n)) return n >= 0 && n < REGELS[gebiedId].verhaal.length;
-  return !!n && typeof n === "object" && Object.hasOwn(MODUS_REGELS, n.modus) && (n.modus !== "missie" || typeof n.id === "string");
+  return !!n && typeof n === "object" && Object.hasOwn(MODUS_REGELS, n.modus) && (n.modus !== "missie" || typeof n.id === "string") && (n.modus !== "oorlog" || !!n.vechter);
 }
 
 // Hetzelfde voor elk soort gevecht, met save als enige invoer.
@@ -47,8 +50,9 @@ export function soortVan(gebiedId, n) {
 
 // Opgeven telt als verlies (en de spelmodus kan er iets mee: overleven stopt de run).
 export function geefOp(save, gebiedId, n) {
-  save.verlies++;
-  soortVan(gebiedId, n).opgeven(save);
+  const S = soortVan(gebiedId, n);
+  if (S.telt !== false) save.verlies++;
+  S.opgeven(save);
 }
 
 // De opzet van een gevecht: jij ("a") met je bondgenoten ("a2", "a3" …, elk een vak achter je)

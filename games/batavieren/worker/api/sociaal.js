@@ -11,7 +11,7 @@
 //   POST /api/vriend/weg        { pid }         -> { ok }
 // Berichten, blokkeren en melden: api/berichten.js.
 import { metGrootboek } from "../scheidsrechter.js";
-import { kaartVan } from "../kaart.js";
+import { kaartVan, naarSociaal } from "../kaart.js";
 import { Fout, sociaal, vanSociaal, raidVan, nieuweLobby } from "../gemeen.js";
 import { tafelRegels } from "../../src/data/modi/raid.regels.js";
 
@@ -23,10 +23,10 @@ export const eis = (re, v, tekst) => { const s = String(v ?? ""); if (!re.test(s
 export const wie = async ({ speler, pid }) => { await speler("controleer"); return pid(); };
 // Hetzelfde, met zijn strijder erbij; anderen gaan hem zien, dus zijn kaart moet er zijn.
 export async function strijder({ env, speler, pid }) {
-  const { data, boek } = await speler("raidSpeler"), kaart = kaartVan(data, boek);
+  const van = await speler("raidSpeler"), { data, boek } = van, kaart = kaartVan(data, boek);
   if (!kaart) throw new Fout(400, "Bij deze code hoort nog geen strijder.");
   const p = await pid();
-  await sociaal(env, "mensen", "zet", p, kaart);
+  await naarSociaal(env, p, kaart, van);
   return { pid: p, naam: kaart.naam, save: metGrootboek(data, boek ?? {}) };
 }
 

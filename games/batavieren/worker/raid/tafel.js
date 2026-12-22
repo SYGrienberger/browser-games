@@ -1,7 +1,7 @@
 // De basis onder een raid (../raid.js): de tafel in opslag, de verbindingen, en de klok. Hier staat wat er
 // zonder bericht van een speler gebeurt: een raid maken, zetten doorgeven, de beloning, tijd om, opruimen.
 import { DurableObject } from "cloudflare:workers";
-import { nieuweTafel, gevechtVan, tijdOm, openbaar, uitkomstVoor, isDuel } from "../../src/spel/raidtafel.js";
+import { nieuweTafel, gevechtVan, tijdOm, openbaar, uitkomstVoor, stijlVan, isDuel } from "../../src/spel/raidtafel.js";
 import { roep, sociaal } from "../gemeen.js";
 
 const OPRUIMEN = 3 * 3600_000;      // een raid zonder activiteit verdwijnt na een paar uur
@@ -72,7 +72,7 @@ export class RaidTafel extends DurableObject {
     const g = this.gevecht();
     for (const s of T.spelers) {
       const sp = await this.ctx.storage.get(`speler:${s.pid}`); if (!sp) continue;
-      await roep(this.env, sp.id, "raidKlaar", sp.id, T.raid, uitkomstVoor(T, g, s.pid)).catch(() => {});
+      await roep(this.env, sp.id, "raidKlaar", sp.id, T.raid, uitkomstVoor(T, g, s.pid), stijlVan(T, s.pid)).catch(() => {});
     }
     await this.ctx.storage.setAlarm(Date.now() + OPRUIMEN);
   }

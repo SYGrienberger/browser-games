@@ -44,6 +44,7 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `regels.js` | De bouwstenen: `SOORTEN`, `WAPENS`, `PANTSER`, `ZONES`, `AANVALLEN`, `GRADEN`, `maakStrijder` |
 | `strijd.js` | De gevechtsmotor (zie gevecht.md) |
 | `ai.js` | Hoe een computerstrijder kiest; karakter uit `BREINEN` |
+| `speelstijl.js` | Hoe een speler vecht, en hoe zijn ghost dat nadoet |
 | `vaardigheden.js` | Speciale aanvallen (`VAARDIGHEDEN`) |
 | `balans.js` | Het balansmodel (zie balans/) |
 | `naspel.js` | `speelNa(opzet, acties, { ai })`: speelt een gevecht precies na |
@@ -69,7 +70,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
 | `kamp/` | `missies`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
-| `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
+| `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `oorlog`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
 
 ## `src/data/`
 

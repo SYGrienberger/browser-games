@@ -49,6 +49,8 @@ export class Clandorp {
     this.sql.exec("UPDATE clanlid SET totaal = totaal + ?, week = ?, gift = ? WHERE pid = ?", n, weekVan(Date.now()), this.giftNu(L) + n, pid);
     this.schrijf(L.clan, `${this.delen.clans.naam(pid)} gaf ${n.toLocaleString("nl-NL")} sestertii`);
   }
+  // Goud van buiten (een gewonnen oorlog).
+  verdien(id, n) { this.sql.exec("UPDATE clan SET kas = kas + ? WHERE id = ?", n, id); }
   bouw(pid, wat) {
     if (!Object.hasOwn(GEBOUWEN, wat)) throw new Fout(400, "Dat gebouw kennen we niet.");
     const { clan } = this.delen.clans.mijn(pid, "oudste"), C = this.stand(clan), nee = bouwNee({ ...C, bezig: C.bouw }, wat);

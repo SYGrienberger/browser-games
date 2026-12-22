@@ -1,0 +1,2 @@
+.sterren { display: inline-flex; gap: 2px; flex: none; vertical-align: middle; }
+.sterren .px { width: calc(var(--tekst) * 1.15); height: auto; image-rendering: pixelated; }

@@ -4,10 +4,11 @@ import { begin, beoordeel, grootboekVan, metGrootboek, uniekeIn, Ongeldig } from
 import { aangevuld, eersteBoek } from "../src/spel/grootboek.js";
 import { handel, Nee } from "../src/spel/handelingen.js";
 import { neem } from "../src/spel/inventaris.js";
+import { voegBij } from "../src/spel/speelstijl.js";
 import { geefXp } from "../src/spel/level.js";
 import { xpUit } from "../src/data/ervaring.js";
 import { geefKist, kistVan, MAX_KISTEN } from "../src/spel/buit.js";
-import { REGELS } from "../src/data/gevechten.js";
+import { versteGebied } from "../src/data/gevechten.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
 import { randomHex, sha256, gelijk, pidVan, Fout, ranglijst, clanVan } from "./gemeen.js";
 import { werkBij } from "./kaart.js";
@@ -54,7 +55,7 @@ export class Speler extends DurableObject {
     this.keer.push(t);
     await this.ctx.storage.put("spel", { json, t });
     const meta = await this.ctx.storage.get("meta");
-    return { t, sinds: meta?.sinds ?? t, boek: await this.boek(JSON.parse(json)) };
+    return { t, sinds: meta?.sinds ?? t, boek: await this.boek(JSON.parse(json)), stijl: await this.stijl() };
   }
 
   // Het grootboek: wat de server zelf heeft zien winnen. Bestaat het nog niet (een speler van
@@ -65,6 +66,14 @@ export class Speler extends DurableObject {
     if (!boek && data) { boek = eersteBoek(data); await this.ctx.storage.put("boek", boek); }
     else if (boek && aangevuld(boek, data)) await this.ctx.storage.put("boek", boek);
     return boek ?? null;
+  }
+
+  // Hoe hij speelt (spel/speelstijl.js), voor zijn ghost. nieuw: wat we in een gevecht zagen.
+  async stijl(nieuw = null) {
+    const oud = await this.ctx.storage.get("stijl"); if (!nieuw?.n) return oud ?? null;
+    const stijl = voegBij(oud, nieuw);
+    await this.ctx.storage.put("stijl", stijl);
+    return stijl;
   }
 
   // Een handeling (kopen, verkopen, verven, aantrekken): dezelfde code als het spel,
@@ -89,7 +98,7 @@ export class Speler extends DurableObject {
   async wijzig(token, { goud = 0, kisten = 0 }) {
     await this.controleer(token);
     const spel = await this.ctx.storage.get("spel"); if (!spel) throw new Fout(409, "Nog geen strijder op de server.");
-    const data = JSON.parse(spel.json), save = metGrootboek(data, await this.boek(data)), kist = kistVan(Object.values(REGELS).filter((G) => G.open(save)).at(-1).id);
+    const data = JSON.parse(spel.json), save = metGrootboek(data, await this.boek(data)), kist = kistVan(versteGebied(save).id);
     if (save.goud + goud < 0) throw new Fout(409, "Zoveel sestertii heb je niet.");
     if (save.kisten.length + kisten > MAX_KISTEN) throw new Fout(409, "Je hebt te veel dichte kisten. Maak er eerst een paar open.");
     save.goud += goud; for (let i = 0; i < kisten; i++) geefKist(save, kist);
@@ -118,10 +127,10 @@ export class Speler extends DurableObject {
   async raidSpeler(token) {
     await this.controleer(token);
     const spel = await this.ctx.storage.get("spel"), data = spel ? JSON.parse(spel.json) : null;
-    return { data, boek: data ? await this.boek(data) : null };
+    return { data, boek: data ? await this.boek(data) : null, stijl: await this.stijl() };
   }
   // Een raid is voorbij (de Raid-server heeft het gevecht zelf bijgehouden): het grootboek bij.
-  async raidKlaar(id, raid, uit) {
+  async raidKlaar(id, raid, uit, stijl) {
     const spel = await this.ctx.storage.get("spel"); if (!spel) return null;
     const data = JSON.parse(spel.json), boek = await this.boek(data);
     const pid = await pidVan(id), clan = await clanVan(this.env, pid); if (clan !== undefined) boek.clan = clan;
@@ -131,7 +140,7 @@ export class Speler extends DurableObject {
     const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
     await this.ctx.storage.put("boek", nieuw);
     // de ranglijst en je kaart bij (met de naam en het uiterlijk uit de save)
-    await werkBij(this.env, pid, data, nieuw, meta?.sinds).catch(() => {});
+    await werkBij(this.env, pid, { data, boek: nieuw, stijl: await this.stijl(stijl), sinds: meta?.sinds }).catch(() => {});
     return true;
   }
 
@@ -156,6 +165,6 @@ export class Speler extends DurableObject {
     await this.ctx.storage.put("boek", r.boek);
     await this.ctx.storage.delete("lopend");
     const spel = await this.ctx.storage.get("spel"), meta = await this.ctx.storage.get("meta");
-    return { uitkomst: r.uitkomst, boek: r.boek, weg, data: spel ? JSON.parse(spel.json) : lopend.save, sinds: meta?.sinds ?? Date.now() };
+    return { uitkomst: r.uitkomst, boek: r.boek, weg, stijl: await this.stijl(r.stijl), aanval: lopend.n?.aanval ?? null, data: spel ? JSON.parse(spel.json) : lopend.save, sinds: meta?.sinds ?? Date.now() };
   }
 }
