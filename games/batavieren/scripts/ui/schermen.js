@@ -12,6 +12,7 @@ export const SCHERMEN = {
   kamp: [KAMP],
   "kamp-lang": [KAMP + LANG],
   "kamp-woud": ["?demo&woud=2&kamp=woud"],
+  herinnering: ["?demo&woud=2&kamp=woud&vergeten"],
   training: [KAMP, "t"],
   respec: [`${KAMP}&sterk`, "t", "klik:.stapknop:not(.plus):enabled"],
   missies: [KAMP, "b"],
@@ -57,4 +58,5 @@ export const SCHERMEN = {
   groep: ["?demo&missie=rovers", "gevecht"],
   "groep-aanval": ["?demo&missie=draak", "gevecht", "klik:.kn.aanval"],
   uitslag: ["?demo&galerij=uitslagpaneel"],
+  keuze: ["?demo&galerij=uitslagpaneel&keuze"],
 };

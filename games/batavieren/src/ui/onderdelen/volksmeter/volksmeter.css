@@ -1,0 +1,14 @@
+/* maten in em: op het podium (keuze, uitslag) is hij kleiner dan in een venster */
+.volksmeter { width: min(80%, 240px); margin: 4px auto 0; text-align: center; font: var(--pix) var(--font-pix); }
+.volksmeter > b { font: inherit; color: var(--goud); }
+.vmrij { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.vmbalk { position: relative; flex: 1; height: 8px; border: 2px solid var(--donker); border-radius: 4px; background: linear-gradient(90deg, #4f9f56, #6a5a4a 50%, #b8323a); }
+.vmbalk > * { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border: 1px solid var(--donker); }
+.vmbalk > i { background: #fff; transition: left 1s ease-in-out; }
+.vmbalk > u { background: #8fe08a; animation: vmkans 1s ease-in-out infinite alternate; }
+.vmbalk > u.romein { background: #ff9a8a; }
+@keyframes vmkans { from { opacity: 0.35; } }
+.vmnamen { display: flex; justify-content: space-between; margin-top: 3px; font-size: 0.75em; color: #ff9a8a; }
+.vmnamen span:first-child { color: #8fe08a; }
+.volkskant { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; white-space: nowrap; color: #ff9a8a; }
+.volkskant.germaan { color: #8fe08a; }

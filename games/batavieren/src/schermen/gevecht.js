@@ -100,9 +100,12 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   // ervaring (data/ervaring.js), vóór de beloning: de server rekent hem in dezelfde volgorde
   B.toonXp(geefXp(save, xpUit(save, B.gebiedId, B.n, B.ctx.uit))); bewaar();
   const melding = scheidsrechter.klaar(B.scheids?.id, B.g.log);
+  // één keer overnemen: later is het een oude stand (zonder de keuze die je na het gevecht maakte)
+  let over = null;
+  B.ctx.gemeld = () => (over ??= melding.then((r) => { neemOver(r?.boek); }));
   wait(900).then(() => S.speel(gewonnen ? "winst" : "verlies", { vol: 0.8 }));
   await B.G.uitslag(B.ctx, gewonnen);
   // de server heeft het gevecht nagespeeld: zijn stand overnemen (ook een uniek item dat iemand
   // anders al had, is dan weer weg). Pas nu: de uitslag is hier ook verwerkt.
-  neemOver((await melding)?.boek);
+  await B.ctx.gemeld();
 });

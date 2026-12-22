@@ -32,9 +32,9 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 2. Het spel vraagt de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`); de server bouwt hem met een eigen seed.
 3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning en ervaring uit (`worker/scheidsrechter.js`).
 
-- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten, Soulpoints, kisten en wat je clan je geeft. De eerste save van een speler telt één keer als beginstand, behalve moves, xp, punten, kisten en de clan (`VAN_SERVER`). De ranglijst kijkt alleen daarnaar.
+- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten, Soulpoints, kisten, je keuzes in het verhaal en wat je clan je geeft. De eerste save van een speler telt één keer als beginstand, behalve moves, xp, punten, kisten, keuzes en de clan (`VAN_SERVER`). De ranglijst kijkt alleen daarnaar.
 - Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Wie een tweegevecht opgeeft, krijgt geen xp.
-- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, verven, aantrekken, punten verdelen, een kist openen. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
+- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, verven, aantrekken, punten verdelen, een kist openen, kiezen in het verhaal. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
 - **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
 - **Unieke items** (`uniek: true`): er bestaat er maar één; de eerste krijgt hem (tabel `uniek`).
 

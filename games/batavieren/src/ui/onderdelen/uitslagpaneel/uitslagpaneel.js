@@ -2,7 +2,8 @@ import { el, opmaak } from "../../../kern/dom.js";
 import { drukknop } from "../knop/knop.js";
 
 // Het eindscherm van een gevecht: een kaart midden op het podium met de titel, wat je kreeg (één
-// regel per stukje, gescheiden door " · "), chips (bv. de xp) en de knoppen [tekst, actie, hoofd?, toets?].
+// regel per stukje, gescheiden door " · "), chips (bv. de xp) en de knoppen [tekst, actie, hoofd?, toets?, onder?]
+// (onder: een functie die een regel voor onder de tekst maakt).
 // Staand (telefoon) staan de knoppen in het pult eronder; CSS verbergt ze dan hier.
 // vermijd: elementen op het podium (bv. de schaduwen van de strijders) waar de kaart niet overheen
 // mag; hij kiest dan het midden, links of rechts, waar hij het minst bedekt.
@@ -12,8 +13,8 @@ export function uitslagpaneel(stage, { titel = "", sub = "", chips = null, knopp
     titel ? el("b", { className: "utitel", textContent: titel }) : null,
     sub ? el("p", { className: "usub" }, sub.split(" · ").map((s) => el("span", {}, opmaak(s)))) : null,
     chips,
-    knoppen.length ? el("div", { className: "uknoppen" }, ...knoppen.map(([tekst, actie, hoofd, toets]) =>
-      drukknop({ klas: hoofd ? "hoofd" : "", onclick: actie, toets }, tekst))) : null);
+    knoppen.length ? el("div", { className: "uknoppen" }, ...knoppen.map(([tekst, actie, hoofd, toets, onder]) =>
+      drukknop({ klas: hoofd ? "hoofd" : "", onclick: actie, toets }, tekst, onder ? el("div", {}, onder()) : null))) : null);
   for (const t of ["click", "pointerdown"]) p.addEventListener(t, (e) => e.stopPropagation());
   stage.append(p);
   if (vermijd.length && !document.documentElement.classList.contains("staand")) {

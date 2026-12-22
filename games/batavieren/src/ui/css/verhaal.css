@@ -6,5 +6,5 @@
 .stage img.bg { transition: filter 1.2s; }
 .stage.verborgen .spelhud, .stage.verborgen .banner, .stage.verborgen .ticker { opacity: 0; pointer-events: none; }
 .stage.verborgen .spelhud > * { pointer-events: none; }
-.preview.bos { background-image: url(/bg/bos2.webp); background-position: 45% center; }
+.preview.bos { background-image: url(/bg/bosrand.webp); background-position: 45% center; }
 .spiegel { font: 9px/1.7 var(--font-pix); color: #ffe9a8; margin: 0 0 14px; }

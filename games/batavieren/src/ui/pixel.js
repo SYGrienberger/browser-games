@@ -67,6 +67,9 @@ export const ICON = {
   poot: [".KK...KK.", ".KbK.KbK.", "..K...K..", "KK.....KK", "KbK.K.KbK", ".K.KbK.K.", "..KbbbK..", ".KbbbbbK.", ".KKKKKKK."],
   vaandel: ["KKKKKKKK.", "KRRRRRRK.", "KRRYRRRK.", "KRYYYRRK.", "KRRYRRRK.", "KRRRRRK..", "KRRRRK...", "KKKKK....", "K........", "K........"],
   ziel: ["....K....", "...KVK...", "..KVVK...", "..KVVVK..", ".KVVWVVK.", ".KVWWVVK.", ".KvVWVvK.", "..KvvvK..", "...KKK..."],   // Soulpoints
+  // ---- de meter Germaan ↔ Romein (onderdelen/volksmeter)
+  wolf: ["K.......K", "KmK...KmK", "KmmKKKmmK", "KmmmmmmmK", "KmYmmmYmK", "KmmmMmmmK", ".KmMMMmK.", "..KMKMK..", "...KKK..."],
+  adelaar: ["KKK.KKK.KKK", "KGGKGGYKGGK", "KGGGKGKGGGK", "KGOGGGGGOGK", ".KGOGGGOGK.", "..KKGGGKK..", "...KGOGK...", "..KOKGKOK..", "..KK.K.KK.."],
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

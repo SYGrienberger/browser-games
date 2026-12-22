@@ -21,6 +21,7 @@ export function vulAan(save) {
   vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
   save.kisten ??= [];         // dichte kisten (data/kisten.js)
   save.clan ??= null;         // wat je clan je geeft (spel/clan.js)
+  save.keuzes ??= {};         // keuzes in het verhaal (data/keuzes.js)
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
   return save;

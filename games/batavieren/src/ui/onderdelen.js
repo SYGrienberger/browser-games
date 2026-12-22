@@ -22,6 +22,7 @@ export * from "./onderdelen/balk/balk.js";
 export * from "./onderdelen/stattabel/stattabel.js";
 export * from "./onderdelen/meter/meter.js";
 export * from "./onderdelen/levelbalk/levelbalk.js";
+export * from "./onderdelen/volksmeter/volksmeter.js";
 export * from "./onderdelen/lijstrij/lijstrij.js";
 export * from "./onderdelen/filterknoppen/filterknoppen.js";
 export * from "./onderdelen/bladzijden/bladzijden.js";

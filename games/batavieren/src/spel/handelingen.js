@@ -12,6 +12,7 @@
 //             (kopen en aantrekken alleen als je genoeg punten hebt voor de eis van het item)
 //   verdeel   { punten: { kracht: 3, … } }   de hele nieuwe verdeling van je punten (spel/level.js).
 //             Alleen erbij is gratis; ergens minder is een respec en kost Soulpoints.
+//   kies      { keuze, optie }      een keuze in het verhaal (data/keuzes.js), één keer en voorgoed
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
 //
 //   open      { kist }              een kist openmaken (data/kisten.js); alleen de server mag loten
@@ -27,6 +28,7 @@ import { openKist } from "./buit.js";
 import { MAX_TAS, geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STANDAARD_VERF } from "./inventaris.js";
 import { PATTERNS } from "./kleuren.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
+import { keuzeOpen, bestaatOptie } from "./keuzes.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
 
 export class Nee extends Error {}
@@ -83,6 +85,14 @@ export const HANDELINGEN = {
     if (!save.kisten?.includes(kist)) nee("Die kist heb je niet.");
     tasOk(save);
     return { exemplaar: openKist(save, kist, rnd) };
+  },
+  kies(save, { keuze, optie }) {
+    if (!bestaatOptie(keuze, optie)) nee("Die keuze bestaat niet.");
+    if (!keuzeOpen(save, keuze)) nee("Zover ben je nog niet.");
+    save.keuzes ??= {};
+    if (save.keuzes[keuze] && save.keuzes[keuze] !== optie) nee("Die keuze heb je al gemaakt.");
+    save.keuzes[keuze] = optie;
+    return {};
   },
   moves(save, { gekozen }) {
     vulMoves(save);
