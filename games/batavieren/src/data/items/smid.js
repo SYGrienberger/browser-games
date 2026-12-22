@@ -1,7 +1,8 @@
 // Bij de smid: wapens, schilden, pantser en helmen. De velden: zie data/items.js.
 // Woud = hout, steen, leer en been; Noviomagus = koper en brons (de trap: data/spullen.js). De ids zijn ouder dan de
 // namen ("seax" is nu een vuurstenen mes): een id verandert nooit, want hij staat in de saves van spelers.
-const W = ["woud"], N = ["noviomagus"], WN = ["woud", "noviomagus"], O = ["woud", "noviomagus", "castellum"];      // O: overal
+import { PLEKKEN } from "../kaart.js";
+const W = ["woud"], N = ["noviomagus"], WN = ["woud", "noviomagus"], O = Object.keys(PLEKKEN);      // O: overal
 export const SMID = [
   // ---- smid: wapens
   { id: "framea", slot: "wapen", tab: "speer", winkel: "smid", waar: WN, naam: "Steenspeer", prijs: 0, look: { id: "steenspeer" }, tekst: "Een lange stok met een punt van vuursteen. Raakt al van 2 vakken ver." },

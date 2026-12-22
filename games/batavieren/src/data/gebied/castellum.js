@@ -124,7 +124,7 @@ async function eed(ctx, r) {
   if (EED.slot[K.dief]) await V.zeg(EED.slot[K.dief]);
   klaar(ctx);
   ctx.uitslag({
-    titel: "SOLDAAT VAN ROME", sub: `Hoofdstuk IV, De Venen, volgt later · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
+    titel: "SOLDAAT VAN ROME", sub: `Hoofdstuk IV: De Venen · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
     knoppen: [verder(), kistKnop(r, "castellum")],
   });
 }

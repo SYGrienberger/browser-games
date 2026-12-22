@@ -10,7 +10,8 @@ const optieVan = (id, optie) => (Object.hasOwn(KEUZES, id) && Object.hasOwn(KEUZ
 export const tekstVan = (save, id, tekst) => (KEUZES[id].wie ? tekst[KEUZES[id].wie(save)] : tekst);
 export const gekozen = (save, id) => save.keuzes?.[id] ?? null;
 // mag deze keuze al: het gevecht dat erbij hoort, is gewonnen
-export const keuzeOpen = (save, id) => Object.hasOwn(KEUZES, id) && (save.voortgang?.[KEUZES[id].gebied] ?? 0) > KEUZES[id].n;
+// en als die keuze alleen bij een eerdere hoort (als: { bevel: "uitvoeren" }), heb je die zo gemaakt
+export const keuzeOpen = (save, id) => Object.hasOwn(KEUZES, id) && Object.entries(KEUZES[id].als ?? {}).every(([k, o]) => save.keuzes?.[k] === o) && (save.voortgang?.[KEUZES[id].gebied] ?? 0) > KEUZES[id].n;
 export const goudVoor = (id, optie) => optieVan(id, optie)?.goud ?? 0;
 // gaat deze keuze over je volk? (anders: geen meter in beeld)
 export const metMeter = (id) => Object.values(KEUZES[id].opties).some((o) => o.schuif);
@@ -31,4 +32,7 @@ export const schuifTekst = (id, optie) => { const s = optieVan(id, optie)?.schui
 
 // Bijnamen volgens de meter: de eerste regel waar de meter onder (of op) zit.
 const BIJNAMEN = [[-60, "de Rode Bataaf"], [-20, "Wolfshart"], [20, "de Bataaf"], [60, "de Trouwe"], [METER_MAX, "de Romeinse Hond"]];
-export const bijnaam = (save) => BIJNAMEN.find(([tot]) => meter(save) <= tot)[1];
+// Een daad gaat voor de meter: wie steeds spaart of juist doodt, heet daarnaar.
+const DADEN = [["de Slachter", { adalbert: "gehoorzamen", gerulf: "afmaken" }], ["de Genadige", { lucius: "laten", gerulf: "laten", brinno: "laten" }]];
+export const daad = (save) => DADEN.find(([, K]) => Object.entries(K).every(([id, o]) => save.keuzes?.[id] === o))?.[0] ?? null;
+export const bijnaam = (save) => daad(save) ?? BIJNAMEN.find(([tot]) => meter(save) <= tot)[1];

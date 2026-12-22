@@ -53,6 +53,7 @@ export const ICON = {
   vrienden: ["..KKK.KKK.", ".KSSSKSSSK", ".KSSSKSSSK", ".KSSSKSSSK", "..KKK.KKK.", ".KCCCKRRRK", "KCCCCKRRRR", "KCCCCKRRRR", "KKKKKKKKKK"],
   brief: ["KKKKKKKKKK", "KPKPPPPKPK", "KPPKPPKPPK", "KPPPKKPPPK", "KPPPPPPPPK", "KPPPPPPPPK", "KKKKKKKKKK"],
   lauwer: ["..K....K..", ".KCK..KCK.", "KCcK..KcCK", "KCCK..KCCK", "KcCK..KCcK", ".KCCKKCCK.", "..KCRRCK..", "...KRRK...", "..KRKKRK.."],
+  druppel: ["....K....", "...KvK...", "...KVK...", "..KVVvK..", ".KVVVVvK.", "KVWVVVvvK", "KVWVVVvvK", "KvVVVVvvK", ".KvvvvvK.", "..KKKKK.."],
   vuur: ["....K....", "...KRK...", "...KRRK..", "..KRYRK..", ".KRRYYRK.", ".KRYYYRK.", "KRYYWYYRK", "KRYWWWYRK", ".KRYYYRK.", "..KKKKK.."],
   geluid: ["....K.....", "...KWK..K.", "KKKWWK...K", "KWWWWK.K.K", "KWWWWK.K.K", "KKKWWK...K", "...KWK..K.", "....K....."],
   tril: ["..KKKKK..", "K.KWWWK.K", "K.KWWWK.K", "..KWWWK..", "K.KWWWK.K", "K.KWWWK.K", "..KKMKK..", "..KKKKK.."],

@@ -16,6 +16,7 @@ import "./schermen/titel.js";
 import "./schermen/proloog.js";
 import "./schermen/kamp.js";
 import "./schermen/winkel.js";
+import "./schermen/magie.js";
 import "./schermen/uitrusting.js";
 import "./schermen/kisten.js";
 import "./schermen/reis.js";

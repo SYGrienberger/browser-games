@@ -1,6 +1,7 @@
 // Hinderlagen: wie je onderweg overvalt en hoe groot de kans is. Een overvaller is een willekeurige vechter
 // uit het gebied waar je loopt (maakTegen), maar zwakker: hij moet je tocht spannend maken, niet stuk.
 import { REGELS } from "./gevechten.js";
+import { TITEL, INTRO } from "./hinderlaag/teksten.js";
 import { maakTegen, vrijStand } from "./vrijspel.js";
 
 export const HINDERLAAG = {
@@ -10,12 +11,6 @@ export const HINDERLAAG = {
   groei: 10,                                         // hoogstens met zoveel vrije overwinningen mee sterker
 };
 
-const TITEL = { woud: "Struikrover", noviomagus: "Zakkensnijder", castellum: "Verlopen soldaat" };
-const INTRO = {
-  woud: [["De takken naast het pad bewegen. Er is geen wind.", "\"Je geld of je leven. Ik neem ze ook allebei.\""], ["Een boomstam ligt dwars over het pad. Dat is geen toeval.", "\"Ver van huis, vriend?\""], ["Achter je knapt een tak. Voor je ook.", "\"Niet rennen. Dat maakt mij alleen maar moe.\""]],
-  noviomagus: [["De steeg wordt smaller. Iemand sluit de poort achter je.", "\"Mooie spullen. Die staan mij beter.\""], ["Een bedelaar staat op, en blijkt een kop groter dan jij.", "\"De tol is alles wat je hebt.\""], ["Je hoort sandalen die precies even snel lopen als jij.", "\"Jij bent toch die Bataaf uit de arena? Laat maar eens zien.\""]],
-  castellum: [["Een soldaat zonder legioen stapt de weg op. Zijn helm is van iemand anders.", "\"Tol voor de keizer. De keizer, dat ben ik.\""], ["Er ligt een kar op zijn kant. Er kreunt iemand onder. Iets te overtuigend.", "\"Eindelijk. Ik lig hier al de hele ochtend voor.\""], ["Achter de struiken klinkt het geluid van ijzer. Iemand trekt heel langzaam een zwaard.", "\"Er zit een stempel op. Dat verkoopt goed, aan de overkant.\""]],
-};
 
 // De overvaller van de hinderlaag waar je nu in zit (save.tocht.val), of van de vorige als die net voorbij is.
 export function overvaller(save, gebied = save.tocht.gebied) {

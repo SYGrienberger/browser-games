@@ -1,5 +1,6 @@
 // Bij de kleermaakster: kleding, schoenen, mantels en sieraden. De velden: zie data/items.js.
-const W = ["woud"], N = ["noviomagus"], WN = ["woud", "noviomagus"], O = ["woud", "noviomagus", "castellum"];      // O: overal
+import { PLEKKEN } from "../kaart.js";
+const W = ["woud"], N = ["noviomagus"], WN = ["woud", "noviomagus"], O = Object.keys(PLEKKEN);      // O: overal
 export const KLEERMAKER = [
   // ---- kleermaker
   { id: "bloot", slot: "boven", winkel: "kleermaker", waar: O, naam: "Ontbloot", prijs: 0, look: { id: "bloot" }, bonus: { charisma: 1 }, tekst: "Laat die spieren maar zien." },

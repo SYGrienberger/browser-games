@@ -1,9 +1,10 @@
 // Alle gebieden van het spel. De plek op de reiskaart (positie, naam, tekst, nummer) staat in
 // data/kaart.js onder hetzelfde id; hier staat de spellogica. Een nieuw gebied toevoegen:
 //   1. data/kaart.js: een plek in PLEKKEN (gebied: het nummer) en een pad in PADEN;
-//   2. data/gebied/<id>.regels.js: wie, baan, beloning, vrij spel (ook voor de server). Zet het in REGELS
+//   2. data/verhaal/<id>.js: het verhaal als lijsten (kopieer venen.js; de taal: data/gebied/scene.js);
+//      data/gebied/<id>.regels.js: wie, baan, beloning, vrij spel (ook voor de server). Zet het in REGELS
 //      (data/gevechten.js). Het beginpunt van de voortgang volgt hieruit;
-//   3. data/gebied/<id>.js: het beeld (kopieer noviomagus.js). Zet het in GEBIEDEN hieronder;
+//   3. data/gebied/<id>.js: het beeld (kopieer venen.js; sjabloon.js doet de rest). Zet het in GEBIEDEN hieronder;
 //      en data/plaatsen.js: de kaart van het gebied met zijn plekken en paden;
 //   4. data/winkels.js: de winkels en verkopers; data/items.js: wat er te koop is (reeks());
 //      data/kisten.js: de kist die je er verdient (gebied: "<id>");
@@ -38,9 +39,16 @@
 import woud from "./gebied/woud.js";
 import noviomagus from "./gebied/noviomagus.js";
 import castellum from "./gebied/castellum.js";
+import venen from "./gebied/venen.js";
+import dorp from "./gebied/dorp.js";
+import kust from "./gebied/kust.js";
+import hoogland from "./gebied/hoogland.js";
+import rijn from "./gebied/rijn.js";
+import colonia from "./gebied/colonia.js";
+import vetera from "./gebied/vetera.js";
 import { LATER } from "./gebied/later.js";
 
-export const GEBIEDEN = [woud, noviomagus, castellum, ...LATER];
+export const GEBIEDEN = [woud, noviomagus, castellum, venen, dorp, kust, hoogland, rijn, colonia, vetera, ...LATER];
 export const GEBIED = Object.fromEntries(GEBIEDEN.map((g) => [g.id, g]));
 // De ranglijst (en de tweegevechten) krijg je pas als je Noviomagus hebt uitgespeeld: de kampioen
 // verslagen. De server houdt dezelfde grens aan (worker/ranglijst.js).

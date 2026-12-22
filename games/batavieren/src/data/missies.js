@@ -22,6 +22,8 @@ import { MONSTERS } from "./monsters.js";
 import { WOUDMISSIES } from "./missies/woud.js";
 import { STADMISSIES } from "./missies/noviomagus.js";
 import { LEGERMISSIES } from "./missies/castellum.js";
+import { NOORDMISSIES } from "./missies/noord.js";
+import { OVERRIJNMISSIES } from "./missies/overrijn.js";
 
 export const lees = (v, save) => (typeof v === "function" ? v(save) : v);
 
@@ -65,6 +67,6 @@ export const MISSIES = {
     beloning: { goud: 600, item: { basis: "drakentand", zeldzaam: "legendarisch", mods: [{ id: "drakenvuur" }] } },
     klaarTekst: "De draak valt. Uit zijn bek trek je een tand, zo lang als een zwaard en nog warm.",
   },
-  ...LEGERMISSIES,
+  ...LEGERMISSIES, ...NOORDMISSIES, ...OVERRIJNMISSIES,
 };
 export const missiesIn = (save, gebied) => Object.entries(MISSIES).filter(([, m]) => m.gebied === gebied && m.open(save)).map(([id, m]) => ({ id, ...m }));

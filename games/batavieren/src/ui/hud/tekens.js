@@ -25,7 +25,8 @@ export function staat(s, hout) {
     + ((s.reeks ?? 0) >= 3 ? `<span class="combo" title="Drie keer raak: je volgende aanval telt als een zware klap"><b${o}>COMBO</b></span>` : (s.reeks ?? 0) > 0 ? `<span class="reeks" title="Treffers op rij (bij 3: combo)"><b${o}>${s.reeks}×</b></span>` : "")
     + (s.open ? `<span class="open" title="Open na een misser: makkelijker en harder te raken"><b${o}>OPEN</b></span>` : "")
     + (s.zwak != null ? `<span class="open" title="In de armen geraakt: zijn volgende aanval doet minder schade"><b${o}>ZWAK</b></span>` : "")
-    + (s.mank != null ? `<span class="open" title="In de benen geraakt: kan niet rennen en is makkelijker te raken"><b${o}>MANK</b></span>` : "");
+    + (s.mank != null ? `<span class="open" title="In de benen geraakt: kan niet rennen en is makkelijker te raken"><b${o}>MANK</b></span>` : "")
+    + (s.gif ? `<span class="open" title="Nog ${s.gif.n} ${s.gif.n === 1 ? "beurt" : "beurten"} ${s.gif.schade} leven kwijt aan het begin van je beurt"><b${o}>${s.gif.soort === "brand" ? "BRAND" : "GIF"} ${s.gif.n}</b></span>` : "");
 }
 
 // ---------------------------------------------------------------- HUD + knoppen

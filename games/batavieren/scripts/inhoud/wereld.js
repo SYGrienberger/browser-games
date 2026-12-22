@@ -13,6 +13,8 @@ import { KAARTEN, routeIn, plaatsBij } from "../../src/data/plaatsen.js";
 import { REGELS } from "../../src/data/gevechten.js";
 import { WINKELS, VERKOPERS, REGELS as VERKOOPREGELS } from "../../src/data/winkels.js";
 import { MONSTERS } from "../../src/data/monsters.js";
+import { MAGIE } from "../../src/data/betovering.js";
+import { MODS } from "../../src/spel/mods.js";
 import { MISSIES } from "../../src/data/missies.js";
 import { RAIDS } from "../../src/data/raids.js";
 
@@ -74,6 +76,7 @@ export function keurGebieden(fout) {
       if (K.dicht) continue;
       if (!VERKOPERS[K.verkoper]) fout(`winkel ${id}:${w}: verkoper "${K.verkoper}" bestaat niet`);
       if (K.bg && !bestaat(`../../public${K.bg}`)) fout(`winkel ${id}:${w}: ${K.bg} ontbreekt in public/`);
+      if (K.soort === "magie") { if (!MAGIE[id]?.spreuken.every((s) => MODS[s.id] && s.op.length && s.prijs > 0)) fout(`winkel ${id}:${w}: data/betovering.js klopt niet`); continue; }
       if (ITEMS.filter((i) => i.winkel === K.soort && i.waar.includes(id) && i.prijs > 0).length < 5) fout(`winkel ${id}:${w} heeft minder dan 5 dingen te koop (waar: ["${id}"] op items)`);
     }
   }

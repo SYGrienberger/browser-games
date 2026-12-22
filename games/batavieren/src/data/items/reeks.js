@@ -8,6 +8,7 @@
 //   stof   hoe het eruitziet (data/stoffen.js), op de modellen die er al zijn; standaard die van de trap (data/spullen.js)
 //   prijs  de middelste prijs; varianten en soorten zitten daar omheen
 //   eis    zoveel punten in aanval, verdediging of pantserdracht
+//   slag   { "zwaard-B": 1.15 } zoveel harder slaat dat wapen dan het model zegt
 //   anders { "zwaard-B": { naam, tekst, look, … } } wat je voor één stuk zelf wilt zeggen
 //          (wapen: { door } verandert alleen dat getal)
 //
@@ -45,7 +46,7 @@ export function pantserWaarden(plek, v, T, naam) {
   return { naam, plek: plek === "borst" ? "pantser" : plek, dekt: { ...DEKT[plek] }, weer: { ...delen(P.b), vuur: v === "C" ? 0.15 : 0.05 }, houdt: Math.round(P.S * HOUDT) };
 }
 
-export function reeks({ gebied, T, sterk = T, stof = TRAP[T - 1]?.stof, prijs, eis = 0, anders = {} }) {
+export function reeks({ gebied, T, sterk = T, stof = TRAP[T - 1]?.stof, prijs, eis = 0, anders = {}, slag = {} }) {
   const uit = [];
   for (const [soort, [slot, tab, maal, stat]] of Object.entries(SOORT)) {
     const namen = SPULLEN[soort][T - 1];
@@ -53,7 +54,10 @@ export function reeks({ gebied, T, sterk = T, stof = TRAP[T - 1]?.stof, prijs, e
     ["A", "B", "C"].forEach((v, i) => {
       const naam = namen[i], it = { id: `${gebied}-${soort}-${v.toLowerCase()}`, slot, tab, winkel: "smid", waar: [gebied], naam, prijs: Math.round((prijs * maal * PRIJS[v]) / 5) * 5, look: { id: LOOK[soort][v], ...(stof ? { stof } : {}) } };
       if (eis) it.eis = { [stat]: eis };
-      if (slot === "wapen") it.wapen = wapenWaarden(soort, v, sterk, naam);
+      if (slot === "wapen") {
+        const W = it.wapen = wapenWaarden(soort, v, sterk, naam), maal = slag[`${soort}-${v}`] ?? 1;
+        W.schade = W.schade.map((x) => Math.round(x * maal));
+      }
       else if (slot === "schild") { it.blok = r2(1 - schildVan(v, sterk).blok); it.kleur = "schild"; }
       else { it.pantser = pantserWaarden(soort, v, sterk, naam); if (v === "B") it.zwaar = true; }
       const { wapen, ...eigen } = anders[`${soort}-${v}`] ?? {};

@@ -185,7 +185,7 @@ Vanaf Castellum (gebied 3) heb je drie vaste makkers. Zij vechten met je mee teg
 
 ## 6. De tien gebieden
 
-Gebied 1, 2 en 3 zitten in het spel. Gebied 4 tot en met 10 staan op de kaart, nog dicht.
+Alle tien gebieden zitten in het spel.
 
 Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt uit eerdere gebieden. Achter een keuze staat naar welke kant de meter schuift: (Germaan +) of (Romein +).
 
@@ -399,7 +399,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 | Uitdager 1 | Ulfhednar | Bructerse berserker die geen pijn voelt |
 | Uitdager 2 | Sigrun | Schildmaagd die Veleda beschermt |
 | Uitdager 3 | Quintus Rebilus | Overgelopen Romein die nu voor de Germanen vecht |
-| Baas | Nidhögg | De draak uit de oude verhalen, die Veleda’s toren bewaakt; de enige draak in het spel |
+| Baas | Nidhögg | De draak uit de oude verhalen, die Veleda’s toren bewaakt. De oude draak van de Veluwe (gebied 2) heet Smeul en is veel kleiner |
 
 **Brinno.** Veleda voorspelt hem iets over jou, en jij hoort het.
 
@@ -516,39 +516,38 @@ Kort en grappig, met personages die je al kent. Eén of twee missies per gebied,
 | 1 | Rovers in de nacht | Bestond al: rovers en hun beer overvallen reizigers |
 | 1 | De tuniek van Hrodulf | Kale Hrodulf heeft het koud. Gaf je hem zijn lompen terug, dan wil hij een betere tuniek; liet je hem naakt lopen, dan wil hij wraak, en die is vooral sneu |
 | 2 | De gokschuld van Gaius | Schuldeisers zitten achter Gaius Ferox aan. Je vecht naast hem tegen twee knokploegen |
-| 2 | De draak van de Veluwe | Bestond al, met de draak zoals hij was. Nidhögg in gebied 8 is een andere, veel grotere draak |
+| 2 | De draak van de Veluwe | Bestond al, met de draak zoals hij was. Hij heet Smeul; Nidhögg in gebied 8 is een andere, veel grotere draak |
 | 3 | Het zwaard van Decimus | Het oude zwaard van Decimus ligt tussen de gestolen wapens. Je haalt het terug voordat iemand vragen stelt. Het spoor leidt naar Servius Bruto, maar dat is een vals spoor: je vindt het zwaard, niet wie het daar neerlegde. Het zwaard ligt bij de stal, met een oud wachtrooster in de schede |
 | 3 | De laatste wacht (verstopt) | Eén naam op dat rooster is nooit afgestreept. Vergeten Vitus staat al een jaar op wacht bij een afgebrande toren. Los hem af en je krijgt zijn legendarische zwaard |
 | 4 | De koe van Hemmo | De koe van Oude Hemmo is het veen in gelopen, achter de dwaallichtjes aan |
-| 5 | Geen | Het brandende dorp is er te serieus voor |
+| 4 | Het laatste lichtje (verstopt) | Wiske telt één lampje te veel. Wie het volgt, vindt een man met een groen licht en twee rechterlaarzen |
+| 5 | Wat er in de put ligt | Op de bodem van de put verstopte je vader zijn laatste werk. Mannen van Pomponius zijn er net iets eerder. Een ernstige missie, geen grap |
 | 6 | Snoet is weg | Tjallings zeehond is ontsnapt en bijt nu Romeinse soldaten |
+| 6 | De kaart in de fles (verstopt) | Een kruis precies onder het wrak, en een kapitein met mosselen op zijn helm |
 | 7 | Licht in de mijn | Ruthard Steenhand durft zijn mijn niet meer in. Er zit iets in het donker |
+| 7 | De smid achter het water (verstopt) | Achter de waterval klinkt een hamer, en daar woont al honderd jaar niemand |
 | 8 | Het drinkgelag | De Bructeren vertrouwen je pas als je een berserker onder tafel drinkt, en daarna verslaat |
+| 8 | De held op de heuvel (verstopt) | Een begraven held met een bijl die bijt. Hij slaapt licht |
 | 9 | Terug in de arena | Zie [gebied 9](#gebied-9-colonia) |
-| 10 | Geen | Vetera is de eindslag |
+| 9 | Het schip van Calvus (verstopt) | In de haven ligt iets wat van Rome is, en niet van Calvus. De bewaker heeft een gezicht van goud |
+| 10 | De leeuw van Magusanus | In de tempel van de Bataven bewaakt iemand de huid van een leeuw. Al heel lang |
+
+**Legendarisch.** Elk gebied vanaf 3 verstopt er één achter een missie (`src/data/items/legendes.js`). De vier raids hebben er elk ook één, die je nergens anders kunt krijgen: Moerkloof, de Wadtand, de Wereldschub en de Knots van Magusanus.
 
 ## 9. Gevolgen voor de code
 
-**Gedaan: gebied 1.** De keuze na elk van de vier gevechten (`src/data/keuzes.js`), de meter en de bijnaam volgens de meter (`src/spel/keuzes.js`), de naam en eerste zin van Aulus Crispus, en het dorpje. Alle regels zijn ingesproken en elk gevecht heeft zijn eigen achtergrond. Bij een keuze zie je de meter en op elke knop welke kant hij op gaat. Wie het woud al had uitgespeeld, krijgt de keuzes alsnog in het kamp.
+**Gebouwd:** alle tien gebieden met hun vechters, bazen, keuzes en gevolgen (`src/data/verhaal/`, `src/data/gebied/`), de makkers en hun mening (`makkers.js`, `mening.js`), het kampvuur vanaf gebied 4 (`kampvuur.js`), de bijnamen voor een daad (`src/spel/keuzes.js`), wat Calvus van je weet (`calvus.js`), de vier raids, de zijmissies en de legendarische wapens, uitrusting voor elk gebied, en de magiewinkels van Wiske en Gunna.
 
-**Nog niet van gebied 1:** de bijnamen voor een daad (die kunnen pas vanaf gebied 4).
+**Anders dan hierboven, en waarom**
 
-**Gedaan: gebied 2.** De keuzes bij Titus, Gaius en Marcus Varro, de man in het publiek na je eerste gevecht, en Varro die je na Ursus oproept. Alle regels zijn ingesproken. Titus en Varro kennen je keuzes in Castellum.
+- In Vetera heeft Calvus twee lijfwachten bij zich. Met drie makkers aan jouw kant was hij anders verslagen voordat hij iets kon zeggen.
+- Rebilus woont in een eigen tent, niet in de grote hal: daar vindt het drinkgelag plaats.
+- Het kampvuur begint in gebied 4: in Castellum leer je je makkers net kennen.
+- Een gebied heeft vier of vijf verhaalgevechten, niet altijd vier.
 
-**Gedaan: gebied 3.** De vier vechters, de drie makkers (`src/data/makkers.js`), de dief, Odo in de nacht voor de eed, en de eed zelf (`src/data/gebied/castellum.js`, `src/data/verhaal/castellum.js`). Alles is ingesproken en elke plek heeft een eigen achtergrond. **Nog niet:** de kampvuurgesprekken en de mening van je makkers.
-
-**Gedaan: de zijmissies van gebied 1, 2 en 3** (`src/data/missies/`).
-
-**Gedaan: wapens en pantser van gebied 1, 2 en 3.** Hout en steen in het woud, koper en brons in Noviomagus, legerijzer in Castellum. Van gebied 4 tot en met 10 staan de namen en het materiaal klaar in `src/data/spullen.js`.
-
-**Wat er al in het spel zit:** de proloog (wakker worden zonder kleren), het woud met 4 vechters, de arena van Noviomagus met 4 vechters, het legerkamp Castellum met 4 vechters, en de zijmissies uit hoofdstuk 8.
+**Nog niet:** de makkerbonus op mening +3 (het schild van Titus, de raad van Decimus, de woede van de Germaan).
 
 **Hoe je door het verhaal reist.** Elk gebied heeft een eigen kaart; je loopt van plek naar plek en leest daar het verhaal voordat je kiest: vechten of weglopen. Een nieuw verhaalgevecht heeft dus ook een plek nodig (`src/data/plaatsen.js`). Zie [de tocht](docs/tocht.md).
-
-**Wat er verandert**
-
-- **Nidhögg** (`spel/raidbazen/`) wordt de baas van gebied 8 en daarna raid 3. De draak van de Veluwe blijft een zijmissie van Noviomagus.
-- **Raids** verschijnen pas in het menu als ze zijn vrijgespeeld.
 
 **Waar je rekening mee houdt**
 

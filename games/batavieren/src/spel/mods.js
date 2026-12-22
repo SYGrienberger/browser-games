@@ -13,6 +13,7 @@
 //   gewicht  hoe vaak ten opzichte van de andere (standaard 1; kleiner = zeldzamer)
 //   rol(rnd) wat er geloot wordt, bv. { kracht: 2 }
 // Een nieuwe mod = een regel in MODS. Kracht veranderd? `npm run check` test of een betoverd ding niet te sterk is.
+import { vergiftig } from "./strijd/gif.js";
 const tussen = (a, b) => (rnd) => ({ kracht: a + Math.floor(rnd() * (b - a + 1)) });
 // een statbonus van m.kracht erbij
 const erbij = (stat) => (w, m) => { w.bonus[stat] = (w.bonus[stat] ?? 0) + m.kracht; };
@@ -26,6 +27,9 @@ export const MODS = {
   // ---- betoveringen (te vinden in kisten: data/kisten.js)
   scherp: { naam: "Scherp", op: ["wapen"], rol: tussen(1, 2), tekst: (m) => `+${m.kracht} schade`, pas: (w, m) => { w.wapen.schade = w.wapen.schade.map((v) => v + m.kracht); } },
   vurig: { naam: "Vurig", op: ["wapen"], gewicht: 0.4, tekst: () => "een vijfde van de klap is vuur", pas: (w) => { w.wapen.delen = meng(w.wapen.delen, "vuur", 0.2); } },
+  // het gif van Moerwortel (Wiske smeert het op je wapen: data/betovering.js; niet te vinden in kisten)
+  gif: { naam: "Veengif", tekst: (m) => `een treffer vergiftigt soms: ${m.kracht * 2 + 2} leven per beurt, 2 beurten lang`,
+    bijRaak: ({ g, ik, doel, ev, m }) => { if (!doel.gif && g.rnd() < 0.3) vergiftig(doel, ik, 2, m.kracht * 2 + 2, "gif", ev); } },
   // de hamer van Donar (alleen in een kist)
   donder: { naam: "Donderslag", tekst: () => "elke treffer kost je tegenstander 4 uithouding", bijRaak: ({ doel }) => { doel.sta = Math.max(0, doel.sta - 4); } },
   woest: { naam: "Woest", op: ["wapen", "armen"], gewicht: 0.4, rol: () => ({ kracht: 1 }), tekst: (m) => `+${m.kracht} kracht`, pas: erbij("kracht") },

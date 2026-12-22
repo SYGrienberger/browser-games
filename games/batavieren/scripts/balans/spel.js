@@ -10,6 +10,7 @@ import { geef } from "../../src/spel/inventaris.js";
 import { STAT_IDS } from "../../src/spel/level.js";
 import { PLEKKEN } from "../../src/data/kaart.js";
 import { BEKEND } from "./bekend.js";
+import { verdeel } from "./verdeel.js";
 
 export const SLOTS = ["wapen", "pantser", "helm", "armen", "benen", "schild"];
 export const PUNTEN = 3;                      // in elke stat: genoeg voor elke eis in de winkel
@@ -32,6 +33,8 @@ export const REGELS = {
 };
 // Het gebied (nummer) waar een item voor het eerst te koop is, en hoe vaak het dan hooguit mag winnen.
 const tierVan = (it) => Math.min(...it.waar.map((g) => PLEKKEN[g].gebied));
+// Dicht bij de 100% is een stap in winstkans kleiner bij evenveel extra kracht: de eis krimpt mee (vol bij 50%, de helft bij 85%).
+export const stapVanaf = (w) => REGELS.stap * Math.min(1, 4 * w * (1 - w));
 export const maxVoor = (T) => REGELS.max + Math.max(0, T - 2) * REGELS.perGebied;
 // De driehoek: een drager (hasta + een volle set) tegen alleen een zwaard of alleen een knots.
 export const AANVALLERS = { zwaard: ["seax", "gladius"], knots: ["knots", "hamer"] };
@@ -63,14 +66,16 @@ function winst(a, b, n, seed) {
 }
 
 // { items: [{ id, slot, prijs, tegen: [..], gem }], fouten: [tekst], opgelost: [sleutel] }
-export function rekenSpel(n = 200) {
-  const groep = Object.values(TEGEN).map(waardenMet);
-  const items = [];
-  for (const slot of SLOTS) for (const it of ITEMS.filter((i) => i.slot === slot && !i.buit)) {
-    const me = waardenMet({ ...BASIS, [slot]: it.id });
-    const tegen = groep.map((t, j) => winst(me, t, n, 7 + j));
-    items.push({ id: it.id, naam: it.naam, slot, tier: tierVan(it), prijs: it.prijs, tegen, gem: tegen.reduce((a, b) => a + b) / tegen.length });
-  }
+// Elk item staat los van de andere en heeft vaste seeds: ze worden over de processorkernen verdeeld, met dezelfde uitkomst.
+const TEKOOP = SLOTS.flatMap((slot) => ITEMS.filter((i) => i.slot === slot && !i.buit));
+let groep = null;
+export function meetItem(i, n) {
+  const it = TEKOOP[i], me = waardenMet({ ...BASIS, [it.slot]: it.id });
+  const tegen = (groep ??= Object.values(TEGEN).map(waardenMet)).map((t, j) => winst(me, t, n, 7 + j));
+  return { id: it.id, naam: it.naam, slot: it.slot, tier: tierVan(it), prijs: it.prijs, tegen, gem: tegen.reduce((a, b) => a + b) / tegen.length };
+}
+export async function rekenSpel(n = 200) {
+  const items = await verdeel(TEKOOP.length, n);
   const fouten = [], gevonden = new Set();
   const meld = (sleutel, tekst) => { gevonden.add(sleutel); if (!BEKEND[sleutel]) fouten.push(`${tekst} (${sleutel})`); };
   const pc = (x) => `${Math.round(x * 100)}%`;
@@ -81,7 +86,7 @@ export function rekenSpel(n = 200) {
   }
   // elk gebied is een stap vooruit
   const wapens = (T) => { const l = items.filter((i) => i.slot === "wapen" && i.tier === T && i.prijs > 0); return l.length ? l.reduce((t, i) => t + i.gem, 0) / l.length : null; };
-  for (let T = 2; wapens(T) != null; T++) if (wapens(T) < wapens(T - 1) + REGELS.stap) meld(`gebied${T}<stap`, `de wapens van gebied ${T} winnen gemiddeld ${pc(wapens(T))}, die van gebied ${T - 1} ${pc(wapens(T - 1))}: geen stap vooruit`);
+  for (let T = 2; wapens(T) != null; T++) if (wapens(T) < wapens(T - 1) + stapVanaf(wapens(T - 1))) meld(`gebied${T}<stap`, `de wapens van gebied ${T} winnen gemiddeld ${pc(wapens(T))}, die van gebied ${T - 1} ${pc(wapens(T - 1))}: geen stap vooruit`);
   // pantser telt, en de driehoek: metaal tegen zwaarden, gewatteerd tegen knotsen
   const pantser = [];
   // 4× zoveel gevechten: het gaat om verschillen van verschillen, en die schommelen anders meer dan de eis

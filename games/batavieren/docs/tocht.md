@@ -9,7 +9,7 @@ Reizen, hinderlagen, wonden, genezen en doodgaan. Waarom het zo werkt: [De bedoe
 | Meer of minder hinderlagen | `HINDERLAAG.gebied`, `.wereld` in `data/hinderlaag.js`: [vast, per kaartpixel, hoogstens] | 6% tot 35% in een gebied, 20% tot 50% tussen gebieden |
 | Sterkere overvallers | `HINDERLAAG.hp`, `.kracht` | 55% leven, 1 kracht minder dan vrij spel |
 | Vluchten makkelijker | `vluchtKans` in `spel/reizen.js` | 50%, ± 4% per punt verschil in behendigheid; altijd 15 tot 90% |
-| De prijs van een bed of drankje | `prijzen` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15, Castellum 300 en 30 |
+| De prijs van een bed of drankje | `prijzen` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15, Castellum 300 en 30, daarna zie `gebied/niveau.js` |
 | Wat een drankje doet | `DRANK` in `spel/strijd/getallen.js` | 40% leven, daarna 4 beurten wachten |
 | Hoeveel je er draagt | `MAX_DRANK`, `BEGIN_DRANK` in `spel/tocht.js` | 5, en je begint met 1 |
 | Wat doodgaan kost | `DOOD` in `spel/tocht.js` | 1 Soulpoint, of 25% van je geld als je er geen hebt |

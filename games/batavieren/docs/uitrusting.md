@@ -7,6 +7,10 @@
 - `schermen/winkel.js` (`ga("winkel", gebied, "smid" | "kleermaker")`): de verkoper staat achter de toonbank, een uitsnede van de achtergrond die over hem heen ligt.
 - Kopen: nog eens kopen kan (munt-knop). Verkopen: ongeveer een derde (twee keer tikken: "Zeker?").
 
+## Magie
+
+Bij Wiske (de Venen) en Gunna (het Hoogland) betover je je eigen wapen of pantser: `data/betovering.js` (welke spreuk, waarop, prijs), handeling `betover` (`spel/betoveren.js`), scherm `schermen/magie.js`. Een ding draagt één gekochte spreuk; een nieuwe vervangt hem. De eerste spreuk van Wiske is gratis.
+
 ## Legendarische wapens
 
 Eén exemplaar, met eigen betoveringen, verstopt achter een missie die je pas ziet als je een andere hebt gedaan (of achter een raid). Nu: het Zwaard van de Laatste Wacht (Castellum, missie `wacht`).

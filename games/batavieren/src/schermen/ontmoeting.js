@@ -9,12 +9,13 @@ import { isStaand } from "../kern/app.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen, loop_ } from "../kern/podium.js";
 import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
+import { buffTekst } from "../data/calvus.js";
 import { beloningVan } from "../data/beloningen.js";
 import { gaVerder, alVerteld, verteld, HINDER } from "../kern/tocht.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { vluchtKans } from "../spel/reizen.js";
 import { winkans, inWoorden } from "../spel/inschatting.js";
-import { zijpaneel, knop, titelbord, uitlegregel, chip, chips, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
+import { zijpaneel, knop, titelbord, uitlegregel, chip, chips, kaartje, kaartjes, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
 import { vergelijk } from "../ui/vergelijk.js";
 import { toestand, regelLeven } from "./kaart/reis.js";
 import * as S from "../kern/geluid.js";
@@ -22,8 +23,8 @@ import * as S from "../kern/geluid.js";
 registreer("ontmoeting", async (gebiedId, n) => {
   const actief = hier(), val = n?.modus === "hinderlaag";
   if (save.tocht.val && !val) return ga("ontmoeting", save.tocht.gebied, HINDER);
-  const G = modusVan(GEBIED[gebiedId], n), ploeg = G.ploeg?.(save) ?? { vijanden: [G.tegen(save, n)] }, T = ploeg.vijanden[0], naam = ploeg.vijanden.map((v) => v.naam).join(" en ");
-  const { wrap, stage, scherm, ui } = podium(G.bg(n));
+  const G = modusVan(GEBIED[gebiedId], n), ploeg = G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] }, T = ploeg.vijanden[0], naam = ploeg.vijanden.length > 2 ? `${T.naam} en ${ploeg.vijanden.length - 1} man` : ploeg.vijanden.map((v) => v.naam).join(" en ");
+  const { wrap, stage, scherm, ui } = podium(G.bg(n, save));
   S.sfeer(G.sfeer);
   // liggend staat rechts het paneel: dan staan ze samen links
   const [ikX, hijX, stap] = isStaand() ? [160, 440, 74] : [70, 220, 62];
@@ -50,7 +51,7 @@ registreer("ontmoeting", async (gebiedId, n) => {
     const vast = val && save.tocht.val?.vast, { tekst, kleur } = inWoorden(winkans(save, gebiedId, n));
     const P = zijpaneel(scherm, { kant: "rechts", titel: `${naam.toUpperCase()}${ploeg.vijanden.length > 1 ? "" : ` · ${T.titel.toUpperCase()}`}` });
     P.vul(bericht ? uitlegregel(bericht) : null, chips(chip(tekst, kleur, "Zo schat je het in met je leven, je spullen en je drankjes van nu"), ...beloningVan(save, gebiedId, n).map((b) => chip(b, "goud"))),
-      stattabellen(...ploeg.vijanden.map((V) => vergelijk(save, V, ploeg.vijanden.length > 1))), toestand());
+      stattabellen(...ploeg.vijanden.map((V) => vergelijk(save, V, ploeg.vijanden.length > 1))), T.buffs?.length ? kaartjes(...T.buffs.map((b) => kaartje({ naam: b.naam, tekst: b.door, voet: [chip(buffTekst(b), "rood")] }))) : null, toestand());
     zet(ui.onder,
       knop("Vechten", () => ga("gevecht", gebiedId, n), { hoofd: true, icoon: "zwaard", stapel: true, toets: "enter" }),
       val ? knop(vast ? "Geen uitweg" : `Vluchten ${Math.round(vluchtKans(save) * 100)}%`, () => vlucht(P), { icoon: "ren", stapel: true, uit: vast, titel: "Wegrennen: hoe behendiger jij bent (en hij niet), hoe vaker het lukt. Lukt het niet, dan moet je vechten.", toets: "r" })

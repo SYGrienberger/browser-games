@@ -10,13 +10,13 @@ export const PLEKKEN = {
   woud: { naam: "Het Woud", gebied: 1, x: 200, y: 568, tekst: "Oeroude eiken, stropers en de struikrovers van Gerulf Wolfshoofd. Aan de rivier ligt een dorpje." },
   noviomagus: { naam: "Noviomagus", gebied: 2, x: 440, y: 365, tekst: "De Romeinse stad aan de Waal. Je kampeert op de markt, vlak bij de arena waar het publiek om bloed roept." },
   castellum: { naam: "Castellum", gebied: 3, x: 722, y: 268, tekst: "Een legerkamp van het Tiende Legioen. Hier trainen de beste Romeinse soldaten. En nu jij." },
-  venen: { naam: "De Venen", gebied: 4, x: 582, y: 155, tekst: "Mistig veen vol dwaallichten, smokkelaars en verdwenen reizigers.", later: true },
-  dorp: { naam: "Het brandende dorp", gebied: 5, x: 640, y: 622, tekst: "Boven de boerderijen hangt rook. Je bent hier eerder geweest, maar wanneer?", later: true },
-  kust: { naam: "De Kust", gebied: 6, x: 105, y: 272, tekst: "Duinen, wadden en Friese zeerovers die alles roven wat drijft.", later: true },
-  hoogland: { naam: "Het Hoogland", gebied: 7, x: 820, y: 122, tekst: "Kale rotsen, koude mijnen en een stam die nooit voor Rome boog.", later: true },
-  rijn: { naam: "Over de Rijn", gebied: 8, x: 1222, y: 100, tekst: "Aan de overkant van de rivier begint het vrije Germania. Daar houdt Rome op.", later: true },
-  colonia: { naam: "Colonia", gebied: 9, x: 1060, y: 575, tekst: "De grootste stad van Germania Inferior, met marmer, handel en verraad.", later: true },
-  vetera: { naam: "Vetera", gebied: 10, x: 972, y: 352, tekst: "De verwoeste legioensvesting. Hier eindigt het, voor Brinno of voor Rome.", later: true },
+  venen: { naam: "De Venen", gebied: 4, x: 582, y: 155, tekst: "Mistig veen vol dwaallichten, smokkelaars en verdwenen reizigers." },
+  dorp: { naam: "Het brandende dorp", gebied: 5, x: 640, y: 622, tekst: "Boven de boerderijen hangt rook. Je bent hier eerder geweest, maar wanneer?" },
+  kust: { naam: "De Kust", gebied: 6, x: 105, y: 272, tekst: "Duinen, wadden en Friese zeerovers die alles roven wat drijft." },
+  hoogland: { naam: "Het Hoogland", gebied: 7, x: 820, y: 122, tekst: "Kale rotsen, koude mijnen en een stam die nooit voor Rome boog." },
+  rijn: { naam: "Over de Rijn", gebied: 8, x: 1222, y: 100, tekst: "Aan de overkant van de rivier begint het vrije Germania. Daar houdt Rome op." },
+  colonia: { naam: "Colonia", gebied: 9, x: 1060, y: 575, tekst: "De grootste stad van Germania Inferior, met marmer, handel en verraad." },
+  vetera: { naam: "Vetera", gebied: 10, x: 972, y: 352, tekst: "De verwoeste legioensvesting. Hier eindigt het, voor Brinno of voor Rome." },
 };
 
 // Paden met tussenpunten (van → naar), over de wegen die op de kaart getekend zijn.

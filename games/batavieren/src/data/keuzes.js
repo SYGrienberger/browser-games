@@ -10,6 +10,8 @@
 //                 meter in beeld), goud (sestertii die je ervoor krijgt), na (regels van de verteller), blijft: true = hij staat niet meer op en loopt niet weg
 // Regels in na horen bij stem (van het personage); zonder opname: scripts/nog-inspreken.json.
 import { dief } from "./makkers.js";
+import { KEUZES_4_6 } from "./keuzes/noord.js";
+import { KEUZES_7_9 } from "./keuzes/overrijn.js";
 
 export const KEUZES = {
   hrodulf: {
@@ -89,4 +91,5 @@ export const KEUZES = {
       melden: { tekst: "Haal de drilmeester", schuif: 10, na: ["\"Jij? Een Bataaf? Ik dacht dat wij elkaar niet aangaven.\"", "\"Voor de eed is weglopen geen desertie, rekruut. Alleen dom. Een maand latrines.\""] },
     },
   },
+  ...KEUZES_4_6, ...KEUZES_7_9,
 };

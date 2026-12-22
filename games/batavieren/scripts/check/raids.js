@@ -57,9 +57,9 @@ import { kiesActie } from "../../src/spel/ai.js";
     return Math.round((w / N) * 100);
   };
   const c2 = kans("cohort", 2), c4 = kans("cohort", 4), d2 = kans("draak", 2), d4 = kans("draak", 4);
-  console.log(`  raids: de zevende cohort ${c2}% met twee, ${c4}% met vier; Nidhögg ${d2}% met twee, ${d4}% met vier`);
+  console.log(`  raids: de zevende cohort ${c2}% met twee, ${c4}% met vier; Smeul ${d2}% met twee, ${d4}% met vier`);
   if (c2 < 35 || c2 > 90 || c4 < 35 || c4 > 92) faal("de raid de zevende cohort is niet in balans");
-  if (d2 < 20 || d2 > 75 || d4 < 20 || d4 > 80) faal("de raid Nidhögg is niet in balans");
+  if (d2 < 20 || d2 > 75 || d4 < 20 || d4 > 80) faal("de raid Smeul is niet in balans");
   for (const [id, R] of Object.entries(RAIDS)) {
     if (!(R.min >= 2 && R.max <= 4 && R.min <= R.max)) faal(`raid ${id}: 2 tot 4 spelers`);
     if (!R.beloning?.goud) faal(`raid ${id} heeft geen beloning`);

@@ -7,10 +7,10 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 | Onderwerp | Klaar | Nog niet |
 |---|---|---|
 | **500 wapens, 500 pantsers** | Een item heeft eigen waarden, los van zijn model. `reeks()` maakt 27 stuks per gebied, stoffen geven één model veel uiterlijken. `npm run inhoud` proeft het met 600 wapens en 750 stukken pantser | De spullen zelf; meer modellen; namen voor tier 11 en hoger (`data/spullen.js`) |
-| **Betoveringen** | `MODS` met slot, gewicht en worp; ze werken in het gevecht en staan bij de getallen van een item | Een plek om te betoveren, en een prijs |
+| **Betoveringen** | `MODS` met slot, gewicht en worp; ze werken in het gevecht en staan bij de getallen van een item | – |
 | **Zeldzame buit** | `data/kisten.js`, `spel/buit.js`; de server loot. Je verdient ze met vechten en opent ze in het scherm Kisten ([uitrusting.md](uitrusting.md)) | Meer legendarische dingen (`data/items/buit.js`) |
 | **20 gebieden** | Een gebied is twee bestanden, een eigen kaart (`data/plaatsen.js`) en een regel in een paar lijsten (stappen bovenin `data/gebieden.js`); de keuring zegt wat er mist | De gebieden; keuzes hieronder |
-| **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | De bazen. De vier van de raids staan klaar ([raidbazen](raidbazen.md)) |
+| **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | Meer dan de vier van de raids ([raidbazen](raidbazen.md)) |
 | **Kapsels** | Een regel in `haar.items` (`spel/figuur/kapsels.js`); de maker toont hem vanzelf | – |
 | **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, clans met een dorp en oorlogen, meevragen voor een raid, tweegevechten, clanchat, wie er online is, vaste kreten | – |
 | **Clandorp** | Vier gebouwen van tien niveaus: een regel in `GEBOUWEN` (`data/clandorp.js`) en een model in `spel/dorp/` | Meer gebouwen; het podium heeft er plek voor vier, daarna moet het kunnen schuiven |

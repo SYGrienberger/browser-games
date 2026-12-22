@@ -1,0 +1,38 @@
+// Strijders die al ver in het verhaal zijn (gebied 4 en verder), en hoe vaak de computer met hen wint.
+//   aangekomen(nr)  net binnen in gebied nr: level 10 × nr − 7, met het beste spul van het vorige gebied
+//   halverwege(nr)  level 10 × nr − 4, met spul van gebied nr zelf
+//   kansVan(save, gebied, n, N)  het percentage gewonnen, met makkers en al (data/gevechten.js: bouwOpzet)
+import { vulAan } from "../../../src/spel/winkel.js";
+import { geef } from "../../../src/spel/inventaris.js";
+import { maakGevecht, doe } from "../../../src/spel/strijd.js";
+import { kiesActie } from "../../../src/spel/ai.js";
+import { REGELS, bouwOpzet } from "../../../src/data/gevechten.js";
+import { TRAPPEN } from "../../../src/data/items/gebied/bouw.js";
+import { train, faal } from "../hulp.js";
+
+const EIS = { 3: 5, ...Object.fromEntries(Object.entries(TRAPPEN).map(([t, x]) => [t, x.eis])) };
+export function strijderVer(nr, level, trap) {
+  const voortgang = {}; for (const G of Object.values(REGELS)) if (G.nr <= nr) voortgang[G.id] = G.nr < nr ? G.verhaal.length : 0;
+  const s = vulAan({ v: 5, ch: { naam: "Test" }, verhaal: "klaar", voortgang, vrij: {}, vlaggen: {}, goud: 500 * nr }), e = Math.min(EIS[trap], Math.floor((level - 1) / 3));
+  const punten = { aanval: e, verdediging: e, pantserdracht: e, kracht: 0, hp: 0, beh: 0 };
+  let over = level - 1 - 3 * e; for (let i = 0; over > 0; i++) { const k = ["kracht", "hp", "beh"][i % 3]; if (punten[k] < 25) { punten[k]++; over--; } }
+  train(s, punten);
+  const g = Object.values(REGELS).find((G) => G.nr === trap).id;
+  for (const [slot, id] of [["pantser", "borst-b"], ["helm", "helm-b"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) s.aan[slot] = geef(s, `${g}-${id}`).uid;
+  Object.assign(s.tocht, { gebied: Object.values(REGELS).find((G) => G.nr === nr).id, plek: "kamp", wond: 0 });
+  return s;
+}
+export const aangekomen = (nr) => strijderVer(nr, 10 * nr - 7, nr - 1);
+export const halverwege = (nr) => strijderVer(nr, 10 * nr - 4, nr);
+
+export function kansVan(save, gebied, n, N = 150) {
+  let w = 0, beurten = 0;
+  for (let i = 0; i < N; i++) {
+    const g = maakGevecht(bouwOpzet(save, gebied, n, 77 + i * 7919).opzet);
+    while (!g.klaar && g.log.length < 1500) { if (g.beurt === "a") beurten++; doe(g, kiesActie(g, g.beurt)); }
+    if (!g.klaar) faal(`${gebied}: gevecht ${JSON.stringify(n)} eindigt niet`);
+    if (g.klaar === "a") w++;
+  }
+  kansVan.beurten = beurten / N;
+  return Math.round((w / N) * 100);
+}

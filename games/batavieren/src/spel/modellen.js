@@ -11,8 +11,9 @@
 import { buildFigure, applyPose } from "./figuur.js";
 import { draak } from "./modellen/draak.js";
 import { stropop } from "./modellen/stropop.js";
+import { baas } from "./modellen/baas.js";
 
-export const MODELLEN = { draak, stropop };
+export const MODELLEN = { draak, stropop, moerwortel: baas("moerwortel"), wadworm: baas("wadworm"), nidhogg: baas("nidhogg"), magusanus: baas("magusanus") };
 
 export const bouwModel = (look) => (look?.monster ? (MODELLEN[look.monster] ?? draak)(look) : buildFigure(look));
 export const zetPose = (rig, p, dy = 0) => (rig.zetPose ? rig.zetPose(p, dy) : applyPose(rig, p, dy));
