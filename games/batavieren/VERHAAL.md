@@ -298,8 +298,10 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
   - *Ontsnappen:* Decimus neemt de straf op zich: “Ik stond op wacht.” Hij wordt gegeseld en zegt er nooit iets over, behalve bij het kampvuur: “Eén keer. Niet nog een keer.”
   - *Ontsnappen, en je toonde Varro respect:* je staat zelf op wacht bij de vluchtelingen. Flavius Afer houdt je nog steeds tegen, maar Varro gelooft jou en niet hem. Niemand wordt gestraft.
 - **Adalbert** (alleen als je het bevel uitvoert): na het gevecht beveelt de tribuun je hem te doden.
-  - *Gehoorzamen* (Romein +): hij sterft. Maar de tribuun hoorde Brinno “Zoon van Hartwig!” roepen en wil dat je je trouw bewijst: steek zelf de smidse van je vader in brand. Je aarzelt, en dat is voor hem genoeg om je een lesje discipline te leren. Zo begint het baasgevecht.
-  - *Weigeren* (Germaan +): het baasgevecht begint meteen.
+  - *Gehoorzamen* (Romein +): hij sterft. Daarna volgt de smidseproef.
+  - *Weigeren* (Germaan +): het baasgevecht begint meteen, zonder smidseproef.
+
+**De smidseproef.** Deze volgt als je dorpelingen liet ontsnappen, of als je Adalbert doodde. De tribuun hoorde Brinno “Zoon van Hartwig!” roepen en wil dat je je trouw bewijst: steek zelf de smidse van je vader in brand. Je aarzelt, en dat is voor hem genoeg om je een lesje discipline te leren. Zo begint het baasgevecht.
 
 **Komt terug**
 
