@@ -3,7 +3,7 @@
 // knoppen (podium(bg, { onder: true })). Op een telefoon draait het als app op het hele scherm
 // (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
 // extra acties mee met { menu }.
-import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
+import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer, pakAfstand, zetMunitie } from "../spel/figuur.js";
 import { PX_PER_M } from "../spel/pixel.js";
 import { bouwModel, zetPose, zetVal } from "../spel/modellen.js";
 import { uiterlijkGeldig } from "../spel/uiterlijk.js";
@@ -110,7 +110,13 @@ export function figuur(stage, look, x, yaw, { grond = GROND, schaal = 1, schaduw
   stage.append(f.schaduw, f.canvas);
   return f;
 }
-export function wisselLook(f, look) { f.rig = bouwModel(look); f.look = look; }
+export function wisselLook(f, look) {
+  const inHand = f.rig.schiet?.inHand;
+  f.rig = bouwModel(look); f.look = look;
+  if (inHand) pakAfstand(f.rig, true);
+  if (f.munitie) zetMunitie(f.rig, ...f.munitie);
+  for (const { deel, o } of f.vast ?? []) deel(f.rig)?.add(o);        // pijlen die in hem steken
+}
 
 function tekenFiguur(f, now) {
   let p = f.pose;

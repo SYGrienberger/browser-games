@@ -15,7 +15,7 @@
 //                  exemplaar: daar staat het item-id uit de catalogus (LEEG).
 // Gratis spul (prijs 0) heb je altijd: als je het verkoopt of weggooit, krijg je het terug.
 import { ITEMS, ITEM } from "../data/items.js";
-import { WAPENS, PANTSER } from "./regels.js";
+import { WAPENS, PANTSER, schietWaarden } from "./regels.js";
 import { MODS } from "./mods.js";
 
 // Hoe bijzonder een exemplaar is: de kleur van de naam, hoeveel mods erop passen (spel/buit.js loot ze) en
@@ -31,13 +31,13 @@ export const MAX_NIVEAU = 5;
 export const MAX_TAS = 400;            // zoveel spullen passen er in je tas (de save blijft klein)
 
 // Per slot het "niks": geen exemplaar, altijd beschikbaar.
-export const LEEG = { wapen: "geen-wapen", schild: "geen-schild", pantser: "geen-pantser", helm: "geen-helm", armen: "geen-armen", benen: "geen-benen", boven: "bloot", schoenen: "blootsvoets", mantel: "geen-mantel", sieraad: "geen-sieraad" };
+export const LEEG = { wapen: "geen-wapen", afstand: "geen-afstand", schild: "geen-schild", pantser: "geen-pantser", helm: "geen-helm", armen: "geen-armen", benen: "geen-benen", boven: "bloot", schoenen: "blootsvoets", mantel: "geen-mantel", sieraad: "geen-sieraad" };
 const LEEGSET = new Set(Object.values(LEEG));
 export const isLeeg = (id) => LEEGSET.has(id);
-export const SLOTS = ["wapen", "schild", "helm", "pantser", "armen", "benen", "boven", "onder", "schoenen", "mantel", "sieraad"];
+export const SLOTS = ["wapen", "afstand", "schild", "helm", "pantser", "armen", "benen", "boven", "onder", "schoenen", "mantel", "sieraad"];
 // Wat je draagt als je iets uittrekt of verkoopt.
 export const standaardVoor = (slot) => LEEG[slot] ?? ITEMS.find((i) => i.slot === slot && i.prijs === 0)?.id;
-export const STANDAARD_AAN = { wapen: "framea", schild: "rond", pantser: "geen-pantser", helm: "geen-helm", armen: "geen-armen", benen: "geen-benen", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "geen-mantel", sieraad: "geen-sieraad" };
+export const STANDAARD_AAN = { wapen: "framea", afstand: "geen-afstand", schild: "rond", pantser: "geen-pantser", helm: "geen-helm", armen: "geen-armen", benen: "geen-benen", boven: "tuniek", onder: "ruit", schoenen: "sandalen", mantel: "geen-mantel", sieraad: "geen-sieraad" };
 
 // Kleuren per soort verfbaar ding (item.kleur), en hoe die heetten in de oude save.verf.
 export const STANDAARD_VERF = {
@@ -107,18 +107,20 @@ export function verkoop(save, uid) {
 }
 
 // De vechtwaarden van een soort: van het item zelf (wapen, pantser), anders die van zijn model.
-export const wapenVanItem = (it) => it.wapen ?? WAPENS[it.look.id] ?? WAPENS.geen;
-export const pantserVanItem = (it) => (it.slot === "wapen" ? null : it.pantser ?? PANTSER[it.look.id] ?? null);
+// (een afstandswapen: null bij "geen-afstand")
+export const isWapen = (it) => it?.slot === "wapen" || it?.slot === "afstand";
+export const wapenVanItem = (it) => it.wapen ?? (it.slot === "afstand" ? schietWaarden(it.look.id) : null) ?? WAPENS[it.look.id] ?? WAPENS.geen;
+export const pantserVanItem = (it) => (isWapen(it) ? null : it.pantser ?? PANTSER[it.look.id] ?? null);
 
 // ---- de waarden van een exemplaar: catalogus + niveau + mods. Hier komen upgrades en
 // betoveringen samen; de rest van het spel kijkt alleen hiernaar.
 //   bonus   statbonussen      blok   schild: deel dat doorkomt
 //   aanpassingen   per kenmerk (spel/kenmerken.js); een mod mag er een bij doen
-//   wapen   kopie van WAPENS  pantser kopie van PANTSER (of null)   mods  de mods van het ding
+//   wapen   kopie van WAPENS (of AFSTANDSWAPENS, slot afstand)  pantser kopie van PANTSER (of null)   mods  de mods van het ding
 export function waarden(x) {
   const it = itemVan(x); if (!it) return null;
   const w = { bonus: { ...it.bonus }, aanpassingen: [...(it.aanpassingen ?? [])], blok: it.blok, wapen: null, pantser: null, mods: x.mods ?? [] };
-  if (it.slot === "wapen") { const W = wapenVanItem(it); w.wapen = { ...W, schade: [...W.schade], delen: { ...W.delen } }; }
+  if (isWapen(it) && it.id !== LEEG.afstand) { const W = wapenVanItem(it); w.wapen = { ...W, schade: [...W.schade], delen: { ...W.delen } }; }
   const P = pantserVanItem(it);
   if (P) w.pantser = { ...P, weer: { ...P.weer }, dekt: { ...P.dekt } };
   const n = Math.min(MAX_NIVEAU, x.niveau ?? 0);

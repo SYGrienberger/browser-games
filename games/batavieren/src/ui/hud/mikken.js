@@ -6,7 +6,7 @@ import { el } from "../../kern/dom.js";
 
 // Waar je op mikt: een rij met de zones (kies({ mik })); de gekozen staat aan. Onder elke zone hoeveel
 // zijn pantser daar tegenhoudt van jouw wapen ("bloot" als er een gat zit), en eronder in één regel
-// wat de gekozen plek doet. zet(zone, dekking) met dekking uit opties() (strijd.js).
+// wat de gekozen plek doet. zet(zone, dekking, ver) met dekking en dekkingVer (tegen je schoten) uit opties() (strijd.js).
 const BLOOT = 10;
 export function mikRij(kies, cls = "mik") {
   const rij = vlak(cls), uitleg = vlak("mikuitleg"), blok = vlak("mikblok");
@@ -20,14 +20,14 @@ export function mikRij(kies, cls = "mik") {
   rij.append(...knoppen);
   return {
     rij: blok,
-    zet(zone, dekking = null) {
+    zet(zone, dekking = null, ver = null) {
       for (const b of knoppen) {
         const id = b.dataset.zone, d = dekking?.[id], bloot = d != null && d < BLOOT;
         b.classList.toggle("aan", id === zone); b.classList.toggle("bloot", bloot);
         b.querySelector("small").textContent = d == null ? "" : bloot ? "bloot" : `${d}%`;
       }
-      const Z = ZONES[zone], d = dekking?.[zone];
-      uitleg.textContent = Z ? `${Z.naam}: ${Z.effect}${d == null ? "" : d < BLOOT ? " · geen pantser" : ` · pantser houdt ${d}% tegen`}` : "";
+      const Z = ZONES[zone], d = dekking?.[zone], v = ver?.[zone];
+      uitleg.textContent = Z ? `${Z.naam}: ${Z.effect}${d == null ? "" : d < BLOOT ? " · geen pantser" : ` · pantser houdt ${d}% tegen`}${v == null || d == null || Math.abs(v - d) < 5 ? "" : `, van een schot ${v}%`}` : "";
     },
   };
 }

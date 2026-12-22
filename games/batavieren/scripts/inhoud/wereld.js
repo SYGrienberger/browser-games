@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { ITEM, ITEMS } from "../../src/data/items.js";
 import { LAYERS } from "../../src/spel/figuur.js";
 import { STOFFEN } from "../../src/data/stoffen.js";
-import { WAPENS } from "../../src/spel/regels.js";
+import { WAPENS, AFSTANDSWAPENS } from "../../src/spel/regels.js";
 import { KISTEN } from "../../src/data/kisten.js";
 import { MODELLEN } from "../../src/spel/modellen.js";
 import { BREINEN } from "../../src/spel/ai.js";
@@ -67,6 +67,7 @@ export function keurGebieden(fout) {
     for (const w of G.vrij?.wapens ?? []) if (!WAPENS[w.id ?? w]) fout(`${waar}: vrij.wapens: "${w.id ?? w}" staat niet in WAPENS`);
     for (const x of [...(G.vrij?.wapens ?? []), ...Object.values(G.vrij?.spullen ?? {}).flat()]) if (x?.stof && !STOFFEN[x.stof]) fout(`${waar}: stof "${x.stof}" staat niet in data/stoffen.js`);
     for (const s of ["pantser", "helm", "schild"]) for (const x of G.vrij?.spullen?.[s] ?? [undefined]) if (x === undefined || (x && !LAYERS[s].items[x.id ?? x])) fout(`${waar}: vrij.spullen.${s} ontbreekt of noemt een model dat niet bestaat`);
+    for (const x of G.vrij?.afstand?.uit ?? []) if (!AFSTANDSWAPENS[x.id] || (x.stof && !STOFFEN[x.stof])) fout(`${waar}: vrij.afstand: "${x.id}" (stof ${x.stof ?? "geen"}) bestaat niet`);
     if (!G.vrij?.wapens?.length) fout(`${waar} mist vrij.wapens`);
     if (!bestaat(`../../src/data/gebied/${id}.js`) || !beeld.includes(`gebied/${id}.js`)) fout(`gebied ${id} mist zijn beeld: maak data/gebied/${id}.js en zet het in GEBIEDEN (data/gebieden.js)`);
     if (!WINKELS[id]) fout(`gebied ${id} heeft geen winkels (data/winkels.js)`);

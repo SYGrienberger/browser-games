@@ -13,17 +13,21 @@ import { pantser, armen, benen, helm } from "./figuur/pantser.js";
 import { haar, onderHelm } from "./figuur/kapsels.js";
 import { baard } from "./figuur/baarden.js";
 import { wapen, schild } from "./figuur/wapens.js";
+import { afstand, pakAfstand } from "./figuur/afstand.js";
+import { projectiel } from "./figuur/projectielen.js";
 
 export { makeRenderer, gloed } from "./pixel.js";
 export { shade } from "./figuur/bouw.js";
 export { PATTERNS } from "./kleuren.js";
 export * from "./figuur/maten.js";
 export * from "./figuur/houding.js";
+export { pakAfstand, zetMunitie } from "./figuur/afstand.js";
+export { VLUCHT, spoorVan } from "./figuur/projectielen.js";
 
 // Elke laag: { label, kleur, items: { id: { naam, build(rig, M, o) } } }.
-export const LAYERS = { onder, schoenen, boven, pantser, armen, benen, mantel, sieraad, helm, haar, baard, wapen, schild };
+export const LAYERS = { onder, schoenen, boven, pantser, armen, benen, mantel, sieraad, helm, haar, baard, wapen, schild, afstand };
 // Volgorde: van binnen naar buiten.
-export const ORDER = ["onder", "schoenen", "benen", "boven", "pantser", "armen", "mantel", "sieraad", "helm", "haar", "baard", "wapen", "schild"];
+export const ORDER = ["onder", "schoenen", "benen", "boven", "pantser", "armen", "mantel", "sieraad", "helm", "haar", "baard", "wapen", "schild", "afstand"];
 
 const meshes = (root) => { const l = []; root.traverse((o) => o.isMesh && l.push(o)); return l; };
 // Gehavend pantser (schade 0..1): vanaf de helft donkerder en wat scheef, bij driekwart vallen er stukjes af.
@@ -39,7 +43,7 @@ function beschadig(lijst, k) {
 
 // De nummers voor de binnenlijnen (zie pixel.js).
 function nummer(rig) {
-  [[rig.hips, 9], [rig.torso, 1], [rig.head, 2], [rig.R.sh, 3], [rig.L.sh, 4], [rig.Rl.hip, 5], [rig.Ll.hip, 6], [rig.weapon, 7], [rig.shield, 8]].forEach(([g, nr]) => nummerDeel(g, nr));
+  [[rig.hips, 9], [rig.torso, 1], [rig.head, 2], [rig.R.sh, 3], [rig.L.sh, 4], [rig.Rl.hip, 5], [rig.Ll.hip, 6], [rig.weapon, 7], [rig.shield, 8], [rig.ver, 7], [rig.koker, 8]].forEach(([g, nr]) => nummerDeel(g, nr));
   return rig;
 }
 
@@ -61,7 +65,14 @@ export function buildFigure(look) {
   rig.root.updateMatrixWorld(true);
   const W = rig.weapon.children.length ? new THREE.Box3().setFromObject(rig.weapon).max.y - rig.weapon.getWorldPosition(new THREE.Vector3()).y : 0;
   rig.lengte = W / (STIJL.wapen * STIJL.schaal);          // van de hand tot de punt, voor de aanvallen
+  pakAfstand(rig, false);
   return nummer(rig);
+}
+
+// Een los projectiel (voor in de lucht, of vast in wat het raakte): langs +z, met nummers voor de lijnen.
+export function losProjectiel(id, stof) {
+  const g = metStof(stof, () => projectiel(id)); nummerDeel(g, 7);
+  return g;
 }
 
 // Alleen het ding zelf (voor de winkel): het lichaam wordt gebouwd om het item op maat te maken,
@@ -79,6 +90,11 @@ export function buildItem(slot, sel = {}) {
   for (const m of lichaam) m.visible = false;
   // wapens en schilden recht overeind, niet zoals ze in de hand hangen
   if (slot === "wapen" || slot === "schild") { const g = slot === "wapen" ? rig.weapon : rig.shield; g.removeFromParent(); g.rotation.set(0, slot === "schild" ? Math.PI : 0, 0); g.position.set(0, 0, 0); const r = new THREE.Group(); r.add(g); rig.root = r; }
+  // een afstandswapen geladen en van opzij
+  if (slot === "afstand" && rig.schiet) {
+    const g = rig.ver, r = new THREE.Group(); pakAfstand(rig, true); rig.schiet.lading.visible = true; rig.schiet.zet({ trek: g.children.length && sel.id.endsWith("boog") && sel.id !== "kruisboog" ? 0.35 : 0 });
+    g.removeFromParent(); g.position.set(0, 0, 0); g.rotation.set(...(sel.id === "kruisboog" ? [0.6, -0.9, 0] : [0, Math.PI / 2, 0]), "YXZ"); r.add(g); rig.root = r;
+  }
   const doos = () => {
     rig.root.updateMatrixWorld(true);
     const box = new THREE.Box3();
@@ -89,8 +105,8 @@ export function buildItem(slot, sel = {}) {
   // lange, slanke wapens (speren, zwaarden) schuin, zoals een icoon: zo vullen ze hun vierkante
   // plaatje in plaats van een smal streepje in het midden. Heel slanke (speren) ook wat dikker, anders
   // is de schacht in een klein plaatje dunner dan een pixel en zie je bij sommige hoeken alleen de punt.
-  if (slot === "wapen" && maat.y > 2.2 * Math.max(maat.x, maat.z)) {
-    const g = rig.weapon, breed = Math.max(maat.x, maat.z), dik = maat.y > 6 * breed ? Math.min(2.2, maat.y / (6 * breed)) : 1;
+  if ((slot === "wapen" || (slot === "afstand" && rig.schiet)) && maat.y > 2.2 * Math.max(maat.x, maat.z)) {
+    const g = slot === "wapen" ? rig.weapon : rig.ver, breed = Math.max(maat.x, maat.z), dik = maat.y > 6 * breed ? Math.min(2.2, maat.y / (6 * breed)) : 1;
     g.scale.set(dik, 1, dik); g.rotation.z = -Math.PI / 4;
     box = doos(); maat = box.getSize(new THREE.Vector3()); vul = 1.18;
   }

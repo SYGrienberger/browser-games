@@ -26,7 +26,7 @@ const SITUATIES = {
   gewoon: () => true,
 };
 const situatieVan = (ik, hij) => Object.keys(SITUATIES).find((s) => SITUATIES[s](ik, hij));
-const mikt = (type) => !!(AANVALLEN[type] || VAARDIGHEDEN[type]);
+const mikt = (type) => !!(AANVALLEN[type] || type === "schiet" || VAARDIGHEDEN[type]);
 const blootVan = (hij) => Object.keys(ZONES).filter((z) => !hij.stukken.some((p) => !p.vast && heel(p) && p.dekt[z] >= 0.5));
 // wat hij nu kan (helpen en dekken hangen aan je bondgenoten, niet aan je stijl)
 const kan = (o) => Object.keys(o).filter((t) => o[t]?.mag && t !== "help" && t !== "dek");
@@ -81,17 +81,18 @@ export function kiesStijl(g, ik, hij, R) {
 const TREKKEN = [
   ["slaat graag hard", (p) => p("zwaar"), 0.3], ["slaat snel", (p) => p("snel"), 0.4], ["schopt je weg", (p) => p.schop, 0.4],
   ["verdedigt veel", (p) => p("verdedig"), 0.28], ["speelt voor het publiek", (p) => p("uitdagen"), 0.14], ["gebruikt vaak vaardigheden", (p) => p.vaard, 0.22],
-  ["houdt afstand", (p) => p("terug") + p("renterug"), 0.12],
+  ["schiet graag van ver", (p) => p.schiet, 0.4], ["houdt afstand", (p) => p("terug") + p("renterug"), 0.12],
 ];
 export function stijlTekst(stijl) {
   if (!stijl || stijl.n < 15) return null;
-  const deed = {}; let som = 0, vaard = 0, schop = [0, 5];         // schoppen kan zelden: hoe vaak als het kon
+  const deed = {}; let som = 0, vaard = 0, schop = [0, 5], schiet = [0, 5];         // schoppen en schieten kan niet altijd: hoe vaak als het kon
   for (const [sit, vak] of Object.entries(stijl.s)) for (const [t, [d, kon]] of Object.entries(vak)) {
     if (t === "schop") schop = [schop[0] + d, schop[1] + kon];
+    if (t === "schiet") schiet = [schiet[0] + d, schiet[1] + kon];
     if (sit === "ver" && !["terug", "renterug"].includes(t)) continue;      // aanlopen doet iedereen
     deed[t] = (deed[t] ?? 0) + d; som += d; if (VAARDIGHEDEN[t]) vaard += d;
   }
-  const p = (t) => (deed[t] ?? 0) / Math.max(1, som); p.vaard = vaard / Math.max(1, som); p.schop = maat(schop);
+  const p = (t) => (deed[t] ?? 0) / Math.max(1, som); p.vaard = vaard / Math.max(1, som); p.schop = maat(schop); p.schiet = maat(schiet);
   const sterk = TREKKEN.map(([tekst, f, grens]) => [tekst, f(p) / grens]).filter(([, x]) => x >= 1).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => t);
   if (maat(stijl.z.hoofd) > 0.4) sterk.push("mikt op het hoofd"); else if (maat(stijl.z.benen) > 0.35) sterk.push("mikt op de benen");
   return sterk.length ? sterk.join(", ") : "wisselt veel af";

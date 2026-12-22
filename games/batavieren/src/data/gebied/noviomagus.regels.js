@@ -20,6 +20,7 @@ export default {
       achter: ["de Thraciër", "Leo", "de Murmillo", "uit Lugdunum", "de Snelle", "Zonder Genade", "de Retiarius", "de Stier", "van de Waal", "Gouden Helm"],
     },
     wapens: [brons("gladius"), brons("spatha"), koper("pugio"), koper("hasta"), brons("pilum"), brons("vleugel"), brons("knots"), koper("bijl")],     // zoals in de winkels van dit gebied
+    afstand: { kans: 0.35, uit: [{ id: "hoornboog", munitie: 5 }, { ...brons("kruisboog"), munitie: 3 }, { ...brons("plumbata"), munitie: 3 }] },
     spullen: { pantser: [null, null, "leer", brons("malien"), brons("lorica")], helm: [null, null, "kap", koper("brons"), brons("galea"), "wolf"], schild: [null, koper("rond"), brons("rond"), brons("scutum")] },
   },
   prijzen: { bed: 120, drank: 15 },

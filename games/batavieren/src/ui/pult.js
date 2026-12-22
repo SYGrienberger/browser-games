@@ -17,6 +17,7 @@ import { AANVALLEN } from "../spel/regels.js";
 import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
 import { kosten, OVERIG, overigIn, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
+import { schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
 import { doelRij } from "./hud/doelrij.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
@@ -59,14 +60,16 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
 
   // wat er onder een knop staat: de kans en de kosten (of waarom het nu niet kan)
   function vul() {
-    M.zet(opties.mik, opties.dekking); D.zet(opties.doelen);
+    M.zet(opties.mik, opties.dekking, opties.dekkingVer); D.zet(opties.doelen);
     // in een ploeg staan dekken en helpen erbij (met de naam van wie)
     const vs = [...vaardigheden(opties), ...samenDoen(opties).map(([id, tekst, icoon]) => [id, { ...opties[id], naam: samenTekst(id, tekst, opties[id]), kort: null, icoon }])];
+    // je afstandswapen vooraan in die rij: het is je tweede wapen
+    if (opties.schiet) vs.unshift(["schiet", { ...opties.schiet, naam: opties.schiet.cat === "werp" ? "GOOI" : "SCHIET", icoon: schietIcoon(opties.schiet), uitleg: schietTitel(opties.schiet) }]);
     const ids = vs.map(([id, o]) => (SAMENDOEN.some((s) => s[0] === id) ? `${id}:${o.naam}` : id)).join();
     if (ids !== vaardigIds) {
       for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id.split(":")[0]];
       vaardigIds = ids;
-      vulMet(vaardig, vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: "pil vaardig", sub: " ", titel: o.uitleg }))));
+      vulMet(vaardig, vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: id === "schiet" ? "pil schiet" : "pil vaardig", sub: " ", titel: o.uitleg }))));
     }
     const overigNu = Object.fromEntries(overigIn(opties).map((r) => [r[0], r[3]]));
     K.drink.hidden = !opties.drink;
@@ -76,6 +79,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       b.disabled = !magKiezen || !o.mag; b.title = o.mag || !magKiezen ? b.dataset.titel : `${b.dataset.titel}: ${o.waarom ?? "kan nu niet"}`;
       if (!small) continue;
       if (SNELHEID[id]) vulMet(small, opmaak(o.mag ? `${o.combo ? "COMBO " : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? "")));
+      else if (id === "schiet") { b.title = schietTitel(o); vulMet(small, `${schietKans(o)} · ${o.heeft}/${o.max}`); }
       else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "")));
       else {
         const r = id === "drink" ? (o.mag ? `nog ${o.heeft}` : o.over ? `over ${o.over}` : o.heeft ? "nog heel" : "op") : (overigNu[id] ?? "").split(" als ")[0];   // alleen het getal: de knoppen zijn smal

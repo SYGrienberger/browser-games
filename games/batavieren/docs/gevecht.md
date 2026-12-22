@@ -14,6 +14,7 @@ De motor staat in `src/spel/strijd.js` (stukken in `strijd/`): puur, voorspelbaa
 |---|---|
 | Lopen / rennen | 1 vak / tot 3 vakken (`REN`) |
 | Aanvallen | snel, normaal of zwaar (`AANVALLEN`), eventueel gemikt op een zone |
+| Schieten (`schiet`) | met je afstandswapen, zolang je munitie hebt (`SCHIET`); zie [afstandswapens](#afstandswapens) |
 | Schoppen | duwt 2 vakken weg (`SCHOP`) |
 | Verdedigen | blokken met je schild; niet geraakt → je komt op adem |
 | Uitdagen | voor het publiek |
@@ -87,6 +88,26 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
 De echte getallen per wapen staan in het [rapport](balans/rapport.md). Waar een wapen van gemaakt is, hoort bij het gebied: [de trap](uitrusting.md#de-trap-waar-spullen-van-gemaakt-zijn).
 
 Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt.
+
+## Afstandswapens
+
+Een boog, kruisboog, slinger, stokslinger of iets om te gooien draag je **naast** je gewone wapen (slot `afstand`). In één gevecht gebruik je ze allebei: schieten zolang hij ver weg is, slaan als hij voor je staat. Regels en modellen: `SCHIET` en `AFSTANDSWAPENS` (`spel/regels/schieten.js`).
+
+| Soort | Per gevecht | Bereik | Eigen |
+|---|---|---|---|
+| Boog, hoornboog | 10 pijlen | 6 | vaak schieten |
+| Kruisboog | 6 bouten | 7 | hard en door pantser, daarna een beurt spannen (`herladen`) |
+| Slinger | 8 stenen | 5 | stomp, kan verdoven |
+| Stokslinger | 6 keien | 6 | harder, minder zuiver |
+| Werppijl, spies, steen, brandpot | 5 | 4 | hard; de brandpot doet vuurschade |
+| Harpoen | 4 | 4 | het hardst |
+
+- **Munitie** (`ik.munitie`) is per gevecht; daarna heb je alles weer. De betovering `koker` geeft er meer.
+- **Dichtbij** (hij staat naast je) mik je 20% slechter, en verder dan 2 vakken 3% per vak. Kracht telt voor 60% mee.
+- Raken, zones, graden, blokken, focus en publiek werken als bij een klap. Schiet je mis van buiten zijn bereik, dan sta je niet open.
+- De mikrij zegt erbij wat zijn pantser van een schot tegenhoudt als dat anders is (`opties().dekkingVer`).
+- De AI schiet van ver en slaat van dichtbij (`SCHIETLUST` in `ai.js`). Een tegenstander krijgt er een met `afstand: { id, stof, munitie }`; in vrij spel soms vanzelf (`G.vrij.afstand`).
+- **In beeld** (`schermen/gevecht/animaties/schot.js`): hij wisselt van wapen, doet zijn eigen beweging (`SCHIETEN` in `spel/aanvallen/schieten.js`), en het projectiel vliegt met een spoor (`kern/vlucht.js`). Raak: het blijft in lijf of schild steken, of ketst af. Mis: hij duikt weg en het ligt in het zand.
 
 ## Het publiek
 

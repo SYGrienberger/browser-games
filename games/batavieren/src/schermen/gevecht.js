@@ -73,7 +73,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   startLoop(() => B.figs, B.camera);
   B.V = verteller(B.stage, B.scherm);
   S.sfeer(B.G.sfeer);
-  S.vooraf(["zwaai", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
+  S.vooraf(["zwaai", "pees", "zoef", "inslag", "vlam", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
   maakHudbalk(B);
   maakEffecten(B);
   vulMet(app(), B.wrap);

@@ -8,7 +8,7 @@ import { vaardigheden } from "../../ui/hud.js";
 import { loopZet } from "../../ui/hud/keuzes.js";
 import * as S from "../../kern/geluid.js";
 
-const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", p: "drink", g: "dek", h: "help" };
+const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", p: "drink", g: "dek", h: "help", t: "schiet" };
 
 export function maakBesturing(B) {
   // je doelwit: wie je aanvalt of schopt (standaard de dichtstbijzijnde vijand)
@@ -26,7 +26,7 @@ export function maakBesturing(B) {
   const knoppen = (aan) => B.H.knoppen(aan, nuOpties());
   // wie je zet raakt: je doelwit, of bij dekken en helpen een bondgenoot
   const doelBij = (a) => opties(B.g, B.IK, B.doel, null, B.vriend)[a]?.doel ?? B.doel;
-  const zoneBij = (a) => (AANVALLEN[a] || VAARDIGHEDEN[a] ? { zone: B.mik } : {});
+  const zoneBij = (a) => (AANVALLEN[a] || VAARDIGHEDEN[a] || a === "schiet" ? { zone: B.mik } : {});
   // een ander doelwit: tikken op een vijand (ook als je nog niet aan de beurt bent), of Tab. Een
   // bondgenoot aantikken = die dek of help je.
   function kiesDoel(id) {

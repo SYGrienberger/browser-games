@@ -2,7 +2,7 @@
 import { clamp, OPEN, SAMEN, FOCUS } from "./getallen.js";
 import { richting, overeind, strijders, dichtbij, schuifPubliek, gunst, samenspel, teken, afstand } from "./veld.js";
 import { trefkans, meerFocus } from "./kansen.js";
-import { ZONES, graadVan, GRADEN, kiesZone, raaktStuk, vangtOp, ZWAK } from "../regels.js";
+import { ZONES, graadVan, GRADEN, kiesZone, raaktStuk, vangtOp, ZWAK, SCHIET } from "../regels.js";
 import { schadeMaal, kenmerkenVan } from "../kenmerken.js";
 import { haak } from "../mods.js";
 
@@ -34,6 +34,7 @@ export function duw(g, ik, hij, n, ev) {
 // Eén klap van ik op hij: mis, schampt, raak of voltreffer (graadVan in regels.js), waar, welk pantser, hoeveel schade, slijtage, publiek.
 // o: maal (× wapenschade), kans (trefkans), W (wapenwaarden, standaard die van ik), zwaar (telt als
 // zware klap), verdoof (× kans op verdoven), breek (× pantser breken), geenBlok (schild helpt niet), zone (waar),
+// schot ({ over, vakken }: een schot van ver, met zoveel munitie over; W is dan die van je afstandswapen),
 // soort/anim (voor het scherm), kenmerken (voor de aanpassingen van ik), tegen (dit is zelf een
 // tegenaanval: daar volgt er geen op). Geeft de gebeurtenis terug.
 export function klap(g, ik, hij, ev, o) {
@@ -43,6 +44,7 @@ export function klap(g, ik, hij, ev, o) {
   const W = o.W ?? ik.W, R = g.rnd, maal = o.maal ?? 1, zwaar = !!o.zwaar;
   const e = { type: "aanval", wie: ik.id, doel: hij.id, soort: o.anim ?? o.soort ?? "normaal", wapen: W.soort, raak: false, graad: "mis", schade: 0, crit: false, geblokt: false };
   if (o.tegen) e.tegen = true;
+  if (o.schot) e.schot = o.schot;
   if (!overeind(ik) || !overeind(hij)) return e;          // neergegaan (bv. door een tegenaanval): niets meer
   // waar je op mikt: de zone van je actie (niet bij een tegenaanval: die valt waar hij valt)
   const eigen = !o.tegen && ik.id === g.beurt, mik = o.zone ?? (eigen ? g.mik : null);
@@ -51,8 +53,8 @@ export function klap(g, ik, hij, ev, o) {
   e.graad = graad; e.raak = graad !== "mis";
   if (eigen) { if (e.raak) g.treffers++; else g.missers++; }
   if (!e.raak) {
-    // mis: focus erbij, maar je staat open
-    e.focus = meerFocus(ik); ik.open = true;
+    // mis: focus erbij, maar je staat open (na een schot alleen als hij je kan raken)
+    e.focus = meerFocus(ik); if (!o.schot || afstand(ik, hij) <= hij.W.bereik) ik.open = true;
     ev.push(e);
     if (zwaar) schuifPubliek(g, ik, -6, ev, "Mis! Het publiek lacht.");
     tegenaanval(g, hij, ik, ev, o);
@@ -63,7 +65,7 @@ export function klap(g, ik, hij, ev, o) {
   if (focus) e.metFocus = focus;
   if (hij.open) e.open = true;
   hij.gestoord = true;                                    // geraakt (of geblokt): geen adem als hij verdedigt
-  let s = ((W.schade[0] + R() * (W.schade[1] - W.schade[0])) * maal + ik.kracht * 0.5) * schadeMaal(ik, o.kenmerken ?? [], W.delen);
+  let s = ((W.schade[0] + R() * (W.schade[1] - W.schade[0])) * maal + ik.kracht * 0.5 * (o.schot ? SCHIET.kracht : 1)) * schadeMaal(ik, o.kenmerken ?? [], W.delen);
   // waar valt de klap (waar je op mikte, anders toeval), en welk stuk pantser (of kleding) vangt hem op?
   e.zone = mik ?? kiesZone(R);
   if (mik) e.gemikt = true;
@@ -86,7 +88,7 @@ export function klap(g, ik, hij, ev, o) {
   if (hij.verdedigt && !o.geenBlok) { e.geblokt = true; s *= 1 - (1 - hij.blok) * (1 - W.schild); }
   e.schade = Math.max(1, Math.round(s));
   // eigenschappen van de uitrusting mogen de schade nog aanpassen (e.schade) of iets extra's doen
-  haak(g, ik, "bijRaak", { e, ev, doel: hij });
+  haak(g, ik, "bijRaak", { e, ev, doel: hij, met: o.schot ? "afstand" : "wapen" });
   haak(g, hij, "bijGeraakt", { e, ev, aanvaller: ik });
   const naVerlies = [];
   verlies(g, hij, e.schade, naVerlies);

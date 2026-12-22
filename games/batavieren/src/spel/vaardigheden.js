@@ -121,7 +121,7 @@ export const VAARDIGHEDEN = {
 };
 
 // Controle bij het laden: elke vaardigheid is compleet en botst niet met een gewone actie.
-const GEWOON = ["vooruit", "terug", "renvooruit", "renterug", "schop", "snel", "normaal", "zwaar", "verdedig", "uitdagen", "rust"];
+const GEWOON = ["vooruit", "terug", "renvooruit", "renterug", "schop", "snel", "normaal", "zwaar", "schiet", "verdedig", "uitdagen", "rust"];
 for (const [id, V] of Object.entries(VAARDIGHEDEN)) {
   if (GEWOON.includes(id)) throw new Error(`vaardigheid ${id} heet als een gewone actie`);
   if (!V.naam || !(V.kost >= 0) || !(V.afkoel >= 0) || typeof V.doe !== "function") throw new Error(`vaardigheid ${id} is niet compleet`);

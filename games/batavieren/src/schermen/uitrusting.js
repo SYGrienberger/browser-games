@@ -27,13 +27,13 @@ import * as S from "../kern/geluid.js";
 
 // De gedragen vakken: links van je strijder (bescherming en opsmuk), rechts (wapen en kleding).
 const LINKS = ["helm", "pantser", "armen", "benen", "mantel", "sieraad"];
-const RECHTS = ["wapen", "schild", "boven", "onder", "schoenen"];
+const RECHTS = ["wapen", "afstand", "schild", "boven", "onder", "schoenen"];
 // Het icoon van een leeg vak.
-const SLOTICOON = { wapen: "zwaard", schild: "schild", helm: "helm", pantser: "pantser", armen: "leden", benen: "leden", boven: "boven", onder: "onder", schoenen: "schoenen", mantel: "mantel", sieraad: "sieraad" };
+const SLOTICOON = { wapen: "zwaard", afstand: "afstand", schild: "schild", helm: "helm", pantser: "pantser", armen: "leden", benen: "leden", boven: "boven", onder: "onder", schoenen: "schoenen", mantel: "mantel", sieraad: "sieraad" };
 // De filterknopjes boven de tas.
 const FILTERS = [
   { id: "alles", naam: "Alles", icoon: "kist", slots: null },
-  { id: "wapen", naam: "Wapens", kort: "Wapen", icoon: "zwaard", slots: ["wapen"] },
+  { id: "wapen", naam: "Wapens", kort: "Wapen", icoon: "zwaard", slots: ["wapen", "afstand"] },
   { id: "schild", naam: "Schilden", kort: "Schild", icoon: "schild", slots: ["schild"] },
   { id: "helm", naam: "Helmen", kort: "Helm", icoon: "helm", slots: ["helm"] },
   { id: "pantser", naam: "Borstpantser", kort: "Borst", icoon: "pantser", slots: ["pantser"] },
@@ -83,7 +83,7 @@ registreer("uitrusting", (id = null) => {
       beeld: plaatje(x, { maat: "vak", snel: 0, yaw: 35 }), kleur: z.kleur, niveau: x.niveau, titel: `${itemVan(x).naam} (${z.naam})`, gekozen: kies?.uid === x.uid, past: pas?.uid === x.uid, onclick: klik,
       hoek: w ? vakwaarde(w.icoon, w.tekst, w.uitleg) : null });
   }
-  const slotNaam = (slot) => ({ wapen: "Wapen", schild: "Schild", helm: "Helm", pantser: "Borst", armen: "Armen", benen: "Benen", boven: "Boven", onder: "Broek", schoenen: "Schoenen", mantel: "Mantel", sieraad: "Sieraad" })[slot];
+  const slotNaam = (slot) => ({ wapen: "Wapen", afstand: "Afstand", schild: "Schild", helm: "Helm", pantser: "Borst", armen: "Armen", benen: "Benen", boven: "Boven", onder: "Broek", schoenen: "Schoenen", mantel: "Mantel", sieraad: "Sieraad" })[slot];
   const gedragenVak = (slot) => {
     const x = gedragen(slot);
     return el("div", { className: "popvak" }, ding(x, { slot, klik: () => { filter = filterVan(slot).id; blad = 0; kies = x && !isLeeg(itemVan(x).id) ? x : null; pas = null; herbouw(); teken(); } }), el("small", { textContent: slotNaam(slot) }));

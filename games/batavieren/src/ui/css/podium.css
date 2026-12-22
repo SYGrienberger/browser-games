@@ -13,6 +13,7 @@
 .stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; transform-origin: 0 0; image-rendering: pixelated; font-family: var(--font-pix); }
 .stage img.bg { position: absolute; inset: 0; width: 640px; height: 360px; image-rendering: pixelated; }
 .stage canvas.fig { position: absolute; width: 360px; height: 300px; image-rendering: pixelated; pointer-events: none; }
+.stage canvas.vlucht { position: absolute; image-rendering: pixelated; pointer-events: none; }
 .shadow { position: absolute; width: 70px; height: 12px; border-radius: 50%; background: #0006; }
 
 .schud { animation: schud 0.25s; }

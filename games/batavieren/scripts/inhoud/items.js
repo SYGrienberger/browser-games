@@ -4,8 +4,9 @@ import { STOFFEN } from "../../src/data/stoffen.js";
 import { ITEMS, TABS } from "../../src/data/items.js";
 import { PLEKKEN } from "../../src/data/kaart.js";
 import { ZELDZAAM, wapenVanItem, pantserVanItem } from "../../src/spel/inventaris.js";
+import { SCHIETEN, schotVan } from "../../src/spel/aanvallen/schieten.js";
 import { STATS } from "../../src/spel/level.js";
-import { WAPENS, PANTSER, WAPENSOORTEN, SOORTEN, ZONES } from "../../src/spel/regels.js";
+import { WAPENS, AFSTANDSWAPENS, PANTSER, WAPENSOORTEN, SOORTEN, ZONES } from "../../src/spel/regels.js";
 
 // Eén item: geeft een lijst fouten (leeg = goed).
 export function keurItem(i) {
@@ -22,10 +23,18 @@ export function keurItem(i) {
   for (const g of i.waar ?? []) if (!PLEKKEN[g]) fout(`waar: gebied "${g}" bestaat niet (data/kaart.js)`);
   if (!ZELDZAAM[i.zeldzaam]) fout(`zeldzaam "${i.zeldzaam}" bestaat niet (spel/inventaris.js)`);
   for (const s of Object.keys(i.eis ?? {})) if (!STATS[s]) fout(`eis: stat "${s}" bestaat niet (spel/level.js)`);
-  if (i.slot === "wapen") {
+  if (i.slot === "afstand" && i.look.id === "geen") return uit;
+  if (i.slot === "afstand") {
+    const W = wapenVanItem(i);
+    if (!W) return [...uit, `item ${i.id}: heeft geen schietwaarden: zet wapen: schietWaarden(…) erbij`];
+    if (!schotVan(i.look.id, W.cat, "romp")) fout(`geen schietbeweging voor "${W.cat}" (${Object.keys(SCHIETEN).join(", ")})`);
+    for (const k of ["munitie", "bereik"]) if (!(Number.isInteger(W[k]) && W[k] > 0)) fout(`schietwaarde "${k}" moet een heel getal boven 0 zijn`);
+    if (!(W.pijl?.length === 2)) fout("pijl moet [één, meer] zijn");
+  }
+  if (i.slot === "wapen" || i.slot === "afstand") {
     if (!i.wapen && !WAPENS[i.look.id]) fout("heeft geen vechtwaarden: zet wapen: {…} erbij, of een regel in WAPENS");
     const W = wapenVanItem(i), som = Object.values(W.delen ?? {}).reduce((a, b) => a + b, 0);
-    if (!WAPENSOORTEN[W.cat]) fout(`wapensoort "${W.cat}" bestaat niet (WAPENSOORTEN)`);
+    if (i.slot === "wapen" && !WAPENSOORTEN[W.cat]) fout(`wapensoort "${W.cat}" bestaat niet (WAPENSOORTEN)`);
     if (Math.abs(som - 1) > 0.011) fout(`delen tellen op tot ${som}, niet tot 1`);
     for (const k of Object.keys(W.delen ?? {})) if (!SOORTEN[k]) fout(`schadesoort "${k}" bestaat niet (SOORTEN)`);
     if (!(W.schade?.[0] > 0 && W.schade[1] >= W.schade[0])) fout("schade moet [laagste, hoogste] zijn");
@@ -47,5 +56,6 @@ export function keurItems(fout) {
   const ids = new Set();
   for (const i of ITEMS) { if (ids.has(i.id)) fout(`item ${i.id} staat er twee keer in`); ids.add(i.id); keurItem(i).forEach(fout); }
   for (const id of Object.keys(WAPENS)) if (!LAYERS.wapen.items[id]) fout(`wapen ${id} (WAPENS) heeft geen model in spel/figuur/wapens.js`);
+  for (const id of Object.keys(AFSTANDSWAPENS)) if (!LAYERS.afstand.items[id]) fout(`afstandswapen ${id} (AFSTANDSWAPENS) heeft geen model in spel/figuur/afstand.js`);
   for (const id of Object.keys(PANTSER)) if (!Object.values(LAYERS).some((L) => L.items[id])) fout(`pantser ${id} (PANTSER) heeft geen model in spel/figuur/`);
 }

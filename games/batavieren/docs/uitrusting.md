@@ -13,6 +13,7 @@
 
 - **Uiterlijk en waarden zijn los.** `look: { id, stof }` kiest een model en een stof (`data/stoffen.js`); `wapen` of `pantser` op het item zijn de waarden. Weggelaten: die van het model (`WAPENS`, `PANTSER`). Lees ze altijd met `wapenVanItem(it)` / `pantserVanItem(it)` of `waarden(x)`, nooit rechtstreeks op de look.
 - **Een heel gebied tegelijk**: `reeks()` (`data/items/reeks.js`) maakt 27 items met waarden uit het balansmodel.
+- **Afstandswapens** (`data/items/afstand.js`): drie per gebied, uit één tabel. De waarden komen van het model (`AFSTANDSWAPENS`) maal dezelfde groei per gebied als gewone wapens; alleen de schade groeit, nooit de munitie.
 
 | Zeldzaamheid | Volgt uit de prijs |
 |---|---|

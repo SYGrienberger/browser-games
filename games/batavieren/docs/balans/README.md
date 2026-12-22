@@ -9,6 +9,7 @@
    | Je verandert | Bestand |
    |---|---|
    | Een wapen, pantser of kleding in het spel | `WAPENS` / `PANTSER` in `src/spel/regels.js` |
+   | Een afstandswapen | `SCHIET` / `AFSTANDSWAPENS` in `src/spel/regels/schieten.js` |
    | Prijs, eis, bonus, blok of aanpassingen van een item | `ITEMS` in `src/data/items.js` |
    | Regels van het gevecht (zones, graden, ren, schop, AI) | `src/spel/regels.js`, `strijd.js`, `ai.js` |
    | Het model en de spullen van gebied 1–10 | `src/spel/balans.js`, `src/data/spullen.js` |
@@ -19,7 +20,7 @@
    node games/batavieren/scripts/balans.js --snel
    ```
 
-3. **Volle run** (±30 s):
+3. **Volle run** (±2 min):
 
    ```bash
    npm run balans
@@ -41,6 +42,7 @@
 | 4 · Uithouding | model | – (overzicht) |
 | 5 · Tier en level | model | tier hoger 58–80%, 10 levels hoger 55–90%, in elk gebied |
 | 6 · Spullen in het spel | **echte motor** | duurder ≥ goedkoper − 5% (zelfde slot, ≥ 20 sestertii verschil), niets boven 62%; elke pantserset ≥ 8% beter dan niets, metaal ≥ 10% beter tegen zwaarden dan tegen knotsen, gewatteerd andersom (die pantsermeting met 4× zoveel gevechten: het zijn verschillen van verschillen) |
+| 7 · Afstandswapens | **echte motor**, in alle 10 gebieden | wie er een draagt wint 55–68% van wie er geen heeft, de drie van een gebied schelen hooguit 10%, en alleen weglopen en schieten wint hooguit 74% |
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 

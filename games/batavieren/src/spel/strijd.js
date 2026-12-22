@@ -18,6 +18,7 @@
 //   drink { hp } (een drankje)
 //   zwak (in de armen geraakt)   mank (in de benen geraakt)
 //   help { wie, doel, hp, van, naar } (een bondgenoot staat weer op)   dek { wie, doel }
+//   aanval met schot { over, vakken } is een schot met je afstandswapen (over: munitie die je nog hebt)
 //   opgevangen { wie, doel } (wie dekt, vangt de klap die voor doel was; daarna die klap)
 //
 // Samen (SAMEN): wie met bondgenoten vecht (strijder.ploeg, gezet in de opzet: spelers en hun helpers,
@@ -58,7 +59,7 @@ import { vaardigheid } from "./strijd/motor.js";
 import { ACTIES } from "./strijd/acties.js";
 export { FOCUS, OPEN, RITME, ADEM, SAMEN } from "./strijd/getallen.js";
 export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst } from "./strijd/veld.js";
-export { trefkans, schopkans } from "./strijd/kansen.js";
+export { trefkans, schopkans, schietkans } from "./strijd/kansen.js";
 export { opties } from "./strijd/opties.js";
 
 // Een computerstrijder kiest na zijn beurt al wat hij de volgende keer doet (ik.plan, zie ai.js), zodat
