@@ -1,6 +1,6 @@
 // De adressen voor spelers onder elkaar. Overal de header X-Code (je exportcode); anderen ken je alleen als pid.
 //   GET  /api/hier                              -> { bekend, oproepen: [{ soort, van, naam, lobby, wat, t }], verzoeken: [{ van, naam, lv, t }], berichten: [{ van, naam, id, n }],
-//                                                  clan: { uitnodigingen: [{ van, naam, clan, id }], verzoeken } }
+//                                                  clan: { uitnodigingen: [{ van, naam, clan, id }], verzoeken, chat: { n, naam, id } | null, oorlog } }
 //                                               (ook: "ik ben online"; kern/oproepen.js vraagt dit om de paar seconden)
 //   POST /api/uitdaging         { naar }        -> { lobby }        een tweegevecht
 //   POST /api/meevragen         { naar, lobby } -> { ok }           een vriend in je raidlobby vragen
