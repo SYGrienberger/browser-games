@@ -6,9 +6,9 @@
 // bijzonder: een soort die je alleen bij sommige vijanden tegenkomt (de winkel toont hem alleen als
 // een stuk er iets tegen doet).
 export const SOORTEN = {
-  snij: { naam: "Snijden", kort: "Snij", uitleg: "Hakken en snijden: zwaarden en bijlen. IJzer houdt het goed tegen." },
+  snij: { naam: "Snijden", kort: "Snij", uitleg: "Hakken en snijden: zwaarden en bijlen. Metaal houdt het goed tegen." },
   doorboor: { naam: "Doorboren", kort: "Prik", uitleg: "Steken met een punt: speren en dolken. Gaat tussen ringen en lagen door." },
-  stomp: { naam: "Stomp", kort: "Stomp", uitleg: "Slaan: knotsen, hamers, vuisten. Gaat door ijzer heen; dik gewatteerd vangt het op." },
+  stomp: { naam: "Stomp", kort: "Stomp", uitleg: "Slaan: knotsen, hamers, vuisten. Gaat door metaal heen; dik gewatteerd vangt het op." },
   vuur: { naam: "Vuur", kort: "Vuur", bijzonder: true, uitleg: "Vlammen: van draken en ander ongedierte. Metaal houdt het nauwelijks tegen, dik vel en wol een beetje." },
 };
 
@@ -24,6 +24,15 @@ export const SOORTEN = {
 // krit: kans op een kritieke treffer, verdoof: kans dat de ander een beurt overslaat
 export const WAPENS = {
   geen: { naam: "Vuisten", cat: "vuist", schade: [2, 4], bereik: 1, soort: "steek", delen: { stomp: 1 }, door: 0, breek: 0.4, schild: 0, krit: 0.03, verdoof: 0.04 },
+  // het woud: hout met steen (spel/figuur/stenen.js)
+  steenspeer: { naam: "Steenspeer", cat: "speer", schade: [6, 10], bereik: 2, soort: "steek", delen: { doorboor: 0.9, stomp: 0.1 }, door: 0.05, breek: 0.8, schild: 0, krit: 0.04, verdoof: 0.02 },
+  everspies: { naam: "Everspies", cat: "speer", schade: [6, 11], bereik: 2, soort: "steek", delen: { doorboor: 0.9, stomp: 0.1 }, door: 0.1, breek: 1, schild: 0, krit: 0.05, verdoof: 0.03 },
+  steenmes: { naam: "Vuurstenen mes", cat: "zwaard", schade: [7, 12], bereik: 1, soort: "steek", delen: { snij: 1 }, door: 0.2, breek: 0.6, schild: 0, krit: 0.1, verdoof: 0.01 },
+  knuppel: { naam: "Knuppel", cat: "knots", schade: [6, 9], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.05, breek: 1.8, schild: 0.3, krit: 0.04, verdoof: 0.1 },
+  steenknots: { naam: "Steenknots", cat: "knots", schade: [5, 10], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.1, breek: 2.2, schild: 0.35, krit: 0.04, verdoof: 0.1 },
+  keihamer: { naam: "Keihamer", cat: "knots", schade: [6, 11], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.15, breek: 2.5, schild: 0.4, krit: 0.04, verdoof: 0.14 },
+  steenbijl: { naam: "Stenen bijl", cat: "bijl", schade: [7, 12], bereik: 1, soort: "slag", delen: { snij: 0.6, stomp: 0.4 }, door: 0.1, breek: 1.3, schild: 0.3, krit: 0.06, verdoof: 0.06 },
+  // metaal (de stof op de look zegt welk: koper, brons, ijzer …)
   framea: { naam: "Framea", cat: "speer", schade: [6, 10], bereik: 2, soort: "steek", delen: { doorboor: 0.9, stomp: 0.1 }, door: 0.05, breek: 0.8, schild: 0, krit: 0.04, verdoof: 0.02 },
   ever: { naam: "Everspeer", cat: "speer", schade: [6, 11], bereik: 2, soort: "steek", delen: { doorboor: 0.9, stomp: 0.1 }, door: 0.1, breek: 1, schild: 0, krit: 0.05, verdoof: 0.03 },
   hasta: { naam: "Hasta", cat: "speer", schade: [7, 11], bereik: 2, soort: "steek", delen: { doorboor: 0.9, stomp: 0.1 }, door: 0.12, breek: 0.8, schild: 0.05, krit: 0.05, verdoof: 0.02 },

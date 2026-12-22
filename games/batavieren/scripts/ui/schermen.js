@@ -13,6 +13,7 @@ export const SCHERMEN = {
   "kamp-lang": [KAMP + LANG],
   "kamp-woud": ["?demo&woud=2&kamp=woud"],
   herinnering: ["?demo&woud=2&kamp=woud&vergeten"],
+  "herinnering-goud": ["?demo=2&kamp=noviomagus&vergeten", "1"],
   training: [KAMP, "t"],
   respec: [`${KAMP}&sterk`, "t", "klik:.stapknop:not(.plus):enabled"],
   raids: [KAMP, "b"],

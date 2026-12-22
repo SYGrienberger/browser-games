@@ -1,10 +1,10 @@
 // Een hele reeks spullen voor één gebied: 27 stuks (4 soorten wapens, helm, borst, armen, benen en
 // schild, elk in drie varianten: A gebalanceerd, B zwaar, C specialist). In data/items.js:
 //
-//   ...reeks({ gebied: "venen", T: 3, stof: "veen", prijs: 260, eis: 5 })
+//   ...reeks({ gebied: "castellum", T: 3, prijs: 260, eis: 5 })
 //
 //   T      de tier van het gebied (1, 2, 3 …): bepaalt de getallen, met het balansmodel (spel/balans.js)
-//   stof   hoe het eruitziet (data/stoffen.js), op de modellen die er al zijn
+//   stof   hoe het eruitziet (data/stoffen.js), op de modellen die er al zijn; standaard die van de trap (data/spullen.js)
 //   prijs  de middelste prijs; varianten en soorten zitten daar omheen
 //   eis    zoveel punten in aanval, verdediging of pantserdracht
 //   anders { "zwaard-B": { naam, tekst, look, … } } wat je voor één stuk zelf wilt zeggen
@@ -12,7 +12,7 @@
 // De namen komen uit data/spullen.js (een rij per gebied). De getallen zijn een beginpunt: daarna
 // `npm run balans`, zoals bij elk item. Afstandswapens (SPULLEN.afstand) doen nog niet mee: het
 // gevecht kan nog niet schieten.
-import { SPULLEN } from "../spullen.js";
+import { SPULLEN, TRAP } from "../spullen.js";
 import { wapenVan, pantserVan, schildVan } from "../../spel/balans.js";
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -43,7 +43,7 @@ export function pantserWaarden(plek, v, T, naam) {
   return { naam, plek: plek === "borst" ? "pantser" : plek, dekt: { ...DEKT[plek] }, weer: { ...delen(P.b), vuur: v === "C" ? 0.15 : 0.05 }, houdt: Math.round(P.S * HOUDT) };
 }
 
-export function reeks({ gebied, T, stof, prijs, eis = 0, anders = {} }) {
+export function reeks({ gebied, T, stof = TRAP[T - 1]?.stof, prijs, eis = 0, anders = {} }) {
   const uit = [];
   for (const [soort, [slot, tab, maal, stat]] of Object.entries(SOORT)) {
     const namen = SPULLEN[soort][T - 1];
