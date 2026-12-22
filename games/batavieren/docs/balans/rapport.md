@@ -124,7 +124,7 @@ Zwaard A + leer tegen hetzelfde, met een tier hoger (beter spul) of 10 levels ho
 
 ## 6. Spullen in het spel (echte motor)
 
-Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een leren basisuitrusting (leer, kap, armstukken, beenkappen); alleen dat ene slot verschilt. Winstkans tegen 4 vaste tegenstanders. Regels: duurder mag hooguit 5% zwakker zijn dan 20+ sestertii goedkoper in hetzelfde slot, en niets wint gemiddeld meer dan 62%.
+Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een leren basisuitrusting (leer, kap, armstukken, beenkappen); alleen dat ene slot verschilt. Winstkans tegen 4 vaste tegenstanders. Regels: duurder mag hooguit 5% zwakker zijn dan 20+ sestertii goedkoper in hetzelfde slot, en niets uit gebied 1 en 2 wint gemiddeld meer dan 62%. De tegenstanders dragen spullen uit gebied 1 en 2; wat later te koop is, mag per gebied 7% vaker winnen, en de wapens van een gebied winnen gemiddeld minstens 3% vaker dan die van het vorige.
 
 ### Wapen
 
@@ -145,6 +145,18 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Bronzen pilum | 190 | 75% | 65% | 55% | 40% | **59%** |
 | Bronzen vleugelknots | 210 | 69% | 59% | 57% | 48% | **58%** |
 | Bronzen spatha | 230 | 75% | 71% | 61% | 41% | **62%** |
+| Zwaar pilum | 245 | 73% | 81% | 57% | 50% | **65%** |
+| Soldatendolk | 245 | 74% | 65% | 51% | 34% | **56%** |
+| Spijkerknots | 245 | 72% | 62% | 60% | 51% | **61%** |
+| Werpbijl | 245 | 73% | 67% | 63% | 39% | **61%** |
+| Legioenshasta | 260 | 75% | 84% | 56% | 51% | **66%** |
+| Legioensgladius | 260 | 77% | 69% | 58% | 44% | **62%** |
+| IJzeren knots | 260 | 72% | 62% | 62% | 52% | **62%** |
+| Pioniersbijl | 260 | 72% | 66% | 63% | 35% | **59%** |
+| Hulpspeer | 300 | 76% | 83% | 62% | 53% | **68%** |
+| Cavaleriespatha | 300 | 76% | 72% | 59% | 44% | **63%** |
+| Belegeringshamer | 300 | 74% | 69% | 68% | 54% | **66%** |
+| Legioensdolabra | 300 | 74% | 72% | 66% | 47% | **64%** |
 
 ### Pantser
 
@@ -156,6 +168,9 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Bronzen maliën | 160 | 70% | 56% | 40% | 25% | **48%** |
 | Schubbenpantser | 210 | 68% | 57% | 45% | 21% | **48%** |
 | Bronzen lorica | 260 | 66% | 57% | 50% | 25% | **49%** |
+| Thoracomachus | 295 | 69% | 71% | 52% | 33% | **56%** |
+| Hulpmaliën | 310 | 78% | 62% | 49% | 33% | **55%** |
+| IJzeren lorica | 360 | 74% | 63% | 51% | 34% | **55%** |
 
 ### Helm
 
@@ -166,6 +181,9 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Koperen helm | 90 | 65% | 59% | 38% | 26% | **47%** |
 | Wolfskop | 120 | 65% | 58% | 40% | 24% | **47%** |
 | Bronzen galea | 150 | 69% | 60% | 40% | 28% | **49%** |
+| Gevoerde kap | 175 | 69% | 63% | 39% | 30% | **50%** |
+| Hulpshelm | 180 | 69% | 61% | 39% | 30% | **50%** |
+| Legioensgalea | 210 | 72% | 63% | 44% | 31% | **52%** |
 
 ### Armen
 
@@ -174,6 +192,9 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Blote armen | 0 | 53% | 68% | 46% | 26% | **48%** |
 | Leren armstukken | 30 | 65% | 60% | 37% | 26% | **47%** |
 | Koperen manica | 95 | 68% | 60% | 38% | 27% | **48%** |
+| Gevoerde mouwen | 125 | 66% | 60% | 37% | 26% | **47%** |
+| Leren manica | 130 | 67% | 59% | 37% | 26% | **47%** |
+| Legioensmanica | 150 | 69% | 60% | 38% | 27% | **48%** |
 
 ### Benen
 
@@ -182,6 +203,9 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Blote schenen | 0 | 55% | 63% | 41% | 25% | **46%** |
 | Leren beenkappen | 30 | 65% | 60% | 37% | 26% | **47%** |
 | Bronzen ocreae | 100 | 67% | 59% | 37% | 34% | **49%** |
+| Gevoerde broek | 125 | 63% | 63% | 37% | 31% | **48%** |
+| Leren ocreae | 130 | 65% | 61% | 37% | 33% | **49%** |
+| Legioensocreae | 150 | 69% | 63% | 37% | 33% | **50%** |
 
 ### Schild
 
@@ -191,6 +215,9 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Rond schild | 0 | 65% | 60% | 37% | 26% | **47%** |
 | Parma | 70 | 62% | 65% | 49% | 32% | **52%** |
 | Scutum | 120 | 70% | 70% | 53% | 38% | **58%** |
+| Ruiterparma | 175 | 71% | 66% | 45% | 37% | **55%** |
+| Hulpclipeus | 180 | 67% | 67% | 49% | 33% | **54%** |
+| Legioensscutum | 210 | 73% | 71% | 56% | 40% | **60%** |
 
 ### Pantser tegen zwaard of knots
 

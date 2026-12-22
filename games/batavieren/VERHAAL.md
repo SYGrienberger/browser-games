@@ -1,6 +1,6 @@
 # Batavieren: verhaallijn en script
 
-Laatst bijgewerkt: 22 december 2026. Dit is een ontwerpdocument: van de code in `src/` volgen gebied 1 en 2 het al (zie [hoofdstuk 9](#9-gevolgen-voor-de-code)).
+Laatst bijgewerkt: 22 december 2026. Dit is een ontwerpdocument: van de code in `src/` volgen gebied 1, 2 en 3 het al (zie [hoofdstuk 9](#9-gevolgen-voor-de-code)).
 
 **Inhoud**
 
@@ -185,7 +185,7 @@ Vanaf Castellum (gebied 3) heb je drie vaste makkers. Zij vechten met je mee teg
 
 ## 6. De tien gebieden
 
-Gebied 1 en 2 zitten al in het spel, gebied 3 tot en met 7 staan al op de kaart, en gebied 8 tot en met 10 zijn nieuw.
+Gebied 1, 2 en 3 zitten in het spel. Gebied 4 tot en met 10 staan op de kaart, nog dicht.
 
 Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt uit eerdere gebieden. Achter een keuze staat naar welke kant de meter schuift: (Germaan +) of (Romein +).
 
@@ -243,7 +243,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 - **Marcus Varro** spuugt op je volk. Verneder je hem na het gevecht voor het publiek (Germaan +) of toon je respect (Romein +)? Dat bepaalt hoe hij je bij het leger ontvangt.
   - *Respect:* hij vertrouwt je in het brandende dorp. Een vroege Romeinse keuze maakt daar een Germaanse keuze makkelijker.
 
-**Einde van het gebied.** Bataven moeten weer dienen voor Rome. Na Ursus komt Marcus Varro het zand in, de centurio van wie jij in de arena won. Wat hij zegt, hangt af van je keuze bij hem. Hij roept je op voor het leger: je spullen blijven hier, in Castellum krijg je ijzer.
+**Einde van het gebied.** Bataven moeten weer dienen voor Rome. Na Ursus komt Marcus Varro het zand in, de centurio van wie jij in de arena won. Wat hij zegt, hangt af van je keuze bij hem. Hij roept je op voor het leger: in Castellum draag je ijzer, en dat betaal je zelf.
 
 ### Gebied 3: Castellum
 
@@ -509,13 +509,16 @@ De hoofdgod van de Bataven; zijn tempel stond bij Empel en is echt opgegraven. D
 
 ## 8. Zijmissies
 
-Kort en grappig, met personages die je al kent. Eén missie per gebied, met een wapen of geld als beloning.
+Kort en grappig, met personages die je al kent. Eén of twee missies per gebied, met een wapen of geld als beloning. In sommige gebieden ligt een legendarisch wapen verstopt achter een missie die je pas ziet als je een andere hebt gedaan.
 
 | Gebied | Missie | Idee |
 | --- | --- | --- |
+| 1 | Rovers in de nacht | Bestond al: rovers en hun beer overvallen reizigers |
 | 1 | De tuniek van Hrodulf | Kale Hrodulf heeft het koud. Gaf je hem zijn lompen terug, dan wil hij een betere tuniek; liet je hem naakt lopen, dan wil hij wraak, en die is vooral sneu |
-| 2 | De gokschuld van Gaius | Schuldeisers zitten achter Gaius Ferox aan. Je vecht tegen twee knokploegen of betaalt zijn schuld af |
-| 3 | Het zwaard van Decimus | Het oude zwaard van Decimus ligt tussen de gestolen wapens. Je haalt het terug voordat iemand vragen stelt. Het spoor leidt naar Servius Bruto, maar dat is een vals spoor: je vindt het zwaard, niet wie het daar neerlegde. Speelt vóór de ontknoping rond de wapendief |
+| 2 | De gokschuld van Gaius | Schuldeisers zitten achter Gaius Ferox aan. Je vecht naast hem tegen twee knokploegen |
+| 2 | De draak van de Veluwe | Bestond al, met de draak zoals hij was. Nidhögg in gebied 8 is een andere, veel grotere draak |
+| 3 | Het zwaard van Decimus | Het oude zwaard van Decimus ligt tussen de gestolen wapens. Je haalt het terug voordat iemand vragen stelt. Het spoor leidt naar Servius Bruto, maar dat is een vals spoor: je vindt het zwaard, niet wie het daar neerlegde. Het zwaard ligt bij de stal, met een oud wachtrooster in de schede |
+| 3 | De laatste wacht (verstopt) | Eén naam op dat rooster is nooit afgestreept. Vergeten Vitus staat al een jaar op wacht bij een afgebrande toren. Los hem af en je krijgt zijn legendarische zwaard |
 | 4 | De koe van Hemmo | De koe van Oude Hemmo is het veen in gelopen, achter de dwaallichtjes aan |
 | 5 | Geen | Het brandende dorp is er te serieus voor |
 | 6 | Snoet is weg | Tjallings zeehond is ontsnapt en bijt nu Romeinse soldaten |
@@ -528,23 +531,26 @@ Kort en grappig, met personages die je al kent. Eén missie per gebied, met een 
 
 **Gedaan: gebied 1.** De keuze na elk van de vier gevechten (`src/data/keuzes.js`), de meter en de bijnaam volgens de meter (`src/spel/keuzes.js`), de naam en eerste zin van Aulus Crispus, en het dorpje. Alle regels zijn ingesproken en elk gevecht heeft zijn eigen achtergrond. Bij een keuze zie je de meter en op elke knop welke kant hij op gaat. Wie het woud al had uitgespeeld, krijgt de keuzes alsnog in het kamp.
 
-**Nog niet van gebied 1:** de zijmissie van Hrodulf en de bijnamen voor een daad (die kunnen pas vanaf gebied 4).
+**Nog niet van gebied 1:** de bijnamen voor een daad (die kunnen pas vanaf gebied 4).
 
-**Gedaan: gebied 2.** De keuzes bij Titus, Gaius en Marcus Varro, de man in het publiek na je eerste gevecht, en Varro die je na Ursus oproept. **Nog niet:** de stemmen van de nieuwe regels (`scripts/nog-inspreken.json`), de zijmissie van Gaius, en wat de keuzes later doen (vanaf gebied 3).
+**Gedaan: gebied 2.** De keuzes bij Titus, Gaius en Marcus Varro, de man in het publiek na je eerste gevecht, en Varro die je na Ursus oproept. Alle regels zijn ingesproken. Titus en Varro kennen je keuzes in Castellum.
 
-**Gedaan: wapens en pantser van gebied 1 en 2.** Hout en steen in het woud, koper en brons in Noviomagus. Van gebied 3 tot en met 10 staan de namen en het materiaal klaar in `src/data/spullen.js`.
+**Gedaan: gebied 3.** De vier vechters, de drie makkers (`src/data/makkers.js`), de dief, Odo in de nacht voor de eed, en de eed zelf (`src/data/gebied/castellum.js`, `src/data/verhaal/castellum.js`). Alles is ingesproken en elke plek heeft een eigen achtergrond. **Nog niet:** de kampvuurgesprekken en de mening van je makkers.
 
-**Wat er al in het spel zit:** de proloog (wakker worden zonder kleren), het woud met 4 vechters, de arena van Noviomagus met 4 vechters en de draak als missie.
+**Gedaan: de zijmissies van gebied 1, 2 en 3** (`src/data/missies/`).
+
+**Gedaan: wapens en pantser van gebied 1, 2 en 3.** Hout en steen in het woud, koper en brons in Noviomagus, legerijzer in Castellum. Van gebied 4 tot en met 10 staan de namen en het materiaal klaar in `src/data/spullen.js`.
+
+**Wat er al in het spel zit:** de proloog (wakker worden zonder kleren), het woud met 4 vechters, de arena van Noviomagus met 4 vechters, het legerkamp Castellum met 4 vechters, en de zijmissies uit hoofdstuk 8.
 
 **Hoe je door het verhaal reist.** Elk gebied heeft een eigen kaart; je loopt van plek naar plek en leest daar het verhaal voordat je kiest: vechten of weglopen. Een nieuw verhaalgevecht heeft dus ook een plek nodig (`src/data/plaatsen.js`). Zie [de tocht](docs/tocht.md).
 
 **Wat er verandert**
 
-- **De draak.** De missie “De draak van de Veluwe” in `src/data/missies.js` gaat eruit. Nidhögg (`src/data/monsters.js`) komt terug als baas van gebied 8 en daarna als raid 3.
-- **Missies.** “Rovers in de nacht” en “Twee tegen twee” in `src/data/missies.js` worden vervangen door de zijmissies uit hoofdstuk 8.
+- **Nidhögg** (`spel/raidbazen/`) wordt de baas van gebied 8 en daarna raid 3. De draak van de Veluwe blijft een zijmissie van Noviomagus.
 - **Raids** verschijnen pas in het menu als ze zijn vrijgespeeld.
 
 **Waar je rekening mee houdt**
 
-- **Stemopnames.** Alle verteltekst staat in `src/data/verhaal.js` en is ingesproken. Een nieuwe of gewijzigde regel heeft een nieuwe opname nodig. Daarom roept Brinno “Zoon van Hartwig!” en niet de naam die de speler kiest in de karaktermaker (`src/schermen/maker.js`; je speelt altijd een man).
+- **Stemopnames.** Alle verteltekst staat in `src/data/verhaal.js` en `src/data/verhaal/` en is ingesproken. Een nieuwe of gewijzigde regel heeft een nieuwe opname nodig. Daarom roept Brinno “Zoon van Hartwig!” en niet de naam die de speler kiest in de karaktermaker (`src/schermen/maker.js`; je speelt altijd een man).
 - **Wat je kunt hergebruiken.** Betoveringen (`src/spel/mods.js`), gevechten met bondgenoten en de basis voor raids (`src/spel/naspel.js`) bestaan al. De publieksmeter (-100 tot +100) en `vlaggen.js` passen bij de meter Germaan en Romein en de losse keuzes.

@@ -32,6 +32,7 @@ export const MODS = {
   vlug: { naam: "Vlug", op: ["wapen", "schoenen", "benen", "sieraad"], gewicht: 0.6, rol: () => ({ kracht: 1 }), tekst: (m) => `+${m.kracht} behendigheid`, pas: erbij("beh") },
   adem: { naam: "Lange adem", op: ["schoenen", "mantel", "benen", "sieraad"], rol: tussen(2, 6), tekst: (m) => `+${m.kracht} uithouding`, pas: erbij("sta") },
   ontzag: { naam: "Ontzagwekkend", op: ["helm", "mantel", "sieraad", "schild"], gewicht: 0.7, rol: tussen(1, 2), tekst: (m) => `+${m.kracht} charisma`, pas: erbij("charisma") },
+  opjepost: { naam: "Op je post", tekst: () => "heb je minder dan de helft van je leven, dan geeft elke treffer je er 2 terug", bijRaak: ({ ik }) => { if (ik.hp < ik.maxHp / 2) ik.hp += 2; } },
   dorst: { naam: "Bloeddorst", op: ["wapen"], gewicht: 0.3, tekst: () => "elke treffer geeft je 1 leven", bijRaak: ({ ik }) => { ik.hp = Math.min(ik.maxHp, ik.hp + 1); } },
   gehard: { naam: "Gehard", op: LIJF, rol: tussen(1, 3), tekst: (m) => `${m.kracht * 10}% steviger`, pas: (w, m) => { if (w.pantser?.houdt) w.pantser.houdt = Math.round(w.pantser.houdt * (1 + m.kracht / 10)); } },
   taai: { naam: "Taai", op: [...LIJF, "schild", "mantel", "sieraad", "schoenen"], rol: tussen(1, 4), tekst: (m) => `+${m.kracht} leven`, pas: erbij("hp") },

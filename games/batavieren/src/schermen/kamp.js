@@ -3,7 +3,7 @@
 // de oefenpop. Vechten doe je niet hier maar op pad (schermen/gebied.js); alleen raids beginnen hier.
 // Elk gebied heeft zijn eigen kamp (gebied.kamp: achtergrond, plek van de bordjes, naam).
 import { app, vulMet } from "../kern/dom.js";
-import { registreer, ga, bijVertrek } from "../kern/schermen.js";
+import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen, wisselLook, GROND } from "../kern/podium.js";
 import { levelNu, vrijePunten } from "../spel/level.js";
@@ -32,7 +32,7 @@ import { bijnaam } from "../spel/keuzes.js";
 // Je bent alleen in het kamp waar je tocht nu is; ben je ergens anders, dan kom je op de kaart. deel: open meteen dit paneel.
 registreer("kamp", (_gebied = null, deel = null) => {
   if (!inKamp(save)) return gaVerder();
-  const G = GEBIED[save.tocht.gebied], K = G.kamp;
+  const G = GEBIED[save.tocht.gebied], K = G.kamp, actief = hier();
   const { wrap, stage, scherm, ui } = podium(K.bg);
   S.sfeer(K.sfeer);
   const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop];
@@ -126,9 +126,9 @@ registreer("kamp", (_gebied = null, deel = null) => {
   // de eerste keer hier: het gebied vertelt hoe je aankomt (gebied.aankomst), daarna het kamp
   save.gezien ??= {};
   const bericht = pakBericht();
-  if (G.aankomst && !save.gezien[G.id]) aankomst({ G, stage, scherm, ui, f, figs, borden });
+  if (G.aankomst && !save.gezien[G.id]) herinner(scherm, tekenKop, () => actief() && aankomst({ G, stage, scherm, ui, f, figs, borden }));   // eerst wat hij nog van je moet weten
   else if (bericht) { const L = menukaart(scherm, "WAKKER", uitlegregel(bericht.tekst), uitlegregel(doodTekst(bericht.dood)), menuknoppen(knop("Sta op", () => L.sluit(), { hoofd: true, toets: "enter" }))); }
-  else herinner(scherm, G.id, tekenKop);
+  else herinner(scherm, tekenKop);
   // de tips van het kamp (data/lessen.js), wat nu het meest helpt eerst
   const { hp, max } = levenNu(save), wond = hp < max, bed = heeftBed(save), knopje = (t) => metToets(scherm, t);
   if (G.aankomst && !save.gezien[G.id]) return;

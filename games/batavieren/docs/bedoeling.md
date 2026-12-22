@@ -66,13 +66,13 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 
 | | |
 |---|---|
-| Speelbaar | Gebied 1 (Het Woud) en 2 (Noviomagus) |
-| Op de kaart, nog dicht | Gebied 3 tot en met 10; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
+| Speelbaar | Gebied 1 (Het Woud), 2 (Noviomagus) en 3 (Castellum) |
+| Op de kaart, nog dicht | Gebied 4 tot en met 10; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
 | Verhaal per gebied | Drie uitdagers en een baas, met een keuze erna (niet na de baas van Noviomagus). Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
 | Verder op elke kaart | Vrij spel, overleven en een of twee missies |
 | In elk kamp | Winkels, training, bed en drankjes, stropop, kisten, vrienden en je clan |
 | Samen | Raids (vanaf je eerste overwinning in Noviomagus), tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
-| Nog niet | Het restaurant, de vier [raidbazen](raidbazen.md) van het verhaal, en de stemmen van een deel van gebied 2 |
+| Nog niet | Het restaurant, de vier [raidbazen](raidbazen.md) van het verhaal en de kampvuurgesprekken |
 
 ## Verder lezen
 
@@ -80,6 +80,6 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 - Hoe een nieuwe speler het leert: [De tutorial](tutorial.md)
 - Het gevecht zelf: [Gevecht](gevecht.md)
 - Sterker worden: [Progressie](progressie.md) en [Uitrusting](uitrusting.md)
-- Het verhaal, en wat er in gebied 3 tot en met 10 komt: [VERHAAL.md](../VERHAAL.md)
+- Het verhaal, en wat er in gebied 4 tot en met 10 komt: [VERHAAL.md](../VERHAAL.md)
 - Clans, chat en oorlogen: [Server](server.md#clans)
 - Zelf iets maken: [Toevoegen](toevoegen.md)

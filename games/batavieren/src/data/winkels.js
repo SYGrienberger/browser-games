@@ -10,6 +10,8 @@
 //   dag (2)          als je weggaat
 // Wat een winkel verkoopt staat bij de items zelf (data/items.js, veld "waar").
 
+import { LEGERVERKOPERS } from "./verkopers/castellum.js";
+
 export const VERKOPERS = {
   brand: {
     naam: "Brand de Smid", stem: "Mike",
@@ -59,6 +61,7 @@ export const VERKOPERS = {
     duur: ["Dat kun je niet betalen, schat. Win eerst nog een paar gevechten.", "Mooi idee, maar je beurs denkt er anders over."],
     dag: ["Vale! En laat je niet in je nieuwe kleren steken.", "Kom snel terug. Ik leg iets voor je opzij."],
   },
+  ...LEGERVERKOPERS,
 };
 
 // Per gebied: welke winkels er zijn, met interieur, verkoper en de toonbank. De toonbank is een
@@ -74,6 +77,11 @@ export const WINKELS = {
     smid: { soort: "smid", bord: "WAPENSMID", titel: "ARMAMENTARIUM", verkoper: "fabricius", bg: "/bg/winkel/stadsmid.webp", toonbank: [272, 173, 272, 74], npc: [407, 246, 0.86] },
     kleermaker: { soort: "kleermaker", bord: "KLEERMAAKSTER", titel: "TABERNA VESTIARIA", verkoper: "livia", bg: "/bg/winkel/stadkleer.webp", toonbank: [268, 154, 340, 86], npc: [437, 240, 0.84] },
     restaurant: { bord: "TAVERNE", titel: "DE TAVERNE", dicht: "De taverne is nog dicht. Binnenkort schenken ze hier wijn." },
+  },
+  castellum: {
+    smid: { soort: "smid", bord: "WAPENMEESTER", titel: "DE WAPENKAMER", verkoper: "caldus", bg: "/bg/winkel/legersmid.webp", toonbank: [288, 163, 298, 69], npc: [437, 236, 0.86] },
+    kleermaker: { soort: "kleermaker", bord: "PLUNJE", titel: "DE KWARTIERMEESTER", verkoper: "pullus", bg: "/bg/winkel/legertent.webp", toonbank: [285, 163, 355, 78], npc: [462, 238, 0.86] },
+    restaurant: { bord: "VELDKEUKEN", titel: "DE VELDKEUKEN", dicht: "De oven is nog koud. Binnenkort is er brood. Hard brood." },
   },
 };
 

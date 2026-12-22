@@ -12,6 +12,7 @@
 //   uitkomstVan(g, id = "a")    -> { klaar, gewonnen, publiek, hp, maxHp, deel } van een afgelopen gevecht
 import woud from "./gebied/woud.regels.js";
 import noviomagus from "./gebied/noviomagus.regels.js";
+import castellum from "./gebied/castellum.regels.js";
 import { MODUS_REGELS } from "./modi/regels.js";
 import { vrijStand } from "./vrijspel.js";
 import { maakStrijder, tegenStrijder, BAAN } from "../spel/regels.js";
@@ -19,7 +20,7 @@ import { vechtwaarden, heelAan } from "../spel/winkel.js";
 import { blijvend, hpVan, sterf } from "../spel/tocht.js";
 import { plaatsBij } from "./plaatsen.js";
 
-export const REGELS = { woud, noviomagus };
+export const REGELS = { woud, noviomagus, castellum };
 
 // Het verste gebied waar je bent.
 export const versteGebied = (save) => Object.values(REGELS).filter((G) => G.open(save)).at(-1);

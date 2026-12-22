@@ -8,7 +8,8 @@
 |---|---|
 | 1 · Woud | `gebied/woud.js` (eerste gevecht en baas), `woud.regels.js`; de proloog zelf is `schermen/proloog.js` |
 | 2 · Noviomagus | `gebied/noviomagus.js` (de aankomst, de arena en de oproep van Varro), `noviomagus.regels.js` |
-| 3 en verder | nog alleen op de kaart: `later: true` in `data/kaart.js` |
+| 3 · Castellum | `gebied/castellum.js` (aankomst, de dief, Odo, de eed), `castellum.regels.js`; vechters in `data/verhaal/castellum.js`, je makkers in `data/makkers.js`, verkopers in `data/verkopers/castellum.js` |
+| 4 en verder | nog alleen op de kaart: `later: true` in `data/kaart.js` |
 
 Gedeelde stukken (na-regels, vrij spel) staan in `gebied/gemeen.js`, wat er na een gevecht komt (verder, doodgaan) in `gebied/afloop.js`; beloningen in `gebied/beloning.js`.
 
@@ -16,13 +17,28 @@ Gedeelde stukken (na-regels, vrij spel) staan in `gebied/gemeen.js`, wat er na e
 - **Kamp**: elk gebied heeft er een (`gebied.kamp`: achtergrond, bordjes, naam). `ga("kamp")` werkt alleen als je tocht in een kamp is; anders kom je op de kaart. Je vindt er rusten, de oefenpop (`modi/stropop`), training, winkels, kisten, raids, vrienden en je clan. Vechten voor het verhaal doe je op pad. Staand staan winkels en training ook als tegels onder het beeld (`.plekken`).
 - **Aankomst**: `aankomst(ctx)` in het gebied; `kamp.js` speelt hem één keer af (`save.gezien`).
 
+### Achtergronden maken
+
+Gemaakt met een beeldmodel (gpt-image-2.5-sunburst, 16:9, hoge kwaliteit) en als webp bewaard. Houd bij een nieuwe dezelfde opdracht aan, anders passen ze niet bij elkaar:
+
+- **Altijd:** "16-bit pixel art (SNES era), crisp hard pixel edges, limited palette of about 32 colours, no anti-aliasing. Warm, detailed pixel-art style, Germania Inferior, year 70 AD. No people, no text, no letters, no numerals, no UI."
+- **Gevecht en kamp:** "Background for a side-view 2D fighting game, seen straight from the side like a stage. The bottom 36% of the image is an empty, flat strip of ground running edge to edge, with nothing standing on it." In een kamp staan de smidse, stropop, keuken en kleding van links naar rechts op 16, 48, 66 en 86%.
+- **Winkel:** onderste 31% leeg, toonbank tussen 45 en 91% van de breedte, bovenkant op 46% en voet op 65% van de hoogte.
+- **Gebiedskaart:** "Top-down oblique (bird's-eye, about 60 degrees) area map", met zichtbare wegen; daarna zet je de plekken op die wegen (`data/plaatsen.js`).
+
+De beelden voor gebied 4 tot en met 10 liggen al klaar in `public/bg/`.
+
+### Stemmen maken
+
+De stemmen komen van ElevenLabs. Neem per stem alle nieuwe regels in één keer op, met een pauze ertussen, en knip ze daarna los: zo klinkt iemand overal hetzelfde. Bewaar als mono mp3 van 64 kbit/s en luister of schrijf na of elke regel heel is.
+
 ## Je tocht
 
 De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md](tocht.md).
 
 ## Verhaal
 
-- Elk gebied heeft vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`), elk met een eigen `stem`, een `intro` en `na`.
+- Elk gebied heeft vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`; vanaf gebied 3 `data/verhaal/<gebied>.js`), elk met een eigen `stem`, een `intro` en `na`.
 - Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. Nieuwe tekst die nog nagelezen moet worden, staat in `scripts/nog-inspreken.json` (`{ stem, tekst }`). `check.js verhaal` controleert dat elke regel een opname heeft of daarin staat.
 - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug. `monsters.js`: monsters en bazen die geen mens zijn (Nidhögg).
 
@@ -45,7 +61,7 @@ Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je
 
 | Modus | Waar |
 |---|---|
-| Missies | `data/missies.js`: eenmalig, op een plek op de kaart |
+| Missies | `data/missies/<gebied>.js`: eenmalig, op een plek op de kaart; met `open` kun je er een verstoppen achter een andere |
 | Hinderlaag, stropop | `modi/hinderlaag`, `modi/stropop`: onderweg en in het kamp |
 | Overleven | `modi/golven.js` maakt de golven (puur, getest) |
 | Raids en tweegevechten | `data/raids.js`; zie [server.md](server.md#raids) |

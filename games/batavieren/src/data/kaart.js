@@ -9,7 +9,7 @@ export const KAART = { bg: "/bg/wereld.webp", breed: 1280, hoog: 720 };
 export const PLEKKEN = {
   woud: { naam: "Het Woud", gebied: 1, x: 200, y: 568, tekst: "Oeroude eiken, stropers en de struikrovers van Gerulf Wolfshoofd. Aan de rivier ligt een dorpje." },
   noviomagus: { naam: "Noviomagus", gebied: 2, x: 440, y: 365, tekst: "De Romeinse stad aan de Waal. Je kampeert op de markt, vlak bij de arena waar het publiek om bloed roept." },
-  castellum: { naam: "Castellum", gebied: 3, x: 722, y: 268, tekst: "Een legerkamp van het Tiende Legioen. Hier trainen de beste Romeinse soldaten.", later: true },
+  castellum: { naam: "Castellum", gebied: 3, x: 722, y: 268, tekst: "Een legerkamp van het Tiende Legioen. Hier trainen de beste Romeinse soldaten. En nu jij." },
   venen: { naam: "De Venen", gebied: 4, x: 582, y: 155, tekst: "Mistig veen vol dwaallichten, smokkelaars en verdwenen reizigers.", later: true },
   dorp: { naam: "Het brandende dorp", gebied: 5, x: 640, y: 622, tekst: "Boven de boerderijen hangt rook. Je bent hier eerder geweest, maar wanneer?", later: true },
   kust: { naam: "De Kust", gebied: 6, x: 105, y: 272, tekst: "Duinen, wadden en Friese zeerovers die alles roven wat drijft.", later: true },

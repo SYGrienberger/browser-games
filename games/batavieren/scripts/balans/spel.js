@@ -8,6 +8,7 @@ import { kiesActie } from "../../src/spel/ai.js";
 import { ITEMS, vulAan, vechtwaarden } from "../../src/spel/winkel.js";
 import { geef } from "../../src/spel/inventaris.js";
 import { STAT_IDS } from "../../src/spel/level.js";
+import { PLEKKEN } from "../../src/data/kaart.js";
 import { BEKEND } from "./bekend.js";
 
 export const SLOTS = ["wapen", "pantser", "helm", "armen", "benen", "schild"];
@@ -22,11 +23,16 @@ export const TEGEN = {                         // de vaste groep: licht, gewatte
 export const REGELS = {
   marge: 0.05,        // duurder mag hooguit 5 procentpunt zwakker zijn dan goedkoper (ruis)
   prijsVerschil: 20,  // pas vergelijken als het prijsverschil minstens zoveel is
-  max: 0.62,          // geen enkel item wint gemiddeld vaker dan dit: te sterk
+  max: 0.62,          // geen enkel item uit gebied 1 en 2 wint gemiddeld vaker dan dit: te sterk
+  perGebied: 0.07,    // de vaste groep draagt spullen uit gebied 1 en 2: wat later te koop is, mag per gebied zoveel vaker winnen
+  stap: 0.03,         // de wapens van een gebied winnen gemiddeld minstens zoveel vaker dan die van het vorige
   telt: 0.08,         // elke pantserset wint gemiddeld minstens zoveel vaker dan geen pantser
   counter: 0.1,       // metaal: voordeel tegen zwaarden − voordeel tegen knotsen
   wambuis: 0.05,      // gewatteerd tegenover leer: beter tegen knotsen, slechter tegen zwaarden (samen)
 };
+// Het gebied (nummer) waar een item voor het eerst te koop is, en hoe vaak het dan hooguit mag winnen.
+const tierVan = (it) => Math.min(...it.waar.map((g) => PLEKKEN[g].gebied));
+export const maxVoor = (T) => REGELS.max + Math.max(0, T - 2) * REGELS.perGebied;
 // De driehoek: een drager (hasta + een volle set) tegen alleen een zwaard of alleen een knots.
 export const AANVALLERS = { zwaard: ["seax", "gladius"], knots: ["knots", "hamer"] };
 export const SETS = {
@@ -63,16 +69,19 @@ export function rekenSpel(n = 200) {
   for (const slot of SLOTS) for (const it of ITEMS.filter((i) => i.slot === slot && !i.buit)) {
     const me = waardenMet({ ...BASIS, [slot]: it.id });
     const tegen = groep.map((t, j) => winst(me, t, n, 7 + j));
-    items.push({ id: it.id, naam: it.naam, slot, prijs: it.prijs, tegen, gem: tegen.reduce((a, b) => a + b) / tegen.length });
+    items.push({ id: it.id, naam: it.naam, slot, tier: tierVan(it), prijs: it.prijs, tegen, gem: tegen.reduce((a, b) => a + b) / tegen.length });
   }
   const fouten = [], gevonden = new Set();
   const meld = (sleutel, tekst) => { gevonden.add(sleutel); if (!BEKEND[sleutel]) fouten.push(`${tekst} (${sleutel})`); };
   const pc = (x) => `${Math.round(x * 100)}%`;
   for (const a of items) {
-    if (a.gem > REGELS.max) meld(`${a.id}>max`, `${a.naam} wint gemiddeld ${pc(a.gem)}: te sterk (max ${pc(REGELS.max)})`);
+    if (a.gem > maxVoor(a.tier)) meld(`${a.id}>max`, `${a.naam} wint gemiddeld ${pc(a.gem)}: te sterk (max ${pc(maxVoor(a.tier))} in gebied ${a.tier})`);
     for (const b of items) if (a.slot === b.slot && a.prijs >= b.prijs + REGELS.prijsVerschil && a.gem < b.gem - REGELS.marge)
       meld(`${a.id}<${b.id}`, `${a.naam} (${a.prijs}) wint ${pc(a.gem)}, minder dan ${b.naam} (${b.prijs}) met ${pc(b.gem)}`);
   }
+  // elk gebied is een stap vooruit
+  const wapens = (T) => { const l = items.filter((i) => i.slot === "wapen" && i.tier === T && i.prijs > 0); return l.length ? l.reduce((t, i) => t + i.gem, 0) / l.length : null; };
+  for (let T = 2; wapens(T) != null; T++) if (wapens(T) < wapens(T - 1) + REGELS.stap) meld(`gebied${T}<stap`, `de wapens van gebied ${T} winnen gemiddeld ${pc(wapens(T))}, die van gebied ${T - 1} ${pc(wapens(T - 1))}: geen stap vooruit`);
   // pantser telt, en de driehoek: metaal tegen zwaarden, gewatteerd tegen knotsen
   const pantser = [];
   // 4× zoveel gevechten: het gaat om verschillen van verschillen, en die schommelen anders meer dan de eis

@@ -5,6 +5,8 @@ import { PLEKKEN, route } from "../../src/data/kaart.js";
 import { faal } from "./hulp.js";
 import { WOUD, STAD, AANKOMST, PROLOOG, BOS, BAAS, STADEINDE, PUBLIEKSMAN } from "../../src/data/verhaal.js";
 import { KEUZES } from "../../src/data/keuzes.js";
+import { LEGER, AANKOMST_LEGER, GESTOLEN, DIEF, ODO, EED } from "../../src/data/verhaal/castellum.js";
+import { MAKKERS, romein, germaan } from "../../src/data/makkers.js";
 import { VERKOPERS } from "../../src/data/winkels.js";
 import { keuzeBij, metMeter, gemist, meter, bijnaam } from "../../src/spel/keuzes.js";
 import { handel, Nee } from "../../src/spel/handelingen.js";
@@ -17,7 +19,7 @@ for (const id of [...ids, ...later]) if (!PLEKKEN[id]) faal(`gebied ${id} staat 
 for (const id of Object.keys(PLEKKEN)) if (id !== "woud" && !route("woud", id).length) faal(`${id} is niet bereikbaar vanaf het woud`);
 for (const id of Object.keys(PLEKKEN)) if (![...ids, ...later].includes(id)) faal(`plek ${id} hoort bij geen gebied`);
 // elk verhaal heeft vier mensen: drie uitdagers en (als laatste) een baas, elk met een stem
-for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD]]) {
+for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD], ["castellum", LEGER]]) {
   if (lijst.length !== 4 || !lijst.at(-1).baas || lijst.slice(0, -1).some((t) => t?.baas)) faal(`het verhaal van ${naam} is geen 3 uitdagers + baas`);
   for (const t of lijst) if (t && !t.stem) faal(`${t.naam} heeft geen stem`);
 }
@@ -28,8 +30,8 @@ for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD]]) {
   const lees = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), "utf8"));
   const heb = new Set(lees("../../src/data/stemmen.json")), wacht = new Set(lees("../nog-inspreken.json").map((r) => r.tekst));
   const alle = (o) => (typeof o === "string" ? [o] : Object.values(o ?? {}).flatMap(alle));
-  const regels = new Set([...[PROLOOG, BOS, BAAS, AANKOMST, PUBLIEKSMAN, STADEINDE].flatMap(alle), ...[...WOUD, ...STAD].flatMap((t) => [...(t?.intro ?? []), ...(t?.na ?? [])]),
-    ...Object.values(KEUZES).flatMap((K) => Object.values(K.opties).flatMap((o) => o.na)),
+  const regels = new Set([...[PROLOOG, BOS, BAAS, AANKOMST, PUBLIEKSMAN, STADEINDE, AANKOMST_LEGER, GESTOLEN, DIEF, { ...ODO, mens: null }, EED].flatMap(alle), ...[...WOUD, ...STAD, ...LEGER].flatMap((t) => [...(t?.intro ?? []), ...(t?.na ?? [])]),
+    ...Object.values(KEUZES).flatMap((K) => Object.values(K.opties).flatMap((o) => alle(o.na))),
     ...Object.values(VERKOPERS).flatMap((V) => ["welkom", "niks", "gekocht", "duur", "dag"].flatMap((k) => V[k]))]);
   for (const r of regels) {
     const op = heb.has(h(r)) && fs.existsSync(new URL(`../../public/audio/stem/${h(r)}.mp3`, import.meta.url));
@@ -49,6 +51,16 @@ for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD]]) {
   for (let n = 0; n < WOUD.length; n++) if (!keuzeBij("woud", n)) faal(`geen keuze na gevecht ${n} in het woud`);
   for (let n = 0; n < STAD.length - 1; n++) if (!keuzeBij("noviomagus", n)) faal(`geen keuze na gevecht ${n} in de stad`);
   for (const o of Object.keys(KEUZES.varro.opties)) if (!STADEINDE.opVarro[o]) faal(`Varro zegt aan het eind niets over "${o}"`);
+  // Castellum: de dief (na Wulfric) en Odo (na Decimus); elke makker heeft zijn eigen regels
+  if (keuzeBij("castellum", 1) !== "dief" || keuzeBij("castellum", 2) !== "odo") faal("de keuzes in Castellum komen niet na Wulfric en Decimus");
+  for (const keuzes of [{}, { gerulf: "laten", titus: "sparen" }, { gerulf: "afmaken", titus: "doden" }]) for (const dief of ["dekken", "verraden"]) {
+    const s = vulAan({ keuzes: { ...keuzes, dief } }), D = KEUZES.dief.wie(s), R = romein(s);
+    if (!MAKKERS[germaan(s)] || (dief === "verraden") !== (germaan(s) === "ebbo")) faal("na verraad neemt Ebbo de plek van je Germaanse makker niet in");
+    if (R !== (keuzes.titus === "doden" ? "felix" : "titus") || !AANKOMST_LEGER.romein[R]) faal("je Romeinse makker klopt niet met wat je met Titus deed");
+    for (const t of [AANKOMST_LEGER.ziet, AANKOMST_LEGER.germaan, DIEF.ziet, DIEF.zegt, KEUZES.dief.vraag, KEUZES.dief.terug, KEUZES.dief.opties[dief].na]) if (!t[D]) faal(`een regel over de dief mist voor ${D}`);
+  }
+  for (const id of ["dief", "odo"]) for (const o of Object.keys(KEUZES[id].opties)) if (!(id === "dief" ? EED.slot : EED.odo)[o]) faal(`de eed zegt niets over ${id}: "${o}"`);
+  for (const o of Object.keys(KEUZES.varro.opties)) if (!AANKOMST_LEGER.varro[o]) faal(`Varro zegt in het leger niets over "${o}"`);
   const mag = (s, args) => { try { handel(s, "kies", args); return true; } catch (e) { if (e instanceof Nee) return false; throw e; } };
   const s = vulAan({ voortgang: { woud: 3, noviomagus: 0 } });
   if (gemist(s, "woud").join() !== "hrodulf,ansgar,lucius") faal("een oude save krijgt niet precies de gemiste keuzes");

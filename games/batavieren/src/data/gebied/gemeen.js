@@ -2,12 +2,13 @@
 import { bewaar } from "../../kern/opslag.js";
 import { verder, uitslagDood } from "./afloop.js";
 import { erbijTekst, kistKnop } from "./kistregel.js";
+import { doek } from "../../ui/onderdelen.js";
 import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
 import { naarPose, loop_ } from "../../kern/podium.js";
 import { handel, Nee } from "../../kern/handel.js";
 import { KEUZES } from "../keuzes.js";
-import { gekozen, keuzeBij, meter, schuifTekst, metMeter } from "../../spel/keuzes.js";
+import { gekozen, keuzeBij, tekstVan, meter, schuifTekst, metMeter } from "../../spel/keuzes.js";
 
 // Een keuze in het verhaal (data/keuzes.js): de meter met twee knoppen, de reactie, en dan pas bewaren. Dat
 // laatste nadat de server het gevecht heeft nagespeeld (anders kent hij het nog niet als gewonnen).
@@ -17,14 +18,23 @@ export async function maakKeuze(ctx, id, bij = null) {
   const { save, V, F } = ctx, K = KEUZES[id], b = F.b;
   if (gekozen(save, id)) return;
   V.weg();
-  const optie = await ctx.kies(K.vraag, Object.entries(K.opties).map(([o, { tekst, schuif, goud }]) => [tekst, o, schuif, goud])), O = K.opties[optie], van = meter(save);
+  const optie = await ctx.kies(tekstVan(save, id, K.vraag), Object.entries(K.opties).map(([o, { tekst, schuif, goud }]) => [tekst, o, schuif, goud])), O = K.opties[optie], van = meter(save);
   const beeld = bij ? bij(optie) : O.blijft ? null : tween(700, (t) => { b.val = Math.min(b.val, 1 - ease(t)); }).then(() => naarPose(b, "staan", 300));
-  for (const r of O.na) await V.zeg(r);
+  for (const r of tekstVan(save, id, O.na)) await V.zeg(r);
   await beeld;
   if (!bij && !O.blijft) { b.yaw = 62; await loop_(b, ctx.breed + 120, 1500); }
   await Promise.race([ctx.gemeld(), wait(3000)]);
   try { handel("kies", { keuze: id, optie }); } catch (e) { if (!(e instanceof Nee)) throw e; }
   if (metMeter(id)) ctx.schoof = { van, stand: meter(save), wat: schuifTekst(id, optie) };      // de uitslag laat de meter schuiven
+}
+
+// Een nieuw toneel in dezelfde scène: het doek valt, de plek verandert (bg), wie er niet hoort is weg.
+export async function anderToneel(ctx, bg, weg = []) {
+  const { stage, V } = ctx, D = doek(stage, false), snel = () => (V.vlug ? 150 : 1200);
+  V.weg(); D.dicht(); await wait(snel());
+  const beeld = stage.querySelector("img.bg"); if (beeld) beeld.src = bg;
+  for (const f of weg) { f.canvas.style.display = "none"; if (f.schaduw) f.schaduw.style.display = "none"; }
+  D.open(); await wait(snel()); D.el.remove();
 }
 
 // Na een eerste overwinning: de tegenstander zegt nog iets (T.na), met zijn eigen stem, en soms

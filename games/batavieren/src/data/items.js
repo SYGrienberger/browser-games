@@ -18,9 +18,10 @@
 import { GESCHIEDENIS } from "./geschiedenis.js";
 import { SMID } from "./items/smid.js";
 import { KLEERMAKER } from "./items/kleermaker.js";
+import { CASTELLUM } from "./items/castellum.js";
 import { BUIT } from "./items/buit.js";
 
-export const ITEMS = [...SMID, ...KLEERMAKER, ...BUIT];
+export const ITEMS = [...SMID, ...KLEERMAKER, ...CASTELLUM, ...BUIT];
 for (const i of ITEMS) {
   i.tab ??= i.slot;
   i.zeldzaam ??= i.prijs > 150 ? "zeldzaam" : i.prijs > 60 ? "goed" : "gewoon";

@@ -37,9 +37,10 @@
 //   uitslag(ctx, gewonnen)         wat er daarna in beeld gebeurt (roept verwerk aan met ctx.uit)
 import woud from "./gebied/woud.js";
 import noviomagus from "./gebied/noviomagus.js";
+import castellum from "./gebied/castellum.js";
 import { LATER } from "./gebied/later.js";
 
-export const GEBIEDEN = [woud, noviomagus, ...LATER];
+export const GEBIEDEN = [woud, noviomagus, castellum, ...LATER];
 export const GEBIED = Object.fromEntries(GEBIEDEN.map((g) => [g.id, g]));
 // De ranglijst (en de tweegevechten) krijg je pas als je Noviomagus hebt uitgespeeld: de kampioen
 // verslagen. De server houdt dezelfde grens aan (worker/ranglijst.js).

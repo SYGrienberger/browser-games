@@ -23,7 +23,7 @@ import { faal, opWeg } from "./hulp.js";
     return g;
   };
   let gelijk = 0, winsten = 0;
-  for (const [gebied, n] of [["noviomagus", 1], ["noviomagus", "vrij"], ["woud", "vrij"], ["noviomagus", { modus: "overleven" }], ["noviomagus", { modus: "missie", id: "legioen" }], ["noviomagus", { modus: "hinderlaag" }]]) {
+  for (const [gebied, n] of [["noviomagus", 1], ["noviomagus", "vrij"], ["woud", "vrij"], ["noviomagus", { modus: "overleven" }], ["noviomagus", { modus: "missie", id: "gokschuld" }], ["noviomagus", { modus: "hinderlaag" }]]) {
     for (let i = 0; i < 6; i++) {
       const data = opWeg(nieuw(), gebied, n);
       Object.assign(data.tocht, { wond: 5, drank: 2, nr: 3 + i, val: n.modus === "hinderlaag" ? { gebied, doel: "haven", nr: 3 + i, vast: false } : null });

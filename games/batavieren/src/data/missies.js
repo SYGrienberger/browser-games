@@ -13,9 +13,17 @@
 //   beloning             { goud, item?: { basis, zeldzaam?, niveau?, mods? } } (item: een nieuw exemplaar)
 //                        kist?: een kist uit data/kisten.js
 //   klaarTekst           wat de verteller zegt als het gelukt is
+//   bg                   (optioneel) een eigen achtergrond; anders die van het vrij spel
+// tekst, intro en klaarTekst mogen ook een functie van de save zijn (lees() maakt er tekst van): wat er gezegd wordt,
+// hangt dan af van je keuzes. Grotere missies staan per gebied in data/missies/.
 // Een nieuwe missie = een regel hier en een plek in data/plaatsen.js. De kaart, het gevecht en de vlag gaan vanzelf.
 import { STAD } from "./verhaal.js";
 import { MONSTERS } from "./monsters.js";
+import { WOUDMISSIES } from "./missies/woud.js";
+import { STADMISSIES } from "./missies/noviomagus.js";
+import { LEGERMISSIES } from "./missies/castellum.js";
+
+export const lees = (v, save) => (typeof v === "function" ? v(save) : v);
 
 const rover = (naam, wapen, kleur, huid) => ({
   naam, titel: "Struikrover", ch: { huid, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "lang", kleur: "#3a2a1a" }, baard: { id: "kort" },
@@ -36,6 +44,7 @@ const batavier = {
 };
 
 export const MISSIES = {
+  ...WOUDMISSIES,
   rovers: {
     naam: "Rovers in de nacht", gebied: "woud",
     tekst: "Twee rovers van Gerulfs bende zijn ontsnapt en overvallen reizigers. Jij tegen hen allebei.",
@@ -45,16 +54,7 @@ export const MISSIES = {
     beloning: { goud: 200, kist: "woudkist" },
     klaarTekst: "De rovers vluchten het woud uit. De reizigers kunnen weer veilig over het pad.",
   },
-  legioen: {
-    naam: "Twee tegen twee", gebied: "noviomagus",
-    tekst: "De lanista wil iets nieuws: twee Bataven tegen twee legionairs. Hilde vecht met je mee.",
-    open: (save) => (save.voortgang.noviomagus ?? 0) >= 2,
-    baan: 11,
-    ploeg: () => ({ bondgenoten: [batavier], vijanden: [sterker(legionair("Quintus", "gladius"), 1.3), sterker(legionair("Decimus", "pilum"), 1.3)] }),
-    intro: ["Vandaag geen één tegen één. Het publiek wil een veldslag zien.", "Naast je staat Hilde, met haar framea. Tegenover jullie: twee legionairs in vol ornaat."],
-    beloning: { goud: 350, kist: "legioenskist" },
-    klaarTekst: "Hilde lacht en slaat je op de schouder. \"Samen zijn we niet te stoppen.\"",
-  },
+  ...STADMISSIES,
   draak: {
     naam: "De draak van de Veluwe", gebied: "noviomagus",
     tekst: "Boeren vertellen over een draak in de heide. Ursus, je oude tegenstander, en Hilde gaan met je mee. Alleen red je het niet.",
@@ -65,5 +65,6 @@ export const MISSIES = {
     beloning: { goud: 600, item: { basis: "drakentand", zeldzaam: "legendarisch", mods: [{ id: "drakenvuur" }] } },
     klaarTekst: "De draak valt. Uit zijn bek trek je een tand, zo lang als een zwaard en nog warm.",
   },
+  ...LEGERMISSIES,
 };
 export const missiesIn = (save, gebied) => Object.entries(MISSIES).filter(([, m]) => m.gebied === gebied && m.open(save)).map(([id, m]) => ({ id, ...m }));

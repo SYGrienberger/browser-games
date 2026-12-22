@@ -6,7 +6,7 @@ export function items() {
   // ── 6. de spullen die nu in het spel zitten ────────────────────────────────────────────────
   p("## 6. Spullen in het spel (echte motor)");
   p();
-  p(`Elk item uit \`data/items.js\` op een strijder met ${PUNTEN} punten in elke stat in een leren basisuitrusting (${Object.values(BASIS).join(", ")}); alleen dat ene slot verschilt. Winstkans tegen ${Object.keys(TEGEN).length} vaste tegenstanders. Regels: duurder mag hooguit ${pc(REGELS.marge)} zwakker zijn dan ${REGELS.prijsVerschil}+ sestertii goedkoper in hetzelfde slot, en niets wint gemiddeld meer dan ${pc(REGELS.max)}.`);
+  p(`Elk item uit \`data/items.js\` op een strijder met ${PUNTEN} punten in elke stat in een leren basisuitrusting (${Object.values(BASIS).join(", ")}); alleen dat ene slot verschilt. Winstkans tegen ${Object.keys(TEGEN).length} vaste tegenstanders. Regels: duurder mag hooguit ${pc(REGELS.marge)} zwakker zijn dan ${REGELS.prijsVerschil}+ sestertii goedkoper in hetzelfde slot, en niets uit gebied 1 en 2 wint gemiddeld meer dan ${pc(REGELS.max)}. De tegenstanders dragen spullen uit gebied 1 en 2; wat later te koop is, mag per gebied ${pc(REGELS.perGebied)} vaker winnen, en de wapens van een gebied winnen gemiddeld minstens ${pc(REGELS.stap)} vaker dan die van het vorige.`);
   p();
   {
     const r = rekenSpel(SNEL ? 100 : 200);

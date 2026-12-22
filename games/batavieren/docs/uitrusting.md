@@ -7,6 +7,10 @@
 - `schermen/winkel.js` (`ga("winkel", gebied, "smid" | "kleermaker")`): de verkoper staat achter de toonbank, een uitsnede van de achtergrond die over hem heen ligt.
 - Kopen: nog eens kopen kan (munt-knop). Verkopen: ongeveer een derde (twee keer tikken: "Zeker?").
 
+## Legendarische wapens
+
+Eén exemplaar, met eigen betoveringen, verstopt achter een missie die je pas ziet als je een andere hebt gedaan (of achter een raid). Nu: het Zwaard van de Laatste Wacht (Castellum, missie `wacht`).
+
 ## Items
 
 `data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`. De items staan per soort in `data/items/`.
