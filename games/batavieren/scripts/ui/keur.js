@@ -18,8 +18,8 @@ export function keur() {
     if (!t.width) continue;
     // te klein om te lezen (het podium zelf is geschaald en telt niet mee)
     if (parseFloat(getComputedStyle(e).fontSize) < 6 && !e.closest(".stage, .spelhud, kbd")) mis.push(`onleesbaar klein: ${naam(e)}`);
-    // een woord dat halverwege afbreekt
-    if (!/^(TEXTAREA|INPUT)$/.test(e.tagName)) for (const m of n.data.matchAll(/[\p{L}\d]{4,}/gu)) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const l = [...r.getClientRects()]; if (l.length > 1 && l.at(-1).top > l[0].top + 2) mis.push(`"${m[0]}" breekt af in ${naam(e)}`); }
+    // een woord dat halverwege afbreekt (in een bericht mag dat: wat een speler typt, kan langer zijn dan het wolkje)
+    if (!/^(TEXTAREA|INPUT)$/.test(e.tagName) && !e.closest(".tekstwolk")) for (const m of n.data.matchAll(/[\p{L}\d]{4,}/gu)) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const l = [...r.getClientRects()]; if (l.length > 1 && l.at(-1).top > l[0].top + 2) mis.push(`"${m[0]}" breekt af in ${naam(e)}`); }
     // afgekapt met … of achter een rand die knipt: dan loopt het nergens overheen
     let knipt = false; for (let p = e; p && p !== k?.parentElement; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") knipt = true;
     // hard afgeknipt in een knop (zonder …)

@@ -1,10 +1,13 @@
 // Wat andere spelers je nu vragen (worker/api/sociaal.js). Om de paar seconden zeggen we "ik ben er" en horen
-// we of iemand je uitdaagt, je meevraagt voor een raid of vrienden wil worden. Dan komt er een balkje over elk
+// we of iemand je uitdaagt, je meevraagt voor een raid, vrienden wil worden of je iets stuurde. Dan komt er een balkje over elk
 // scherm (behalve midden in een gevecht: dan wacht het tot je klaar bent).
 //   start()                      vanuit main.js, één keer
 //   await daagUit(pid)           iemand uitdagen: naar de lobby (schermen/raid.js)
 //   await vraagMee(pid, lobby)   een vriend in je raidlobby vragen
-//   verzoeken()                  de open vriendschapsverzoeken; bijVerzoeken(f) hoort elke wijziging, geeft de stopfunctie
+//   wachtend()                   hoeveel er bij Vrienden op je wacht (verzoeken en nieuwe berichten); bijWachtend(f) hoort elke
+//                                wijziging en geeft de stopfunctie
+//   zetVerzoeken(lijst)          een scherm weet het al nieuwer
+//   praatMet(pid)                dit gesprek staat open (null: geen): zijn berichten hoef je dan niet te melden
 import { ga, scherm } from "./schermen.js";
 import { api, wolk, save, DEMO } from "./opslag.js";
 import { ranglijstOpen, kampVan } from "../data/gebieden.js";
@@ -15,7 +18,7 @@ import { melding } from "../ui/onderdelen.js";
 const ELKE = { klaar: 8000, begin: 20_000 };        // ms tussen twee keer vragen; wie nog geen tweegevechten doet, hoeft niet zo vaak (de server: online = laatste 30 s)
 const NIET_NU = new Set(["gevecht", "raid", "proloog", "maker", "titel"]);   // daar geen balkje
 const gehad = new Set();                            // wat je al zag
-let open = [], vragen = [], pop = null;
+let open = [], vragen = [], brieven = [], gesprek = null, pop = null;
 
 const post = (pad, data) => api(pad, { methode: "POST", code: wolk.code(), data });
 
@@ -27,12 +30,15 @@ const SOORTEN = {
   raid: { tekst: (u) => `vraagt je mee voor de raid: ${TAFELS[u.wat]?.naam ?? "een raid"}`, ja: ["Doe mee", naarLobby], nee: ["Nee", nee] },
   // later: het verzoek blijft staan in het scherm Vrienden (daar kun je ook nee zeggen)
   vriend: { tekst: () => "wil vrienden met je worden", ja: ["Bekijk", () => ga("vrienden", "kamp")], nee: ["Later", () => {}] },
+  bericht: { tekst: (u) => (u.n > 1 ? `stuurde je ${u.n} berichten` : "stuurde je een bericht"), ja: ["Lees", (u) => ga("gesprek", u.van)], nee: ["Later", () => {}] },
 };
 
 const luisteraars = new Set();
-export const verzoeken = () => vragen;
-export function bijVerzoeken(f) { luisteraars.add(f); return () => luisteraars.delete(f); }
-export function zetVerzoeken(lijst) { vragen = lijst ?? []; for (const f of luisteraars) f(vragen); }
+export const wachtend = () => vragen.length + brieven.length;
+export function bijWachtend(f) { luisteraars.add(f); return () => luisteraars.delete(f); }
+const vertel = () => { for (const f of luisteraars) f(wachtend()); };
+export function zetVerzoeken(lijst) { vragen = lijst ?? []; vertel(); }
+export function praatMet(pid) { gesprek = pid; brieven = brieven.filter((b) => b.van !== pid); vertel(); }
 
 async function vraag() {
   if (DEMO || document.hidden || !wolk.code() || !save?.ch) return;
@@ -40,15 +46,17 @@ async function vraag() {
   // de server kent je nog niet (of niet meer): één keer opslaan, dan kunnen anderen je vinden
   if (!d.bekend) wolk.later();
   open = d.oproepen;
+  brieven = (d.berichten ?? []).filter((b) => b.van !== gesprek);
   zetVerzoeken(d.verzoeken);
   toon();
 }
 
-const sleutel = (u) => u.lobby ?? `vriend:${u.van}`;
+const sleutel = (u) => u.lobby ?? `${u.soort}:${u.van}:${u.id ?? ""}`;
 function toon() {
-  const alles = [...open, ...vragen.map((v) => ({ soort: "vriend", ...v }))].filter((x) => SOORTEN[x.soort]);
+  const stil = [...vragen.map((v) => ({ soort: "vriend", ...v })), ...brieven.map((b) => ({ soort: "bericht", ...b }))];
+  const alles = [...open, ...stil].filter((x) => SOORTEN[x.soort]);
   if (NIET_NU.has(scherm())) return;
-  if (scherm() === "vrienden") for (const v of vragen) gehad.add(sleutel(v));    // die staan daar al in beeld
+  if (scherm() === "vrienden") for (const u of stil) gehad.add(sleutel(u));    // die staan daar al in beeld
   const u = alles.find((x) => !gehad.has(sleutel(x)));
   if (!u) return weg();
   if (pop?.sleutel === sleutel(u)) return;
@@ -76,5 +84,5 @@ export function start() {
   // terug in het spel (tabblad weer zichtbaar): meteen vragen
   document.addEventListener("visibilitychange", () => { if (!document.hidden) vraag(); });
   // na een gevecht: wat al binnen was, alsnog laten zien
-  setInterval(() => { if (open.length || vragen.length) toon(); }, 1500);
+  setInterval(() => { if (open.length || wachtend()) toon(); }, 1500);
 }

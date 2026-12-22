@@ -1,23 +1,25 @@
 // De adressen voor spelers onder elkaar. Overal de header X-Code (je exportcode); anderen ken je alleen als pid.
-//   GET  /api/hier                              -> { bekend, oproepen: [{ soort, van, naam, lobby, wat, t }], verzoeken: [{ van, naam, lv, t }] }
+//   GET  /api/hier                              -> { bekend, oproepen: [{ soort, van, naam, lobby, wat, t }], verzoeken: [{ van, naam, lv, t }], berichten: [{ van, naam, id, n }] }
 //                                               (ook: "ik ben online"; kern/oproepen.js vraagt dit om de paar seconden)
 //   POST /api/uitdaging         { naar }        -> { lobby }        een tweegevecht
 //   POST /api/meevragen         { naar, lobby } -> { ok }           een vriend in je raidlobby vragen
 //   POST /api/oproep/nee        { lobby }       -> { ok }
-//   GET  /api/vrienden                          -> { nu, code, max, verzoeken, vrienden, gevraagd }
+//   GET  /api/vrienden                          -> { nu, code, max, verzoeken, vrienden, gevraagd, geblokkeerd, beheer }
 //   POST /api/vriend            { code | pid }  -> { naam, vriend }
 //   POST /api/vriend/antwoord   { van, ja }     -> { ok }
 //   POST /api/vriend/weg        { pid }         -> { ok }
+// Berichten, blokkeren en melden: api/berichten.js.
 import { metGrootboek } from "../scheidsrechter.js";
 import { kaartVan } from "../kaart.js";
 import { Fout, sociaal, vanSociaal, raidVan, nieuweLobby } from "../gemeen.js";
 import { tafelRegels } from "../../src/data/modi/raid.regels.js";
 
-const PID = /^[0-9a-f]{12}$/, LOBBY = /^[A-Z0-9]{5}$/, VRIENDCODE = /^[A-Z0-9]{6}$/;
-const eis = (re, v, tekst) => { const s = String(v ?? ""); if (!re.test(s)) throw new Fout(400, tekst); return s; };
+export const PID = /^[0-9a-f]{12}$/;
+const LOBBY = /^[A-Z0-9]{5}$/, VRIENDCODE = /^[A-Z0-9]{6}$/;
+export const eis = (re, v, tekst) => { const s = String(v ?? ""); if (!re.test(s)) throw new Fout(400, tekst); return s; };
 
 // Wie vraagt dit? Eerst de code controleren: een pid alleen bewijst niets.
-const wie = async ({ speler, pid }) => { await speler("controleer"); return pid(); };
+export const wie = async ({ speler, pid }) => { await speler("controleer"); return pid(); };
 // Hetzelfde, met zijn strijder erbij; anderen gaan hem zien, dus zijn kaart moet er zijn.
 async function strijder({ env, speler, pid }) {
   const { data, boek } = await speler("raidSpeler"), kaart = kaartVan(data, boek);
@@ -53,7 +55,10 @@ export const SOCIAAL = {
     return { ok: !!r };
   },
 
-  async "GET /api/vrienden"(R) { return sociaal(R.env, "vrienden", "overzicht", await wie(R)); },
+  async "GET /api/vrienden"(R) {
+    const ik = await wie(R);
+    return { ...await sociaal(R.env, "vrienden", "overzicht", ik), beheer: await sociaal(R.env, "toezicht", "isBeheer", ik, R.env.BEHEER) };
+  },
   async "POST /api/vriend"(R) {
     const b = await R.data(4000);
     const doel = b?.code != null ? { code: eis(VRIENDCODE, String(b.code).trim().toUpperCase(), "Een vriendcode heeft 6 letters en cijfers.") } : { pid: eis(PID, b?.pid, "Wie wil je als vriend?") };

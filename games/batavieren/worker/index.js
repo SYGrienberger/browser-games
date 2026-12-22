@@ -14,6 +14,7 @@
 //   POST /api/raid           (X-Code) { raid }                   -> { lobby }   (een nieuwe raid)
 //   GET  /api/raid/<LOBBY>   WebSocket: meedoen aan een raid (zie worker/raid.js)
 //   vrienden, uitdagen, meevragen en "ik ben er": zie api/sociaal.js
+//   berichten, blokkeren en melden: zie api/berichten.js
 //
 // Tweegevechten: je daagt iemand uit die nu online is (ranglijst of vrienden). De uitdaging staat in het
 // sociale deel (sociaal/oproepen.js); het gevecht zelf is een tafel in de Raid-server (raid "duel"),

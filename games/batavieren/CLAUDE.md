@@ -23,8 +23,8 @@ Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](
 | Level en punten | `src/spel/level.js` · [progressie.md](docs/progressie.md) |
 | Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |
-| Vrienden, online, uitdagen | `worker/sociaal/`, `src/kern/oproepen.js` · [server.md](docs/server.md) |
-| Iets groots (20 gebieden, inbox, clans, chat) | eerst [groei.md](docs/groei.md) |
+| Vrienden, berichten, online, uitdagen | `worker/sociaal/`, `src/kern/oproepen.js` · [server.md](docs/server.md) |
+| Iets groots (20 gebieden, clans, chat) | eerst [groei.md](docs/groei.md) |
 
 ## Valkuilen
 

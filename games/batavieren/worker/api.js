@@ -8,6 +8,7 @@
 import { metGrootboek } from "./scheidsrechter.js";
 import { werkBij } from "./kaart.js";
 import { SOCIAAL } from "./api/sociaal.js";
+import { BERICHTEN } from "./api/berichten.js";
 import { randomHex, leesCode, pidVan, Fout, roep, ranglijst, raidVan, nieuweLobby, sociaal } from "./gemeen.js";
 import { raidRegels } from "../src/data/modi/raid.regels.js";
 import { RAIDS } from "../src/data/raids.js";
@@ -81,6 +82,7 @@ const ROUTES = {
   },
 
   ...SOCIAAL,        // vrienden, uitdagen, meevragen (api/sociaal.js)
+  ...BERICHTEN,      // berichten, blokkeren, melden (api/berichten.js)
 };
 
 // ------------------------------------------------------------------ hoe een verzoek bij zijn route komt

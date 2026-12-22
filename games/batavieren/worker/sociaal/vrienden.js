@@ -33,11 +33,13 @@ export class Vrienden {
   }
   // Alles voor het scherm Vrienden. gevraagd: ook wie nee zei (dat hoor je niet).
   overzicht(pid) {
+    const { inbox, toezicht } = this.delen;
     const rij = (w) => { const { lijst, ...k } = this.delen.mensen.kaart(w) ?? {}; return k.pid ? k : null; };
     const wie = (waar, ...a) => this.sql.exec(`SELECT naar FROM vriend WHERE van = ? AND ${waar} ORDER BY t DESC`, pid, ...a).toArray().map((r) => rij(r.naar)).filter(Boolean);
     return {
       nu: Date.now(), code: this.code(pid), max: MAX_VRIENDEN, verzoeken: this.verzoeken(pid),
-      vrienden: wie("staat = 'ja'").sort((a, b) => b.online - a.online || b.t - a.t),
+      geblokkeerd: toezicht.geblokkeerd(pid),
+      vrienden: wie("staat = 'ja'").map((k) => ({ ...k, gesprek: inbox.laatste(pid, k.pid) })).sort((a, b) => b.online - a.online || b.t - a.t),
       gevraagd: wie("staat != 'ja' AND t > ?", Date.now() - GELDIG_MS).map(({ pid: p, naam }) => ({ pid: p, naam })),
     };
   }
@@ -50,11 +52,13 @@ export class Vrienden {
     if (!K || (!wie.code && !(K.lijst && K.klaar))) throw new Fout(404, wie.code ? "Die vriendcode kennen we niet." : "Die Batavier staat niet op de ranglijst.");
     if (naar === van) throw new Fout(400, "Dat ben je zelf.");
     if (this.zijn(van, naar)) throw new Fout(409, `Jij en ${K.naam} zijn al vrienden.`);
+    if (this.delen.toezicht.blokkeert(van, naar)) throw new Fout(409, `Je hebt ${K.naam} geblokkeerd. Laat hem eerst weer toe bij Vrienden.`);
     if (this.staat(naar, van) === "vraag") { this.antwoord(van, naar, true); return { naam: K.naam, vriend: true }; }
     if (this.staat(van, naar)) throw new Fout(409, `Je hebt ${K.naam} al gevraagd.`);
     if (this.aantal(van) >= MAX_VRIENDEN) throw new Fout(409, `Je hebt al ${MAX_VRIENDEN} vrienden.`);
     if (this.sql.exec("SELECT COUNT(*) AS n FROM vriend WHERE van = ? AND staat != 'ja' AND t > ?", van, Date.now() - GELDIG_MS).one().n >= MAX_OPEN) throw new Fout(409, "Je hebt al veel verzoeken openstaan. Wacht even op antwoord.");
-    this.zet(van, naar, "vraag");
+    // geblokkeerd: het lijkt gewoon verstuurd
+    this.zet(van, naar, this.delen.toezicht.blokkeert(naar, van) ? "nee" : "vraag");
     return { naam: K.naam, vriend: false };
   }
   // pid antwoordt op het verzoek van van

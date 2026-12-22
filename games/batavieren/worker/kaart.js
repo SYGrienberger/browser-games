@@ -3,29 +3,17 @@
 import { levelNu } from "../src/spel/level.js";
 import { REGELS } from "../src/data/gevechten.js";
 import { ranglijst, sociaal } from "./gemeen.js";
+import { tekst, schoneNaam } from "./filter.js";
 
 const STAD_KLAAR = REGELS.noviomagus.verhaal.length;               // de kampioen van de arena verslagen
 
 // alleen in een veilige vorm (de save komt van de speler)
-const tekst = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, n) : "");
 const getal = (v, max = 1e7) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const kleur = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined);
 function plat(o, maak, max = 16) {
   const r = {};
   if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, max)) { const w = maak(v); if (/^[a-z0-9_-]{1,20}$/i.test(k) && w !== undefined && w !== "") r[k] = w; }
   return r;
-}
-// Een naam op de ranglijst: letters (ook met accenten), cijfers, spatie en ' - . en geen scheldwoorden.
-// Lange scheldwoorden tellen overal in de naam, korte alleen als heel woord (anders vallen Janus,
-// Sextus en Pikachu er ook onder).
-const SCHELD_IN = /(kanker|klootzak|mongool|hitler|fuck|nigg|tering|tyfus|neuke|porn|hoere)/;
-const SCHELD_WOORD = new Set(["kut", "lul", "hoer", "pik", "anus", "sex", "seks", "shit", "bitch", "cunt", "fag", "slut", "whore", "penis", "nazi", "neuk", "slet"]);
-export function schoneNaam(v) {
-  const n = tekst(v, 16).normalize("NFC").replace(/[^\p{L}\p{N} '.-]/gu, "").replace(/\s+/g, " ").trim();
-  if (!n || !/\p{L}/u.test(n)) return "";
-  const laag = n.toLowerCase(), woorden = laag.split(/[^\p{L}]+/u).filter(Boolean);
-  const vies = SCHELD_IN.test(woorden.join("")) || woorden.some((w) => SCHELD_WOORD.has(w)) || SCHELD_WOORD.has(woorden.join(""));
-  return vies ? "Batavier" : n;
 }
 // De kleuren van wat iemand draagt, als één verf-object (zoals verfVan in spel/inventaris.js).
 // Sinds save v4 heeft elk exemplaar in data.inventaris zijn eigen verf; daarvoor stond het in data.verf.

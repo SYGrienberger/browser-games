@@ -40,6 +40,7 @@ export * from "./onderdelen/statusregel/statusregel.js";
 export * from "./onderdelen/bordje/bordje.js";
 export * from "./onderdelen/tekstballon/tekstballon.js";
 export * from "./onderdelen/kopballon/kopballon.js";
+export * from "./onderdelen/tekstwolk/tekstwolk.js";
 export * from "./onderdelen/zweef/zweef.js";
 export * from "./onderdelen/omroep/omroep.js";
 export * from "./onderdelen/verteller/verteller.js";

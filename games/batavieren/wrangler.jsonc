@@ -13,6 +13,9 @@
   // Een raid (meerdere spelers samen, via WebSockets) is er ook één: per lobbycode.
   "durable_objects": { "bindings": [{ "name": "SPELERS", "class_name": "Speler" }, { "name": "RANGLIJST", "class_name": "Ranglijst" }, { "name": "RAIDS", "class_name": "Raid" }, { "name": "SOCIAAL", "class_name": "Sociaal" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Speler"] }, { "tag": "v2", "new_sqlite_classes": ["Ranglijst"] }, { "tag": "v3", "new_sqlite_classes": ["Raid"] }, { "tag": "v4", "new_sqlite_classes": ["Sociaal"] }],
+  // Wie de meldingen over berichten leest: vriendcodes (te vinden bij Vrienden, Erbij), met komma's ertussen.
+  // Dat is geen geheim: de server controleert altijd de exportcode die erbij hoort.
+  "vars": { "BEHEER": "" },
   "routes": [{ "pattern": "batavieren.grienberger.net", "custom_domain": true }],
   // Het spel heette eerst "arena" (arena.grienberger.net). Codes van toen staan nog in die worker;
   // via deze binding haalt de server ze één keer op en bewaart ze dan zelf (zie worker/index.js).

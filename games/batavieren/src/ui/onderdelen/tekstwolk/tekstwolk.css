@@ -1,0 +1,9 @@
+.wolken { display: flex; flex-direction: column; gap: calc(var(--gat) * 0.7); }
+/* in een paneel: het gesprek vult de ruimte, zodat een plakvoet eronder onderaan staat */
+.zpinhoud > .wolken { flex: 1 0 auto; }
+.tekstwolk { max-width: 82%; align-self: flex-start; }
+.tekstwolk.mijn { align-self: flex-end; }
+.wolken .tekstwolk p { margin: 0; padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.9); background: #4a3428; border: 3px solid var(--donker); border-radius: 3px 10px 10px 10px; font: calc(var(--tekst) * 0.95)/1.35 var(--font-tekst); color: #f3e6cc; overflow-wrap: anywhere; }
+.wolken .tekstwolk.mijn p { background: #3f6a35; border-radius: 10px 3px 10px 10px; color: #fff; }
+.tekstwolk small { display: block; margin: 2px 4px 0; font: calc(var(--tekst) * 0.75) var(--font-tekst); color: #a8957a; }
+.tekstwolk.mijn small { text-align: right; }

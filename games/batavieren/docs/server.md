@@ -8,9 +8,11 @@ Een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van 
 | `api.js` | De adressen (`ROUTES`): controleert het verzoek en roept een Durable Object aan |
 | `speler.js` | `Speler`: save, grootboek en het lopende gevecht van één speler |
 | `api/sociaal.js` | De adressen voor spelers onder elkaar (vrienden, uitdagen, meevragen) |
+| `api/berichten.js` | Berichten, blokkeren, melden en de beheerder |
+| `filter.js` | De zeef voor wat spelers typen: `schoneNaam`, `schoonBericht` |
 | `ranglijst.js` | `Ranglijst`: de lijst, unieke items |
-| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `oproepen.js` |
-| `kaart.js` | De kaart van een strijder: wat anderen van je zien, gezeefd (`kaartVan`, `schoneNaam`); `werkBij` brengt hem naar ranglijst en vrienden |
+| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `inbox.js`, `toezicht.js` (blokkeren, melden, stilzetten), `oproepen.js` |
+| `kaart.js` | De kaart van een strijder: wat anderen van je zien, gezeefd (`kaartVan`); `werkBij` brengt hem naar ranglijst en vrienden |
 | `raid.js` | `Raid`: één lobby, met WebSockets |
 | `scheidsrechter.js` | Een gevecht naspelen (zonder HTTP of opslag) |
 | `gemeen.js` | Codes, fouten, en hoe je bij de andere Durable Objects komt |
@@ -90,3 +92,18 @@ Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst en b
 - **Nee** hoort de vrager niet; hij kan het 14 dagen niet nog eens vragen. Hoogstens 50 vrienden en 20 open verzoeken, 10 pogingen per minuut.
 - Een **oproep** (`duel`, `raid`) hoort bij een lobby en vervalt als die begint of leeg raakt. Meevragen kan alleen vrienden die online zijn en de raid al mogen doen.
 - Elk adres controleert eerst de code; een pid alleen bewijst niets.
+
+## Berichten
+
+Vrienden sturen elkaar berichten (vrije tekst). Ze staan op de server, dus ze komen ook aan als de ander er niet is.
+
+| Bestand | Rol |
+|---|---|
+| `worker/sociaal/inbox.js`, `toezicht.js` | De regels; getest in `scripts/check/berichten.js` |
+| `kern/berichten.js`, `schermen/gesprek.js`, `schermen/vrienden/berichten.js` | Opvragen, het gesprek (kijkt elke 4 s) en de lijst |
+
+- Alleen tussen vrienden; hoogstens 300 tekens en 15 per minuut. Per gesprek blijven er 200 staan, hoogstens 90 dagen.
+- **De zeef** (`schoonBericht`): scheldwoorden worden `***`; links, mailadressen en telefoonnummers gaan eruit. Wat bewaard wordt, is al gezeefd.
+- **Blokkeren**: geen vrienden meer, en geen verzoeken of uitdagingen. De ander hoort dat niet. Terugdraaien: onderaan de lijst met vrienden.
+- **Melden**: de laatste 20 berichten gaan naar de beheerder. Die ziet in Vrienden het deel Meldingen, en kan iemand een week stilzetten (`STIL_MS`).
+- **De beheerder**: zet zijn vriendcode in `BEHEER` (`wrangler.jsonc`). Zolang dat leeg is, blijven meldingen staan en leest niemand ze.

@@ -12,7 +12,7 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 | **20 gebieden** | Een gebied is drie bestanden en een regel in vier lijsten; de keuring zegt wat er mist | De gebieden; keuzes hieronder |
 | **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | De bazen |
 | **Kapsels** | Een regel in `haar.items` (`spel/figuur/haar.js`); de maker toont hem vanzelf | – |
-| **Berichten, groepen, clans, chat** | Vrienden, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Alles hieronder onder Samen |
+| **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Alles hieronder onder Samen |
 
 ## Eerst beslissen
 
@@ -28,12 +28,12 @@ Bouw in deze volgorde; elke stap is los bruikbaar.
 | Stap | Opslag | Adressen (`ROUTES`, `worker/api.js`) |
 |---|---|---|
 | 1. **Vrienden en meevragen** | Klaar: `worker/sociaal/` ([server.md](server.md)) | `/api/vriend…`, `/api/meevragen` |
-| 2. **Inbox** (ook als iemand offline is) | Een module `worker/sociaal/inbox.js` met een tabel `bericht`; een regel in `DELEN` (`sociaal/delen.js`) en een deel op de rail van `schermen/vrienden.js` | `GET /api/berichten`, `POST /api/bericht` |
+| 2. **Inbox** | Klaar: `worker/sociaal/inbox.js` ([server.md](server.md)) | `/api/gesprek/*`, `/api/bericht` |
 | 3. **Clans** | Nieuw Durable Object `Clan` per clan: leden, rol, wapen (kleuren en patroon van een schild), kas. De speler bewaart alleen `clan: id` | `POST /api/clan`, `…/lid`, `GET /api/clan/*` |
 | 4. **Chat** | In het `Clan`-object: de laatste 100 berichten, WebSocket zoals `worker/raid.js` | `GET /api/clan/*` (WebSocket) |
 
 - **De code blijft geheim.** Andere spelers zien alleen het `pid`. Een vriendcode is dus nooit de exportcode.
 - **Wat je sterker maakt** (clanbonus, kas) hoort in het grootboek en loopt via een handeling of de server, nooit via de save.
 - **Een nieuw Durable Object** heeft een binding én een regel in `migrations` nodig (`wrangler.jsonc`), en een export in `worker/index.js`.
-- **Chat: begin met vaste zinnen** (zoals `KRETEN`: alleen een nummer over de lijn). Vrije tekst kan pas met: blokkeren, melden, een filter (`schoneNaam` is alleen voor namen), een limiet per minuut, en iemand die meldingen bekijkt. Er spelen misschien kinderen mee.
+- **Clanchat** gaat door dezelfde zeef (`schoonBericht`) en hetzelfde toezicht (`toezicht.js`: melden, stilzetten) als berichten. Er spelen misschien kinderen mee.
 - **Namen van clans** gaan door `schoneNaam`.

@@ -30,7 +30,7 @@ export async function roep(env, id, methode, ...args) {
 // De andere Durable Objects.
 export const ranglijst = (env) => env.RANGLIJST.get(env.RANGLIJST.idFromName("ranglijst"));
 export const vanSociaal = (env) => env.SOCIAAL.get(env.SOCIAAL.idFromName("sociaal"));
-// Een methode van een van zijn modules ("mensen", "vrienden", "oproepen"); een fout komt terug als Fout.
+// Een methode van een van zijn modules ("mensen", "vrienden" …); een fout komt terug als Fout.
 export async function sociaal(env, deel, methode, ...args) {
   const r = await vanSociaal(env).call(deel, methode, ...args);
   if (r.err) throw new Fout(r.err.status, r.err.bericht);

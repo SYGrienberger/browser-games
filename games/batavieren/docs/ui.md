@@ -50,6 +50,7 @@ Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?
 | Een ding | `itemplaatje`, `vak` (tas), `waar` (winkel), `detail` (het gekozen ding) |
 | Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
 | Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `uitslagpaneel` |
+| Een gesprek | `tekstwolk`, `wolken` |
 | Op het podium | `bordje`, `tekstballon`, `kopballon`, `zweef`, `deeltjes`, `omroep`, `verteller`, `doek` |
 
 ### Een nieuw onderdeel

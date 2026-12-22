@@ -19,11 +19,11 @@ export class Oproepen {
   }
   // Mag van naar uitdagen? Vrienden altijd; anderen alleen als ze op de ranglijst staan. Gooit een Fout als het niet mag.
   magDuel(van, naar) {
-    const { mensen, vrienden } = this.delen, K = mensen.kaart(naar), sinds = Date.now() - OPEN_MS;
+    const { mensen, vrienden, toezicht } = this.delen, K = mensen.kaart(naar), sinds = Date.now() - OPEN_MS;
     if (van === naar) throw new Fout(409, "Jezelf uitdagen gaat niet.");
     if (!K || !(K.lijst || vrienden.zijn(van, naar))) throw new Fout(409, "Die Batavier staat niet op de ranglijst.");
     if (!K.klaar) throw new Fout(409, `${K.naam} mag nog geen tweegevechten doen: eerst Noviomagus uitspelen.`);
-    if (!K.online) throw new Fout(409, "Die Batavier is nu niet online.");
+    if (!K.online || toezicht.blokkeert(naar, van)) throw new Fout(409, "Die Batavier is nu niet online.");
     if (this.sql.exec("SELECT COUNT(*) AS n FROM oproep WHERE van = ? AND soort = 'duel' AND staat = 'open' AND t > ?", van, sinds).one().n >= MAX_DUELS) throw new Fout(409, "Je hebt al genoeg uitdagingen openstaan. Wacht even.");
     if (this.sql.exec("SELECT 1 FROM oproep WHERE van = ? AND naar = ? AND soort = 'duel' AND staat = 'open' AND t > ?", van, naar, sinds).toArray().length) throw new Fout(409, "Je hebt deze Batavier net al uitgedaagd.");
   }
@@ -44,5 +44,6 @@ export class Oproepen {
     if (r) this.sql.exec("UPDATE oproep SET staat = 'nee' WHERE lobby = ? AND naar = ?", lobby, pid);
     return r ?? null;
   }
+  wegTussen(van, naar) { this.sql.exec("DELETE FROM oproep WHERE van = ? AND naar = ?", van, naar); }
   weg(lobby) { this.sql.exec("DELETE FROM oproep WHERE lobby = ?", lobby); }
 }
