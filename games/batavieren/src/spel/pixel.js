@@ -10,17 +10,20 @@ const TINTEN = [0.5, 0.74, 1, 1.14];                    // helderheid per band, 
 const GRENZEN = [0.36, 0.58, 0.9];                      // waar de banden wisselen (0 = van het licht af, 1 = erheen)
 const LICHT = new THREE.Vector3(-0.2, 0.7, 0.75).normalize();   // vanuit de camera gezien
 const D = Math.PI / 180;
+export const PX_PER_M = 200 / 2.3;                    // podiumpixels per meter
+const ONDER = { value: -1e3 };                          // lager dan dit (meters) tekent hij niet: onder de grond
 
 // ------------------------------------------------------------------ materialen
 
 const kleurVan = (h) => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
 const getal = (v) => v.toFixed(3), vec = (l) => l.map(getal).join(", ");
 
-const VERTEX = "varying vec3 n; varying vec2 u; void main(){ n = normalize(normalMatrix * normal); u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
+const VERTEX = "varying vec3 n; varying vec2 u; varying float hoog; void main(){ hoog = (modelMatrix * vec4(position, 1.)).y; n = normalize(normalMatrix * normal); u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
 // schaduw wordt koeler, licht warmer
 const TINT = `
-  uniform vec3 kleur; uniform float heeft, id; uniform vec2 herhaal; uniform sampler2D map; varying vec3 n; varying vec2 u;
+  uniform vec3 kleur; uniform float heeft, id, onder; uniform vec2 herhaal; uniform sampler2D map; varying vec3 n; varying vec2 u; varying float hoog;
   void main(){
+    if (hoog < onder) discard;
     vec3 N = normalize(n) * (gl_FrontFacing ? 1. : -1.);
     vec3 c = kleur; if (heeft > .5) c *= texture2D(map, u * herhaal).rgb;
     float v = dot(N, vec3(${vec(LICHT.toArray())})) * .5 + .5;
@@ -35,7 +38,7 @@ export function mat(color, map, side) {
   if (!mats.has(key)) {
     const m = new THREE.ShaderMaterial({
       side: side ?? THREE.FrontSide, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader: TINT,
-      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 } },
+      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER },
     });
     m.userData = { kleur: color, map: map ?? null, nr: mats.size % 24 };
     mats.set(key, m);
@@ -85,8 +88,9 @@ const NABEWERKING = `
     gl_FragColor = vec4(mix(uit, vec3(1.), flits), 1.);
   }`;
 
-// px × pw: hoogte en breedte in pixels; H: hoeveel meter dat hoog is; cy: hoogte van het midden.
-export function makeRenderer(px = 200, pw = px, H = 2.5, cy = 1.08) {
+// px × pw: hoogte en breedte in pixels; H: hoeveel meter dat hoog is; cy: hoogte van het midden;
+// onder: wat lager zit (meters) blijft weg, voor wie in de grond wegzakt.
+export function makeRenderer(px = 200, pw = px, H = 2.5, cy = 1.08, onder = -1e3) {
   const glCanvas = document.createElement("canvas");
   const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(pw, px, false); renderer.setClearColor(0x000000, 0);
@@ -102,7 +106,7 @@ export function makeRenderer(px = 200, pw = px, H = 2.5, cy = 1.08) {
     // flits: 0..1 wit (geraakt)
     draw(model, out, yaw = 0, flits = 0) {
       model.rotation.y = yaw * D;
-      scene.add(model);
+      scene.add(model); ONDER.value = onder;
       renderer.setRenderTarget(doel); renderer.clear(); renderer.render(scene, cam);
       scene.remove(model);
       na.uniforms.flits.value = flits;

@@ -23,6 +23,7 @@ scripts/       check.js en de balansrekenmachine (zie balans/)
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
+| `baastoneel.js`, `baasdecor.js` | Het toneel en de achtergronden voor de raidbazen; nog niet aangesloten (zie raidbazen.md) |
 | `verteller.js` | Verteltekst onderin beeld, gelijk met de stem |
 | `menu.js` | Menuknop ☰ op elk podium (geluid, stemmen, Meer, per scherm extra). Ook met Esc |
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
@@ -48,6 +49,7 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `figuur.js`, `modellen.js` | De 3D-pixelfiguren (three.js; bouw in `STIJL`) en andere lijven (de draak) |
 | `pixel.js` | Hun materialen en renderer: vaste tinten, omtrek en binnenlijnen |
 | `aanvallen.js` | Hoe een aanval eruitziet: bewegingen (`SLAGEN`) per wapen, aanval en zone (`PER_WAPEN`) |
+| `raidbazen.js`, `baasaanvallen.js` | De vier raidbazen en hun zestien aanvallen; nog niet aangesloten (zie raidbazen.md) |
 | `vlaggen.js` | `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen |
 
 ## `src/data/`

@@ -17,6 +17,7 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { skill: level }` op het item. |
 | **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; nieuw lijf in `MODELLEN` (`spel/modellen.js`), elk deel genummerd met `nummerDeel`. |
+| **Aanval van een raidbaas** | Zie [raidbazen.md](raidbazen.md). |
 | **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`. Doelwit kiezen: tikken of Tab. |
 
 ## Progressie

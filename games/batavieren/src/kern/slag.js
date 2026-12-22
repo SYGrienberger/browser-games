@@ -2,7 +2,7 @@
 // zijn doelwit tot het wapen precies raakt, en het spoor dat het wapen door de lucht trekt.
 import { applyPose, BOUW, gloed } from "../spel/figuur.js";
 import { houdingOp } from "../spel/aanvallen.js";
-import { PX_PER_M } from "./podium.js";
+import { PX_PER_M } from "../spel/pixel.js";
 
 const { THREE } = BOUW, N = 18, UITHAAL = 26;            // N: punten in het spoor; UITHAAL: px terug bij stap -1 (minstens)
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
