@@ -5,7 +5,12 @@
 // Een nieuwe stof = een regel hier; naam is voor de speler ("Bronzen …").
 const metaal = (naam, licht, donker, rest = {}) => ({ naam, kleuren: { metal: licht, metalD: donker, ...rest } });
 export const STOFFEN = {
-  brons: metaal("Bronzen", "#c98a4a", "#8a5526"),
+  hout: metaal("Houten", "#a8835a", "#6e4c2c"),
+  been: metaal("Benen", "#d8ccac", "#9a8c6c"),
+  steen: metaal("Stenen", "#8d8c86", "#5c5b57", { gold: "#a39c8a", goldD: "#6e6858" }),
+  koper: metaal("Koperen", "#d0754a", "#8c4426", { gold: "#d98a58", goldD: "#984c2a" }),
+  brons: metaal("Bronzen", "#c99a48", "#80581f"),
+  ijzer: metaal("IJzeren", "#b2bcc8", "#76808e"),
   roest: metaal("Roestig", "#a0705a", "#6a4030", { leather: "#5a4636", leatherD: "#3a2c22" }),
   veen: metaal("Veen-", "#8d9a7e", "#56644c", { wood: "#4a3a2c", woodD: "#2e241c", leather: "#4c4a34", leatherD: "#312f20" }),
   staal: metaal("Stalen", "#dfe7ee", "#93a1b0"),

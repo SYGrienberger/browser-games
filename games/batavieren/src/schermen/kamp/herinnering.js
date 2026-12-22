@@ -3,8 +3,8 @@
 import { save } from "../../kern/opslag.js";
 import { handel, Nee } from "../../kern/handel.js";
 import { KEUZES } from "../../data/keuzes.js";
-import { gemist, meter, bijnaam } from "../../spel/keuzes.js";
-import { menukaart, menuknoppen, knop, uitlegregel, kopje, volksmeter, volkskant } from "../../ui/onderdelen.js";
+import { gemist, metMeter, meter, bijnaam } from "../../spel/keuzes.js";
+import { menukaart, menuknoppen, knop, uitlegregel, kopje, volksmeter, volkskant, chip } from "../../ui/onderdelen.js";
 
 export function herinner(scherm, gebied, klaar) {
   const [id] = gemist(save, gebied); if (!id) return;
@@ -14,6 +14,6 @@ export function herinner(scherm, gebied, klaar) {
     L.sluit(); klaar(); herinner(scherm, gebied, klaar);
   };
   const L = menukaart(scherm, "WEET JE NOG?", uitlegregel(terug), kopje(vraag),
-    volksmeter({ stand: meter(save), naam: bijnaam(save), kansen: Object.values(opties).map((o) => o.schuif) }),
-    menuknoppen(...Object.entries(opties).map(([o, { tekst, schuif }], i) => knop(tekst, () => kies(o), { sub: volkskant(schuif), toets: String(i + 1) }))));
+    metMeter(id) && volksmeter({ stand: meter(save), naam: bijnaam(save), kansen: Object.values(opties).map((o) => o.schuif) }),
+    menuknoppen(...Object.entries(opties).map(([o, { tekst, schuif, goud }], i) => knop(tekst, () => kies(o), { sub: schuif ? volkskant(schuif) : goud ? chip(`+${goud} sestertii`, "goud") : null, toets: String(i + 1) }))));
 }

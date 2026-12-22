@@ -5,7 +5,10 @@ import { faal } from "./hulp.js";
 // vaker, en de spullenlijst heeft per gebied drie stukken per categorie (de volle controle: scripts/balans.js)
 {
   const { strijder, simuleer, set } = await import("../../src/spel/balans.js");
-  const { SPULLEN } = await import("../../src/data/spullen.js");
+  const { SPULLEN, TRAP } = await import("../../src/data/spullen.js"), { STOFFEN } = await import("../../src/data/stoffen.js"), { PLEKKEN } = await import("../../src/data/kaart.js");
+  // de trap: tien gebieden, elk een eigen stof, in de volgorde van de kaart
+  if (TRAP.length !== 10 || new Set(TRAP.map((t) => t.stof)).size !== 10 || TRAP.some((t) => !STOFFEN[t.stof])) faal("spullen: de trap heeft niet tien gebieden met elk een eigen stof");
+  for (const [id, P] of Object.entries(PLEKKEN)) if (TRAP[P.gebied - 1]?.id !== id) faal(`spullen: gebied ${P.gebied} is op de kaart ${id}, in de trap ${TRAP[P.gebied - 1]?.id}`);
   const z = (o) => strijder({ level: 5, T: 1, wapen: ["zwaard", "A"], ...set("A"), ...o });
   const spiegel = simuleer(z({}), z({}), 1000).winA;
   if (Math.abs(spiegel - 0.5) > 0.05) faal(`balans: spiegelduel ${Math.round(spiegel * 100)}%, moet rond 50% liggen`);

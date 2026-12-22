@@ -4,6 +4,7 @@ import { STAD } from "../verhaal.js";
 import { vrijTegen } from "../vrijspel.js";
 import { verhaalVerwerk, vrijVerwerk, publiekBonus } from "./beloning.js";
 
+const koper = (id) => ({ id, stof: "koper" }), brons = (id) => ({ id, stof: "brons" });
 const v = (save) => save.voortgang.noviomagus;     // aantal verhaalgevechten gewonnen (STAD.length = kampioen)
 
 export default {
@@ -18,7 +19,8 @@ export default {
       voor: ["Quintus", "Decimus", "Sextus", "Aulus", "Tiberius", "Felix", "Crixus", "Brennus", "Atticus", "Rufus", "Draco", "Spurius", "Nero", "Cassius"],
       achter: ["de Thraciër", "Leo", "de Murmillo", "uit Lugdunum", "de Snelle", "Zonder Genade", "de Retiarius", "de Stier", "van de Waal", "Gouden Helm"],
     },
-    wapens: ["gladius", "spatha", "pugio", "hasta", "pilum", "vleugel", "knots", "bijl"],     // wat er in de winkels van dit gebied te koop is
+    wapens: [brons("gladius"), brons("spatha"), koper("pugio"), koper("hasta"), brons("pilum"), brons("vleugel"), brons("knots"), koper("bijl")],     // zoals in de winkels van dit gebied
+    spullen: { pantser: [null, null, "leer", brons("malien"), brons("lorica")], helm: [null, null, "kap", koper("brons"), brons("galea"), "wolf"], schild: [null, koper("rond"), brons("rond"), brons("scutum")] },
   },
   vrijOpen: (save) => v(save) >= 1,
   // de arena wordt groter naarmate je verder komt

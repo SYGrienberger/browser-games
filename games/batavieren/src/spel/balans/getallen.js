@@ -5,7 +5,7 @@ export const BESCHERMING_PER_TIER = 0.015; // procentpunt per tier
 export const BLOK_PER_TIER = 0.02, MAX_BLOK = 0.85;
 export const tierMaal = (T) => GROEI ** (T - 1);
 
-export const GEBIEDEN = ["Woud", "Noviomagus", "Venen", "Castellum", "Hoogland", "Brandend dorp", "Kust", "Colonia", "Teutoburgerwoud", "Roma"];
+export const GEBIEDEN = ["Woud", "Noviomagus", "Castellum", "De Venen", "Brandend dorp", "De Kust", "Het Hoogland", "Over de Rijn", "Colonia", "Vetera"];
 export const levelVoorGebied = (T) => Math.max(1, 10 * T - 5);
 
 export const AANVAL = {

@@ -22,6 +22,13 @@
 
 Een item kan `zeldzaam` zelf zetten; een exemplaar kan het overschrijven. `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
 
+### De trap: waar spullen van gemaakt zijn
+
+Elk gebied heeft een eigen materiaal, dat bij je rang in het verhaal past: `TRAP` in `data/spullen.js` (hout en steen, koper en brons, legerijzer … verguld staal). `reeks()` neemt daar vanzelf de stof van; `check.js balans` controleert dat elk gebied een bestaande stof heeft en op de goede plek staat.
+
+- Wat je in een gebied koopt, wint of bij een vrije tegenstander ziet, is van het materiaal van dat gebied of eerder. IJzer krijg je pas in gebied 3. Alleen soldaten van Rome dragen het eerder.
+- De wapens van steen hebben eigen modellen (`spel/figuur/stenen.js`). De id's van oude items bleven gelijk (`framea` heet nu Steenspeer), dus oude saves houden hun spullen.
+
 `data/spullen.js` heeft de namen van alle spullen per gebied (tier 1–10, A/B/C). De getallen komen uit het balansmodel: zie [balans/schaal.md](balans/schaal.md).
 
 ## Inventaris

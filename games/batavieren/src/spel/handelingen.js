@@ -28,7 +28,7 @@ import { openKist } from "./buit.js";
 import { MAX_TAS, geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STANDAARD_VERF } from "./inventaris.js";
 import { PATTERNS } from "./kleuren.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
-import { keuzeOpen, bestaatOptie } from "./keuzes.js";
+import { keuzeOpen, bestaatOptie, goudVoor } from "./keuzes.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
 
 export class Nee extends Error {}
@@ -91,6 +91,7 @@ export const HANDELINGEN = {
     if (!keuzeOpen(save, keuze)) nee("Zover ben je nog niet.");
     save.keuzes ??= {};
     if (save.keuzes[keuze] && save.keuzes[keuze] !== optie) nee("Die keuze heb je al gemaakt.");
+    if (!save.keuzes[keuze]) save.goud += goudVoor(keuze, optie);
     save.keuzes[keuze] = optie;
     return {};
   },

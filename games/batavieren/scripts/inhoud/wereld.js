@@ -1,6 +1,8 @@
 // Keurt de wereld: monsters en bazen, gebieden met hun winkels, missies en raids.
 import fs from "node:fs";
 import { ITEM, ITEMS } from "../../src/data/items.js";
+import { LAYERS } from "../../src/spel/figuur.js";
+import { STOFFEN } from "../../src/data/stoffen.js";
 import { WAPENS } from "../../src/spel/regels.js";
 import { KISTEN } from "../../src/data/kisten.js";
 import { MODELLEN } from "../../src/spel/modellen.js";
@@ -40,7 +42,9 @@ export function keurGebieden(fout) {
     if (G.nr !== PLEKKEN[id].gebied) fout(`${waar}: nr is ${G.nr}, op de kaart is het gebied ${PLEKKEN[id].gebied}`);
     for (const f of ["stand", "open", "klaar", "vrijOpen", "tegen", "volgende", "verwerk"]) if (typeof G[f] !== "function") fout(`${waar} mist ${f}()`);
     if (!G.vrij?.namen?.voor?.length || !G.vrij.namen.achter?.length) fout(`${waar} mist vrij.namen { voor, achter }`);
-    for (const w of G.vrij?.wapens ?? []) if (!WAPENS[w]) fout(`${waar}: vrij.wapens: "${w}" staat niet in WAPENS`);
+    for (const w of G.vrij?.wapens ?? []) if (!WAPENS[w.id ?? w]) fout(`${waar}: vrij.wapens: "${w.id ?? w}" staat niet in WAPENS`);
+    for (const x of [...(G.vrij?.wapens ?? []), ...Object.values(G.vrij?.spullen ?? {}).flat()]) if (x?.stof && !STOFFEN[x.stof]) fout(`${waar}: stof "${x.stof}" staat niet in data/stoffen.js`);
+    for (const s of ["pantser", "helm", "schild"]) for (const x of G.vrij?.spullen?.[s] ?? [undefined]) if (x === undefined || (x && !LAYERS[s].items[x.id ?? x])) fout(`${waar}: vrij.spullen.${s} ontbreekt of noemt een model dat niet bestaat`);
     if (!G.vrij?.wapens?.length) fout(`${waar} mist vrij.wapens`);
     if (!bestaat(`../../src/data/gebied/${id}.js`) || !beeld.includes(`gebied/${id}.js`)) fout(`gebied ${id} mist zijn beeld: maak data/gebied/${id}.js en zet het in GEBIEDEN (data/gebieden.js)`);
     if (!WINKELS[id]) fout(`gebied ${id} heeft geen winkels (data/winkels.js)`);

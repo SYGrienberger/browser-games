@@ -51,7 +51,7 @@
 | **Gebied** | Vijf stappen, bovenin `data/gebieden.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json`. |
-| **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud speelt `zegNa` hem vanzelf af; in een eigen eindscène of ander gebied: `await maakKeuze(ctx, id)`. |
+| **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud of de arena speelt `zegNa` hem vanzelf af; in een eigen eindscène: `await maakKeuze(ctx, id)`. |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); verschijnt zodra `open(save)` waar is. |
 | **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |
 | **Raid** | Regel in `RAIDS` (`data/raids.js`). |

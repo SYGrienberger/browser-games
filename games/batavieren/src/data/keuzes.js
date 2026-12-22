@@ -5,8 +5,8 @@
 //   gebied, n     na welk verhaalgevecht
 //   vraag         boven de knoppen
 //   terug         wie de keuze nog mist (een oude save), krijgt hem in het kamp met deze tekst (geen stem)
-//   opties[id]    tekst (knop), schuif (min = Germaan, plus = Romein), na (regels van de verteller),
-//                 blijft: true = hij staat niet meer op en loopt niet weg
+//   opties[id]    tekst (knop), schuif (min = Germaan, plus = Romein; weggelaten: niet over je volk, dan ook geen
+//                 meter in beeld), goud (sestertii die je ervoor krijgt), na (regels van de verteller), blijft: true = hij staat niet meer op en loopt niet weg
 // Regels in na horen bij stem (van het personage); zonder opname: scripts/nog-inspreken.json.
 export const KEUZES = {
   hrodulf: {
@@ -39,6 +39,30 @@ export const KEUZES = {
     opties: {
       laten: { tekst: "Laat hem gaan", schuif: -10, na: ["\"Genade? In dit bos? Daar krijgt een van ons nog spijt van.\"", "Gerulf strompelt weg tussen de eiken. Hij kijkt nog één keer om."] },
       afmaken: { tekst: "Maak hem af", schuif: 10, blijft: true, na: ["Eén klap. De struikrovers hebben geen hoofdman meer."] },
+    },
+  },
+  titus: {
+    gebied: "noviomagus", n: 0, vraag: "Het publiek wil bloed. Wat doe je met Titus?",
+    terug: "Je denkt terug aan Titus de Rekruut, trillend in het zand. Het publiek riep om bloed, en iedereen keek naar jou.",
+    opties: {
+      sparen: { tekst: "Help hem overeind", schuif: 10, na: ["\"Ik leef nog? Ik leef nog! Dit vergeet ik nooit, Batavier.\""] },
+      doden: { tekst: "Geef het publiek zijn bloed", schuif: -10, blijft: true, na: ["\"Zeg tegen mijn moeder… dat het brood goed gelukt is.\"", "Het publiek juicht. Jij hoort het nauwelijks."] },
+    },
+  },
+  gaius: {
+    gebied: "noviomagus", n: 1, vraag: "Gaius biedt je veertig sestertii als jij zegt dat hij won.",
+    terug: "Je denkt terug aan Gaius Ferox en zijn beurs. Veertig sestertii, als jij zei dat hij gewonnen had.",
+    opties: {
+      zilver: { tekst: "Neem het zilver", goud: 40, na: ["Je laat je langzaam in het zand zakken. Zo'n slechte val zag de arena nog nooit.", "Het publiek fluit. Niemand gelooft het. Maar het zilver is echt."] },
+      weiger: { tekst: "Weiger", goud: 0, na: ["\"Een eerlijke vechter. Daar kan ik niet op rekenen, en ik reken op alles.\""] },
+    },
+  },
+  varro: {
+    gebied: "noviomagus", n: 2, vraag: "Wat doe je met Marcus Varro?",
+    terug: "Je denkt terug aan Centurio Marcus Varro in het zand. Hij spuugde voor je voeten, en het publiek wachtte op jou.",
+    opties: {
+      verneder: { tekst: "Zet je voet op zijn helm", schuif: -10, blijft: true, na: ["Je zet je voet op zijn helm. De Bataven op de achterste rij juichen het hardst.", "\"Geniet ervan, Batavier. Ik onthoud gezichten.\""] },
+      respect: { tekst: "Groet hem als een soldaat", schuif: 10, na: ["\"Je vecht als een Romein, Batavier. Dat bedoel ik als compliment.\""] },
     },
   },
 };

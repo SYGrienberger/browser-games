@@ -4,7 +4,7 @@
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
 // &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
 // &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
-// &vergeten (de keuzes van het woud nog niet gemaakt: het kamp vraagt ze alsnog),
+// &vergeten (de keuzes van het verhaal nog niet gemaakt: het kamp vraagt ze alsnog),
 // &veel (honderden verzonnen spullen in de winkels van Noviomagus en in je tas: data/items/proef.js)
 import { XP_VOOR } from "./spel/level.js";
 import { MOVESETS, leer } from "./spel/moves.js";
@@ -37,7 +37,7 @@ if (q.has("sterk")) Object.assign(save, { ervaring: XP_VOOR[60], punten: { aanva
 if (q.has("lang")) save.ch.lengte = 2;
 if (q.has("naam")) save.ch.naam = q.get("naam").slice(0, 16);
 if (q.has("goud")) save.goud = +q.get("goud") || 0;
-if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of gemist(save, "woud")) save.keuzes[id] = Object.keys(KEUZES[id].opties)[0];
+if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of ["woud", "noviomagus"].flatMap((g) => gemist(save, g))) save.keuzes[id] = Object.keys(KEUZES[id].opties)[0];
 save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
 if (q.has("veel")) {
   const r = toeval(3), veel = proefspullen(), mods = [{ id: "scherp", kracht: 2 }, { id: "vurig" }, { id: "dorst" }]; hangErbij(veel);

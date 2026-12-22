@@ -31,7 +31,7 @@ export const legionair = (naam, wapen) => ({
 export const sterker = (V, hp, kracht = 0) => ({ ...V, stats: { ...V.stats, hp: Math.round(V.stats.hp * hp), kracht: V.stats.kracht + kracht } });
 const batavier = {
   naam: "Hilde", titel: "Batavische strijdster", ch: { huid: 1, lengte: 1, buik: 0, schouders: 1 }, haar: { id: "vlecht", kleur: "#e8c060" }, baard: { id: "geen" },
-  uitrusting: { boven: { id: "lang", kleur: "#3f8f46", trim: "#d9b44a" }, onder: { id: "ruit", kleur: "#d9b44a" }, schoenen: { id: "laarzen" }, pantser: { id: "wambuis" }, wapen: { id: "framea" }, schild: { id: "rond", patroon: "zon", kleur: "#3f8f46", kleur2: "#d9b44a" } },
+  uitrusting: { boven: { id: "lang", kleur: "#3f8f46", trim: "#d9b44a" }, onder: { id: "ruit", kleur: "#d9b44a" }, schoenen: { id: "laarzen" }, pantser: { id: "wambuis" }, wapen: { id: "framea", stof: "brons" }, schild: { id: "rond", stof: "brons", patroon: "zon", kleur: "#3f8f46", kleur2: "#d9b44a" } },
   stats: { hp: 64, sta: 60, kracht: 5, beh: 5, pantser: 0, charisma: 3, blok: 0.45 },
 };
 
@@ -40,8 +40,8 @@ export const MISSIES = {
     naam: "Rovers in de nacht", gebied: "woud",
     tekst: "Twee rovers van Gerulfs bende zijn ontsnapt en overvallen reizigers. Jij tegen hen allebei.",
     open: (save) => (save.voortgang.woud ?? 0) >= 4,
-    ploeg: () => ({ vijanden: [rover("Ragnar", "bijl", "#5a4a3a", 2), rover("Eik", "knots", "#3a4a2a", 4)] }),
-    intro: ["Het is donker in het woud. Tussen de bomen glimmen twee messen.", "\"Daar is hij. Die heeft onze hoofdman verslagen.\""],
+    ploeg: () => ({ vijanden: [rover("Ragnar", "steenbijl", "#5a4a3a", 2), rover("Eik", "steenknots", "#3a4a2a", 4)] }),
+    intro: ["Het is donker in het woud. Tussen de bomen bewegen twee schaduwen.", "\"Daar is hij. Die heeft onze hoofdman verslagen.\""],
     beloning: { goud: 120, kist: "woudkist" },
     klaarTekst: "De rovers vluchten het woud uit. De reizigers kunnen weer veilig over het pad.",
   },

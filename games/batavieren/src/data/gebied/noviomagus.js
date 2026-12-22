@@ -1,14 +1,14 @@
 // Gebied 2: Noviomagus. De arena opent als de baas van het woud verslagen is. Het verhaal: Titus,
 // Gaius, Marcus en de kampioen Ursus de Beer (data/verhaal.js, STAD). Je kamp is een hoek van de
 // drukke markt, vlak bij de arena. Al na Titus kun je hier eindeloos vrij spelen.
-import { STAD, STADEINDE, RONSELAAR, AANKOMST } from "../verhaal.js";
+import { STAD, STADEINDE, PUBLIEKSMAN, RONSELAAR, AANKOMST } from "../verhaal.js";
 import regels from "./noviomagus.regels.js";
 import { erbijTekst, kistKnop } from "./kistregel.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 import { esc } from "../../kern/dom.js";
-import { naarPose, loop_ } from "../../kern/podium.js";
+import { naarPose, loop_, lookTegen } from "../../kern/podium.js";
 
 
 // wie je tegenkomt en wat het oplevert staat in noviomagus.regels.js (ook voor de server); hier het beeld
@@ -55,7 +55,7 @@ export default {
     if (n === "vrij") return vrijUitslag(ctx, gewonnen);
     const r = this.verwerk(save, n, ctx.uit); bewaar();
     if (r.baas) return kampioen(ctx, r);
-    if (gewonnen && r.eerste) await zegNa(ctx);
+    if (gewonnen && r.eerste) await zegNa(ctx, n === 0 ? PUBLIEKSMAN : null);
     const verder = this.volgende(save);
     ctx.uitslag({
       titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN",
@@ -71,7 +71,7 @@ export default {
   },
 };
 
-// ---- de kampioen valt; de ronselaar komt de arena in
+// ---- de kampioen valt; de ronselaar komt de arena in, met de centurio die je oproept voor het leger
 async function kampioen(ctx, r) {
   const { save, F, V, T } = ctx;
   V.vlug = false; ctx.verberg();
@@ -85,10 +85,19 @@ async function kampioen(ctx, r) {
   await Promise.all([V.zeg(STADEINDE.ronselaar1), loop_(c, cx, 1600)]);
   c.x = cx;
   naarPose(c, "juich", 300); naarPose(F.a, "juich", 300);
-  await V.zeg(STADEINDE.ronselaar2);
+  await V.zeg(STADEINDE.ronselaar2); naarPose(c, "staan", 300); naarPose(F.a, "staan", 300);
+  // Varro komt van de andere kant, zonder helm en wapen; Ursus ligt daar nog in het zand
+  const { helm, wapen, schild, ...kleren } = STAD[2].uitrusting, m = ctx.figuur(lookTegen({ ...STAD[2], uitrusting: kleren }), ctx.breed + 80, -62);
+  const mx = Math.min(ctx.breed - 70, F.a.x + 140);
+  await Promise.all([V.zeg(STADEINDE.varro), loop_(m, mx, 1700)]);
+  m.x = mx; F.a.yaw = 40; naarPose(m, "rust", 300);
+  const op = STADEINDE.opVarro[save.keuzes.varro];     // (een oude save heeft die keuze nog niet)
+  if (op) await V.zeg(op);
+  await V.zeg(STADEINDE.oproep); await V.zeg(STADEINDE.ijzer);
+  await V.zeg(STADEINDE.slot);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "KAMPIOEN!", sub: `Noviomagus ligt aan je voeten · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
+    titel: "KAMPIOEN!", sub: `Hoofdstuk III, Castellum, volgt later · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
     knoppen: [["⛺ Naar het kamp", () => ga("kamp", "noviomagus"), true], kistKnop(r, "noviomagus"), ["🗺 Naar de kaart", () => ga("reis")]],
   });
 }

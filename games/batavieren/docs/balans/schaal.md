@@ -4,7 +4,7 @@ Hoe sterk spullen en strijders worden van het woud tot Rome. Alle constanten sta
 
 ## Het idee in één zin
 
-**Een gevecht duurt in elk gebied ongeveer even lang** (8 à 9 treffers), terwijl alle getallen groeien: beter spul en hogere levels voelen als vooruitgang, maar een gevecht in Rome is net zo spannend als in het woud.
+**Een gevecht duurt in elk gebied ongeveer even lang** (8 à 9 treffers), terwijl alle getallen groeien: beter spul en hogere levels voelen als vooruitgang, maar een gevecht in Vetera is net zo spannend als in het woud.
 
 ## Twee assen
 
@@ -15,20 +15,20 @@ Hoe sterk spullen en strijders worden van het woud tot Rome. Alle constanten sta
 
 Het model hieronder rekent met een strijder die in elke stat even ver is; `L` is daarin de kracht van één stat. Een punt in het spel is ongeveer vier van die levels. Een nieuw gebied moet je dus met de echte motor en een verdeling van `level − 1` punten narekenen (`scripts/check.js`, hoofdstuk 6 van het rapport).
 
-Elk gebied verwacht een level: `L = 10·T − 5` (woud 5, Noviomagus 15, … Rome 95).
+Elk gebied verwacht een level: `L = 10·T − 5` (woud 5, Noviomagus 15, … Vetera 95).
 
 | T | Gebied | Level |
 |---|---|---|
 | 1 | Woud | 5 |
 | 2 | Noviomagus | 15 |
-| 3 | Venen | 25 |
-| 4 | Castellum | 35 |
-| 5 | Hoogland | 45 |
-| 6 | Brandend dorp | 55 |
-| 7 | Kust | 65 |
-| 8 | Colonia | 75 |
-| 9 | Teutoburgerwoud | 85 |
-| 10 | Roma | 95 |
+| 3 | Castellum | 25 |
+| 4 | De Venen | 35 |
+| 5 | Brandend dorp | 45 |
+| 6 | De Kust | 55 |
+| 7 | Het Hoogland | 65 |
+| 8 | Over de Rijn | 75 |
+| 9 | Colonia | 85 |
+| 10 | Vetera | 95 |
 
 ## Formules
 

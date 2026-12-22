@@ -5,11 +5,11 @@
 export const PLEKKEN = {
   woud: { naam: "Het Woud", gebied: 1, x: 92, y: 214, tekst: "Oeroude eiken, stropers en de struikrovers van Gerulf Wolfshoofd. Aan de rivier ligt een dorpje.", label: "r" },
   noviomagus: { naam: "Noviomagus", gebied: 2, x: 383, y: 146, tekst: "De Romeinse stad aan de Waal. Je kampeert op de markt, vlak bij de arena waar het publiek om bloed roept.", label: "r" },
-  venen: { naam: "De Venen", gebied: 3, x: 296, y: 84, tekst: "Mistig veen vol dwaallichten, smokkelaars en verdwenen reizigers.", later: true, label: "l" },
-  castellum: { naam: "Castellum", gebied: 4, x: 520, y: 98, tekst: "Een legerkamp van het Tiende Legioen. Hier trainen de beste Romeinse soldaten.", later: true, label: "l" },
-  hoogland: { naam: "Het Hoogland", gebied: 5, x: 614, y: 66, tekst: "Kale rotsen, koude mijnen en een stam die nooit voor Rome boog.", later: true, label: "l" },
-  dorp: { naam: "Het brandende dorp", gebied: 6, x: 598, y: 246, tekst: "Plunderaars hebben de boerderijen in brand gestoken. Wie helpt de boeren?", later: true, label: "l" },
-  kust: { naam: "De Kust", gebied: 7, x: 104, y: 96, tekst: "Duinen, wadden en Friese zeerovers die alles roven wat drijft.", later: true, label: "r" },
+  venen: { naam: "De Venen", gebied: 4, x: 296, y: 84, tekst: "Mistig veen vol dwaallichten, smokkelaars en verdwenen reizigers.", later: true, label: "l" },
+  castellum: { naam: "Castellum", gebied: 3, x: 520, y: 98, tekst: "Een legerkamp van het Tiende Legioen. Hier trainen de beste Romeinse soldaten.", later: true, label: "l" },
+  hoogland: { naam: "Het Hoogland", gebied: 7, x: 614, y: 66, tekst: "Kale rotsen, koude mijnen en een stam die nooit voor Rome boog.", later: true, label: "l" },
+  dorp: { naam: "Het brandende dorp", gebied: 5, x: 598, y: 246, tekst: "Boven de boerderijen hangt rook. Je bent hier eerder geweest, maar wanneer?", later: true, label: "l" },
+  kust: { naam: "De Kust", gebied: 6, x: 104, y: 96, tekst: "Duinen, wadden en Friese zeerovers die alles roven wat drijft.", later: true, label: "r" },
 };
 
 // Paden met tussenpunten (van → naar). Samen vormen ze een boom, dus er is altijd één route.
