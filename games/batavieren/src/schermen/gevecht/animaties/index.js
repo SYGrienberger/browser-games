@@ -4,11 +4,11 @@ import { tween, ease } from "../../../kern/dom.js";
 import { aanval } from "./klap.js";
 import { lopen, schop, duw, opgevangen, help } from "./beweging.js";
 import { fase, pantserWeg, ko } from "./toestand.js";
-import { verdedig, uitdagen, rust, publiek, vaardigheid, herstel, moe, tegenaanval, dek, verdoofd, suf, verzwakt } from "./acties.js";
+import { verdedig, uitdagen, rust, publiek, vaardigheid, herstel, drink, moe, tegenaanval, dek, verdoofd, suf, verzwakt } from "./acties.js";
 
 const ANIMATIES = {
   aanval, lopen, schop, duw, opgevangen, help, fase, pantserweg: pantserWeg, ko,
-  verdedig, uitdagen, rust, publiek, vaardigheid, herstel, moe, tegenaanval, dek, verdoofd, suf, zwak: verzwakt, mank: verzwakt,
+  verdedig, uitdagen, rust, publiek, vaardigheid, herstel, drink, moe, tegenaanval, dek, verdoofd, suf, zwak: verzwakt, mank: verzwakt,
 };
 
 export async function speel(B, ev) {

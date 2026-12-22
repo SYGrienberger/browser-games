@@ -82,18 +82,19 @@ export const SNELTOETSEN = [
     ["Tab ↵", "Elke andere knop: Tab tot hij oplicht, dan Enter"],
   ]],
   ["Kamp", [
-    ["↵", "Volgende gevecht in het verhaal"], ["V", "Vrij spel"], ["T", "Training"], ["B", "Missiebord"],
+    ["↵ K", "Op pad: de kaart van het gebied"], ["R", "Rusten: bed en drankjes"], ["O", "Oefenpop"], ["T", "Training"], ["B", "Raids"],
     ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
-    ["K", "Kaart"], ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
+    ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
   ]],
   ["Clan", [["1–5", "Dorp, kas, leden, logboek, instellingen"], ["A S D F", "Een gebouw bekijken"], ["↵", "Geven, bouwen of bewaren"]]],
-  ["Kaart, winkel en uitrusting", [
-    ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Vechten, kopen, aantrekken"], ["V", "Verkopen"], ["R", "Repareren"],
+  ["Kaart", [["↵", "Verder in het verhaal, of vechten"], ["1–9", "Naar een andere plek"], ["H", "Naar het kamp"], ["K", "De wereldkaart"], ["R", "Weglopen of vluchten"]]],
+  ["Winkel en uitrusting", [
+    ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Kopen, aantrekken"], ["V", "Verkopen"], ["R", "Repareren"],
     ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],
   ]],
   ["Gevecht", [
     ["A D ← →", "Een stap terug of vooruit"], ["Q E", "Rennen (tot 3 vakken)"], ["1 2 3", "Snel, normaal, zwaar aanvallen"],
-    ["4–9", "Je vaardigheden"], ["F", "Schoppen"], ["S", "Verdedigen"], ["W", "Uitdagen"], ["R", "Rusten"],
+    ["4–9", "Je vaardigheden"], ["F", "Schoppen"], ["S", "Verdedigen"], ["W", "Uitdagen"], ["R", "Rusten"], ["P", "Een drankje"],
     ["Tab", "Ander doelwit"], ["Z", "Ergens anders op mikken"], ["G", "Een bondgenoot dekken"], ["H", "Een bondgenoot overeind helpen"], ["C", "Iets roepen (raid)"], ["Spatie", "Verteller: verder"], ["O", "Overslaan"],
   ]],
   ["Na een gevecht", [["↵", "De hoofdknop"], ["K", "Naar de kaart"], ["H", "Naar het kamp"], ["1 2 3", "De andere knoppen"]]],

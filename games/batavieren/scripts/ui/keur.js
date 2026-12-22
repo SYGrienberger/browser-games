@@ -31,7 +31,7 @@ export function keur() {
   }
   // 2. knoppen: helemaal in beeld, en niets eroverheen (behalve een paneel of venster dat je kunt sluiten)
   for (const b of document.querySelectorAll("button")) {
-    if (!zicht(b)) continue;
+    if (!zicht(b) || b.closest(".kaartvlak")) continue;      // spelden op een kaart die je kunt schuiven
     const q = doos(b);
     if ((!scrolt(b, "x") && (q.left < -2 || q.right > W + 2)) || (!scrolt(b, "y") && (q.top < -2 || q.bottom > H + 2))) { mis.push(`knop buiten beeld: ${naam(b)}`); continue; }
     const x = q.left + q.width / 2, y = q.top + q.height / 2, bak = scrolt(b, "y");

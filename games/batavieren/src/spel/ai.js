@@ -21,6 +21,7 @@ export const BREINEN = {
   woest: { zwaar: 2, normaal: 1.2, verdedig: 0.3, rust: 0.5, vaardigheid: 1.5, uitdagen: 0.3 },
   voorzichtig: { verdedig: 2.5, snel: 1.5, zwaar: 0.5, schop: 1.5 },
   showman: { uitdagen: 3, zwaar: 1.3 },
+  pop: {},                                              // de stropop: doet niks (kiesVers)
   beest: { uitdagen: 0, schop: 0, verdedig: 0.4, vaardigheid: 2, doelwit: "sterkste" },
 };
 // staat de ander open (hij miste), dan liever hard erop en niet afwachten
@@ -92,8 +93,10 @@ export function voornemenTekst(p, wie = "", opWie = null) {
 function kiesVers(g, id, R) {
   const ik = g.s[id], hij = kiesDoel(g, ik), B = brein(ik);
   if (!hij) return { type: "verdedig" };
+  if (ik.brein === "pop") return { type: "niks" };
   const o = opties(g, id, hij.id), Z = kiesZone(g, ik, hij, R);
   const doe = (type) => ({ type, doel: hij.id, ...(Z && (AANVALLEN[type] || VAARDIGHEDEN[type]) ? { zone: Z } : {}) });
+  if (o.drink?.mag && ik.hp < ik.maxHp * 0.4) return { type: "drink" };    // (alleen als de computer jou speelt: de tests)
   // in een ploeg: wie neerligt overeind helpen, of voor een zwaargewonde gaan staan
   if (o.help?.mag && R() < 0.75) return { type: "help", doel: o.help.doel };
   if (o.dek?.mag && ik.hp > ik.maxHp * 0.5) { const v = g.s[o.dek.doel]; if (v.hp < v.maxHp * 0.4 && R() < 0.35) return { type: "dek", doel: v.id }; }

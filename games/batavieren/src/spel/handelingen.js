@@ -14,6 +14,7 @@
 //             Alleen erbij is gratis; ergens minder is een respec en kost Soulpoints.
 //   kies      { keuze, optie }      een keuze in het verhaal (data/keuzes.js), één keer en voorgoed
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
+//   reis, vlucht, slaap, koopbed, koopdrank   je tocht over de kaart: spel/reizen.js
 //
 //   open      { kist }              een kist openmaken (data/kisten.js); alleen de server mag loten
 //
@@ -27,11 +28,13 @@ import { REGELS } from "../data/gevechten.js";
 import { openKist } from "./buit.js";
 import { MAX_TAS, geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STANDAARD_VERF } from "./inventaris.js";
 import { PATTERNS } from "./kleuren.js";
+import { Nee } from "./nee.js";
+import { REISHANDELINGEN } from "./reizen.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
 import { keuzeOpen, bestaatOptie } from "./keuzes.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
 
-export class Nee extends Error {}
+export { Nee };
 const nee = (tekst) => { throw new Nee(tekst); };
 // uitrusting met een eis (ITEMS: eis: { verdediging: 3 }): pas met zoveel punten (spel/level.js)
 const eisOk = (save, it) => { const m = eisMist(save, it?.eis); if (m.length) nee(`Daarvoor heb je ${m.map((x) => `${x.nodig} ${x.nodig === 1 ? "punt" : "punten"} ${x.naam}`).join(" en ")} nodig.`); };
@@ -50,6 +53,7 @@ function trekUit(save) {
 }
 
 export const HANDELINGEN = {
+  ...REISHANDELINGEN,
   koop(save, { basis, gebied }) {
     const it = ITEM[basis];
     if (!it?.winkel || it.buit || !(it.prijs > 0)) nee("Dat is niet te koop.");

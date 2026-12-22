@@ -11,6 +11,7 @@
 // docs/progressie.md heeft de tabel; scripts/check.js bewaakt het tempo.
 import { REGELS } from "./gevechten.js";
 import { RAIDS } from "./raids.js";
+import { HINDERLAAG } from "./hinderlaag.js";
 import { missieGedaan } from "./modi/missie.regels.js";
 import { golfVan } from "./modi/overleven.regels.js";
 import { clanXp } from "../spel/clan.js";
@@ -42,7 +43,7 @@ export function xpUit(save, gebiedId, n, uit) {
   const nr = duel ? Math.max(...Object.values(REGELS).filter((G) => G.open(save)).map((G) => G.nr)) : REGELS[n?.modus === "raid" ? RAIDS[n.id].gebied : gebiedId].nr;
   const gewoon = nodig(L) / gevechtenVoor(L, nr);
   if (uit.gewonnen && Number.isInteger(n) && n === REGELS[gebiedId].stand(save)) return Math.max(Math.round(gewoon), xpOp(stand(save) + PER_VERHAAL) - (save.ervaring ?? 0));
-  const waarde = duel ? DUEL_WAARDE : n?.modus === "missie" ? missie(save, n.id) : n?.modus === "overleven" ? overleven(save) : n?.modus === "raid" ? raid(save, n.id) : 1;
+  const waarde = duel ? DUEL_WAARDE : n?.modus === "missie" ? missie(save, n.id) : n?.modus === "overleven" ? overleven(save) : n?.modus === "raid" ? raid(save, n.id) : n?.modus === "hinderlaag" ? HINDERLAAG.xp : 1;
   // geeft de ander snel op in een tweegevecht, dan leer je er ook minder van
   return Math.round(gewoon * waarde * (!uit.gewonnen ? TROOST * deel : duel ? deel : 1) * (duel ? 1 : clanXp(save)));
 }

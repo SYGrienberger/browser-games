@@ -12,13 +12,13 @@ import { vlak, kosten, harten, amfora, bliksems, zetGetal, staat } from "./hud/t
 import { vulMet, opmaak, el } from "../kern/dom.js";
 import { px } from "./pixel.js";
 import { drukknop, weegmeter } from "./onderdelen.js";
-import { TOETS, SNELHEID, vaardigheden, samenDoen, samenTekst, OVERIG, loopZet, LOOPTITEL } from "./hud/keuzes.js";
+import { TOETS, SNELHEID, vaardigheden, samenDoen, samenTekst, overigIn, loopZet, LOOPTITEL } from "./hud/keuzes.js";
 import { mikRij } from "./hud/mikken.js";
 import { doelRij } from "./hud/doelrij.js";
 import { AANVALLEN } from "../spel/regels.js";
 export { harten, bliksems, amfora, kosten, staat, zetGetal } from "./hud/tekens.js";
 export { mikRij } from "./hud/mikken.js";
-export { OVERIG, SAMENDOEN, samenDoen, samenTekst, SNELHEID, vaardigheden } from "./hud/keuzes.js";
+export { OVERIG, overigIn, SAMENDOEN, samenDoen, samenTekst, SNELHEID, vaardigheden } from "./hud/keuzes.js";
 
 export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null, rechts = false }) {
   const laag = vlak(`spelhud t-${thema}`);
@@ -80,16 +80,18 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
       vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })));
     vulMet(L.overig, samenDoen(opties).map(([id, naam, icoon]) => regel(id, samenTekst(id, naam, opties[id]), px(icoon, 1.1), id === "help" ? "staat weer op" : "vangt zijn klap", opties[id], { vaardig: true })),
-      ...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
+      ...overigIn(opties).map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }
 
-  let laatst = {};
+  let laatst = {}, mijnLeven = 1;
+  const laag_ = () => mijnLeven < 0.45;
   laag.classList.add("wacht"); kl.classList.add("wacht");
   return {
     laag,
     // portretten: een canvas per kant dat het gevecht vult
     portret: (w) => Z[w].querySelector("canvas.portret"),
     bij(g) {
+      const mij = g[rechts ? "b" : "a"]; mijnLeven = mij.hp / mij.maxHp;
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w];
         const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}|${s.reeks ?? 0}|${s.zwak ?? ""}|${s.mank ?? ""}`;
@@ -121,8 +123,8 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       if (o) vulLijsten();
       for (const k of ["terug", "vooruit", "renterug", "renvooruit"]) K[k].disabled = !aan || !o?.[k]?.mag;
       K.aanval.disabled = K.overig.disabled = !aan;
-      // er ligt iemand neer die je kunt helpen: laat zien waar dat zit
-      K.overig.classList.toggle("roept", !!aan && !!o?.help?.mag);
+      // er ligt iemand neer die je kunt helpen, of je kunt wel een drankje gebruiken: laat zien waar dat zit
+      K.overig.classList.toggle("roept", !!aan && (!!o?.help?.mag || (!!o?.drink?.mag && laag_())));
     },
     sluit: () => toon(null),
     // na afloop: de besturing weg (de knoppen van de uitslag staan in het uitslagpaneel op het podium)

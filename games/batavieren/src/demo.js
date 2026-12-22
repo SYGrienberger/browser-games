@@ -1,4 +1,5 @@
-// ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
+// ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart (de wereldkaart), &gebied[=id] (de kaart van een gebied), &verhaal,
+// &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven of een missie), &hinderlaag, &pop[=pantser] (de stropop), &wond=…, &bed,
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &monnik (moves), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
@@ -15,7 +16,10 @@ import { proefspullen, hangErbij } from "./data/items/proef.js";
 import { ga } from "./kern/schermen.js";
 import { save, zetSave, migreer } from "./kern/opslag.js";
 import { gemist } from "./spel/keuzes.js";
+import { GEBIED } from "./data/gebieden.js";
 import { KEUZES } from "./data/keuzes.js";
+import { plaatsBij } from "./data/plaatsen.js";
+import { gaVerder, zetBericht, OPGEGEVEN } from "./kern/tocht.js";
 import { nieuwKarakter } from "./schermen/maker.js";
 
 const q = new URLSearchParams(location.search);
@@ -46,20 +50,31 @@ if (q.has("veel")) {
     geef(save, it.id, r() < 0.2 ? { zeldzaam: "legendarisch", mods: it.slot === "wapen" ? mods : [] } : {});
   }
 }
+// waar je bent: vecht(gebied, n) zet je op de plek van dat gevecht (anders mag het niet)
+const id = (v) => (v === "vrij" ? "vrij" : v === "overleven" ? { modus: "overleven" } : MISSIES[v] ? { modus: "missie", id: v } : +v || 0);
+const daar = (gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", nr: 3 }); return [gebied, n]; };
+const vecht = (gebied, n) => ga("gevecht", ...daar(gebied, n));
+const gebied = [q.get("kamp"), q.get("kisten"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : "noviomagus");
+Object.assign(save.tocht, { gebied, wond: +q.get("wond") || 0, drank: 2, nr: 3, bed: q.has("bed") ? { [gebied]: true } : {} });
+if (q.has("gevallen")) zetBericht(OPGEGEVEN, { soul: 1 });
 if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
-else if (q.has("kaart")) ga("reis");
+else if (q.has("kaart")) ga("reis", q.get("kaart") || null);
+else if (q.has("tegen")) ga("ontmoeting", ...daar(gebied, id(q.get("tegen"))));
+else if (q.has("hinderlaag")) { save.tocht.val = { gebied, doel: "kamp", nr: 3, vast: false }; gaVerder(); }
+else if (q.has("pop")) ga("gevecht", gebied, { modus: "stropop", pantser: q.get("pop") });
+else if (q.has("gebied")) ga("gebied");
 else if (q.has("verhaal")) ga("proloog");
 else if (q.has("meer")) ga("meer", "kamp");
 else if (q.has("ranglijst")) ga("ranglijst");
 else if (q.has("vrienden")) ga("vrienden", "kamp", q.get("vrienden") || undefined);
 else if (q.has("clan")) ga("clan", "kamp", q.get("clan") || null);
 else if (q.has("gesprek")) ga("gesprek", q.get("gesprek"));
-else if (q.has("missie")) { const id = q.get("missie") || "draak"; ga("gevecht", MISSIES[id]?.gebied ?? "noviomagus", { modus: "missie", id }); }
-else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; ga("gevecht", "noviomagus", { modus: "overleven" }); }
+else if (q.has("missie")) { const m = q.get("missie") || "draak"; vecht(MISSIES[m]?.gebied ?? "noviomagus", { modus: "missie", id: m }); }
+else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; vecht("noviomagus", { modus: "overleven" }); }
 else if (q.has("bos")) ga("gevecht", "woud", 0);
-else if (q.has("woud") && !q.has("kamp")) ga("gevecht", "woud", woud);
+else if (q.has("woud") && !q.has("kamp")) vecht("woud", woud);
 else if (q.has("kisten")) { save.kisten = ["woudkist", "woudkist", "legioenskist"]; ga("kisten", q.get("kisten") || null); }
 else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
-else if (q.has("kamp")) ga("kamp", q.get("kamp") || null);
-else if (q.has("vrij")) ga("gevecht", q.get("vrij") || "noviomagus", "vrij");
-else ga("gevecht", "noviomagus");
+else if (q.has("kamp")) ga("kamp");
+else if (q.has("vrij")) vecht(q.get("vrij") || "noviomagus", "vrij");
+else vecht("noviomagus", GEBIED.noviomagus.volgende(save) ?? 0);

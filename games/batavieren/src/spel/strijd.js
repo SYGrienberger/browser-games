@@ -15,6 +15,7 @@
 //   uitdagen   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
 //   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
+//   drink { hp } (een drankje)
 //   zwak (in de armen geraakt)   mank (in de benen geraakt)
 //   help { wie, doel, hp, van, naar } (een bondgenoot staat weer op)   dek { wie, doel }
 //   opgevangen { wie, doel } (wie dekt, vangt de klap die voor doel was; daarna die klap)

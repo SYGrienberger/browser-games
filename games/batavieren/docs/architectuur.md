@@ -7,7 +7,7 @@ src/
 ├─ kern/       wat elk scherm gebruikt (router, opslag, geluid, podium)
 ├─ spel/       regels en rekenwerk, zonder graphics: draait ook op de server
 ├─ data/       inhoud: gebieden, verhaal, items, tegenstanders, modi
-├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gevecht, meer, ranglijst, vrienden, gesprek
+├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gebied, ontmoeting, gevecht, meer, ranglijst, vrienden, gesprek
 └─ ui/         bouwstenen voor schermen (zie ui.md)
 worker/        de server (zie server.md)
 scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js
@@ -68,7 +68,8 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | Map | Stukken |
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
-| `kamp/` | `missies`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
+| `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn) |
+| `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
 | `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
 
 ## `src/data/`
@@ -76,7 +77,9 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | Bestand | Inhoud |
 |---|---|
 | `gebieden.js`, `gebied/*.js` | De gebieden (zie wereld.md) |
-| `kaart.js` | Plekken en paden op `/bg/kaart.webp` |
+| `kaart.js` | De wereldkaart: tien gebieden en de wegen ertussen |
+| `plaatsen.js` | De kaart binnen een gebied: plekken, wegen en wie waar vecht |
+| `hinderlaag.js`, `paden.js` | Wie je onderweg overvalt en hoe vaak; routes en afstanden |
 | `verhaal.js`, `stemmen.json` | Alle verteltekst en welke opnames er zijn |
 | `tegenstanders.js`, `monsters.js` | Wie je tegenkomt |
 | `items.js`, `items/`, `spullen.js`, `stoffen.js`, `kisten.js`, `geschiedenis.js`, `winkels.js` | Spullen, buit en winkels (zie uitrusting.md) |

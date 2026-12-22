@@ -48,11 +48,11 @@
 
 | Wat | Recept |
 |---|---|
-| **Gebied** | Vijf stappen, bovenin `data/gebieden.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
+| **Gebied** | De stappen staan bovenin `data/gebieden.js`; de kaart binnen het gebied in `data/plaatsen.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json`. |
 | **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud speelt `zegNa` hem vanzelf af; in een eigen eindscène of ander gebied: `await maakKeuze(ctx, id)`. |
-| **Missie** | Regel in `MISSIES` (`data/missies.js`); verschijnt zodra `open(save)` waar is. |
+| **Missie** | Regel in `MISSIES` (`data/missies.js`); en een plek ervoor in `data/plaatsen.js`; hij verschijnt op de kaart zodra `open(save)` waar is. |
 | **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |
 | **Raid** | Regel in `RAIDS` (`data/raids.js`). |
 | **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS` (geeft hij geld: `verwerk` door `metClan`), beeld in `data/modi/<modus>.js` + `MODI`. |

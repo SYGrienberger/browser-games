@@ -19,7 +19,7 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 
 - **Levels bij 20 gebieden.** Nu is elk gebied 10 levels (`LEVELS_PER_GEBIED`, `data/ervaring.js`) en stopt het bij level 100 (`MAX_LEVEL`, `spel/level.js`): dat past bij 10 gebieden. Voor 20: `MAX_LEVEL` naar 200, of 5 levels per gebied (dan ook `levelVoorGebied` in `spel/balans.js`). Bij 200 krijg je ook twee keer zoveel punten: kijk naar `MAX_PUNTEN`.
 - **Sterker per gebied.** Schade groeit 12% per tier (`GROEI`). Bij tier 20 is dat bijna 9 keer zoveel als bij tier 1; de levens moeten dan mee. Reken het door met `npm run balans` voor je tier 11 invult.
-- **De kaart.** `/bg/kaart.webp` is één beeld van 640×360, met ruimte voor ongeveer tien plekken. Voor 20 komt er een tweede kaart: een veld `kaart` op een plek en een knop om te wisselen in `schermen/reis.js`.
+- **De kaart.** `/bg/wereld.webp` is 1280×720 kaartpixels en schuift mee; alle tien gebieden van het verhaal staan erop. Voor 20 komt er een tweede kaart: een veld `kaart` op een plek en een knop om te wisselen in `schermen/reis.js`.
 - **Hoe zeldzaam.** Een kans van 1 op 500 per kist is bij één kist per dag ruim een jaar. Wie speelt, krijgt er nu ongeveer een per vijf gewonnen gevechten. Bekijk kansen altijd met `npm run inhoud -- --kisten`.
 
 ## Samen

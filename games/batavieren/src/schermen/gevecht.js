@@ -15,7 +15,8 @@ import { registreer, hier } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { startLoop } from "../kern/podium.js";
 import { uitkomstVan } from "../data/gevechten.js";
-import { scheidsrechter } from "../kern/scheidsrechter.js";
+import { naGevecht } from "../spel/tocht.js";
+import { scheidsrechter, vergeetGevecht } from "../kern/scheidsrechter.js";
 import { doe, aanZet } from "../spel/strijd.js";
 import { kiesActie } from "../spel/ai.js";
 import { neemOver } from "../kern/handel.js";
@@ -97,8 +98,11 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const gewonnen = B.g.klaar === B.ik.team;
   // de uitkomst voor de beloning (G.verwerk); de server rekent hetzelfde na en houdt het bij
   B.ctx.uit = uitkomstVan(B.g, B.IK);
+  if (B.G.oefenen) return B.G.uitslag(B.ctx, gewonnen);     // de stropop: niets te verdienen
   // ervaring (data/ervaring.js), vóór de beloning: de server rekent hem in dezelfde volgorde
-  B.toonXp(geefXp(save, xpUit(save, B.gebiedId, B.n, B.ctx.uit))); bewaar();
+  B.toonXp(geefXp(save, xpUit(save, B.gebiedId, B.n, B.ctx.uit)));
+  naGevecht(save, B.gebiedId, B.n, B.ctx.uit); bewaar();      // je wonden, of doodgaan (spel/tocht.js)
+  vergeetGevecht();
   const melding = scheidsrechter.klaar(B.scheids?.id, B.g.log);
   // één keer overnemen: later is het een oude stand (zonder de keuze die je na het gevecht maakte)
   let over = null;

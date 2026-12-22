@@ -28,6 +28,8 @@ In gebied 3 kost level 20 er maar 1,2: doorgaan loont dus altijd meer dan blijve
 | Overleven | 0,83 bij golf 1, oplopend tot 1,5 |
 | Raid | 3, daarna 2 |
 | Tweegevecht | 0,75 × hoeveel leven van de ander eraf is |
+| Hinderlaag | een deel van een gewoon gevecht (`data/ervaring.js`) |
+| Stropop | niets |
 | Verloren | hoogstens 40%, naar hoeveel leven van de vijand eraf is |
 | Opgegeven | niets |
 

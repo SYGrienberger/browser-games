@@ -94,7 +94,7 @@ export const lookVan = (ch, uitrusting) => ({ ...uitrusting, ch, haar: { id: ch.
 // schade: per item-id hoe gehavend (standaard uit de opslag; in een gevecht uit de strijder)
 // aan: per slot een ref (uid van een exemplaar); schade(ref): hoe gehavend (standaard uit de opslag)
 export const lookSpeler = (s = save, aan = heelAan(s), schade) => lookVan(s.ch, lookUitrusting(s, aan, schade));
-export const lookTegen = (t) => (t.monster ? { monster: t.monster, kleur: t.kleur } : { ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
+export const lookTegen = (t) => (t.monster ? { monster: t.monster, kleur: t.kleur, ...(t.draagt ? { draagt: t.draagt } : {}) } : { ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
 
 // ------------------------------------------------------------------ figuren
 

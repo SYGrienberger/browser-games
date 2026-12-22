@@ -92,6 +92,11 @@ html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h);
 .pult .knop.rond.p-zwaar:active:not(:disabled) { transform: translateY(-28px); }
 /* onder: de rest, als de pilknoppen van een spelcomputer */
 .poverig { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* met een drankje erbij: vijf naast elkaar, anders valt juist die knop onder de rand */
+.poverig:has(> .drank:not([hidden])) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.pult .poverig:has(> .drank:not([hidden])) .knop.pil > span { font-size: 6px; letter-spacing: -0.4px; }
+.pult .poverig:has(> .drank:not([hidden])) .knop.pil small { font-size: 9px; letter-spacing: -0.3px; }
+.pult .drank[hidden] { display: none; }
 /* vaardigheden: een rij gouden pillen tussen de aanvallen en de rest (leeg = weg) */
 .pvaardig { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .pvaardig:empty { display: none; }

@@ -4,6 +4,8 @@
 import { overlevenRegels, overleefStand as stand, golfVan as golf } from "./overleven.regels.js";
 import { bewaar } from "../../kern/opslag.js";
 import { erbijTekst, kistKnop } from "../gebied/kistregel.js";
+import { verder, uitslagDood } from "../gebied/afloop.js";
+import { levenNu } from "../../spel/reizen.js";
 import { ga } from "../../kern/schermen.js";
 
 export function overleven(G) {
@@ -17,18 +19,17 @@ export function overleven(G) {
       await ctx.aankondiging(`GOLF ${k}`, k % 4 === 0 ? "Twee tegelijk!" : stand(save).beste ? `Record: golf ${stand(save).beste}` : "Hoe lang hou jij het vol?", 1200, 10);
     },
     uitslag(ctx, gewonnen) {
-      const { save, g } = ctx, S = stand(save), ik = g.s.a;
+      const { save } = ctx, S = stand(save);
       const r = R.verwerk(save, ctx.uit); bewaar();
       if (gewonnen) {
+        const { hp, max } = levenNu(save);
         return ctx.uitslag({
-          titel: `GOLF ${r.golf} OVERLEEFD`, sub: `+${r.buit} sestertii · je leven: ${S.run.hp}/${ik.maxHp}${erbijTekst(r)}`, feest: 30,
-          knoppen: [["⚔ Volgende golf", () => ga("gevecht", G.id, { modus: "overleven" }), true], ["⛺ Stoppen", () => { S.run = null; bewaar(); ga("kamp", G.id); }], kistKnop(r, G.id)],
+          titel: `GOLF ${r.golf} OVERLEEFD`, sub: `+${r.buit} sestertii · je leven: ${hp}/${max}${erbijTekst(r)}`, feest: 30,
+          // weglopen is stoppen: op reis naar een andere plek begint het opnieuw (spel/reizen.js: kom)
+          knoppen: [["⚔ De volgende golf", () => ga("ontmoeting", G.id, { modus: "overleven" }), true], verder(false), kistKnop(r, G.id)],
         });
       }
-      ctx.uitslag({
-        titel: "GEVALLEN", sub: `Je haalde golf ${r.golf} · record: golf ${S.beste}`,
-        knoppen: [["⚔ Opnieuw", () => ga("gevecht", G.id, { modus: "overleven" }), true], ["⛺ Naar het kamp", () => ga("kamp", G.id)]],
-      });
+      uitslagDood(ctx, `Je haalde golf ${r.golf} (record: golf ${S.beste}). `);
     },
   };
 }

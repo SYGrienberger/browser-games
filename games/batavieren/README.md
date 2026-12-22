@@ -1,6 +1,6 @@
 # ⚔ Batavieren
 
-> Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud, dan de Romeinse arena van Nijmegen, en daarna steeds meer gebieden op de reiskaart.
+> Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud, dan de Romeinse arena van Nijmegen, en daarna steeds meer gebieden op de kaart, waar je echt naartoe reist.
 
 Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als derde speler, één level tot 100 met punten die je zelf verdeelt, spullen per exemplaar, en een server die elk gevecht naspeelt als scheidsrechter.
 
@@ -15,7 +15,7 @@ Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als
 | Schermen nalopen | `npm run ui` |
 | Balans doorrekenen | `npm run balans` |
 
-**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen). Alles: `src/demo.js`.
+**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart[=gebied]` (wereld), `&gebied[=id]`, `&tegen=2` (ontmoeting; ook `vrij`, `overleven`, `rovers`), `&hinderlaag`, `&pop=lorica` (stropop), `&wond=30`, `&bed`, `&gevallen`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen). Alles: `src/demo.js`.
 Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lang`, `&kist`, `&monnik`, `&kamp=noviomagus&aankomst`.
 
 ## Documentatie

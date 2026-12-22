@@ -1,8 +1,10 @@
-/* De reiskaart. */
-/* ---- de reiskaart (podium-pixels) */
-.reis .paden { position: absolute; inset: 0; width: 640px; height: 360px; pointer-events: none; }
-.reis .pad { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 7; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); }
-.reis .pad.dicht { stroke: #d8d0c0; stroke-opacity: 0.75; stroke-dasharray: 0.1 9; }
+/* De wereldkaart en de kaart van een gebied (schermen/kaart/kaartbeeld.js), in podiumpixels. */
+.kaartraam { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
+.kaartraam:active { cursor: grabbing; }
+.kaartvlak { position: absolute; left: 0; top: 0; will-change: transform; }
+.kaartvlak .paden { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.kaartvlak .pad { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 8; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7)); }
+.kaartvlak .pad.dicht { stroke-opacity: 0.3; stroke-dasharray: 0.1 12; }
 .speld { position: absolute; width: 24px; height: 30px; margin: -30px 0 0 -12px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 4; }
 .speld::before { content: ""; position: absolute; left: 1px; top: 0; width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e8b830; border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); box-sizing: border-box; }
 .speld .kop { position: absolute; left: 0; top: 4px; width: 24px; text-align: center; font: 8px var(--font-pix); color: #2b1b17; }
@@ -11,6 +13,9 @@
 .speld.klaar::before { background: #5f9f3a; }
 .speld.klaar .kop { color: #fff; font: 11px var(--font-tekst); }
 .speld.open::before { animation: wip 1.2s ease-in-out infinite; }
+.speld.doen::before { background: #2f7f9f; }
+.speld.doen .kop { color: #fff; }
+.speld.uit::before { background: #f3e6cc; border-color: #2b1b17; }
 .speld.dicht::before { background: #6c7a86; border-color: #d8dde2; }
 @keyframes wip { 50% { transform: rotate(-45deg) translate(2px, -2px); } }
 .speld:hover::before { filter: brightness(1.2); }
@@ -21,15 +26,7 @@
 .ik canvas { width: 34px; height: 34px; margin: -3px 0 0 -4px; image-rendering: pixelated; }
 .ik.links canvas { transform: scaleX(-1); }
 @keyframes hup { to { margin-top: -49px; } }
-/* ---- reiskaart: een plek ---------------------------------------------------- */
-.plekkop { display: grid; grid-template-columns: 80px 1fr; gap: var(--gat); align-items: start; }
-.plekplaatje { width: 80px; height: 80px; border: 2px solid #8a6a40; border-radius: 4px; background: url(/bg/kaart.webp) no-repeat; background-size: 1280px 720px; image-rendering: pixelated; }
-.zpinhoud p.slot { color: #b8b0a0; }
-.stap { display: grid; grid-template-columns: calc(var(--knop) * 0.56) minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(var(--knop) * 0.86); padding: 3px 4px 3px 5px;
-  background: #2e2420; border: 2px solid #1a1410; border-radius: 6px; font: var(--tekst) var(--font-tekst); }
-.stap.nu { border-color: var(--goud); } .stap.gehad { opacity: 0.7; }
-.stap .inaam { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stap .nr { height: calc(var(--knop) * 0.56); display: grid; place-items: center; background: #1a1410; color: var(--goud); border-radius: 4px; font-weight: 700; }
-.stap.baas .nr { background: #8a1e24; color: #fff; }
-.stap.vrij { border-style: dashed; } .stap.vrij .inaam { white-space: normal; line-height: 1.25; } .stap.vrij .nr { background: #2f5d8a; color: #fff; }
-.stap .knop { min-height: calc(var(--knop) * 0.74); padding: 0 0.9em; }
+.ik.schrik { animation-duration: 0.09s; box-shadow: 0 0 0 3px #d8343c; }
+/* staand is het beeld klein: de namen en spelden groter */
+html.staand .plaats { font-size: 11px; }
+html.staand .speld { transform: scale(1.4); transform-origin: 50% 100%; }

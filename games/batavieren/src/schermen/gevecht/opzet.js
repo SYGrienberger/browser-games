@@ -10,7 +10,8 @@
 import { save } from "../../kern/opslag.js";
 import { BAAN } from "../../spel/regels.js";
 import { bouwOpzet } from "../../data/gevechten.js";
-import { scheidsrechter } from "../../kern/scheidsrechter.js";
+import { scheidsrechter, onthoudGevecht } from "../../kern/scheidsrechter.js";
+import { blijvend } from "../../spel/tocht.js";
 import { maakGevecht } from "../../spel/strijd.js";
 import { heelAan } from "../../spel/winkel.js";
 import { GEBIED } from "../../data/gebieden.js";
@@ -32,14 +33,14 @@ export async function zetOp(actief, gebiedId, n, vooraf) {
   // G: het gebied, of een spelmodus eroverheen (missie, overleven: data/modi/)
   const G = modusVan(GEBIED[gebiedId], n);
   const echt = G.echtPubliek;
-  save.plek = gebiedId;
   // wie er vechten en waar (data/gevechten.js). Is er verbinding, dan deelt de server het gevecht
   // uit (kern/scheidsrechter.js) en speelt hij het na afloop na; anders zetten we het zelf op, met
   // precies dezelfde code. bron[id]: de tegenstander-data van een strijder (voor zijn uiterlijk).
   const lokaal = vooraf ? null : bouwOpzet(save, gebiedId, n), aan = lokaal?.aan ?? heelAan(save);
-  const scheids = vooraf ? null : await scheidsrechter.start(gebiedId, n);
+  const scheids = vooraf || G.oefenen ? null : await scheidsrechter.start(gebiedId, n);
   if (!actief()) return null;
   const { opzet, bron } = vooraf ? alsRaid(vooraf) : scheids ?? lokaal;
+  if (!vooraf && blijvend(gebiedId, n)) onthoudGevecht({ gebied: gebiedId, n, id: scheids?.id ?? null });
   // wie jij bent (in een tweegevecht kan dat ook rechts zijn: "b") en wie je tegenstanders zijn
   const IK = vooraf?.ik ?? "a", mijnTeam = opzet.strijders.find((x) => x.id === IK)?.team ?? "a";
   const tegenIds = opzet.strijders.filter((x) => x.team !== mijnTeam).map((x) => x.id);

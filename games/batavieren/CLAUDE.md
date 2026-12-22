@@ -20,6 +20,7 @@ Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](
 | Hoe iets eruitziet (3D) | `src/spel/figuur/`, `src/spel/modellen/` |
 | Betoveringen, vaardigheden, gevecht | `src/spel/mods.js`, `vaardigheden.js`, `strijd.js` · [gevecht.md](docs/gevecht.md) |
 | Gebieden, bazen, missies, raids | `src/data/` · [wereld.md](docs/wereld.md) |
+| De kaart, reizen, hinderlagen, je leven, bed en drankjes | `src/data/plaatsen.js`, `kaart.js`, `hinderlaag.js`, `src/spel/tocht.js`, `reizen.js` · [wereld.md](docs/wereld.md#je-tocht) |
 | Level en punten | `src/spel/level.js` · [progressie.md](docs/progressie.md) |
 | Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |

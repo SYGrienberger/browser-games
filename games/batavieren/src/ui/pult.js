@@ -16,7 +16,7 @@ import { el, vulMet, opmaak } from "../kern/dom.js";
 import { AANVALLEN } from "../spel/regels.js";
 import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
-import { kosten, OVERIG, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
+import { kosten, OVERIG, overigIn, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
 import { doelRij } from "./hud/doelrij.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
@@ -45,7 +45,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     return (K[id] = knop(tekst, doe(id), { icoon: ic, spiegel, stapel: true, klas: `p-${plek}`, titel: LOOPTITEL[id] }));
   }));
   const aanval = el("div", { className: "paanval" }, ...Object.entries(AANVALLEN).map(([id, A]) => (K[id] = knop(A.naam.toUpperCase(), doe(id), { klas: `rond p-${id}`, sub: " " }))));
-  const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: "pil", sub: " " }))));
+  const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: id === "drink" ? "pil drank" : "pil", sub: " " }))));
   const besturing = el("div", { className: "pbesturing" }, lopen, aanval);
   const M = mikRij(kies, "mik pmik"), D = doelRij(kies, "doelen pdoelen");
   // vaardigheden: per strijder anders (en een baas kan er onderweg bij krijgen), dus steeds opnieuw
@@ -68,6 +68,8 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       vaardigIds = ids;
       vulMet(vaardig, vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: "pil vaardig", sub: " ", titel: o.uitleg }))));
     }
+    const overigNu = Object.fromEntries(overigIn(opties).map((r) => [r[0], r[3]]));
+    K.drink.hidden = !opties.drink;
     for (const [id, b] of Object.entries(K)) {
       const o = opties[id] ?? {}, small = b.querySelector("small");
       b.dataset.titel ??= b.title;
@@ -76,7 +78,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       if (SNELHEID[id]) vulMet(small, opmaak(o.mag ? `${o.combo ? "COMBO " : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? "")));
       else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "")));
       else {
-        const r = OVERIG.find((x) => x[0] === id)?.[3].split(" als ")[0] ?? "";   // alleen het getal: de knoppen zijn smal
+        const r = id === "drink" ? (o.mag ? `nog ${o.heeft}` : o.over ? `over ${o.over}` : o.heeft ? "nog heel" : "op") : (overigNu[id] ?? "").split(" als ")[0];   // alleen het getal: de knoppen zijn smal
         vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));
       }
     }

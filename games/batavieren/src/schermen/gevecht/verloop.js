@@ -15,6 +15,7 @@ export function volgVerloop(B) {
       case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
       case "verdedig": return `${A} verdedigt`;
       case "rust": return `${A} rust: +${e.erbij} uithouding`;
+      case "drink": return `${A} drinkt: +${e.hp} leven`;
       case "dek": return `${A} dekt ${C}`;
       case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;
       case "help": return `<b>${A} helpt ${C} overeind</b>`;
@@ -31,5 +32,5 @@ export function volgVerloop(B) {
       default: return null;
     }
   }
-  B.schrijf = (e) => { const t = lijst && regelVan(e); if (t) lijst.regel(t, B.g.s[e.wie]?.team === B.ik.team ? "wij" : "zij"); };
+  B.schrijf = (e) => { B.G.bijElke?.(B, e); const t = lijst && regelVan(e); if (t) lijst.regel(t, B.g.s[e.wie]?.team === B.ik.team ? "wij" : "zij"); };
 }

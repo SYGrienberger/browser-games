@@ -1,11 +1,11 @@
 // Missies: gevechten die je maar één keer kunt winnen (daarna staat er een vlag in de save, zie
-// spel/vlaggen.js). Ze staan op het missiebord in het kamp van hun gebied (schermen/kamp.js) en
+// spel/vlaggen.js). Je vindt ze op de kaart van hun gebied (data/plaatsen.js) en ze
 // worden gespeeld als spelmodus "missie" (data/modi/missie.js).
 //
 // Een missie:
-//   naam, tekst          op het missiebord
-//   gebied               in welk kamp hij hangt (en waar je vecht: achtergrond, publiek)
-//   open(save)           vanaf wanneer hij op het bord staat
+//   naam, tekst          op de kaart en voor het gevecht
+//   gebied               in welk gebied (en waar je vecht: achtergrond, publiek)
+//   open(save)           vanaf wanneer je hem op de kaart vindt
 //   ploeg(save)          wie er vechten: { vijanden: [tegenstander …], bondgenoten: [… (AI, aan jouw kant)] }
 //                        (een tegenstander zoals in data/verhaal.js of een monster uit data/monsters.js)
 //   baan                 (optioneel) aantal vakken
@@ -13,7 +13,7 @@
 //   beloning             { goud, item?: { basis, zeldzaam?, niveau?, mods? } } (item: een nieuw exemplaar)
 //                        kist?: een kist uit data/kisten.js
 //   klaarTekst           wat de verteller zegt als het gelukt is
-// Een nieuwe missie = een regel hier. Het bord, het gevecht en de vlag gaan vanzelf.
+// Een nieuwe missie = een regel hier en een plek in data/plaatsen.js. De kaart, het gevecht en de vlag gaan vanzelf.
 import { STAD } from "./verhaal.js";
 import { MONSTERS } from "./monsters.js";
 
@@ -42,7 +42,7 @@ export const MISSIES = {
     open: (save) => (save.voortgang.woud ?? 0) >= 4,
     ploeg: () => ({ vijanden: [rover("Ragnar", "bijl", "#5a4a3a", 2), rover("Eik", "knots", "#3a4a2a", 4)] }),
     intro: ["Het is donker in het woud. Tussen de bomen glimmen twee messen.", "\"Daar is hij. Die heeft onze hoofdman verslagen.\""],
-    beloning: { goud: 120, kist: "woudkist" },
+    beloning: { goud: 200, kist: "woudkist" },
     klaarTekst: "De rovers vluchten het woud uit. De reizigers kunnen weer veilig over het pad.",
   },
   legioen: {
@@ -52,7 +52,7 @@ export const MISSIES = {
     baan: 11,
     ploeg: () => ({ bondgenoten: [batavier], vijanden: [sterker(legionair("Quintus", "gladius"), 1.3), sterker(legionair("Decimus", "pilum"), 1.3)] }),
     intro: ["Vandaag geen één tegen één. Het publiek wil een veldslag zien.", "Naast je staat Hilde, met haar framea. Tegenover jullie: twee legionairs in vol ornaat."],
-    beloning: { goud: 220, kist: "legioenskist" },
+    beloning: { goud: 350, kist: "legioenskist" },
     klaarTekst: "Hilde lacht en slaat je op de schouder. \"Samen zijn we niet te stoppen.\"",
   },
   draak: {
@@ -60,9 +60,9 @@ export const MISSIES = {
     tekst: "Boeren vertellen over een draak in de heide. Ursus, je oude tegenstander, en Hilde gaan met je mee. Alleen red je het niet.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 4,
     baan: 13,
-    ploeg: () => ({ bondgenoten: [{ ...STAD.at(-1), titel: "Je bondgenoot", fases: [] }, batavier], vijanden: [sterker(MONSTERS.draak, 1.45)] }),
+    ploeg: () => ({ bondgenoten: [{ ...STAD.at(-1), titel: "Je bondgenoot", fases: [] }, batavier], vijanden: [sterker(MONSTERS.draak, 1.7)] }),
     intro: MONSTERS.draak.intro,
-    beloning: { goud: 400, item: { basis: "drakentand", zeldzaam: "legendarisch", mods: [{ id: "drakenvuur" }] } },
+    beloning: { goud: 600, item: { basis: "drakentand", zeldzaam: "legendarisch", mods: [{ id: "drakenvuur" }] } },
     klaarTekst: "De draak valt. Uit zijn bek trek je een tand, zo lang als een zwaard en nog warm.",
   },
 };

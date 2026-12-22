@@ -1,7 +1,6 @@
-// Wat elk verhaalgebied deelt: de ladder op de kaart (vier verhaalgevechten + vrij spel), de
-// regels die een tegenstander zegt nadat je hem voor het eerst verslaat, en het vrije spel.
-import { vrijTegen } from "../vrijspel.js";
+// Wat elk verhaalgebied deelt: de regels die een tegenstander zegt nadat je hem voor het eerst verslaat, en het vrije spel.
 import { bewaar } from "../../kern/opslag.js";
+import { verder, uitslagDood } from "./afloop.js";
 import { erbijTekst, kistKnop } from "./kistregel.js";
 import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
@@ -9,24 +8,6 @@ import { naarPose, loop_ } from "../../kern/podium.js";
 import { handel, Nee } from "../../kern/handel.js";
 import { KEUZES } from "../keuzes.js";
 import { gekozen, keuzeBij, schuifTekst } from "../../spel/keuzes.js";
-
-// Het kaartpaneel: verhaalgevechten (0 … lijst.length-1) en daaronder vrij spel.
-export function verhaalLadder(G, save) {
-  const v = G.stand(save), rij = [];
-  G.verhaal.forEach((_, n) => {
-    const t = G.tegen(save, n), status = n < v ? "gehad" : n === v ? "nu" : "dicht";
-    rij.push({
-      n, baas: !!t.baas, status,
-      naam: status !== "dicht" ? t.naam : t.baas ? G.baasNaam : "???",
-      knop: status === "nu" ? (t.baas ? "⚔ Baas" : "⚔ Vecht") : status === "gehad" && n >= (G.herhaal ?? 0) ? `+${Math.round(t.beloning / 2)}` : null,
-    });
-  });
-  if (G.vrijOpen(save)) {
-    const t = vrijTegen(save, G);
-    rij.push({ n: "vrij", vrij: true, status: "nu", naam: `Vrij spel: ${t.naam}`, knop: `Vecht +${t.beloning}` });
-  } else rij.push({ n: "vrij", vrij: true, status: "dicht", naam: "Vrij spel: na je eerste zege hier" });
-  return rij;
-}
 
 // Een keuze in het verhaal (data/keuzes.js): twee knoppen, de reactie, en dan pas bewaren. Dat
 // laatste nadat de server het gevecht heeft nagespeeld (anders kent hij het nog niet als gewonnen).
@@ -72,15 +53,9 @@ export function vrijUitslag(ctx, gewonnen) {
   const { save, gebied: G } = ctx;
   const r = G.verwerk(save, "vrij", ctx.uit), { buit, bonus, stand } = r;
   bewaar();
+  if (!gewonnen) return uitslagDood(ctx);
   ctx.uitslag({
-    titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN",
-    sub: gewonnen ? `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}` : "+3 sestertii. De volgende is misschien makkelijker.",
-    feest: gewonnen ? 40 : 0,
-    knoppen: [
-      ["⚔ Volgende tegenstander", () => ga("gevecht", G.id, "vrij"), true],
-      kistKnop(r, G.id),
-      ["⛺ Naar het kamp", () => ga("kamp", G.id)],
-      ["🗺 Naar de kaart", () => ga("reis")],
-    ],
+    titel: "OVERWINNING!", sub: `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
+    knoppen: [["⚔ Wie is de volgende?", () => ga("ontmoeting", G.id, "vrij"), true], verder(false), kistKnop(r, G.id)],
   });
 }

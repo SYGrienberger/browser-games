@@ -18,6 +18,7 @@ De motor staat in `src/spel/strijd.js` (stukken in `strijd/`): puur, voorspelbaa
 | Verdedigen | blokken met je schild; niet geraakt → je komt op adem |
 | Uitdagen | voor het publiek |
 | Rusten | uithouding terug |
+| Drankje (`drink`) | 40% leven terug, kost je beurt, daarna 4 beurten wachten (`DRANK`); alleen op je tocht ([wereld](wereld.md#je-tocht)) |
 | Vaardigheid | van je wapen of een move (`VAARDIGHEDEN`) |
 | Dekken (`dek`) | verdedigen, en de eerste klap per beurt op je bondgenoot vang jij op |
 | Overeind helpen (`help`) | een gevallen bondgenoot staat weer op, één keer per gevecht |

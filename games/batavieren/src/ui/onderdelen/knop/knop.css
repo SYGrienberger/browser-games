@@ -22,7 +22,8 @@
 .knop > span { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4em; min-width: 0; }
 .knop small { font: 600 calc(var(--tekst) * 0.82)/1.1 var(--font-tekst); opacity: 0.9; text-shadow: none; max-width: 13em; overflow: hidden; text-overflow: ellipsis; }
 .knop.teduur small { color: #ffb0a0; }
-.knop.vol { width: 100%; justify-content: flex-start; }
+.knop.vol { width: 100%; justify-content: flex-start; white-space: normal; text-align: left; }
+.knop.vol small { max-width: 100%; }
 button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px; font: 13px var(--font-tekst); color: #e8b830; text-decoration: underline; }
 .knop.gevaar { --kb: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
 html.staand .ui > .onder > .knop { flex: 1 1 40%; }
