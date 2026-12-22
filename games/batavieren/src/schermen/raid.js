@@ -1,7 +1,8 @@
 // De lobby van een raid: wie er meedoen, de code om door te geven, en (voor wie hem maakte) de
 // knop om te beginnen. ga("raid", lobby, gebiedId). Zodra de host begint, gaat iedereen tegelijk
 // het gevecht in (schermen/gevecht.js, met de verbinding als bron van alle zetten).
-import { el, app, vulMet } from "../kern/dom.js";
+import { deelcode } from "../ui/onderdelen.js";
+import { app, vulMet } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { mijnPid } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler } from "../kern/podium.js";
@@ -48,7 +49,7 @@ registreer("raid", async (lobby, gebiedId) => {
     const host = T.host === ik, genoeg = T.spelers.length >= R.min;
     P.kop(`${R.naam.toUpperCase()} · ${T.spelers.length}/${R.max}`);
     P.vul(kaartjes(
-      kaartje({ naam: "Geef deze code door", inhoud: el("div", { className: "lobbycode", textContent: lobby }),
+      kaartje({ naam: "Geef deze code door", inhoud: deelcode(lobby),
         tekst: "Andere spelers kiezen op het missiebord \"Meedoen\" en typen deze code.",
         voet: [knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol", toets: "c" })] }),
       ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "maakte de raid" : "doet mee", na: s.pid === ik ? chip("jij", "goud") : null })),

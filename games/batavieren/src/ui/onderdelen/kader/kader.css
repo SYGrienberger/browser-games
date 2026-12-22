@@ -1,0 +1,6 @@
+.verf { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; padding: var(--gat); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; }
+.verf > b { margin-bottom: 8px; font: var(--pix) var(--font-pix); color: var(--goud); }
+.trainvoet { position: sticky; bottom: calc(var(--gat) * -0.8); z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: calc(var(--gat) * 0.8); background: #2a1a15f7; border: 3px solid #e8b830; border-radius: 4px; }
+.trainvoet p { color: #f3e6cc; }
+.trainknoppen { display: flex; gap: var(--gat); }
+.trainknoppen .knop { flex: 1 1 auto; }

@@ -20,15 +20,7 @@
 html:not(.app) .wrap {
   --knop: clamp(38px, 7cqh, 84px); --pix: clamp(8px, 1.5cqh, 18px); --tekst: clamp(12px, 1.95cqh, 22px);
   --gat: clamp(5px, 1.1cqh, 16px); --rand: clamp(6px, 1.5cqh, 22px); }
-/* computer: ruim. Panelen nemen de helft van het beeld (geen vaste bovengrens meer), zodat er naast
-   grotere letters ook meer past: namen onder tegels, uitleg en vergelijkingen tegelijk (zie .ruim-*) */
-html:not(.app) .zijpaneel { width: 50cqw; }
 html:not(.app) .zijpaneel.kist { width: 54cqw; }   /* de gedragen vakken beginnen op 56% (uitrusting.css: .popkolom) */
 html:not(.app) .skillgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-html:not(.app) .tegels { grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.9), 1fr)); }
-html:not(.app) .waar .tnaam { display: block; }
-/* alleen op de computer: extra regels */
-.alleenruim { display: none; }
-html:not(.app) .alleenruim { display: revert; }
 /* computer: het hele podium past in het venster */
 .podium:not(.met-onder) { max-width: calc((100dvh - 86px) * 16 / 9); }

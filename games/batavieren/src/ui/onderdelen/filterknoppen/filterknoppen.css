@@ -1,0 +1,5 @@
+.filterknoppen { display: flex; gap: 4px; }
+.filterknoppen button { flex: 1 1 0; min-width: 0; height: calc(var(--knop) * 0.78); display: grid; place-items: center; padding: 0; background: #2a1a10; border: 2px solid #5a3a22; border-radius: 6px; cursor: pointer; box-shadow: 0 2px 0 #0008; }
+.filterknoppen button:hover { background: #3a2618; }
+.filterknoppen button.on { background: #6a4a1c; border-color: var(--goud); }
+.filterknoppen img { width: min(60%, 26px); height: auto; image-rendering: pixelated; }

@@ -1,6 +1,4 @@
 /* Training: level, stats en stappers (ui/training.js). */
-/* Training (ui/training.js, spel/level.js): je level, je punten per stat en wat ze opleveren */
-.skillgrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.8); }
 .skill { display: flex; flex-direction: column; gap: 4px; padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.8); background: #3a2620; border: 3px solid #2b1b17; border-radius: 4px; }
 .skill .skop { display: flex; align-items: center; gap: 0.5em; }
 .skill .skop b { flex: 1; font: 700 calc(var(--tekst) * 0.95)/1.2 var(--font-tekst); }
@@ -15,31 +13,8 @@
 .skill .skop > .px { flex: none; }
 .skill .skop b { min-width: 0; overflow-wrap: anywhere; }
 .skill .slevel { min-width: 1.7em; text-align: center; }
-.stapper { display: flex; align-items: center; gap: calc(var(--gat) * 0.7); }
-.stapper .xpbalk { flex: 1; }
-.knop.stapknop { flex: none; min-width: 0; width: calc(var(--knop) * 0.8); min-height: calc(var(--knop) * 0.72); padding: 0; font: 14px/1 var(--font-pix); }
-.puntbalk { position: relative; }
-.puntbalk::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), #1e1410 calc(20% - 2px) 20%); }
-.levelbalk { display: flex; align-items: center; gap: calc(var(--gat) * 0.8); }
-.levelbalk b { font: 12px var(--font-pix); color: var(--goud); white-space: nowrap; }
-.levelbalk .xpbalk { flex: 1; min-width: 40px; }
-.levelbalk small { font: 600 calc(var(--tekst) * 0.85) var(--font-tekst); color: #c9b48e; white-space: nowrap; }
 .trainkop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .trainkop .chip.goud { color: #1e1410; background: #e8b830; }
-.chip.soul { display: inline-flex; align-items: center; gap: 5px; color: #a8e4f4; }
-.trainvoet { position: sticky; bottom: calc(var(--gat) * -0.8); z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: calc(var(--gat) * 0.8); background: #2a1a15f7; border: 3px solid #e8b830; border-radius: 4px; }
-.trainvoet p { color: #f3e6cc; }
 .zpinhoud .trainfout { color: #ff9a8a; }
-.trainknoppen { display: flex; gap: var(--gat); }
-.trainknoppen .knop { flex: 1 1 auto; }
 @media (max-width: 360px) { .trainknoppen .knop { padding: 0 0.5em; } .trainknoppen .knop > .px { display: none; } }
-/* er is hier iets voor je te doen (punten te verdelen) */
-.knop.tip { position: relative; }
-.knop.tip::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; background: #f2c84a; border: 2px solid #2b1b17; border-radius: 50%; animation: tipklop 1.4s infinite; }
-@keyframes tipklop { 50% { transform: scale(1.35); } }
-.skillgroep { margin: var(--gat) 0 calc(var(--gat) * 0.5); font: 10px var(--font-pix); color: var(--goud); }
-.movekop { margin: calc(var(--gat) * 1.2) 0 calc(var(--gat) * 0.5); font: 12px var(--font-pix); color: var(--goud); }
-.movegrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.6); }
 .movegrid .knop.move { justify-content: flex-start; }
-.xpbalk { height: 8px; background: #1e1410; border: 2px solid #2b1b17; border-radius: 2px; overflow: hidden; }
-.xpbalk i { display: block; height: 100%; background: linear-gradient(#7fdc6a, #4f9a3e); }

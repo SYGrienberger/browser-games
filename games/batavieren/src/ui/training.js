@@ -9,29 +9,19 @@ import { el, vulMet } from "../kern/dom.js";
 import { bijVertrek } from "../kern/schermen.js";
 import { handel, Nee } from "../kern/handel.js";
 import * as S from "../kern/geluid.js";
-import { knop, chip, stapper, voortgangsbalk, uitlegregel } from "./onderdelen.js";
+import { knop, chip, stapper, levelBalk, kopje, uitlegregel, raster, plakvoet } from "./onderdelen.js";
 import { icoon } from "./pixel.js";
 import { aanpassingTekst } from "../spel/kenmerken.js";
 import { teZwaar } from "../spel/handelingen.js";
-import { STATS, STAT_IDS, GROEPEN, MIJLPALEN, MAX_PUNTEN, SOUL_MAX, RESPEC, voortgang, totaalPunten, verdeeld, puntenIn, soulStand } from "../spel/level.js";
+import { STATS, STAT_IDS, GROEPEN, MIJLPALEN, MAX_PUNTEN, SOUL_MAX, RESPEC, totaalPunten, verdeeld, puntenIn, soulStand } from "../spel/level.js";
 
-const getal = (x) => Math.round(x).toLocaleString("nl-NL");
 const punten = (n) => `${n} ${n === 1 ? "punt" : "punten"}`;
 const tekstVan = (lijst) => lijst.map(aanpassingTekst).join(" · ");
 export const wachtTekst = (ms) => { const m = Math.max(1, Math.ceil(ms / 60_000)); return m >= 60 ? `${Math.floor(m / 60)} u ${m % 60} min` : `${m} min`; };
 
-// De balk met je level en ervaring (ook na een gevecht).
-export function levelBalk(save) {
-  const { L, heb, van } = voortgang(save);
-  return el("div", { className: "levelbalk", title: van ? `Nog ${getal(van - heb)} ervaring tot level ${L + 1}` : "Het hoogste level" },
-    el("b", { textContent: `LEVEL ${L}` }),
-    voortgangsbalk(van ? heb / van : 1),
-    el("small", { textContent: van ? `${getal(heb)} / ${getal(van)}` : "maximaal" }));
-}
-
 export function maakTraining(P, { save, extra = () => [], klaar = () => {} }) {
   let plan = { ...save.punten }, fout = "";
-  const soulchip = el("span", { className: "chip soul" });
+  const soulchip = chip("", "soul");
   const zetSoul = () => {
     const { n, straks } = soulStand(save);
     soulchip.title = `Elke twee uur krijg je er een, tot ${SOUL_MAX}. Een respec (je punten opnieuw verdelen) kost er ${RESPEC}.`;
@@ -61,14 +51,13 @@ export function maakTraining(P, { save, extra = () => [], klaar = () => {} }) {
 
   // onderaan, alleen als je iets hebt veranderd: wat het kost en de knop
   function voet() {
-    if (!anders()) return fout ? el("p", { className: "itekst trainfout", textContent: fout }) : null;
+    if (!anders()) return fout ? uitlegregel(fout, "trainfout") : null;
     const respec = isRespec(), uit = respec ? teZwaar(save, plan).map(([, it]) => it.naam) : [];
-    return el("div", { className: "trainvoet" },
-      respec ? el("p", { className: "itekst", textContent: `Dit is een respec: je verdeelt je punten opnieuw.${uit.length ? ` Gaat uit, want te weinig punten: ${uit.join(", ")}.` : ""}` }) : null,
-      fout ? el("p", { className: "itekst trainfout", textContent: fout }) : null,
-      el("div", { className: "trainknoppen" },
-        knop("Herstel", () => { plan = { ...save.punten }; fout = ""; teken(); }, { titel: "Terug naar hoe het was" }),
-        knop("Bevestig", bevestig, { hoofd: true, icoon: respec ? "ziel" : null, sub: respec ? `${RESPEC} Soulpoints` : null, titel: "Zo verdelen", toets: "enter" })));
+    return plakvoet([
+      respec ? uitlegregel(`Dit is een respec: je verdeelt je punten opnieuw.${uit.length ? ` Gaat uit, want te weinig punten: ${uit.join(", ")}.` : ""}`) : null,
+      fout ? uitlegregel(fout, "trainfout") : null],
+    knop("Herstel", () => { plan = { ...save.punten }; fout = ""; teken(); }, { titel: "Terug naar hoe het was" }),
+    knop("Bevestig", bevestig, { hoofd: true, icoon: respec ? "ziel" : null, sub: respec ? `${RESPEC} Soulpoints` : null, titel: "Zo verdelen", toets: "enter" }));
   }
   function bevestig() {
     let r;
@@ -86,10 +75,10 @@ export function maakTraining(P, { save, extra = () => [], klaar = () => {} }) {
     P.vul(
       levelBalk(save),
       el("div", { className: "trainkop" }, chip(n ? `${punten(n)} te verdelen` : "Alle punten verdeeld", n ? "goud" : ""), soulchip),
-      el("p", { className: "itekst skilluitleg", textContent: totaalPunten(save) ? "Elk level geeft een punt. Kies waar je beter in wordt; op 5, 10, 15, 20 en 25 krijg je iets extra's (★)." : "Win gevechten om een level hoger te komen. Elk level geeft een punt voor een van deze stats." }),
+      uitlegregel(totaalPunten(save) ? "Elk level geeft een punt. Kies waar je beter in wordt; op 5, 10, 15, 20 en 25 krijg je iets extra's (★)." : "Win gevechten om een level hoger te komen. Elk level geeft een punt voor een van deze stats.", "skilluitleg"),
       ...Object.entries(GROEPEN).flatMap(([g, naam]) => [
-        el("h3", { className: "skillgroep", textContent: naam.toUpperCase() }),
-        el("div", { className: "skillgrid" }, ...STAT_IDS.filter((id) => STATS[id].groep === g).map(kaart))]),
+        kopje(naam.toUpperCase()),
+        raster({}, ...STAT_IDS.filter((id) => STATS[id].groep === g).map(kaart))]),
       ...extra(), voet());
   }
   return { teken };

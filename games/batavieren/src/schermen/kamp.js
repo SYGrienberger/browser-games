@@ -3,25 +3,19 @@
 // Elk gebied heeft zijn eigen kamp (gebied.kamp: achtergrond, plek van de bordjes, naam).
 import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
-import { save, bewaar } from "../kern/opslag.js";
-import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook, GROND } from "../kern/podium.js";
-import { verteller } from "../kern/verteller.js";
+import { save } from "../kern/opslag.js";
+import { podium, figuur, startLoop, lookSpeler, wisselLook, GROND } from "../kern/podium.js";
 import { levelNu, vrijePunten } from "../spel/level.js";
-import { aanpassingTekst } from "../spel/kenmerken.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
-import { missiesIn } from "../data/missies.js";
-import { missieGedaan } from "../data/modi/missie.regels.js";
-import { RAIDS } from "../data/raids.js";
-import { maakRaid } from "../kern/raid.js";
-import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip, kaartje, kaartjes, uitlegregel } from "../ui/onderdelen.js";
+import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
 import { maakTraining } from "../ui/training.js";
-import { MOVESETS, MAX_GEKOZEN } from "../spel/moves.js";
-import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
-import { handel, Nee } from "../kern/handel.js";
+import { missiebord } from "./kamp/missies.js";
+import { moves } from "./kamp/moves.js";
+import { aankomst } from "./kamp/aankomst.js";
 
 // Alles staat in beeld (ook op een telefoon): de vaste indeling van ui/onderdelen.js, met
 // training en restaurant als paneel aan de kant waar je strijder niet staat.
@@ -34,6 +28,7 @@ registreer("kamp", (id = null) => {
   startLoop(() => figs);
   const WK = WINKELS[G.id] ?? {};
   const kant = K.x < 320 ? "rechts" : "links";
+  const bord = missiebord(G);
   let open = null, P = null;
 
   // houten bordjes in het kamp
@@ -58,7 +53,7 @@ registreer("kamp", (id = null) => {
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
     plekTegel("training", "TRAINING", `Level ${levelNu(save)}${puntTekst()}`, open === "training"),
-    bord() && tegel("MISSIEBORD", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bordSub(), aan: open === "missies", toets: "b" }),
+    bord.open() && tegel("MISSIEBORD", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bord.sub(), aan: open === "missies", toets: "b" }),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"));
   ui.paneel.append(plekken);
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
@@ -75,43 +70,6 @@ registreer("kamp", (id = null) => {
     if (doel === "restaurant") { const [x, y] = K.borden.restaurant; S.speel("ritsel", { vol: 0.5 }); fxK("GESLOTEN", "grijs", x, y - 10); }
     open = open === doel ? null : doel; teken();
   }
-  // het missiebord: eenmalige missies van dit gebied (data/missies.js) en de spelmodus overleven
-  const missies = () => missiesIn(save, G.id);
-  const overlevenOpen = () => G.vrijOpen?.(save);
-  const raids = () => Object.entries(RAIDS).filter(([, R]) => R.gebied === G.id).map(([id, R]) => ({ id, ...R }));
-  const bord = () => missies().length || overlevenOpen() || raids().some((R) => R.open(save));
-  const bordSub = () => { const n = missies().filter((m) => !missieGedaan(save, m.id)).length; return n ? `${n} ${n === 1 ? "missie" : "missies"} open` : "Overleven en missies"; };
-  function tekenMissies() {
-    P.kop("MISSIEBORD");
-    const S = save.overleven ?? {};
-    let nr = 0; const cijfer = () => (++nr <= 9 ? String(nr) : null);    // sneltoetsen 1, 2, 3 … op het bord
-    P.vul(kaartjes(
-      ...missies().map((m) => {
-        const gedaan = missieGedaan(save, m.id);
-        return kaartje({ naam: m.naam, tekst: m.tekst, klas: gedaan ? "gedaan" : "", voet: [
-          gedaan ? chip("Gedaan", "groen") : chip(`+${m.beloning?.goud ?? 0}${m.beloning?.item ? " + buit" : ""}`, "goud"),
-            knop(gedaan ? "Nog eens" : "Begin", () => ga("gevecht", G.id, { modus: "missie", id: m.id }), { hoofd: !gedaan, icoon: "zwaard", titel: m.naam, toets: cijfer() })] });
-      }),
-      overlevenOpen() ? kaartje({ naam: "Overleven", tekst: "Golf na golf, zonder te genezen. Hoe ver kom jij?", voet: [
-        chip(S.run ? `Bezig: golf ${S.run.golf}` : `Record: golf ${S.beste ?? 0}`, "goud"),
-          knop(S.run ? "Verder" : "Begin", () => ga("gevecht", G.id, { modus: "overleven" }), { hoofd: true, icoon: "beker", titel: "Overleven", toets: cijfer() })] }) : null,
-      // raids: samen met andere spelers (2 tot 4). Maak er een, of doe mee met een code.
-      ...raids().map((R) => kaartje({ naam: `Raid: ${R.naam}`, klas: `raid${R.open(save) ? "" : " dicht"}`, tekst: R.open(save) ? R.tekst : "Nog dicht: kom verder in het verhaal.", voet: [
-        chip(`${R.min}-${R.max} spelers · +${R.beloning.goud}`, "goud"),
-          R.open(save) ? knop("Nieuwe raid", () => nieuweRaid(R.id), { hoofd: true, icoon: "zwaard", titel: `Maak een raid: ${R.naam}`, toets: cijfer() }) : null] })),
-      raids().length ? meedoen() : null));
-  }
-  // meedoen aan een raid van iemand anders: de code van 5 tekens
-  function meedoen() {
-    const invoer = el("input", { className: "codeinvoer", placeholder: "CODE", maxLength: 5, spellcheck: false, autocomplete: "off" });
-    const ga_ = () => { const c = invoer.value.trim().toUpperCase(); if (/^[A-Z0-9]{5}$/.test(c)) ga("raid", c, G.id); else invoer.focus(); };
-    invoer.onkeydown = (e) => { if (e.key === "Enter") ga_(); };
-    return kaartje({ naam: "Meedoen aan een raid", tekst: "Heeft iemand je een code gegeven? Typ hem hier.", voet: [invoer, knop("Doe mee", ga_, { hoofd: true, icoon: "zwaard" })] });
-  }
-  async function nieuweRaid(id) {
-    try { ga("raid", await maakRaid(id), G.id); }
-    catch (e) { P?.vul(kaartjes(uitlegregel(`Dat lukte niet: ${e.message}`))); }
-  }
   function tekenBalk() {
     const n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null, vrij = G.vrijOpen(save) ? vrijTegen(save, G) : null;
     zet(ui.onder,
@@ -119,7 +77,7 @@ registreer("kamp", (id = null) => {
       volgende ? knop("", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}`, toets: "enter" }) : null,
       vrij ? knop("", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)`, toets: volgende ? "v" : "v enter" }) : null,
       knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: `liggend${vrijePunten(save) ? " tip" : ""}`, titel: `Training: level ${levelNu(save)}${puntTekst()}`, toets: "t" }),
-      bord() ? knop("", () => kies("missies"), { icoon: "rol", aan: open === "missies", klas: "liggend", titel: `Missiebord: ${bordSub()}`, toets: "b" }) : null,
+      bord.open() ? knop("", () => kies("missies"), { icoon: "rol", aan: open === "missies", klas: "liggend", titel: `Missiebord: ${bord.sub()}`, toets: "b" }) : null,
       knop("", () => ga("uitrusting", G.id), { icoon: "kist", titel: "Uitrusting: al je spullen", toets: "i" }),
       knop("", () => ga("maker"), { icoon: "gezicht", titel: "Uiterlijk", toets: "u" }),
       knop("", () => ga("reis"), { icoon: "kaart", titel: "Kaart", toets: "k" }));
@@ -131,65 +89,20 @@ registreer("kamp", (id = null) => {
     if (!open) return;
     P ??= Object.assign(zijpaneel(scherm, { kant, sluit: () => { open = null; teken(); } }), { voor: open });
     if (open === "training") return tekenTraining();
-    if (open === "missies") return tekenMissies();
+    if (open === "missies") return bord.teken(P);
     if (open === "restaurant") {
       P.kop(`${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN`);
-      P.vul(el("div", { className: "dichtbord" }, el("p", { textContent: WK.restaurant?.dicht ?? "Hier kun je later eten." })));
+      P.vul(kader(null, uitlegregel(WK.restaurant?.dicht ?? "Hier kun je later eten.")));
     }
   }
 
   // Je level, en je punten verdelen over de stats (ui/training.js); daaronder je moves
   function tekenTraining() {
-    P.training ??= maakTraining(P, { save, extra: tekenMoves, klaar: () => { wisselLook(f, lookSpeler()); tekenKop(); tekenBalk(); tekenPlekken(); } });
+    P.training ??= maakTraining(P, { save, extra: () => moves(tekenTraining), klaar: () => { wisselLook(f, lookSpeler()); tekenKop(); tekenBalk(); tekenPlekken(); } });
     P.training.teken();
-  }
-  // moves (data/moves.js): alleen als je er een kent; tik om hem mee te nemen of thuis te laten
-  function tekenMoves() {
-    const { geleerd = [], gekozen = [] } = save.moves ?? {};
-    if (!geleerd.length) return [];
-    const wissel = (id) => {
-      const nu = gekozen.includes(id) ? gekozen.filter((x) => x !== id) : [...gekozen, id];
-      if (nu.length > MAX_GEKOZEN) return S.speel("blok", { vol: 0.5 });
-      try { handel("moves", { gekozen: nu }); } catch (e) { if (!(e instanceof Nee)) throw e; }
-      tekenTraining();
-    };
-    const sets = [...new Set(geleerd.map((id) => VAARDIGHEDEN[id].set))];
-    return [
-      el("h3", { className: "movekop", textContent: `MOVES · ${gekozen.length}/${MAX_GEKOZEN} MEE` }),
-      ...sets.map((s) => uitlegregel(`${MOVESETS[s].naam}: ${MOVESETS[s].uitleg} ${MOVESETS[s].aanpassingen.map(aanpassingTekst).join(" · ")}.`, "skilluitleg")),
-      el("div", { className: "movegrid" }, ...geleerd.map((id) => {
-        const V = VAARDIGHEDEN[id], mee = gekozen.includes(id);
-        return knop(V.naam, () => wissel(id), { icoon: V.icoon, aan: mee, sub: `${mee ? "Mee · " : ""}${V.kost} uithouding`, titel: V.uitleg, klas: "move" });
-      })),
-    ];
   }
   teken();
   // de eerste keer hier: het gebied vertelt hoe je aankomt (gebied.aankomst), daarna het kamp
   save.gezien ??= {};
-  if (G.aankomst && !save.gezien[G.id]) aankomst();
-  async function aankomst() {
-    scherm.classList.add("verhaalt");
-    const V = verteller(stage, scherm);
-    const overslaan = knop("Overslaan", () => { V.slaOver(); overslaan.remove(); }, { klas: "overslaan", toets: "o" });
-    ui.rechts.prepend(overslaan);
-    let af = false;
-    const klaar = () => {
-      if (af) return; af = true;
-      V.stop(); V.weg(); overslaan.remove(); scherm.classList.remove("verhaalt");
-      for (const x of figs.splice(1)) { x.canvas.remove(); x.schaduw.remove(); }
-      f.x = K.x; f.yaw = 28; naarPose(f, "staan", 200);
-      for (const b of Object.values(borden)) b?.classList.remove("on");
-      save.gezien[G.id] = true; bewaar();
-    };
-    f.x = -60;
-    const ctx = {
-      V, f, stage, save,
-      // lopen; na Overslaan staat iedereen meteen op zijn plek
-      loop: (fig, x, ms) => (V.vlug ? Promise.resolve((fig.x = x)) : loop_(fig, x, ms)),
-      figuur: (look, x, yaw) => { const n = figuur(stage, look, x, yaw); figs.push(n); return n; },
-      wijs: (lijst) => { for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", lijst.includes(k)); },
-    };
-    await G.aankomst(ctx);
-    klaar();
-  }
+  if (G.aankomst && !save.gezien[G.id]) aankomst({ G, stage, scherm, ui, f, figs, borden });
 });

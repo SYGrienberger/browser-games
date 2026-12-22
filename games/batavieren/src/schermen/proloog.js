@@ -1,10 +1,10 @@
 // Proloog: in het donker, dan wakker worden in het bos. Daarna de karaktermaker (je spiegelbeeld).
+import { overslaanKnop } from "../ui/onderdelen.js";
 import { el, wait, tween, ease, app, vulMet } from "../kern/dom.js";
 import { registreer, hier, ga } from "../kern/schermen.js";
 import { podium } from "../kern/podium.js";
-import { verteller } from "../kern/verteller.js";
 import { PROLOOG } from "../data/verhaal.js";
-import { knop } from "../ui/onderdelen.js";
+import { verteller, doek } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
 registreer("proloog", async () => {
@@ -13,17 +13,17 @@ registreer("proloog", async () => {
   S.sfeer("bos");
   const bg = stage.querySelector("img.bg");
   const lid = [el("div", { className: "ooglid boven" }), el("div", { className: "ooglid onder" })];
-  const zwart = el("div", { className: "zwart" });
-  stage.append(...lid, zwart);
+  stage.append(...lid);
+  const zwart = doek(stage);
   const V = verteller(stage, scherm);
-  ui.rechts.prepend(knop("Overslaan", () => V.slaOver(), { klas: "overslaan", toets: "o" }));
+  ui.rechts.prepend(overslaanKnop(() => V.slaOver()));
   vulMet(app(), wrap);
   const doorgaan = () => actief() && !V.vlug;
   const ogen = (open, ms) => { const van = lid.open ?? 0; return tween(ms, (t) => { lid.open = van + (open - van) * ease(t); lid[0].style.transform = `translateY(${-lid.open * 100}%)`; lid[1].style.transform = `translateY(${lid.open * 100}%)`; }); };
   for (const r of PROLOOG.donker) { if (doorgaan()) await V.zeg(r); }
   if (doorgaan()) {
     V.weg();
-    bg.style.filter = "blur(4px) brightness(0.55)"; zwart.style.opacity = 0;
+    bg.style.filter = "blur(4px) brightness(0.55)"; zwart.open();
     await wait(600);
     await ogen(0.25, 700); await ogen(0, 350); await wait(300);
     await ogen(0.5, 600); await ogen(0.1, 250);

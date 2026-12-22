@@ -1,0 +1,6 @@
+.venster .tabs, .zpinhoud .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.venster .tabs button, .zpinhoud .tabs button { min-height: calc(var(--knop) * 0.8); padding: 0 1em; font: var(--pix) var(--font-pix); border-width: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { font: 600 13px var(--font-tekst); padding: 7px 12px; border-width: 2px; min-width: 86px; }
+.chips button.sw { width: 34px; height: 34px; min-width: 0; padding: 0; box-shadow: none; }
+.chips button.sw.on { outline: 3px solid #e8b830; outline-offset: 2px; }

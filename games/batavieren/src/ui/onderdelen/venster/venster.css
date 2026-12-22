@@ -1,0 +1,2 @@
+.venster { position: absolute; z-index: var(--z-venster); inset: var(--veilig); display: flex; flex-direction: column; background: #2a1a15; border: 3px solid var(--donker); border-radius: 9px;
+  box-shadow: inset 0 0 0 2px #e8b83044, 0 6px 20px #000a; animation: zpin 0.18s ease-out; }

@@ -1,0 +1,43 @@
+// Wat mag een strijder nu doen, wat kost het en hoe vaak raakt het?
+import { doelVan, afstand, ruimteVoor, ruimteAchter, teHelpen, teDekken } from "./veld.js";
+import { kostVan } from "../kenmerken.js";
+import { LOOP, RITME, SAMEN } from "./getallen.js";
+import { REN, SCHOP, AANVALLEN, dekkingTegen } from "../regels.js";
+import { schopkans, trefkans } from "./kansen.js";
+import { VAARDIGHEDEN, bereikVan } from "../vaardigheden.js";
+import { motorVoor } from "./motor.js";
+
+// ---- wat mag er?
+// Welke acties mag strijder id nu doen, tegen doel (standaard de dichtstbijzijnde vijand)?
+// Geeft per actie { mag, waarom, kans? }. zone: waar je op mikt (verandert de trefkans van aanvallen).
+// vriend: de bondgenoot die je wilt dekken of helpen (alleen als je in een ploeg vecht).
+export function opties(g, id, doel, zone = null, vriend = null) {
+  const ik = g.s[id], hij = doelVan(g, ik, doel), o = {};
+  const d = hij ? afstand(ik, hij) : Infinity, voor = ruimteVoor(g, ik), achter = ruimteAchter(g, ik);
+  const bereik = d <= ik.W.bereik, k = (type, basis) => kostVan(ik, type, basis);
+  o.vooruit = { mag: voor > 0 && ik.sta >= k("vooruit", LOOP), kost: k("vooruit", LOOP), waarom: voor <= 0 ? "Je staat er al tegenaan" : "Te moe" };
+  o.terug = { mag: achter > 0 && ik.sta >= k("terug", LOOP), kost: k("terug", LOOP), waarom: achter ? "Te moe" : "Je staat tegen de muur" };
+  o.renvooruit = { mag: !ik.mank && voor > 1 && ik.sta >= k("renvooruit", REN.kost), kost: k("renvooruit", REN.kost), waarom: ik.mank ? "Mank" : voor <= 1 ? "Te dichtbij om te rennen" : "Te moe" };
+  o.renterug = { mag: !ik.mank && achter > 1 && ik.sta >= k("renterug", REN.kost), kost: k("renterug", REN.kost), waarom: ik.mank ? "Mank" : achter > 1 ? "Te moe" : "Geen ruimte" };
+  o.schop = { mag: !!hij && d === 1 && ik.sta >= k("schop", SCHOP.kost), kost: k("schop", SCHOP.kost), waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
+  for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s, zone) : 0, combo: (ik.reeks ?? 0) >= RITME.combo };
+  o.verdedig = { mag: true }; o.uitdagen = { mag: true }; o.rust = { mag: true };
+  if (ik.ploeg) {
+    const h = teHelpen(g, ik, vriend), v = teDekken(g, ik, vriend), kh = k("help", SAMEN.help), kd = k("dek", SAMEN.dek);
+    o.help = { mag: !!h && ik.sta >= kh, kost: kh, doel: h?.id, naam: h?.naam, waarom: h ? "Te moe" : "Niemand in de buurt ligt neer" };
+    o.dek = { mag: !!v && ik.sta >= kd, kost: kd, doel: v?.id, naam: v?.naam, waarom: v ? "Te moe" : "Te ver weg" };
+  }
+  // hoeveel zijn pantser per zone tegenhoudt van jouw wapen (de mikrij laat het zien)
+  o.dekking = hij ? dekkingTegen(hij.stukken, ik.W) : null;
+  for (const n of ik.niet ?? []) if (o[n]) o[n] = { mag: false, waarom: "Kan dit niet" };
+  // vaardigheden: genoeg uithouding, niet aan het afkoelen, en het doelwit dichtbij genoeg
+  for (const v of ik.vaardigheden ?? []) {
+    const V = VAARDIGHEDEN[v]; if (!V) continue;
+    const br = bereikVan(V, ik), over = ik.afkoel?.[v] ?? 0, dichtbij = br === null || (!!hij && d <= br);
+    const kost = kostVan(ik, v, V.kost);
+    const mag = !over && ik.sta >= kost && dichtbij && (V.mag?.(motorVoor(g, ik, hij, [])) ?? true);
+    o[v] = { mag, vaardigheid: true, naam: V.naam, kort: V.kort ?? V.naam, icoon: V.icoon, kost, over, uitleg: V.uitleg,
+      waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : ik.sta < kost ? "Te moe" : !dichtbij ? "Te ver weg" : "Kan nu niet" };
+  }
+  return o;
+}

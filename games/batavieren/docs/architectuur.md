@@ -1,6 +1,6 @@
 # Architectuur
 
-`src/main.js` start alleen het spel. Schermen kennen elkaar alleen bij naam (`ga("kamp")`), dus er zijn geen kringverwijzingen.
+`src/main.js` start alleen het spel (`?demo` staat in `src/demo.js`). Schermen kennen elkaar alleen bij naam (`ga("kamp")`), dus er zijn geen kringverwijzingen.
 
 ```
 src/
@@ -13,16 +13,20 @@ worker/        de server (zie server.md)
 scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js
 ```
 
+**Geen grote bestanden**: hoogstens 200 regels en 14 kB (`check.js bestanden`). Wordt `x.js` te groot, dan komen de stukken in een map `x/` ernaast en blijft `x.js` de ingang; wie hem gebruikt, merkt er niets van. Zo staan `spel/strijd/`, `spel/regels/`, `spel/balans/`, `ui/hud/`, `worker/raid/` en `scripts/*/` er al.
+
+`node scripts/check.js` draait elk bestand in `scripts/check/` in een eigen proces (samen zo'n twintig tellen). Eén onderwerp: `node scripts/check.js level`. Een nieuw onderwerp is een nieuw bestand.
+
 ## `src/kern/`
 
 | Bestand | Rol |
 |---|---|
-| `schermen.js` | De router: `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen), `hier()` (is dit scherm nog open?), `paneel()` |
+| `schermen.js` | De router: `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen), `hier()` (is dit scherm nog open?) |
+| `panelen.js` | `registreerPaneel(naam, maak)` en `paneel(naam)`: een hele pagina over het huidige scherm (Meer) |
 | `opslag.js` | De save (versie 5: `voortgang` per gebied, spullen als exemplaren, `vlaggen`, `overleven`), `migreer()`, `bewaar()`, `wolk` (exportcode en kopie op de server) |
 | `instellingen.js` | Geluid, stemmen en trillen: per apparaat, niet in de save |
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
-| `verteller.js` | Verteltekst onderin beeld, gelijk met de stem |
 | `menu.js` | Menuknop ☰ op elk podium (geluid, stemmen, Meer, per scherm extra). Ook met Esc |
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
 | `toetsen.js` | Sneltoetsen (zie ui.md) |
@@ -47,6 +51,15 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). De modellen per soort: `kleding.js`, `pantser.js`, `haar.js`, `wapens.js`, op `bouw.js` (vormen, kleuren, stoffen) en `lichaam.js` |
 | `modellen.js`, `modellen/` | Andere lijven, een bestand per monster |
 | `vlaggen.js` | `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen |
+
+## `src/schermen/`
+
+Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knoppen horen in `ui/`. Twee schermen bestaan uit stukken:
+
+| Map | Stukken |
+|---|---|
+| `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
+| `kamp/` | `missies`, `moves`, `aankomst` |
 
 ## `src/data/`
 

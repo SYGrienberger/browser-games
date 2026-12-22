@@ -19,27 +19,13 @@
 .strijder .goud { color: #e8b830; font-weight: 700; }
 .medaillon { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #e8b830; box-shadow: 0 0 0 3px #2b1b17; background: #6a8a4a; overflow: hidden; }
 .medaillon canvas { width: 100%; height: 100%; image-rendering: pixelated; }
-.meerrij { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px dashed #4a2e22; border-radius: 0; box-shadow: none; padding: 12px 2px; font: 14px var(--font-tekst); color: #f3e6cc; }
+/* een lijstrij (ui/onderdelen/lijstrij) in Meer */
+.meerrij .tx b { margin-bottom: 4px; }
 .romeins > .meerrij:first-of-type, .romeins h2 + .meerrij { border-top: 0; }
-button.meerrij:hover:not(:disabled) { background: #3a2620; }
-.meerrij .voor { width: 32px; height: 32px; flex: none; display: grid; place-items: center; font-size: 16px; background: #4a2e22; border: 2px solid #2b1b17; border-radius: 50%; box-shadow: inset 0 0 0 1px #e8b83066; }
-.meerrij .tx { flex: 1; display: flex; flex-direction: column; }
-.meerrij .tx b { font: 9px var(--font-pix); margin-bottom: 4px; }
-.meerrij .tx small { color: #c9b48e; font-size: 12px; }
-.meerrij .na { font-size: 22px; color: #e8b830; }
 .code { display: flex; gap: 8px; align-items: stretch; }
 .code code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 11px/1.6 ui-monospace, monospace; color: #2b1b17; background: linear-gradient(#f3e6cc, #e4d4b0); border: 2px solid #2b1b17; border-radius: 3px; padding: 8px 10px; user-select: all; }
-button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px; font: 13px var(--font-tekst); color: #e8b830; text-decoration: underline; }
 .invoeren { display: flex; gap: 8px; margin-top: 8px; }
 .invoeren.verborgen, .uitleg.verborgen { display: none; }
-.codeinvoer { flex: 1; min-width: 0; font: 13px ui-monospace, monospace; padding: 8px 10px; background: #f3e6cc; color: #2b1b17; border: 2px solid #2b1b17; border-radius: 3px; }
-.melding { font-size: 13px; color: #7ee07a; min-height: 18px; margin-top: 8px; }
-.melding.fout { color: #ff7a6a; }
-.schakel { flex: none; position: relative; width: 50px; height: 28px; padding: 0; border-radius: 14px; background: #4a2e22; border: 2px solid #2b1b17; box-shadow: inset 0 2px 3px #0008; }
-.schakel i { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #c9b48e; border: 2px solid #2b1b17; transition: left 0.15s; }
-.schakel.aan { background: #b8323a; }
-.schakel.aan i { left: 25px; background: #e8b830; }
-.schakel:hover:not(:disabled) { background: #5e3a2a; } .schakel.aan:hover:not(:disabled) { background: #cf3d46; }
 .uitleg p { margin: 0 0 10px; font-size: 13px; color: #f3e6cc; }
 .uitleg b { display: block; font: 8px var(--font-pix); color: #e8b830; margin-bottom: 4px; }
 /* Meer: het overzicht van de sneltoetsen (kern/toetsen.js) */
@@ -50,3 +36,4 @@ button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px
 .toetsrij { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; font-size: 13px; color: #f3e6cc; }
 .toetsrij .toetsen { flex: none; min-width: 74px; display: flex; flex-wrap: wrap; gap: 3px; }
 .toetsrij kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; text-align: center; font: 600 12px/1.4 var(--font-tekst); color: #2b1b17; background: linear-gradient(#f3e6cc, #c9b48e); border: 1px solid #2b1b17; border-radius: 3px; box-shadow: 0 2px #0006; }
+.meerrij .voor .px { height: 50%; }

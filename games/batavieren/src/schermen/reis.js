@@ -6,7 +6,7 @@ import { save, bewaar } from "../kern/opslag.js";
 import { podium, portret, lookSpeler } from "../kern/podium.js";
 import { PLEKKEN, paden, route } from "../data/kaart.js";
 import { GEBIED } from "../data/gebieden.js";
-import { zijpaneel, knop, drukknop, terugKnop, titelbord, geld, zet as zetZone } from "../ui/onderdelen.js";
+import { zijpaneel, knop, drukknop, terugKnop, titelbord, geld, naamregel, zet as zetZone } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
 registreer("reis", (doel = null) => {
@@ -86,7 +86,7 @@ registreer("reis", (doel = null) => {
         if (s.groot) { inhoud.push(knop(s.knop, vecht(s.n), { hoofd: true, icoon: "zwaard", sub: s.naam, klas: "vol", toets: toets(s) })); continue; }
         inhoud.push(el("div", { className: `stap${s.status === "gehad" ? " gehad" : ""}${s.status === "nu" ? " nu" : ""}${s.baas ? " baas" : ""}${s.vrij ? " vrij" : ""}` },
           el("span", { className: "nr", textContent: s.vrij ? "♾" : s.status === "gehad" ? "✓" : s.baas ? "☠" : String(s.n + 1) }),
-          el("span", { className: "inaam", textContent: s.naam }),
+          naamregel(s.naam, "span"),
           s.knop ? knop(s.knop, vecht(s.n), { hoofd: s.status === "nu", toets: toets(s) }) : null));
       }
     }

@@ -3,6 +3,8 @@
 /* Pixelify Sans is een variabel lettertype: één bestand voor alle diktes */
 @font-face { font-family: "Pixelify"; src: url(/fonts/pixelify-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
 /* --font-pix: koppen, knoppen en bordjes; --font-tekst: alles wat je leest */
+/* hoe hoog lagen over het spel liggen (ui/onderdelen/overlaag) */
+:root { --z-venster: 35; --z-menu: 50; --z-paneel: 200; --z-melding: 1000; }
 :root { --font-pix: PS2P, monospace; --font-tekst: Pixelify, system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #1c1210; color: #f3e6cc; font: 15px/1.45 var(--font-tekst); }

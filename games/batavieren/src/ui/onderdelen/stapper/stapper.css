@@ -1,0 +1,5 @@
+.stapper { display: flex; align-items: center; gap: calc(var(--gat) * 0.7); }
+.stapper .xpbalk { flex: 1; }
+.knop.stapknop { flex: none; min-width: 0; width: calc(var(--knop) * 0.8); min-height: calc(var(--knop) * 0.72); padding: 0; font: 14px/1 var(--font-pix); }
+.puntbalk { position: relative; }
+.puntbalk::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), #1e1410 calc(20% - 2px) 20%); }

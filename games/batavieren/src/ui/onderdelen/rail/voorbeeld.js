@@ -1,0 +1,4 @@
+import { rail } from "./rail.js";
+
+const LIJST = [{ id: "een", naam: "Zwaarden", icoon: "zwaard" }, { id: "twee", naam: "Schilden", icoon: "schild" }, { id: "drie", naam: "Kisten", icoon: "kist" }];
+export default { podium: ({ zones, niks }) => zones.rail.append(rail(LIJST, "een", niks)) };

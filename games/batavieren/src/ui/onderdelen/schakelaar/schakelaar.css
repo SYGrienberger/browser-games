@@ -1,0 +1,6 @@
+.schakel { flex: none; position: relative; width: 50px; height: 28px; padding: 0; border-radius: 14px; background: #4a2e22; border: 2px solid #2b1b17; box-shadow: inset 0 2px 3px #0008; }
+.schakel i { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #c9b48e; border: 2px solid #2b1b17; transition: left 0.15s; }
+.schakel.aan { background: #b8323a; }
+.schakel.aan i { left: 25px; background: #e8b830; }
+.schakel:hover:not(:disabled) { background: #5e3a2a; }
+.schakel.aan:hover:not(:disabled) { background: #cf3d46; }

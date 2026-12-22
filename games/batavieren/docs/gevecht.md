@@ -1,6 +1,6 @@
 # Gevecht
 
-De motor staat in `src/spel/strijd.js`: puur, voorspelbaar, elke actie gaat in `g.log`.
+De motor staat in `src/spel/strijd.js` (stukken in `strijd/`): puur, voorspelbaar, elke actie gaat in `g.log`.
 
 ## Het veld
 

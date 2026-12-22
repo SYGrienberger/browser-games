@@ -10,12 +10,12 @@ Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als
 |---|---|
 | Alleen de site (zonder `/api`) | `npx vite --config games/batavieren/vite.config.js` |
 | Met de server | `npx wrangler dev -c games/batavieren/wrangler.jsonc` |
-| Alles controleren | `node games/batavieren/scripts/check.js` |
+| Alles controleren (zo'n 20 s) | `node games/batavieren/scripts/check.js` |
 | Inhoud keuren (een paar tellen) | `npm run inhoud` |
 | Schermen nalopen | `npm run ui` |
 | Balans doorrekenen | `npm run balans` |
 
-**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen).
+**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen). Alles: `src/demo.js`.
 Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lang`, `&kist`, `&monnik`, `&kamp=noviomagus&aankomst`.
 
 ## Documentatie

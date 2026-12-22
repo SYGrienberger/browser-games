@@ -1,0 +1,7 @@
+.ticker { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font-size: 7px; color: #ffe9a8; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17; opacity: 0; transition: opacity 0.3s; }
+.ticker.aan { opacity: 1; }
+.banner { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 8px; color: #fff; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17; }
+.groot { position: absolute; z-index: 12; left: 0; right: 0; top: 92px; text-align: center; font-size: 26px; color: #e8b830; text-shadow: 3px 3px #2b1b17, -2px 0 #2b1b17, 0 -2px #2b1b17; pointer-events: none; }
+.groot { z-index: 12; }
+.groot small { display: block; font-size: 8px; color: #fff; margin-top: 10px; text-shadow: 1px 1px #2b1b17; }
+.banner.haast { color: #ff8a7a; animation: knipper 0.4s infinite alternate; }

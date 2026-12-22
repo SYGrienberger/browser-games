@@ -68,7 +68,7 @@ Twee tot vier spelers samen tegen een sterke vijand, om de beurt. Op het missieb
 
 Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst): **Uitdagen**, de ander krijgt een balkje (niet midden in een gevecht).
 
-- Een tafel op de raid-server (`raid: "duel"`, `DUEL` in `data/raids.js`; `duelRegels`, `tafelRegels(id)`). Uitdager links (`"a"`).
+- Een tafel op de raid-server (`raid: "duel"`, `DUEL` in `data/raids.js`; `duelRegels`, `tafelRegels(id)`). Uitdager links (`"a"`); de ander staat rechts, en zijn naam, leven en loopknoppen draaien mee (`loopZet` in `ui/hud/keuzes.js`).
 - Telt **apart** (`save.duel = { w, v }`, ⚔ w–v op de lijst); winnen geeft 25 sestertii.
 - Weglopen is verliezen; verbinding kwijt → na 8 s verdedig je vanzelf.
 - Online: elke 8 s `GET /api/uitdagingen` (tabel `aanwezig`, online = afgelopen 30 s). Een uitdaging staat 2 minuten open, hooguit 3 tegelijk. Afwijzen: `POST /api/uitdaging/nee`.

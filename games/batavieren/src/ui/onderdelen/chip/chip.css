@@ -1,0 +1,7 @@
+.chip { display: inline-flex; align-items: center; padding: 0.25em 0.75em; border-radius: 999px; font: 700 calc(var(--tekst) * 0.8)/1.3 var(--font-tekst);
+  background: #3a2620; color: #e8d6b0; border: 2px solid var(--donker); white-space: nowrap; }
+.chip.rood { background: #6a1a1e; color: #ffc0b0; }
+.chip.groen { background: #2f4a22; color: #c0f0a8; }
+.zone.links .chip { pointer-events: none; box-shadow: 0 3px #0008; }
+.dchips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip.soul { display: inline-flex; align-items: center; gap: 5px; color: #a8e4f4; }

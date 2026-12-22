@@ -4,10 +4,11 @@ Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](
 
 ## Altijd
 
-- `node scripts/check.js` groen voor je commit.
+- `node scripts/check.js` groen voor je commit (zo'n twintig tellen; bezig met één ding: `node scripts/check.js ui`).
+- Geen grote bestanden: hoogstens 200 regels en 14 kB. Te groot → splitsen in een map ([hoe](docs/architectuur.md)).
 - Wapens, pantser, schilden, items of gevechtsregels aangeraakt → `npm run balans` en commit `docs/balans/`. Werkwijze: [docs/balans/README.md](docs/balans/README.md).
 - In `src/spel/` nooit `Math.random` voor iets dat de uitkomst bepaalt: `toeval.js`.
-- UI: alleen onderdelen uit `src/ui/onderdelen.js`, inhoud met `el()`/`vulMet()`. Iets in de UI aangeraakt → `npm run ui`, bekijk de plaatjes in `.ui/` en commit `scripts/ui/stempel.json`. Regels: [docs/ui.md](docs/ui.md).
+- UI: alleen onderdelen uit `src/ui/onderdelen.js` (elk een eigen map met README), ook voor alles over het beeld heen. Lijkt iets op een onderdeel, geef dat een optie erbij; bouw het niet na. Inhoud met `el()`/`vulMet()`. Iets in de UI aangeraakt → `npm run ui`, bekijk de plaatjes in `.ui/` en commit `scripts/ui/stempel.json`. Regels: [docs/ui.md](docs/ui.md).
 - Iets toevoegen: volg het recept in [docs/toevoegen.md](docs/toevoegen.md), en draai `npm run inhoud` na elke regel (een paar tellen).
 - Verandert er iets aan hoe het werkt, werk dan het document erover bij in dezelfde commit.
 
@@ -20,7 +21,7 @@ Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](
 | Betoveringen, vaardigheden, gevecht | `src/spel/mods.js`, `vaardigheden.js`, `strijd.js` · [gevecht.md](docs/gevecht.md) |
 | Gebieden, bazen, missies, raids | `src/data/` · [wereld.md](docs/wereld.md) |
 | Level en punten | `src/spel/level.js` · [progressie.md](docs/progressie.md) |
-| Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen.js` · [ui.md](docs/ui.md) |
+| Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |
 | Iets groots (20 gebieden, clans, chat) | eerst [groei.md](docs/groei.md) |
 

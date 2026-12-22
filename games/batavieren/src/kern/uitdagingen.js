@@ -5,12 +5,11 @@
 //
 //   start()            vanuit main.js, één keer
 //   await daagUit(pid) iemand van de ranglijst uitdagen: naar de lobby (schermen/raid.js)
-import { el } from "./dom.js";
 import { ga, scherm } from "./schermen.js";
 import { api, wolk, save, DEMO } from "./opslag.js";
 import { ranglijstOpen, kampVan } from "../data/gebieden.js";
 import * as S from "./geluid.js";
-import { drukknop } from "../ui/onderdelen.js";
+import { melding } from "../ui/onderdelen.js";
 
 const ELKE = 8000;                                  // ms tussen twee keer vragen (de server: online = laatste 30 s)
 const NIET_NU = new Set(["gevecht", "raid", "proloog", "maker", "titel"]);   // daar geen balkje
@@ -28,18 +27,15 @@ async function vraag() {
 function toon() {
   const u = open.find((x) => !gehad.has(x.lobby));
   if (!u || NIET_NU.has(scherm())) { if (!u) weg(); return; }
-  if (pop?.dataset.lobby === u.lobby) return;
+  if (pop?.lobby === u.lobby) return;
   weg();
   S.speel("ooh", { vol: 0.5 }).catch(() => {});
-  pop = el("div", { className: "uitdaagpop voorrang" },
-    el("div", { className: "uitdaagtekst" }, el("b", { textContent: u.naam }), el("span", { textContent: " daagt je uit voor een tweegevecht!" })),
-    el("div", { className: "uitdaagknoppen" },
-      drukknop({ klas: "hoofd", toets: "enter", onclick: () => { gehad.add(u.lobby); weg(); ga("raid", u.lobby, kampVan(save)); } }, "Vecht!"),
-      drukknop({ toets: "n", onclick: () => { gehad.add(u.lobby); weg(); api("uitdaging/nee", { methode: "POST", code: wolk.code(), data: { lobby: u.lobby } }).catch(() => {}); toon(); } }, "Nee")));
-  pop.dataset.lobby = u.lobby;
-  document.body.append(pop);
+  const klaar = () => { gehad.add(u.lobby); pop = null; };
+  pop = { lobby: u.lobby, ...melding({ naam: u.naam, tekst: "daagt je uit voor een tweegevecht!", knoppen: [
+    ["Vecht!", () => { klaar(); ga("raid", u.lobby, kampVan(save)); }, { hoofd: true, toets: "enter" }],
+    ["Nee", () => { klaar(); api("uitdaging/nee", { methode: "POST", code: wolk.code(), data: { lobby: u.lobby } }).catch(() => {}); toon(); }, { toets: "n" }]] }) };
 }
-function weg() { pop?.remove(); pop = null; }
+function weg() { pop?.weg(); pop = null; }
 
 export async function daagUit(pid) {
   await wolk.upload().catch(() => {});              // de server bouwt je strijder uit je save daar

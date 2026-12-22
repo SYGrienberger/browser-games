@@ -9,7 +9,7 @@ import { MODS } from "../spel/mods.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
 import { icoon } from "./pixel.js";
-import { balk, chip } from "./onderdelen.js";
+import { balk, chip, bonusregel, stattabel, stattabellen } from "./onderdelen.js";
 
 export const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma" };
 export const pct = (v) => `${Math.round(v * 100)}%`;
@@ -23,7 +23,7 @@ export function wapenRijen(W) {
   return [
     el("div", { className: "skop", textContent: `${W.schade[0]}–${W.schade[1]} schade · ${W.bereik === 2 ? "lang bereik (2 vakken)" : "kort bereik"} · ${CAT[W.cat]}` }),
     // wat je met dit wapen extra kunt (spel/vaardigheden.js)
-    ...vaardighedenVan(W).map((id) => VAARDIGHEDEN[id]).filter(Boolean).map((V) => el("div", { className: "ibonus vaardig", title: V.uitleg }, icoon(V.icoon ?? "bliksem", 1.5), el("span", { textContent: `${V.naam}: ${V.uitleg}` }))),
+    ...vaardighedenVan(W).map((id) => VAARDIGHEDEN[id]).filter(Boolean).map((V) => bonusregel(`${V.naam}: ${V.uitleg}`, "", { icoon: V.icoon ?? "bliksem", uitleg: V.uitleg })),
     ...Object.entries(SOORTEN).filter(([k]) => W.delen[k]).map(([k, S]) => balk(S.naam, W.delen[k], pct(W.delen[k]), `Deel van de klap: ${S.uitleg}`)),
     balk("Door pantser", W.door, pct(W.door), "Welk deel van het pantser van de ander niet telt."),
     balk("Pantser breken", W.breek / 2.8, `×${String(W.breek).replace(".", ",")}`, "Hoe hard een treffer het pantser van de ander sloopt (× de schade, van zijn stevigheid af)."),
@@ -37,7 +37,7 @@ export function pantserRijen(P) {
   const r = [el("div", { className: "skop", textContent: `Dekt ${zonesTekst(P.dekt)}` }),
     // bijzondere soorten (vuur) alleen als het er iets tegen doet
     ...Object.entries(SOORTEN).filter(([k, S]) => !S.bijzonder || P.weer[k] > 0).map(([k, S]) => balk(`Tegen ${S.kort.toLowerCase()}`, Math.min(MAX_WEER, P.weer[k] ?? 0) / MAX_WEER, pct(Math.min(MAX_WEER, P.weer[k] ?? 0)), `Zoveel procent van een klap die ${S.naam.toLowerCase()} is, houdt het tegen (op de plekken die het dekt).`))];
-  if (P.vast) r.push(el("div", { className: "ibonus sier", textContent: "Kleding: houdt altijd een beetje tegen" }));
+  if (P.vast) r.push(bonusregel("Kleding: houdt altijd een beetje tegen", "sier"));
   else r.push(balk("Stevigheid", P.houdt / 60, `${P.houdt}`, "Elke treffer haalt er schade × het breken van het wapen af; op 0 ligt het eraf. Na het gevecht is het weer heel."));
   return r;
 }
@@ -50,12 +50,12 @@ export function itemStats(x, save) {
   else if (it.slot === "schild") rijen.push(balk("Blokt", 1 - w.blok, pct(1 - w.blok), "Hoeveel schade het tegenhoudt als je verdedigt."));
   if (w.pantser) rijen.push(...pantserRijen(w.pantser));
   const b = bonusTekst(w.bonus);
-  if (b) rijen.push(el("div", { className: "ibonus", textContent: b }));
+  if (b) rijen.push(bonusregel(b));
   // aanpassingen per kenmerk (spel/kenmerken.js): "Rennen kost 15% minder"
-  for (const a of w.aanpassingen ?? []) rijen.push(el("div", { className: "ibonus kenmerk", textContent: aanpassingTekst(a) }));
+  for (const a of w.aanpassingen ?? []) rijen.push(bonusregel(aanpassingTekst(a), "kenmerk"));
   // betoveringen (spel/mods.js)
-  for (const m of w.mods) if (MODS[m.id]) rijen.push(el("div", { className: "ibonus kenmerk", textContent: `✦ ${MODS[m.id].naam}: ${MODS[m.id].tekst(m)}` }));
-  if (!rijen.length && !isLeeg(it.id)) rijen.push(el("div", { className: "ibonus sier", textContent: "Alleen voor de sier" }));
+  for (const m of w.mods) if (MODS[m.id]) rijen.push(bonusregel(`✦ ${MODS[m.id].naam}: ${MODS[m.id].tekst(m)}`, "kenmerk"));
+  if (!rijen.length && !isLeeg(it.id)) rijen.push(bonusregel("Alleen voor de sier", "sier"));
   return el("div", { className: "istats" }, ...rijen);
 }
 
@@ -96,12 +96,11 @@ export function kernWaarde(x) {
 export function strijderStats(save, { aan = heelAan(save), straks = null } = {}) {
   const nu = vechtwaarden(save, aan), na = straks ? vechtwaarden(save, straks) : nu;
   const W0 = nu.W ?? WAPENS[nu.wapen], W = na.W ?? WAPENS[na.wapen], b0 = bescherming(nu.stukken), b1 = bescherming(na.stukken);
-  const pijl = (a, b, omgekeerd) => { const d = (b - a) * (omgekeerd ? -1 : 1); return d ? el("span", { className: d > 0 ? "beter" : "slechter", textContent: d > 0 ? " ▲" : " ▼" }) : null; };
-  const rij = (label, a, b, fmt = (v) => v, omgekeerd = false, uitleg = "") => el("tr", { title: uitleg }, el("td", { textContent: label }), el("td", {}, `${fmt(b)}`, pijl(a, b, omgekeerd)));
-  // elk stuk is een eigen tabelletje, zodat ze naast elkaar kunnen staan (kolommen in de CSS)
-  const sectie = (t, ...rijen) => el("table", { className: "stattabel" }, el("tr", { className: "sectie" }, el("td", { colSpan: 2, textContent: t })), ...rijen);
+  // beter (▲) of slechter (▼) dan nu; omgekeerd: minder is beter
+  const rij = (label, a, b, fmt = (v) => v, omgekeerd = false, uitleg = "") => [label, fmt(b), { uitleg, beter: a === b ? null : b > a !== omgekeerd }];
+  const sectie = (t, ...rijen) => stattabel(t, rijen);
   const zones = beschermingPerZone(na.stukken);
-  return el("div", { className: "statblokken" },
+  return stattabellen(
     sectie("Lichaam",
       rij("Leven", nu.hp, na.hp), rij("Uithouding", nu.sta, na.sta), rij("Kracht", nu.kracht, na.kracht, (v) => v, false, "Elke punt kracht: +0,5 schade per klap"),
       rij("Behendigheid", nu.beh, na.beh, (v) => v, false, "Elke punt: 2% vaker raak en 2% minder vaak geraakt"), rij("Charisma", nu.charisma, na.charisma, (v) => v, false, "Hoe snel het publiek je kant kiest")),
@@ -128,9 +127,7 @@ export function strijderStats(save, { aan = heelAan(save), straks = null } = {})
 export function uitrustingLijst(save, plaatje) {
   return el("div", { className: "uitlijst" }, ...Object.values(save.aan).map((ref) => {
     const x = exemplaar(save, ref), it = itemVan(x); if (!it || isLeeg(it.id)) return null;
-    const doek = el("canvas", { className: "iplaatje klein" });
-    plaatje?.(doek, x);
-    return el("div", { className: "uitrij" }, doek, el("div", {}, el("b", { textContent: it.naam }), korteStats(x)));
+    return el("div", { className: "uitrij" }, plaatje(x, { maat: "klein" }), el("div", {}, el("b", { textContent: it.naam }), korteStats(x)));
   }));
 }
 // Eén regel over een exemplaar (lijsten, inventaris).

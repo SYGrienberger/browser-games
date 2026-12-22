@@ -5,14 +5,17 @@ import { buildItem, makeRenderer } from "../spel/figuur.js";
 
 const MAAT = 72;                                  // pixels (het canvas wordt via CSS groter getoond)
 const R = makeRenderer(MAAT, MAAT, 1.3, 0);
-const modellen = new Map();                        // slot + look → model (bouwen kost wat)
+const MODELLEN = 120;                              // zoveel bewaren we er (een bladzijde van de tas plus de winkel)
+const modellen = new Map();                        // slot + look → model (bouwen kost wat); de oudste voorop
 const actief = new Set();
 let lus = 0, vorige = 0;
 
 function model(slot, look) {
   const k = slot + JSON.stringify(look);
-  if (!modellen.has(k)) { if (modellen.size > 80) modellen.clear(); modellen.set(k, buildItem(slot, look)); }
-  return modellen.get(k);
+  const m = modellen.get(k) ?? buildItem(slot, look);
+  modellen.delete(k); modellen.set(k, m);        // achteraan: net gebruikt
+  if (modellen.size > MODELLEN) modellen.delete(modellen.keys().next().value);
+  return m;
 }
 
 function tick(nu) {

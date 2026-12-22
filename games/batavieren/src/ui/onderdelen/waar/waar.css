@@ -1,0 +1,15 @@
+html:not(.app) .tegels { grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.9), 1fr)); }
+html:not(.app) .waar .tnaam { display: block; }
+.tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--knop) * 1.45), 1fr)); gap: calc(var(--gat) * 0.7); }
+.waar { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 0; min-width: 0; min-height: 0; overflow: hidden; font: calc(var(--pix) * 0.82) var(--font-pix); color: var(--perkament);
+  background: #2a1a10; border: 3px solid var(--donker); border-radius: 10px; box-shadow: 0 3px 0 #0009; transition: transform 0.08s; }
+.waar:hover:not(:disabled) { background: #4a3226; }
+.waar .iplaatje { width: 100%; height: auto; aspect-ratio: 1; border-width: 2px; }
+.waar small { font: 600 min(calc(var(--tekst) * 0.78), 3.3vw)/1.2 var(--font-tekst); color: #f0d8a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.waar:active { transform: translateY(2px); box-shadow: 0 1px 0 #0009; }
+.waar .tnaam { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(var(--tekst) * 0.72)/1.2 var(--font-tekst); color: #f3e6cc; }
+.waar.aan { background: #2f4a22; }
+.waar.aan small { color: #c0f0a8; }
+.tegels > .waar { border-color: color-mix(in srgb, var(--z, #2a1a10) 70%, #2a1a10); }
+.waar.gekozen { border-color: var(--goud); box-shadow: 0 0 0 2px var(--goud), inset 0 -3px #0004; }
+.waar.duur small { color: #d09080; }

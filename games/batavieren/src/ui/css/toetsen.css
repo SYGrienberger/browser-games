@@ -5,10 +5,8 @@
 kbd.toets { position: absolute; top: 2px; right: 3px; z-index: 1; padding: 1px 3px; pointer-events: none;
   font: 600 clamp(8px, calc(var(--tekst, 12px) * 0.55), 12px)/1 var(--font-tekst); letter-spacing: 0; text-shadow: none;
   color: #f3e6cc; background: #0008; border: 1px solid #ffffff30; border-radius: 3px; opacity: 0.8; }
-.knop.hoofd kbd.toets, .knop.on kbd.toets { background: #0006; }
 /* op het podium (bordjes, HUD, uitslag) zijn de maten podiumpixels */
 .stage kbd.toets, .spelhud kbd.toets { top: 1px; right: 1px; padding: 0 1.5px; font-size: 5px; border-radius: 1px; }
-.bord kbd.toets { top: -5px; right: -5px; }
 html.app kbd.toets { display: none; }
 html.app .toetsknop { display: none; }
 /* lage telefoon (browser met adresbalk): alles compacter, zodat ook de onderste rij op het scherm past */
@@ -20,3 +18,5 @@ html.app .toetsknop { display: none; }
 }
 /* knoppen met een lange naam (DEK HILDE) of uitleg blijven binnen de knop */
 .pult .knop.pil > span, .pult .knop.pil small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.bord kbd.toets { top: -5px; right: -5px; }
+.knop.hoofd kbd.toets, .knop.on kbd.toets { background: #0006; }

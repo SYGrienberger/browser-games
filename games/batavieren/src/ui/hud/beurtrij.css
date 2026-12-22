@@ -1,0 +1,9 @@
+/* De beurtvolgorde (ui/hud/beurtrij.js), in podiumpixels. */
+.beurtrij { position: absolute; z-index: 9; left: 50%; top: 44px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 3px; }
+.bpion { position: relative; width: 24px; padding: 0; border: 1px solid #0e0806; border-radius: 3px; overflow: hidden; background: #3a2620; box-shadow: 0 0 0 1px var(--k); --k: #d8454a; cursor: pointer; }
+.bpion.wij { --k: #5fbf5a; } .bpion.mij { --k: #e8b830; }
+.bpion canvas { display: block; width: 22px; height: 22px; image-rendering: pixelated; background: #6a8a4a; } .bpion.zij canvas { background: #8a5a4a; }
+.bpion .meter { height: 4px; background: #1a100c; } .bpion .meter > i { background: var(--k); }
+.bpion.nu { width: 30px; margin-right: 5px; box-shadow: 0 0 0 1px var(--k), 0 0 7px 2px #fff8; } .bpion.nu canvas { width: 28px; height: 28px; }
+.bpion.doel::after { content: ""; position: absolute; inset: 0; border: 2px solid #ffd84a; border-radius: 2px; }
+.bpion.neer { filter: grayscale(1); opacity: 0.6; }

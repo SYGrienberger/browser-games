@@ -1,6 +1,7 @@
 // De ranglijst: alle Batavieren die online spelen (worker/ranglijst.js). Links de lijst
 // (hoogste level, meeste overwinningen, of wie het laatst speelde), rechts op het podium de gekozen strijder in
 // het groot, rond te draaien. ga("ranglijst", terug) — terug: het scherm waar je vandaan kwam.
+import { detailtekst } from "../ui/onderdelen.js";
 import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { save, wolk, haalRanglijst, DEMO } from "../kern/opslag.js";
@@ -111,15 +112,15 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
     if (!data) return;
     const lijst = data.spelers, ikErin = data.ik && lijst.some((s) => s.pid === data.ik.pid);
     P.vul(
-      lijst.length ? null : el("p", { className: "dtekst", textContent: { actief: "De afgelopen week heeft niemand gespeeld.", online: "Er is nu niemand anders online. Kom straks nog eens kijken!" }[soort] ?? "Nog niemand op de lijst." }),
+      lijst.length ? null : detailtekst({ actief: "De afgelopen week heeft niemand gespeeld.", online: "Er is nu niemand anders online. Kom straks nog eens kijken!" }[soort] ?? "Nog niemand op de lijst."),
       ...lijst.map(rij),
       data.ik && !ikErin ? [el("div", { className: "rangscheiding", textContent: "jouw plek" }), rij(data.ik)] : null,
-      !data.ik && save?.ch ? el("p", { className: "dtekst", textContent: "Jij staat er nog niet op. Zet in Meer → Instellingen ‘Op de ranglijst’ aan, of speel een gevecht." }) : null);
+      !data.ik && save?.ch ? detailtekst("Jij staat er nog niet op. Zet in Meer → Instellingen ‘Op de ranglijst’ aan, of speel een gevecht.") : null);
   }
 
   async function laad() {
     teken();
-    P.vul(el("p", { className: "dtekst", textContent: "Laden…" }));
+    P.vul(detailtekst("Laden…"));
     try {
       // eerst je eigen stand bijwerken, dan sta je er meteen goed op
       if (save?.ch) await wolk.upload().catch(() => {});
@@ -131,7 +132,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
       kies(blijf ?? null);
     } catch {
       if (!nogHier()) return;
-      P.vul(el("p", { className: "dtekst", textContent: "Geen verbinding met de ranglijst." }), knop("Opnieuw", laad, { hoofd: true, toets: "r enter" }));
+      P.vul(detailtekst("Geen verbinding met de ranglijst."), knop("Opnieuw", laad, { hoofd: true, toets: "r enter" }));
     }
   }
   laad();

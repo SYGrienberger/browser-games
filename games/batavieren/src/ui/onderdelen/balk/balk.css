@@ -1,0 +1,6 @@
+.srij { display: grid; grid-template-columns: 92px 1fr 44px; gap: 6px; align-items: center; font-size: 11px; color: #c9b48e; }
+.srij i { height: 7px; background: #2b1b17; border-radius: 2px; overflow: hidden; }
+.srij i b { display: block; height: 100%; background: linear-gradient(90deg, #a8742a, #e8b830); }
+.srij em { font-style: normal; text-align: right; color: #f3e6cc; font-weight: 600; }
+.xpbalk { height: 8px; background: #1e1410; border: 2px solid #2b1b17; border-radius: 2px; overflow: hidden; }
+.xpbalk i { display: block; height: 100%; background: linear-gradient(#7fdc6a, #4f9a3e); }

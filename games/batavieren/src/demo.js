@@ -1,0 +1,57 @@
+// ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart, &verhaal,
+// &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &monnik (moves), &meer,
+// &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
+// &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
+// &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
+// &ranglijst, &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
+// &veel (honderden verzonnen spullen in de winkels van Noviomagus en in je tas: data/items/proef.js)
+import { XP_VOOR } from "./spel/level.js";
+import { MOVESETS, leer } from "./spel/moves.js";
+import { MAX_TAS, geef } from "./spel/inventaris.js";
+import { toeval } from "./spel/toeval.js";
+import { MISSIES } from "./data/missies.js";
+import { proefspullen, hangErbij } from "./data/items/proef.js";
+import { ga } from "./kern/schermen.js";
+import { save, zetSave, migreer } from "./kern/opslag.js";
+import { nieuwKarakter } from "./schermen/maker.js";
+
+const q = new URLSearchParams(location.search);
+const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : 4;
+// de uitrusting als in een oude save (bezit, slijt): migreer maakt er exemplaren van
+const aan = {}, slijt = {};
+if (q.has("pantser") || q.has("kapot")) Object.assign(aan, { pantser: "leer", helm: "kap" });
+if (q.has("kapot")) Object.assign(slijt, { leer: 0, kap: 7 });
+if (q.has("romein") || q.has("deuk")) Object.assign(aan, { pantser: "lorica", helm: "galea", armen: "manica", benen: "ocreae", wapen: "gladius", schild: "scutum" });
+if (q.has("deuk")) Object.assign(slijt, { lorica: 12, galea: 20 });
+if (q.has("kist")) Object.assign(slijt, { leer: 11 });
+const bezit = [...Object.values(aan), ...(q.has("kist") ? ["leer", "wambuis", "kap", "seax", "knots", "parma", "mantel", "torques"] : [])];
+zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) }, bezit, slijt }));
+Object.assign(save.aan, aan);
+if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
+if (q.has("monnik")) for (const id of MOVESETS.monnik.moves) leer(save, id);   // de moves van de monnik (nog nergens te krijgen)
+if (q.has("level")) save.ervaring = XP_VOOR[+q.get("level")] ?? 0;   // ?demo&level=12: zo veel punten te verdelen
+if (q.has("sterk")) Object.assign(save, { ervaring: XP_VOOR[60], punten: { aanval: 12, kracht: 12, verdediging: 8, gezondheid: 14, behendigheid: 8, pantserdracht: 5 } });
+if (q.has("lang")) save.ch.lengte = 2;
+if (q.has("naam")) save.ch.naam = q.get("naam").slice(0, 16);
+if (q.has("goud")) save.goud = +q.get("goud") || 0;
+save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
+if (q.has("veel")) {
+  const r = toeval(3), veel = proefspullen(), mods = [{ id: "scherp", kracht: 2 }, { id: "vurig" }, { id: "dorst" }]; hangErbij(veel);
+  while (save.inventaris.length < MAX_TAS) {
+    const it = veel[Math.floor(r() * veel.length)];
+    geef(save, it.id, r() < 0.2 ? { zeldzaam: "legendarisch", mods: it.slot === "wapen" ? mods : [] } : {});
+  }
+}
+if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
+else if (q.has("kaart")) ga("reis");
+else if (q.has("verhaal")) ga("proloog");
+else if (q.has("meer")) ga("meer", "kamp");
+else if (q.has("ranglijst")) ga("ranglijst");
+else if (q.has("missie")) { const id = q.get("missie") || "draak"; ga("gevecht", MISSIES[id]?.gebied ?? "noviomagus", { modus: "missie", id }); }
+else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; ga("gevecht", "noviomagus", { modus: "overleven" }); }
+else if (q.has("bos")) ga("gevecht", "woud", 0);
+else if (q.has("woud") && !q.has("kamp")) ga("gevecht", "woud", woud);
+else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
+else if (q.has("kamp")) ga("kamp", q.get("kamp") || null);
+else if (q.has("vrij")) ga("gevecht", q.get("vrij") || "noviomagus", "vrij");
+else ga("gevecht", "noviomagus");

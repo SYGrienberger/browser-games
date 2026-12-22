@@ -1,6 +1,7 @@
 // Titelscherm: een Batavier en een legionair tegenover elkaar in de arena, het logo erboven en
 // één grote knop om te beginnen (of verder te gaan). De rest zijn icoontjes.
 // Staand (telefoon) komt onder het beeld een kaartje met je strijder, of het begin van het verhaal.
+import { alleenStaand } from "../ui/onderdelen.js";
 import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
@@ -22,7 +23,7 @@ registreer("titel", () => {
   S.sfeer("arena");
   stage.append(el("div", { className: "titelwaas" }), logo());
 
-  const menu = [], kaart = el("div", { className: "titelkaart alleenstaand" });
+  const menu = [], kaart = alleenStaand(el("div", { className: "titelkaart" }));
   let wij, zij;
   if (save?.ch) {
     const G = huidigGebied(save), n = G.volgende(save), t = n != null ? G.tegen(save, n) : null;

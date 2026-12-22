@@ -2,7 +2,7 @@
 
 1. Volg het recept. Geef niets dubbel op: wat ergens uit te halen is, staat er niet bij.
 2. `npm run inhoud` (een paar tellen): zegt per fout welk bestand wat mist.
-3. Klaar: `node scripts/check.js` (een paar minuten). Recepten met ⚖ veranderen de balans: draai daarna ook `npm run balans` ([werkwijze](balans/README.md)).
+3. Klaar: `node scripts/check.js` (zo'n twintig tellen; één onderwerp: `node scripts/check.js level`). Recepten met ⚖ veranderen de balans: draai daarna ook `npm run balans` ([werkwijze](balans/README.md)).
 
 ## Spullen
 
@@ -23,13 +23,13 @@
 | Wat | Recept |
 |---|---|
 | ⚖ **Schadesoort** (vuur, gif …) | Regel in `SOORTEN`, `weer` erbij in `PANTSER`, wapens of mods met `delen` ervan. |
-| ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd.js`), AI-keuze in `spel/ai.js`, animatie in `speel()` (`schermen/gevecht.js`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
-| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen animatie: een `anim` in `speel()`. |
+| ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd/acties.js`), AI-keuze in `spel/ai.js`, animatie in `ANIMATIES` (`schermen/gevecht/animaties/`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
+| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen animatie: een `anim`, met een functie in `ANIMATIES`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |
 | **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) met `fases`, en een missie of raid waar je hem tegenkomt. Nieuw lijf: een bestand in `spel/modellen/` (kopieer `draak.js`) en een regel in `MODELLEN`. |
-| **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`; `ploeg: true` voor een team dat mag dekken en helpen. De groepsweergave (`ui/ploeg.js`) komt vanzelf. |
+| **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`; `ploeg: true` voor een team dat mag dekken en helpen. De groepsweergave (`ui/hud/naambord.js`) komt vanzelf. |
 | **Kreet** | Regel onderaan in `KRETEN` (`data/raids.js`), met `{doel}` en `doel: true` als er een vijand in staat, `duel: true` als hij ook in een tweegevecht past. |
 
 ## Progressie
@@ -62,9 +62,10 @@
 |---|---|
 | **Scherm** | `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … vulMet(app(), wrap); })` en vul de zones. Zet hem in `scripts/ui/schermen.js`. |
 | **Knop of afdeling** | `knop(tekst, f, { icoon, hoofd, sub })` in een zone; afdeling is een regel in `TABS` (`data/items.js`). Nieuw icoon: `ui/pixel.js`. |
-| **Paneel** | `zijpaneel(scherm, { kant, titel, sluit })` + `P.vul(...)`; groot: `venster(scherm, titel, ...)`. |
+| **Paneel** | `zijpaneel(scherm, { kant, titel, sluit })` + `P.vul(...)`; groot: `venster(scherm, titel, ...)`; even iets vragen: `menukaart(scherm, titel, ...)`. Wanneer welke: [lagen](ui.md#lagen-over-het-beeld). |
 | **Iemand laten praten** | `const b = tekstballon(stage, [x, y])` met de punt boven zijn hoofd, dan `b.zeg(tekst)`. |
 | **Eindscherm** | In een gebied of modus: `ctx.uitslag({ titel, sub, feest, knoppen })`; dat gebruikt `uitslagpaneel`. Delen van `sub` scheid je met ` · `: elk een eigen regel. |
-| **Nieuw onderdeel** | Bestaat het al? Kijk in de galerij (`?demo&galerij`). Zo niet: functie in `ui/onderdelen.js` op basis van `drukknop`/`el`, een eigen bestand in `ui/css/` (en in `index.css`), en alle standen in `schermen/galerij.js`. |
+| **Nieuw onderdeel** | Bestaat het al, of lijkt het ergens op? Kijk in de galerij (`?demo&galerij`). Zo niet: een eigen map in `ui/onderdelen/` ([stappen](ui.md#een-nieuw-onderdeel)). |
+| **Melding met een antwoord** | `melding({ naam, tekst, knoppen })`: een balkje boven elk scherm. |
 | **UI veranderd** | `npm run ui`, bekijk `.ui/`, commit `scripts/ui/stempel.json` ([regels](ui.md#zo-blijft-het-heel)). |
 | **Sneltoets** | `{ toets }` op de knop en een regel in `SNELTOETSEN`. |

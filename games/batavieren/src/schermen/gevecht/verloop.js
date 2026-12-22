@@ -1,0 +1,35 @@
+// Wat er precies gebeurde, in woorden, voor het verloop linksonder (ui/hud/verloop.js).
+import { esc } from "../../kern/dom.js";
+import { maakVerloop } from "../../ui/hud/verloop.js";
+
+export function volgVerloop(B) {
+  const lijst = maakVerloop(B.stage);
+  const naamVan = (id) => esc(B.g.s[id]?.naam ?? "?");   // namen van andere spelers: altijd escapen (opmaak)
+  function regelVan(e) {
+    const A = naamVan(e.wie), C = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
+    switch (e.type) {
+      case "aanval": return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${C}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.samen ? " · samenspel" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${C}${e.focus ? ` · woede ${e.focus}` : ""}`;
+      case "schop": return e.raak ? `${A} schopt ${C}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis${e.focus ? ` · woede ${e.focus}` : ""}`;
+      case "tegenaanval": return `<b>${A} slaat terug!</b>`;
+      case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;
+      case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
+      case "verdedig": return `${A} verdedigt`;
+      case "rust": return `${A} rust: +${e.erbij} uithouding`;
+      case "dek": return `${A} dekt ${C}`;
+      case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;
+      case "help": return `<b>${A} helpt ${C} overeind</b>`;
+      case "uitdagen": return `${A} zweept het publiek op`;
+      case "herstel": return e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
+      case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
+      case "verdoofd": return `${A} is verdoofd`;
+      case "zwak": return `${A} is in de arm geraakt: zijn volgende klap is slapper`;
+      case "mank": return `${A} is in het been geraakt: kan niet rennen`;
+      case "suf": return `${A} slaat een beurt over`;
+      case "pantserweg": return `${A}: ${esc(e.naam)} is kapot`;
+      case "fase": return `${A}: <i>${esc(e.naam)}</i>`;
+      case "ko": return `<b>${A} gaat neer!</b>`;
+      default: return null;
+    }
+  }
+  B.schrijf = (e) => { const t = lijst && regelVan(e); if (t) lijst.regel(t, B.g.s[e.wie]?.team === B.ik.team ? "wij" : "zij"); };
+}

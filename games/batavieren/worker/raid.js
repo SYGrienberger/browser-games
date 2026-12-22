@@ -1,6 +1,6 @@
 // Een raid op de server: één Durable Object per lobbycode, met een WebSocket per speler
 // (hibernation: tussen de zetten door kost hij niets). Het verloop zelf staat in de raidtafel
-// (src/spel/raidtafel.js); hier alleen de verbindingen, opslag en de klok.
+// (src/spel/raidtafel.js); de opslag en de klok in raid/tafel.js. Hier: wat er gebeurt als een speler iets stuurt.
 //
 // Berichten van een speler:   { type: "hallo", code }       eerste bericht: wie je bent (je exportcode)
 //                             { type: "start" }              de host begint
@@ -17,44 +17,16 @@
 // Een tweegevecht (raid "duel") komt van een uitdaging op de ranglijst (worker/api.js): alleen
 // die twee mogen erin, het begint vanzelf zodra ze er allebei zijn, en weglopen is opgeven.
 //                             { type: "fout", tekst }
-import { DurableObject } from "cloudflare:workers";
-import { nieuweTafel, erbij, eraf, begin, gevechtVan, zet, tijdOm, openbaar, uitkomstVoor, isDuel, klaarVoorStart, los, terug, loopWeg, Nee } from "../src/spel/raidtafel.js";
+import { erbij, eraf, begin, zet, openbaar, isDuel, klaarVoorStart, los, terug, loopWeg, Nee } from "../src/spel/raidtafel.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
 import { KRETEN } from "../src/data/raids.js";
 import { metGrootboek } from "./scheidsrechter.js";
 import { leesCode, pidVan, roep, Fout } from "./gemeen.js";
+import { RaidTafel } from "./raid/tafel.js";
 
 const ROEP_MS = 1500;               // zo vaak mag je iets roepen
-const OPRUIMEN = 3 * 3600_000;      // een raid zonder activiteit verdwijnt na een paar uur
 
-export class Raid extends DurableObject {
-  // het gevecht houden we in het geheugen zolang hij wakker is (anders opnieuw uit de log)
-  async tafel() { return (this.T ??= await this.ctx.storage.get("tafel")); }
-  async bewaar() { await this.ctx.storage.put("tafel", this.T); }
-  gevecht() { return (this.g ??= this.T.fase === "lobby" ? null : gevechtVan(this.T)); }
-
-  // RPC van worker/api.js: een nieuwe raid maken
-  // (opties.alleen: wie erin mogen, bij een tweegevecht)
-  async maak(raid, lobby, opties = {}) {
-    if (await this.tafel()) return false;
-    this.T = nieuweTafel(raid, lobby, opties);
-    await this.bewaar();
-    await this.ctx.storage.setAlarm(Date.now() + OPRUIMEN);
-    return true;
-  }
-
-  async fetch(req) {
-    if (req.headers.get("Upgrade") !== "websocket") return new Response("Alleen WebSocket.", { status: 426 });
-    if (!(await this.tafel())) return new Response("Deze raid bestaat niet.", { status: 404 });
-    const [client, server] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({});
-    return new Response(null, { status: 101, webSocket: client });
-  }
-
-  stuur(ws, m) { try { ws.send(JSON.stringify(m)); } catch { /* verbinding al weg */ } }
-  iedereen(m) { for (const ws of this.ctx.getWebSockets()) if (ws.deserializeAttachment()?.pid) this.stuur(ws, m); }
-
+export class Raid extends RaidTafel {
   async webSocketMessage(ws, tekst) {
     let m; try { m = JSON.parse(tekst); } catch { return; }
     const T = await this.tafel(); if (!T) return this.stuur(ws, { type: "fout", tekst: "Deze raid bestaat niet meer." });
@@ -116,20 +88,6 @@ export class Raid extends DurableObject {
     this.iedereen({ type: "lobby", tafel: openbaar(T) });
   }
 
-  // RPC van worker/api.js: de uitgedaagde wil niet. Iedereen hoort het, en de tafel verdwijnt.
-  async afgewezen(tekst) {
-    const T = await this.tafel(); if (!T || T.fase !== "lobby") return false;
-    this.iedereen({ type: "fout", tekst, einde: true });
-    for (const ws of this.ctx.getWebSockets()) try { ws.close(1000, "afgewezen"); } catch { /* */ }
-    await this.ctx.storage.deleteAll();
-    this.T = null; this.g = null;
-    return true;
-  }
-  // een tweegevecht dat begint of niet doorgaat: de uitdaging van de ranglijst halen
-  async afgelopen() {
-    if (this.env.RANGLIJST) await this.env.RANGLIJST.get(this.env.RANGLIJST.idFromName("ranglijst")).uitdagingWeg(this.T.lobby).catch(() => {});
-  }
-
   // wie ben je: de exportcode (zoals bij /api/spel); de save komt van de server zelf
   async hallo(ws, code) {
     const T = this.T, c = leesCode(code);
@@ -174,43 +132,5 @@ export class Raid extends DurableObject {
     zet(this.T, g, pid, actie);
     await this.bewaar();
     await this.verder(vanaf);
-  }
-
-  // nieuwe acties naar iedereen, de klok opnieuw, en aan het eind de beloning
-  async verder(vanaf) {
-    const T = this.T;
-    this.iedereen({ type: "acties", vanaf, acties: T.log.slice(vanaf), tafel: openbaar(T, this.gevecht()) });
-    if (T.fase === "klaar") return this.einde();
-    await this.ctx.storage.setAlarm(T.tot);
-  }
-
-  async einde() {
-    const T = this.T;
-    this.iedereen({ type: "klaar", winnaar: T.uitkomst.winnaar, opgegeven: T.uitkomst.opgegeven });
-    // elke speler: het grootboek bij (en de ranglijst), met ervaring zoals het spel die ook
-    // rekent (data/ervaring.js). Wie opgaf, krijgt die niet (zijn spel deed dat ook niet).
-    const g = this.gevecht();
-    for (const s of T.spelers) {
-      const sp = await this.ctx.storage.get(`speler:${s.pid}`); if (!sp) continue;
-      await roep(this.env, sp.id, "raidKlaar", sp.id, T.raid, uitkomstVoor(T, g, s.pid)).catch(() => {});
-    }
-    await this.ctx.storage.setAlarm(Date.now() + OPRUIMEN);
-  }
-
-  async alarm() {
-    const T = await this.tafel(); if (!T) return;
-    if (T.fase === "gevecht") {
-      if (Date.now() >= (T.tot ?? 0)) {
-        const g = this.gevecht(), vanaf = g.log.length;
-        tijdOm(T, g);
-        await this.bewaar();
-        return this.verder(vanaf);
-      }
-      return this.ctx.storage.setAlarm(T.tot);
-    }
-    // lobby of klaar en lang niets gebeurd: opruimen
-    for (const ws of this.ctx.getWebSockets()) try { ws.close(1000, "opgeruimd"); } catch { /* */ }
-    await this.ctx.storage.deleteAll();
-    this.T = null; this.g = null;
   }
 }

@@ -4,13 +4,17 @@
 // scherm), en alleen als de knop zichtbaar is en aan staat. Meer toetsen voor één knop mag:
 // "enter 1" (de eerste wordt getoond). "?" opent het overzicht (SNELTOETSEN, in Meer).
 //
-// Het gevecht heeft zijn eigen toetsen (schermen/gevecht.js, TOETSEN); die laat de HUD alleen zien
+// Het gevecht heeft zijn eigen toetsen (schermen/gevecht/besturing.js, TOETSEN); die laat de HUD alleen zien
 // (toonToets), zodat ze niet twee keer werken.
 import { el } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
+import { bovensteLaag } from "../ui/onderdelen/overlaag/overlaag.js";
 
-const NAMEN = { enter: "↵", backspace: "⌫", escape: "Esc", " ": "Spatie", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", tab: "Tab" };
+const NAMEN = { enter: "↵", backspace: "⌫", escape: "Esc", " ": "Spatie", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", tab: "Tab", pageup: "PgUp", pagedown: "PgDn" };
 export const toetsNaam = (t) => NAMEN[String(t).toLowerCase()] ?? String(t).toUpperCase();
+
+// De sneltoets van de zoveelste knop in een rij: 1, 2, 3 … 9.
+export const cijferToets = (i) => (i < 9 ? String(i + 1) : null);
 
 // Het kleine labeltje in de hoek (alleen op een computer zichtbaar, zie ui/css/toetsen.css).
 export function toonToets(e, label) {
@@ -31,13 +35,7 @@ export function metToets(e, toets) {
 }
 
 // Het bovenste venster: daarin zoeken we de knop (anders zou "terug" in Meer ook het kamp verlaten).
-function bereik() {
-  const laag = [...document.querySelectorAll(".paneellaag")].at(-1);
-  if (laag) return laag;
-  const pauze = document.querySelector(".pauze");
-  if (pauze) return pauze;
-  return [...document.querySelectorAll(".venster")].at(-1) ?? document;
-}
+const bereik = () => bovensteLaag() ?? document;
 const zichtbaar = (b) => !b.disabled && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== "hidden";
 
 // Toetsen voor een heel scherm, zonder knop (bv. ← → door de waren in een winkel). Werkt alleen als

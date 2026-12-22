@@ -1,4 +1,4 @@
-// Alle schermen die `npm run ui` opent: naam → [adres (zie ?demo in src/main.js), toetsen of klikken
+// Alle schermen die `npm run ui` opent: naam → [adres (zie src/demo.js), toetsen of klikken
 // om er te komen]. Een nieuw scherm of paneel? Zet het hier erbij.
 // Een stap is een toets ("t") of een klik ("klik:.kn.aanval"). gevecht: wacht tot je aan de beurt bent.
 const KAMP = "?demo=4&kamp=noviomagus&level=12", LANG = "&naam=Wolfgang%20Wwwwww&goud=123456";
@@ -20,6 +20,9 @@ export const SCHERMEN = {
   "tas-gekozen": [`${KAMP}&romein&kist`, "i", "ArrowRight"],
   smid: [`?demo=2&winkel=noviomagus:smid${LANG}`],
   "smid-gekozen": ["?demo=2&winkel=noviomagus:smid", "5", "ArrowRight"],
+  // honderden spullen: blijven winkel en tas bruikbaar?
+  "tas-vol": [`${KAMP}&sterk&veel${LANG}`, "i", "ArrowRight", "PageDown"],
+  "smid-vol": [`?demo=2&winkel=noviomagus:smid&sterk&veel${LANG}`, "PageDown", "ArrowRight"],
   kleermaker: ["?demo=2&winkel=woud:kleermaker"],
   verf: ["?demo=2&winkel=woud:kleermaker", "klik:.railknoppen button:last-child"],
   kaart: ["?demo=2&kaart"],
@@ -31,7 +34,7 @@ export const SCHERMEN = {
   woud: ["?demo&woud=1", "gevecht"],
   groep: ["?demo&missie=rovers", "gevecht"],
   "groep-aanval": ["?demo&missie=draak", "gevecht", "klik:.kn.aanval"],
-  uitslag: ["?demo&galerij=uitslag"],
+  uitslag: ["?demo&galerij=uitslagpaneel"],
 };
 // De ranglijst zonder server: met een lange naam, iemand online en een nul-stand.
 const sp = (plek, naam, lv, o = {}) => ({ pid: `p${plek}`, plek, naam, lv, winst: 412, verlies: 97, t: 1e12, ch: {}, aan: {}, verf: {}, voortgang: { woud: 4, noviomagus: 4 }, ...o });

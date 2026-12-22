@@ -7,7 +7,7 @@ import { SKINS, LENGTE, BUIK, SCHOUDERS, HAIRCOLORS, LAYERS, POSES, buildFigure,
 import { vulAan, lookUitrusting } from "../spel/winkel.js";
 import { PROLOOG } from "../data/verhaal.js";
 import { kopbalk } from "../ui/kopbalk.js";
-import { knop, keuzes as kiesUit, stalen as kleurUit, tabs as tabbladen } from "../ui/onderdelen.js";
+import { knop, keuzes as kiesUit, stalen as kleurUit, tabs as tabbladen, invoer } from "../ui/onderdelen.js";
 
 export const NAMEN = ["Brinno", "Civilis", "Verax", "Flavus", "Gannascus", "Chariovalda", "Hrodo", "Hulda", "Wigbert", "Sjoerd"];
 export const nieuwKarakter = () => ({ naam: NAMEN[rnd(NAMEN.length)], huid: 2, lengte: 1, buik: 1, schouders: 1, kapsel: "knot", haarkleur: 3, baard: "kort" });
@@ -32,7 +32,7 @@ registreer("maker", (opts = {}) => {
   let tab = "lichaam";
   const panel = el("div", { className: "panel" });
   function teken() {
-    const naam = el("input", { className: "naam", value: ch.naam, maxLength: 16, placeholder: "Naam", oninput: () => { ch.naam = naam.value.trim(); bord.textContent = (ch.naam || "?").toUpperCase(); } });
+    const naam = invoer("Naam", "naam", { value: ch.naam, maxLength: 16, oninput: () => { ch.naam = naam.value.trim(); bord.textContent = (ch.naam || "?").toUpperCase(); } });
     const tabs = tabbladen([["lichaam", "Lichaam"], ["haar", "Haar & baard"]], tab, (t) => { tab = t; teken(); });
     const kapsels = Object.entries(LAYERS.haar.items).map(([id, it]) => ({ id, naam: it.naam }));
     const baarden = Object.entries(LAYERS.baard.items).map(([id, it]) => ({ id, naam: it.naam }));

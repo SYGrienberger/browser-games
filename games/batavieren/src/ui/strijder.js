@@ -6,14 +6,13 @@ import { lookExemplaar } from "../spel/winkel.js";
 import { exemplaar } from "../spel/inventaris.js";
 import { ITEM } from "../data/items.js";
 import { draaiFiguur } from "./draaifiguur.js";
-import { draaitafel } from "./draaitafel.js";
-import { venster, tabs } from "./onderdelen.js";
+import { venster, tabs, itemplaatje } from "./onderdelen.js";
 import { strijderStats, uitrustingLijst, levelTekst } from "./stats.js";
 
 // het plaatje van één exemplaar, met zijn eigen kleuren en deuken (een item uit de catalogus mag ook)
-export const itemPlaatje = (save) => (doek, x, opties) => {
+export const itemPlaatje = (save) => (x, opties) => {
   if (!x.basis) x = exemplaar(save, x.id);
-  return draaitafel(doek, ITEM[x.basis].slot, lookExemplaar(save, x), opties);
+  return itemplaatje(ITEM[x.basis].slot, lookExemplaar(save, x), opties);
 };
 
 export function toonStrijder(scherm, save) {

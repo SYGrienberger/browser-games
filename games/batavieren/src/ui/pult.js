@@ -11,36 +11,39 @@
 // Elke aanval staat er in één keer, met de kans en wat hij kost. maakPult() heeft dezelfde vorm
 // als maakHud() (ui/hud.js), zodat het gevecht ze allebei kan voeden: liggend zie je de HUD op het
 // podium, staand dit pult (CSS kiest, dus draaien tijdens een gevecht kan gewoon).
+import { loopZet, LOOPTITEL } from "./hud/keuzes.js";
 import { el, vulMet, opmaak } from "../kern/dom.js";
 import { AANVALLEN } from "../spel/regels.js";
-import { knop } from "./onderdelen.js";
+import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
 import { kosten, OVERIG, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
-import { doelRij } from "./ploeg.js";
+import { doelRij } from "./hud/doelrij.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
 // (opties) krijgt hier een regel en staat dan vanzelf op het pult.
 const LOPEN = [["renterug", "", "ren"], ["renvooruit", "", "ren", true], ["terug", "", "links"], ["vooruit", "", "links", true]];
 
-export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep = false }) {
+export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep = false, rechts = false }) {
   let magKiezen = false, opties = {};
   const doe = (id) => () => { if (magKiezen && opties[id]?.mag) kies(id); };
 
-  // ---- de stand: jij links, de ander rechts
-  const kant = (w) => el("div", { className: `pkant ${w}` },
-    el("canvas", { className: "pportret" }),
-    el("div", { className: "ptekst" },
-      el("b", { className: "pnaam" }),
-      el("div", { className: "pbalk2 hp" }, opmaak(px("hart", 1.3)), el("div", {}, el("i"), el("em", { className: "nr" }))),
-      el("div", { className: "pbalk2 sta" }, opmaak(px("bliksem", 1.3)), el("div", {}, el("i"), el("em", { className: "nr" })))));
+  // ---- de stand: wie links staat (a) en wie rechts (b)
+  const stand = (klas, icoon) => { const nr = el("em", { className: "nr" }), m = meter({ getal: nr }); return { nr, zet: m.zet, e: el("div", { className: `pbalk2 ${klas}` }, opmaak(px(icoon, 1.3)), m.el) }; };
+  const kant = (w) => {
+    const portret = el("canvas", { className: "pportret" }), naam = el("b", { className: "pnaam" }), hp = stand("hp", "hart"), sta = stand("sta", "bliksem");
+    return { e: el("div", { className: `pkant ${w}` }, portret, el("div", { className: "ptekst" }, naam, hp.e, sta.e)), portret, naam, hp, sta };
+  };
   const Z = { a: kant("a"), b: kant("b") };
-  const meter = el("i");
+  const gunst = weegmeter({ klas: "pbalk" });
   const publiek = el("div", { className: "ppubliek" }, el("small", { textContent: publiekNaam }),
-    el("div", { className: "pmeter" }, el("span", {}, opmaak(px("boos", 1.6))), el("div", { className: "pbalk" }, meter), el("span", {}, opmaak(px("blij", 1.6)))));
+    el("div", { className: "pmeter" }, el("span", {}, opmaak(px("boos", 1.6))), gunst.el, el("span", {}, opmaak(px("blij", 1.6)))));
 
   // ---- de knoppen
   const K = {};
-  const lopen = el("div", { className: "pkruis" }, ...LOPEN.map(([id, tekst, ic, spiegel]) => (K[id] = knop(tekst, doe(id), { icoon: ic, spiegel, klas: `p-${id}`, titel: { renterug: "Rennen: tot 3 vakken terug", renvooruit: "Rennen: tot 3 vakken vooruit", terug: "Een stap terug", vooruit: "Een stap vooruit" }[id] }))));
+  const lopen = el("div", { className: "pkruis" }, ...LOPEN.map(([plek, tekst, ic, spiegel]) => {
+    const id = loopZet(plek, rechts);
+    return (K[id] = knop(tekst, doe(id), { icoon: ic, spiegel, klas: `p-${plek}`, titel: LOOPTITEL[id] }));
+  }));
   const aanval = el("div", { className: "paanval" }, ...Object.entries(AANVALLEN).map(([id, A]) => (K[id] = knop(A.naam.toUpperCase(), doe(id), { klas: `rond p-${id}`, sub: " " }))));
   const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: "pil", sub: " " }))));
   const besturing = el("div", { className: "pbesturing" }, lopen, aanval);
@@ -50,7 +53,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
   let vaardigIds = "";
   const knoppenVak = el("div", { className: "pknoppen" }, D.rij, M.rij, besturing, vaardig, overig);
 
-  const pult = el("div", { className: `pult pt-${thema} wacht${groep ? " groep" : ""}` }, el("div", { className: "pstand" }, Z.a, Z.b), publiek, knoppenVak);
+  const pult = el("div", { className: `pult pt-${thema} wacht${groep ? " groep" : ""}` }, el("div", { className: "pstand" }, Z.a.e, Z.b.e), publiek, knoppenVak);
   for (const t of ["click", "pointerdown"]) pult.addEventListener(t, (e) => e.stopPropagation());   // niet doortikken naar de verteller
   scherm.append(pult);
 
@@ -82,23 +85,20 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
   const laatst = {};
   return {
     laag: pult,
-    portret: (w) => Z[w].querySelector("canvas"),
+    portret: (w) => Z[w].portret,
     bij(g) {
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w], sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}`;
         if (laatst[w] === sleutel) continue;
         const voor = laatst[w]?.split("|").map(Number); laatst[w] = sleutel;
-        z.querySelector(".pnaam").textContent = s.naam.toUpperCase();
+        z.naam.textContent = s.naam.toUpperCase();
         // levensbalken zoals in een vechtspel, met het getal erin
-        z.querySelector(".hp i").style.width = `${Math.max(0, (s.hp / s.maxHp) * 100)}%`;
-        z.querySelector(".sta i").style.width = `${Math.max(0, (s.sta / s.maxSta) * 100)}%`;
-        z.querySelector(".hp").classList.toggle("laag", s.hp <= s.maxHp * 0.25);
-        zetGetal(z.querySelector(".hp .nr"), s.hp, s.maxHp, voor?.[1]);
-        zetGetal(z.querySelector(".sta .nr"), s.sta, s.maxSta, voor?.[3]);
+        z.hp.zet(s.hp / s.maxHp); z.sta.zet(s.sta / s.maxSta);
+        z.hp.e.classList.toggle("laag", s.hp <= s.maxHp * 0.25);
+        zetGetal(z.hp.nr, s.hp, s.maxHp, voor?.[1]); zetGetal(z.sta.nr, s.sta, s.maxSta, voor?.[3]);
       }
-      const p = Math.max(-100, Math.min(100, g.publiek));
-      Object.assign(meter.style, p >= 0 ? { left: "50%", right: `${50 - p / 2}%`, background: "" } : { right: "50%", left: `${50 + p / 2}%`, background: "#d8454a" });
-      publiek.classList.toggle("vol", Math.abs(p) >= 100);
+      gunst.zet(g.publiek);
+      publiek.classList.toggle("vol", Math.abs(g.publiek) >= 100);
     },
     knoppen(aan, o) {
       magKiezen = aan; opties = o ?? opties;

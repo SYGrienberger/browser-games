@@ -71,9 +71,6 @@
 .pknoppen .mikuitleg { font-size: calc(var(--tekst, 12px) * 0.72); color: #e8d6b0; }
 /* wat een tegenstander van plan is, boven zijn hoofd */
 /* wat een tegenstander van plan is: een denkwolkje boven zijn hoofd */
-.voornemen { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font: 600 9px/1.2 var(--font-tekst); color: #2b1b17; background: #f7ecd4e8; border: 2px solid #2b1b17; border-radius: 8px; padding: 2px 7px 3px; box-shadow: 0 2px #0005; }
-.voornemen::after { content: ""; position: absolute; left: 50%; top: 100%; width: 5px; height: 5px; margin: 2px 0 0 -3px; border: 2px solid #2b1b17; border-radius: 50%; background: #f7ecd4; }
-.voornemen.dreig { background: #ffe1d8f0; border-color: #8a1e24; color: #8a1e24; }
 .spelhud .nr { font-weight: normal; font-size: 7px; color: #fff; margin-left: 4px; white-space: nowrap; letter-spacing: -0.5px; }
 .spelhud .nr small { font-size: 5px; color: #f3e6cc; opacity: 0.85; }
 .spelhud .hp .nr { color: #ffd0c8; } .spelhud .sta .nr { color: #ffe9a8; }
@@ -121,3 +118,5 @@
 .t-vaandel .rol .optie span { color: #8a1e24; }
 .t-vaandel .rol .optie.vaardig b { color: #9a5a00; }
 .t-vaandel .rol .optie:hover:not(:disabled) { background: #fff6; }
+/* er ligt iemand neer die je kunt helpen */
+.spelhud .kn.roept { animation: gloei 0.6s infinite alternate; }

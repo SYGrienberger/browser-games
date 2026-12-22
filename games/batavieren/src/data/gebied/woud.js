@@ -7,7 +7,8 @@ import regels from "./woud.regels.js";
 import { POSES } from "../../spel/figuur.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
-import { el, wait, tween, ease } from "../../kern/dom.js";
+import { wait, tween, ease } from "../../kern/dom.js";
+import { doek } from "../../ui/onderdelen.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
@@ -83,8 +84,7 @@ async function bosEinde(ctx, gewonnen) {
   const r = regels.verwerk(save, 0, ctx.uit); bewaar();
   if (!gewonnen) {
     await V.zeg(BOS.zwart);
-    const zwart = el("div", { className: "zwart" }); zwart.style.opacity = 0; stage.append(zwart);
-    await wait(50); zwart.style.opacity = 1; await wait(1300);
+    doek(stage, false).dicht(); await wait(1350);
     await V.zeg(BOS.opnieuw);
     V.stop(); ctx.overslaan.remove();
     return ctx.uitslag({ knoppen: [["⚔ Nog een keer", () => ga("gevecht", "woud", 0), true]] });

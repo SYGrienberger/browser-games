@@ -41,7 +41,7 @@ export function keur() {
     // een vaste balk onderin een scrollend paneel: je kunt de knop erachter vandaan scrollen
     let vast = false; for (let k = op; k && k !== bak; k = k.parentElement) if (getComputedStyle(k).position === "sticky" && bak?.contains(k)) vast = true;
     if (vast) continue;
-    const laag = op.closest(".zijpaneel, .venster, .pauze, .paneellaag");
+    const laag = op.closest(".zijpaneel, .overlaag");
     if (laag && (laag.matches(".pauze, .paneellaag") || laag.querySelector(".zpsluit"))) continue;
     mis.push(`${naam(b)} ligt achter ${naam(op)}`);
   }

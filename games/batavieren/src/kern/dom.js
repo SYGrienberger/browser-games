@@ -27,4 +27,6 @@ export function tween(ms, f) {
   });
 }
 
+// Klassen aan elkaar; wat er niet is, valt weg: klassen("knop", aan && "on").
+export const klassen = (...k) => k.filter(Boolean).join(" ");
 export const app = () => document.getElementById("app");

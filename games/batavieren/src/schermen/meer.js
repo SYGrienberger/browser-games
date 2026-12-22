@@ -1,35 +1,18 @@
 // "Meer": je strijder, je exportcode (verder spelen op een ander apparaat), instellingen,
 // uitleg en opnieuw beginnen. Romeinse stijl: rode vaandels met gouden randen.
 import { el, app, vulMet } from "../kern/dom.js";
-import { registreer, registreerPaneel, ga } from "../kern/schermen.js";
+import { registreer, ga } from "../kern/schermen.js";
+import { registreerPaneel } from "../kern/panelen.js";
 import { save, wolk, wis, leesCode } from "../kern/opslag.js";
 import { instelling, zet, tril } from "../kern/instellingen.js";
 import { portret, lookSpeler } from "../kern/podium.js";
 import { GEBIEDEN, ranglijstOpen } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
+import { UITLEG } from "../data/uitleg.js";
 import { kopbalk } from "../ui/kopbalk.js";
-import { knop, linkknop, lijstrij, schakelaar, icoon } from "../ui/onderdelen.js";
+import { knop, linkknop, lijstrij, schakelaar, invoer, statusregel, icoon } from "../ui/onderdelen.js";
 import { SNELTOETSEN } from "../kern/toetsen.js";
 import { isApp } from "../kern/app.js";
-
-const UITLEG = [
-  ["Gebieden en kampen", "Elk gebied op de kaart heeft een eigen kamp met een smid, een kleermaakster, een restaurant (nog dicht) en training, en een verhaal van vier mensen: drie uitdagers en een baas. Versla de baas en er gaat een nieuw gebied open."],
-  ["Level en punten", "Elk gevecht geeft ervaring, ook een verloren gevecht een beetje. Met elk level krijg je een punt. Bij training in het kamp zet je dat punt op een stat, bijvoorbeeld kracht of gezondheid. Op 5, 10, 15, 20 en 25 punten krijg je iets extra's. Betere uitrusting vraagt een paar punten in een stat. In elk gebied kom je ongeveer tien levels hoger; daarna gaat het steeds langzamer en levert het volgende gebied veel meer op."],
-  ["Soulpoints", "Elke twee uur krijg je vanzelf een Soulpoint, tot je er tien hebt. Voor twee Soulpoints verdeel je al je punten opnieuw (een respec)."],
-  ["Winkels", "Klik in het kamp op een bordje om een winkel in te gaan. Elke winkel heeft een eigen verkoper. In het woud is het spul eenvoudig, in de stad koop je echte Romeinse wapens en pantser."],
-  ["Wapens", "Speren raken van 2 vakken ver. Zwaarden en messen doen meer schade, maar pantser houdt snijwerk goed tegen. Knotsen doen minder schade, maar gaan door pantser heen, slopen het en slaan beter door een schild. Elk wapen heeft een kans op een kritieke treffer en op verdoven: dan slaat de ander een beurt over."],
-  ["Pantser", "Een klap valt op je hoofd, romp, armen of benen. Pantser dekt een deel daarvan en houdt elke soort schade apart tegen: snijden (zwaarden, bijlen), doorboren (speren, dolken) en stomp (knotsen). IJzer is goed tegen zwaarden, een speer prikt beter door maliën, een gewatteerd wambuis vangt knotsen op. Kleding beschermt altijd een beetje. Pantser houdt een deel van elke klap tegen en slijt daarbij: elke treffer haalt er iets af, en is het op, dan ligt het eraf tot het gevecht voorbij is. Knotsen en hamers slopen het snel, zwaarden nauwelijks. Boven de aanvallen zie je per plek hoeveel zijn pantser tegenhoudt van jouw wapen; ‘bloot’ is een gat. Klik in het kamp op Strijder voor al je getallen."],
-  ["Uitrusting", "Alles wat je koopt is een eigen exemplaar, met zijn eigen kleur. Je kunt hetzelfde vaker kopen en spullen verkopen voor ongeveer een derde. Met de kist in het kamp zie je al je spullen en trek je ze aan of uit."],
-  ["Vrij spel", "Na je eerste overwinning in een gebied kun je daar eindeloos vrij vechten, tegen steeds andere tegenstanders. Ze zijn ongeveer zo sterk als de baas van het vorige gebied en worden met elke overwinning iets sterker. Goed om geld te verdienen en te trainen."],
-  ["Lopen en rennen", "Met de pijlen loop je een vak naar voren of achteren. Met de dubbele pijlen ren je tot 3 vakken in één beurt, maar dat kost meer uithouding. Een speer (framea) raakt van 2 vakken ver, een zwaard of vuist alleen van dichtbij. In grotere arena's is de baan langer."],
-  ["Schoppen", "Sta je vlak bij de ander, dan trap je hem 2 vakken weg (1 als hij verdedigt). Handig met een speer: dan heb je weer afstand. Tegen de muur doet het extra pijn."],
-  ["Aanvallen", "Snel kost weinig uithouding en raakt vaak. Zwaar doet veel schade, maar mist vaker. Elke aanval kost bliksems (uithouding)."],
-  ["Mikken", "Elke plek doet iets anders. Hoofd: lastig te raken, doet meer pijn en kan hem verdoven. Romp: makkelijk raak. Armen: zijn volgende klap is slapper. Benen: hij kan niet rennen en is makkelijker te raken. Mik op een gat in zijn pantser, of op wat je nodig hebt: de benen van een speervechter, de armen van iemand met een hamer."],
-  ["Wat hij van plan is", "Gaat je tegenstander zwaar uithalen, trappen of een vaardigheid gebruiken, dan zie je dat boven zijn hoofd. Tijd om te verdedigen of een stap terug te doen."],
-  ["Overig", "Verdedigen blokt de volgende klap en geeft wat uithouding terug. Rusten geeft veel uithouding. Uitdagen maakt het publiek wild."],
-  ["Het publiek", "Hoe meer het publiek van je houdt, hoe vaker je kritiek raakt en hoe meer sestertii je na afloop krijgt."],
-  ["Toetsen", "Alles kan ook met het toetsenbord: zie Sneltoetsen hierboven, of druk ergens in het spel op ?."],
-];
 
 // Als los scherm (vanaf titel en kamp) of als venster over het spel heen (vanuit het menu ☰).
 // naar: "toetsen" = meteen bij de sneltoetsen (de toets ?)
@@ -78,8 +61,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
   if (naar === "toetsen") requestAnimationFrame(() => toetsen.scrollIntoView({ block: "start" }));
 
   // ---- exportcode
-  const codeVak = el("div", { className: "code" }), melding = el("div", { className: "melding" });
-  const meld = (t, fout = false) => { melding.textContent = t; melding.classList.toggle("fout", fout); };
+  const codeVak = el("div", { className: "code" }), status = statusregel(), meld = status.meld;
   const toonCode = () => {
     const c = wolk.code();
     if (c) vulMet(codeVak, el("code", { textContent: c }), knop("Kopiëren", async () => { try { await navigator.clipboard.writeText(c); meld("Gekopieerd! Bewaar hem goed."); } catch { meld("Selecteer de code en kopieer hem zelf."); } }, { hoofd: true, icoon: "kopie", toets: "c" }));
@@ -87,20 +69,20 @@ function maakMeer({ terug, venster = false, naar = null }) {
     else vulMet(codeVak, el("p", { textContent: "Begin eerst een verhaal; daarna krijg je hier je code." }));
   };
   toonCode();
-  const invoer = el("input", { className: "codeinvoer", placeholder: "Plak hier je code", spellcheck: false, autocomplete: "off" });
-  const invoeren = el("div", { className: "invoeren verborgen" }, invoer, knop("Laden", async (e) => {
+  const veld = invoer("Plak hier je code");
+  const invoeren = el("div", { className: "invoeren verborgen" }, veld, knop("Laden", async (e) => {
     const b = e.currentTarget;
-    if (!leesCode(invoer.value)) return meld("Dat is geen geldige code.", true);
+    if (!leesCode(veld.value)) return meld("Dat is geen geldige code.", true);
     if (save?.ch && !confirm(`Je huidige strijder (${save.ch.naam}) wordt vervangen. Doorgaan?`)) return;
     b.disabled = true;
-    try { const s = await wolk.importeer(invoer.value); meld(`Welkom terug, ${s.ch.naam}!`); setTimeout(() => ga("kamp"), 700); }
+    try { const s = await wolk.importeer(veld.value); meld(`Welkom terug, ${s.ch.naam}!`); setTimeout(() => ga("kamp"), 700); }
     catch (err) { b.disabled = false; meld(err.message, true); }
   }, { hoofd: true }));
   pagina.append(blok("EXPORTCODE",
     el("p", { textContent: "Je voortgang staat op dit apparaat en online. Met deze code speel je verder op een ander apparaat." }),
     codeVak,
-    linkknop("Code van een ander apparaat invoeren", () => { invoeren.classList.toggle("verborgen"); invoer.focus(); }),
-    invoeren, melding));
+    linkknop("Code van een ander apparaat invoeren", () => { invoeren.classList.toggle("verborgen"); veld.focus(); }),
+    invoeren, status.el));
 
   // ---- instellingen
   const schakel = (k, ic, tekst, sub) => lijstrij({ voor: icoon(ic, 2), tekst, sub, klas: "meerrij",

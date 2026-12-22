@@ -1,5 +1,4 @@
 /* Het titelscherm. */
-/* titel */
 /* titelscherm (schermen/titel.js): logo met zwaarden en een rood lint, waas voor de leesbaarheid */
 .titelwaas { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0f0806cc, #0f080600 42%), radial-gradient(ellipse at 50% 60%, #0000 55%, #0f080699); }
 .titellogo { position: absolute; left: 0; right: 0; top: 24px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
