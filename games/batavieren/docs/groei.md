@@ -11,7 +11,7 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 | **Zeldzame buit** | `data/kisten.js`, `spel/buit.js`; de server loot. Je verdient ze met vechten en opent ze in het scherm Kisten ([uitrusting.md](uitrusting.md)) | Meer legendarische dingen (`data/items/buit.js`) |
 | **20 gebieden** | Een gebied is drie bestanden en een regel in vier lijsten; de keuring zegt wat er mist | De gebieden; keuzes hieronder |
 | **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | De bazen |
-| **Kapsels** | Een regel in `haar.items` (`spel/figuur/haar.js`); de maker toont hem vanzelf | – |
+| **Kapsels** | Een regel in `haar.items` (`spel/figuur/kapsels.js`); de maker toont hem vanzelf | – |
 | **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Alles hieronder onder Samen |
 
 ## Eerst beslissen

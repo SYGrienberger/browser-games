@@ -36,6 +36,7 @@ export function publiek(B, e) {
 }
 
 export async function vaardigheid(B, e) {
+  B.beurt = { wie: e.wie, id: e.id, keer: 0 };   // zo weet klap.js welke beweging, en de hoeveelste klap
   const f = B.F[e.wie];
   B.fx(f.x, GROND - 230, `${e.naam.toUpperCase()}!`, "geel");
   B.vonken(f.x, GROND - 120, ["#ffd84a", "#fff"], 10, 0.8);

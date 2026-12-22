@@ -7,4 +7,4 @@ tabs([["a", "Lichaam"], ["b", "Haar"]], actief, (id) => …)
 stalen(KLEUREN, actief, (i) => …)
 ```
 
-Een keuze is `[id, tekst]` of `{ id, tekst, titel }`. `stalen` geeft standaard de index terug; met `waarde: (kleur, i) => kleur` de kleur zelf.
+Een keuze is `[id, tekst]` of `{ id, tekst, titel, dicht }`. `dicht`: nog niet te kiezen; de titel (wat je ervoor moet doen) staat er dan klein onder. `stalen` geeft standaard de index terug; met `waarde: (kleur, i) => kleur` de kleur zelf.

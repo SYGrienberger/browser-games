@@ -12,7 +12,8 @@
 | ⚖ **Alle spullen van een gebied** | `...reeks({ gebied, T, stof, prijs, eis })` in `ITEMS` (`data/items.js`): 27 stuks met namen uit `data/spullen.js`. Een stuk aanpassen: `anders: { "zwaard-B": {…} }`. |
 | **Stof** (brons, goud …) | Regel in `data/stoffen.js`; werkt op elk model dat zijn kleuren uit `C` haalt. |
 | ⚖ **Model van een wapen, pantser of kleding** | Een regel in de laag in `spel/figuur/` (`wapens.js`, `pantser.js`, `kleding.js`), en de standaardwaarden in `WAPENS` of `PANTSER` (`spel/regels.js`). |
-| **Kapsel of baard** | Regel in `haar.items` of `baard.items` (`spel/figuur/haar.js`). De maker toont hem vanzelf. |
+| **Kapsel of baard** | Regel in `haar.items` (`spel/figuur/kapsels.js`) of `baard.items` (`baarden.js`). Lang haar met `hang()`, `lok()` of `over(rig)`: dan valt het over pantser en mantel. `helm` is wat onder een helm uitkomt. Pas later te kiezen: `slot: { open: (save) => …, tekst: "Versla Vulcanus" }` (zonder `tekst` blijft het verborgen). |
+| **Gezicht, lichaam of teken** | Regel achteraan een lijst in `spel/figuur/gezicht.js` of `maten.js` (`LENGTE`, `BUIK`, `SPIEREN`, `BENEN`). Een heel nieuwe keuze: ook een regel in `UITERLIJK` (`spel/uiterlijk.js`). |
 | ⚖ **Betovering (mod)** | Regel in `MODS` (`spel/mods.js`): `pas` en/of haken, en `op`, `gewicht` en `rol` om hem te kunnen vinden. Vast op een ding: `mods: [{ id }]`. |
 | **Kist met buit** | Regel in `data/kisten.js`; `gebied` maakt hem de kist van dat gebied (precies één per gebied); los geven met `beloning: { kist }` op een missie of raid. Kansen: `npm run inhoud -- --kisten`. Het scherm Kisten toont hem vanzelf. |
 | **Legendarisch ding** | Item in `data/items/buit.js`, en in `vast` van een kist met een eigen kans. Is er maar één van in de wereld: `uniek: true`, alleen als beloning van een gevecht (niet uit een kist). |
@@ -24,13 +25,15 @@
 |---|---|
 | ⚖ **Schadesoort** (vuur, gif …) | Regel in `SOORTEN`, `weer` erbij in `PANTSER`, wapens of mods met `delen` ervan. |
 | ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd/acties.js`), AI-keuze in `spel/ai.js`, animatie in `ANIMATIES` (`schermen/gevecht/animaties/`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
-| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen animatie: een `anim`, met een functie in `ANIMATIES`. |
+| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen beweging: zijn id in `PER_WAPEN` (`spel/aanvallen.js`), anders volgt hij `anim`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |
-| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) met `fases`, en een missie of raid waar je hem tegenkomt. Nieuw lijf: een bestand in `spel/modellen/` (kopieer `draak.js`) en een regel in `MODELLEN`. |
+| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) met `fases`, en een missie of raid waar je hem tegenkomt. Nieuw lijf: een bestand in `spel/modellen/` (kopieer `draak.js`) en een regel in `MODELLEN`; elk deel genummerd met `nummerDeel` (zonder nummer zie je het niet). |
 | **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`; `ploeg: true` voor een team dat mag dekken en helpen. De groepsweergave (`ui/hud/naambord.js`) komt vanzelf. |
 | **Kreet** | Regel onderaan in `KRETEN` (`data/raids.js`), met `{doel}` en `doel: true` als er een vijand in staat, `duel: true` als hij ook in een tweegevecht past. |
+| **Aanvalsanimatie** | Beweging in het bestand van zijn wapensoort (`spel/aanvallen/`), en in `PER_WAPEN` bij welk wapen en welke aanval (`spel/aanvallen.js`). Speren steken alleen, knotsen en bijlen slaan alleen. |
+| **Aanval van een raidbaas** | Zie [raidbazen.md](raidbazen.md). |
 
 ## Progressie
 

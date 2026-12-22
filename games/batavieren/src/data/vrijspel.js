@@ -11,8 +11,8 @@ import { toeval, hash } from "../spel/toeval.js";
 import { HAIRCOLORS } from "../spel/kleuren.js";
 
 const KIES = {
-  haar: ["kaal", "kort", "stekels", "krullen", "lang", "staart", "vlecht", "vlechten", "knot", "hanenkam"],
-  baard: ["geen", "stoppel", "snor", "kort", "lang", "vlecht"],
+  haar: ["kaal", "kort", "stekels", "krullen", "lang", "staart", "vlecht", "vlechten", "knot", "hanenkam", "romeins", "warrig", "wildebos", "opgeschoren", "krijgersvlecht", "topknot", "halflos", "manen", "dreads", "kalend"],
+  baard: ["geen", "stoppel", "snor", "kort", "lang", "vlecht", "sik", "hangsnor", "bakkebaarden", "tweevlecht", "ruig"],
   helm: [null, null, "kap", "brons", "galea", "wolf"],
   boven: ["bloot", "tuniek", "mouwloos", "lang"],
   onder: ["lendendoek", "ruit", "broek", "korte", "rok"],
@@ -46,9 +46,12 @@ export function maakTegen(G, w, p, titel = `Vrij spel · ronde ${p + 1}`) {
     ...(schild ? { schild: { id: schild, patroon: pak(["effen", "half", "kruis", "ring", "zon"]), kleur: pak(VERF), kleur2: pak(VERF) } } : {}),
   };
   for (const s of Object.keys(uitrusting)) if (!uitrusting[s]) delete uitrusting[s];
+  // het gezicht heeft een eigen dobbelsteen: zo blijft de rest van de tegenstander gelijk (lijsten: spel/gezicht.js)
+  const g = toeval(hash(`gezicht${G.id}`) + p * 7919), tot = (n) => Math.floor(g() * n);
+  const gezicht = { gezicht: tot(6), neus: tot(6), blik: tot(5), ogen: tot(6), benen: tot(3), ...(g() < 0.35 ? { teken: ["oog", "wang", "ooglap", "sproeten", "oorring", "strepen"][tot(6)] } : {}), ...(g() < 0.3 ? { lijf: ["borsthaar", "slang", "littekens"][tot(3)] } : {}) };
   return {
     naam: `${pak(N.voor)} ${pak(N.achter)}`, titel, vrij: true,
-    ch: { huid: Math.floor(r() * 10), lengte: Math.floor(r() * 3), buik: Math.floor(r() * 3), schouders: Math.floor(r() * 3) },
+    ch: { huid: Math.floor(r() * 10), lengte: Math.floor(r() * 3), buik: Math.floor(r() * 3), schouders: Math.floor(r() * 3), ...gezicht },
     haar: { id: pak(KIES.haar), kleur: pak(HAIRCOLORS) }, baard: { id: pak(KIES.baard) },
     uitrusting,
     stats: { hp: Math.round(st.hp * k), sta: Math.round(st.sta * k), kracht: st.kracht + extra, beh: st.beh + extra, pantser: st.pantser, charisma: st.charisma, blok: BLOK[schild ?? "geen"] },

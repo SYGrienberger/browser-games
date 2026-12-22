@@ -34,7 +34,7 @@ export function keur() {
     if ((!scrolt(b, "x") && (q.left < -2 || q.right > W + 2)) || (!scrolt(b, "y") && (q.top < -2 || q.bottom > H + 2))) { mis.push(`knop buiten beeld: ${naam(b)}`); continue; }
     const x = q.left + q.width / 2, y = q.top + q.height / 2, bak = scrolt(b, "y");
     if (x < 0 || y < 0 || x > W || y > H) continue;
-    if (bak && bak !== document.documentElement) { const s = doos(bak); if (y < s.top || y > s.bottom) continue; }
+    if (bak && bak !== document.documentElement) { const s = doos(bak); if (y < s.top + bak.clientTop || y > s.top + bak.clientTop + bak.clientHeight) continue; }
     if (b.disabled) continue;
     const op = document.elementFromPoint(x, y);
     if (!op || b.contains(op)) continue;

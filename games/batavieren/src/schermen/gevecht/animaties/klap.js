@@ -4,6 +4,8 @@ import { tril } from "../../../kern/instellingen.js";
 import { naarPose, GROND } from "../../../kern/podium.js";
 import { POSES, blendPose } from "../../../spel/figuur.js";
 import { richting } from "../../../spel/strijd.js";
+import { aanvalVan } from "../../../spel/aanvallen.js";
+import { maakSlag } from "../../../kern/slag.js";
 import { auw } from "../effecten.js";
 import * as S from "../../../kern/geluid.js";
 import { deuk } from "./toestand.js";
@@ -12,15 +14,18 @@ export async function aanval(B, e) {
   const f = B.F[e.wie], d = B.F[e.doel], dir = richting(B.g.s[e.wie]);
   const snel = { snel: 0.6, normaal: 1, zwaar: 1.6, vuur: 1.3 }[e.soort] ?? 1;
   if (e.soort === "vuur") return vuur(B, e);
-  const [aan, slag] = e.soort === "schop" ? [B.rustPose(e.wie), "schop"] : e.wapen === "slag" ? ["klap", "slag"] : ["stoot_aan", "stoot"];
   f.canvas.style.zIndex = 3; d.canvas.style.zIndex = 2;
-  const x0 = f.x;
-  await naarPose(f, aan, 230 * snel);
-  if (e.soort === "zwaar") await wait(120);
-  S.speel("zwaai", { vol: 0.5, toon: 1.25 / snel ** 0.4 });
-  const lunge = 26 + (e.soort === "zwaar" ? 10 : 0);
-  await tween(110 * Math.sqrt(snel), (t) => { f.pose = blendPose(POSES[aan], POSES[slag], ease(t)); f.x = x0 + dir * lunge * t; });
-  const hx = d.x - dir * 14, hy = GROND - 120;
+  // welke beweging: spel/aanvallen.js, naar wapen, aanval, waar hij op mikt en de hoeveelste klap van een vaardigheid
+  const wie = B.g.s[e.wie], zone = e.zone ?? (B.benIk(e.wie) && !e.tegen ? B.mik : "romp"), speciaal = !e.tegen && B.beurt?.wie === e.wie ? B.beurt : null;
+  const beweging = aanvalVan({ cat: wie.W.cat, wapen: wie.wapen, soort: e.soort, zone, vaardigheid: speciaal?.id, keer: speciaal ? speciaal.keer++ : 0, schild: (f.look.schild?.id ?? "geen") !== "geen" });
+  const { raak, duur } = beweging, uithaal = beweging.k.filter(([t]) => t < raak).at(-1)[0];
+  const slag = maakSlag(f, beweging, dir, d.x - dir * ((B.g.s[e.doel].grootte ?? 1) - 1) * 30);
+  const x0 = slag.x0;
+  f.adem = false;
+  wait(uithaal * 1000).then(() => S.speel("zwaai", { vol: 0.5, toon: 1.25 / snel ** 0.4 }));
+  await tween(raak * 1000, (t) => slag.zet(t * raak));
+  const uitslag = tween((duur - raak) * 1000, (t) => slag.zet(raak + t * (duur - raak)));
+  const hx = d.x - dir * 14, hy = GROND - ({ hoofd: 148, benen: 48 }[zone] ?? 112);
   if (e.raak && !e.geblokt) {
     d.flits = 1; tween(260, (t) => { d.flits = 1 - t; });
     const vuist = B.g.s[e.wie].wapen === "geen";
@@ -60,9 +65,10 @@ export async function aanval(B, e) {
     tween(240, (t) => { d.x = dx0 + dir * 18 * (1 - t); });
   }
   B.hudBij();
-  await tween(240, (t) => { f.x = x0 + dir * lunge * (1 - ease(t)); });
+  await uitslag; slag.weg(); f.adem = true;
+  const x1 = f.x;
+  await Promise.all([tween(260, (t) => { f.x = x1 + (x0 - x1) * ease(t); }), naarPose(f, B.rustPose(e.wie), 260), B.g.s[e.doel].hp > 0 ? naarPose(d, B.rustPose(e.doel), 260) : null]);
   f.x = x0;
-  await Promise.all([naarPose(f, B.rustPose(e.wie), 220), B.g.s[e.doel].hp > 0 ? naarPose(d, B.rustPose(e.doel), 260) : null]);
 }
 
 // vuur: de bek gaat open en er rolt een vlammenzee naar het doelwit

@@ -7,6 +7,8 @@ export const SCHERMEN = {
   titel: [""],
   proloog: ["?demo&verhaal"],
   maker: [KAMP, "u"],
+  "maker-gezicht": [KAMP, "u", "klik:.maker .tabs button:nth-child(2)"],
+  "maker-haar": [KAMP, "u", "klik:.maker .tabs button:nth-child(3)"],
   kamp: [KAMP],
   "kamp-lang": [KAMP + LANG],
   "kamp-woud": ["?demo&woud=2&kamp=woud"],

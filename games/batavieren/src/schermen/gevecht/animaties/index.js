@@ -12,6 +12,7 @@ const ANIMATIES = {
 };
 
 export async function speel(B, ev) {
+  B.beurt = null;                       // de vaardigheid die nu bezig is: { wie, id, keer }
   B.terugNa = [];                       // wie voor een ander sprong, gaat na de klap terug: [figuur, x]
   for (const e of ev) {
     if (!B.actief()) return;

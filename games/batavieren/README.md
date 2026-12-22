@@ -32,6 +32,7 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 | [Server](docs/server.md) | Opslag, scheidsrechter, ranglijst, raids, tweegevechten |
 | [Toevoegen](docs/toevoegen.md) | **Begin hier**: recepten voor een wapen, betovering, kist, baas, gebied, scherm … |
 | [Groei](docs/groei.md) | Wat klaarstaat voor veel meer inhoud, keuzes vooraf, en het ontwerp voor vrienden, clans en chat |
+| [Raidbazen](docs/raidbazen.md) | De vier bazen en hun zestien aanvallen: klaargezet, nog niet in het spel |
 
 ### Balans
 

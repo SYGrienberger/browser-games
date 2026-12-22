@@ -5,8 +5,9 @@
 //   zetPose(rig, p, dy)    een pose uit POSES (staan, stoot, klap, juich …): een monster vertaalt
 //                          die zelf naar zijn lijf (nek, kaak, vleugels, poten, staart)
 //   zetVal(rig, v)         omvallen (0 = staat, 1 = ligt)
-// Een nieuw monster = een bestand in modellen/ (kopieer draak.js) en een regel in MODELLEN: een functie die een rig teruggeeft met root, zetPose en zetVal
-// (en eventueel schaduw: hoe breed zijn schaduw is in podiumpixels).
+// Een nieuw monster = een bestand in modellen/ (kopieer draak.js) en een regel in MODELLEN: een functie die een
+// rig teruggeeft met root, zetPose en zetVal, en die elk onderdeel een nummer geeft met nummerDeel (zie pixel.js;
+// zonder nummer zie je het niet) (en eventueel schaduw: hoe breed zijn schaduw is in podiumpixels).
 import { buildFigure, applyPose } from "./figuur.js";
 import { draak } from "./modellen/draak.js";
 

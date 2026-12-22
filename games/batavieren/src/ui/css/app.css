@@ -19,7 +19,7 @@ html.app .paneellaag { padding: max(10px, env(safe-area-inset-top)) max(14px, en
   .maker .preview { height: auto; }
   .maker .preview canvas { top: auto; bottom: 0; height: 92%; width: auto; aspect-ratio: 174 / 240; left: 50%; margin-left: 0; transform: translateX(-50%); }
   .maker .preview .shadow { display: none; }
-  .maker .panel { overflow-y: auto; padding: 10px 12px; }
+  .maker .panel { overflow-y: auto; padding: 10px 12px 0; }
   .stinfo small, .stinfo em { display: none; }
 }
 html.app .maker button { min-height: 42px; }

@@ -4,6 +4,7 @@
 // (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
 // extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
+import { PX_PER_M } from "../spel/pixel.js";
 import { bouwModel, zetPose, zetVal } from "../spel/modellen.js";
 import { lookUitrusting, heelAan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
@@ -17,7 +18,8 @@ export const BREED = 640, HOOG = 360, ONDER = 64;
 export const GROND = 318;                              // y van de voeten
 // Een figuur-canvas is 360×300: ruim genoeg voor een lange strijder met een helmkam en een
 // opgeheven wapen (1 meter = 87 px). Pas FIG_H aan en de rest schuift mee.
-export const FIG_W = 360, FIG_H = 300, PX_PER_M = 200 / 2.3;
+export const FIG_W = 360, FIG_H = 300;
+export { PX_PER_M };
 const VOET = FIG_H - 13;                                // y van de voeten binnen een figuur-canvas
 const R = makeRenderer(FIG_H, FIG_W, FIG_H / PX_PER_M, 1.02 + (FIG_H - 200) / 2 / PX_PER_M);
 
