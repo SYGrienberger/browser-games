@@ -1,4 +1,4 @@
-// Het verhaal van een nieuwe strijder: wakker worden in het bos zonder kleren, je spiegelbeeld
+// Het verhaal van een nieuwe strijder: wakker worden aan de bosrand zonder kleren, je spiegelbeeld
 // zien (de karaktermaker) en dan met blote vuisten je kleren terugvechten van een kale man.
 // Alle teksten van de verteller staan hier bij elkaar, zodat ze later in één keer ingesproken
 // kunnen worden. Regels tussen aanhalingstekens zijn van de ronselaar (een tweede stem).
@@ -9,7 +9,7 @@ export const PROLOOG = {
     "De opstand van de Bataven is voorbij. Rome heeft gewonnen.",
   ],
   wakker: [
-    "Je wordt wakker in het bos.",
+    "Je wordt wakker aan de rand van het bos.",
     "Je hoofd bonkt. Je mond smaakt naar Romeinse wijn.",
     "En je kleding…",
     "…ontbreekt.",
@@ -27,9 +27,11 @@ export const BOS = {
   struiken: ["Ergens in de struiken ritselt iets…", "Hoorde je daar iemand fluiten?", "Er kijkt iemand mee…", "Een tak kraakt. Je bent niet alleen."],
   // gewonnen
   vlucht: "De kale man krabbelt overeind en trekt in paniek jouw kleren uit.",
-  weg: "Dan rent hij het bos in. Kaler dan ooit.",
+  regel: "\"Wie niet waakt, verliest zijn tuniek. Zo gaat dat hier.\"",
+  lompen: "In de struiken liggen zijn eigen lompen. Hij kijkt ernaar. Dan naar jou.",
+  // (wat je met hem doet: data/keuzes.js)
   kleren: "Je kleren zijn terug. Ze ruiken een beetje naar kale man.",
-  kamp: "Een eind verderop, aan de rivier, ligt het kamp van je stam. Daar kun je op adem komen.",
+  kamp: "Een eind verderop, aan de rivier, ligt een dorpje. Daar kun je op adem komen.",
   dreiging: "Maar wie heeft je eigenlijk beroofd? In het woud fluisteren ze één naam: Wolfshoofd.",
   // verloren
   zwart: "Alles wordt zwart…",
@@ -48,7 +50,7 @@ export const WOUD = [
     ch: { huid: 1, lengte: 0, buik: 0, schouders: 1 }, haar: { id: "lang", kleur: "#6a4a2a" }, baard: { id: "kort" },
     uitrusting: { boven: { id: "mouwloos", kleur: "#6a5a3a", trim: "#3a2a1a" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "windsels" }, mantel: { id: "vel" }, wapen: { id: "knots" } },
     stats: { hp: 52, sta: 55, kracht: 4, beh: 4, pantser: 0, charisma: 2, blok: 0.75 }, beloning: 20,
-    na: ["\"Goed, goed! Neem die haas maar. Ik vang wel een nieuwe.\""],
+    na: ["\"Goed, goed! Het is maar een haas. Rome mist hem heus niet.\""],
   },
   {
     naam: "Lucius de Deserteur", titel: "Weggelopen uit het Romeinse leger", stem: "Reinier",
@@ -56,7 +58,7 @@ export const WOUD = [
     ch: { huid: 3, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "kort", kleur: "#2e2624" }, baard: { id: "stoppel" },
     uitrusting: { boven: { id: "tuniek", kleur: "#8a3a3a", trim: "#9a8a6a" }, onder: { id: "lendendoek", kleur: "#c9b48e" }, schoenen: { id: "sandalen" }, helm: { id: "kap" }, wapen: { id: "gladius" }, schild: { id: "scutum", kleur: "#7a3a3a", kleur2: "#9a8a6a" } },
     stats: { hp: 56, sta: 55, kracht: 4, beh: 6, pantser: 0, charisma: 2, blok: 0.3 }, beloning: 25,
-    na: ["\"Ga je me niet aangeven? Dan ben jij een betere man dan mijn centurio.\""],
+    na: ["\"Genoeg! Ik ben moe van vechten. Ga je me nu aangeven?\""],
   },
   {
     naam: "Gerulf Wolfshoofd", titel: "Hoofdman van de struikrovers", baas: true, stem: "Willem",
@@ -69,12 +71,19 @@ export const WOUD = [
   },
 ];
 
-// De baas is verslagen: de toeschouwer in de struiken blijkt een Romeinse ronselaar.
+// De baas is verslagen: eerst jouw keuze (data/keuzes.js), dan blijkt de toeschouwer in de struiken een
+// Romeinse ronselaar: Aulus Crispus. Zijn eerste zin hangt af van wat je met Lucius deed.
 export const BAAS = {
-  dood: "Gerulf Wolfshoofd zakt in elkaar. Hij staat niet meer op.",
+  val: "Gerulf Wolfshoofd zakt door zijn knieën. Zijn bijl valt in het mos.",
+  gerulf: "\"Je weet het echt niet meer, hè? Schiet op dan. Maak het af.\"",
   stil: "Het woud is stil. De struikrovers zijn gevlucht.",
   applaus: "Dan klinkt er applaus vanachter een eik.",
   ronselaar: "Een Romeinse ronselaar. Hij volgt je al dagen. Hij was het die ritselde in de struiken.",
+  lucius: {
+    aangeven: "\"Een Bataaf die deserteurs aangeeft. Rome kan jou gebruiken.\"",
+    laten: "\"Je liet een deserteur lopen. Gevaarlijk, Bataaf. Maar je kunt vechten.\"",
+  },
+  naam: "\"Aulus Crispus is de naam. Ik verdien aan vechters. En vechters verdienen aan mij.\"",
   bod1: "\"Wolfshoofd! Verslagen door één Batavier! Zulke vechters zoekt de arena van Noviomagus.\"",
   bod2: "\"Kom mee naar de stad. Daar valt geld te verdienen. En er kijkt een heel publiek mee.\"",
 };
@@ -138,7 +147,7 @@ export const STAD = [
 
 // Je komt voor het eerst in Noviomagus aan, met de ronselaar (zie data/gebied/noviomagus.js, aankomst).
 export const AANKOMST = {
-  poort: "Twee dagen loop je achter de ronselaar aan, langs de Waal. Dan zie je het liggen: Noviomagus.",
+  poort: "Een halve dag loop je achter de ronselaar aan, langs de Waal. Dan zie je het liggen: Noviomagus.",
   markt: "Stenen huizen, rode daken en een markt vol Romeinen. Het ruikt er naar vis, wijn en paardenmest.",
   r1: "\"Welkom in de stad, Batavier. Hier betalen ze in zilver, niet in eikels.\"",
   r2: "\"Daar is de wapensmid, daar de kleermaakster. Met dat boerenspul overleef je de arena geen middag.\"",

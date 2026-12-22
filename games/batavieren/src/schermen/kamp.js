@@ -17,6 +17,8 @@ import { maakTraining } from "../ui/training.js";
 import { missiebord } from "./kamp/missies.js";
 import { moves } from "./kamp/moves.js";
 import { aankomst } from "./kamp/aankomst.js";
+import { herinner } from "./kamp/herinnering.js";
+import { bijnaam } from "../spel/keuzes.js";
 
 // Alles staat in beeld (ook op een telefoon): de vaste indeling van ui/onderdelen.js, met
 // training en restaurant als paneel aan de kant waar je strijder niet staat.
@@ -60,7 +62,7 @@ registreer("kamp", (id = null) => {
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
   // en het menu, onderin wat je hier kunt doen
-  const tekenKop = () => zet(ui.links, titelbord(K.naam(save), `Level ${levelNu(save)} · ${save.winst} gewonnen · ${save.verlies} verloren`), geld(save));
+  const tekenKop = () => zet(ui.links, titelbord(K.naam(save), `${bijnaam(save)} · Level ${levelNu(save)} · ${save.winst} gewonnen · ${save.verlies} verloren`), geld(save));
   tekenKop();
   // de knoppen over jezelf: liggend rechtsboven, staand onderin (daar is de balk bovenin te smal)
   const overMij = (staand) => [
@@ -115,4 +117,5 @@ registreer("kamp", (id = null) => {
   // de eerste keer hier: het gebied vertelt hoe je aankomt (gebied.aankomst), daarna het kamp
   save.gezien ??= {};
   if (G.aankomst && !save.gezien[G.id]) aankomst({ G, stage, scherm, ui, f, figs, borden });
+  else herinner(scherm, G.id, tekenKop);
 });

@@ -1,7 +1,7 @@
 // Gebied 1: het woud. Eerst de proloog (naakt tegen de kale man), dan tegenstanders na elkaar
 // en als laatste de baas, Gerulf Wolfshoofd. Wie hem verslaat, gaat met de ronselaar mee naar
-// Noviomagus (gebied 2). Alle teksten staan in data/verhaal.js. Het kamp van je stam ligt hier
-// aan de rivier; vrij spel kan na de proloog.
+// Noviomagus (gebied 2). Alle teksten staan in data/verhaal.js, wat je na elk gevecht kiest in
+// data/keuzes.js. Je kamp is een dorpje aan de rivier; vrij spel kan na de proloog.
 import { BOS, BAAS, RONSELAAR } from "../verhaal.js";
 import regels from "./woud.regels.js";
 import { POSES } from "../../spel/figuur.js";
@@ -10,7 +10,7 @@ import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
 import { doek } from "../../ui/onderdelen.js";
 import { erbijTekst, kistKnop } from "./kistregel.js";
-import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
+import { verhaalLadder, zegNa, maakKeuze, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
 
@@ -18,15 +18,16 @@ import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/p
 export default {
   ...regels,
   thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD", baasNaam: "De baas van het woud",
-  // het kamp van je stam, aan de rivier
+  // het dorpje aan de rivier, een halve dag lopen van Noviomagus
   kamp: {
-    bg: "/bg/kamp1.webp", sfeer: "bos", x: 262,
-    naam: (save) => `KAMP VAN ${save.ch.naam.toUpperCase()}`, kop: "WELKOM IN HET KAMP",
-    borden: { smid: [118, 176], training: [452, 196], kleermaker: [540, 150], restaurant: [345, 146] },
+    bg: "/bg/dorpje.webp", sfeer: "bos", x: 345,
+    naam: () => "HET DORPJE · AAN DE RIVIER", kop: "WELKOM IN HET DORPJE",
+    borden: { smid: [84, 146], training: [465, 140], kleermaker: [578, 128], restaurant: [263, 150] },
     // staand: welk stukje van het kamp de tegel van een plek toont (anders rond het bordje)
-    beeld: { training: [80, 200] },
+    beeld: { smid: [70, 180], training: [462, 185], kleermaker: [590, 170], restaurant: [263, 195] },
   },
-  bg: (n) => (n === 2 || n === 0 ? "/bg/bos2.webp" : "/bg/bos1.webp"),
+  // bij elk gevecht de plek waar het verhaal is: bosrand, stropersplek, kamp van de deserteur, rovershol
+  bg: (n) => `/bg/${["bosrand", "stroper", "deserteur", "rovershol"][n] ?? "bos1"}.webp`,
   ladder(save) { return verhaalLadder(this, save); },
   // het woud zegt de struiken wat als het "publiek" reageert
   publiekTekst: () => BOS.struiken[Math.floor(Math.random() * BOS.struiken.length)],
@@ -58,6 +59,8 @@ export default {
     });
   },
 };
+
+const LOMPEN = { boven: { id: "mouwloos", kleur: "#7a6a52", trim: "#5a4a3a" }, onder: { id: "lendendoek", kleur: "#6a5a42" } };
 
 // ---- de proloog: wakker in het bos, de kale man komt eraan in jouw kleren
 async function prolooggevecht(ctx) {
@@ -96,9 +99,13 @@ async function bosEinde(ctx, gewonnen) {
   await tween(700, (t) => { b.val = 1 - ease(t); }); b.pose = structuredClone(POSES.staan);
   wisselLook(b, lookTegen({ ...T, uitrusting: {} }));
   ctx.vonken(b.x, 218, ["#3f8f46", "#d9b44a", "#e4dcc6"], 18, 1.2);
-  await wait(400);
-  b.yaw = 62;
-  await Promise.all([V.zeg(BOS.weg), loop_(b, ctx.breed + 120, 1300)]);
+  await V.zeg(BOS.regel);
+  await V.zeg(BOS.lompen);
+  // met of zonder lompen: hij rent hoe dan ook het bos in
+  await maakKeuze(ctx, "hrodulf", async (optie) => {
+    if (optie === "lompen") { wisselLook(b, lookTegen({ ...T, uitrusting: LOMPEN })); await wait(V.vlug ? 300 : 2600); }
+    b.yaw = 62; await loop_(b, ctx.breed + 120, 1300);
+  });
   wisselLook(F.a, lookSpeler());
   ctx.vonken(F.a.x, 218, ["#3f8f46", "#d9b44a", "#fff"], 18, 1.2);
   naarPose(F.a, "juich", 300);
@@ -107,22 +114,27 @@ async function bosEinde(ctx, gewonnen) {
   await V.zeg(BOS.kamp);
   await V.zeg(BOS.dreiging);
   V.stop(); V.weg(); ctx.overslaan.remove();
-  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${r.buit} sestertii`, knoppen: [["Naar het kamp", () => ga("kamp", "woud"), true]] });
+  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${r.buit} sestertii`, knoppen: [["Naar het dorpje", () => ga("kamp", "woud"), true]] });
 }
 
-// ---- de baas is dood; de toeschouwer in de struiken blijkt een ronselaar
+// ---- de baas is verslagen: jij beslist over hem; de toeschouwer in de struiken blijkt een ronselaar
 async function baasEinde(ctx, r) {
   const { save, F, V, T } = ctx;
   save.plek = "woud"; bewaar();      // de beloning is al verwerkt (regels.verwerk)
   V.vlug = false; ctx.verberg();
   naarPose(F.a, "staan", 500);
-  await V.zeg(BAAS.dood);
+  await V.zeg(BAAS.val);
+  F.b.adem = true; await V.zeg(BAAS.gerulf); F.b.adem = false;
+  await maakKeuze(ctx, "gerulf");
   await V.zeg(BAAS.stil);
   const c = ctx.figuur(RONSELAAR, ctx.breed + 80, -62);
   await V.zeg(BAAS.applaus);
   const cx = Math.min(ctx.breed - 80, F.a.x + 150);
   await Promise.all([V.zeg(BAAS.ronselaar), loop_(c, cx, 1700)]);
   c.x = cx;
+  const lucius = BAAS.lucius[save.keuzes.lucius];     // (een oude save heeft die keuze nog niet)
+  if (lucius) await V.zeg(lucius);
+  await V.zeg(BAAS.naam);
   naarPose(c, "juich", 300); await V.zeg(BAAS.bod1); naarPose(c, "staan", 300);
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
