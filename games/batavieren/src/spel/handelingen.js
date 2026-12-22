@@ -31,7 +31,7 @@ import { PATTERNS } from "./kleuren.js";
 import { Nee } from "./nee.js";
 import { REISHANDELINGEN } from "./reizen.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
-import { keuzeOpen, bestaatOptie } from "./keuzes.js";
+import { keuzeOpen, bestaatOptie, goudVoor } from "./keuzes.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
 
 export { Nee };
@@ -95,6 +95,7 @@ export const HANDELINGEN = {
     if (!keuzeOpen(save, keuze)) nee("Zover ben je nog niet.");
     save.keuzes ??= {};
     if (save.keuzes[keuze] && save.keuzes[keuze] !== optie) nee("Die keuze heb je al gemaakt.");
+    if (!save.keuzes[keuze]) save.goud += goudVoor(keuze, optie);
     save.keuzes[keuze] = optie;
     return {};
   },

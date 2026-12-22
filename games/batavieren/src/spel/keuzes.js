@@ -9,6 +9,9 @@ const optieVan = (id, optie) => (Object.hasOwn(KEUZES, id) && Object.hasOwn(KEUZ
 export const gekozen = (save, id) => save.keuzes?.[id] ?? null;
 // mag deze keuze al: het gevecht dat erbij hoort, is gewonnen
 export const keuzeOpen = (save, id) => Object.hasOwn(KEUZES, id) && (save.voortgang?.[KEUZES[id].gebied] ?? 0) > KEUZES[id].n;
+export const goudVoor = (id, optie) => optieVan(id, optie)?.goud ?? 0;
+// gaat deze keuze over je volk? (anders: geen meter in beeld)
+export const metMeter = (id) => Object.values(KEUZES[id].opties).some((o) => o.schuif);
 export const bestaatOptie = (id, optie) => !!optieVan(id, optie);
 // de keuze die bij verhaalgevecht n van een gebied hoort (of null)
 export const keuzeBij = (gebied, n) => Object.keys(KEUZES).find((id) => KEUZES[id].gebied === gebied && KEUZES[id].n === n) ?? null;

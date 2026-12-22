@@ -41,6 +41,8 @@ export const BOS = {
 // Elk gebied heeft een verhaal met vier mensen: drie uitdagers en een baas. Elk heeft een eigen
 // stem; intro wordt voor het gevecht gezegd, na na je eerste overwinning op hem. Regels tussen
 // aanhalingstekens spreekt het personage zelf (zie stem: welke ElevenLabs-stem).
+// Uitrusting: in het woud hout, steen en leer, in de arena koper en brons (de trap: data/spullen.js). IJzer heeft
+// alleen wie uit het leger komt: Lucius (verroest) en Varro.
 // Gebied 1, het woud. De eerste (de kale man) is het gevecht uit de proloog; de laatste is de baas.
 export const WOUD = [
   null,
@@ -48,7 +50,7 @@ export const WOUD = [
     naam: "Ansgar de Stroper", titel: "Jaagt op alles wat beweegt", stem: "Daan",
     intro: ["Op een open plek staat een stroper bij een strik. Er zit een haas in. Jouw haas, vindt hij.", "\"Wegwezen, Batavier. Dit is mijn stuk bos.\""],
     ch: { huid: 1, lengte: 0, buik: 0, schouders: 1 }, haar: { id: "lang", kleur: "#6a4a2a" }, baard: { id: "kort" },
-    uitrusting: { boven: { id: "mouwloos", kleur: "#6a5a3a", trim: "#3a2a1a" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "windsels" }, mantel: { id: "vel" }, wapen: { id: "knots" } },
+    uitrusting: { boven: { id: "mouwloos", kleur: "#6a5a3a", trim: "#3a2a1a" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "windsels" }, mantel: { id: "vel" }, wapen: { id: "steenknots" } },
     stats: { hp: 52, sta: 55, kracht: 4, beh: 4, pantser: 0, charisma: 2, blok: 0.75 }, beloning: 20,
     na: ["\"Goed, goed! Het is maar een haas. Rome mist hem heus niet.\""],
   },
@@ -56,7 +58,7 @@ export const WOUD = [
     naam: "Lucius de Deserteur", titel: "Weggelopen uit het Romeinse leger", stem: "Reinier",
     intro: ["Langs het pad zit een Romein te eten bij een vuurtje. Zijn tuniek is gescheurd, zijn schild gedeukt.", "\"Jij hebt me niet gezien, begrepen? Niemand heeft mij gezien.\""],
     ch: { huid: 3, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "kort", kleur: "#2e2624" }, baard: { id: "stoppel" },
-    uitrusting: { boven: { id: "tuniek", kleur: "#8a3a3a", trim: "#9a8a6a" }, onder: { id: "lendendoek", kleur: "#c9b48e" }, schoenen: { id: "sandalen" }, helm: { id: "kap" }, wapen: { id: "gladius" }, schild: { id: "scutum", kleur: "#7a3a3a", kleur2: "#9a8a6a" } },
+    uitrusting: { boven: { id: "tuniek", kleur: "#8a3a3a", trim: "#9a8a6a" }, onder: { id: "lendendoek", kleur: "#c9b48e" }, schoenen: { id: "sandalen" }, helm: { id: "kap" }, wapen: { id: "gladius", stof: "roest" }, schild: { id: "scutum", stof: "roest", kleur: "#7a3a3a", kleur2: "#9a8a6a" } },
     stats: { hp: 56, sta: 55, kracht: 4, beh: 6, pantser: 0, charisma: 2, blok: 0.3 }, beloning: 25,
     na: ["\"Genoeg! Ik ben moe van vechten. Ga je me nu aangeven?\""],
   },
@@ -66,7 +68,7 @@ export const WOUD = [
     fases: [{ onder: 0.35, naam: "WOLFSWOEDE", tekst: "Gerulf huilt als een wolf en stort zich op je!", stats: { kracht: 1, beh: -2 }, brein: "woest" }],
     intro: ["Diep in het woud, tussen de oudste eiken, ligt het hol van de struikrovers.", "Daar zit hij. Gerulf Wolfshoofd. Hij liet je beroven en voor dood achter.", "\"Jij weer? Hrodulf zei dat je dood was. Dan maak ik het zelf wel af.\""],
     ch: { huid: 2, lengte: 2, buik: 1, schouders: 2 }, haar: { id: "vlechten", kleur: "#c9a040" }, baard: { id: "vlecht" },
-    uitrusting: { boven: { id: "bloot" }, onder: { id: "broek", kleur: "#3a3a3a" }, schoenen: { id: "laarzen" }, pantser: { id: "leer" }, helm: { id: "wolf" }, mantel: { id: "vel" }, sieraad: { id: "torques" }, wapen: { id: "bijl" }, schild: { id: "rond", patroon: "ring", kleur: "#3a3a3a", kleur2: "#8a1e24" } },
+    uitrusting: { boven: { id: "bloot" }, onder: { id: "broek", kleur: "#3a3a3a" }, schoenen: { id: "laarzen" }, pantser: { id: "leer", stof: "been" }, helm: { id: "wolf" }, mantel: { id: "vel" }, sieraad: { id: "torques" }, wapen: { id: "steenbijl" }, schild: { id: "rond", stof: "hout", patroon: "ring", kleur: "#3a3a3a", kleur2: "#8a1e24" } },
     stats: { hp: 66, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4, blok: 0.45 }, beloning: 60,
   },
 ];
@@ -116,7 +118,7 @@ export const STAD = [
     intro: ["De ronselaar brengt je naar de arena. Je eerste tegenstander staat al in het zand.", "Titus, een rekruut in een veel te grote tuniek. Zijn knieën trillen.", "\"Mijn moeder denkt dat ik in Rome brood bak. Zeg het haar alsjeblieft niet.\""],
     na: ["\"Au. Misschien moet ik toch maar brood gaan bakken.\""],
     ch: { huid: 3, lengte: 0, buik: 1, schouders: 0 }, haar: { id: "kort", kleur: "#2e2624" }, baard: { id: "stoppel" },
-    uitrusting: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, helm: { id: "kap" }, wapen: { id: "gladius" }, schild: { id: "scutum", kleur: "#c8323c", kleur2: "#e8b830" } },
+    uitrusting: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, helm: { id: "kap" }, wapen: { id: "gladius", stof: "koper" }, schild: { id: "scutum", stof: "koper", kleur: "#c8323c", kleur2: "#e8b830" } },
     stats: { hp: 54, sta: 55, kracht: 3, beh: 4, pantser: 0, charisma: 2, blok: 0.3 }, beloning: 30,
   },
   {
@@ -124,13 +126,13 @@ export const STAD = [
     intro: ["Gaius Ferox komt uit Gallië. Hij verdient meer aan weddenschappen dan aan winnen.", "\"Ik heb tien sestertii op mezelf gezet. Dus doe me een plezier en val snel om.\""],
     na: ["\"Tien sestertii kwijt. Volgende keer zet ik op jou, Batavier.\""],
     ch: { huid: 1, lengte: 2, buik: 2, schouders: 2 }, haar: { id: "kaal", kleur: "#5a3a24" }, baard: { id: "kort" },
-    uitrusting: { boven: { id: "bloot" }, onder: { id: "korte", kleur: "#2f5d8a" }, schoenen: { id: "windsels" }, pantser: { id: "leer" }, sieraad: { id: "armbanden" }, wapen: { id: "bijl" }, schild: { id: "rond", patroon: "ring", kleur: "#2f5d8a", kleur2: "#e4dcc6" } },
+    uitrusting: { boven: { id: "bloot" }, onder: { id: "korte", kleur: "#2f5d8a" }, schoenen: { id: "windsels" }, pantser: { id: "leer" }, sieraad: { id: "armbanden" }, wapen: { id: "bijl", stof: "koper" }, schild: { id: "rond", stof: "koper", patroon: "ring", kleur: "#2f5d8a", kleur2: "#e4dcc6" } },
     stats: { hp: 74, sta: 58, kracht: 5, beh: 4, pantser: 1, charisma: 4, blok: 0.45 }, beloning: 45,
   },
   {
     naam: "Centurio Marcus Varro", titel: "Veteraan van het Tiende Legioen", stem: "John",
     intro: ["Centurio Marcus Varro vocht in de opstand tegen de Bataven. Hij is het niet vergeten.", "\"Ik heb jouw volk bij de Rijn verslagen. Vandaag doe ik het nog een keer.\""],
-    na: ["\"Je vecht als een Romein, Batavier. Dat bedoel ik als compliment.\""],
+    na: ["Varro ligt in het zand. Hij spuugt op de grond, precies tussen jouw voeten.", "\"Van jouw volk verlies ik niet. Vandaag struikelde ik.\""],
     ch: { huid: 4, lengte: 1, buik: 0, schouders: 1 }, haar: { id: "kort", kleur: "#b8b4ae" }, baard: { id: "geen" },
     uitrusting: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, pantser: { id: "lorica" }, helm: { id: "galea" }, wapen: { id: "gladius" }, schild: { id: "scutum", kleur: "#c8323c", kleur2: "#e8b830" } },
     stats: { hp: 74, sta: 65, kracht: 5, beh: 6, pantser: 2, charisma: 3, blok: 0.3 }, beloning: 65,
@@ -140,7 +142,7 @@ export const STAD = [
     fases: [{ onder: 0.35, naam: "DE BEER ONTWAAKT", tekst: "Ursus brult. Het publiek scandeert zijn naam!", stats: { kracht: 2, beh: -1 }, vaardigheden: ["brul"], brein: "woest" }],
     intro: ["Dan gaan de grote poorten open. Het hele publiek scandeert één naam.", "Ursus de Beer. Kampioen van Noviomagus. Nog nooit verslagen.", "\"Ze komen allemaal voor mij, kleine Batavier. Niet voor jou.\""],
     ch: { huid: 6, lengte: 2, buik: 2, schouders: 2 }, haar: { id: "kaal", kleur: "#2e2624" }, baard: { id: "lang" },
-    uitrusting: { boven: { id: "bloot" }, onder: { id: "rok", kleur: "#6a3f2a" }, schoenen: { id: "laarzen" }, pantser: { id: "malien" }, helm: { id: "brons" }, mantel: { id: "vel" }, sieraad: { id: "beide" }, wapen: { id: "knots" }, schild: { id: "rond", patroon: "zon", kleur: "#8a1e24", kleur2: "#e8b830" } },
+    uitrusting: { boven: { id: "bloot" }, onder: { id: "rok", kleur: "#6a3f2a" }, schoenen: { id: "laarzen" }, pantser: { id: "malien", stof: "brons" }, helm: { id: "brons" }, mantel: { id: "vel" }, sieraad: { id: "beide" }, wapen: { id: "knots", stof: "brons" }, schild: { id: "rond", stof: "brons", patroon: "zon", kleur: "#8a1e24", kleur2: "#e8b830" } },
     stats: { hp: 112, sta: 72, kracht: 7, beh: 6, pantser: 2, charisma: 6, blok: 0.45 }, beloning: 140,
   },
 ];
@@ -150,16 +152,32 @@ export const AANKOMST = {
   poort: "Een halve dag loop je achter de ronselaar aan, langs de Waal. Dan zie je het liggen: Noviomagus.",
   markt: "Stenen huizen, rode daken en een markt vol Romeinen. Het ruikt er naar vis, wijn en paardenmest.",
   r1: "\"Welkom in de stad, Batavier. Hier betalen ze in zilver, niet in eikels.\"",
-  r2: "\"Daar is de wapensmid, daar de kleermaakster. Met dat boerenspul overleef je de arena geen middag.\"",
+  r2: "\"Daar is de wapensmid, daar de kleermaakster. IJzer krijgt een Bataaf niet meer, sinds de opstand. Maar brons snijdt ook.\"",
   r3: "\"En daar, achter de markt, staat de arena. Titus wacht al in het zand. Kom als je klaar bent.\"",
   weg: "De ronselaar verdwijnt in de drukte. Voor het eerst sta je alleen in een Romeinse stad.",
 };
 
-// Ursus is verslagen.
+// Na je eerste gevecht in de arena kijkt er iemand mee. Wie hij is, hoor je pas in Castellum (VERHAAL.md: Wulfric).
+export const PUBLIEKSMAN = {
+  kijkt: "Op de voorste rij staart een man je aan. Een Bataaf, net als jij. Hij juicht niet.",
+  zegt: "\"Ik ken dat gezicht. Van vorig jaar. Maar waarvan…?\"",
+  weg: "Als je nog eens kijkt, is zijn plek leeg.",
+};
+
+// Ursus is verslagen. Daarna haalt Rome je op: de ronselaar stelt je voor aan Marcus Varro.
 export const STADEINDE = {
   val: "Ursus wankelt. Dan valt hij, zo lang als hij is, in het zand.",
   stil: "Het is even doodstil. Dan ontploft de arena.",
   ursus: "\"Goed gevochten, kleine Batavier. Ze roepen nu jouw naam.\"",
   ronselaar1: "\"Een nieuwe kampioen! Ik wist het al vanaf het woud.\"",
-  ronselaar2: "\"Maar Noviomagus is pas het begin. Op de kaart wachten nog veel meer vechters.\"",
+  ronselaar2: "\"Geniet er maar van. Want Rome heeft weer Bataven nodig. En ik krijg betaald per stuk.\"",
+  varro: "Van de andere kant stapt een bekende het zand in. Centurio Marcus Varro, dit keer zonder helm.",
+  // zijn eerste zin hangt af van wat je na jullie gevecht deed (data/keuzes.js)
+  opVarro: {
+    respect: "\"Jij had me kunnen vernederen. Dat deed je niet. Zulke mannen wil ik in mijn centurie.\"",
+    verneder: "\"Je voet stond op mijn helm. Straks sta jij onder mijn bevel. Ik verheug me erop.\"",
+  },
+  oproep: "\"De opstand is voorbij. Elke Bataaf die kan vechten, dient weer voor Rome. Jij dus ook.\"",
+  ijzer: "\"Morgen vertrek je naar Castellum. Laat je spullen maar hier. Bij het leger krijg je ijzer.\"",
+  slot: "Het was geen uitnodiging. Het was een bevel.",
 };

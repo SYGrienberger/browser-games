@@ -7,7 +7,7 @@ import { wait, tween, ease } from "../../kern/dom.js";
 import { naarPose, loop_ } from "../../kern/podium.js";
 import { handel, Nee } from "../../kern/handel.js";
 import { KEUZES } from "../keuzes.js";
-import { gekozen, keuzeBij, meter, schuifTekst } from "../../spel/keuzes.js";
+import { gekozen, keuzeBij, meter, schuifTekst, metMeter } from "../../spel/keuzes.js";
 
 // Een keuze in het verhaal (data/keuzes.js): de meter met twee knoppen, de reactie, en dan pas bewaren. Dat
 // laatste nadat de server het gevecht heeft nagespeeld (anders kent hij het nog niet als gewonnen).
@@ -17,25 +17,27 @@ export async function maakKeuze(ctx, id, bij = null) {
   const { save, V, F } = ctx, K = KEUZES[id], b = F.b;
   if (gekozen(save, id)) return;
   V.weg();
-  const optie = await ctx.kies(K.vraag, Object.entries(K.opties).map(([o, { tekst, schuif }]) => [tekst, o, schuif])), O = K.opties[optie], van = meter(save);
+  const optie = await ctx.kies(K.vraag, Object.entries(K.opties).map(([o, { tekst, schuif, goud }]) => [tekst, o, schuif, goud])), O = K.opties[optie], van = meter(save);
   const beeld = bij ? bij(optie) : O.blijft ? null : tween(700, (t) => { b.val = Math.min(b.val, 1 - ease(t)); }).then(() => naarPose(b, "staan", 300));
   for (const r of O.na) await V.zeg(r);
   await beeld;
   if (!bij && !O.blijft) { b.yaw = 62; await loop_(b, ctx.breed + 120, 1500); }
   await Promise.race([ctx.gemeld(), wait(3000)]);
   try { handel("kies", { keuze: id, optie }); } catch (e) { if (!(e instanceof Nee)) throw e; }
-  ctx.schoof = { van, stand: meter(save), wat: schuifTekst(id, optie) };      // de uitslag laat de meter schuiven
+  if (metMeter(id)) ctx.schoof = { van, stand: meter(save), wat: schuifTekst(id, optie) };      // de uitslag laat de meter schuiven
 }
 
 // Na een eerste overwinning: de tegenstander zegt nog iets (T.na), met zijn eigen stem, en soms
 // kies jij wat er met hem gebeurt (maakKeuze).
-export async function zegNa(ctx) {
+// extra: regels van de verteller daarna ({ …: tekst }).
+export async function zegNa(ctx, extra = null) {
   const { T, V, F } = ctx, keuze = keuzeBij(ctx.gebied.id, ctx.n);
   if (!T.na?.length) return;
   V.vlug = false; ctx.verberg();
   F.b.adem = true;
   for (const r of T.na) await V.zeg(r);
   if (keuze) await maakKeuze(ctx, keuze);
+  for (const r of Object.values(extra ?? {})) await V.zeg(r);
   V.stop(); V.weg(); ctx.overslaan.remove();
 }
 

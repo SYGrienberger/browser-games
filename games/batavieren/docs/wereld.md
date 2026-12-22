@@ -29,12 +29,13 @@ De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md]
 ### Keuzes en de meter
 
 - `data/keuzes.js`: wat je na een eerste overwinning kiest, hoeveel elke optie schuift (min = Germaan, plus = Romein) en wat er dan gezegd wordt. `maakKeuze` (`gebied/gemeen.js`) speelt het af. De speler ziet bij het kiezen altijd de meter (`volksmeter`) en op elke knop welke kant die op gaat (`volkskant`), ook in de kaart WEET JE NOG?; op het eindscherm schuift de meter.
+- Een optie zonder `schuif` gaat niet over je volk: dan is er geen meter in beeld. `goud` zijn sestertii die je ervoor krijgt (Gaius Ferox).
 - Een keuze gaat via de handeling `kies` en staat in `save.keuzes`: één keer en voorgoed. De meter en je bijnaam worden daaruit uitgerekend (`spel/keuzes.js`), nooit los bewaard.
 - Een gemiste keuze (een oudere save, of halverwege gestopt) vraagt het kamp alsnog (`schermen/kamp/herinnering.js`). Uitproberen: `?demo&woud=4&kamp=woud&vergeten`.
 
 ## Vrij spel
 
-`data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied (niveau, namen en wapens: `vrij` in de regels van het gebied), per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
+`data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied (niveau, namen, `wapens` en `spullen`, met hun stof: `vrij` in de regels van het gebied), per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
 
 ## Spelmodi
 

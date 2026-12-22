@@ -22,7 +22,8 @@ export default {
       voor: ["Wodo", "Hrok", "Ingomar", "Sigmar", "Brand", "Adalwolf", "Theudo", "Eburwin", "Gunthar", "Arnulf", "Liudger", "Folkwin", "Ratbod", "Odo"],
       achter: ["de Jager", "Berenklauw", "Zwartbaard", "de Houthakker", "IJzerhand", "Eikenhart", "de Wilde", "Ravenoog", "de Smokkelaar", "Bijlbreker"],
     },
-    wapens: ["framea", "ever", "seax", "knots", "hamer", "bijl"],     // wat er in de winkels van dit gebied te koop is
+    wapens: ["steenspeer", "everspies", "steenmes", "steenknots", "keihamer", "steenbijl"],     // wat er in de winkels van dit gebied te koop is
+    spullen: { pantser: [null, { id: "leer", stof: "been" }, { id: "leer", stof: "been" }, "wambuis"], helm: [null, null, { id: "kap", stof: "hout" }, { id: "kap", stof: "hout" }, "wolf"], schild: [null, { id: "rond", stof: "hout" }, { id: "rond", stof: "hout" }] },
   },
   prijzen: { bed: 25, drank: 8 },                     // in het kamp (spel/reizen.js)
   vrijOpen: (save) => v(save) >= 1,

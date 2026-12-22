@@ -11,7 +11,7 @@ export const PLEKKEN = {
   noviomagus: { naam: "Noviomagus", gebied: 2, x: 440, y: 365, tekst: "De Romeinse stad aan de Waal. Je kampeert op de markt, vlak bij de arena waar het publiek om bloed roept." },
   castellum: { naam: "Castellum", gebied: 3, x: 722, y: 268, tekst: "Een legerkamp van het Tiende Legioen. Hier trainen de beste Romeinse soldaten.", later: true },
   venen: { naam: "De Venen", gebied: 4, x: 582, y: 155, tekst: "Mistig veen vol dwaallichten, smokkelaars en verdwenen reizigers.", later: true },
-  dorp: { naam: "Het brandende dorp", gebied: 5, x: 640, y: 622, tekst: "Plunderaars hebben de boerderijen in brand gestoken. Wie helpt de boeren?", later: true },
+  dorp: { naam: "Het brandende dorp", gebied: 5, x: 640, y: 622, tekst: "Boven de boerderijen hangt rook. Je bent hier eerder geweest, maar wanneer?", later: true },
   kust: { naam: "De Kust", gebied: 6, x: 105, y: 272, tekst: "Duinen, wadden en Friese zeerovers die alles roven wat drijft.", later: true },
   hoogland: { naam: "Het Hoogland", gebied: 7, x: 820, y: 122, tekst: "Kale rotsen, koude mijnen en een stam die nooit voor Rome boog.", later: true },
   rijn: { naam: "Over de Rijn", gebied: 8, x: 1222, y: 100, tekst: "Aan de overkant van de rivier begint het vrije Germania. Daar houdt Rome op.", later: true },

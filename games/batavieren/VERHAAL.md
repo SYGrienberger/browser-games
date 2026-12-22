@@ -1,6 +1,6 @@
 # Batavieren: verhaallijn en script
 
-Laatst bijgewerkt: 22 december 2026. Dit is een ontwerpdocument: van de code in `src/` volgt alleen gebied 1 het al (zie [hoofdstuk 9](#9-gevolgen-voor-de-code)).
+Laatst bijgewerkt: 22 december 2026. Dit is een ontwerpdocument: van de code in `src/` volgen gebied 1 en 2 het al (zie [hoofdstuk 9](#9-gevolgen-voor-de-code)).
 
 **Inhoud**
 
@@ -33,12 +33,15 @@ Het verhaalontwerp is samen bedacht in gesprekken met de maker van het spel. Wie
 
 - Hoeveel een keuze schuift: 5 bij Hrodulf, 10 bij Ansgar, Lucius en Gerulf.
 - Welke kant Ansgar en Gerulf op schuiven: laten gaan is Germaan, naar de wacht of afmaken is Romein.
+- Welke kant Titus op schuift: sparen is Romein +10, het publiek zijn bloed geven is Germaan +10. Marcus Varro schuift ook 10.
+- Gaius biedt 40 sestertii. Zijn keuze gaat niet over je volk en schuift de meter dus niet.
+- Dat Bataven na de opstand geen ijzer mogen kopen. Dat is verzonnen: zo krijgt elk gebied nieuwe wapens (zie [Per gebied](#per-gebied)). Echte Bataven hadden in het jaar 70 allang ijzer.
 
 ## 2. Het verhaal in het kort
 
 Batavieren is een grotendeels lineair verhaal over een Bataaf die van naakte dorpsjongen opklimt tot generaal van Rome, en onderweg steeds moet kiezen: Germaan of Romein. De speler moet zich één voelen met zijn karakter. Dat komt niet uit grote vertakkingen, maar uit kleine keuzes die later terugkomen.
 
-Je speelt een Bataaf uit Noviomagus (Nijmegen). Na de verloren opstand van Julius Civilis in het jaar 70 word je naakt en zonder geheugen wakker in een dorpje vlak bij de stad. Stap voor stap ontdek je wie je bent, en kies je wat voor man je wordt binnen het Romeinse leger. Het verhaal speelt in 70 en 71; de opstand van Brinno in gebied 10 is een laatste opflakkering na Civilis.
+Je speelt een Bataaf uit Noviomagus (Nijmegen). Na de verloren opstand van Julius Civilis in het jaar 70 word je naakt en zonder geheugen wakker aan de bosrand, een halve dag lopen van de stad. Stap voor stap ontdek je wie je bent, en kies je wat voor man je wordt binnen het Romeinse leger. Het verhaal speelt in 70 en 71; de opstand van Brinno in gebied 10 is een laatste opflakkering na Civilis.
 
 ### Toon en inspiratie
 
@@ -70,6 +73,23 @@ Je speelt een Bataaf uit Noviomagus (Nijmegen). Na de verloren opstand van Juliu
 | 8 | [Over de Rijn](#gebied-8-over-de-rijn) | Aanvoerder van een cohort | Zieneres Veleda gevangennemen; de meeste fantasy | Nidhögg (raid 3) |
 | 9 | [Colonia](#gebied-9-colonia) | Prefect van een ruiterafdeling | Als held gehuldigd, terwijl rivaal Calvus je keuzes tegen je uitspeelt | Draco de Onverslagen |
 | 10 | [Vetera](#gebied-10-vetera) | Wordt generaal | De laatste slag, en daarna het verraad van je eigen generaal | Brinno, daarna legaat Calvus |
+
+**Wapens en pantser** volgen je rang, elk gebied een stap beter:
+
+| # | Gemaakt van | Waarom je het hier pas krijgt |
+| --- | --- | --- |
+| 1 | Hout, steen en leer | De Romeinen namen na de opstand al het ijzer mee |
+| 2 | Koper en brons | Je hebt geld, maar ijzer mag een Bataaf niet kopen |
+| 3 | Legerijzer | Je bent rekruut: Rome geeft het je zelf |
+| 4 | Moerasijzer | Uit het veen, en het neemt gif goed op |
+| 5 | Smeedwerk van Hartwig | Uit de smidse van je vader |
+| 6 | Zeeroversijzer | Buit van Friese schepen |
+| 7 | Bergstaal | Het eerste echte staal, uit de mijnen |
+| 8 | Staal met runen | Van de vrije Germanen over de Rijn |
+| 9 | Staal met zilver | Je bent prefect |
+| 10 | Verguld staal | Je wordt generaal |
+
+Een Romein draagt vanaf het begin ijzer, zoals Lucius en Varro. Hoe het in het spel zit: [uitrusting](docs/uitrusting.md#de-trap-waar-spullen-van-gemaakt-zijn).
 
 Na het verhaal volgt [raid 4](#raid-4-magusanus): de Bataafse god Magusanus, alleen met vrienden.
 
@@ -216,14 +236,14 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 
 **Keuzes**
 
-- **Titus:** spaar je hem of niet?
+- **Titus:** het publiek wil bloed. Spaar je hem (Romein +) of niet (Germaan +)?
   - *Gespaard:* hij wordt in Castellum je Romeinse makker en blijft je uit dankbaarheid tot in Vetera altijd trouw.
   - *Niet gespaard:* Felix, een onbekende rekruut met hetzelfde karakter, neemt zijn plek in. Hij mist de blinde trouw van Titus.
-- **Gaius Ferox** biedt je zilver als je hem laat winnen. Aannemen levert geld op, maar het publiek merkt het.
+- **Gaius Ferox** ligt verslagen in het zand en biedt je zilver als jij zegt dat hij won. Aannemen levert geld op, maar het publiek merkt het. Dit schuift de meter niet.
 - **Marcus Varro** spuugt op je volk. Verneder je hem na het gevecht voor het publiek (Germaan +) of toon je respect (Romein +)? Dat bepaalt hoe hij je bij het leger ontvangt.
   - *Respect:* hij vertrouwt je in het brandende dorp. Een vroege Romeinse keuze maakt daar een Germaanse keuze makkelijker.
 
-**Einde van het gebied.** Bataven moeten weer dienen voor Rome. Na Ursus stelt de ronselaar je voor aan Marcus Varro, de centurio die je in de arena versloeg. Via hem word je opgeroepen voor het leger.
+**Einde van het gebied.** Bataven moeten weer dienen voor Rome. Na Ursus komt Marcus Varro het zand in, de centurio van wie jij in de arena won. Wat hij zegt, hangt af van je keuze bij hem. Hij roept je op voor het leger: je spullen blijven hier, in Castellum krijg je ijzer.
 
 ### Gebied 3: Castellum
 
@@ -508,7 +528,11 @@ Kort en grappig, met personages die je al kent. Eén missie per gebied, met een 
 
 **Gedaan: gebied 1.** De keuze na elk van de vier gevechten (`src/data/keuzes.js`), de meter en de bijnaam volgens de meter (`src/spel/keuzes.js`), de naam en eerste zin van Aulus Crispus, en het dorpje. Alle regels zijn ingesproken en elk gevecht heeft zijn eigen achtergrond. Bij een keuze zie je de meter en op elke knop welke kant hij op gaat. Wie het woud al had uitgespeeld, krijgt de keuzes alsnog in het kamp.
 
-**Nog niet van gebied 1:** de zijmissie van Hrodulf en de bijnamen voor een daad (die kunnen pas vanaf gebied 4). Van de andere gebieden is nog niets gedaan.
+**Nog niet van gebied 1:** de zijmissie van Hrodulf en de bijnamen voor een daad (die kunnen pas vanaf gebied 4).
+
+**Gedaan: gebied 2.** De keuzes bij Titus, Gaius en Marcus Varro, de man in het publiek na je eerste gevecht, en Varro die je na Ursus oproept. **Nog niet:** de stemmen van de nieuwe regels (`scripts/nog-inspreken.json`), de zijmissie van Gaius, en wat de keuzes later doen (vanaf gebied 3).
+
+**Gedaan: wapens en pantser van gebied 1 en 2.** Hout en steen in het woud, koper en brons in Noviomagus. Van gebied 3 tot en met 10 staan de namen en het materiaal klaar in `src/data/spullen.js`.
 
 **Wat er al in het spel zit:** de proloog (wakker worden zonder kleren), het woud met 4 vechters, de arena van Noviomagus met 4 vechters en de draak als missie.
 

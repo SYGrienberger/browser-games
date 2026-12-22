@@ -2,7 +2,7 @@
 import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
 import { figuur, naarPose, loop_ } from "../../kern/podium.js";
-import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant } from "../../ui/onderdelen.js";
+import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip } from "../../ui/onderdelen.js";
 import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
 import { meter, bijnaam } from "../../spel/keuzes.js";
@@ -32,12 +32,12 @@ export function maakVerhaal(B) {
       ctx.toon();
       await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
     },
-    // een vraag met de meter en knoppen [tekst, id, schuif?] (schuif: hoeveel de meter opschuift); geeft het gekozen id. (staand staan de knoppen in het pult)
+    // een vraag met knoppen [tekst, id, schuif?, goud?] (schuif: hoeveel de meter opschuift, dan staat die erbij); geeft het gekozen id. (staand staan de knoppen in het pult)
     // Even wachten met luisteren: wie nog op de aanvalstoets ramt, kiest anders per ongeluk.
     kies(titel, opties) {
-      const vanaf = Date.now() + 700, balk = () => volksmeter({ stand: meter(save), naam: bijnaam(save), kansen: opties.map((o) => o[2]).filter(Boolean) });
+      const vanaf = Date.now() + 700, kansen = opties.map((o) => o[2]).filter(Boolean), balk = () => (kansen.length ? volksmeter({ stand: meter(save), naam: bijnaam(save), kansen }) : null);
       return new Promise((klaar) => {
-        const kn = opties.map(([tekst, id, schuif], i) => [tekst, () => { if (Date.now() < vanaf) return; P.weg(); B.H.uitslag([]); klaar(id); }, false, String(i + 1), schuif ? () => volkskant(schuif) : null]);
+        const kn = opties.map(([tekst, id, schuif, goud], i) => [tekst, () => { if (Date.now() < vanaf) return; P.weg(); B.H.uitslag([]); klaar(id); }, false, String(i + 1), schuif ? () => volkskant(schuif) : goud ? () => chip(`+${goud} sestertii`, "goud") : null]);
         const P = uitslagpaneel(B.stage, { titel, chips: balk(), knoppen: kn, vermijd: Object.values(B.F).map((f) => f.schaduw) });
         B.H.uitslag(kn, balk());
       });

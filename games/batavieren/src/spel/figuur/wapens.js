@@ -6,6 +6,7 @@ import { mat } from "../pixel.js";
 import { C, box, cyl, ball, cone } from "./bouw.js";
 import { shieldFace, scutumFace } from "./texturen.js";
 import { kling, bijlblad } from "./vormen.js";
+import { STENEN } from "./stenen.js";
 
 export const wapen = {
   label: "Wapen",
@@ -25,6 +26,8 @@ export const wapen = {
     knots: { naam: "Knots", build(rig) { const w = rig.weapon; w.add(cyl(0.06, 0.025, 0.6, mat(C.woodD), 0, 0.27, 0, 8)); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; w.add(cone(0.015, 0.04, mat(C.metal), Math.sin(a) * 0.06, 0.48 + (i % 2) * 0.06, Math.cos(a) * 0.06, 4).rotateZ(-Math.sin(a) * 1.5).rotateX(Math.cos(a) * 1.5)); } } },
   },
 };
+
+Object.assign(wapen.items, STENEN);
 
 export const schild = {
   label: "Schild", kleur: "#3f8f46", kleur2: "#d9b44a", patroon: true,

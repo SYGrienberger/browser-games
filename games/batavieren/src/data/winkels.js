@@ -15,12 +15,12 @@ export const VERKOPERS = {
     naam: "Brand de Smid", stem: "Mike",
     look: {
       ch: { huid: 3, lengte: 2, buik: 1, schouders: 2 }, haar: { id: "kort", kleur: "#8a5a30" }, baard: { id: "lang" },
-      boven: { id: "bloot" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "laarzen" }, pantser: { id: "leer" }, sieraad: { id: "armbanden" }, wapen: { id: "hamer" },
+      boven: { id: "bloot" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "laarzen" }, pantser: { id: "leer", stof: "been" }, sieraad: { id: "armbanden" }, wapen: { id: "keihamer" },
     },
-    welkom: ["Kom binnen, Batavier. Pas op voor de vonken.", "Ha, daar ben je weer. Mijn hamer had je al gemist.", "Een speer, een knots of een goed mes? Ik maak alles van eerlijk ijzer.", "De Romeinen hebben mooiere zwaarden. Maar die van mij breken niet.", "Ga zitten. Of blijf staan, als je liever zweet bij het vuur."],
+    welkom: ["Kom binnen, Batavier. Pas op voor de vonken.", "Ha, daar ben je weer. Mijn hamer had je al gemist.", "Een speer, een knots of een goed mes? Hout en steen, meer is er niet. Het ijzer namen de Romeinen mee.", "De Romeinen hebben mooiere wapens. Maar die van mij hebben ze laten liggen. Hun fout.", "Ga zitten. Of blijf staan, als je liever zweet bij het vuur."],
     niks: ["Jij houdt wel van kijken, hè? Ik verdoe mijn tijd er niet meer aan.", "Weer alleen kijken? Mijn aambeeld is geen tentoonstelling.", "Als je weer niks koopt, mag je de blaasbalg trekken."],
-    gekocht: ["Goede keus. Daar sla je zo een Romein mee tegen de grond.", "Verkocht! Breng het niet kapot terug, hè.", "Dat ijzer heb ik drie nachten gesmeed. Maak er iets moois van."],
-    duur: ["Daar heb je niet genoeg zilver voor, jongen. Ga eerst wat vechten.", "Ik smeed niet voor niks. Kom terug met meer munten."],
+    gekocht: ["Goede keus. Daar sla je zo een Romein mee tegen de grond.", "Verkocht! Breng het niet kapot terug, hè.", "Aan die steen heb ik drie nachten geslepen. Maak er iets moois van."],
+    duur: ["Daar heb je niet genoeg zilver voor, jongen. Ga eerst wat vechten.", "Ik slijp niet voor niks. Kom terug met meer munten."],
     dag: ["Ga met de goden. En kom terug met deuken, dan klop ik ze eruit.", "Hou je schild hoog, Batavier."],
   },
   wendela: {
@@ -39,9 +39,9 @@ export const VERKOPERS = {
     naam: "Fabricius de Wapensmid", stem: "Justin",
     look: {
       ch: { huid: 3, lengte: 1, buik: 2, schouders: 1 }, haar: { id: "kort", kleur: "#b8b4ae" }, baard: { id: "geen" },
-      boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, mantel: { id: "mantel", kleur: "#8a1e24" }, sieraad: { id: "beide" }, wapen: { id: "gladius" },
+      boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, mantel: { id: "mantel", kleur: "#8a1e24" }, sieraad: { id: "beide" }, wapen: { id: "gladius", stof: "brons" },
     },
-    welkom: ["Welkom in het armamentarium van Fabricius. Raak niets aan zonder te betalen.", "Ah, de Batavier. Het hele forum praat over je. Je hebt betere wapens nodig.", "Gladius, spatha, pilum. Hier vind je het beste staal ten noorden van de Alpen.", "Ik heb wapens geleverd aan drie legioenen. Voor jou maak ik graag een uitzondering.", "Een barbaar met smaak? Laat eens zien wat je kunt betalen."],
+    welkom: ["Welkom in het armamentarium van Fabricius. Raak niets aan zonder te betalen.", "Ah, de Batavier. Het hele forum praat over je. Je hebt betere wapens nodig.", "Gladius, spatha, pilum. Alles van brons. IJzer mag ik een Bataaf niet verkopen.", "Ik heb wapens geleverd aan drie legioenen. Voor jou maak ik graag een uitzondering.", "Een barbaar met smaak? Laat eens zien wat je kunt betalen."],
     niks: ["Kijken is gratis, Batavier. Maar mijn geduld niet.", "Alweer met lege handen? Dit is een winkel, geen tempel.", "Ik zie je ogen glinsteren bij die spatha. Koop hem nou gewoon."],
     gekocht: ["Uitstekende keus. Daar zal het publiek van smullen.", "Romeins vakmanschap. Je zult het merken in de arena.", "Verkocht. Zeg maar tegen iedereen dat je het bij Fabricius hebt gekocht."],
     duur: ["Dat gaat je beurs ver te boven. Kom terug als je kampioen bent.", "Helaas. Ik geef geen krediet aan gladiatoren. Die leven niet lang genoeg."],

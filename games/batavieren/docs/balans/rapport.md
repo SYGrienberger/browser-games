@@ -130,19 +130,21 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Framea | 0 | 65% | 60% | 37% | 26% | **47%** |
+| Steenspeer | 0 | 65% | 60% | 37% | 26% | **47%** |
 | Blote handen | 0 | 14% | 11% | 8% | 1% | **8%** |
-| Seax | 40 | 63% | 63% | 38% | 19% | **45%** |
-| Everspeer | 55 | 68% | 63% | 43% | 28% | **50%** |
-| Knots | 70 | 60% | 51% | 34% | 25% | **42%** |
-| Pugio | 80 | 63% | 64% | 45% | 22% | **48%** |
-| Smidshamer | 95 | 59% | 59% | 40% | 33% | **47%** |
-| Hasta | 110 | 73% | 62% | 46% | 31% | **53%** |
-| Strijdbijl | 120 | 68% | 59% | 44% | 31% | **50%** |
-| Gladius | 130 | 75% | 64% | 50% | 26% | **54%** |
-| Pilum | 190 | 75% | 65% | 55% | 40% | **59%** |
-| Vleugelknots | 210 | 69% | 59% | 57% | 48% | **58%** |
-| Spatha | 230 | 75% | 71% | 61% | 41% | **62%** |
+| Knuppel | 15 | 52% | 46% | 35% | 18% | **38%** |
+| Vuurstenen mes | 40 | 63% | 63% | 38% | 19% | **45%** |
+| Everspies | 55 | 68% | 63% | 43% | 28% | **50%** |
+| Steenknots | 70 | 60% | 51% | 34% | 25% | **42%** |
+| Koperen pugio | 80 | 63% | 64% | 45% | 22% | **48%** |
+| Keihamer | 95 | 59% | 59% | 40% | 33% | **47%** |
+| Koperen hasta | 110 | 73% | 62% | 46% | 31% | **53%** |
+| Stenen bijl | 120 | 68% | 59% | 44% | 31% | **50%** |
+| Bronzen gladius | 130 | 75% | 64% | 50% | 26% | **54%** |
+| Koperen dolabra | 160 | 69% | 59% | 57% | 35% | **55%** |
+| Bronzen pilum | 190 | 75% | 65% | 55% | 40% | **59%** |
+| Bronzen vleugelknots | 210 | 69% | 59% | 57% | 48% | **58%** |
+| Bronzen spatha | 230 | 75% | 71% | 61% | 41% | **62%** |
 
 ### Pantser
 
@@ -151,9 +153,9 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Geen pantser | 0 | 47% | 55% | 31% | 17% | **37%** |
 | Leren borststuk | 60 | 65% | 60% | 37% | 26% | **47%** |
 | Gewatteerd wambuis | 70 | 58% | 62% | 33% | 21% | **43%** |
-| Maliënkolder | 160 | 70% | 56% | 40% | 25% | **48%** |
+| Bronzen maliën | 160 | 70% | 56% | 40% | 25% | **48%** |
 | Schubbenpantser | 210 | 68% | 57% | 45% | 21% | **48%** |
-| Lorica | 260 | 66% | 57% | 50% | 25% | **49%** |
+| Bronzen lorica | 260 | 66% | 57% | 50% | 25% | **49%** |
 
 ### Helm
 
@@ -161,9 +163,9 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 |---|---|---|---|---|---|---|
 | Geen helm | 0 | 45% | 55% | 32% | 19% | **38%** |
 | Leren kap | 35 | 65% | 60% | 37% | 26% | **47%** |
-| Bronzen helm | 90 | 65% | 59% | 38% | 26% | **47%** |
+| Koperen helm | 90 | 65% | 59% | 38% | 26% | **47%** |
 | Wolfskop | 120 | 65% | 58% | 40% | 24% | **47%** |
-| Galea | 150 | 69% | 60% | 40% | 28% | **49%** |
+| Bronzen galea | 150 | 69% | 60% | 40% | 28% | **49%** |
 
 ### Armen
 
@@ -171,7 +173,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 |---|---|---|---|---|---|---|
 | Blote armen | 0 | 53% | 68% | 46% | 26% | **48%** |
 | Leren armstukken | 30 | 65% | 60% | 37% | 26% | **47%** |
-| Manica | 95 | 68% | 60% | 38% | 27% | **48%** |
+| Koperen manica | 95 | 68% | 60% | 38% | 27% | **48%** |
 
 ### Benen
 
@@ -179,7 +181,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 |---|---|---|---|---|---|---|
 | Blote schenen | 0 | 55% | 63% | 41% | 25% | **46%** |
 | Leren beenkappen | 30 | 65% | 60% | 37% | 26% | **47%** |
-| Ocreae | 100 | 67% | 59% | 37% | 34% | **49%** |
+| Bronzen ocreae | 100 | 67% | 59% | 37% | 34% | **49%** |
 
 ### Schild
 
