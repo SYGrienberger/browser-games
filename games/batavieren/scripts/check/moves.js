@@ -1,7 +1,8 @@
 // Moves: nog nergens te krijgen, en alleen de server leert ze je.
 import { MOVESETS, leer, MAX_GEKOZEN, gekozenMoves } from "../../src/spel/moves.js";
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
-import { faal, train, winkans } from "./hulp.js";
+import { faal, train, winkans, opWeg } from "./hulp.js";
+import { naGevecht } from "../../src/spel/tocht.js";
 import { vulAan, vechtwaarden, ITEM } from "../../src/spel/winkel.js";
 import fs from "node:fs";
 import { Nee, handel } from "../../src/spel/handelingen.js";
@@ -50,13 +51,14 @@ import { xpUit } from "../../src/data/ervaring.js";
   let gelijk = 0, gebruikt = 0;
   for (let i = 0; i < 6; i++) {
     const data = vulAan({ v: 5, ch: { naam: "M" }, verhaal: "klaar", voortgang: { woud: 4, noviomagus: 2 }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } });
+    opWeg(data, "noviomagus", 1);
     for (const id of ["wervelschop", "ijzerenadem", "drukpunt"]) leer(data, id);
     const bk = gv(data), { lopend, antwoord } = begin(data, bk, "noviomagus", 1, 300 + i);
     const g = maakGevecht(antwoord.opzet), r = toeval(i);
     while (!g.klaar && g.log.length < 1500) { const x = g.s[g.beurt]; doe(g, x.besturing === "speler" ? kiesActie({ ...g, rndAi: r }, x.id) : kiesActie(g, x.id)); }
     gebruikt += g.log.filter((a) => a.wie === "a" && VAARDIGHEDEN[a.type]?.set).length;
     const eigen = mg(data, bk);
-    geefXp(eigen, xpUit(eigen, "noviomagus", 1, uitkomstVan(g))); soortVan("noviomagus", 1).verwerk(eigen, uitkomstVan(g));
+    const uit = uitkomstVan(g); geefXp(eigen, xpUit(eigen, "noviomagus", 1, uit)); naGevecht(eigen, "noviomagus", 1, uit); soortVan("noviomagus", 1).verwerk(eigen, uit);
     const norm = (b) => JSON.stringify({ ...b, soul: null, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
     if (norm(beoordeel(lopend, bk, g.log).boek) === norm(gv(eigen))) gelijk++;
   }

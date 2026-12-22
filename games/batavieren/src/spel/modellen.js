@@ -10,8 +10,9 @@
 // zonder nummer zie je het niet) (en eventueel schaduw: hoe breed zijn schaduw is in podiumpixels).
 import { buildFigure, applyPose } from "./figuur.js";
 import { draak } from "./modellen/draak.js";
+import { stropop } from "./modellen/stropop.js";
 
-export const MODELLEN = { draak };
+export const MODELLEN = { draak, stropop };
 
 export const bouwModel = (look) => (look?.monster ? (MODELLEN[look.monster] ?? draak)(look) : buildFigure(look));
 export const zetPose = (rig, p, dy = 0) => (rig.zetPose ? rig.zetPose(p, dy) : applyPose(rig, p, dy));

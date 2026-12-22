@@ -8,6 +8,7 @@ import { bosman, woudTegen, STAD } from "../../src/data/verhaal.js";
 import { PROLOOG_SPELER } from "../../src/data/gebied/woud.regels.js";
 import { kiesActie } from "../../src/spel/ai.js";
 import { REGELS } from "../../src/data/gevechten.js";
+import { plaatsBij } from "../../src/data/plaatsen.js";
 
 let seed = 1;
 export const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -40,6 +41,9 @@ export const geoefend = vulAan({}); Object.assign(geoefend.aan, { helm: "kap" })
 export const ervaren = vulAan({});
 Object.assign(ervaren.aan, { pantser: "leer", helm: "kap" });
 train(ervaren, { kracht: 3, hp: 2, beh: 1 });
+
+// de speler staat op de plek van gevecht n (data/plaatsen.js): anders mag hij het niet beginnen
+export const opWeg = (save, gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", val: null }); return save; };
 
 // vrij spel: zo sterk als de baas van het vorige gebied, voorspelbaar en langzaam sterker
 export const novio = REGELS.noviomagus;

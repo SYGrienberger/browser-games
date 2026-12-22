@@ -26,7 +26,7 @@ registreer("kisten", (id = null) => {
   const ik = figuur(stage, lookSpeler(), staand ? 320 : 470, staand ? 0 : -20);
   startLoop(() => [ik]);
   const bord = titelbord("KISTEN", "");
-  zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug naar het kamp"), bord, geld(save));
+  zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug"), bord, geld(save));
   const P = zijpaneel(scherm, { kant: "links" });
   P.kop("JOUW KISTEN");
   vulMet(app(), wrap);

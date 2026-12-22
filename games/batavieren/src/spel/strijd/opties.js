@@ -1,7 +1,7 @@
 // Wat mag een strijder nu doen, wat kost het en hoe vaak raakt het?
 import { doelVan, afstand, ruimteVoor, ruimteAchter, teHelpen, teDekken } from "./veld.js";
 import { kostVan } from "../kenmerken.js";
-import { LOOP, RITME, SAMEN } from "./getallen.js";
+import { LOOP, RITME, SAMEN, DRANK } from "./getallen.js";
 import { REN, SCHOP, AANVALLEN, dekkingTegen } from "../regels.js";
 import { schopkans, trefkans } from "./kansen.js";
 import { VAARDIGHEDEN, bereikVan } from "../vaardigheden.js";
@@ -22,6 +22,12 @@ export function opties(g, id, doel, zone = null, vriend = null) {
   o.schop = { mag: !!hij && d === 1 && ik.sta >= k("schop", SCHOP.kost), kost: k("schop", SCHOP.kost), waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
   for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s, zone) : 0, combo: (ik.reeks ?? 0) >= RITME.combo };
   o.verdedig = { mag: true }; o.uitdagen = { mag: true }; o.rust = { mag: true };
+  if (ik.brein === "pop") o.niks = { mag: true };           // de stropop staat alleen maar
+  // een drankje (alleen op je tocht: spel/tocht.js); daarna even wachten
+  if (ik.drank != null) {
+    const over = ik.afkoel?.drink ?? 0;
+    o.drink = { mag: ik.drank > 0 && !over && ik.hp < ik.maxHp, over, heeft: ik.drank, hp: Math.round(ik.maxHp * DRANK.deel), waarom: ik.drank <= 0 ? "Je drankjes zijn op" : over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : "Je bent nog heel" };
+  }
   if (ik.ploeg) {
     const h = teHelpen(g, ik, vriend), v = teDekken(g, ik, vriend), kh = k("help", SAMEN.help), kd = k("dek", SAMEN.dek);
     o.help = { mag: !!h && ik.sta >= kh, kost: kh, doel: h?.id, naam: h?.naam, waarom: h ? "Te moe" : "Niemand in de buurt ligt neer" };

@@ -54,7 +54,7 @@ registreer("raid", async (lobby, gebiedId) => {
     P.kop(`${R.naam.toUpperCase()} · ${T.spelers.length}/${R.max}`);
     P.vul(kaartjes(
       kaartje({ naam: "Geef deze code door", inhoud: deelcode(lobby),
-        tekst: "Andere spelers kiezen op het missiebord \"Meedoen\" en typen deze code.",
+        tekst: "Andere spelers kiezen in het kamp bij Raids \"Meedoen\" en typen deze code.",
         voet: [knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol", toets: "c" })] }),
       ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "maakte de raid" : "doet mee", na: s.pid === ik ? chip("jij", "goud") : null })),
       T.spelers.length < R.max ? mee.kaart(T) : null,

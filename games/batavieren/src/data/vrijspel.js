@@ -19,6 +19,8 @@ const KIES = {
   schoenen: ["sandalen", "windsels", "laarzen", "blootsvoets"],
   mantel: [null, null, null, "mantel", "vel"],
   sieraad: [null, null, "armbanden", "torques", "beide"],
+  // zonder eigen spullen (de nepclans: data/nepclans.js)
+  helm: [null, null, "kap", "brons", "galea", "wolf"], pantser: [null, null, "leer", "malien", "lorica"], schild: [null, "rond", "rond", "scutum"],
 };
 const stof = (x) => (typeof x === "string" ? { id: x } : { ...x });
 const BLOK = { scutum: 0.3, rond: 0.45, geen: 0.75 };

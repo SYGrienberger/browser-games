@@ -10,11 +10,15 @@
 | 2 · Noviomagus | `gebied/noviomagus.js` (de arena), `noviomagus.regels.js` |
 | 3 en verder | nog alleen op de kaart: `later: true` in `data/kaart.js` |
 
-Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `gebied/gemeen.js`; beloningen in `gebied/beloning.js`.
+Gedeelde stukken (na-regels, vrij spel) staan in `gebied/gemeen.js`, wat er na een gevecht komt (verder, doodgaan) in `gebied/afloop.js`; beloningen in `gebied/beloning.js`.
 
 - **Achtergrond**: `gebied.bg(n)` geeft de plek van gevecht n (`public/bg/`, 1280×720, onderste derde leeg voor de vechters). In het woud: `bosrand` (ook de proloog), `stroper`, `deserteur`, `rovershol`; het kamp is `dorpje`.
-- **Kamp**: elk gebied heeft er een (`gebied.kamp`: achtergrond, bordjes, naam). `ga("kamp", id)`, zonder id het kamp van waar je bent. Staand staan winkels en training ook als tegels onder het beeld (`.plekken`).
+- **Kamp**: elk gebied heeft er een (`gebied.kamp`: achtergrond, bordjes, naam). `ga("kamp")` werkt alleen als je tocht in een kamp is; anders kom je op de kaart. Je vindt er rusten, de oefenpop (`modi/stropop`), training, winkels en raids. Vechten voor het verhaal doe je op pad. Staand staan winkels en training ook als tegels onder het beeld (`.plekken`).
 - **Aankomst**: `aankomst(ctx)` in het gebied; `kamp.js` speelt hem één keer af (`save.gezien`).
+
+## Je tocht
+
+De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md](tocht.md).
 
 ## Verhaal
 
@@ -41,6 +45,7 @@ Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je
 
 | Modus | Waar |
 |---|---|
-| Missies | `data/missies.js`: eenmalig, op het missiebord in het kamp |
+| Missies | `data/missies.js`: eenmalig, op een plek op de kaart |
+| Hinderlaag, stropop | `modi/hinderlaag`, `modi/stropop`: onderweg en in het kamp |
 | Overleven | `modi/golven.js` maakt de golven (puur, getest) |
 | Raids en tweegevechten | zie [server.md](server.md) |

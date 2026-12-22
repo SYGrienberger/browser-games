@@ -22,6 +22,7 @@ export default {
     wapens: [brons("gladius"), brons("spatha"), koper("pugio"), koper("hasta"), brons("pilum"), brons("vleugel"), brons("knots"), koper("bijl")],     // zoals in de winkels van dit gebied
     spullen: { pantser: [null, null, "leer", brons("malien"), brons("lorica")], helm: [null, null, "kap", koper("brons"), brons("galea"), "wolf"], schild: [null, koper("rond"), brons("rond"), brons("scutum")] },
   },
+  prijzen: { bed: 120, drank: 15 },
   vrijOpen: (save) => v(save) >= 1,
   // de arena wordt groter naarmate je verder komt
   baan: (save, n) => (n === "vrij" ? 11 : [9, 11, 11, 13][n] ?? 11),
@@ -30,6 +31,6 @@ export default {
   verwerk(save, n, uit) {
     const bonus = publiekBonus(uit);
     if (n === "vrij") return vrijVerwerk(this, save, uit.gewonnen, bonus);
-    return verhaalVerwerk(this, save, n, uit.gewonnen, { troost: 5, bonus });
+    return verhaalVerwerk(this, save, n, uit.gewonnen, { bonus });
   },
 };

@@ -3,7 +3,7 @@ import { kostVan, schadeMaal, kenmerkenVan } from "../kenmerken.js";
 import { SCHOP, AANVALLEN, REN } from "../regels.js";
 import { richting, schuifPubliek, ruimteVoor, ruimteAchter } from "./veld.js";
 import { schopkans, meerFocus, trefkans } from "./kansen.js";
-import { clamp, RITME, SAMEN, LOOP } from "./getallen.js";
+import { clamp, RITME, SAMEN, LOOP, DRANK } from "./getallen.js";
 import { verlies, valt, klap } from "./klap.js";
 
 // Per actie: (g, ik, hij, ev, type) → schrijft gebeurtenissen in ev.
@@ -67,6 +67,14 @@ export const ACTIES = {
     ev.push({ type: "uitdagen", wie: ik.id });
     schuifPubliek(g, ik, 10 + ik.charisma * 2 + Math.round(g.rnd() * 6), ev, `${ik.naam} zweept het publiek op!`);
   },
+  // een drankje: leven terug, voor een beurt; het volgende kan pas weer na DRANK.afkoel beurten
+  drink(g, ik, hij, ev) {
+    const hp = Math.min(ik.maxHp - ik.hp, Math.round(ik.maxHp * DRANK.deel));
+    ik.hp += hp; ik.drank--; (ik.afkoel ??= {}).drink = DRANK.afkoel;
+    ev.push({ type: "drink", wie: ik.id, hp });
+  },
+  // de stropop: niks (met een schild houdt hij dat wel altijd voor zich)
+  niks(g, ik) { if (ik.blok < 0.75) ik.verdedigt = true; },
   rust(g, ik, hij, ev) {
     const voor = ik.sta; ik.sta = Math.min(ik.maxSta, ik.sta + 25);
     ev.push({ type: "rust", wie: ik.id, erbij: ik.sta - voor });

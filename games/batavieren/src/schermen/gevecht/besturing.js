@@ -8,7 +8,7 @@ import { vaardigheden } from "../../ui/hud.js";
 import { loopZet } from "../../ui/hud/keuzes.js";
 import * as S from "../../kern/geluid.js";
 
-const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", g: "dek", h: "help" };
+const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", p: "drink", g: "dek", h: "help" };
 
 export function maakBesturing(B) {
   // je doelwit: wie je aanvalt of schopt (standaard de dichtstbijzijnde vijand)
@@ -38,7 +38,7 @@ export function maakBesturing(B) {
   const kiesSpeler = () => new Promise((res) => {
     // koos je zelf niemand, dan is je doelwit wie het dichtst bij staat
     if (!B.gekozen) { B.doel = doelVan(B.g, B.ik)?.id ?? B.doel; B.hudBij(); }
-    knoppen(true); B.wachten = (a) => { B.wachten = null; knoppen(false); res(a); }; });
+    knoppen(true); B.lessen?.beurt(nuOpties()); B.wachten = (a) => { B.wachten = null; B.lessen?.gekozen(a); knoppen(false); res(a); }; });
   Object.assign(B, { kies, kiesDoel, doelBij, zoneBij, kiesSpeler });
 }
 

@@ -13,8 +13,10 @@ function geleden(s, nu) {
   return el("span", { className: "geleden", textContent: m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} u` : `${Math.floor(m / 1440)} d` });
 }
 
-export function spelerRij(s, { nu, tekst = s.naam, sub, mijn = false, aan = false, na = geleden(s, nu), onclick }) {
+// Een strijder als rij: zijn gezicht en een regel eronder. look: voor figuur.js (lookVanSpeler, lookTegen).
+export function strijderRij(look, { tekst, sub, na, mijn = false, aan = false, onclick }) {
   const gezicht = el("canvas", { className: "spelerportret" });
-  try { portret(gezicht, lookVanSpeler(s, mijn), 20); } catch { /* onbekend uiterlijk: leeg */ }
+  try { portret(gezicht, look(), 20); } catch { /* onbekend uiterlijk: leeg */ }
   return lijstrij({ voor: gezicht, tekst, sub, na, onclick, klas: klassen("spelerrij", mijn && "mijn", aan && "on") });
 }
+export const spelerRij = (s, { nu, tekst = s.naam, mijn = false, na = geleden(s, nu), ...o }) => strijderRij(() => lookVanSpeler(s, mijn), { tekst, na, mijn, ...o });

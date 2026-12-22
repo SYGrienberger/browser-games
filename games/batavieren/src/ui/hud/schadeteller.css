@@ -1,0 +1,8 @@
+/* De teller bij de stropop (ui/hud/schadeteller.js): midden boven, in podiumpixels. */
+.schadeteller { position: absolute; z-index: 9; left: 50%; top: 58px; transform: translateX(-50%); width: 120px; padding: 5px 8px 6px; background: #1a100ce0; border: 2px solid #2b1b17; border-radius: 4px; box-shadow: 0 0 0 1px #e8b83066; font: 9px/1.35 var(--font-tekst); color: #e8dcc0; }
+.schadeteller > b { display: block; text-align: center; font: 7px var(--font-pix); color: #e8b830; margin-bottom: 3px; }
+.schadeteller dl { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 0; }
+.schadeteller dd { margin: 0; text-align: right; font-weight: 700; color: #fff; }
+.stoppen { display: block; width: 100%; margin-top: 5px; padding: 4px 0; font: 7px var(--font-pix); color: #f3e6cc; background: #5a3a28; border: 2px solid #2b1b17; border-radius: 3px; cursor: pointer; }
+html.staand .schadeteller { top: 6px; width: 170px; font-size: 14px; }
+html.staand .schadeteller > b, html.staand .stoppen { font-size: 11px; }

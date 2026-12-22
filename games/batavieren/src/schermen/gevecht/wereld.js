@@ -4,7 +4,9 @@ import { ga } from "../../kern/schermen.js";
 import { save, bewaar } from "../../kern/opslag.js";
 import { podium, figuur, lookVan, lookSpeler, lookTegen, knoppenOnder, GROND } from "../../kern/podium.js";
 import { geefOp } from "../../data/gevechten.js";
-import { scheidsrechter } from "../../kern/scheidsrechter.js";
+import { scheidsrechter, vergeetGevecht } from "../../kern/scheidsrechter.js";
+import { blijvend } from "../../spel/tocht.js";
+import { zetBericht, OPGEGEVEN } from "../../kern/tocht.js";
 import { neemOver } from "../../kern/handel.js";
 import { vakX } from "./opzet.js";
 
@@ -17,16 +19,18 @@ export function maakWereld(B) {
     return vakX(v, ik_.team, ik_.grootte) + rang * 48 * (ik_.team === "a" ? -1 : 1);
   };
   const onder = knoppenOnder();
-  // menu (☰): opgeven telt als verlies en brengt je terug naar het kamp (niet in de proloog)
+  // menu (☰): opgeven telt als verlies (op je tocht: doodgaan) en brengt je terug naar het kamp (niet in de proloog)
   const opgeven = () => {
     // een raid verlaat je alleen (je strijder blijft staan en verdedigt; de uitslag telt gewoon)
     // (een tweegevecht: weglopen is opgeven, dat telt als verlies)
     if (B.vooraf) { B.vooraf.verbinding.weg(); B.G.opgeven?.(save); return ga("kamp", B.gebiedId); }
-    geefOp(save, B.gebiedId, B.n); bewaar();
+    if (B.G.stop) return B.G.stop();                 // de stropop: gewoon ophouden
+    const dood = geefOp(save, B.gebiedId, B.n); bewaar(); vergeetGevecht();
+    if (dood) zetBericht(OPGEGEVEN, dood);
     scheidsrechter.klaar(B.scheids?.id, B.g.log, { opgegeven: true }).then((r) => neemOver(r?.boek));
     ga("kamp", B.gebiedId); };
   const { wrap, stage, onder: balk, scherm, zicht } = podium(B.G.bg(B.n), { onder, ui: false, smal: 480,
-    balk: { titel: B.G.titel?.(save, B.n, B.T) ?? (B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : B.n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${B.n + 1}`), sub: `tegen ${B.vijandData.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !B.g.klaar ? ["🏳 Opgeven", opgeven, true] : null] });
+    balk: { titel: B.G.titel?.(save, B.n, B.T) ?? (B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : B.n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${B.n + 1}`), sub: `tegen ${B.vijandData.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !B.g.klaar ? [B.G.stop ? "Stoppen" : blijvend(B.gebiedId, B.n) && !B.vooraf ? "🏳 Opgeven (dat is doodgaan)" : "🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${B.G.thema}`);
   // de wereld (achtergrond + figuren + vonken) hangt onder een camera
   const wereld = el("div", { className: "wereld" }); wereld.style.width = `${B.BREED}px`;

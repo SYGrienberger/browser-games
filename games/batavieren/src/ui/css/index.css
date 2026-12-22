@@ -16,6 +16,7 @@
 @import "../onderdelen/venster/venster.css";
 @import "../onderdelen/menukaart/menukaart.css";
 @import "../onderdelen/melding/melding.css";
+@import "../onderdelen/wijzer/wijzer.css";
 @import "../onderdelen/keuzes/keuzes.css";
 @import "../onderdelen/schakelaar/schakelaar.css";
 @import "../onderdelen/instelrij/instelrij.css";
@@ -34,6 +35,8 @@
 @import "../onderdelen/detail/detail.css";
 @import "../onderdelen/kistbeeld/kistbeeld.css";
 @import "../onderdelen/wapenschild/wapenschild.css";
+@import "../onderdelen/krachtmeting/krachtmeting.css";
+@import "../onderdelen/sterren/sterren.css";
 @import "../onderdelen/tegel/tegel.css";
 @import "../onderdelen/kaartje/kaartje.css";
 @import "../onderdelen/kader/kader.css";
@@ -69,6 +72,7 @@
 @import "../hud/beurtrij.css";
 @import "../hud/doelrij.css";
 @import "../hud/kreten.css";
+@import "../hud/schadeteller.css";
 @import "./staand.css";
 @import "./clan.css";
 @import "./pult.css";

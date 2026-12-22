@@ -22,12 +22,12 @@ import { loot, inKist } from "../src/spel/buit.js";
 import { toeval } from "../src/spel/toeval.js";
 import { keurItems } from "./inhoud/items.js";
 import { keurBuit, keurKisten } from "./inhoud/buit.js";
-import { keurMonsters, keurGebieden, keurMissies } from "./inhoud/wereld.js";
+import { keurMonsters, keurKaarten, keurGebieden, keurMissies } from "./inhoud/wereld.js";
 import { proefGroei } from "./inhoud/groei.js";
 
 export async function keurInhoud() {
   const fouten = [], fout = (m) => fouten.push(m);
-  for (const keur of [keurItems, keurKisten, keurMonsters, keurGebieden, keurMissies]) keur(fout);
+  for (const keur of [keurItems, keurKisten, keurMonsters, keurKaarten, keurGebieden, keurMissies]) keur(fout);
   // de proeven gebruiken de inhoud echt: alleen zinvol als alles bestaat
   for (const proef of [keurBuit, proefGroei]) if (!fouten.length) proef(fout);
   return fouten;

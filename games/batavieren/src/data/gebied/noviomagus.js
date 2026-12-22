@@ -4,9 +4,9 @@
 import { STAD, STADEINDE, PUBLIEKSMAN, RONSELAAR, AANKOMST } from "../verhaal.js";
 import regels from "./noviomagus.regels.js";
 import { erbijTekst, kistKnop } from "./kistregel.js";
-import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
+import { verder, uitslagDood } from "./afloop.js";
+import { zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
-import { ga } from "../../kern/schermen.js";
 import { esc } from "../../kern/dom.js";
 import { naarPose, loop_, lookTegen } from "../../kern/podium.js";
 
@@ -14,16 +14,15 @@ import { naarPose, loop_, lookTegen } from "../../kern/podium.js";
 // wie je tegenkomt en wat het oplevert staat in noviomagus.regels.js (ook voor de server); hier het beeld
 export default {
   ...regels,
-  thema: "vaandel", sfeer: "arena", publiek: "PUBLIEK", echtPubliek: true, baasTitel: "DE KAMPIOEN", baasNaam: "De kampioen van de arena",
+  thema: "vaandel", sfeer: "arena", publiek: "PUBLIEK", echtPubliek: true, baasTitel: "DE KAMPIOEN",
   // je kamp: een hoek van de markt, tussen de smid en de kleermaker
   kamp: {
-    bg: "/bg/stad1.webp", sfeer: "arena", x: 420,
+    bg: "/bg/stad1.webp", sfeer: "arena", x: 420, pop: [556, 302],
     naam: () => "NOVIOMAGUS · DE MARKT", kop: "WELKOM IN NOVIOMAGUS",
     borden: { smid: [104, 150], training: [312, 140], kleermaker: [548, 118], restaurant: [412, 116] },
   },
   slot: "Versla eerst de baas van het woud.",
   bg: (n) => (n === 3 ? "/bg/arena2.webp" : "/bg/arena1.webp"),
-  ladder(save) { return verhaalLadder(this, save); },
 
   // de eerste keer in de stad: je loopt met de ronselaar de markt op (kamp.js speelt dit af)
   async aankomst({ V, f, figuur, wijs, loop }) {
@@ -56,18 +55,8 @@ export default {
     const r = this.verwerk(save, n, ctx.uit); bewaar();
     if (r.baas) return kampioen(ctx, r);
     if (gewonnen && r.eerste) await zegNa(ctx, n === 0 ? PUBLIEKSMAN : null);
-    const verder = this.volgende(save);
-    ctx.uitslag({
-      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN",
-      sub: gewonnen ? `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}${erbijTekst(r)}` : "Het publiek heeft medelijden: +5 sestertii",
-      feest: gewonnen ? 80 : 0,
-      knoppen: [
-        gewonnen && r.eerste && verder != null ? [`⚔ Volgende: ${STAD[verder].naam}`, () => ga("gevecht", "noviomagus", verder), true] : null,
-        !gewonnen || !r.eerste ? ["⚔ Nog een keer", () => ga("gevecht", "noviomagus", n), true] : null,
-        ["⛺ Naar het kamp", () => ga("kamp", "noviomagus")],
-        ["🗺 Naar de kaart", () => ga("reis")],
-      ],
-    });
+    if (!gewonnen) return uitslagDood(ctx);
+    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}${erbijTekst(r)}`, feest: 80, knoppen: [verder(), kistKnop(r, "noviomagus")] });
   },
 };
 
@@ -98,6 +87,6 @@ async function kampioen(ctx, r) {
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
     titel: "KAMPIOEN!", sub: `Hoofdstuk III, Castellum, volgt later · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
-    knoppen: [["⛺ Naar het kamp", () => ga("kamp", "noviomagus"), true], kistKnop(r, "noviomagus"), ["🗺 Naar de kaart", () => ga("reis")]],
+    knoppen: [verder(), kistKnop(r, "noviomagus")],
   });
 }

@@ -1,0 +1,71 @@
+# De tocht
+
+Reizen, hinderlagen, wonden, genezen en doodgaan. Waarom het zo werkt: [De bedoeling](bedoeling.md).
+
+## Aan welke knop draai je?
+
+| Je wilt … | Pas aan | Nu |
+|---|---|---|
+| Meer of minder hinderlagen | `HINDERLAAG.gebied`, `.wereld` in `data/hinderlaag.js`: [vast, per kaartpixel, hoogstens] | 6% tot 35% in een gebied, 20% tot 50% tussen gebieden |
+| Sterkere overvallers | `HINDERLAAG.hp`, `.kracht` | 55% leven, 1 kracht minder dan vrij spel |
+| Vluchten makkelijker | `vluchtKans` in `spel/reizen.js` | 50%, ± 4% per punt verschil in behendigheid; altijd 15 tot 90% |
+| De prijs van een bed of drankje | `prijzen` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15 |
+| Wat een drankje doet | `DRANK` in `spel/strijd/getallen.js` | 40% leven, daarna 4 beurten wachten |
+| Hoeveel je er draagt | `MAX_DRANK`, `BEGIN_DRANK` in `spel/tocht.js` | 5, en je begint met 1 |
+| Wat doodgaan kost | `DOOD` in `spel/tocht.js` | 1 Soulpoint, of 25% van je geld als je er geen hebt |
+| Wat een missie oplevert | `beloning` in `data/missies.js` | 200, 350 en 600 sestertii, met een kist of een wapen |
+| De woorden bij je kans | `WOORDEN` in `spel/inschatting.js` | vanaf 75%, 50% en 25% |
+| Een plek of een weg | `KAARTEN` in `data/plaatsen.js` | zie hieronder |
+
+**Daarna altijd** `node scripts/check.js tocht`: die laat de computer het hele woud spelen. Richtlijn: gemiddeld 2 tot 3 keer dood tot en met de baas. Raakte je het drankje of iets anders in het gevecht, dan ook `npm run balans`.
+
+## Hoe het in elkaar zit
+
+```mermaid
+flowchart TB
+  data["data/<br/>kaart, plaatsen, hinderlaag, missies"] --> spel["spel/<br/>tocht (de stand), reizen (de handelingen)"]
+  spel --> schermen["schermen/<br/>reis, gebied, ontmoeting, kamp"]
+  spel --> server["worker/<br/>rekent alles na"]
+```
+
+`save.tocht` is de hele stand; `spel/tocht.js` legt elk veld uit. Hij staat in het grootboek, dus de server is de baas ([server](server.md)).
+
+| Moment | Waar |
+|---|---|
+| Waar ga ik verder? | `gaVerder()` in `kern/tocht.js`: hinderlaag, kamp of kaart |
+| De wereldkaart | `data/kaart.js`, `schermen/reis.js` |
+| De kaart van een gebied | `data/plaatsen.js`, `schermen/gebied.js` |
+| Onderweg | handeling `reis`; `schermen/kaart/reis.js` laat je lopen |
+| Oog in oog | `schermen/ontmoeting.js`, `ui/vergelijk.js` |
+| Slapen en kopen | handelingen `slaap`, `koopbed`, `koopdrank`; `schermen/kamp/rusten.js` |
+| Na een gevecht | `naGevecht`: wonden en drankjes bij, of `sterf` |
+| De stropop | `data/modi/stropop.regels.js`, `schermen/kamp/oefenpop.js`, `ui/hud/schadeteller.js` |
+
+## Regels die je moet kennen
+
+- **`blijvend(gebied, n)`** zegt bij welke gevechten je leven blijft staan: verhaal, vrij spel, missies, overleven en hinderlagen. Niet: de proloog, raids, tweegevechten, clanoorlogen en de stropop.
+- Bewaard wordt je **wond** (hoeveel leven je mist), niet je leven. Een beter pantser of een level erbij telt zo vanzelf mee.
+- Je **allereerste reis** is veilig. Vlak na een hinderlaag is de kans half zo groot.
+- Een **plek** zie je pas als je eraan toe bent (`plaatsStand`). Vechten kan alleen waar je bent; de server controleert dat.
+- **Weglopen bij overleven** begint de golven opnieuw.
+- **Sluiten midden in een gevecht** is opgeven, en dat is doodgaan (`weggelopen` in `kern/scheidsrechter.js`).
+- Het **toeval** van een reis volgt uit wat al in het grootboek staat (`worp`). De pagina verversen geeft dus geen nieuwe kans.
+
+## Een plek erbij
+
+1. Een regel in `KAARTEN[gebied].plaatsen`: `x`, `y` (kaartpixels, 960×540), `naam`, `tekst` en `vecht` (welk gevecht er wacht).
+2. Een pad ernaartoe in `paden`, over de getekende weg. Een splitsing heet `k1`, `k2` … en staat in `kruis`.
+3. `npm run inhoud`: zegt of hij te bereiken is en of elk gevecht een plek heeft.
+4. Bekijken: `?demo&gebied=woud`.
+
+## Uitproberen
+
+| Adres | Wat |
+|---|---|
+| `?demo&woud=2&gebied` | De kaart van het woud |
+| `?demo=2&kaart` | De wereldkaart |
+| `?demo&woud=2&tegen=2&wond=15` | Een ontmoeting, gewond |
+| `?demo&woud=2&gebied=woud&hinderlaag` | Een hinderlaag |
+| `?demo=2&pop=lorica` | De stropop met pantser |
+| `?demo&woud=2&kamp=woud&wond=40` | Gewond in het kamp (met `&bed`: je hebt een bed) |
+| `?demo&woud=2&kamp=woud&gevallen` | Wakker worden nadat je doodging |

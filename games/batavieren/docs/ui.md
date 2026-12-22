@@ -46,10 +46,10 @@ Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?
 |---|---|
 | Knoppen | `knop` (ook `terugKnop`, `overslaanKnop`, `linkknop`, en `drukknop` als basis), `menuknop`, `tegel` (ook `plekken`) |
 | Kiezen en instellen | `keuzes` (ook `tabs`, `stalen`), `filterknoppen`, `rail`, `schakelaar`, `stapper`, `invoer`, `instelrij`, `bladzijden` |
-| Laten zien hoe het staat | `titelbord`, `geld`, `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `volksmeter` (Germaan of Romein), `stattabel`, `statusregel` |
+| Laten zien hoe het staat | `titelbord`, `geld`, `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `volksmeter` (Germaan of Romein), `stattabel`, `statusregel`, `sterren`, `krachtmeting` (twee partijen en hun stand) |
 | Een ding | `itemplaatje`, `vak` (tas), `waar` (winkel), `detail` (het gekozen ding), `wapenschild` (het schild van een clan) |
 | Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
-| Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `uitslagpaneel` |
+| Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `wijzer` (een tip bij een knop), `uitslagpaneel` |
 | Een gesprek | `tekstwolk`, `wolken` |
 | Op het podium | `bordje`, `tekstballon`, `kopballon`, `zweef`, `deeltjes`, `omroep`, `verteller`, `doek` |
 
@@ -71,6 +71,7 @@ Een onderdeel kent geen scherm en geen save: wat het laat zien, geef je mee.
 | Veel laten zien | `venster` |
 | Een hele pagina over elk scherm | `registreerPaneel` en `paneel` (`kern/panelen.js`) |
 | Iets melden terwijl het spel doorgaat | `melding` |
+| Uitleggen wat een knop doet, één keer | een les ([tutorial](tutorial.md)) |
 
 Hoe hoog een laag ligt: `--z-venster`, `--z-menu`, `--z-paneel`, `--z-melding` in `css/basis.css`.
 

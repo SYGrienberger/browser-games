@@ -2,12 +2,14 @@
 import { px } from "../pixel.js";
 
 // de toetsen van het gevecht (schermen/gevecht/besturing.js: TOETSEN), klein op de knoppen (alleen te zien op een computer)
-export const TOETS = { renterug: "Q", terug: "A", vooruit: "D", renvooruit: "E", snel: "1", normaal: "2", zwaar: "3", schop: "F", verdedig: "S", uitdagen: "W", rust: "R", dek: "G", help: "H" };
+export const TOETS = { renterug: "Q", terug: "A", vooruit: "D", renvooruit: "E", snel: "1", normaal: "2", zwaar: "3", schop: "F", verdedig: "S", uitdagen: "W", rust: "R", drink: "P", dek: "G", help: "H" };
 // Wat een loopknop doet volgt uit de kant waar je staat: sta je rechts (je werd uitgedaagd), dan is links vooruit.
 const ANDERSOM = { terug: "vooruit", vooruit: "terug", renterug: "renvooruit", renvooruit: "renterug" };
 export const loopZet = (plek, rechts) => (rechts ? ANDERSOM[plek] ?? plek : plek);
 export const LOOPTITEL = { terug: "Een stap terug", vooruit: "Een stap vooruit", renterug: "Rennen: tot 3 vakken terug", renvooruit: "Rennen: tot 3 vakken vooruit" };
-export const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)} als niemand je raakt`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
+export const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)} als niemand je raakt`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`], ["drink", "DRANKJE", "fles", ""]];
+// OVERIG, zonder wat jij niet hebt (een drankje kan alleen op je tocht). Rechts van een drankje: hoeveel leven, en hoeveel je er hebt.
+export const overigIn = (o) => OVERIG.filter(([id]) => o?.[id]).map((r) => (r[0] === "drink" ? [...r.slice(0, 3), `+${o.drink.hp}${px("hart", 0.8)} · ${o.drink.heeft}×`] : r));
 // Alleen als je met bondgenoten vecht (SAMEN in spel/strijd.js): [id, tekst, icoon]; de naam komt erachter.
 export const SAMENDOEN = [["help", "HELP", "hart"], ["dek", "DEK", "schild"]];
 // helpen staat er alleen als er iemand te helpen valt

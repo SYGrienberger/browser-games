@@ -14,6 +14,7 @@ import { deelVan } from "../data/gevechten.js";
 import { raidOpzet, SPELER_IDS, DUEL_IDS } from "../data/modi/raid.regels.js";
 import { doe, aanZet } from "./strijd.js";
 import { kiesActie } from "./ai.js";
+import { leegStijl, noteer } from "./speelstijl.js";
 import { speelNa, MAX_ACTIES } from "./naspel.js";
 
 export const BEURT_MS = 30_000;          // zo lang heb je voor een zet; daarna verdedig je vanzelf
@@ -129,6 +130,14 @@ export function tijdOm(T, g, nu = Date.now()) {
 export function uitkomstVoor(T, g, pid) {
   const team = T.opzet.strijders.find((x) => x.id === T.ids[pid])?.team, winnaar = T.uitkomst?.winnaar;
   return { klaar: !!winnaar, gewonnen: !!winnaar && team === winnaar, deel: deelVan(g, team), opgegeven: T.uitkomst?.opgever === pid };
+}
+
+// Hoe speler pid in dit gevecht speelde (voor zijn ghost: speelstijl.js). null: hij liep weg, de computer speelde.
+export function stijlVan(T, pid) {
+  if (isWeg(T, pid)) return null;
+  const stijl = leegStijl();
+  speelNa(T.opzet, T.log, { kijk: (g, ik, a) => { if (ik.id === T.ids[pid]) noteer(stijl, g, ik, a); } });
+  return stijl;
 }
 
 // Wat iedereen mag weten (zonder de saves en de interne gegevens). nu: zo weet het spel hoelang het nog

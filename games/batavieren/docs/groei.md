@@ -12,19 +12,19 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 | **20 gebieden** | Een gebied is drie bestanden en een regel in vier lijsten; de keuring zegt wat er mist | De gebieden; keuzes hieronder |
 | **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | De bazen |
 | **Kapsels** | Een regel in `haar.items` (`spel/figuur/kapsels.js`); de maker toont hem vanzelf | – |
-| **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, clans met een dorp, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Clanchat en clanoorlogen (hieronder) |
+| **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, clans met een dorp en oorlogen, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Clanchat (hieronder) |
 | **Clandorp** | Vier gebouwen van tien niveaus: een regel in `GEBOUWEN` (`data/clandorp.js`) en een model in `spel/dorp/` | Meer gebouwen; het podium heeft er plek voor vier, daarna moet het kunnen schuiven |
 
 ## Eerst beslissen
 
 - **Levels bij 20 gebieden.** Nu is elk gebied 10 levels (`LEVELS_PER_GEBIED`, `data/ervaring.js`) en stopt het bij level 100 (`MAX_LEVEL`, `spel/level.js`): dat past bij 10 gebieden. Voor 20: `MAX_LEVEL` naar 200, of 5 levels per gebied (dan ook `levelVoorGebied` in `spel/balans.js`). Bij 200 krijg je ook twee keer zoveel punten: kijk naar `MAX_PUNTEN`.
 - **Sterker per gebied.** Schade groeit 12% per tier (`GROEI`). Bij tier 20 is dat bijna 9 keer zoveel als bij tier 1; de levens moeten dan mee. Reken het door met `npm run balans` voor je tier 11 invult.
-- **De kaart.** `/bg/kaart.webp` is één beeld van 640×360, met ruimte voor ongeveer tien plekken. Voor 20 komt er een tweede kaart: een veld `kaart` op een plek en een knop om te wisselen in `schermen/reis.js`.
+- **De kaart.** `/bg/wereld.webp` is 1280×720 kaartpixels en schuift mee; alle tien gebieden van het verhaal staan erop. Voor 20 komt er een tweede kaart: een veld `kaart` op een plek en een knop om te wisselen in `schermen/reis.js`.
 - **Hoe zeldzaam.** Een kans van 1 op 500 per kist is bij één kist per dag ruim een jaar. Wie speelt, krijgt er nu ongeveer een per vijf gewonnen gevechten. Bekijk kansen altijd met `npm run inhoud -- --kisten`.
 
 ## Samen
 
-De eerste drie stappen zijn klaar, de rest is ontwerp. Elke stap is los bruikbaar.
+Alles behalve de clanchat is klaar. Elke stap is los bruikbaar.
 
 | Stap | Opslag | Adressen (`ROUTES`, `worker/api.js`) |
 |---|---|---|
@@ -32,7 +32,7 @@ De eerste drie stappen zijn klaar, de rest is ontwerp. Elke stap is los bruikbaa
 | 2. **Inbox** | Klaar: `worker/sociaal/inbox.js` ([server.md](server.md)) | `/api/gesprek/*`, `/api/bericht` |
 | 3. **Clans en hun dorp** | Klaar: `worker/sociaal/clans.js` en twee ernaast ([server.md](server.md#clans)) | `/api/clan…`, `/api/clans` |
 | 4. **Clanchat** | Een module in `worker/sociaal/`, de laatste 100 berichten per clan. Eerst opvragen zoals een gesprek; een WebSocket (`worker/raid.js`) kan later | `/api/clan/berichten` |
-| 5. **Clanoorlogen** | Een module in `worker/sociaal/`: twee clans, een paar dagen, elk lid een paar gevechten tegen leden van de ander. De server speelt ze na, zoals een tweegevecht | `/api/clan/oorlog` |
+| 5. **Clanoorlogen** | Klaar: `worker/sociaal/clanoorlog.js` ([server.md](server.md#clanoorlog-en-ghosts)) | `/api/clan/oorlog/*` |
 
 - **Eén `Sociaal` voor iedereen**, ook voor clans: zoeken op naam, uitnodigen van vrienden en blokkeren kijken in dezelfde tabellen. Wordt het te druk (duizenden spelers tegelijk), dan krijgt elke clan een eigen Durable Object; de modules praten alleen via `delen` met elkaar, dus die verhuizen heel.
 - **De code blijft geheim.** Andere spelers zien alleen het `pid`. Een vriendcode is dus nooit de exportcode.

@@ -3,6 +3,7 @@ import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
 import { figuur, naarPose, loop_ } from "../../kern/podium.js";
 import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip } from "../../ui/onderdelen.js";
+import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
 import { meter, bijnaam } from "../../spel/keuzes.js";
 import * as S from "../../kern/geluid.js";
@@ -22,10 +23,11 @@ export function maakVerhaal(B) {
       await wait(ms); ctx.groot("");
     },
     // de standaard opening: beiden lopen het beeld in, de verteller leest de intro van de tegenstander
+    // (niet als je die bij de ontmoeting al hoorde: schermen/ontmoeting.js)
     async standaardIntro() {
       ctx.verberg();
       const binnen = Promise.all(Object.keys(B.F).map((id) => wait(B.g.s[id].team === "a" ? 0 : 900).then(() => loop_(B.F[id], B.plek(id), B.g.s[id].team === "a" ? 1300 : 1500))));
-      for (const r of B.T.intro ?? []) await B.V.zeg(r);
+      for (const r of alVerteld(B.gebiedId, B.n) ? [] : B.T.intro ?? []) await B.V.zeg(r);
       await binnen; for (const id of Object.keys(B.F)) B.F[id].x = B.plek(id);
       ctx.toon();
       await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
