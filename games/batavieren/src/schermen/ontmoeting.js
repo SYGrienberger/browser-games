@@ -11,6 +11,7 @@ import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
 import { beloningVan } from "../data/beloningen.js";
 import { gaVerder, alVerteld, verteld, HINDER } from "../kern/tocht.js";
+import { toonLes, metToets } from "../kern/les.js";
 import { vluchtKans } from "../spel/reizen.js";
 import { winkans, inWoorden } from "../spel/inschatting.js";
 import { zijpaneel, knop, titelbord, uitlegregel, chip, chips, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
@@ -54,6 +55,8 @@ registreer("ontmoeting", async (gebiedId, n) => {
       knop("Vechten", () => ga("gevecht", gebiedId, n), { hoofd: true, icoon: "zwaard", stapel: true, toets: "enter" }),
       val ? knop(vast ? "Geen uitweg" : `Vluchten ${Math.round(vluchtKans(save) * 100)}%`, () => vlucht(P), { icoon: "ren", stapel: true, uit: vast, titel: "Wegrennen: hoe behendiger jij bent (en hij niet), hoe vaker het lukt. Lukt het niet, dan moet je vechten.", toets: "r" })
         : knop("Weglopen", weg, { icoon: "ren", stapel: true, titel: "Je bent er nog niet klaar voor. Hij wacht wel.", toets: "r" }));
+    const ren = metToets(scherm, "r");
+    toonLes(val ? [vast ? null : ["hinderlaag", ren]] : [["stats", () => P.el.querySelector(".zpinhoud"), { kant: "links" }], ["weglopen", ren]]);
   }
   function weg() { gaVerder(); }
   async function vlucht(P) {

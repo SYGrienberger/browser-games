@@ -34,6 +34,7 @@ import { maakEffecten } from "./gevecht/effecten.js";
 import { maakRaid, raidZet } from "./gevecht/raid.js";
 import { volgVerloop } from "./gevecht/verloop.js";
 import { maakVerhaal } from "./gevecht/verhaal.js";
+import { maakLessen } from "./gevecht/lessen.js";
 import { speel } from "./gevecht/animaties/index.js";
 
 // Wie aan de beurt is, kiest: jij met de knoppen, de rest met de AI of (in een raid) via de server.
@@ -80,6 +81,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   luister(B);
   volgVerloop(B);
   maakVerhaal(B);
+  B.lessen = maakLessen(B);
 
   B.hudBij();
   await (B.G.intro ? B.G.intro(B.ctx) : B.ctx.standaardIntro());

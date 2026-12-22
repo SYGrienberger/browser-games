@@ -12,6 +12,7 @@ import { UITLEG } from "../data/uitleg.js";
 import { kopbalk } from "../ui/kopbalk.js";
 import { knop, linkknop, lijstrij, schakelaar, invoer, statusregel, icoon } from "../ui/onderdelen.js";
 import { SNELTOETSEN } from "../kern/toetsen.js";
+import { opnieuw } from "../kern/les.js";
 import { isApp } from "../kern/app.js";
 
 // Als los scherm (vanaf titel en kamp) of als venster over het spel heen (vanuit het menu ☰).
@@ -86,11 +87,12 @@ function maakMeer({ terug, venster = false, naar = null }) {
 
   // ---- instellingen
   const schakel = (k, ic, tekst, sub) => lijstrij({ voor: icoon(ic, 2), tekst, sub, klas: "meerrij",
-    na: schakelaar(() => instelling(k), (v) => { zet(k, v); if (k === "trillen") tril(40); if (k === "ranglijst") wolk.later(); }) });
+    na: schakelaar(() => instelling(k), (v) => { zet(k, v); if (k === "trillen") tril(40); if (k === "ranglijst") wolk.later(); if (k === "tips" && v) opnieuw(); }) });
   pagina.append(blok("INSTELLINGEN",
     schakel("geluid", "geluid", "Geluid", "Klappen, publiek en sfeer"),
     schakel("stemmen", "roep", "Stemmen", "De verteller en de personages"),
     schakel("trillen", "tril", "Trillen", "Als je geraakt wordt (telefoon)"),
+    schakel("tips", "rol", "Tips", "Uitleg als je iets voor het eerst doet. Weer aan: alles komt nog eens langs"),
     ranglijstOpen(save) ? schakel("ranglijst", "lauwer", "Op de ranglijst", "Anderen zien je naam, je strijder en je overwinningen") : null));
 
   // ---- uitleg en opnieuw beginnen

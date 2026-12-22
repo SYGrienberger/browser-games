@@ -18,7 +18,8 @@ import { raidbord } from "./kamp/raids.js";
 import { rusten } from "./kamp/rusten.js";
 import { oefenpop, popNu } from "./kamp/oefenpop.js";
 import { inKamp } from "../spel/tocht.js";
-import { levenNu } from "../spel/reizen.js";
+import { levenNu, heeftBed, prijsBed } from "../spel/reizen.js";
+import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder, pakBericht, leven } from "../kern/tocht.js";
 import { doodTekst } from "../data/gebied/afloop.js";
 import { moves } from "./kamp/moves.js";
@@ -128,4 +129,9 @@ registreer("kamp", (_gebied = null, deel = null) => {
   if (G.aankomst && !save.gezien[G.id]) aankomst({ G, stage, scherm, ui, f, figs, borden });
   else if (bericht) { const L = menukaart(scherm, "WAKKER", uitlegregel(bericht.tekst), uitlegregel(doodTekst(bericht.dood)), menuknoppen(knop("Sta op", () => L.sluit(), { hoofd: true, toets: "enter" }))); }
   else herinner(scherm, G.id, tekenKop);
+  // de tips van het kamp (data/lessen.js), wat nu het meest helpt eerst
+  const { hp, max } = levenNu(save), wond = hp < max, bed = heeftBed(save), knopje = (t) => metToets(scherm, t);
+  if (G.aankomst && !save.gezien[G.id]) return;
+  toonLes([vrijePunten(save) ? ["punt", knopje("t")] : null, wond && !bed && save.goud >= prijsBed(G.id) ? ["bed", knopje("r")] : null, wond && bed ? ["slaap", knopje("r")] : null,
+    ["pad", knopje("k")], save.winst > 2 ? ["pop", knopje("o")] : null]);
 });

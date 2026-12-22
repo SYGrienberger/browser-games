@@ -49,6 +49,8 @@
 | Wat | Recept |
 |---|---|
 | **Gebied** | De stappen staan bovenin `data/gebieden.js`; de kaart binnen het gebied in `data/plaatsen.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
+| **Plek op de kaart** | [Stappen](tocht.md#een-plek-erbij) in tocht.md. |
+| **Tip voor een nieuwe speler** | Tekst in `LESSEN` (`data/lessen.js`), moment met `toonLes`: [tutorial](tutorial.md#een-tip-erbij). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json`. |
 | **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud speelt `zegNa` hem vanzelf af; in een eigen eindscène of ander gebied: `await maakKeuze(ctx, id)`. |

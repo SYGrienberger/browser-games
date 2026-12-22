@@ -1,6 +1,6 @@
 # Batavieren
 
-Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](README.md).
+Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedoeling.md](docs/bedoeling.md). Kaart van alle docs: [README.md](README.md).
 
 ## Altijd
 
@@ -20,7 +20,8 @@ Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](
 | Hoe iets eruitziet (3D) | `src/spel/figuur/`, `src/spel/modellen/` |
 | Betoveringen, vaardigheden, gevecht | `src/spel/mods.js`, `vaardigheden.js`, `strijd.js` · [gevecht.md](docs/gevecht.md) |
 | Gebieden, bazen, missies, raids | `src/data/` · [wereld.md](docs/wereld.md) |
-| De kaart, reizen, hinderlagen, je leven, bed en drankjes | `src/data/plaatsen.js`, `kaart.js`, `hinderlaag.js`, `src/spel/tocht.js`, `reizen.js` · [wereld.md](docs/wereld.md#je-tocht) |
+| De kaart, reizen, hinderlagen, je leven, bed en drankjes | `src/data/plaatsen.js`, `kaart.js`, `hinderlaag.js`, `src/spel/tocht.js`, `reizen.js` · [tocht.md](docs/tocht.md) |
+| De tips voor een nieuwe speler | `src/data/lessen.js`, `src/kern/les.js` · [tutorial.md](docs/tutorial.md) |
 | Level en punten | `src/spel/level.js` · [progressie.md](docs/progressie.md) |
 | Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |

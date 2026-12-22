@@ -6,6 +6,8 @@ import { GEBIED } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 import { KAARTEN, padenIn, routeIn, plaatsVan, plaatsStand, plaatsenOpen } from "../data/plaatsen.js";
 import { missieGedaan } from "../data/modi/missie.regels.js";
+import { levenNu } from "../spel/reizen.js";
+import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder } from "../kern/tocht.js";
 import { zijpaneel, knop, titelbord, geld, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
@@ -56,6 +58,8 @@ registreer("gebied", () => {
     paneel.vul(uitlegregel(nu.tekst), hier_ || null, hier_ ? kopje("WAAR GA JE HEEN?") : null,
       verder ? knop("Naar het volgende gebied", () => ga("reis", verder), { hoofd: true, icoon: "kaart", klas: "vol", sub: PLEKKEN[verder].naam, toets: "enter" }) : null,
       eerst.map(naar), t.plek === "kamp" ? kampin() : null, rest.map(naar));
+    const { hp, max } = levenNu(save), opzij = { kant: "links" };
+    toonLes([eerst.length ? ["reizen", () => K.scherm.querySelector(".zijpaneel .knop.hoofd"), opzij] : null, t.plek !== "kamp" && hp < max * 0.6 ? ["gewond", metToets(K.scherm, "h"), opzij] : null]);
   }
   function toon(id) {
     if (bezig) return; if (id === t.plek) return overzicht();

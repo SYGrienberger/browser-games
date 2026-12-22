@@ -4,6 +4,10 @@
 
 Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als derde speler, één level tot 100 met punten die je zelf verdeelt, spullen per exemplaar, en een server die elk gevecht naspeelt als scheidsrechter.
 
+**Nieuw hier?** Lees eerst [De bedoeling](docs/bedoeling.md): wat je in het spel doet en waarom het zo werkt, zonder code.
+
+![De kaart van het woud](docs/plaatjes/gebied.webp)
+
 ## Snel aan de slag
 
 | Wat | Commando |
@@ -15,13 +19,16 @@ Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als
 | Schermen nalopen | `npm run ui` |
 | Balans doorrekenen | `npm run balans` |
 
-**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart[=gebied]` (wereld), `&gebied[=id]`, `&tegen=2` (ontmoeting; ook `vrij`, `overleven`, `rovers`), `&hinderlaag`, `&pop=lorica` (stropop), `&wond=30`, `&bed`, `&gevallen`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen). Alles: `src/demo.js`.
+**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart[=gebied]` (wereld), `&gebied[=id]`, `&tegen=2` (ontmoeting; ook `vrij`, `overleven`, `rovers`), `&hinderlaag`, `&pop=lorica` (stropop), `&wond=30`, `&bed`, `&gevallen`, `&les` (de tips van de tutorial aan), `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen). Alles: `src/demo.js`.
 Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lang`, `&kist`, `&monnik`, `&kamp=noviomagus&aankomst`.
 
 ## Documentatie
 
 | Document | Waarover |
 |---|---|
+| [De bedoeling](docs/bedoeling.md) | **Lees dit eerst**: het spel in gewone taal, het rondje, en waarom het zo werkt |
+| [De tocht](docs/tocht.md) | Kaarten, reizen, hinderlagen, wonden, genezen en doodgaan, met alle getallen om aan te draaien |
+| [De tutorial](docs/tutorial.md) | Welke tips een nieuwe speler krijgt, en hoe je er een toevoegt |
 | [Architectuur](docs/architectuur.md) | Mappen en modules, router, opslag, spel/ zonder graphics |
 | [Gevecht](docs/gevecht.md) | De motor, acties, wapens en pantser, graden, het publiek |
 | [Uitrusting](docs/uitrusting.md) | Winkels, items, inventaris en exemplaren, betoveringen, buit |
@@ -30,7 +37,7 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 | [Verhaal](VERHAAL.md) | Verhaalontwerp: tien gebieden, personages, keuzes en raids |
 | [UI](docs/ui.md) | Vaste indeling, telefoon staand/liggend, groot scherm, sneltoetsen |
 | [Server](docs/server.md) | Opslag, scheidsrechter, ranglijst, raids, tweegevechten |
-| [Toevoegen](docs/toevoegen.md) | **Begin hier**: recepten voor een wapen, betovering, kist, baas, gebied, scherm … |
+| [Toevoegen](docs/toevoegen.md) | Iets maken? Recepten voor een wapen, betovering, kist, baas, gebied, scherm … |
 | [Groei](docs/groei.md) | Wat klaarstaat voor veel meer inhoud, keuzes vooraf, en het ontwerp voor clanchat en clanoorlogen |
 | [Raidbazen](docs/raidbazen.md) | De vier bazen en hun zestien aanvallen: klaargezet, nog niet in het spel |
 

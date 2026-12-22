@@ -1,5 +1,6 @@
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart (de wereldkaart), &gebied[=id] (de kaart van een gebied), &verhaal,
 // &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven of een missie), &hinderlaag, &pop[=pantser] (de stropop), &wond=…, &bed,
+// &les (de tips van de tutorial; anders staan die in de demo uit),
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &monnik (moves), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),

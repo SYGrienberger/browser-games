@@ -78,7 +78,7 @@ export const SNELTOETSEN = [
     ["Esc", "Menu openen of een venster sluiten"],
     ["⌫", "Terug"],
     ["↵", "De hoofdknop (de rode knop)"],
-    ["?", "Dit overzicht"],
+    ["?", "Dit overzicht"], ["X", "Een tip sluiten"],
     ["Tab ↵", "Elke andere knop: Tab tot hij oplicht, dan Enter"],
   ]],
   ["Kamp", [

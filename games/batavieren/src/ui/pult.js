@@ -107,6 +107,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       pult.classList.toggle("wacht", !aan);
       vul();
     },
+    plek: (id) => (id === "mik" ? M.rij : AANVALLEN[id] ? aanval : K[id]),
     sluit() {},
     // na afloop: de knoppen van de uitslag (naar het kamp, nog een keer …) in plaats van de besturing
     uitslag(knoppen) {
@@ -120,6 +121,8 @@ export const samen = (...huds) => ({
   portretten: (w) => huds.map((h) => h.portret(w)).filter(Boolean),
   bij: (g) => huds.forEach((h) => h.bij(g)),
   knoppen: (aan, o) => huds.forEach((h) => h.knoppen(aan, o)),
+  // de zichtbare van de twee: waar deze zet zit (een tip wijst ernaar)
+  plek: (id) => huds.map((h) => h.plek(id)).find((e) => e?.getClientRects().length) ?? null,
   sluit: () => huds.forEach((h) => h.sluit()),
   uitslag: (k) => huds.forEach((h) => h.uitslag?.(k)),
 });

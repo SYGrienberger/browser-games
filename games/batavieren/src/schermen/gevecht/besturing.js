@@ -38,7 +38,7 @@ export function maakBesturing(B) {
   const kiesSpeler = () => new Promise((res) => {
     // koos je zelf niemand, dan is je doelwit wie het dichtst bij staat
     if (!B.gekozen) { B.doel = doelVan(B.g, B.ik)?.id ?? B.doel; B.hudBij(); }
-    knoppen(true); B.wachten = (a) => { B.wachten = null; knoppen(false); res(a); }; });
+    knoppen(true); B.lessen?.beurt(nuOpties()); B.wachten = (a) => { B.wachten = null; B.lessen?.gekozen(a); knoppen(false); res(a); }; });
   Object.assign(B, { kies, kiesDoel, doelBij, zoneBij, kiesSpeler });
 }
 

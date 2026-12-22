@@ -1,0 +1,70 @@
+# De bedoeling
+
+Wat voor spel dit is, en waarom het zo werkt. Zonder code: lees dit eerst, ook als je alleen wilt meedenken. Hoe het gebouwd is, staat in de documenten waar elk stuk naar verwijst.
+
+## In één alinea
+
+Je bent een jonge Batavier die beroofd wakker wordt in het bos. Je **reist** over een kaart van plek naar plek, komt uitdagers tegen en beslist elke keer: **vechten of weglopen?** Je wonden neem je mee. Alleen in een kamp kun je genezen, dus elke reis is een afweging: ga ik door, of eerst terug? Wie zich voorbereidt wint; wie maar doorrent gaat dood.
+
+![De kaart van het woud](plaatjes/gebied.webp)
+
+## Het rondje
+
+```mermaid
+flowchart LR
+  K["Kamp<br/>slapen, kopen, trainen, oefenen"] --> R["Reizen<br/>over de kaart"]
+  R -- "pech" --> H["Hinderlaag<br/>vluchten of vechten"]
+  R --> O["Ontmoeting<br/>verhaal, dan zijn stats"]
+  H --> O
+  O -- "te sterk" --> R
+  O -- "ik durf" --> G["Gevecht<br/>met drankjes"]
+  G -- "gewonnen: geld, ervaring, wonden" --> R
+  G -- "verloren: een Soulpoint kwijt" --> K
+  R --> K
+```
+
+1. **Bereid je voor in het kamp.** Koop spullen, verdeel je punten, test je wapen op de stropop, slaap in je bed.
+2. **Ga op pad.** De kaart laat alleen zien waar het verhaal verdergaat en waar je al kunt komen. Wie daar staat, weet je nog niet.
+3. **Onderweg kan het misgaan.** Hoe langer de weg, hoe groter de kans op een hinderlaag. Die kans zie je voordat je vertrekt.
+4. **Kijk voor je vecht.** Eerst het verhaal, dan zijn getallen naast die van jou en een inschatting in woorden.
+5. **Vecht, of loop weg.** Weglopen kost niets. Eenmaal begonnen is er geen weg terug.
+6. **Tel je wonden.** Door naar de volgende, of terug naar het kamp?
+
+![De ontmoeting: zijn getallen naast die van jou](plaatjes/ontmoeting.webp)
+
+## Waarom het zo werkt
+
+| Keuze | Waarom |
+|---|---|
+| Je leven blijft staan tussen gevechten | Anders telt een gevecht alleen als je het verliest. Nu is krap winnen iets anders dan ruim winnen |
+| Genezen kan pas met een bed | Je eerste geld krijgt een doel, en het kamp wordt een plek waar je naar terug wilt |
+| Doodgaan kost een Soulpoint | Wie steeds iets probeert wat te moeilijk is, betaalt daarvoor. Je krijgt er elke twee uur een terug (hoogstens tien) |
+| Zonder Soulpoints betaal je met geld | Je kunt **altijd** door blijven spelen; het wordt nooit wachten |
+| Je ziet zijn stats vooraf | Verliezen moet voelen als je eigen keuze, niet als pech |
+| Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
+| Een drankje kost je beurt, daarna 4 beurten wachten | Het redt je één keer, maar je wint er geen gevecht mee dat je niet aankunt |
+| Missies geven meer | Ze zijn moeilijker en liggen verder weg |
+| Raids en tweegevechten met vol leven | Samen spelen mag niet afhangen van hoe jouw reis net liep |
+
+Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
+
+1. Geeft het de speler een **echte keuze**?
+2. Kon hij het **zien aankomen**?
+3. Kan hij **altijd verder**?
+
+## Wat er nu is
+
+| | |
+|---|---|
+| Speelbaar | Gebied 1 (Het Woud) en 2 (Noviomagus) |
+| Op de kaart, nog dicht | Gebied 3 tot en met 10; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
+| Op de kaart van elk gebied | Vier verhaalgevechten, vrij spel, overleven en missies |
+| In elk kamp | Winkels, training, bed en drankjes, stropop, raids |
+| Nog niet | Het restaurant, de raidbazen, clanoorlogen ([groei](groei.md)) |
+
+## Verder lezen
+
+- Reizen, wonden, doodgaan en alle getallen: [De tocht](tocht.md)
+- Hoe een nieuwe speler het leert: [De tutorial](tutorial.md)
+- Het gevecht zelf: [Gevecht](gevecht.md)
+- Sterker worden: [Progressie](progressie.md) en [Uitrusting](uitrusting.md)

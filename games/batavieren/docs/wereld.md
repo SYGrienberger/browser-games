@@ -17,15 +17,7 @@ Gedeelde stukken (na-regels, vrij spel) staan in `gebied/gemeen.js`, wat er na e
 
 ## Je tocht
 
-`save.tocht` (`spel/tocht.js`): waar je bent, je wonden, drankjes en bedden. De server houdt hem bij.
-
-- **Kaarten**: de wereld (`data/kaart.js`, `schermen/reis.js`) en per gebied een eigen kaart (`data/plaatsen.js`, `schermen/gebied.js`). Paden volgen de getekende wegen; hun lengte is de afstand.
-- **Een plek** heeft `vecht`: welk gevecht daar wacht. Een plek zie je pas als je eraan toe bent (`plaatsStand`), en wie er staat pas als je er bent.
-- **Reizen** (`spel/reizen.js`): elke reis kan een hinderlaag geven, meer kans als hij langer is (`HINDERLAAG` in `data/hinderlaag.js`), half zoveel vlak na een hinderlaag, en nooit op je allereerste reis. Vluchten hangt af van behendigheid.
-- **Ontmoeting** (`schermen/ontmoeting.js`): eerst het verhaal, dan zijn waarden naast die van jou en een inschatting (`spel/inschatting.js`: proefgevechten), dan vechten of weglopen.
-- **Leven** blijft staan bij alles waar `blijvend()` ja op zegt (verhaal, vrij spel, missies, overleven, hinderlagen). Genezen: slapen in een kamp waar je een bed kocht, of een drankje in een gevecht. Prijzen: `prijzen` in de regels van het gebied.
-- **Doodgaan** kost een Soulpoint (of 25% van je geld zonder Soulpoints) en je wordt heel wakker in het kamp (`DOOD`, `sterf`). Opgeven of het spel sluiten midden in een gevecht telt als doodgaan.
-- `check.js tocht` speelt het hele woud na en laat zien hoe vaak je doodgaat: kijk daar als je afstanden, kansen of prijzen verandert.
+De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md](tocht.md).
 
 ## Verhaal
 

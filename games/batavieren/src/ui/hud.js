@@ -69,9 +69,10 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   // naam is gewone tekst (er kan een naam van een speler in staan); icoon en rechts zijn opmaak (px)
   function regel(id, naam, icoon, rechts, o, { vaardig = false, uitleg = "", toets = TOETS[id] } = {}) {
     const o_ = { className: hout ? "o" : "" };
-    return drukknop({ klas: `optie${o.mag ? "" : " uit"}${vaardig ? " vaardig" : ""}`, uit: !o.mag, label: toets, titel: uitleg && toets ? `${uitleg} (toets ${toets})` : uitleg || (toets ? `Toets ${toets}` : ""),
+    const b = drukknop({ klas: `optie${o.mag ? "" : " uit"}${vaardig ? " vaardig" : ""}`, uit: !o.mag, label: toets, titel: uitleg && toets ? `${uitleg} (toets ${toets})` : uitleg || (toets ? `Toets ${toets}` : ""),
       onclick: () => { if (!magKiezen || !o.mag) return; toon(null); kies(id); } },
       opmaak(icoon), el("b", o_, naam), el("span", o_, opmaak(o.mag ? rechts : o.waarom ?? "")));
+    b.dataset.id = id; return b;
   }
   const M = mikRij(kies), D = doelRij(kies);
   function vulLijsten() {
@@ -125,6 +126,12 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       K.aanval.disabled = K.overig.disabled = !aan;
       // er ligt iemand neer die je kunt helpen, of je kunt wel een drankje gebruiken: laat zien waar dat zit
       K.overig.classList.toggle("roept", !!aan && (!!o?.help?.mag || (!!o?.drink?.mag && laag_())));
+    },
+    // waar een zet zit (voor een tip): de knop, of zijn regel als de lijst openstaat. Staan de aanvallen open, dan spreekt snel voor zich.
+    plek(id) {
+      if (K[id]) return K[id];
+      const m = AANVALLEN[id] || id === "mik" ? "aanval" : "overig";
+      return open !== m ? K[m] : id === "mik" ? M.rij : m === "aanval" ? null : L.overig.querySelector(`[data-id="${id}"]`);
     },
     sluit: () => toon(null),
     // na afloop: de besturing weg (de knoppen van de uitslag staan in het uitslagpaneel op het podium)

@@ -3,6 +3,7 @@
 //   opzet       g (de motor), ik, IK (mijn id), G (gebied of modus), T (tegenstander), n, vooraf (raid), echt (publiek)
 //   wereld      stage, scherm, wereld, F (id → figuur), figs, plek(id), lookNu(id), weg
 //   besturing   doel, gekozen, vriend, mik, wachten, kiesDoel(id), kiesSpeler(), doelBij(a), zoneBij(a)
+//   lessen      lessen (tips: beurt, gekozen)
 //   camera      camera(), toonPlannen          hud        H, ploeg, hudBij(), zetBanner(t), roep(t)
 //   effecten    fx, vonken, confetti, schud, sterretjes, rustPose(id), benIk(id)
 //   raid        kreten, raidZet(x)             verloop    schrijf(e)
