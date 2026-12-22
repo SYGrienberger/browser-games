@@ -530,7 +530,7 @@ Kort en grappig, met personages die je al kent. Eén missie per gebied, met een 
 
 **Nog niet van gebied 1:** de zijmissie van Hrodulf en de bijnamen voor een daad (die kunnen pas vanaf gebied 4).
 
-**Gedaan: gebied 2.** De keuzes bij Titus, Gaius en Marcus Varro, de man in het publiek na je eerste gevecht, en Varro die je na Ursus oproept. Alles is ingesproken. **Nog niet:** de zijmissie van Gaius, en wat de keuzes later doen (vanaf gebied 3).
+**Gedaan: gebied 2.** De keuzes bij Titus, Gaius en Marcus Varro, de man in het publiek na je eerste gevecht, en Varro die je na Ursus oproept. **Nog niet:** de stemmen van de nieuwe regels (`scripts/nog-inspreken.json`), de zijmissie van Gaius, en wat de keuzes later doen (vanaf gebied 3).
 
 **Gedaan: wapens en pantser van gebied 1 en 2.** Hout en steen in het woud, koper en brons in Noviomagus. Van gebied 3 tot en met 10 staan de namen en het materiaal klaar in `src/data/spullen.js`.
 
