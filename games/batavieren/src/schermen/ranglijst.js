@@ -9,7 +9,7 @@ import { ranglijstOpen } from "../data/gebieden.js";
 import { podium, figuur, startLoop, lookVan, lookSpeler, portret, GROND } from "../kern/podium.js";
 import { uitrustingLook, vulAan, verfVan } from "../spel/winkel.js";
 import { STANDAARD_AAN, basisVan } from "../spel/inventaris.js";
-import { LAYERS, SKINS, LENGTE, BUIK, SCHOUDERS, HAIRCOLORS } from "../spel/figuur.js";
+import { uiterlijkGeldig } from "../spel/uiterlijk.js";
 import { GEBIEDEN } from "../data/gebieden.js";
 import { nieuwKarakter } from "./maker.js";
 import { PLEKKEN } from "../data/kaart.js";
@@ -34,8 +34,7 @@ const CH = { ...nieuwKarakter(), kapsel: "knot", baard: "kort" };
 export function lookVanSpeler(s, eigen = false) {
   if (eigen && save?.ch) return lookSpeler();
   const ch = { ...CH, ...s.ch }, uit = uitrustingLook({ ...STANDAARD_AAN, ...plat(s.aan, basisVan) }, { ...STANDAARD_VERF, ...s.verf });
-  const ok = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
-  if (!ok(ch.huid, SKINS.length) || !ok(ch.lengte, LENGTE.length) || !ok(ch.buik, BUIK.length) || !ok(ch.schouders, SCHOUDERS.length) || !ok(ch.haarkleur, HAIRCOLORS.length) || !LAYERS.haar.items[ch.kapsel] || !LAYERS.baard.items[ch.baard]) return lookVan({ ...CH, naam: s.naam }, uit);
+  if (!uiterlijkGeldig(ch)) return lookVan({ ...CH, naam: s.naam }, uit);
   return lookVan(ch, uit);
 }
 const gebiedVan = (s) => { const v = { voortgang: { woud: 1, noviomagus: 0, ...s.voortgang } }; const g = GEBIEDEN.filter((g) => !g.later && g.open(v)).at(-1); return PLEKKEN[g?.id]?.naam ?? ""; };

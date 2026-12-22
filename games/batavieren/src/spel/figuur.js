@@ -5,7 +5,10 @@
 // lichaam, zodat kleding om elk postuur past.
 import * as THREE from "three";
 import { mat, makeRenderer, nummerDeel, gloed } from "./pixel.js";
-export { makeRenderer, gloed };
+import { tex, shade, C, mesh, box, cyl, ball, cone, dome, joint, add } from "./bouw.js";
+import { HAAR, BAARD, onderHelm } from "./kapsels.js";
+import { GEZICHTEN, NEUZEN, OGEN, BLIKKEN, bouwGezicht, tekenGezicht, tekenLijf } from "./gezicht.js";
+export { makeRenderer, gloed, shade };
 
 // De bouw van elk figuur, bovenop de schuifjes van de speler (BODY). Alles hangt hieraan, ook de
 // uitrusting: die leest haar maten uit measure().
@@ -19,23 +22,6 @@ const STIJL = {
 };
 
 // ------------------------------------------------------------------ stoffen
-
-const texCache = new Map();
-function tex(key, w, h, draw, repeat = [1, 1]) {
-  if (texCache.has(key)) return texCache.get(key);
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = t.minFilter = THREE.NearestFilter;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat);
-  texCache.set(key, t);
-  return t;
-}
-export const shade = (hex, k) => {
-  const n = parseInt(hex.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
-  return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, "0")).join("");
-};
-const C = { metal: "#b2bcc8", metalD: "#76808e", gold: "#e8b830", goldD: "#a87a18", wood: "#9a6a3a", woodD: "#6e4622", leather: "#7a4a26", leatherD: "#523018", red: "#c8323c", linen: "#e4dcc6", fur: "#8a8478", furD: "#5e5a52", eye: "#1d1414", white: "#ffffff" };
 
 const plaid = (a) => tex("plaid" + a, 8, 8, (x) => { x.fillStyle = a; x.fillRect(0, 0, 8, 8); x.fillStyle = shade(a, 0.72); x.fillRect(0, 0, 8, 2); x.fillRect(0, 0, 2, 8); x.fillStyle = shade(a, 0.5); x.fillRect(0, 0, 2, 2); }, [4, 3]);
 const stripes = (a) => tex("strp" + a, 4, 8, (x) => { x.fillStyle = a; x.fillRect(0, 0, 4, 8); x.fillStyle = shade(a, 0.7); x.fillRect(0, 0, 1, 8); }, [8, 1]);
@@ -67,17 +53,6 @@ const scutumFace = (A, B) => tex(`sc${A}${B}`, 24, 40, (x) => {
   for (let i = 0; i < 9; i++) { x.fillRect(4 + i, 5 + i, 1, 1); x.fillRect(19 - i, 5 + i, 1, 1); x.fillRect(4 + i, 34 - i, 1, 1); x.fillRect(19 - i, 34 - i, 1, 1); }
 });
 
-// ------------------------------------------------------------------ vormen
-
-function mesh(geo, m, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); return o; }
-const box = (w, h, d, m, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z);
-const cyl = (rt, rb, h, m, x, y, z, seg = 10) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m, x, y, z);
-const ball = (r, m, x, y, z, ws = 12, hs = 9) => mesh(new THREE.SphereGeometry(r, ws, hs), m, x, y, z);
-const cone = (r, h, m, x, y, z, seg = 8) => mesh(new THREE.ConeGeometry(r, h, seg), m, x, y, z);
-const dome = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.5), m);
-const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
-const add = (parent, o, sx = 1, sy = 1, sz = 1) => { o.scale.set(sx, sy, sz); parent.add(o); return o; };
-
 // Een omhulsel: dezelfde vormen als het lichaam, iets groter, in een ander
 // materiaal. Zo zit kleding altijd strak om het lijf, wat het postuur ook is.
 function shell(parts, m, k = 1.08, ky = 1) {
@@ -95,23 +70,26 @@ function shell(parts, m, k = 1.08, ky = 1) {
 export const BODY = {
   skin: "#f1c09a", eyes: "#3a6ea5",
   height: 1, muscle: 0.5, belly: 0.15, shoulders: 0.5,
-  head: 1, nose: 0.4, jaw: 0.5, ears: 0.4, brows: 0.5,
+  head: 1, nose: 0.4, jaw: 0.5, ears: 0.4, legs: 1,
+  gezicht: GEZICHTEN[0], neus: NEUZEN[0], blik: BLIKKEN[0],
 };
-export const SLIDERS = [
-  ["height", "Lengte", 0.85, 1.15], ["muscle", "Spieren", 0, 1], ["belly", "Buik", 0, 1], ["shoulders", "Schouders", 0, 1],
-  ["head", "Hoofd", 0.85, 1.2], ["nose", "Neus", 0, 1], ["jaw", "Kaak", 0, 1], ["ears", "Oren", 0, 1], ["brows", "Wenkbrauwen", 0, 1],
-];
 export const cm = (h) => Math.round(178 + (h - 1) * 150);
 
-// De speler kiest uit vaste opties; elk kledingstuk is op alle 27 combinaties getest.
+// De speler kiest uit vaste opties; kleding en haar passen zich aan de maten aan (measure).
 export const SKINS = ["#ffe3cc", "#f6cfae", "#eebf98", "#dca37a", "#c98d64", "#b0764e", "#93603d", "#7a4c30", "#5e3a26", "#47291b"];
-export const LENGTE = [{ naam: "Kort", height: 0.9 }, { naam: "Gemiddeld", height: 1 }, { naam: "Lang", height: 1.1 }];
-export const BUIK = [{ naam: "Plat", belly: 0 }, { naam: "Normaal", belly: 0.35 }, { naam: "Dik", belly: 0.85 }];
-export const SCHOUDERS = [{ naam: "Smal", shoulders: 0.1, muscle: 0.2 }, { naam: "Normaal", shoulders: 0.5, muscle: 0.5 }, { naam: "Breed", shoulders: 0.95, muscle: 0.85 }];
+// De save onthoudt de plek in de lijst: alleen achteraan aanvullen (de maker sorteert zelf van klein naar groot).
+export const LENGTE = [{ naam: "Kort", height: 0.9 }, { naam: "Gemiddeld", height: 1 }, { naam: "Lang", height: 1.1 }, { naam: "Klein", height: 0.85 }, { naam: "Reus", height: 1.15 }];
+export const BUIK = [{ naam: "Plat", belly: 0 }, { naam: "Normaal", belly: 0.35 }, { naam: "Dik", belly: 0.85 }, { naam: "Stevig", belly: 0.6 }, { naam: "Bierbuik", belly: 1.05 }];
+export const SCHOUDERS = [{ naam: "Smal", shoulders: 0.1 }, { naam: "Normaal", shoulders: 0.5 }, { naam: "Breed", shoulders: 0.95 }];
+export const SPIEREN = [{ naam: "Pezig", muscle: 0.2 }, { naam: "Normaal", muscle: 0.5 }, { naam: "Gespierd", muscle: 0.85 }, { naam: "Beer", muscle: 1.15 }];
+export const BENEN = [{ naam: "Slank", legs: 0.88 }, { naam: "Normaal", legs: 1 }, { naam: "Stevig", legs: 1.13 }];
 import { HAIRCOLORS } from "./kleuren.js";
 export { HAIRCOLORS };
 export function bodyOf(ch) {
-  return { ...BODY, skin: SKINS[ch.huid ?? 2], ...LENGTE[ch.lengte ?? 1], ...BUIK[ch.buik ?? 1], ...SCHOUDERS[ch.schouders ?? 1], naam: undefined };
+  // wat een oudere save niet heeft, blijft zoals het was (spieren hoorden eerst bij de schouders)
+  const { jaw, nose, ears } = GEZICHTEN[ch.gezicht ?? 0];
+  return { ...BODY, skin: SKINS[ch.huid ?? 2], ...LENGTE[ch.lengte ?? 1], ...BUIK[ch.buik ?? 1], ...SCHOUDERS[ch.schouders ?? 1], ...SPIEREN[ch.spieren ?? ch.schouders ?? 1], ...BENEN[ch.benen ?? 1], naam: undefined,
+    jaw, nose, ears, eyes: OGEN[ch.ogen ?? 0], gezicht: GEZICHTEN[ch.gezicht ?? 0], neus: NEUZEN[ch.neus ?? 0], blik: BLIKKEN[ch.blik ?? 0], teken: ch.teken, lijf: ch.lijf };
 }
 
 // Alle maten die de lagen nodig hebben, afgeleid van de schuifjes.
@@ -124,7 +102,7 @@ export function measure(P) {
     upper: 0.28 * H, fore: 0.26 * H, thigh: 0.42 * H, shin: 0.42 * H,
     headS: 1.25 * P.head, neckR: 0.048 + 0.018 * m,
   };
-  M.chestR *= STIJL.borst; M.waistR *= STIJL.taille; M.armR *= STIJL.arm; M.legR *= STIJL.been;
+  M.chestR *= STIJL.borst; M.waistR *= STIJL.taille; M.armR *= STIJL.arm; M.legR *= STIJL.been * P.legs;
   M.upper *= STIJL.armL; M.fore *= STIJL.armL; M.thigh *= STIJL.beenL; M.shin *= STIJL.beenL; M.headS *= STIJL.hoofd; M.neckR *= STIJL.nek;
   M.shoulderX = M.chestR * 1.18 + 0.01;
   M.hipX = Math.max(M.waistR * 0.62, M.legR * 1.02);
@@ -155,10 +133,10 @@ function plooi(top, bot, len, vanaf = 0) {
 }
 // mantel: een baan om de rug, van de schouders naar beneden steeds wijder; rafel = vacht
 function cape(M, len, golf, rafel) {
-  const A = 28, E = 8, pos = [], uv = [], idx = [];
+  const A = 28, E = 8, pos = [], uv = [], idx = [], buik = Math.max(0, M.waistR - 0.18) * 1.5;   // ruimer bij een dikke taille
   for (let i = 0; i <= A; i++) for (let j = 0; j <= E; j++) {
     const a = -1.7 + (3.4 * i) / A, t = j / E, k = 1 + golf * t * Math.sin(a * 7) * 1.4;
-    const rx = M.shoulderX * (1.08 + 0.22 * t) * k, rz = (M.chestR * M.depth + 0.05 + 0.07 * t) * k;
+    const ruim = buik * Math.min(1, t * 1.8), rx = (M.shoulderX * (1.08 + 0.22 * t) + ruim) * k, rz = (M.chestR * M.depth + 0.05 + 0.07 * t + ruim) * k;
     pos.push(Math.sin(a) * rx, -t * len - (rafel && j === E ? (i % 3) * 0.028 : 0), -Math.cos(a) * rz); uv.push(i / A, t);
   }
   for (let i = 0; i < A; i++) for (let j = 0; j < E; j++) { const a = i * (E + 1) + j, b = a + E + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -204,7 +182,7 @@ function helmgroep(rig, y) { for (const b of rig.brows) b.visible = false; const
 
 function buildBody(P) {
   const M = measure(P), seg = STIJL.hoek;
-  const skinC = P.skin, skin = mat(skinC), skinD = mat(shade(skinC, 0.82)), skinDD = mat(shade(skinC, 0.62));
+  const skinC = P.skin, skin = mat(skinC), skinD = mat(shade(skinC, 0.82));
   const root = new THREE.Group(); root.scale.setScalar(STIJL.schaal);
   const hips = joint(root, 0, M.hipY, 0);
   const rig = { root, hips, M, P, parts: { torso: [], chest: [], belly: [], traps: [], up: { R: [], L: [] }, fo: { R: [], L: [] }, th: { R: [], L: [] }, sh: { R: [], L: [] }, foot: { R: [], L: [] } }, details: [], brows: [], rokken: [], flags: {} };
@@ -224,22 +202,11 @@ function buildBody(P) {
   neck.add(cyl(M.neckR, M.neckR * 1.2, 0.16, skinD, 0, 0.02, 0, 8));
   for (const sx of [-1, 1]) { const t = add(torso, ball(1, skin, sx * (M.neckR + 0.04), M.neckY - 0.09, -0.015, 9, 6), 0.1 * STIJL.borst, 0.045 + 0.03 * P.muscle, 0.075); t.rotation.z = sx * -0.35; rig.parts.traps.push(t); }
   rig.parts.torso.push(...rig.parts.chest, ...rig.parts.belly, ...rig.parts.traps);
-  const head = joint(neck, 0, 0.17 * M.headS / 1.25 + 0.015, 0.012); rig.head = head; head.scale.setScalar(M.headS);
+  const head = joint(neck, 0, 0.17 * M.headS / 1.25 + 0.015, 0.012); rig.head = head;
   const face = new THREE.Group(); head.add(face); rig.face = face;
-  add(head, ball(0.12, skin, 0, 0, 0, 14, 10), 0.92, 1.05, 1);
-  const jw = 0.11 + 0.05 * P.jaw;
-  add(head, cyl(jw * 0.66, jw * 0.42, 0.11, skin, 0, -0.07, 0.04, 8), 1, 1, 0.85);
-  const nw = 0.026 + 0.02 * P.nose, nh = 0.045 + 0.03 * P.nose, nd = 0.03 + 0.04 * P.nose;
-  // ogen op de maat van een pixel: e = één beeldpixel in de maten van het hoofd
-  const e = STIJL.pixel / (M.headS * STIJL.schaal), browC = mat(shade(P.hair ?? "#5a3a24", 0.7)), es = 0.85 + 0.3 * P.ears;
-  const n = box(nw, nh, nd, skin, 0, -0.012 - nh * 0.1, 0.1 + nd * 0.5); n.rotation.x = -0.25; face.add(n);
-  for (const s of [-1, 1]) {
-    face.add(box(e * 3.1, e * 2.1, 0.012, mat("#f4ece0"), s * 0.047, 0.012, 0.11));
-    face.add(box(e * 1.6, e * 2.1, 0.012, mat(shade(P.eyes, 0.6)), s * 0.043, 0.012, 0.116));
-    const br = box(0.055, e * 1.6, 0.024, browC, s * 0.049, 0.013 + e * 2.1, 0.112); br.rotation.z = s * 0.18; face.add(br); rig.brows.push(br);
-    add(head, box(0.022, 0.05, 0.035, skinD, s * (0.108 + 0.012 * P.ears), 0, -0.005), es, es, es).rotation.y = s * (0.2 + 0.5 * P.ears);
-  }
-  face.add(box(0.045, e, 0.012, skinDD, 0, -0.075, 0.098));
+  head.scale.set(M.headS * P.gezicht.hx, M.headS * P.gezicht.hy, M.headS);
+  const e = STIJL.pixel / (M.headS * STIJL.schaal);      // één beeldpixel in de maten van het hoofd
+  bouwGezicht(rig, P, e); tekenGezicht(rig, P, e);
 
   // armen: R = wapenarm, L = schildarm
   const arm = (side, key) => {
@@ -271,6 +238,8 @@ function buildBody(P) {
     return { hip: th, knee: sh, foot, th, sh };
   };
   rig.Rl = leg(1, "R"); rig.Ll = leg(-1, "L");
+
+  tekenLijf(rig, P);
 
   rig.weapon = new THREE.Group(); rig.weapon.scale.set(STIJL.wapenD, STIJL.wapen, STIJL.wapenD); rig.R.hand.add(rig.weapon);
   rig.shield = new THREE.Group(); rig.L.hand.add(rig.shield);
@@ -310,7 +279,7 @@ export const LAYERS = {
   onder: {
     label: "Broek / rok", kleur: "#d9b44a",
     items: {
-      lendendoek: { naam: "Lendendoek", build(rig, M, o) { skirt(rig, mat(o.kleur), 0.2, 1.15); rig.flags.belt = true; } },
+      lendendoek: { naam: "Lendendoek", build(rig, M, o) { rig.pelvis.material = mat(o.kleur); skirt(rig, mat(o.kleur), 0.2, 1.15); rig.flags.belt = true; } },
       ruit: { naam: "Ruitbroek", build(rig, M, o) { const m = mat("#ffffff", plaid(o.kleur)); both((k) => { shell(rig.parts.th[k], m, 1.12); shell(rig.parts.sh[k], m, 1.12); }); shell([rig.pelvis], m, 1.04); rig.flags.belt = true; } },
       broek: { naam: "Effen broek", build(rig, M, o) { const m = mat(o.kleur); both((k) => { shell(rig.parts.th[k], m, 1.12); shell(rig.parts.sh[k], m, 1.12); }); shell([rig.pelvis], m, 1.04); rig.flags.belt = true; } },
       korte: { naam: "Korte broek", build(rig, M, o) { const m = mat(o.kleur); both((k) => shell(rig.parts.th[k], m, 1.14, 0.98)); shell([rig.pelvis], m, 1.04); rig.flags.belt = true; } },
@@ -474,64 +443,8 @@ export const LAYERS = {
       } },
     },
   },
-  haar: {
-    label: "Kapsel", kleur: "#8a5a30",
-    items: {
-      kaal: { naam: "Kaal", build(rig) { const g = hairShell(rig.head, mat(shade(rig.P.skin, 0.9)), { r: 0.1215, line: 0.35 }); g.scale.set(1, 1, 1); } },
-      kort: { naam: "Kort", build(rig, M, o) { const m = hairMat(o.kleur); hairShell(rig.head, m, { r: 0.13 }); fringe(rig.head, m, 7, 0.035); sideburns(rig.head, m); } },
-      stekels: { naam: "Stekels", build(rig, M, o) {
-        const m = hairMat(o.kleur); hairShell(rig.head, m, { r: 0.128 }); sideburns(rig.head, m);
-        for (let i = 0; i < 22; i++) { const az = i * 2.4, el = 0.6 + ((i * 7) % 11) / 11 * 0.95; if (Math.cos(az) > 0.4 && el < 0.8) continue; spike(rig.head, mat(i % 3 ? o.kleur : shade(o.kleur, 0.8)), az, el, 0.125, 0.06 + (i % 3) * 0.015, 0.024); }
-      } },
-      krullen: { naam: "Krullen", build(rig, M, o) {
-        const m = hairMat(o.kleur), d = mat(shade(o.kleur, 0.82)); hairShell(rig.head, m, { r: 0.132, line: 0.05 });
-        let i = 0; for (let el = -0.4; el < 1.5; el += 0.26) for (let az = -Math.PI; az < Math.PI; az += 0.42 / Math.max(0.35, Math.cos(el))) { if (el < hairline(az, 0.05)) continue; const p = surf(az + (i % 2) * 0.12, el, 0.142); rig.head.add(ball(0.03 + (i % 3) * 0.004, i++ % 2 ? m : d, p.x, p.y, p.z, 6, 4)); }
-      } },
-      lang: { naam: "Lang", build(rig, M, o) {
-        const m = hairMat(o.kleur); hairShell(rig.head, m, { r: 0.132, part: true }); fringe(rig.head, m, 4, 0.03, true);
-        curtain(rig.head, m, 0.36, 2.0); for (const s of [-1, 1]) { const p = surf(s * 1.3, -0.05, 0.13); seg(rig.head, m, p, new THREE.Vector3(p.x * 1.15, p.y - 0.26, p.z + 0.01), 0.035, 0.025); }
-      } },
-      staart: { naam: "Paardenstaart", build(rig, M, o) {
-        const m = hairMat(o.kleur); hairShell(rig.head, m, { r: 0.127, part: false }); sideburns(rig.head, m);
-        const a = surf(Math.PI, 0.35, 0.125); rig.head.add(cyl(0.032, 0.032, 0.03, mat(C.leather), a.x, a.y, a.z - 0.01, 8).rotateX(Math.PI / 2 - 0.3));
-        chain(rig.head, m, [a, [0, a.y - 0.02, a.z - 0.07], [0, a.y - 0.12, a.z - 0.1], [0, a.y - 0.24, a.z - 0.08], [0, a.y - 0.34, a.z - 0.05]], [0.04, 0.045, 0.038, 0.028, 0.01]);
-      } },
-      vlecht: { naam: "Vlecht", build(rig, M, o) {
-        const m = hairMat(o.kleur); hairShell(rig.head, m, { r: 0.128 }); sideburns(rig.head, m); fringe(rig.head, m, 5, 0.025);
-        const a = surf(Math.PI, -0.35, 0.12); braid(rig.head, o.kleur, a, [0, -0.055, -0.012], 6, 0.034);
-      } },
-      vlechten: { naam: "Twee vlechten", build(rig, M, o) {
-        const m = hairMat(o.kleur); hairShell(rig.head, m, { r: 0.129, part: true });
-        for (const s of [-1, 1]) { const a = surf(s * 1.45, -0.25, 0.135); braid(rig.head, o.kleur, a, [s * 0.006, -0.052, 0.022], 6, 0.03); }
-      } },
-      knot: { naam: "Suebenknot", build(rig, M, o) {
-        const m = hairMat(o.kleur); hairShell(rig.head, m, { r: 0.13 }); sideburns(rig.head, m);
-        // haar naar rechts gekamd en boven het oor in een knoop gedraaid
-        for (let i = 0; i < 5; i++) { const p = surf(-0.6 + i * 0.35, 0.75 - i * 0.08, 0.133); const q = surf(1.2, 0.45, 0.14); seg(rig.head, mat(i % 2 ? o.kleur : shade(o.kleur, 0.8)), p, q, 0.014, 0.018); }
-        const k = surf(1.45, 0.4, 0.16); rig.head.add(ball(0.05, m, k.x, k.y, k.z, 8, 6));
-        const t = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.015, 5, 10), mat(shade(o.kleur, 0.78))); t.position.set(k.x + 0.02, k.y, k.z); t.rotation.y = Math.PI / 2; rig.head.add(t);
-        const e = surf(1.45, 0.4, 0.2); rig.head.add(cone(0.025, 0.06, m, e.x + 0.02, e.y - 0.03, e.z, 5).rotateZ(-0.6));
-      } },
-      hanenkam: { naam: "Hanenkam", build(rig, M, o) {
-        hairShell(rig.head, mat(shade(rig.P.skin, 0.78)), { r: 0.1225 });
-        for (let i = 0; i < 9; i++) { const t = i / 8, el = 1.0 - t * 1.9, az = el > Math.PI / 2 ? 0 : 0; const n = surf(t < 0.5 ? 0 : Math.PI, t < 0.5 ? 0.6 + t * 1.9 : Math.PI - (0.6 + t * 1.9), 1);
-          const h = 0.05 + 0.06 * Math.sin(Math.PI * Math.min(1, t * 1.15)); const p = n.clone().normalize();
-          const fin = box(0.03, h, 0.045, mat(i % 2 ? o.kleur : shade(o.kleur, 0.8))); fin.position.copy(surf(t < 0.5 ? 0 : Math.PI, t < 0.5 ? 0.6 + t * 1.9 : Math.PI - (0.6 + t * 1.9), 0.122 + h / 2));
-          fin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p); rig.head.add(fin); }
-      } },
-    },
-  },
-  baard: {
-    label: "Baard",
-    items: {
-      geen: { naam: "Geen", build() {} },
-      stoppel: { naam: "Stoppels", build(rig, M, o) { rig.head.add(box(0.11 + 0.05 * rig.P.jaw + 0.01, 0.05, 0.065 + 0.02 * rig.P.jaw, mat(shade(rig.P.skin, 0.72)), 0, -0.09, 0.07)); } },
-      snor: { naam: "Snor", build(rig, M, o) { rig.face.add(box(0.08, 0.02, 0.025, mat(o.kleur), 0, -0.058, 0.115)); } },
-      kort: { naam: "Korte baard", build: beardBase },
-      lang: { naam: "Lange baard", build(rig, M, o) { beardBase(rig, M, o); const b = add(rig.head, cyl(0.062, 0.02, 0.17, mat(o.kleur), 0, -0.2, 0.075, 7), 1, 1, 0.7); b.rotation.x = 0.12; } },
-      vlecht: { naam: "Gevlochten", build(rig, M, o) { beardBase(rig, M, o); for (let i = 0; i < 4; i++) rig.head.add(ball(0.025, mat(o.kleur), 0, -0.15 - i * 0.04, 0.135, 7, 5)); rig.head.add(cyl(0.02, 0.02, 0.015, mat(C.gold), 0, -0.3, 0.135, 8)); } },
-    },
-  },
+  haar: HAAR,
+  baard: BAARD,
   wapen: {
     label: "Wapen",
     items: {
@@ -575,64 +488,6 @@ export const LAYERS = {
     },
   },
 };
-// ---- haar: een schil om de schedel met een echte haarlijn
-const hairTex = (c) => tex("hair" + c, 8, 8, (x) => { x.fillStyle = c; x.fillRect(0, 0, 8, 8); x.fillStyle = shade(c, 0.78); for (const i of [1, 4, 6]) x.fillRect(i, 0, 1, 8); x.fillStyle = shade(c, 1.18); x.fillRect(2, 0, 1, 5); }, [6, 1]);
-const hairMat = (c) => mat("#ffffff", hairTex(c), THREE.DoubleSide);
-// punt op de schedel: az 0 = voor, +az = rechts (+x), el 0 = ooghoogte
-const surf = (az, el, r) => new THREE.Vector3(r * Math.cos(el) * Math.sin(az) * 0.92, r * Math.sin(el) * 1.05, r * Math.cos(el) * Math.cos(az));
-// laagste elevatie van het haar per richting: hoog op het voorhoofd, boven de oren, laag in de nek
-function hairline(az, lift = 0) {
-  const a = Math.abs(((az + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) / Math.PI; // 0 voor .. 1 achter
-  const pts = [[0, 0.5], [0.3, 0.32], [0.45, 0.12], [0.6, -0.1], [0.8, -0.55], [1, -0.7]];
-  for (let i = 1; i < pts.length; i++) if (a <= pts[i][0]) { const [a0, e0] = pts[i - 1], [a1, e1] = pts[i]; return e0 + ((a - a0) / (a1 - a0)) * (e1 - e0) + lift; }
-  return -0.7 + lift;
-}
-function hairShell(head, m, { r = 0.13, line = 0, part = false } = {}) {
-  const A = 28, E = 7, pos = [], uv = [], idx = [];
-  for (let i = 0; i <= A; i++) {
-    const az = -Math.PI + (i / A) * 2 * Math.PI, lo = hairline(az, line);
-    for (let j = 0; j <= E; j++) {
-      const el = lo + ((Math.PI / 2 - lo) * j) / E;
-      const dip = part && Math.abs(Math.sin(az)) < 0.08 && el > 0.9 ? 0.993 : 1;  // scheiding
-      const p = surf(az, el, r * dip); pos.push(p.x, p.y, p.z); uv.push(i / A, j / E);
-    }
-  }
-  for (let i = 0; i < A; i++) for (let j = 0; j < E; j++) { const a = i * (E + 1) + j, b = a + E + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-  const s = new THREE.Mesh(g, m); head.add(s); return s;
-}
-// pony: plukjes langs de haarlijn op het voorhoofd
-function fringe(head, m, n, len, side = false) {
-  for (let i = 0; i < n; i++) {
-    const az = -0.75 + (1.5 * i) / (n - 1) + (side ? 0.25 : 0), el = hairline(az) + 0.02, p = surf(az, el, 0.132);
-    const c = cone(0.022, len + (i % 2) * 0.012, m, p.x, p.y - len * 0.35, p.z + 0.006, 4); c.rotation.set(Math.PI + 0.35, az, 0); head.add(c);
-  }
-}
-function sideburns(head, m) { for (const s of [-1, 1]) { const p = surf(s * 1.38, 0.0, 0.124); head.add(box(0.018, 0.06, 0.03, m, p.x, p.y - 0.01, p.z)); } }
-function spike(head, m, az, el, r, h, w) { const n = surf(az, el, 1).normalize(), p = surf(az, el, r + h * 0.4); const c = cone(w, h, m, p.x, p.y, p.z, 4); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); head.add(c); }
-// stuk haar tussen twee punten (taps)
-const V = (p) => (p.isVector3 ? p : new THREE.Vector3(...p));
-function seg(head, m, a, b, r1, r2) { a = V(a); b = V(b); const d = b.clone().sub(a), c = cyl(r2, r1, d.length(), m, 0, 0, 0, 7); c.position.copy(a).addScaledVector(d, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); head.add(c); return c; }
-function chain(head, m, pts, rs) { for (let i = 1; i < pts.length; i++) { seg(head, m, pts[i - 1], pts[i], rs[i - 1], rs[i]); head.add(ball(rs[i], m, ...V(pts[i]).toArray(), 7, 5)); } }
-// vlecht: schuin verspringende knotjes in twee tinten, met een bandje onderaan
-function braid(head, color, start, step, n, r) {
-  const a = mat(color), b = mat(shade(color, 0.8)); let p = V(start).clone();
-  for (let i = 0; i < n; i++) { const q = ball(r * (1 - i * 0.07), i % 2 ? a : b, p.x + (i % 2 ? 0.007 : -0.007), p.y, p.z, 7, 5); q.scale.set(1, 1.35, 0.85); q.rotation.z = i % 2 ? 0.4 : -0.4; head.add(q); p = p.add(V(step)); }
-  head.add(cyl(r * 0.55, r * 0.55, 0.02, mat(C.gold), p.x, p.y + 0.02, p.z, 8));
-  head.add(cone(r * 0.6, 0.05, a, p.x, p.y - 0.015, p.z, 6).rotateX(Math.PI));
-}
-// lang haar: een gordijn achter langs de rug tot op de schouders
-function curtain(head, m, len, spread) {
-  const g = new THREE.CylinderGeometry(0.118, 0.145, len, 14, 3, true, Math.PI - spread / 2, spread);
-  const c = new THREE.Mesh(g, m); c.position.set(0, -0.02 - len / 2, -0.012); c.scale.set(0.98, 1, 0.82); head.add(c);
-}
-function beardBase(rig, M, o) {
-  const m = mat(o.kleur), h = rig.head, jw = 0.11 + 0.05 * rig.P.jaw;
-  add(h, cyl(jw * 0.72, jw * 0.4, 0.1, m, 0, -0.105, 0.052, 8), 1, 1, 0.78);
-  for (const s of [-1, 1]) h.add(box(0.03, 0.1, 0.07, m, s * (jw / 2 + 0.024), -0.045, 0.035));
-  rig.face.add(box(0.078, 0.02, 0.022, m, 0, -0.056, 0.118));
-}
-
 // Volgorde: van binnen naar buiten.
 export const ORDER = ["onder", "schoenen", "benen", "boven", "pantser", "armen", "mantel", "sieraad", "helm", "haar", "baard", "wapen", "schild"];
 
@@ -662,9 +517,9 @@ export function buildFigure(look) {
     const item = L.items[sel.id] ?? Object.values(L.items)[0];
     const o = { kleur: sel.kleur ?? L.kleur, kleur2: sel.kleur2 ?? L.kleur2, trim: sel.trim ?? "#d9b44a", patroon: sel.patroon };
     if (slot === "baard") o.kleur = look.haar?.kleur ?? LAYERS.haar.kleur;
-    if (slot === "haar" && rig.flags.helm) continue;   // onder een helm geen kapsel
+    if (slot === "helm") rig.flags.kop = sel.id;
     const voor = sel.schade > 0 ? new Set(meshes(rig.root)) : null;
-    item.build(rig, rig.M, o);
+    if (slot === "haar" && rig.flags.helm) onderHelm(rig, item, o); else item.build(rig, rig.M, o);
     if (voor) beschadig(meshes(rig.root).filter((m) => !voor.has(m)), sel.schade);
     if (slot === "pantser" && rig.flags.belt) belt(rig, true, rig.flags.armourK ?? 1);   // riem altijd buitenop
   }
@@ -791,6 +646,7 @@ export function applyPose(rig, p, dy = 0) {
   const draai = (p.draai ?? 0) * D;
   rig.torso.rotation.y = draai; rig.head.rotation.y = -draai * 0.8;
   rig.head.rotation.x = -(p.lean * 0.5 + STIJL.lean) * D;
+  if (rig.losHaar) rig.losHaar.rotation.set(-rig.head.rotation.x, -rig.head.rotation.y, 0);   // lang haar blijft langs de rug hangen
   const benen = `${p.Rl[0]} ${p.Ll[0]}`;
   if (rig.benen !== benen) { rig.benen = benen; for (const o of rig.rokken) meebewegen(rig, o); }
   rig.root.position.y = dy + (p.hop ?? 0) + (laag - vol) * rig.root.scale.y;
