@@ -3,17 +3,20 @@
 import { save } from "../../kern/opslag.js";
 import { handel, Nee } from "../../kern/handel.js";
 import { KEUZES } from "../../data/keuzes.js";
-import { gemist, metMeter, meter, bijnaam } from "../../spel/keuzes.js";
+import { alleGemist, tekstVan, metMeter, meter, bijnaam } from "../../spel/keuzes.js";
 import { menukaart, menuknoppen, knop, uitlegregel, kopje, volksmeter, volkskant, chip } from "../../ui/onderdelen.js";
 
-export function herinner(scherm, gebied, klaar) {
-  const [id] = gemist(save, gebied); if (!id) return;
+// daarna: als er niets meer te vragen is, of als je de kaart sluit (dan bijvoorbeeld de aankomst in het kamp)
+export function herinner(scherm, klaar, daarna = null) {
+  const [id] = alleGemist(save); if (!id) return daarna?.();
+  let door = false;
   const { vraag, terug, opties } = KEUZES[id];
   const kies = (optie) => {
     try { handel("kies", { keuze: id, optie }); } catch (e) { if (!(e instanceof Nee)) throw e; return L.sluit(); }
-    L.sluit(); klaar(); herinner(scherm, gebied, klaar);
+    door = true; L.sluit(); klaar(); herinner(scherm, klaar, daarna);
   };
-  const L = menukaart(scherm, "WEET JE NOG?", uitlegregel(terug), kopje(vraag),
+  const L = menukaart(scherm, "WEET JE NOG?", uitlegregel(tekstVan(save, id, terug)), kopje(tekstVan(save, id, vraag)),
     metMeter(id) && volksmeter({ stand: meter(save), naam: bijnaam(save), kansen: Object.values(opties).map((o) => o.schuif) }),
     menuknoppen(...Object.entries(opties).map(([o, { tekst, schuif, goud }], i) => knop(tekst, () => kies(o), { sub: schuif ? volkskant(schuif) : goud ? chip(`+${goud} sestertii`, "goud") : null, toets: String(i + 1) }))));
+  L.bijSluiten(() => { if (!door) daarna?.(); });
 }

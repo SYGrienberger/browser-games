@@ -15,6 +15,7 @@
 //   beloning             { goud, kist } per speler (goud: de eerste overwinning, daarna de helft; een kist elke keer)
 // Een nieuwe raid = een regel hier. Missiebord, lobby, server en beloning volgen vanzelf.
 import { MONSTERS } from "./monsters.js";
+import { BAASRAIDS } from "./raids/bazen.js";
 import { legionair, sterker } from "./missies.js";
 
 export const RAIDS = {
@@ -28,7 +29,7 @@ export const RAIDS = {
     beloning: { goud: 160, kist: "legioenskist" },
   },
   draak: {
-    naam: "Nidhögg ontwaakt", gebied: "noviomagus", level: 13, min: 2, max: 4, baan: 15,
+    naam: "Smeul ontwaakt", gebied: "noviomagus", level: 13, min: 2, max: 4, baan: 15,
     tekst: "De draak is terug, groter en bozer. Alleen met andere Bataven samen heb je een kans.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 4,
     // de draak groeit mee met het aantal spelers
@@ -36,9 +37,10 @@ export const RAIDS = {
       const D = MONSTERS.draak;
       return [sterker(D, 0.47 * n, (n - 2) * 5)];
     },
-    intro: ["De grond trilt. Uit de heide komt Nidhögg, groter dan ooit.", "Vandaag vecht niemand alleen."],
+    intro: ["De grond trilt. Uit de heide komt Smeul, groter dan ooit.", "Vandaag vecht niemand alleen."],
     beloning: { goud: 420, kist: "legioenskist" },
   },
+  ...BAASRAIDS,
 };
 
 // Het tweegevecht: twee spelers tegen elkaar, live. Je daagt iemand uit vanaf de ranglijst

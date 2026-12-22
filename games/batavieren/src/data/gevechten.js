@@ -12,6 +12,14 @@
 //   uitkomstVan(g, id = "a")    -> { klaar, gewonnen, publiek, hp, maxHp, deel } van een afgelopen gevecht
 import woud from "./gebied/woud.regels.js";
 import noviomagus from "./gebied/noviomagus.regels.js";
+import castellum from "./gebied/castellum.regels.js";
+import venen from "./gebied/venen.regels.js";
+import dorp from "./gebied/dorp.regels.js";
+import kust from "./gebied/kust.regels.js";
+import hoogland from "./gebied/hoogland.regels.js";
+import rijn from "./gebied/rijn.regels.js";
+import colonia from "./gebied/colonia.regels.js";
+import vetera from "./gebied/vetera.regels.js";
 import { MODUS_REGELS } from "./modi/regels.js";
 import { vrijStand } from "./vrijspel.js";
 import { maakStrijder, tegenStrijder, BAAN } from "../spel/regels.js";
@@ -19,7 +27,7 @@ import { vechtwaarden, heelAan } from "../spel/winkel.js";
 import { blijvend, hpVan, sterf } from "../spel/tocht.js";
 import { plaatsBij } from "./plaatsen.js";
 
-export const REGELS = { woud, noviomagus };
+export const REGELS = { woud, noviomagus, castellum, venen, dorp, kust, hoogland, rijn, colonia, vetera };
 
 // Het verste gebied waar je bent.
 export const versteGebied = (save) => Object.values(REGELS).filter((G) => G.open(save)).at(-1);
@@ -48,7 +56,7 @@ export function soortVan(gebiedId, n) {
   }
   return {
     tegen: (save) => G.tegen(save, n),
-    ploeg: (save) => ({ vijanden: [G.tegen(save, n)] }),
+    ploeg: (save) => G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] },
     baan: (save) => G.baan?.(save, n) ?? BAAN,
     // verhaal: tot en met het volgende gevecht (vanaf herhaal opnieuw); vrij spel: als het open is
     mag: (save) => opPlek(save, gebiedId, n) && G.open(save) && (n === "vrij" ? G.vrijOpen(save) : n === G.stand(save) || (n < G.stand(save) && n >= (G.herhaal ?? 0))),

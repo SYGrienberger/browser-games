@@ -124,7 +124,7 @@ Zwaard A + leer tegen hetzelfde, met een tier hoger (beter spul) of 10 levels ho
 
 ## 6. Spullen in het spel (echte motor)
 
-Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een leren basisuitrusting (leer, kap, armstukken, beenkappen); alleen dat ene slot verschilt. Winstkans tegen 4 vaste tegenstanders. Regels: duurder mag hooguit 5% zwakker zijn dan 20+ sestertii goedkoper in hetzelfde slot, en niets wint gemiddeld meer dan 62%.
+Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een leren basisuitrusting (leer, kap, armstukken, beenkappen); alleen dat ene slot verschilt. Winstkans tegen 4 vaste tegenstanders. Regels: duurder mag hooguit 5% zwakker zijn dan 20+ sestertii goedkoper in hetzelfde slot, en niets uit gebied 1 en 2 wint gemiddeld meer dan 62%. De tegenstanders dragen spullen uit gebied 1 en 2; wat later te koop is, mag per gebied 7% vaker winnen, en de wapens van een gebied winnen gemiddeld minstens 3% vaker dan die van het vorige (dicht bij de 100% telt een kleinere stap).
 
 ### Wapen
 
@@ -145,6 +145,102 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Bronzen pilum | 190 | 75% | 65% | 55% | 40% | **59%** |
 | Bronzen vleugelknots | 210 | 69% | 59% | 57% | 48% | **58%** |
 | Bronzen spatha | 230 | 75% | 71% | 61% | 41% | **62%** |
+| Zwaar pilum | 245 | 73% | 81% | 57% | 50% | **65%** |
+| Soldatendolk | 245 | 74% | 65% | 51% | 34% | **56%** |
+| Spijkerknots | 245 | 72% | 62% | 60% | 51% | **61%** |
+| Werpbijl | 245 | 73% | 67% | 63% | 39% | **61%** |
+| Legioenshasta | 260 | 75% | 84% | 56% | 51% | **66%** |
+| Legioensgladius | 260 | 77% | 69% | 58% | 44% | **62%** |
+| IJzeren knots | 260 | 72% | 62% | 62% | 52% | **62%** |
+| Pioniersbijl | 260 | 72% | 66% | 63% | 35% | **59%** |
+| Hulpspeer | 300 | 76% | 83% | 62% | 53% | **68%** |
+| Cavaleriespatha | 300 | 76% | 72% | 59% | 44% | **63%** |
+| Belegeringshamer | 300 | 74% | 69% | 68% | 54% | **66%** |
+| Legioensdolabra | 300 | 74% | 72% | 66% | 47% | **64%** |
+| Aalspeer | 360 | 75% | 84% | 62% | 54% | **68%** |
+| Rietmes | 360 | 79% | 74% | 61% | 45% | **64%** |
+| Moerasvleugel | 360 | 75% | 69% | 68% | 54% | **67%** |
+| Moerasbijltje | 360 | 75% | 73% | 69% | 47% | **66%** |
+| Veenpiek | 380 | 77% | 85% | 63% | 53% | **69%** |
+| Veenzwaard | 380 | 82% | 76% | 63% | 44% | **66%** |
+| Veenknots | 380 | 76% | 69% | 68% | 53% | **66%** |
+| Veenbijl | 380 | 75% | 72% | 67% | 48% | **65%** |
+| Moerasspriet | 435 | 80% | 86% | 69% | 56% | **72%** |
+| Moerasslagzwaard | 435 | 82% | 77% | 61% | 48% | **67%** |
+| Wortelhamer | 435 | 77% | 72% | 72% | 56% | **69%** |
+| Turfbijl | 435 | 79% | 75% | 71% | 53% | **69%** |
+| Gloeiende priem | 525 | 80% | 86% | 68% | 59% | **73%** |
+| Smidsdolk | 525 | 81% | 76% | 67% | 49% | **68%** |
+| Brandknots | 525 | 78% | 74% | 74% | 61% | **71%** |
+| Smidsbijltje | 525 | 80% | 78% | 73% | 52% | **70%** |
+| Hartwigs speer | 550 | 80% | 87% | 69% | 60% | **74%** |
+| Hartwigs zwaard | 550 | 85% | 80% | 66% | 57% | **72%** |
+| Hartwigs hamer | 550 | 80% | 76% | 79% | 65% | **75%** |
+| Hartwigs bijl | 550 | 80% | 76% | 72% | 53% | **70%** |
+| Rookspies | 635 | 85% | 87% | 74% | 63% | **77%** |
+| Brandzwaard | 635 | 86% | 81% | 64% | 57% | **72%** |
+| Aambeeldhamer | 635 | 82% | 76% | 81% | 65% | **76%** |
+| Brandbijl | 635 | 86% | 80% | 77% | 59% | **75%** |
+| Zeespies | 750 | 85% | 89% | 74% | 67% | **78%** |
+| Kromdolk | 750 | 86% | 80% | 72% | 59% | **74%** |
+| Kielhamer | 750 | 83% | 77% | 81% | 64% | **76%** |
+| Strandbijltje | 750 | 87% | 82% | 76% | 58% | **76%** |
+| Harpoen | 790 | 85% | 88% | 72% | 64% | **77%** |
+| Kustzwaard | 790 | 89% | 83% | 72% | 61% | **76%** |
+| Ankerknots | 790 | 86% | 79% | 83% | 64% | **78%** |
+| Enterbijl | 790 | 86% | 80% | 77% | 58% | **75%** |
+| Walvisspeer | 910 | 86% | 89% | 76% | 67% | **79%** |
+| Zeeroverszwaard | 910 | 89% | 87% | 71% | 61% | **77%** |
+| Scheepshamer | 910 | 88% | 82% | 85% | 68% | **81%** |
+| Scheepsbijl | 910 | 86% | 84% | 79% | 60% | **77%** |
+| Gemsspies | 1095 | 86% | 89% | 78% | 71% | **81%** |
+| Jachtmes | 1095 | 88% | 84% | 73% | 65% | **77%** |
+| Mijnwerkershamer | 1095 | 90% | 83% | 87% | 69% | **82%** |
+| IJsbijl | 1095 | 87% | 85% | 80% | 61% | **78%** |
+| Bergspeer | 1150 | 87% | 90% | 81% | 70% | **82%** |
+| Bergzwaard | 1150 | 91% | 90% | 80% | 69% | **82%** |
+| Rotsknots | 1150 | 90% | 84% | 89% | 69% | **83%** |
+| Bergbijl | 1150 | 85% | 86% | 83% | 66% | **80%** |
+| Berenspriet | 1325 | 88% | 91% | 82% | 70% | **83%** |
+| Norisch langzwaard | 1325 | 91% | 90% | 79% | 63% | **81%** |
+| Berghamer | 1325 | 92% | 86% | 88% | 72% | **84%** |
+| Dubbelbijl | 1325 | 87% | 86% | 85% | 69% | **82%** |
+| Woudspeer | 1570 | 88% | 92% | 85% | 74% | **85%** |
+| Woudseax | 1570 | 89% | 90% | 82% | 71% | **83%** |
+| Eikenknots | 1570 | 90% | 84% | 89% | 69% | **83%** |
+| Woudbijltje | 1570 | 88% | 88% | 88% | 69% | **83%** |
+| Runenframea | 1650 | 88% | 91% | 84% | 72% | **84%** |
+| Runenzwaard | 1650 | 91% | 91% | 85% | 71% | **84%** |
+| Runenknots | 1650 | 90% | 84% | 90% | 72% | **84%** |
+| Runenbijl | 1650 | 88% | 88% | 86% | 67% | **82%** |
+| Speer van Wodan | 1895 | 91% | 91% | 89% | 79% | **87%** |
+| Zwaard van Arminius | 1895 | 94% | 91% | 84% | 70% | **85%** |
+| Donderhamer | 1895 | 93% | 86% | 89% | 75% | **86%** |
+| Bijl van Donar | 1895 | 92% | 90% | 87% | 72% | **85%** |
+| Contus | 2280 | 89% | 90% | 88% | 78% | **86%** |
+| Zilveren pugio | 2280 | 92% | 91% | 89% | 74% | **86%** |
+| Zilveren vleugelknots | 2280 | 92% | 87% | 92% | 76% | **87%** |
+| Zilveren werpbijl | 2280 | 92% | 90% | 87% | 74% | **86%** |
+| Zilveren hasta | 2400 | 91% | 90% | 88% | 80% | **87%** |
+| Zilveren gladius | 2400 | 93% | 93% | 88% | 78% | **88%** |
+| Zilveren knots | 2400 | 94% | 88% | 90% | 77% | **87%** |
+| Zilveren dolabra | 2400 | 91% | 90% | 86% | 74% | **85%** |
+| Ruiterlans | 2760 | 93% | 92% | 88% | 82% | **89%** |
+| Praetoriaanse spatha | 2760 | 94% | 92% | 87% | 74% | **87%** |
+| Gladiatorenhamer | 2760 | 96% | 91% | 92% | 82% | **90%** |
+| Beulsbijl | 2760 | 93% | 90% | 88% | 79% | **87%** |
+| Pilum van Mars | 3325 | 91% | 92% | 91% | 85% | **90%** |
+| Dolk van Brutus | 3325 | 94% | 93% | 93% | 79% | **90%** |
+| Hamer van Vulcanus | 3325 | 95% | 92% | 92% | 80% | **90%** |
+| Keizersbijl | 3325 | 92% | 90% | 88% | 81% | **88%** |
+| Gouden hasta | 3500 | 93% | 93% | 90% | 83% | **90%** |
+| Gouden gladius | 3500 | 94% | 94% | 88% | 77% | **88%** |
+| Gouden knots | 3500 | 95% | 92% | 92% | 80% | **90%** |
+| Bijl van de lictor | 3500 | 92% | 90% | 88% | 80% | **87%** |
+| Legaatslancea | 4025 | 93% | 92% | 91% | 83% | **90%** |
+| Generaalsspatha | 4025 | 93% | 95% | 92% | 76% | **89%** |
+| Keizersmoker | 4025 | 95% | 93% | 92% | 81% | **90%** |
+| Labrys | 4025 | 94% | 93% | 92% | 83% | **90%** |
 
 ### Pantser
 
@@ -156,6 +252,30 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Bronzen maliën | 160 | 70% | 56% | 40% | 25% | **48%** |
 | Schubbenpantser | 210 | 68% | 57% | 45% | 21% | **48%** |
 | Bronzen lorica | 260 | 66% | 57% | 50% | 25% | **49%** |
+| Thoracomachus | 295 | 69% | 71% | 52% | 33% | **56%** |
+| Hulpmaliën | 310 | 78% | 62% | 49% | 33% | **55%** |
+| IJzeren lorica | 360 | 74% | 63% | 51% | 34% | **55%** |
+| Vilten jak | 435 | 69% | 74% | 55% | 36% | **58%** |
+| Veenmaliën | 455 | 79% | 66% | 54% | 37% | **59%** |
+| Moeraslorica | 525 | 82% | 73% | 62% | 44% | **65%** |
+| Smidsschort | 625 | 70% | 76% | 59% | 39% | **61%** |
+| Hartwigs maliën | 660 | 80% | 71% | 57% | 41% | **62%** |
+| Smidsplaten | 760 | 84% | 74% | 67% | 45% | **67%** |
+| Robbenwambuis | 900 | 72% | 78% | 64% | 39% | **63%** |
+| Schubben van de kust | 950 | 83% | 73% | 63% | 44% | **65%** |
+| Zeelorica | 1090 | 85% | 77% | 67% | 43% | **68%** |
+| Bontwambuis | 1310 | 74% | 79% | 65% | 44% | **65%** |
+| Bergmaliën | 1380 | 85% | 74% | 64% | 46% | **67%** |
+| Bergplaten | 1585 | 87% | 80% | 69% | 46% | **70%** |
+| Woudwambuis | 1880 | 77% | 83% | 69% | 47% | **69%** |
+| Runenmaliën | 1980 | 85% | 75% | 65% | 47% | **68%** |
+| Arminius' kuras | 2275 | 89% | 83% | 72% | 48% | **73%** |
+| Linothorax | 2735 | 78% | 85% | 70% | 48% | **70%** |
+| Zilveren schubben | 2880 | 87% | 77% | 70% | 49% | **71%** |
+| Praetoriaans kuras | 3310 | 89% | 82% | 75% | 50% | **74%** |
+| Gouden subarmalis | 3990 | 80% | 84% | 71% | 48% | **70%** |
+| Gouden schubben | 4200 | 89% | 80% | 72% | 50% | **72%** |
+| Musculata | 4830 | 91% | 84% | 80% | 53% | **77%** |
 
 ### Helm
 
@@ -166,6 +286,30 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Koperen helm | 90 | 65% | 59% | 38% | 26% | **47%** |
 | Wolfskop | 120 | 65% | 58% | 40% | 24% | **47%** |
 | Bronzen galea | 150 | 69% | 60% | 40% | 28% | **49%** |
+| Gevoerde kap | 175 | 69% | 63% | 39% | 30% | **50%** |
+| Hulpshelm | 180 | 69% | 61% | 39% | 30% | **50%** |
+| Legioensgalea | 210 | 72% | 63% | 44% | 31% | **52%** |
+| Mosmuts | 255 | 71% | 63% | 40% | 30% | **51%** |
+| Veenhelm | 265 | 71% | 62% | 42% | 31% | **52%** |
+| Moerasgalea | 305 | 74% | 64% | 46% | 33% | **54%** |
+| Smidskap | 365 | 71% | 66% | 46% | 32% | **54%** |
+| Hartwigs helm | 385 | 72% | 66% | 46% | 32% | **54%** |
+| Ketelhelm | 445 | 75% | 67% | 45% | 34% | **55%** |
+| Zeildoekkap | 525 | 75% | 68% | 46% | 34% | **56%** |
+| Zeehelm | 555 | 75% | 67% | 46% | 33% | **55%** |
+| Hoornhelm | 635 | 76% | 70% | 47% | 36% | **57%** |
+| Bontmuts | 765 | 74% | 70% | 48% | 34% | **56%** |
+| Berghelm | 805 | 75% | 69% | 49% | 35% | **56%** |
+| Berenkop | 925 | 76% | 75% | 50% | 38% | **60%** |
+| Berenvelkap | 1095 | 74% | 73% | 52% | 35% | **58%** |
+| Runenhelm | 1155 | 75% | 72% | 52% | 35% | **58%** |
+| Kalkriese-masker | 1330 | 78% | 76% | 52% | 37% | **61%** |
+| Linnen kap | 1595 | 75% | 74% | 54% | 36% | **60%** |
+| Zilveren ruiterhelm | 1680 | 76% | 74% | 55% | 37% | **60%** |
+| Praetoriaanse helm | 1930 | 78% | 76% | 52% | 38% | **61%** |
+| Keizerlijke vilthelm | 2330 | 78% | 75% | 53% | 39% | **61%** |
+| Gouden galea | 2450 | 78% | 75% | 54% | 39% | **61%** |
+| Generaalshelm | 2820 | 78% | 77% | 53% | 39% | **62%** |
 
 ### Armen
 
@@ -174,6 +318,30 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Blote armen | 0 | 53% | 68% | 46% | 26% | **48%** |
 | Leren armstukken | 30 | 65% | 60% | 37% | 26% | **47%** |
 | Koperen manica | 95 | 68% | 60% | 38% | 27% | **48%** |
+| Gevoerde mouwen | 125 | 66% | 60% | 37% | 26% | **47%** |
+| Leren manica | 130 | 67% | 59% | 37% | 26% | **47%** |
+| Legioensmanica | 150 | 69% | 60% | 38% | 27% | **48%** |
+| Vilten mouwen | 180 | 65% | 60% | 37% | 26% | **47%** |
+| Veenarmstukken | 190 | 68% | 60% | 38% | 26% | **48%** |
+| Veenmanica | 220 | 69% | 61% | 38% | 27% | **48%** |
+| Wollen windsels | 260 | 65% | 60% | 38% | 26% | **47%** |
+| Smidshandschoenen | 275 | 67% | 60% | 38% | 27% | **48%** |
+| Ketelarmen | 315 | 69% | 61% | 38% | 27% | **48%** |
+| Zeildoekmouwen | 375 | 65% | 60% | 38% | 26% | **47%** |
+| Schubarmen | 395 | 68% | 60% | 38% | 27% | **48%** |
+| Zeemanica | 455 | 69% | 61% | 38% | 27% | **48%** |
+| Bontmouwen | 545 | 65% | 60% | 38% | 27% | **47%** |
+| Bergarmstukken | 575 | 68% | 60% | 38% | 27% | **48%** |
+| Bergmanica | 660 | 70% | 61% | 38% | 27% | **49%** |
+| Woudmouwen | 785 | 66% | 61% | 38% | 27% | **48%** |
+| Runenarmringen | 825 | 68% | 60% | 38% | 27% | **48%** |
+| Wodans armen | 950 | 70% | 61% | 38% | 27% | **49%** |
+| Linnen manica | 1140 | 67% | 61% | 38% | 27% | **48%** |
+| Zilveren armstukken | 1200 | 69% | 61% | 38% | 27% | **48%** |
+| Gladiatorenmanica | 1380 | 70% | 61% | 38% | 27% | **49%** |
+| Keizerlijke mouwen | 1665 | 67% | 61% | 38% | 26% | **48%** |
+| Gouden armstukken | 1750 | 69% | 61% | 38% | 27% | **48%** |
+| Gouden manica | 2010 | 70% | 61% | 38% | 27% | **49%** |
 
 ### Benen
 
@@ -182,6 +350,30 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Blote schenen | 0 | 55% | 63% | 41% | 25% | **46%** |
 | Leren beenkappen | 30 | 65% | 60% | 37% | 26% | **47%** |
 | Bronzen ocreae | 100 | 67% | 59% | 37% | 34% | **49%** |
+| Gevoerde broek | 125 | 63% | 63% | 37% | 31% | **48%** |
+| Leren ocreae | 130 | 65% | 61% | 37% | 33% | **49%** |
+| Legioensocreae | 150 | 69% | 63% | 37% | 33% | **50%** |
+| Vilten beenkappen | 180 | 64% | 63% | 37% | 31% | **48%** |
+| Veenlaarzen | 190 | 66% | 61% | 37% | 32% | **49%** |
+| Moerasocreae | 220 | 69% | 63% | 37% | 35% | **51%** |
+| Wollen beenwindsels | 260 | 64% | 64% | 37% | 30% | **49%** |
+| Smidslaarzen | 275 | 67% | 61% | 37% | 34% | **50%** |
+| Ketelschenen | 315 | 69% | 63% | 37% | 36% | **51%** |
+| Zeildoekbroek | 375 | 64% | 64% | 37% | 30% | **49%** |
+| Schubbenbroek | 395 | 67% | 61% | 37% | 34% | **50%** |
+| Zeeocreae | 455 | 69% | 63% | 37% | 37% | **51%** |
+| Bontbroek | 545 | 65% | 64% | 37% | 30% | **49%** |
+| Berglaarzen | 575 | 67% | 63% | 37% | 34% | **50%** |
+| Bergocreae | 660 | 70% | 63% | 37% | 36% | **52%** |
+| Woudwindsels | 785 | 65% | 64% | 37% | 30% | **49%** |
+| Runenlaarzen | 825 | 67% | 62% | 37% | 35% | **50%** |
+| Donars schenen | 950 | 70% | 64% | 37% | 36% | **52%** |
+| Linnen broek | 1140 | 67% | 65% | 37% | 31% | **50%** |
+| Zilveren scheenplaten | 1200 | 68% | 63% | 37% | 34% | **50%** |
+| Ruiterocreae | 1380 | 70% | 65% | 37% | 36% | **52%** |
+| Keizerlijke windsels | 1665 | 67% | 65% | 37% | 31% | **50%** |
+| Gouden scheenplaten | 1750 | 69% | 63% | 37% | 34% | **51%** |
+| Generaalsocreae | 2010 | 71% | 65% | 37% | 36% | **52%** |
 
 ### Schild
 
@@ -191,6 +383,30 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Rond schild | 0 | 65% | 60% | 37% | 26% | **47%** |
 | Parma | 70 | 62% | 65% | 49% | 32% | **52%** |
 | Scutum | 120 | 70% | 70% | 53% | 38% | **58%** |
+| Ruiterparma | 175 | 71% | 66% | 45% | 37% | **55%** |
+| Hulpclipeus | 180 | 67% | 67% | 49% | 33% | **54%** |
+| Legioensscutum | 210 | 73% | 71% | 56% | 40% | **60%** |
+| Moerasbeukelaar | 255 | 72% | 70% | 47% | 37% | **56%** |
+| Veenschild | 265 | 70% | 72% | 52% | 40% | **58%** |
+| Veenscutum | 305 | 72% | 74% | 49% | 48% | **61%** |
+| Smidsbeukelaar | 365 | 75% | 71% | 48% | 43% | **59%** |
+| Hartwigs schild | 385 | 72% | 75% | 53% | 43% | **60%** |
+| Staldeurschild | 445 | 76% | 77% | 56% | 48% | **64%** |
+| Kustbeukelaar | 525 | 75% | 75% | 54% | 43% | **62%** |
+| Scheepsschild | 555 | 74% | 78% | 54% | 47% | **63%** |
+| Zeescutum | 635 | 80% | 79% | 59% | 49% | **67%** |
+| Steenbokbeukelaar | 765 | 83% | 78% | 55% | 46% | **65%** |
+| Bergschild | 805 | 74% | 76% | 56% | 48% | **63%** |
+| Bergscutum | 925 | 83% | 80% | 64% | 47% | **68%** |
+| Woudbeukelaar | 1095 | 82% | 79% | 53% | 43% | **64%** |
+| Runenschild | 1155 | 78% | 74% | 59% | 50% | **65%** |
+| Arminius' schild | 1330 | 84% | 80% | 66% | 46% | **69%** |
+| Zilveren parma | 1595 | 83% | 80% | 55% | 47% | **66%** |
+| Zilveren schild | 1680 | 81% | 79% | 63% | 50% | **68%** |
+| Praetoriaans scutum | 1930 | 83% | 80% | 67% | 48% | **69%** |
+| Gouden parma | 2330 | 83% | 81% | 57% | 51% | **68%** |
+| Gouden schild | 2450 | 84% | 80% | 63% | 50% | **69%** |
+| Keizerlijk scutum | 2820 | 84% | 80% | 68% | 50% | **70%** |
 
 ### Pantser tegen zwaard of knots
 

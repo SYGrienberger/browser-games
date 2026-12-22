@@ -67,7 +67,8 @@ Gemeten met vaste seeds, dus elke run geeft dezelfde getallen.
 | Een tier hoger | 58% – 80% | 5 |
 | 10 levels hoger | 55% – 90% | 5 |
 | Echt item: duurder tegen goedkoper (zelfde slot, ≥ 20 verschil) | hooguit 5% zwakker | 6 |
-| Echt item: gemiddelde winst | ≤ 62% | 6 |
+| Echt item: gemiddelde winst | ≤ 62% in gebied 1 en 2, daarna 7% erbij per gebied | 6 |
+| Wapens van een gebied tegenover het vorige | ≥ 3% vaker winst | 6 |
 | Echte pantserset: voordeel op geen pantser | ≥ 8% | 6 |
 | Echt metaal: voordeel tegen zwaarden − tegen knotsen | ≥ 10% | 6 |
 | Echt gewatteerd tegenover leer: beter tegen knotsen dan tegen zwaarden | ≥ 5% | 6 |

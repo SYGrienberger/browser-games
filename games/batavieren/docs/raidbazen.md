@@ -1,6 +1,6 @@
 # Raidbazen
 
-De vier raidbazen uit [VERHAAL.md](../VERHAAL.md#7-raids) staan klaar met elk vier eigen aanvallen. **Ze zitten nog niet in het spel:** geen scherm, missie of raid gebruikt ze. Dat komt als hun gebied in het verhaal wordt gebouwd.
+De vier raidbazen uit [VERHAAL.md](../VERHAAL.md#7-raids) hebben elk vier eigen aanvallen. Moerwortel, de Wadworm en Nidhögg kom je eerst in het verhaal tegen (met je makkers), daarna als raid; Magusanus is alleen een raid. Raids: `data/raids/bazen.js`, de bazen: `data/monsters/raidbazen.js`, de regels van hun aanvallen: `spel/vaardigheden/bazen.js` en gif in `spel/strijd/gif.js`.
 
 | Bestand | Rol |
 |---|---|
@@ -11,15 +11,15 @@ De vier raidbazen uit [VERHAAL.md](../VERHAAL.md#7-raids) staan klaar met elk vi
 
 `scripts/check/raidbazen.js` speelt elke aanval helemaal af.
 
-## Aansluiten
+## In het gevecht
 
-1. **Beeld:** `new Baastoneel(id, lookSpeler())` in een canvas op het podium. `begin(aanval)` als de baas aan de beurt is, `val({ soort, vaardigheid, zone, keren })` als de speler slaat; elke frame `stap(dt)` en `teken(canvas)`. Teksten in beeld staan in `roep`.
-2. **Regels** ⚖: per aanval een regel in `VAARDIGHEDEN` (`spel/vaardigheden.js`), daarna `npm run balans`. De voorstellen hieronder zijn nog niet doorgerekend.
-3. **Baas:** een regel in `MONSTERS` (`data/monsters.js`) en in `RAIDS` (`data/raids.js`).
-
-Nog te maken: het toneel toont één speler, een raid heeft er tot vier. De baas valt nog niet om als hij verslagen is. Nidhögg heeft hier een nieuw model; de missie "De draak van de Veluwe" gebruikt nog `draak` uit `spel/modellen/draak.js`.
+- De modellen staan als `lijf` in `spel/modellen.js` en gebruiken dezelfde houdingen als hier; de aanval zelf speelt `schermen/gevecht/animaties/`.
+- Bij een grote aanval wordt het hele beeld even `kern/baastoneel.js`, met de baas en wie hij raakt.
+- Sterkte: `scripts/check/gebieden.js` (verhaal) en `scripts/check/raids.js` (raids met 2, 3 en 4 spelers).
 
 ## De aanvallen
+
+De derde kolom was het ontwerp; de regels die echt gelden staan in `spel/vaardigheden/bazen.js`.
 
 ### Moerwortel (`moerwortel`)
 

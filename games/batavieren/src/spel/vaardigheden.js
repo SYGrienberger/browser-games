@@ -14,6 +14,8 @@
 //   m.herstel(doel, { hp, sta })  op adem komen (niet boven het maximum)
 //   m.vijanden(bereik?)            vijanden overeind (binnen bereik vakken)
 //   m.afstand(doel)
+//   m.gif(doel, beurten, schade, soort)   gif of brand (strijd/gif.js)
+//   m.vast(doel, cat)              zijn volgende beurt kwijt, tenzij een maat met wapensoort cat hem losmaakt
 //
 // Velden:
 //   naam, kort (optioneel: voor smalle knoppen), uitleg, icoon (ui/pixel.js), kost (uithouding), afkoel (eigen beurten)
@@ -22,15 +24,18 @@
 //   bereik(ik)    hoe ver het doelwit mag staan (standaard: het bereik van je wapen); null = geen doelwit nodig
 //   mag(m)        (optioneel) nog een voorwaarde
 //   ai(m)         (optioneel) hoe graag de AI hem kiest (gewicht; 0 = niet); standaard 2.5
-//   anim          hoe het scherm de klap laat zien: "snel", "normaal", "zwaar" of "vuur"
+//   anim          hoe het scherm de klap laat zien: "snel", "normaal", "zwaar", "vuur" of "baas"
 // Een nieuwe vaardigheid = een regel hier (en een id in de lijst van wie hem heeft).
 // Een animatie op maat kan het scherm geven via de gebeurtenis { type: "vaardigheid", id }.
 // Moves van de monnik vechten met het lijf, niet met je wapen, en worden beter met behendigheid.
+import { BAZENVAARDIGHEDEN } from "./vaardigheden/bazen.js";
+
 const LIJF = { soort: "steek", schade: [4, 7], bereik: 1, delen: { stomp: 1 }, door: 0.1, breek: 0.6, schild: 0.15, krit: 0.06, verdoof: 0.08 };
 const lenig = (ik) => 1 + 0.04 * Math.max(0, ik.beh - 4);
 const VUUR = { soort: "adem", delen: { vuur: 1 }, door: 0.3, breek: 0.5, schild: 0.5, krit: 0.04, verdoof: 0, schade: [7, 12] };
 
 export const VAARDIGHEDEN = {
+  ...BAZENVAARDIGHEDEN,                       // van de raidbazen (vaardigheden/bazen.js)
   // ---- van wapens (WAPENSOORTEN in regels.js)
   doorsteek: {
     kenmerken: ["aanval"],

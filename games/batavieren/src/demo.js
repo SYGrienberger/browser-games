@@ -1,11 +1,12 @@
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart (de wereldkaart), &gebied[=id] (de kaart van een gebied), &verhaal,
 // &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven of een missie), &hinderlaag, &pop[=pantser] (de stropop), &wond=…, &bed,
 // &les (de tips van de tutorial; anders staan die in de demo uit),
-// &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &monnik (moves), &meer,
+// &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &castellum=N (met demo=4: gevecht N in Castellum), &sterk (snel winnen), &monnik (moves), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
 // &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
 // &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
+// &ver=gebied:n (gebied 4 en verder: n gevechten gewonnen, met de spullen van daar; samen met &kamp, &gebied, &winkel, &tegen of &missie),
 // &vergeten (de keuzes van het verhaal nog niet gemaakt: het kamp vraagt ze alsnog),
 // &veel (honderden verzonnen spullen in de winkels van Noviomagus en in je tas: data/items/proef.js)
 import { XP_VOOR } from "./spel/level.js";
@@ -16,7 +17,7 @@ import { MISSIES } from "./data/missies.js";
 import { proefspullen, hangErbij } from "./data/items/proef.js";
 import { ga } from "./kern/schermen.js";
 import { save, zetSave, migreer } from "./kern/opslag.js";
-import { gemist } from "./spel/keuzes.js";
+import { alleGemist } from "./spel/keuzes.js";
 import { GEBIED } from "./data/gebieden.js";
 import { KEUZES } from "./data/keuzes.js";
 import { plaatsBij } from "./data/plaatsen.js";
@@ -33,17 +34,23 @@ if (q.has("romein") || q.has("deuk")) Object.assign(aan, { pantser: "lorica", he
 if (q.has("deuk")) Object.assign(slijt, { lorica: 12, galea: 20 });
 if (q.has("kist")) Object.assign(slijt, { leer: 11 });
 const bezit = [...Object.values(aan), ...(q.has("kist") ? ["leer", "wambuis", "kap", "seax", "knots", "parma", "mantel", "torques"] : [])];
-zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0) }, bezit, slijt }));
+// &ver=kust:3 : alle gebieden ervoor uitgespeeld, en drie gevechten in de Kust gewonnen; je hebt het spul van dat gebied
+const [verste, verN] = (q.get("ver") ?? "").split(":"), ver = verste ? Object.fromEntries(Object.values(GEBIED).filter((G) => G.verhaal && G.nr <= GEBIED[verste].nr).map((G) => [G.id, G.id === verste ? +verN || 0 : G.verhaal.length])) : {};
+zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0), castellum: +(q.get("castellum") || 0), ...ver }, bezit, slijt }));
 Object.assign(save.aan, aan);
 if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
 if (q.has("monnik")) for (const id of MOVESETS.monnik.moves) leer(save, id);   // de moves van de monnik (nog nergens te krijgen)
 if (q.has("level")) save.ervaring = XP_VOOR[+q.get("level")] ?? 0;   // ?demo&level=12: zo veel punten te verdelen
 if (q.has("sterk")) Object.assign(save, { ervaring: XP_VOOR[60], punten: { aanval: 12, kracht: 12, verdediging: 8, gezondheid: 14, behendigheid: 8, pantserdracht: 5 } });
+if (verste) {
+  const nr = GEBIED[verste].nr, e = 10 * nr - 4; Object.assign(save, { ervaring: XP_VOOR[e], punten: { aanval: 12, verdediging: 12, pantserdracht: 12, kracht: Math.min(25, nr * 2), gezondheid: Math.min(25, nr * 2), behendigheid: nr * 2 } });
+  for (const [slot, x] of [["pantser", "borst-b"], ["helm", "helm-b"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) save.aan[slot] = geef(save, `${verste}-${x}`).uid;
+}
 if (q.has("lang")) save.ch.lengte = 2;
 if (q.has("naam")) save.ch.naam = q.get("naam").slice(0, 16);
 if (q.has("goud")) save.goud = +q.get("goud") || 0;
-if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of ["woud", "noviomagus"].flatMap((g) => gemist(save, g))) save.keuzes[id] = Object.keys(KEUZES[id].opties)[0];
-save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
+if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of alleGemist(save)) save.keuzes[id] = Object.keys(KEUZES[id].opties)[0];
+save.gezien = q.has("aankomst") ? {} : { ...Object.fromEntries(Object.keys(GEBIED).map((g) => [g, true])) };
 if (q.has("veel")) {
   const r = toeval(3), veel = proefspullen(), mods = [{ id: "scherp", kracht: 2 }, { id: "vurig" }, { id: "dorst" }]; hangErbij(veel);
   while (save.inventaris.length < MAX_TAS) {
@@ -55,7 +62,7 @@ if (q.has("veel")) {
 const id = (v) => (v === "vrij" ? "vrij" : v === "overleven" ? { modus: "overleven" } : MISSIES[v] ? { modus: "missie", id: v } : +v || 0);
 const daar = (gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", nr: 3 }); return [gebied, n]; };
 const vecht = (gebied, n) => ga("gevecht", ...daar(gebied, n));
-const gebied = [q.get("kamp"), q.get("kisten"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : "noviomagus");
+const gebied = [verste, q.get("kamp"), q.get("kisten"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : q.has("castellum") ? "castellum" : "noviomagus");
 Object.assign(save.tocht, { gebied, wond: +q.get("wond") || 0, drank: 2, nr: 3, bed: q.has("bed") ? { [gebied]: true } : {} });
 if (q.has("gevallen")) zetBericht(OPGEGEVEN, { soul: 1 });
 if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
@@ -78,4 +85,6 @@ else if (q.has("kisten")) { save.kisten = ["woudkist", "woudkist", "legioenskist
 else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
 else if (q.has("kamp")) ga("kamp");
 else if (q.has("vrij")) vecht(q.get("vrij") || "noviomagus", "vrij");
+else if (q.has("castellum")) vecht("castellum", GEBIED.castellum.volgende(save) ?? 0);
+else if (verste) vecht(verste, GEBIED[verste].volgende(save) ?? 0);
 else vecht("noviomagus", GEBIED.noviomagus.volgende(save) ?? 0);

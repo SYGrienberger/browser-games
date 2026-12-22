@@ -178,6 +178,6 @@ export const STADEINDE = {
     verneder: "\"Je voet stond op mijn helm. Straks sta jij onder mijn bevel. Ik verheug me erop.\"",
   },
   oproep: "\"De opstand is voorbij. Elke Bataaf die kan vechten, dient weer voor Rome. Jij dus ook.\"",
-  ijzer: "\"Morgen vertrek je naar Castellum. Laat je spullen maar hier. Bij het leger krijg je ijzer.\"",
+  ijzer: "\"Morgen vertrek je naar Castellum. In het leger draag je ijzer. Dat mag je zelf betalen.\"",
   slot: "Het was geen uitnodiging. Het was een bevel.",
 };

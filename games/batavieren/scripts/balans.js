@@ -20,7 +20,7 @@ import { vingerafdruk, zetStempel } from "./balans/stempel.js";
 
 if (process.argv.includes("--spullen")) { spullen(); process.exit(0); }
 
-klappen(); iedereen(); gedrag(); items();
+klappen(); iedereen(); gedrag(); await items();
 const fouten = aantalFouten();
 p(fouten ? `✗ ${fouten} controle(s) mislukt` : "OK: de balans klopt binnen de grenzen.");
 

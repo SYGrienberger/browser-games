@@ -13,13 +13,13 @@
    | Regels van het gevecht (zones, graden, ren, schop, AI) | `src/spel/regels.js`, `strijd.js`, `ai.js` |
    | Het model en de spullen van gebied 1–10 | `src/spel/balans.js`, `src/data/spullen.js` |
 
-2. **Snel proberen** (schrijft niets, ±15 s):
+2. **Snel proberen** (schrijft niets, ±1 min):
 
    ```bash
    node games/batavieren/scripts/balans.js --snel
    ```
 
-3. **Volle run** (±30 s):
+3. **Volle run** (±2 min, op vier kernen):
 
    ```bash
    npm run balans
@@ -40,7 +40,7 @@
 | 3 · Tactiek | model | afwisselen verslaat steeds hetzelfde; slim verslaat alles |
 | 4 · Uithouding | model | – (overzicht) |
 | 5 · Tier en level | model | tier hoger 58–80%, 10 levels hoger 55–90%, in elk gebied |
-| 6 · Spullen in het spel | **echte motor** | duurder ≥ goedkoper − 5% (zelfde slot, ≥ 20 sestertii verschil), niets boven 62%; elke pantserset ≥ 8% beter dan niets, metaal ≥ 10% beter tegen zwaarden dan tegen knotsen, gewatteerd andersom (die pantsermeting met 4× zoveel gevechten: het zijn verschillen van verschillen) |
+| 6 · Spullen in het spel | **echte motor** | duurder ≥ goedkoper − 5% (zelfde slot, ≥ 20 sestertii verschil), niets boven 62%; elke pantserset ≥ 8% beter dan niets, de wapens van een gebied ≥ 3% beter dan die van het vorige (dicht bij de 100% krimpt die eis mee), metaal ≥ 10% beter tegen zwaarden dan tegen knotsen, gewatteerd andersom (die pantsermeting met 4× zoveel gevechten: het zijn verschillen van verschillen) |
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 

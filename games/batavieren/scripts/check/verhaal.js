@@ -3,13 +3,18 @@ import { REGELS } from "../../src/data/gevechten.js";
 import { LATER } from "../../src/data/gebied/later.js";
 import { PLEKKEN, route } from "../../src/data/kaart.js";
 import { faal } from "./hulp.js";
-import { WOUD, STAD, AANKOMST, PROLOOG, BOS, BAAS, STADEINDE, PUBLIEKSMAN } from "../../src/data/verhaal.js";
+import { WOUD, STAD, STADEINDE } from "../../src/data/verhaal.js";
 import { KEUZES } from "../../src/data/keuzes.js";
+import { LEGER, AANKOMST_LEGER, DIEF, EED } from "../../src/data/verhaal/castellum.js";
+import { MAKKERS, romein, germaan } from "../../src/data/makkers.js";
 import { VERKOPERS } from "../../src/data/winkels.js";
 import { keuzeBij, metMeter, gemist, meter, bijnaam } from "../../src/spel/keuzes.js";
 import { handel, Nee } from "../../src/spel/handelingen.js";
 import { vulAan } from "../../src/spel/winkel.js";
-import fs from "node:fs";
+import { stand } from "../stemmen.js";
+import { VERHALEN } from "../../src/data/verhaal/alle.js";
+import { verhaalRegels } from "../../src/data/verhaal/regels.js";
+import { alleTegen } from "../../src/data/gebied/sjabloon.regels.js";
 
 // elk gebied in data/gebieden.js heeft een plek op de kaart, en elke plek is bereikbaar vanaf het woud
 const ids = Object.keys(REGELS), later = LATER.map((g) => g.id);
@@ -17,27 +22,30 @@ for (const id of [...ids, ...later]) if (!PLEKKEN[id]) faal(`gebied ${id} staat 
 for (const id of Object.keys(PLEKKEN)) if (id !== "woud" && !route("woud", id).length) faal(`${id} is niet bereikbaar vanaf het woud`);
 for (const id of Object.keys(PLEKKEN)) if (![...ids, ...later].includes(id)) faal(`plek ${id} hoort bij geen gebied`);
 // elk verhaal heeft vier mensen: drie uitdagers en (als laatste) een baas, elk met een stem
-for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD]]) {
+for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD], ["castellum", LEGER]]) {
   if (lijst.length !== 4 || !lijst.at(-1).baas || lijst.slice(0, -1).some((t) => t?.baas)) faal(`het verhaal van ${naam} is geen 3 uitdagers + baas`);
   for (const t of lijst) if (t && !t.stem) faal(`${t.naam} heeft geen stem`);
 }
-// elke regel van het verhaal en van een verkoper heeft een opname (public/audio/stem), of staat in nog-inspreken.json: nieuwe tekst
-// die eerst nagelezen wordt. Die lijst moet precies kloppen, zodat je hem zo kunt inspreken.
+// de gebieden die als lijsten geschreven zijn (data/verhaal/alle.js): iedereen die praat, bestaat en heeft een stem; de
+// laatste is een baas; en elke keuze waar een scène naar verwijst, bestaat
+for (const [id, V] of Object.entries(VERHALEN)) {
+  if (!alleTegen(V.lijst.slice(-1)).every((T) => T.baas)) faal(`${id}: de laatste tegenstander is geen baas`);
+  for (const T of alleTegen(V.lijst)) if (!T.intro?.length || !(T.beloning > 0) || (!T.stem && !T.monster)) faal(`${id}: ${T.naam} mist een intro, beloning of stem`);
+  for (const r of verhaalRegels(V)) if (!r.stem) faal(`${id}: niemand kan dit zeggen: ${r.tekst}`);
+  const stap = (s) => { if (Array.isArray(s)) return s.forEach(stap); if (!s || typeof s !== "object") return;
+    if (s.kies && !KEUZES[s.kies]) faal(`${id}: keuze ${s.kies} bestaat niet`);
+    if (s.bij) for (const o of Object.keys(s.bij)) if (!KEUZES[s.kies]?.opties[o]) faal(`${id}: ${s.kies} heeft geen optie ${o}`);
+    for (const [k, o] of Object.entries(s.als ?? {})) if (k !== "waar" && KEUZES[k] && !KEUZES[k].opties[o]) faal(`${id}: ${k} heeft geen optie ${o}`);
+    Object.values(s).forEach(stap); };
+  stap(V.aankomst); stap(Object.values(V.na ?? {})); stap(V.eind);
+  for (const [k, K] of Object.entries(KEUZES)) if (K.gebied === id && !JSON.stringify([V.na, V.eind]).includes(`"kies":"${k}"`)) faal(`${id}: keuze ${k} komt in geen scène voor`);
+}
+// elke gesproken regel heeft een opname, of staat in scripts/nog-inspreken.json (scripts/stemmen.js schrijft die lijst)
 {
-  const h = (t) => { let x = 5381; for (const c of t) x = ((x * 33) ^ c.codePointAt(0)) >>> 0; return x.toString(36); };
-  const lees = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), "utf8"));
-  const heb = new Set(lees("../../src/data/stemmen.json")), wacht = new Set(lees("../nog-inspreken.json").map((r) => r.tekst));
-  const alle = (o) => (typeof o === "string" ? [o] : Object.values(o ?? {}).flatMap(alle));
-  const regels = new Set([...[PROLOOG, BOS, BAAS, AANKOMST, PUBLIEKSMAN, STADEINDE].flatMap(alle), ...[...WOUD, ...STAD].flatMap((t) => [...(t?.intro ?? []), ...(t?.na ?? [])]),
-    ...Object.values(KEUZES).flatMap((K) => Object.values(K.opties).flatMap((o) => o.na)),
-    ...Object.values(VERKOPERS).flatMap((V) => ["welkom", "niks", "gekocht", "duur", "dag"].flatMap((k) => V[k]))]);
-  for (const r of regels) {
-    const op = heb.has(h(r)) && fs.existsSync(new URL(`../../public/audio/stem/${h(r)}.mp3`, import.meta.url));
-    if (!op && !wacht.has(r)) faal(`geen opname voor "${r}" (inspreken, of in scripts/nog-inspreken.json zetten)`);
-    if (op && wacht.has(r)) faal(`"${r}" is ingesproken: haal hem uit scripts/nog-inspreken.json`);
-  }
-  for (const r of wacht) if (!regels.has(r)) faal(`scripts/nog-inspreken.json: "${r}" staat niet (meer) in het verhaal of bij een verkoper`);
-  if (wacht.size) console.log(`  nog in te spreken: ${wacht.size} regels (scripts/nog-inspreken.json)`);
+  const { regels, mist, wacht, op } = stand(), lijst = new Map(wacht.map((r) => [r.tekst, r.stem]));
+  for (const r of mist) if (!lijst.has(r.tekst)) faal(`geen opname voor "${r.tekst}" (inspreken, of: node scripts/stemmen.js)`);
+  for (const [t] of lijst) if (!regels.has(t) || op(t)) faal(`scripts/nog-inspreken.json: "${t}" ${regels.has(t) ? "is ingesproken" : "staat niet (meer) in het spel"} (node scripts/stemmen.js)`);
+  if (lijst.size) console.log(`  nog in te spreken: ${lijst.size} regels (scripts/nog-inspreken.json)`);
 }
 // de keuzes in het verhaal: na elk gevecht in het woud en na elke uitdager in de stad één. Een kant voor Germaan en
 // een voor Romein, of (een keuze die niet over je volk gaat) geen van beide
@@ -49,6 +57,16 @@ for (const [naam, lijst] of [["woud", WOUD], ["noviomagus", STAD]]) {
   for (let n = 0; n < WOUD.length; n++) if (!keuzeBij("woud", n)) faal(`geen keuze na gevecht ${n} in het woud`);
   for (let n = 0; n < STAD.length - 1; n++) if (!keuzeBij("noviomagus", n)) faal(`geen keuze na gevecht ${n} in de stad`);
   for (const o of Object.keys(KEUZES.varro.opties)) if (!STADEINDE.opVarro[o]) faal(`Varro zegt aan het eind niets over "${o}"`);
+  // Castellum: de dief (na Wulfric) en Odo (na Decimus); elke makker heeft zijn eigen regels
+  if (keuzeBij("castellum", 1) !== "dief" || keuzeBij("castellum", 2) !== "odo") faal("de keuzes in Castellum komen niet na Wulfric en Decimus");
+  for (const keuzes of [{}, { gerulf: "laten", titus: "sparen" }, { gerulf: "afmaken", titus: "doden" }]) for (const dief of ["dekken", "verraden"]) {
+    const s = vulAan({ keuzes: { ...keuzes, dief } }), D = KEUZES.dief.wie(s), R = romein(s);
+    if (!MAKKERS[germaan(s)] || (dief === "verraden") !== (germaan(s) === "ebbo")) faal("na verraad neemt Ebbo de plek van je Germaanse makker niet in");
+    if (R !== (keuzes.titus === "doden" ? "felix" : "titus") || !AANKOMST_LEGER.romein[R]) faal("je Romeinse makker klopt niet met wat je met Titus deed");
+    for (const t of [AANKOMST_LEGER.ziet, AANKOMST_LEGER.germaan, DIEF.ziet, DIEF.zegt, KEUZES.dief.vraag, KEUZES.dief.terug, KEUZES.dief.opties[dief].na]) if (!t[D]) faal(`een regel over de dief mist voor ${D}`);
+  }
+  for (const id of ["dief", "odo"]) for (const o of Object.keys(KEUZES[id].opties)) if (!(id === "dief" ? EED.slot : EED.odo)[o]) faal(`de eed zegt niets over ${id}: "${o}"`);
+  for (const o of Object.keys(KEUZES.varro.opties)) if (!AANKOMST_LEGER.varro[o]) faal(`Varro zegt in het leger niets over "${o}"`);
   const mag = (s, args) => { try { handel(s, "kies", args); return true; } catch (e) { if (e instanceof Nee) return false; throw e; } };
   const s = vulAan({ voortgang: { woud: 3, noviomagus: 0 } });
   if (gemist(s, "woud").join() !== "hrodulf,ansgar,lucius") faal("een oude save krijgt niet precies de gemiste keuzes");

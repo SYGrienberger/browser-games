@@ -95,7 +95,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       const mij = g[rechts ? "b" : "a"]; mijnLeven = mij.hp / mij.maxHp;
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w];
-        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}|${s.reeks ?? 0}|${s.zwak ?? ""}|${s.mank ?? ""}`;
+        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}|${s.reeks ?? 0}|${s.zwak ?? ""}|${s.mank ?? ""}|${s.gif?.n ?? ""}`;
         if (laatst[w] === sleutel) continue;
         const voor = laatst[w]?.split("|").map(Number);
         laatst[w] = sleutel;

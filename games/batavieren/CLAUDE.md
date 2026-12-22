@@ -19,6 +19,7 @@ Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedo
 | Spullen, stoffen, buit | `src/data/items/`, `stoffen.js`, `kisten.js` · [uitrusting.md](docs/uitrusting.md) |
 | Hoe iets eruitziet (3D) | `src/spel/figuur/`, `src/spel/modellen/` |
 | Betoveringen, vaardigheden, gevecht | `src/spel/mods.js`, `vaardigheden.js`, `strijd.js` · [gevecht.md](docs/gevecht.md) |
+| Verhaal, keuzes, kampvuur, stemmen | `src/data/verhaal/`, `keuzes/`, `kampvuur/`, `node scripts/stemmen.js` · [wereld.md](docs/wereld.md) |
 | Gebieden, bazen, missies, raids | `src/data/` · [wereld.md](docs/wereld.md) |
 | De kaart, reizen, hinderlagen, je leven, bed en drankjes | `src/data/plaatsen.js`, `kaart.js`, `hinderlaag.js`, `src/spel/tocht.js`, `reizen.js` · [tocht.md](docs/tocht.md) |
 | De tips voor een nieuwe speler | `src/data/lessen.js`, `src/kern/les.js` · [tutorial.md](docs/tutorial.md) |
