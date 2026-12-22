@@ -1,0 +1,3 @@
+.melding { font-size: 13px; color: #7ee07a; min-height: 18px; margin-top: 8px; }
+.melding.fout { color: #ff7a6a; }
+.melding:empty { display: none; }

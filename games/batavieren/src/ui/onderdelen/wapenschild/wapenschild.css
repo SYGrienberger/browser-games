@@ -1,0 +1,3 @@
+.wapenschild { width: calc(var(--knop) * 1.1); height: calc(var(--knop) * 1.1); image-rendering: pixelated; flex: none; filter: drop-shadow(0 2px 0 #0007); }
+.wapenschild.schildklein { width: 100%; height: 100%; max-width: calc(var(--knop) * 0.9); max-height: calc(var(--knop) * 0.9); }
+.wapenschild.schildgroot { width: calc(var(--knop) * 2.2); height: calc(var(--knop) * 2.2); display: block; margin: 0 auto; }

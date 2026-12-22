@@ -1,0 +1,4 @@
+.levelbalk { display: flex; align-items: center; gap: calc(var(--gat) * 0.8); }
+.levelbalk b { font: 12px var(--font-pix); color: var(--goud); white-space: nowrap; }
+.levelbalk .xpbalk { flex: 1; min-width: 40px; }
+.levelbalk small { font: 600 calc(var(--tekst) * 0.85) var(--font-tekst); color: #c9b48e; white-space: nowrap; }

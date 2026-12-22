@@ -1,0 +1,16 @@
+/* computer: ruim. Panelen nemen de helft van het beeld (geen vaste bovengrens meer), zodat er naast
+   grotere letters ook meer past: namen onder tegels, uitleg en vergelijkingen tegelijk (zie .ruim-*) */
+html:not(.app) .zijpaneel { width: 50cqw; }
+.zijpaneel { position: relative; display: flex; flex-direction: column; width: clamp(280px, 46cqw, 520px); height: 100%;
+  background: var(--paneel); border: 3px solid var(--donker); border-radius: 9px; box-shadow: inset 0 0 0 2px #e8b83033, 0 6px 16px #0009; animation: zpin 0.18s ease-out; }
+.zijpaneel.rechts { margin-left: auto; }
+@keyframes zpin { from { opacity: 0; transform: translateY(8px); } }
+.zpkop { display: flex; align-items: center; gap: var(--gat); flex: none; min-height: calc(var(--knop) * 0.86); padding: 3px 4px 3px calc(var(--gat) * 1.4);
+  background: linear-gradient(#8a1e24, #6a161b); border-bottom: 3px solid var(--donker); border-radius: 6px 6px 0 0; }
+.zpkop > b { flex: 1; min-width: 0; font: var(--pix)/1.3 var(--font-pix); color: #ffe9a8; text-shadow: 1px 1px var(--donker); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zpkop .knop { min-height: calc(var(--knop) * 0.74); min-width: calc(var(--knop) * 0.74); }
+.zpkop .knop.vierkant { width: calc(var(--knop) * 0.74); }
+.zpinhoud { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--gat) * 0.8); padding: calc(var(--gat) * 0.8); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #6e4622 #2b1b17; }
+.zpinhoud > * { flex: none; }
+.zpinhoud p, .zpinhoud .hint { margin: 0; font: calc(var(--tekst) * 0.9)/1.4 var(--font-tekst); color: #c9b48e; }
+html.staand .zijpaneel { width: 100%; margin: 0; }

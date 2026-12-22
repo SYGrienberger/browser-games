@@ -17,7 +17,7 @@
 //
 // Velden:
 //   naam, kort (optioneel: voor smalle knoppen), uitleg, icoon (ui/pixel.js), kost (uithouding), afkoel (eigen beurten)
-//   kenmerken     labels (spel/kenmerken.js), zodat uitrusting en skills er iets aan kunnen doen:
+//   kenmerken     labels (spel/kenmerken.js), zodat uitrusting en punten er iets aan kunnen doen:
 //                 bv. ["aanval", "zwaar"] wordt sterker van alles wat zware aanvallen sterker maakt
 //   bereik(ik)    hoe ver het doelwit mag staan (standaard: het bereik van je wapen); null = geen doelwit nodig
 //   mag(m)        (optioneel) nog een voorwaarde

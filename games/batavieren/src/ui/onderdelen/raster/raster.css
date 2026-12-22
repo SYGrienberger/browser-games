@@ -1,0 +1,4 @@
+.skillgrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.8); }
+.movegrid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gat) * 0.6); }
+.movegrid > * { min-width: 0; }
+.movegrid > .knop { white-space: normal; }

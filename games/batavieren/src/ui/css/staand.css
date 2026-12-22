@@ -1,0 +1,19 @@
+/* Telefoon rechtop: de balk, het beeld en alles eronder; ook de tegels van het kamp. */
+/* ==========================================================================
+   Staand (telefoon rechtop, html.staand): het beeld bovenin over de hele breedte, alles wat je
+   bedient eronder. Het podium zet --podium-h (hoogte van het beeld). Elk scherm met de vaste
+   indeling werkt zo vanzelf; het gevecht heeft zijn eigen pult (ui/pult.js).
+   ========================================================================== */
+.stage.smal { overflow: hidden; }
+/* de balk bovenin: je plek, je geld en de knoppen, los van het beeld (niets staat erover) */
+html.staand .wrap.met-balk > .ui::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(var(--balk-h, 0px) - var(--gat) / 2);
+  background: repeating-linear-gradient(0deg, #5a3a22 0 7px, #4e321d 7px 8px); border-bottom: 3px solid var(--donker); box-shadow: inset 0 -2px #a8742a55, 0 3px 10px #000a; }
+html.staand .stage { box-shadow: 0 6px 24px 4px #000c; }
+html.staand .skillgrid { grid-template-columns: 1fr; }
+/* het kaartje onder het beeld op het titelscherm */
+html.staand .titelkaart { flex-direction: column; gap: 0.5em; margin: auto 0; padding: 1em 1.2em; background: #2a1a15ee; border: 3px solid var(--donker); border-radius: 8px; box-shadow: inset 0 0 0 2px #ffffff10, 0 3px #0008;
+  font: var(--tekst)/1.4 var(--font-tekst); color: #f0dfc0; }
+html.staand .titelkaart > b { font: var(--pix)/1.3 var(--font-pix); color: #e8b830; }
+html.staand .titelkaart p { margin: 0; }
+html.staand .titelkaart .geldregel { display: flex; align-items: center; gap: 0.3em; color: #e8b830; font-weight: 700; }
+html.staand .titelkaart .tegen b { color: #e8b830; }

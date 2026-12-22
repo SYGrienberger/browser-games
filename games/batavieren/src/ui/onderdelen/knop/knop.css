@@ -1,0 +1,40 @@
+.zone.onder > .knop { flex: 0 1 auto; min-width: 0; }
+.knop { --kb: linear-gradient(#64402c, #4a2e22); display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; min-height: var(--knop); min-width: var(--knop); padding: 0 1.2em;
+  font: var(--pix)/1.25 var(--font-pix); color: var(--perkament); background: var(--kb); border: 3px solid var(--donker); border-radius: 7px;
+  box-shadow: inset 0 0 0 2px #ffffff12, inset 0 -4px #0005, 0 3px #0008; text-shadow: 1px 1px #0009; white-space: nowrap; touch-action: manipulation; }
+.knop:hover:not(:disabled) { background: var(--kb); filter: brightness(1.12); }
+.knop:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px #ffffff12, inset 0 -2px #0005, 0 1px #0008; }
+.knop:disabled { opacity: 0.45; }
+.knop.hoofd { --kb: linear-gradient(#d4444e, #a42a32); color: #fff; border-color: #3a0e10; box-shadow: inset 0 0 0 2px #ffd86a55, inset 0 -4px #0004, 0 3px #0008; }
+.knop.on { --kb: linear-gradient(#f0c040, #b8862a); background: var(--kb); color: var(--donker); text-shadow: none; }
+.knop.vierkant { padding: 0; width: var(--knop); }
+/* icoon boven de naam: gewone letters, want die blijven ook smal goed leesbaar */
+.knop.stapel { flex-direction: column; white-space: normal; gap: 3px; min-width: calc(var(--knop) * 1.15); padding: 4px 5px; font: 700 clamp(9.5px, calc(var(--tekst) * 0.8), 17px)/1.05 var(--font-tekst); }
+.knop.stapel > .px { height: calc(var(--knop) * 0.42); max-width: 80%; object-fit: contain; }
+.knop.stapel > span { align-items: center; text-align: center; }
+.zone.onder > .knop.stapel { min-width: calc(var(--knop) * 1.5); min-height: calc(var(--knop) * 1.25); padding: 5px 8px; }
+.zone.onder > .knop.stapel > .px { height: calc(var(--knop) * 0.55); }
+.zone.onder > .knop.stapel.hoofd { min-width: calc(var(--knop) * 1.8); }
+/* de grote startknop (titelscherm) */
+.zone.onder > .knop.start { min-height: calc(var(--knop) * 1.3); padding: 0 1.8em; font-size: calc(var(--pix) * 1.2); }
+.zone.onder > .knop.start > .px { height: calc(var(--knop) * 0.6); }
+.knop > .px { height: calc(var(--knop) * 0.46); width: auto; flex: none; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 #0007); }
+.knop > span { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4em; min-width: 0; }
+.knop small { font: 600 calc(var(--tekst) * 0.82)/1.1 var(--font-tekst); opacity: 0.9; text-shadow: none; max-width: 13em; overflow: hidden; text-overflow: ellipsis; }
+.knop.teduur small { color: #ffb0a0; }
+.knop.vol { width: 100%; justify-content: flex-start; }
+button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px; font: 13px var(--font-tekst); color: #e8b830; text-decoration: underline; }
+.knop.gevaar { --kb: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
+html.staand .ui > .onder > .knop { flex: 1 1 40%; }
+html.staand .ui > .onder > .knop.hoofd:not(.stapel) { flex-basis: 100%; }
+/* de kleine knoppen staand met drie naast elkaar: icoon boven de tekst */
+html.staand .ui > .onder > .knop:not(.hoofd) { flex: 1 1 28%; flex-direction: column; gap: 3px; padding: 5px 3px; min-width: 0; min-height: calc(var(--knop) * 1.1); font-size: min(var(--pix), 2.6vw); }
+html.staand .ui > .onder > .knop:not(.hoofd) > .px { height: calc(var(--knop) * 0.4); width: auto; }
+html.staand .ui > .onder > .knop:not(.hoofd) > span { align-items: center; text-align: center; }
+html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--tekst) * 0.75), 3vw); }
+html.staand .ui > .onder > .knop.stapel { flex: 1 1 22%; padding: 5px 2px; min-width: 0; min-height: calc(var(--knop) * 1.15); font: 700 min(var(--tekst), 3.1vw)/1.1 var(--font-tekst); }
+html.staand .zone.rechts > .knop.stapel, html.staand .zone.links > .knop.stapel, html.staand .staandbalk .knop.stapel { min-width: var(--knop); padding: 3px 2px; font-size: clamp(9px, 2.6vw, 11px); }
+/* er is hier iets voor je te doen (punten te verdelen) */
+.knop.tip, .railknoppen button.tip { position: relative; }
+.knop.tip::after, .railknoppen button.tip::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; background: #f2c84a; border: 2px solid #2b1b17; border-radius: 50%; animation: tipklop 1.4s infinite; }
+@keyframes tipklop { 50% { transform: scale(1.35); } }

@@ -1,0 +1,12 @@
+.geld { position: relative; display: inline-flex; align-items: center; gap: 0.55em; height: var(--knop); padding: 0 1.1em 0 0.45em;
+  background: radial-gradient(ellipse at 30% 0%, #4a3020, #24160f 70%); border: 3px solid var(--donker); border-radius: calc(var(--knop) / 2);
+  box-shadow: inset 0 0 0 2px #e8b83077, 0 3px #0008; font: calc(var(--pix) * 1.1) var(--font-pix); color: #ffe58a; text-shadow: 1px 1px #000; pointer-events: none; }
+.geld .px { height: calc(var(--knop) * 0.64); width: auto; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 #0008); }
+.geld.op { animation: geldop 0.5s; }
+.geld.af { animation: geldaf 0.5s; }
+@keyframes geldop { 40% { transform: scale(1.12); box-shadow: inset 0 0 0 2px #7ee07a, 0 0 14px #7ee07a88; } }
+@keyframes geldaf { 40% { transform: scale(0.94); box-shadow: inset 0 0 0 2px #ff6a5a, 0 3px #0008; } }
+.geld .delta { position: absolute; right: 0.6em; top: 100%; font: var(--pix) var(--font-pix); font-style: normal; color: #7ee07a; animation: op 1.2s ease-out forwards; }
+.geld.af .delta { color: #ff8a7a; }
+html.staand .zone.links > .geld { flex: none; --knop: clamp(32px, 9.5vw, 40px); padding-right: 0.7em; gap: 0.35em; }
+@media (max-width: 360px) { html.staand .zone.links > .geld { padding-right: 0.5em; } }

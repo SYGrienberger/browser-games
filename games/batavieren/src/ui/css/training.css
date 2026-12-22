@@ -1,0 +1,20 @@
+/* Training: level, stats en stappers (ui/training.js). */
+.skill { display: flex; flex-direction: column; gap: 4px; padding: calc(var(--gat) * 0.6) calc(var(--gat) * 0.8); background: #3a2620; border: 3px solid #2b1b17; border-radius: 4px; }
+.skill .skop { display: flex; align-items: center; gap: 0.5em; }
+.skill .skop b { flex: 1; font: 700 calc(var(--tekst) * 0.95)/1.2 var(--font-tekst); }
+.skill .slevel { font: 12px var(--font-pix); color: var(--goud); }
+.skill small { font: 600 calc(var(--tekst) * 0.8) var(--font-tekst); color: #c9b48e; }
+.skill .itekst { margin: 0; font: 600 calc(var(--tekst) * 0.85)/1.3 var(--font-tekst); color: #9fd99a; }
+.skilluitleg { margin: 0 0 var(--gat); color: #e4dcc6; }
+.skill .itekst.perpunt { color: #c9b48e; font-weight: 500; }
+.skill .itekst.skillmijlpaal { color: #f2c84a; }
+.skill .itekst.straks { opacity: 0.8; }
+.skill.anders { border-color: #e8b830; }
+.skill .skop > .px { flex: none; }
+.skill .skop b { min-width: 0; overflow-wrap: anywhere; }
+.skill .slevel { min-width: 1.7em; text-align: center; }
+.trainkop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.trainkop .chip.goud { color: #1e1410; background: #e8b830; }
+.zpinhoud .trainfout { color: #ff9a8a; }
+@media (max-width: 360px) { .trainknoppen .knop { padding: 0 0.5em; } .trainknoppen .knop > .px { display: none; } }
+.movegrid .knop.move { justify-content: flex-start; }

@@ -1,6 +1,6 @@
 // De houten balk bovenin voor een scherm zonder podium (karaktermaker, Meer): dezelfde
 // navigatie als op de andere schermen staand: terug, titel, je geld en het menu ☰.
-// Alleen staand zichtbaar (ui.css: .kopbalk); liggend heeft zo'n scherm zijn eigen knoppen.
+// Alleen staand zichtbaar (ui/css/pult.css: .kopbalk); liggend heeft zo'n scherm zijn eigen knoppen.
 //   pagina.prepend(kopbalk({ terug: () => ga("kamp"), titel: "UITERLIJK", sub: "Sjoerd" }))
 import { el } from "../kern/dom.js";
 import { save } from "../kern/opslag.js";

@@ -9,9 +9,13 @@
   // /api/* gaat naar de worker (exportcode en voortgang), de rest is de statische site.
   "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   // Elke speler is één Durable Object (hash van de code + de save); de ranglijst is er één voor iedereen.
+  // Vrienden, uitnodigingen en wie er online is: ook één voor iedereen (Sociaal).
   // Een raid (meerdere spelers samen, via WebSockets) is er ook één: per lobbycode.
-  "durable_objects": { "bindings": [{ "name": "SPELERS", "class_name": "Speler" }, { "name": "RANGLIJST", "class_name": "Ranglijst" }, { "name": "RAIDS", "class_name": "Raid" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Speler"] }, { "tag": "v2", "new_sqlite_classes": ["Ranglijst"] }, { "tag": "v3", "new_sqlite_classes": ["Raid"] }],
+  "durable_objects": { "bindings": [{ "name": "SPELERS", "class_name": "Speler" }, { "name": "RANGLIJST", "class_name": "Ranglijst" }, { "name": "RAIDS", "class_name": "Raid" }, { "name": "SOCIAAL", "class_name": "Sociaal" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Speler"] }, { "tag": "v2", "new_sqlite_classes": ["Ranglijst"] }, { "tag": "v3", "new_sqlite_classes": ["Raid"] }, { "tag": "v4", "new_sqlite_classes": ["Sociaal"] }],
+  // Wie de meldingen over berichten leest: vriendcodes (te vinden bij Vrienden, Erbij), met komma's ertussen.
+  // Dat is geen geheim: de server controleert altijd de exportcode die erbij hoort.
+  "vars": { "BEHEER": "" },
   "routes": [{ "pattern": "batavieren.grienberger.net", "custom_domain": true }],
   // Het spel heette eerst "arena" (arena.grienberger.net). Codes van toen staan nog in die worker;
   // via deze binding haalt de server ze één keer op en bewaart ze dan zelf (zie worker/index.js).

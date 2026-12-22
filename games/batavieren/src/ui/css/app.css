@@ -1,0 +1,28 @@
+/* Als app op een telefoon of tablet: het hele scherm. */
+/* ==========================================================================
+   Als app (telefoon of tablet, kern/app.js): het hele scherm, geen balken, niet inzoomen.
+   Het podium past precies in het scherm; ernaast een vage versie van de achtergrond.
+   ========================================================================== */
+html.app, html.app body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #000; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+html.app .top { display: none; }
+html.app #app { max-width: none; height: 100dvh; padding: 0; overflow-y: auto; }
+html.app .podium, html.app .podium:not(.met-onder) { position: fixed; inset: 0; width: auto; max-width: none; margin: 0; }
+html.app .wrap { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: #000; }
+html.app .wrap::before { content: ""; position: absolute; inset: -40px; background: var(--bg) center / cover; filter: blur(18px) brightness(0.42) saturate(0.85); }
+html.app .stage { box-shadow: 0 0 30px 8px #000c; }
+html.app .paneellaag { padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 30px max(14px, env(safe-area-inset-left)); }
+
+/* karaktermaker liggend op een telefoon: plaatje en keuzes naast elkaar, allebei in beeld */
+@media (orientation: landscape) and (max-height: 520px) {
+  .maker { grid-template-columns: 38% 1fr; gap: 8px; height: 100dvh; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left)); }
+  .maker .preview { height: auto; }
+  .maker .preview canvas { top: auto; bottom: 0; height: 92%; width: auto; aspect-ratio: 174 / 240; left: 50%; margin-left: 0; transform: translateX(-50%); }
+  .maker .preview .shadow { display: none; }
+  .maker .panel { overflow-y: auto; padding: 10px 12px 0; }
+  .stinfo small, .stinfo em { display: none; }
+}
+html.app .maker button { min-height: 42px; }
+/* de knoppen van de maker blijven altijd onderin het paneel staan */
+.maker .makeracties { position: sticky; bottom: 0; z-index: 2; margin-top: 10px; padding: 8px 0; background: #2a1a15; border-top: 2px solid #3a2620; flex-wrap: wrap; gap: 6px; }
+html.app .maker .chips button.sw { width: 42px; height: 42px; }

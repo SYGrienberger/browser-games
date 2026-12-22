@@ -1,0 +1,55 @@
+// ctx: wat een gebied (data/gebied/) of modus mag gebruiken voor zijn opening en uitslag. En je ervaring.
+import { ervaringregel } from "../../ui/onderdelen.js";
+import { esc, wait } from "../../kern/dom.js";
+import { save } from "../../kern/opslag.js";
+import { figuur, naarPose, loop_ } from "../../kern/podium.js";
+import { uitslagpaneel, levelBalk } from "../../ui/onderdelen.js";
+import { vakX } from "./opzet.js";
+import * as S from "../../kern/geluid.js";
+
+export function maakVerhaal(B) {
+  const ctx = {
+    save, gebied: B.G, n: B.n, T: B.T, g: B.g, F: B.F, V: B.V, stage: B.stage, vakX, plek: B.plek, overslaan: B.overslaan, verbinding: B.vooraf?.verbinding ?? null,
+    wacht: wait, loop: loop_, naarPose, vonken: B.vonken, confetti: B.confetti, roep: B.roep,
+    figuur: (look, x, yaw) => { const f = figuur(B.wereld, look, x, yaw); B.figs.push(f); return f; },
+    wereld: B.wereld, breed: B.BREED,
+    // de HUD wegschuiven voor een stukje verhaal (met een knop om het over te slaan), en weer terug
+    verberg() { B.stage.classList.add("verborgen"); B.stage.append(B.overslaan); },
+    toon() { B.V.weg(); B.stage.classList.remove("verborgen"); B.overslaan.remove(); },
+    groot: B.groot,
+    async aankondiging(titel, sub, ms, feest = 20, grootte = "") {
+      ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`, grootte); B.confetti(feest);
+      await wait(ms); ctx.groot("");
+    },
+    // de standaard opening: beiden lopen het beeld in, de verteller leest de intro van de tegenstander
+    async standaardIntro() {
+      ctx.verberg();
+      const binnen = Promise.all(Object.keys(B.F).map((id) => wait(B.g.s[id].team === "a" ? 0 : 900).then(() => loop_(B.F[id], B.plek(id), B.g.s[id].team === "a" ? 1300 : 1500))));
+      for (const r of B.T.intro ?? []) await B.V.zeg(r);
+      await binnen; for (const id of Object.keys(B.F)) B.F[id].x = B.plek(id);
+      ctx.toon();
+      await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
+    },
+    // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]
+    // (ui/onderdelen.js: uitslagpaneel; staand staan de knoppen in het pult)
+    uitslag({ titel, sub, feest = 0, knoppen = [] }) {
+      if (feest) B.confetti(feest);
+      // sneltoetsen: Enter voor de hoofdknop, K naar de kaart, H naar het kamp, de rest 1, 2, 3 …
+      let nr = 0;
+      const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
+      const kn = knoppen.filter(Boolean);
+      uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: B.xpBalkje, vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
+      B.H.uitslag(kn);
+      if (B.xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
+      B.xpBalkje = null;
+    },
+  };
+  // de ervaring die je kreeg en de balk naar je volgende level (een level erbij: goud, met een punt).
+  // Hij komt in beeld met de uitslag (ctx.uitslag), onder de knoppen, zodat hij niet over de verteller valt.
+  B.xpBalkje = null;
+  function toonXp({ xp, van, naar }) {
+    if (!xp) return;
+    B.xpBalkje = ervaringregel({ xp, level: naar, erbij: naar - van }, levelBalk(save));
+  }
+  Object.assign(B, { ctx, toonXp });
+}

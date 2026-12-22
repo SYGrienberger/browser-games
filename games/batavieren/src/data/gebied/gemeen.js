@@ -2,6 +2,7 @@
 // regels die een tegenstander zegt nadat je hem voor het eerst verslaat, en het vrije spel.
 import { vrijTegen } from "../vrijspel.js";
 import { bewaar } from "../../kern/opslag.js";
+import { erbijTekst, kistKnop } from "./kistregel.js";
 import { ga } from "../../kern/schermen.js";
 
 // Het kaartpaneel: verhaalgevechten (0 … lijst.length-1) en daaronder vrij spel.
@@ -42,14 +43,15 @@ export async function vrijIntro(ctx) {
 // (de beloning zelf: G.verwerk, zie gebied/beloning.js)
 export function vrijUitslag(ctx, gewonnen) {
   const { save, gebied: G } = ctx;
-  const { buit, bonus, stand } = G.verwerk(save, "vrij", ctx.uit);
+  const r = G.verwerk(save, "vrij", ctx.uit), { buit, bonus, stand } = r;
   bewaar();
   ctx.uitslag({
     titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN",
-    sub: gewonnen ? `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}` : "+3 sestertii. De volgende is misschien makkelijker.",
+    sub: gewonnen ? `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}` : "+3 sestertii. De volgende is misschien makkelijker.",
     feest: gewonnen ? 40 : 0,
     knoppen: [
       ["⚔ Volgende tegenstander", () => ga("gevecht", G.id, "vrij"), true],
+      kistKnop(r, G.id),
       ["⛺ Naar het kamp", () => ga("kamp", G.id)],
       ["🗺 Naar de kaart", () => ga("reis")],
     ],

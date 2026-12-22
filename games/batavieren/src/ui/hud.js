@@ -7,149 +7,87 @@
 // Links rennen en lopen, rechts AANVAL (klapt snel/normaal/zwaar open, met daaronder je
 // vaardigheden) en OVERIG (schop/verdedig/uitdagen/rust). Vaardigheden komen uit de opties van de
 // motor (o[id].vaardigheid), dus een nieuwe vaardigheid staat er vanzelf.
+// De losse stukken staan in ui/hud/: tekens, mikken, keuzes. Het pult (ui/pult.js) gebruikt die ook.
+import { vlak, kosten, harten, amfora, bliksems, zetGetal, staat } from "./hud/tekens.js";
+import { vulMet, opmaak, el } from "../kern/dom.js";
+import { px } from "./pixel.js";
+import { drukknop, weegmeter } from "./onderdelen.js";
+import { TOETS, SNELHEID, vaardigheden, samenDoen, samenTekst, OVERIG, loopZet, LOOPTITEL } from "./hud/keuzes.js";
+import { mikRij } from "./hud/mikken.js";
+import { doelRij } from "./hud/doelrij.js";
+import { AANVALLEN } from "../spel/regels.js";
+export { harten, bliksems, amfora, kosten, staat, zetGetal } from "./hud/tekens.js";
+export { mikRij } from "./hud/mikken.js";
+export { OVERIG, SAMENDOEN, samenDoen, samenTekst, SNELHEID, vaardigheden } from "./hud/keuzes.js";
 
-import { AANVALLEN, ZONES } from "../spel/regels.js";
-import { px, ICON, AMFORA } from "./pixel.js";
-import { toonToets } from "../kern/toetsen.js";
-
-// de toetsen van het gevecht (schermen/gevecht.js: TOETSEN), klein op de knoppen (alleen te zien op een computer)
-const TOETS = { renterug: "Q", terug: "A", vooruit: "D", renvooruit: "E", snel: "1", normaal: "2", zwaar: "3", schop: "F", verdedig: "S", uitdagen: "W", rust: "R" };
-
-const LEEG = { R: "#4a2e28", r: "#2f1e1a", W: "#6a4a40" };
-const HALF = ICON.hart.map((r) => [...r].map((c, x) => (x >= 5 && "RrW".includes(c) ? { R: "E", r: "e", W: "E" }[c] : c)).join(""));
-function hart(v, k) { return v >= 0.75 ? px("hart", k) : v >= 0.25 ? px("hart", k, { rows: HALF }) : px("hart", k, { map: LEEG }); }
-// Een icoon per 10 punten, maar nooit meer dan 10 (sterke strijders): dan is elk icoon meer waard.
-const MAXIKOON = 10;
-const verdeel = (max) => { const n = Math.min(MAXIKOON, Math.ceil(max / 10)); return [n, max / n]; };
-export const harten = (hp, max, k) => { const [n, per] = verdeel(max); return Array.from({ length: n }, (_, i) => hart((hp - i * per) / per, k)).join(""); };
-export const bliksems = (sta, max, k) => { const [n, per] = verdeel(max); return Array.from({ length: n }, (_, i) => px("bliksem", k, sta - i * per >= per / 2 ? {} : { map: { Y: "#5a4a2a" }, cls: "dof" })).join(""); };
-export function amfora(level, k) {
-  const top = 3, bodem = AMFORA.length - 2, grens = Math.round(bodem - (bodem - top) * Math.max(0, Math.min(1, level)));
-  const rows = AMFORA.map((r, y) => r.replace(/L/g, y >= grens ? (y === grens ? "H" : "L") : "D"));
-  return px("", k, { rows, map: { L: "#c8323a", H: "#ff8a7a", D: "#3a2420", w: "#c9b48e" } });
-}
-export const kosten = (n, k = 0.8) => Array.from({ length: n }, () => px("bliksem", k)).join("");
-
-// Woede (een ster per misser, zie FOCUS in spel/strijd.js), COMBO (drie keer raak: je volgende aanval
-// telt als zwaar) en OPEN (hij miste: raak hem nu).
-export function staat(s, hout) {
-  const f = s.focus ?? 0, o = hout ? ' class="o"' : "";
-  return (f ? `<span class="focus" title="Woede: +${f * 8}% trefkans en meer kans op kritiek bij je volgende klap">${Array.from({ length: f }, () => px("ster", 0.8)).join("")}<b${o}>WOEDE</b></span>` : "")
-    + ((s.reeks ?? 0) >= 3 ? `<span class="combo" title="Drie keer raak: je volgende aanval telt als een zware klap"><b${o}>COMBO</b></span>` : (s.reeks ?? 0) > 0 ? `<span class="reeks" title="Treffers op rij (bij 3: combo)"><b${o}>${s.reeks}×</b></span>` : "")
-    + (s.open ? `<span class="open" title="Open na een misser: makkelijker en harder te raken"><b${o}>OPEN</b></span>` : "")
-    + (s.zwak != null ? `<span class="open" title="In de armen geraakt: zijn volgende aanval doet minder schade"><b${o}>ZWAK</b></span>` : "")
-    + (s.mank != null ? `<span class="open" title="In de benen geraakt: kan niet rennen en is makkelijker te raken"><b${o}>MANK</b></span>` : "");
-}
-// Waar je op mikt: een rij met de zones (kies({ mik })); de gekozen staat aan. Onder elke zone hoeveel
-// zijn pantser daar tegenhoudt van jouw wapen ("bloot" als er een gat zit), en eronder in één regel
-// wat de gekozen plek doet. zet(zone, dekking) met dekking uit opties() (strijd.js).
-const BLOOT = 10;
-export function mikRij(kies, cls = "mik") {
-  const rij = el("div", cls), uitleg = el("div", "mikuitleg"), blok = el("div", "mikblok");
-  blok.append(rij, uitleg);
-  const knoppen = Object.entries(ZONES).map(([id, Z]) => { const b = el("button", "mikz", `<b>${Z.naam.toUpperCase()}</b><small></small>`); b.dataset.zone = id;
-    b.title = `Mik op ${Z.naam.toLowerCase()}: ${Z.effect}${Z.mik ? `, ${Z.mik > 0 ? "+" : ""}${Math.round(Z.mik * 100)}% raak` : ""}${Z.maal !== 1 ? `, ×${Z.maal} schade` : ""} (toets Z wisselt)`;
-    b.onclick = (e) => { e.stopPropagation(); kies({ mik: id }); }; return b; });
-  rij.append(...knoppen);
-  return {
-    rij: blok,
-    zet(zone, dekking = null) {
-      for (const b of knoppen) {
-        const id = b.dataset.zone, d = dekking?.[id], bloot = d != null && d < BLOOT;
-        b.classList.toggle("aan", id === zone); b.classList.toggle("bloot", bloot);
-        b.querySelector("small").textContent = d == null ? "" : bloot ? "bloot" : `${d}%`;
-      }
-      const Z = ZONES[zone], d = dekking?.[zone];
-      uitleg.textContent = Z ? `${Z.naam}: ${Z.effect}${d == null ? "" : d < BLOOT ? " · geen pantser" : ` · pantser houdt ${d}% tegen`}` : "";
-    },
-  };
-}
-
-// ---------------------------------------------------------------- HUD + knoppen
-const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-export const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)} als niemand je raakt`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
-export const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
-// De vaardigheden in de opties van de motor, in volgorde: [[id, o], …]
-export const vaardigheden = (o) => Object.entries(o ?? {}).filter(([, x]) => x.vaardigheid);
-
-export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null }) {
-  const laag = el("div", `spelhud t-${thema}`);
+export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null, rechts = false }) {
+  const laag = vlak(`spelhud t-${thema}`);
   stage.append(laag);
   // waar de knoppen komen: op het podium, of in een eigen laag in de balk eronder
-  const kl = knoplaag ? el("div", `spelhud t-${thema} knoplaag`) : laag;
+  const kl = knoplaag ? vlak(`spelhud t-${thema} knoplaag`) : laag;
   if (knoplaag) knoplaag.append(kl);
   const hout = thema === "hout";
 
   // per kant: portret (hout) of vaandel met amfora
   const kant = (w) => {
-    const h = el("div", `zij ${w} ${hout ? "plank" : "vaandel"}`);
-    h.innerHTML = hout
+    const h = vlak(`zij ${w} ${hout ? "plank" : "vaandel"}`);
+    vulMet(h, opmaak(hout
       ? `<div class="kader"><canvas class="portret"></canvas></div><div class="info"><div class="naam o"></div><div class="rij hp"><span class="tekens"></span><b class="nr o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div><div class="rij staat"></div></div>`
-      : `<div class="naam o"></div><div class="vrij"><div class="kruik"></div><div class="info"><div class="rij hp"><span class="tekens">${px("hart", 1)}</span><b class="nr dik o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div><div class="rij staat"></div></div></div>`;
+      : `<div class="naam o"></div><div class="vrij"><div class="kruik"></div><div class="info"><div class="rij hp"><span class="tekens">${px("hart", 1)}</span><b class="nr dik o"></b></div><div class="rij sta"><span class="tekens"></span><b class="nr o"></b></div><div class="rij staat"></div></div></div>`));
     laag.append(h); return h;
   };
   const Z = { a: kant("a"), b: kant("b") };
-  const pub = el("div", `pub ${hout ? "plank" : ""}`, hout
-    ? `<small class="o">${publiekNaam}</small><div class="schaal">${px("duim", 1.1, { style: "transform:rotate(180deg)", map: { S: "#d8846a" } })}<div class="balk"><i></i></div>${px("duim", 1.1)}</div>`
+  const pub = vlak(`pub ${hout ? "plank" : ""}`, hout
+    ? `<small class="o">${publiekNaam}</small><div class="schaal">${px("duim", 1.1, { style: "transform:rotate(180deg)", map: { S: "#d8846a" } })}${px("duim", 1.1)}</div>`
     : `<span class="o">${publiekNaam}</span><div class="gezichten">${px("boos", 1.4)}${px("boos", 1.4, { map: { R: "#e87a3a" } })}${px("stil", 1.4)}${px("blij", 1.4, { map: { Y: "#9ccf5a" } })}${px("blij", 1.4)}</div>`);
+  const gunst = weegmeter({ klas: "balk" });
+  if (hout) pub.querySelector(".schaal .px").after(gunst.el);
   laag.append(pub);
 
   // knoppen
-  const knop = (cls, html, id) => { const b = el("button", `kn ${cls}`, html); b.dataset.id = id ?? ""; kl.append(b); return b; };
+  const knop = (cls, html, id) => { const b = drukknop({ klas: `kn ${cls}`, label: TOETS[id] }, opmaak(html)); b.dataset.id = id ?? ""; kl.append(b); return b; };
   const pijl = (flip) => px("links", 2.2, { flip, map: hout ? {} : { W: "#c8323a" } });
+  // een loopknop op zijn plek: het pijltje en de toets horen bij de plek, de zet bij de kant waar je staat
+  const loop = (cls, plek, flip, dubbel) => {
+    const b = knop(`loop ${cls}`, `${dubbel ? `<span class="dubbel">${pijl(flip)}${pijl(flip)}</span>` : pijl(flip)}<span${hout ? ' class="o"' : ""}>${dubbel ? "REN" : "LOOP"}</span>`, plek), zet = loopZet(plek, rechts);
+    b.title = `${LOOPTITEL[zet]} (${TOETS[plek]}${{ terug: " of ←", vooruit: " of →" }[plek] ?? ""})`;
+    b.onclick = () => magKiezen && opties[zet]?.mag && kies(zet);
+    return [zet, b];
+  };
+  let open = null, magKiezen = false, opties = {};
   const K = {
-    renterug: knop("loop ren rl", `<span class="dubbel">${pijl(false)}${pijl(false)}</span>`, "renterug"),
-    terug: knop("loop l", pijl(false), "terug"),
-    vooruit: knop("loop r", pijl(true), "vooruit"),
-    renvooruit: knop("loop ren rr", `<span class="dubbel">${pijl(true)}${pijl(true)}</span>`, "renvooruit"),
+    ...Object.fromEntries([loop("ren rl", "renterug", false, true), loop("l", "terug", false), loop("r", "vooruit", true), loop("ren rr", "renvooruit", true, true)]),
     overig: knop("meer", `${px("meer", 2.2, { map: hout ? {} : { W: "#c8323a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
     aanval: knop("aanval", `${px("vuist", 2.2)}<span class="o">AANVAL</span>`),
   };
-  const lijst = (naam) => { const l = el("div", `lijst lijst-${naam} ${hout ? "" : "rol"}`); kl.append(l); return l; };
+  const lijst = (naam) => { const l = vlak(`lijst lijst-${naam} ${hout ? "" : "rol"}`); kl.append(l); return l; };
   const L = { aanval: lijst("aanval"), overig: lijst("overig") };
-  let open = null, magKiezen = false, opties = {};
   const toon = (m) => { open = open === m ? null : m; for (const k of ["aanval", "overig"]) { L[k].classList.toggle("open", open === k); K[k].classList.toggle("on", open === k); } };
   K.aanval.onclick = () => magKiezen && toon("aanval");
   K.overig.onclick = () => magKiezen && toon("overig");
-  K.terug.onclick = () => magKiezen && opties.terug?.mag && kies("terug");
-  K.vooruit.onclick = () => magKiezen && opties.vooruit?.mag && kies("vooruit");
-  K.renterug.onclick = () => magKiezen && opties.renterug?.mag && kies("renterug");
-  K.renvooruit.onclick = () => magKiezen && opties.renvooruit?.mag && kies("renvooruit");
-  K.renterug.title = "Rennen (Q): tot 3 vakken terug"; K.renvooruit.title = "Rennen (E): tot 3 vakken vooruit";
-  K.terug.title = "Een stap terug (A of ←)"; K.vooruit.title = "Een stap vooruit (D of →)";
-  for (const k of ["renterug", "terug", "vooruit", "renvooruit"]) toonToets(K[k], TOETS[k]);
 
-  function regel(id, naam, icoon, rechts, o) {
-    const b = el("button", `optie${o.mag ? "" : " uit"}`, `${icoon}<b${hout ? ' class="o"' : ""}>${naam}</b><span${hout ? ' class="o"' : ""}>${o.mag ? rechts : o.waarom ?? ""}</span>`);
-    b.disabled = !o.mag;
-    b.onclick = () => { if (!magKiezen || !o.mag) return; toon(null); kies(id); };
-    if (TOETS[id]) { toonToets(b, TOETS[id]); b.title ||= `Toets ${TOETS[id]}`; }
-    return b;
+  // naam is gewone tekst (er kan een naam van een speler in staan); icoon en rechts zijn opmaak (px)
+  function regel(id, naam, icoon, rechts, o, { vaardig = false, uitleg = "", toets = TOETS[id] } = {}) {
+    const o_ = { className: hout ? "o" : "" };
+    return drukknop({ klas: `optie${o.mag ? "" : " uit"}${vaardig ? " vaardig" : ""}`, uit: !o.mag, label: toets, titel: uitleg && toets ? `${uitleg} (toets ${toets})` : uitleg || (toets ? `Toets ${toets}` : ""),
+      onclick: () => { if (!magKiezen || !o.mag) return; toon(null); kies(id); } },
+      opmaak(icoon), el("b", o_, naam), el("span", o_, opmaak(o.mag ? rechts : o.waarom ?? "")));
   }
-  const M = mikRij(kies);
+  const M = mikRij(kies), D = doelRij(kies);
   function vulLijsten() {
-    M.zet(opties.mik, opties.dekking);
-    L.aanval.replaceChildren(M.rij, ...Object.entries(AANVALLEN).map(([id, A]) =>
+    M.zet(opties.mik, opties.dekking); D.zet(opties.doelen);
+    vulMet(L.aanval, D.rij, M.rij, Object.entries(AANVALLEN).map(([id, A]) =>
       regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
-      ...vaardigheden(opties).map(([id, o], i) => {
-        const b = regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o);
-        b.classList.add("vaardig"); b.title = `${o.uitleg ?? ""} (toets ${4 + i})`; if (i < 6) toonToets(b, String(4 + i)); return b;
-      }));
-    L.overig.replaceChildren(...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
+      vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })));
+    vulMet(L.overig, samenDoen(opties).map(([id, naam, icoon]) => regel(id, samenTekst(id, naam, opties[id]), px(icoon, 1.1), id === "help" ? "staat weer op" : "vangt zijn klap", opties[id], { vaardig: true })),
+      ...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }
 
-  // het getal (44/60) met een korte flits als het verandert: rood omlaag, groen omhoog
-  function zetGetal(e, nu, max, voor) {
-    e.innerHTML = `${nu}<small>/${max}</small>`;
-    e.classList.toggle("laag", nu <= max * 0.25);
-    if (voor == null || voor === nu) return;
-    e.classList.remove("min", "plus"); void e.offsetWidth; e.classList.add(nu < voor ? "min" : "plus");
-  }
   let laatst = {};
   laag.classList.add("wacht"); kl.classList.add("wacht");
   return {
     laag,
-    // portretten: een canvas per kant dat main.js vult
+    // portretten: een canvas per kant dat het gevecht vult
     portret: (w) => Z[w].querySelector("canvas.portret"),
     bij(g) {
       for (const w of ["a", "b"]) {
@@ -160,17 +98,16 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
         laatst[w] = sleutel;
         z.querySelector(".naam").textContent = s.naam.toUpperCase();
         // hout: een hartje per 10 leven; vaandel: de amfora loopt leeg
-        if (hout) z.querySelector(".hp .tekens").innerHTML = harten(s.hp, s.maxHp, 1.2);
-        else z.querySelector(".kruik").innerHTML = amfora(s.hp / s.maxHp, 2);
-        z.querySelector(".sta .tekens").innerHTML = bliksems(s.sta, s.maxSta, hout ? 0.9 : 0.8);
+        if (hout) vulMet(z.querySelector(".hp .tekens"), opmaak(harten(s.hp, s.maxHp, 1.2)));
+        else vulMet(z.querySelector(".kruik"), opmaak(amfora(s.hp / s.maxHp, 2)));
+        vulMet(z.querySelector(".sta .tekens"), opmaak(bliksems(s.sta, s.maxSta, hout ? 0.9 : 0.8)));
         zetGetal(z.querySelector(".hp .nr"), s.hp, s.maxHp, voor?.[1]);
         zetGetal(z.querySelector(".sta .nr"), s.sta, s.maxSta, voor?.[3]);
-        z.querySelector(".staat").innerHTML = staat(s, hout);
+        vulMet(z.querySelector(".staat"), opmaak(staat(s, hout)));
       }
       const p = g.publiek;
       if (hout) {
-        const m = pub.querySelector(".balk i");
-        Object.assign(m.style, p >= 0 ? { left: "50%", right: `${50 - p / 2}%`, background: "" } : { right: "50%", left: `${50 + p / 2}%`, background: "#d8454a" });
+        gunst.zet(p);
       } else {
         const i = Math.max(0, Math.min(4, Math.round((p + 100) / 50)));
         pub.querySelectorAll(".gezichten .px").forEach((f, j) => f.classList.toggle("aan", j === i));
@@ -184,6 +121,8 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       if (o) vulLijsten();
       for (const k of ["terug", "vooruit", "renterug", "renvooruit"]) K[k].disabled = !aan || !o?.[k]?.mag;
       K.aanval.disabled = K.overig.disabled = !aan;
+      // er ligt iemand neer die je kunt helpen: laat zien waar dat zit
+      K.overig.classList.toggle("roept", !!aan && !!o?.help?.mag);
     },
     sluit: () => toon(null),
     // na afloop: de besturing weg (de knoppen van de uitslag staan in het uitslagpaneel op het podium)

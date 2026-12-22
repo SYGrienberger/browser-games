@@ -1,0 +1,64 @@
+// Keurt de wereld: monsters en bazen, gebieden met hun winkels, missies en raids.
+import fs from "node:fs";
+import { ITEM, ITEMS } from "../../src/data/items.js";
+import { WAPENS } from "../../src/spel/regels.js";
+import { KISTEN } from "../../src/data/kisten.js";
+import { MODELLEN } from "../../src/spel/modellen.js";
+import { BREINEN } from "../../src/spel/ai.js";
+import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
+import { PLEKKEN } from "../../src/data/kaart.js";
+import { REGELS } from "../../src/data/gevechten.js";
+import { WINKELS, VERKOPERS, REGELS as VERKOOPREGELS } from "../../src/data/winkels.js";
+import { MONSTERS } from "../../src/data/monsters.js";
+import { MISSIES } from "../../src/data/missies.js";
+import { RAIDS } from "../../src/data/raids.js";
+
+const lees = (p) => fs.readFileSync(new URL(p, import.meta.url), "utf8");
+const bestaat = (p) => fs.existsSync(new URL(p, import.meta.url));
+
+export function keurMonsters(fout) {
+  for (const [id, M] of Object.entries(MONSTERS)) {
+    if (!MODELLEN[M.monster]) fout(`monster ${id}: model "${M.monster}" bestaat niet (spel/modellen.js)`);
+    if (M.brein && !BREINEN[M.brein]) fout(`monster ${id}: brein "${M.brein}" bestaat niet (spel/ai.js)`);
+    for (const v of M.vaardigheden ?? []) if (!VAARDIGHEDEN[v]) fout(`monster ${id}: vaardigheid "${v}" bestaat niet (spel/vaardigheden.js)`);
+    for (const f of M.fases ?? []) { if (!(f.onder > 0 && f.onder < 1) || !f.naam) fout(`monster ${id}: een fase heeft onder (0..1) en een naam nodig`); if (f.brein && !BREINEN[f.brein]) fout(`monster ${id}: brein "${f.brein}" van een fase bestaat niet`); }
+    if (!M.intro?.length) fout(`monster ${id} heeft geen intro`);
+  }
+}
+
+export function keurGebieden(fout) {
+  const beeld = lees("../../src/data/gebieden.js"), nrs = new Map();
+  for (const [id, P] of Object.entries(PLEKKEN)) {
+    if (nrs.has(P.gebied)) fout(`gebied ${id} en ${nrs.get(P.gebied)} hebben allebei nummer ${P.gebied} (data/kaart.js)`); nrs.set(P.gebied, id);
+    if (!P.later && !REGELS[id]) fout(`gebied ${id} staat open op de kaart, maar mist in REGELS (data/gevechten.js). Nog niet klaar? Zet later: true`);
+    if (P.later && REGELS[id]) fout(`gebied ${id} is speelbaar, maar staat op de kaart nog op later: true`);
+  }
+  for (const [id, G] of Object.entries(REGELS)) {
+    const waar = `gebied ${id} (data/gebied/${id}.regels.js)`;
+    if (G.id !== id) fout(`${waar}: het id is "${G.id}"`);
+    if (!PLEKKEN[id]) { fout(`${waar} staat niet op de kaart (data/kaart.js)`); continue; }
+    if (G.nr !== PLEKKEN[id].gebied) fout(`${waar}: nr is ${G.nr}, op de kaart is het gebied ${PLEKKEN[id].gebied}`);
+    for (const f of ["stand", "open", "klaar", "vrijOpen", "tegen", "volgende", "verwerk"]) if (typeof G[f] !== "function") fout(`${waar} mist ${f}()`);
+    if (!G.vrij?.namen?.voor?.length || !G.vrij.namen.achter?.length) fout(`${waar} mist vrij.namen { voor, achter }`);
+    for (const w of G.vrij?.wapens ?? []) if (!WAPENS[w]) fout(`${waar}: vrij.wapens: "${w}" staat niet in WAPENS`);
+    if (!G.vrij?.wapens?.length) fout(`${waar} mist vrij.wapens`);
+    if (!bestaat(`../../src/data/gebied/${id}.js`) || !beeld.includes(`gebied/${id}.js`)) fout(`gebied ${id} mist zijn beeld: maak data/gebied/${id}.js en zet het in GEBIEDEN (data/gebieden.js)`);
+    if (!WINKELS[id]) fout(`gebied ${id} heeft geen winkels (data/winkels.js)`);
+    for (const [w, K] of Object.entries(WINKELS[id] ?? {})) {
+      if (K.dicht) continue;
+      if (!VERKOPERS[K.verkoper]) fout(`winkel ${id}:${w}: verkoper "${K.verkoper}" bestaat niet`);
+      if (K.bg && !bestaat(`../../public${K.bg}`)) fout(`winkel ${id}:${w}: ${K.bg} ontbreekt in public/`);
+      if (ITEMS.filter((i) => i.winkel === K.soort && i.waar.includes(id) && i.prijs > 0).length < 5) fout(`winkel ${id}:${w} heeft minder dan 5 dingen te koop (waar: ["${id}"] op items)`);
+    }
+  }
+  for (const [id, V] of Object.entries(VERKOPERS)) for (const r of VERKOOPREGELS) if (!V[r]?.length) fout(`verkoper ${id} heeft geen regels voor "${r}"`);
+}
+
+export function keurMissies(fout) {
+  for (const [soort, lijst] of [["missie", MISSIES], ["raid", RAIDS]]) for (const [id, M] of Object.entries(lijst)) {
+    if (!REGELS[M.gebied]) fout(`${soort} ${id}: gebied "${M.gebied}" is niet speelbaar`);
+    const B = M.beloning ?? {};
+    if (B.item && !ITEM[B.item.basis]) fout(`${soort} ${id}: beloning "${B.item.basis}" is geen item`);
+    if (B.kist && !KISTEN[B.kist]) fout(`${soort} ${id}: kist "${B.kist}" staat niet in data/kisten.js`);
+  }
+}

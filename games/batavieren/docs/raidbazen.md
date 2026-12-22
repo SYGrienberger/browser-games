@@ -4,12 +4,12 @@ De vier raidbazen uit [VERHAAL.md](../VERHAAL.md#7-raids) staan klaar met elk vi
 
 | Bestand | Rol |
 |---|---|
-| `spel/raidbazen.js` | De modellen (`BAZEN`) en hun houdingen |
-| `spel/baasaanvallen.js` | De aanvallen (`BAASAANVALLEN`): beweging, effecten, tekst |
-| `kern/baastoneel.js` | Speelt ze af op 640×360, met de speler ertegenover (`Baastoneel`) |
+| `spel/raidbazen.js`, `spel/raidbazen/` | De modellen (`BAZEN`) en hun houdingen |
+| `spel/baasaanvallen.js`, `spel/baasaanvallen/` | De aanvallen (`BAASAANVALLEN`): beweging, effecten, tekst |
+| `kern/baastoneel.js`, `baaseffecten.js`, `baasbeweging.js` | Speelt ze af op 640×360, met de speler ertegenover (`Baastoneel`) |
 | `kern/baasdecor.js` | Een getekende achtergrond per baas |
 
-`scripts/check.js` speelt elke aanval helemaal af.
+`scripts/check/raidbazen.js` speelt elke aanval helemaal af.
 
 ## Aansluiten
 
@@ -17,7 +17,7 @@ De vier raidbazen uit [VERHAAL.md](../VERHAAL.md#7-raids) staan klaar met elk vi
 2. **Regels** ⚖: per aanval een regel in `VAARDIGHEDEN` (`spel/vaardigheden.js`), daarna `npm run balans`. De voorstellen hieronder zijn nog niet doorgerekend.
 3. **Baas:** een regel in `MONSTERS` (`data/monsters.js`) en in `RAIDS` (`data/raids.js`).
 
-Nog te maken: het toneel toont één speler, een raid heeft er tot vier. De baas valt nog niet om als hij verslagen is. Nidhögg heeft hier een nieuw model; de missie "De draak van de Veluwe" gebruikt nog `draak` uit `spel/modellen.js`.
+Nog te maken: het toneel toont één speler, een raid heeft er tot vier. De baas valt nog niet om als hij verslagen is. Nidhögg heeft hier een nieuw model; de missie "De draak van de Veluwe" gebruikt nog `draak` uit `spel/modellen/draak.js`.
 
 ## De aanvallen
 

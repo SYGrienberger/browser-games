@@ -1,0 +1,3 @@
+/* De pijl boven je doelwit als er meer vijanden zijn (schermen/gevecht/camera.js). */
+.doelpijl { position: absolute; z-index: 4; font-size: 12px; color: #ffd84a; text-shadow: 1px 1px #2b1b17; pointer-events: none; animation: doelpijl 0.9s ease-in-out infinite; }
+@keyframes doelpijl { 50% { transform: translateY(5px); } }

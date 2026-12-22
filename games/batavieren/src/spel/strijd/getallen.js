@@ -1,0 +1,15 @@
+// De getallen van de motor: wat missen, ritme, verdedigen en samenwerken opleveren.
+export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+export const LOOP = 3;               // uithouding voor één vak lopen
+// focus per misser: + trefkans en + kritiekkans per punt, tot max punten
+export const FOCUS = { max: 3, kans: 0.08, krit: 0.05 };
+// open na een misser: de ander krijgt + trefkans en × schade; een tegenaanval slaat met maal × wapenschade
+export const OPEN = { kans: 0.15, schade: 1.25, tegen: 0.8 };
+// ritme: na combo treffers op rij telt je volgende aanval als zware klap (zonder extra uithouding);
+// een andere aanval dan de vorige geeft wissel trefkans erbij, saai keer hetzelfde verveelt het publiek
+export const RITME = { combo: 3, wissel: 0.05, saai: 3 };
+// verdedigen: zoveel uithouding als niemand je raakte voor je weer aan de beurt bent
+export const ADEM = 10;
+// samen vechten (strijder.ploeg): × schade op wie een bondgenoot net raakte; tot hoeveel vakken je een
+// bondgenoot dekt of overeind helpt, wat dat kost, en met welk deel van zijn leven en uithouding hij opstaat
+export const SAMEN = { schade: 1.15, bereik: 2, help: 15, dek: 8, hp: 0.3, sta: 0.4 };

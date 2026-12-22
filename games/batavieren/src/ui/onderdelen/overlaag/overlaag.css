@@ -1,0 +1,2 @@
+/* Hoe hoog iets ligt, staat in basis.css (--z-…); de plek en de kleur zijn van wie hem gebruikt. */
+.overlaag { box-sizing: border-box; }

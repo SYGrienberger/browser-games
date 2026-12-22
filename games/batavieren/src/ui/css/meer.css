@@ -1,0 +1,39 @@
+/* Meer en het overzicht van de sneltoetsen. */
+/* ---- Meer: Romeinse stijl (rode vaandels, goud, perkament) */
+.meer { max-width: 620px; margin: 0 auto; padding-top: 6px; }
+/* Meer en Uiterlijk staan buiten het podium (vaste pixels): op een groot computerscherm groeien ze mee */
+@media (min-height: 860px) { html:not(.app):not(.staand) :is(.meer, .maker) { zoom: 1.2; } }
+@media (min-height: 1000px) { html:not(.app):not(.staand) :is(.meer, .maker) { zoom: 1.4; } }
+@media (min-height: 1300px) { html:not(.app):not(.staand) :is(.meer, .maker) { zoom: 1.8; } }
+.meerkop { position: relative; display: flex; justify-content: center; margin-bottom: 18px; }
+.terugknop { position: absolute; left: 0; top: 10px; }
+.vaandelkop { font: 18px var(--font-pix); color: #ffe9a8; letter-spacing: 3px; padding: 14px 40px 26px; background: linear-gradient(90deg, #8a1e24, #b8323a 20%, #b8323a 80%, #8a1e24); border-top: 5px solid #6b4428; text-shadow: 2px 2px #2b1b17;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 82%, 50% 100%, 25% 82%, 0 100%); position: relative; }
+.vaandelkop::after { content: ""; position: absolute; inset: 4px 5px 14px; border: 1px dashed #e8b830aa; }
+.romeins { position: relative; background: #2a1a15; border: 3px solid #2b1b17; box-shadow: inset 0 0 0 2px #e8b83055; border-radius: 4px; padding: 16px 16px 12px; margin-bottom: 18px; }
+.romeins h2 { position: absolute; top: -10px; left: 14px; margin: 0; font: 8px var(--font-pix); color: #2b1b17; background: linear-gradient(#f3e6cc, #c9b48e); border: 2px solid #2b1b17; padding: 4px 8px; letter-spacing: 1px; }
+.romeins p { font-size: 13px; color: #c9b48e; margin: 6px 0 12px; }
+.strijder { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.strijder b { font: 12px var(--font-pix); color: #e8b830; display: block; margin-bottom: 6px; }
+.strijder small { color: #c9b48e; }
+.strijder .goud { color: #e8b830; font-weight: 700; }
+.medaillon { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #e8b830; box-shadow: 0 0 0 3px #2b1b17; background: #6a8a4a; overflow: hidden; }
+.medaillon canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+/* een lijstrij (ui/onderdelen/lijstrij) in Meer */
+.meerrij .tx b { margin-bottom: 4px; }
+.romeins > .meerrij:first-of-type, .romeins h2 + .meerrij { border-top: 0; }
+.code { display: flex; gap: 8px; align-items: stretch; }
+.code code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 11px/1.6 ui-monospace, monospace; color: #2b1b17; background: linear-gradient(#f3e6cc, #e4d4b0); border: 2px solid #2b1b17; border-radius: 3px; padding: 8px 10px; user-select: all; }
+.invoeren { display: flex; gap: 8px; margin-top: 8px; }
+.invoeren.verborgen, .uitleg.verborgen { display: none; }
+.uitleg p { margin: 0 0 10px; font-size: 13px; color: #f3e6cc; }
+.uitleg b { display: block; font: 8px var(--font-pix); color: #e8b830; margin-bottom: 4px; }
+/* Meer: het overzicht van de sneltoetsen (kern/toetsen.js) */
+.toetsuitleg { margin: 0 0 10px; font-size: 13px; color: #f3e6cc; }
+.toetsenlijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px 18px; }
+.toetsenlijst.verborgen { display: none; }
+.toetsgroep > b { display: block; font: 8px var(--font-pix); color: #e8b830; margin-bottom: 6px; }
+.toetsrij { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; font-size: 13px; color: #f3e6cc; }
+.toetsrij .toetsen { flex: none; min-width: 74px; display: flex; flex-wrap: wrap; gap: 3px; }
+.toetsrij kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; text-align: center; font: 600 12px/1.4 var(--font-tekst); color: #2b1b17; background: linear-gradient(#f3e6cc, #c9b48e); border: 1px solid #2b1b17; border-radius: 3px; box-shadow: 0 2px #0006; }
+.meerrij .voor .px { height: 50%; }

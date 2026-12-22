@@ -35,11 +35,17 @@ export const scheidsrechter = {
     try {
       // eerst wat er nog onderweg is: gekochte spullen, en de uitslag van een vorig gevecht
       await Promise.race([bijgewerkt(), new Promise((r) => setTimeout(r, WACHT))]);
-      const open = localStorage.getItem(OPEN);
-      if (open) neemOver((await stuur(JSON.parse(open)).catch(() => null))?.boek);
-      return await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
+      await this.inhalen();
+      const r = await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
+      save.clan = r.clan;       // wat je clan je in dit gevecht geeft (spel/clan.js): de server weet het
+      return r;
     } catch { return null; }
     finally { clearTimeout(klok); }
+  },
+  // Een uitslag die nog niet aankwam, alsnog melden (en de stand van de server overnemen).
+  async inhalen() {
+    const open = localStorage.getItem(OPEN);
+    if (open) neemOver((await stuur(JSON.parse(open)).catch(() => null))?.boek);
   },
   // stuurt de melding op de achtergrond; geeft { uitkomst, weg, boek } van de server (of null).
   // Neem boek pas over (neemOver) als het spel de uitslag zelf ook verwerkt heeft.

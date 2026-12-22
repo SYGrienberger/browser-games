@@ -5,22 +5,25 @@
 // (afdeling Verf) is gratis en per exemplaar.
 // ga("winkel", gebiedId, "smid" | "kleermaker")
 import { isApp } from "../kern/app.js";
-import { el, tween, wait, app } from "../kern/dom.js";
+import { el, tween, wait, app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook } from "../kern/podium.js";
 import { PATTERNS } from "../spel/figuur.js";
 import { ITEM, TABS, VERF, inWinkel, heelAan } from "../spel/winkel.js";
-import { eisMist, eisTekst } from "../spel/skills.js";
+import { eisMist } from "../spel/level.js";
 import { exemplaar, exemplarenVan, basisVan, isLeeg, kanVerkopen, verkoopPrijs, zeldzaamVan } from "../spel/inventaris.js";
 import { handel, Nee } from "../kern/handel.js";
 import { schermToetsen } from "../kern/toetsen.js";
 import { GEBIED } from "../data/gebieden.js";
 import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
-import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes, tekstballon } from "../ui/onderdelen.js";
-import { itemStats, strijderStats, historie, soortTekst } from "../ui/stats.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes, tekstballon, waar, waren, kader, labelrij, bladzijden, bladVan, detail, detailtekst, hint } from "../ui/onderdelen.js";
+import { itemStats, historie, soortTekst, verschil, eisChip, eerstTekst } from "../ui/stats.js";
 import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
+
+// Zoveel waren op een bladzijde.
+const PER = 12;
 
 registreer("winkel", (gebiedId, soort) => {
   const G = GEBIED[gebiedId], W = WINKELS[gebiedId]?.[soort];
@@ -61,7 +64,7 @@ registreer("winkel", (gebiedId, soort) => {
   // De winkel volgt de vaste indeling (ui/onderdelen.js): links terug, het bord en je geld; rechts
   // de afdelingen (rail); links het paneel met de waren als tegels en daaronder wat je gekozen hebt.
   const AFD = [...TABS[soort], { id: "verf", naam: "Verven (gratis)", kort: "Verf", icoon: "kwast" }];
-  let tab = AFD[0].id, kies = null, pas = null, weggaan = false, zeker = null;
+  let tab = AFD[0].id, kies = null, pas = null, blad = null, weggaan = false, zeker = null;
   const afd = () => AFD.find((a) => a.id === tab);
   // jouw exemplaar van een item: wat je ervan draagt, anders het eerste dat je hebt
   const draagt = (it) => basisVan(save.aan[it.slot]) === it.id;
@@ -72,10 +75,10 @@ registreer("winkel", (gebiedId, soort) => {
   const plaatje = itemPlaatje(save);
   const bord = titelbord(W.titel);
   zet(ui.links, terugKnop(() => vertrek(), "Terug naar het kamp"), bord, geld(save));
-  ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen", toets: "j" }));
-  app().replaceChildren(wrap);
+  ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
+  vulMet(app(), wrap);
   // ← → (of ↑ ↓): het vorige of volgende ding in deze afdeling
-  const blader = (d) => () => { if (tab === "verf") return; const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); if (l.length) kiesItem(l[(i + d + l.length) % l.length]); };
+  const blader = (d) => () => { if (tab === "verf") return; const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); const n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesItem(l[n]); } };
   schermToetsen({ arrowleft: blader(-1), arrowup: blader(-1), arrowright: blader(1), arrowdown: blader(1) });
 
   async function vertrek() {
@@ -86,18 +89,7 @@ registreer("winkel", (gebiedId, soort) => {
     ga("kamp", gebiedId);
   }
   function naarAfdeling(id) {
-    tab = id; pas = null; kies = null; herbouw(); teken(); P.inhoud.scrollTop = 0;
-  }
-
-  // wat er verandert als je dit past: alleen wat beter (▲) of slechter (▼) wordt, als chips
-  function verschil(it) {
-    const t = strijderStats(save, { straks: heelAan(save, { ...save.aan, [it.slot]: refVan(it) }) });
-    const rijen = [...t.querySelectorAll("tr")].filter((tr) => tr.querySelector(".beter, .slechter"));
-    if (!rijen.length) return el("div", { className: "verschil leeg", textContent: "Verandert niks aan je getallen." });
-    return el("div", { className: "verschil" }, ...rijen.map((tr) => {
-      const [l, w] = tr.cells, beter = !!w.querySelector(".beter");
-      return el("span", { className: beter ? "beter" : "slechter", title: tr.title }, `${beter ? "▲" : "▼"} ${l.textContent.replace(/ \(.*\)$/, "")} `, el("b", { textContent: w.firstChild.textContent }));
-    }));
+    tab = id; pas = null; kies = null; blad = null; herbouw(); teken(); P.inhoud.scrollTop = 0;
   }
 
   function teken() {
@@ -105,60 +97,59 @@ registreer("winkel", (gebiedId, soort) => {
     if (tab === "verf") { P.kop("VERVEN · GRATIS"); P.vul(verf()); return; }
     const lijst = inWinkel(save, gebiedId, soort, tab);
     kies = (kies && lijst.find((i) => i.id === kies.id)) ?? lijst.find(draagt) ?? lijst[0];
+    blad ??= bladVan(lijst.indexOf(kies), PER);
     P.kop(afd().naam.toUpperCase());
-    const tegels = lijst.map((it) => {
+    const { deel, balk } = bladzijden(lijst, PER, blad, (n) => { blad = n; teken(); });
+    const tegels = deel.map((it) => {
       const x = mijn(it), n = exemplarenVan(save, it.id).length, heb = !!x || isLeeg(it.id), aan = draagt(it);
       const mist = aan ? [] : eisMist(save, it.eis);
-      const doek = el("canvas", { className: "iplaatje" });
-      plaatje(doek, x ?? it);                   // alleen het ding zelf, ronddraaiend
-      return el("button", { className: ["tegel", aan && "aan", kies?.id === it.id && "gekozen", ((!heb && it.prijs > save.goud) || mist.length) && "duur"].filter(Boolean).join(" "), title: it.naam, style: `--z:${zeldzaamVan(x ?? exemplaar(save, it.id)).kleur}`, onclick: () => kiesItem(it) },
-        doek, el("span", { className: "tnaam", textContent: it.naam }), el("small", { textContent: aan ? "aan" : mist.length ? `${mist[0].naam} ${mist[0].nodig}` : heb ? (n > 1 ? `van jou ×${n}` : "van jou") : it.prijs ? `${it.prijs}` : "gratis" }));
+      return waar(it.naam, () => kiesItem(it), {
+        beeld: plaatje(x ?? it), kleur: zeldzaamVan(x ?? exemplaar(save, it.id)).kleur, aan, gekozen: kies?.id === it.id, duur: (!heb && it.prijs > save.goud) || mist.length > 0,
+        sub: aan ? "aan" : mist.length ? `${mist[0].naam} ${mist[0].nodig}` : heb ? (n > 1 ? `van jou ×${n}` : "van jou") : it.prijs ? `${it.prijs}` : "gratis" });
     });
-    P.vul(el("div", { className: "tegels" }, ...tegels), kies ? detail(kies) : el("p", { className: "hint", textContent: "Hier verkopen ze niks van deze soort." }));
+    P.vul(waren(...tegels), balk, kies ? uitgelicht(kies) : hint("Hier verkopen ze niks van deze soort."));
   }
   function kiesItem(it) {
     kies = it; pas = draagt(it) ? null : it; zeker = null;
     herbouw(); teken();
   }
   // het gekozen item: naam, wat je ermee kunt, alle getallen, het verschil en de knoppen
-  function detail(it) {
+  function uitgelicht(it) {
     const x = mijn(it), heb = !!x || isLeeg(it.id), aan = draagt(it);
     const vp = x && kanVerkopen(x) ? verkoopPrijs(x) : 0;
-    // een eis (spel/skills.js): eerst je skills omhoog, dan pas kopen of aantrekken
-    const mist = aan ? [] : eisMist(save, it.eis), eerst = mist.length ? `Eerst ${mist.map((m) => `${m.naam} ${m.nodig}`).join(" en ")}` : null;
+    // een eis (spel/level.js): eerst punten in die stat, dan pas kopen of aantrekken
+    const mist = aan ? [] : eisMist(save, it.eis), eerst = eerstTekst(mist);
     const knoppen = [
       aan ? knop("Draag je al", null, { uit: true }) : null,
-      eerst && !aan ? knop(eerst, null, { uit: true, titel: `Je hebt ${mist.map((m) => `${m.naam} ${m.heb}`).join(" en ")}. Train in gevechten (bordje training).` }) : null,
+      eerst && !aan ? knop(eerst, null, { uit: true, titel: `Je hebt ${mist.map((m) => `${m.naam} ${m.heb}`).join(" en ")}. Verdeel je punten bij training in het kamp.` }) : null,
       heb && !aan && !eerst ? knop("Aantrekken", () => trekAan(it), { hoofd: true, toets: "enter" }) : null,
       !heb && !eerst ? knop(it.prijs ? `Kopen` : "Pakken", () => koop(it), { hoofd: true, icoon: it.prijs ? "munt" : null, sub: it.prijs ? `${it.prijs}` : null, klas: it.prijs > save.goud ? "teduur" : "", toets: "enter" }) : null,
-      heb && it.prijs ? knop("", () => koop(it), { icoon: "munt", titel: `Nog een kopen (${it.prijs})`, sub: `+1`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
+      heb && it.prijs ? knop("Nog een", () => koop(it), { titel: `Nog een kopen (${it.prijs})`, sub: `${it.prijs}`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
       vp ? knop(zeker === x.uid ? "Zeker?" : "Verkopen", () => verkoopX(x), { sub: `+${vp}`, klas: zeker === x.uid ? "teduur" : "", titel: `Verkopen voor ${vp} goud`, toets: "v" }) : null,
     ];
-    return el("div", { className: "detail" },
-      el("div", { className: "dkop" },
-        el("div", { className: "dnaam" }, el("b", { textContent: it.naam, style: `color:${zeldzaamVan(x ?? exemplaar(save, it.id)).kleur}`, title: soortTekst(x ?? exemplaar(save, it.id)) }),
-          aan ? chip("draag je", "groen") : heb ? chip("van jou") : null,
-          it.eis ? chip(`vanaf ${eisTekst(it.eis)}`, mist.length ? "rood" : "groen", "Zo hoog moeten je skills zijn om dit te dragen") : null,
-          it.waar.includes(gebiedId) ? null : chip("niet van hier", "", "Dit verkopen ze hier niet, maar het is wel van jou")),
-        el("div", { className: "dknoppen" }, ...knoppen.filter(Boolean))),
+    const z = x ?? exemplaar(save, it.id);
+    return detail({ naam: it.naam, kleur: zeldzaamVan(z).kleur, titel: soortTekst(z), knoppen, chips: [
+      aan ? chip("draag je", "groen") : heb ? chip("van jou") : null,
+      eisChip(it.eis, mist),
+      it.waar.includes(gebiedId) ? null : chip("niet van hier", "", "Dit verkopen ze hier niet, maar het is wel van jou")] },
       // past je het, dan zie je wat er verandert; anders wat het is (op de computer allebei, en het
       // verschil met wat je nu draagt ook zonder te passen)
-      !aan && (pas?.id === it.id || !isApp) ? verschil(it) : null,
-      it.tekst && (isApp ? pas?.id !== it.id : true) ? el("p", { className: "dtekst", textContent: it.tekst }) : null,
+      !aan && (pas?.id === it.id || !isApp) ? verschil(save, { ...save.aan, [it.slot]: refVan(it) }) : null,
+      it.tekst && (isApp ? pas?.id !== it.id : true) ? detailtekst(it.tekst) : null,
       itemStats(x ?? it, save), historie(it));
   }
   // gratis verven: elk ding dat je aan hebt uit deze winkel met een kleur (elk exemplaar zijn eigen kleur)
   function verf() {
     const zet = (x, veld, c) => { if (doe("verf", { uid: x.uid, veld, waarde: c })) { herbouw(); teken(); } };
-    const rij = (label, x, veld, lijst = VERF) => el("div", { className: "verfrij" }, el("span", { textContent: label }), stalen(lijst, x.verf[veld], (c) => zet(x, veld, c), (c) => c));
+    const rij = (label, x, veld, lijst = VERF) => labelrij(label, stalen(lijst, x.verf[veld], (c) => zet(x, veld, c), (c) => c));
     const slots = [...new Set(TABS[soort].flatMap((a) => (a.id === "leden" ? ["armen", "benen"] : save.aan[a.id] ? [a.id] : [])))];
     const blokken = slots.map((slot) => exemplaar(save, save.aan[slot])).filter((x) => x?.verf && !x.los).map((x) => {
       const it = ITEM[x.basis];
       const rijen = it.kleur === "boven" ? [rij("Stof", x, "kleur"), rij("Rand", x, "trim")] : it.kleur === "schild" ? [rij("Kleur 1", x, "kleur"), rij("Kleur 2", x, "kleur2"),
-        el("div", { className: "verfrij" }, el("span", { textContent: "Patroon" }), keuzes(PATTERNS.map((p) => [p, p]), x.verf.patroon, (p) => zet(x, "patroon", p)))] : [rij("Kleur", x, "kleur")];
-      return el("div", { className: "verf" }, el("b", { textContent: it.naam }), ...rijen);
+        labelrij("Patroon", keuzes(PATTERNS.map((p) => [p, p]), x.verf.patroon, (p) => zet(x, "patroon", p)))] : [rij("Kleur", x, "kleur")];
+      return kader(it.naam, ...rijen);
     });
-    return blokken.length ? blokken : el("p", { className: "hint", textContent: "Je draagt nog niks uit deze winkel dat je kunt verven." });
+    return blokken.length ? blokken : hint("Je draagt nog niks uit deze winkel dat je kunt verven.");
   }
   async function blij() { await naarPose(ik, "juich", 250); await tween(220, (t) => { ik.dy = Math.sin(t * Math.PI) * 0.06; }); await naarPose(ik, "staan", 300); }
   // een handeling (spel/handelingen.js): meteen hier, daarna ook op de server. Mag het niet: false.

@@ -1,6 +1,9 @@
 // Een stukje echte geschiedenis bij elk item (te zien in de inventaris en de winkel).
 // Houd het kort (een of twee zinnen) en klopt iets maar half, zeg dat dan eerlijk.
 export const GESCHIEDENIS = {
+  // ---- buit
+  donarhamer: "Donar was de Germaanse dondergod; bij de Noormannen heette hij Thor. Donderdag is naar hem genoemd. Deze hamer is verzonnen, maar mensen droegen echt kleine hamertjes als geluksbrenger.",
+  ruitermasker: "In 1915 kwam bij Nijmegen een ijzeren ruiterhelm met een verzilverd gezichtsmasker uit de Waal. Zulke helmen droegen ruiters bij parades. Hij ligt nu in Museum Het Valkhof.",
   // ---- wapens
   framea: "Tacitus schreef rond het jaar 98 dat de Germanen een speer met een korte, smalle ijzeren punt hadden: de framea. Ze gebruikten hem om te werpen en om van dichtbij te steken.",
   ever: "Jagers gebruikten speren met een dwarshout of vleugels onder de punt. Zo kon een aangeschoten everzwijn niet langs de schacht naar de jager toe dringen.",

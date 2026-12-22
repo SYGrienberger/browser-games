@@ -7,7 +7,9 @@ import regels from "./woud.regels.js";
 import { POSES } from "../../spel/figuur.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
-import { el, wait, tween, ease } from "../../kern/dom.js";
+import { wait, tween, ease } from "../../kern/dom.js";
+import { doek } from "../../ui/onderdelen.js";
+import { erbijTekst, kistKnop } from "./kistregel.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
@@ -40,12 +42,12 @@ export default {
     if (n === 0) return bosEinde(ctx, gewonnen);
     if (n === "vrij") return vrijUitslag(ctx, gewonnen);
     const r = this.verwerk(save, n, ctx.uit);
-    if (r.baas) return baasEinde(ctx);
+    if (r.baas) return baasEinde(ctx, r);
     bewaar();
     if (gewonnen && r.eerste) await zegNa(ctx);
     const verder = this.volgende(save);
     ctx.uitslag({
-      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
+      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii${erbijTekst(r)}` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
       knoppen: [
         gewonnen && r.eerste && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
         // verloren, of een gevecht (bv. de baas) dat je al eerder won: meteen nog een keer
@@ -83,8 +85,7 @@ async function bosEinde(ctx, gewonnen) {
   const r = regels.verwerk(save, 0, ctx.uit); bewaar();
   if (!gewonnen) {
     await V.zeg(BOS.zwart);
-    const zwart = el("div", { className: "zwart" }); zwart.style.opacity = 0; stage.append(zwart);
-    await wait(50); zwart.style.opacity = 1; await wait(1300);
+    doek(stage, false).dicht(); await wait(1350);
     await V.zeg(BOS.opnieuw);
     V.stop(); ctx.overslaan.remove();
     return ctx.uitslag({ knoppen: [["⚔ Nog een keer", () => ga("gevecht", "woud", 0), true]] });
@@ -110,7 +111,7 @@ async function bosEinde(ctx, gewonnen) {
 }
 
 // ---- de baas is dood; de toeschouwer in de struiken blijkt een ronselaar
-async function baasEinde(ctx) {
+async function baasEinde(ctx, r) {
   const { save, F, V, T } = ctx;
   save.plek = "woud"; bewaar();      // de beloning is al verwerkt (regels.verwerk)
   V.vlug = false; ctx.verberg();
@@ -126,7 +127,7 @@ async function baasEinde(ctx) {
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii`, feest: 60,
-    knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true]],
+    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}`, feest: 60,
+    knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud")],
   });
 }

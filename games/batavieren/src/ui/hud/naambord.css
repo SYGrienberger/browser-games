@@ -1,0 +1,18 @@
+/* Naam en leven boven elk hoofd en de ring om je doelwit (ui/hud/naambord.js), in de wereld. */
+.stage.groep { cursor: pointer; }
+.stage.groep .ticker { top: 86px; }
+.wbord { position: absolute; z-index: 5; width: 56px; pointer-events: none; transform-origin: 50% 100%; font-family: var(--font-tekst); --k: #d8454a; }
+.wbord.wij { --k: #5fbf5a; } .wbord.mij { --k: #e8b830; }
+.wnaam { display: flex; justify-content: space-between; gap: 2px; font-size: 8px; line-height: 9px; color: #fff; white-space: nowrap; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17; }
+.wnaam b { overflow: hidden; text-overflow: ellipsis; font-weight: 600; } .wbord.mij .wnaam b { color: #ffd84a; }
+.wnaam span { flex: none; display: flex; align-items: center; gap: 1px; color: #ff9a8a; font-size: 7px; font-weight: 700; } .wnaam span.goed { color: #8fe07a; }
+.wbalk { height: 8px; background: #1a100c; border: 1px solid #0e0806; border-radius: 2px; }
+.wbalk i { background: linear-gradient(#fff5, #0000 50%), var(--k); }
+.wbalk em { text-align: center; font: 700 7px/7px var(--font-tekst); color: #fff; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000; }
+.wbord.laag .wbalk i { animation: knipper 0.6s infinite alternate; }
+.wbord.doel .wbalk { border-color: #ffd84a; box-shadow: 0 0 0 1px #ffd84a; }
+.wbord.neer .wbalk { display: none; } .wbord.neer { opacity: 0.85; }
+.wbord.wijs { animation: wijs 0.5s 6 alternate; } @keyframes wijs { to { filter: brightness(1.7) drop-shadow(0 0 4px #ffd84a); } }
+.wereld > .doelpijl { z-index: 6; }
+.doelring { position: absolute; height: 20px; border: 2px solid #ffd84a; border-radius: 50%; box-shadow: 0 0 6px #ffd84a88, inset 0 0 6px #ffd84a55; pointer-events: none; animation: knipper 0.9s infinite alternate; }
+.stage.verborgen :is(.beurtrij, .wbord, .doelring, .doelpijl, .kreten) { display: none !important; }

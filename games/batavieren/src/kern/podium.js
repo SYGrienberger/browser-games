@@ -11,7 +11,7 @@ import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
 import { isApp, isStaand, veiligBoven } from "./app.js";
-import { indeling, titelbord } from "../ui/onderdelen.js";
+import { indeling, titelbord, menuKnop } from "../ui/onderdelen.js";
 import { save } from "./opslag.js";
 
 export const BREED = 640, HOOG = 360, ONDER = 64;
@@ -46,7 +46,7 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
   const pm = podiumMenu(stage, menu, ui?.rechts);
   let staandbalk = null;
   if (!ui && balkTekst) {
-    const mk = el("button", { className: "menuknop knop vierkant", title: "Menu", innerHTML: "<i></i><i></i><i></i>", onclick: () => (pm.isOpen() ? pm.dicht() : pm.open()) });
+    const mk = menuKnop(() => (pm.isOpen() ? pm.dicht() : pm.open()), { klas: "knop stapel" });
     for (const t of ["click", "pointerdown"]) mk.addEventListener(t, (e) => e.stopPropagation());
     staandbalk = el("div", { className: "staandbalk" }, titelbord(balkTekst.titel, balkTekst.sub), mk);
     wrap.append(staandbalk); wrap.classList.add("met-staandbalk");

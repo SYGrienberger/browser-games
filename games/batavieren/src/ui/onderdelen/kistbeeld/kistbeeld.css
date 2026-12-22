@@ -1,0 +1,7 @@
+.kistbeeld { display: grid; place-items: center; }
+.kistbeeld > .px { width: auto; height: calc(var(--knop) * 1.1); image-rendering: pixelated; filter: drop-shadow(0 3px 0 #0007); }
+.kistbeeld.kistgroot { padding: var(--gat) 0; background: radial-gradient(#e8b83055, transparent 65%); }
+.kistbeeld.kistgroot > .px { height: calc(var(--knop) * 2.4); }
+.kistbeeld.kistschud > .px { animation: kistschud 0.32s infinite; }
+@keyframes kistschud { 25% { transform: rotate(-5deg) translateY(-3px); } 75% { transform: rotate(5deg) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .kistbeeld.kistschud > .px { animation: none; } }

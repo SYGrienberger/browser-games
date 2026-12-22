@@ -1,0 +1,26 @@
+/* De maten van de hele UI. Nieuw onderdeel? Gebruik deze variabelen, dan past het vanzelf. */
+/* ==========================================================================
+   Het UI-systeem (ui/onderdelen.js). Eén set maten voor het hele spel, die meeschaalt met de
+   hoogte van het scherm (cqh = procent van de hoogte van het podium). Zo zijn knoppen op een
+   telefoon groot genoeg voor je duim en op een computer niet te groot.
+   Nieuwe onderdelen: gebruik de variabelen hieronder, dan past het er vanzelf bij.
+   ========================================================================== */
+/* de maten gelden overal (ook in Meer en het menu); binnen het podium meten ze naar het podium */
+:root {
+  --knop: clamp(38px, 11.5cqh, 54px);       /* hoogte (en breedte) van een knop */
+  --pix: clamp(8px, 2.5cqh, 11px);          /* pixelletters (Press Start 2P) */
+  --tekst: clamp(12px, 3.5cqh, 15px);       /* gewone tekst */
+  --gat: clamp(5px, 1.6cqh, 10px);          /* ruimte tussen dingen */
+  --rand: clamp(6px, 2cqh, 14px);           /* afstand tot de rand van het scherm */
+  --donker: #2b1b17; --goud: #e8b830; --perkament: #f3e6cc; --paneel: #2a1a15f2;
+  --veilig: max(var(--rand), env(safe-area-inset-top)) max(var(--rand), env(safe-area-inset-right)) max(var(--rand), env(safe-area-inset-bottom)) max(var(--rand), env(safe-area-inset-left));
+}
+/* computer: alles groeit mee met het beeld, ook op een groot scherm (op een telefoon blijven de
+   maten hierboven, met een vaste ondergrens voor je duim) */
+html:not(.app) .wrap {
+  --knop: clamp(38px, 7cqh, 84px); --pix: clamp(8px, 1.5cqh, 18px); --tekst: clamp(12px, 1.95cqh, 22px);
+  --gat: clamp(5px, 1.1cqh, 16px); --rand: clamp(6px, 1.5cqh, 22px); }
+html:not(.app) .zijpaneel.kist { width: 54cqw; }   /* de gedragen vakken beginnen op 56% (uitrusting.css: .popkolom) */
+html:not(.app) .skillgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* computer: het hele podium past in het venster */
+.podium:not(.met-onder) { max-width: calc((100dvh - 86px) * 16 / 9); }

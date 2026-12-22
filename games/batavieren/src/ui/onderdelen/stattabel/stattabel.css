@@ -1,0 +1,11 @@
+.stattabel { width: 100%; border-collapse: collapse; font-size: 12px; }
+.stattabel td { padding: 3px 0; border-bottom: 1px solid #3a2620; }
+.stattabel td + td { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 8px; }
+.stattabel tr.sectie td { font: 8px var(--font-pix); color: #e8b830; padding-top: 10px; border-bottom: 2px solid #4a2e22; }
+.stattabel td { padding: 2px 0; }
+.stattabel tr.sectie td { font: calc(var(--pix) * 0.85) var(--font-pix); padding-top: 4px; }
+.ibonus { font-size: 12px; color: #9fd99a; }
+.statblokken { columns: 2 170px; column-gap: calc(var(--gat) * 2); }
+.statblokken .stattabel { margin-bottom: var(--gat); font-size: calc(var(--tekst) * 0.85); }
+.statblokken tr { break-inside: avoid; }
+.ibonus.sier { color: #c9b48e; font-style: italic; }

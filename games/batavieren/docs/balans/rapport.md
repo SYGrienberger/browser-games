@@ -124,82 +124,82 @@ Zwaard A + leer tegen hetzelfde, met een tier hoger (beter spul) of 10 levels ho
 
 ## 6. Spullen in het spel (echte motor)
 
-Elk item uit `data/items.js` op een strijder met alle skills op level 12 in een leren basisuitrusting (leer, kap, armstukken, beenkappen); alleen dat ene slot verschilt. Winstkans tegen 4 vaste tegenstanders. Regels: duurder mag hooguit 5% zwakker zijn dan 20+ sestertii goedkoper in hetzelfde slot, en niets wint gemiddeld meer dan 62%.
+Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een leren basisuitrusting (leer, kap, armstukken, beenkappen); alleen dat ene slot verschilt. Winstkans tegen 4 vaste tegenstanders. Regels: duurder mag hooguit 5% zwakker zijn dan 20+ sestertii goedkoper in hetzelfde slot, en niets wint gemiddeld meer dan 62%.
 
 ### Wapen
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Framea | 0 | 56% | 59% | 38% | 23% | **44%** |
-| Blote handen | 0 | 12% | 11% | 5% | 1% | **7%** |
-| Seax | 40 | 63% | 56% | 40% | 20% | **45%** |
-| Everspeer | 55 | 63% | 63% | 46% | 28% | **50%** |
-| Knots | 70 | 56% | 49% | 45% | 28% | **45%** |
-| Pugio | 80 | 63% | 57% | 42% | 20% | **46%** |
-| Smidshamer | 95 | 59% | 54% | 46% | 30% | **47%** |
-| Hasta | 110 | 68% | 66% | 47% | 32% | **53%** |
-| Strijdbijl | 120 | 68% | 65% | 45% | 26% | **51%** |
-| Gladius | 130 | 69% | 64% | 51% | 31% | **54%** |
-| Pilum | 190 | 70% | 68% | 52% | 39% | **57%** |
-| Vleugelknots | 210 | 65% | 63% | 56% | 40% | **56%** |
-| Spatha | 230 | 72% | 72% | 54% | 42% | **60%** |
+| Framea | 0 | 65% | 60% | 37% | 26% | **47%** |
+| Blote handen | 0 | 14% | 11% | 8% | 1% | **8%** |
+| Seax | 40 | 63% | 63% | 38% | 19% | **45%** |
+| Everspeer | 55 | 68% | 63% | 43% | 28% | **50%** |
+| Knots | 70 | 60% | 51% | 34% | 25% | **42%** |
+| Pugio | 80 | 63% | 64% | 45% | 22% | **48%** |
+| Smidshamer | 95 | 59% | 59% | 40% | 33% | **47%** |
+| Hasta | 110 | 73% | 62% | 46% | 31% | **53%** |
+| Strijdbijl | 120 | 68% | 59% | 44% | 31% | **50%** |
+| Gladius | 130 | 75% | 64% | 50% | 26% | **54%** |
+| Pilum | 190 | 75% | 65% | 55% | 40% | **59%** |
+| Vleugelknots | 210 | 69% | 59% | 57% | 48% | **58%** |
+| Spatha | 230 | 75% | 71% | 61% | 41% | **62%** |
 
 ### Pantser
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Geen pantser | 0 | 48% | 60% | 28% | 14% | **37%** |
-| Leren borststuk | 60 | 56% | 59% | 38% | 23% | **44%** |
-| Gewatteerd wambuis | 70 | 61% | 62% | 40% | 22% | **46%** |
-| Maliënkolder | 160 | 69% | 51% | 40% | 20% | **45%** |
-| Schubbenpantser | 210 | 65% | 53% | 46% | 26% | **47%** |
-| Lorica | 260 | 67% | 61% | 48% | 31% | **52%** |
+| Geen pantser | 0 | 47% | 55% | 31% | 17% | **37%** |
+| Leren borststuk | 60 | 65% | 60% | 37% | 26% | **47%** |
+| Gewatteerd wambuis | 70 | 58% | 62% | 33% | 21% | **43%** |
+| Maliënkolder | 160 | 70% | 56% | 40% | 25% | **48%** |
+| Schubbenpantser | 210 | 68% | 57% | 45% | 21% | **48%** |
+| Lorica | 260 | 66% | 57% | 50% | 25% | **49%** |
 
 ### Helm
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Geen helm | 0 | 38% | 54% | 28% | 16% | **34%** |
-| Leren kap | 35 | 56% | 59% | 38% | 23% | **44%** |
-| Bronzen helm | 90 | 57% | 60% | 39% | 23% | **45%** |
-| Wolfskop | 120 | 57% | 62% | 40% | 24% | **46%** |
-| Galea | 150 | 59% | 61% | 42% | 26% | **47%** |
+| Geen helm | 0 | 45% | 55% | 32% | 19% | **38%** |
+| Leren kap | 35 | 65% | 60% | 37% | 26% | **47%** |
+| Bronzen helm | 90 | 65% | 59% | 38% | 26% | **47%** |
+| Wolfskop | 120 | 65% | 58% | 40% | 24% | **47%** |
+| Galea | 150 | 69% | 60% | 40% | 28% | **49%** |
 
 ### Armen
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Blote armen | 0 | 57% | 65% | 46% | 20% | **47%** |
-| Leren armstukken | 30 | 56% | 59% | 38% | 23% | **44%** |
-| Manica | 95 | 56% | 59% | 39% | 22% | **44%** |
+| Blote armen | 0 | 53% | 68% | 46% | 26% | **48%** |
+| Leren armstukken | 30 | 65% | 60% | 37% | 26% | **47%** |
+| Manica | 95 | 68% | 60% | 38% | 27% | **48%** |
 
 ### Benen
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Blote schenen | 0 | 58% | 64% | 38% | 19% | **45%** |
-| Leren beenkappen | 30 | 56% | 59% | 38% | 23% | **44%** |
-| Ocreae | 100 | 62% | 62% | 39% | 27% | **47%** |
+| Blote schenen | 0 | 55% | 63% | 41% | 25% | **46%** |
+| Leren beenkappen | 30 | 65% | 60% | 37% | 26% | **47%** |
+| Ocreae | 100 | 67% | 59% | 37% | 34% | **49%** |
 
 ### Schild
 
 | Item | Prijs | seax + leer | knots + wambuis | hasta + maliën | spatha + lorica | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Geen schild | 0 | 60% | 53% | 42% | 28% | **46%** |
-| Rond schild | 0 | 56% | 59% | 38% | 23% | **44%** |
-| Parma | 70 | 57% | 64% | 40% | 28% | **47%** |
-| Scutum | 120 | 70% | 65% | 51% | 35% | **55%** |
+| Geen schild | 0 | 66% | 60% | 38% | 23% | **46%** |
+| Rond schild | 0 | 65% | 60% | 37% | 26% | **47%** |
+| Parma | 70 | 62% | 65% | 49% | 32% | **52%** |
+| Scutum | 120 | 70% | 70% | 53% | 38% | **58%** |
 
 ### Pantser tegen zwaard of knots
 
-Een strijder met hasta en een volle pantserset tegen een tegenstander zonder pantser met alleen een zwaard (seax, gladius) of alleen een knots (knots, hamer). Voordeel = winstkans min die zonder pantser (50% tegen zwaard, 61% tegen knots). Eisen: elke set gemiddeld ≥ 8% voordeel; metaal ≥ 10% meer voordeel tegen zwaarden dan tegen knotsen; gewatteerd tegenover leer samen ≥ 5% beter tegen knotsen dan tegen zwaarden.
+Een strijder met hasta en een volle pantserset tegen een tegenstander zonder pantser met alleen een zwaard (seax, gladius) of alleen een knots (knots, hamer). Voordeel = winstkans min die zonder pantser (48% tegen zwaard, 60% tegen knots). Eisen: elke set gemiddeld ≥ 8% voordeel; metaal ≥ 10% meer voordeel tegen zwaarden dan tegen knotsen; gewatteerd tegenover leer samen ≥ 5% beter tegen knotsen dan tegen zwaarden.
 
 | Set | Stukken | tegen zwaard | tegen knots | Gemiddeld | Zwaard − knots |
 |---|---|---|---|---|---|
-| Leer | leer, kap, armstukken, beenkappen | +17% | +7% | **+12%** | +10% |
-| Gewatteerd | wambuis, kap, armstukken, beenkappen | +14% | +12% | **+13%** | +2% |
-| Maliën | malien, brons, manica, ocreae | +22% | +3% | **+12%** | +19% |
-| Schubben | schubben, brons, manica, ocreae | +22% | +4% | **+13%** | +18% |
-| Lorica | lorica, galea, manica, ocreae | +27% | +7% | **+17%** | +20% |
+| Leer | leer, kap, armstukken, beenkappen | +20% | +7% | **+13%** | +13% |
+| Gewatteerd | wambuis, kap, armstukken, beenkappen | +16% | +12% | **+14%** | +4% |
+| Maliën | malien, brons, manica, ocreae | +26% | +3% | **+15%** | +23% |
+| Schubben | schubben, brons, manica, ocreae | +24% | +5% | **+14%** | +19% |
+| Lorica | lorica, galea, manica, ocreae | +30% | +8% | **+19%** | +22% |
 
 OK: de balans klopt binnen de grenzen.

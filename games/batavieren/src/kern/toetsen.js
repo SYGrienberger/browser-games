@@ -4,15 +4,19 @@
 // scherm), en alleen als de knop zichtbaar is en aan staat. Meer toetsen voor één knop mag:
 // "enter 1" (de eerste wordt getoond). "?" opent het overzicht (SNELTOETSEN, in Meer).
 //
-// Het gevecht heeft zijn eigen toetsen (schermen/gevecht.js, TOETSEN); die laat de HUD alleen zien
+// Het gevecht heeft zijn eigen toetsen (schermen/gevecht/besturing.js, TOETSEN); die laat de HUD alleen zien
 // (toonToets), zodat ze niet twee keer werken.
 import { el } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
+import { bovensteLaag } from "../ui/onderdelen/overlaag/overlaag.js";
 
-const NAMEN = { enter: "↵", backspace: "⌫", escape: "Esc", " ": "Spatie", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", tab: "Tab" };
+const NAMEN = { enter: "↵", backspace: "⌫", escape: "Esc", " ": "Spatie", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", tab: "Tab", pageup: "PgUp", pagedown: "PgDn" };
 export const toetsNaam = (t) => NAMEN[String(t).toLowerCase()] ?? String(t).toUpperCase();
 
-// Het kleine labeltje in de hoek (alleen op een computer zichtbaar, zie ui.css: kbd.toets).
+// De sneltoets van de zoveelste knop in een rij: 1, 2, 3 … 9.
+export const cijferToets = (i) => (i < 9 ? String(i + 1) : null);
+
+// Het kleine labeltje in de hoek (alleen op een computer zichtbaar, zie ui/css/toetsen.css).
 export function toonToets(e, label) {
   if (!e || label == null) return e;
   e.querySelector(":scope > kbd.toets")?.remove();
@@ -31,13 +35,7 @@ export function metToets(e, toets) {
 }
 
 // Het bovenste venster: daarin zoeken we de knop (anders zou "terug" in Meer ook het kamp verlaten).
-function bereik() {
-  const laag = [...document.querySelectorAll(".paneellaag")].at(-1);
-  if (laag) return laag;
-  const pauze = document.querySelector(".pauze");
-  if (pauze) return pauze;
-  return [...document.querySelectorAll(".venster")].at(-1) ?? document;
-}
+const bereik = () => bovensteLaag() ?? document;
 const zichtbaar = (b) => !b.disabled && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== "hidden";
 
 // Toetsen voor een heel scherm, zonder knop (bv. ← → door de waren in een winkel). Werkt alleen als
@@ -85,9 +83,10 @@ export const SNELTOETSEN = [
   ]],
   ["Kamp", [
     ["↵", "Volgende gevecht in het verhaal"], ["V", "Vrij spel"], ["T", "Training"], ["B", "Missiebord"],
-    ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting (kist)"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
-    ["K", "Kaart"], ["L", "Ranglijst"],
+    ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
+    ["K", "Kaart"], ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
   ]],
+  ["Clan", [["1–5", "Dorp, kas, leden, logboek, instellingen"], ["A S D F", "Een gebouw bekijken"], ["↵", "Geven, bouwen of bewaren"]]],
   ["Kaart, winkel en uitrusting", [
     ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Vechten, kopen, aantrekken"], ["V", "Verkopen"], ["R", "Repareren"],
     ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],
@@ -95,7 +94,7 @@ export const SNELTOETSEN = [
   ["Gevecht", [
     ["A D ← →", "Een stap terug of vooruit"], ["Q E", "Rennen (tot 3 vakken)"], ["1 2 3", "Snel, normaal, zwaar aanvallen"],
     ["4–9", "Je vaardigheden"], ["F", "Schoppen"], ["S", "Verdedigen"], ["W", "Uitdagen"], ["R", "Rusten"],
-    ["Tab", "Ander doelwit"], ["Spatie", "Verteller: verder"], ["O", "Overslaan"],
+    ["Tab", "Ander doelwit"], ["Z", "Ergens anders op mikken"], ["G", "Een bondgenoot dekken"], ["H", "Een bondgenoot overeind helpen"], ["C", "Iets roepen (raid)"], ["Spatie", "Verteller: verder"], ["O", "Overslaan"],
   ]],
   ["Na een gevecht", [["↵", "De hoofdknop"], ["K", "Naar de kaart"], ["H", "Naar het kamp"], ["1 2 3", "De andere knoppen"]]],
   ["Titel en uiterlijk", [["↵", "Starten of klaar"], ["M", "Meer"], ["R", "Willekeurig uiterlijk"], ["K", "Met of zonder kleding"]]],

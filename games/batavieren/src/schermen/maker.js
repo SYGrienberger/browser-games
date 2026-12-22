@@ -1,5 +1,5 @@
 // Karaktermaker: naam, lichaam, gezicht, haar en baard. In de proloog is het je spiegelbeeld in het water.
-import { el, rnd, app } from "../kern/dom.js";
+import { el, rnd, app, vulMet } from "../kern/dom.js";
 import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar, nieuweSave } from "../kern/opslag.js";
 import { lookVan } from "../kern/podium.js";
@@ -8,7 +8,7 @@ import { UITERLIJK, kapselOpen, willekeurig } from "../spel/uiterlijk.js";
 import { vulAan, lookUitrusting } from "../spel/winkel.js";
 import { PROLOOG } from "../data/verhaal.js";
 import { kopbalk } from "../ui/kopbalk.js";
-import { knop, keuzes as kiesUit, stalen as kleurUit, tabs as tabbladen } from "../ui/onderdelen.js";
+import { knop, keuzes as kiesUit, stalen as kleurUit, tabs as tabbladen, invoer } from "../ui/onderdelen.js";
 
 export const NAMEN = ["Brinno", "Civilis", "Verax", "Flavus", "Gannascus", "Chariovalda", "Hrodo", "Hulda", "Wigbert", "Sjoerd"];
 export const nieuwKarakter = () => ({ naam: NAMEN[rnd(NAMEN.length)], huid: 2, lengte: 1, buik: 1, schouders: 1, kapsel: "knot", haarkleur: 3, baard: "kort" });
@@ -48,15 +48,15 @@ registreer("maker", (opts = {}) => {
   let tab = "lichaam";
   const panel = el("div", { className: "panel" });
   function teken() {
-    const naam = el("input", { className: "naam", value: ch.naam, maxLength: 16, placeholder: "Naam", oninput: () => { ch.naam = naam.value.trim(); bord.textContent = (ch.naam || "?").toUpperCase(); } });
+    const naam = invoer("Naam", "naam", { value: ch.naam, maxLength: 16, oninput: () => { ch.naam = naam.value.trim(); bord.textContent = (ch.naam || "?").toUpperCase(); } });
     const tabs = tabbladen([["lichaam", "Lichaam"], ["gezicht", "Gezicht"], ["haar", "Haar & baard"]], tab, (t) => { tab = t; if (t === "gezicht") yaw = 10; teken(); });
     const inhoud = UITERLIJK.filter((u) => u.tab === tab).map(deel);
-    panel.replaceChildren(...[P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
+    vulMet(panel, P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
       el("div", { className: "row makeracties" },
         knop(P ? "Dit ben ik" : "Klaar", klaar, { hoofd: true, icoon: "zwaard", toets: "enter" }),
-        knop("", () => { Object.assign(ch, willekeurig(rnd, save)); teken(); }, { icoon: "dobbel", titel: "Willekeurig", toets: "r" }),
-        P ? null : knop("", () => { kleding = !kleding; teken(); }, { icoon: "boven", aan: !kleding, titel: kleding ? "Zonder kleding bekijken" : "Met uitrusting bekijken", toets: "k" }),
-        save?.ch && !P ? knop("Annuleren", () => ga("kamp"), { klas: "annuleer", toets: "backspace" }) : null)].filter(Boolean));
+        knop("Willekeurig", () => { Object.assign(ch, willekeurig(rnd, save)); teken(); }, { icoon: "dobbel", stapel: true, titel: "Kies een willekeurig uiterlijk", toets: "r" }),
+        P ? null : knop(kleding ? "Kleren uit" : "Kleren aan", () => { kleding = !kleding; teken(); }, { icoon: "boven", stapel: true, aan: !kleding, titel: kleding ? "Zonder kleding bekijken" : "Met uitrusting bekijken", toets: "k" }),
+        save?.ch && !P ? knop("Annuleren", () => ga("kamp"), { klas: "annuleer", toets: "backspace" }) : null));
     bouw();
   }
   function klaar() {
@@ -66,7 +66,7 @@ registreer("maker", (opts = {}) => {
   }
   teken();
   const terug = () => ga(P ? "titel" : save?.ch ? "kamp" : "titel");
-  app().replaceChildren(el("div", { className: "maker" }, kopbalk({ terug, titel: P ? "WIE BEN JIJ?" : "UITERLIJK", metGeld: !P }), preview, panel));
+  vulMet(app(), el("div", { className: "maker" }, kopbalk({ terug, titel: P ? "WIE BEN JIJ?" : "UITERLIJK", metGeld: !P }), preview, panel));
   let id;
   const tick = () => { if (drag === null) yaw += tab === "gezicht" ? Math.cos(performance.now() / 1400) * 0.8 : 0.8;   // het gezicht blijft naar je toe
     rig.root.position.y = rig.hoog; (tab === "lichaam" ? heel : dichtbij).draw(rig.root, canvas, yaw); id = requestAnimationFrame(tick); };

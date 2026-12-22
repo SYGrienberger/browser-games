@@ -4,7 +4,8 @@
 // Opbouw van een save (versie 5):
 //   ch                  het karakter (naam, huid, lengte, …)
 //   goud, winst, verlies
-//   inventaris, aan, training   zie spel/inventaris.js en spel/winkel.js (tot v4: bezit, slijt, verf)
+//   ervaring, punten, soul       je level, je punten en je Soulpoints: spel/level.js
+//   inventaris, aan              zie spel/inventaris.js en spel/winkel.js (tot v4: bezit, slijt, verf)
 //   verhaal             "bos" (proloog bezig) of "klaar"
 //   voortgang           per gebied: hoeveel verhaalgevechten gewonnen, bv. { woud: 2, noviomagus: 1 }
 //   vrij                per gebied het vrije spel: { w: overwinningen, p: gespeeld } (data/vrijspel.js)
@@ -12,6 +13,7 @@
 //   vlaggen             wat er eenmalig gebeurd is: { "missie:draak": tijdstip, … } (spel/vlaggen.js)
 //   overleven           de spelmodus overleven: { beste: golf, run: { golf, hp } | null } (data/modi/overleven.js)
 //   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
+import { REGELS } from "../data/gevechten.js";
 import { vulAan } from "../spel/winkel.js";
 import { instelling } from "./instellingen.js";
 
@@ -43,8 +45,7 @@ export function migreer(s) {
   s.vlaggen ??= {};
   s.overleven ??= { beste: 0, run: null };
   s.voortgang ??= {};
-  s.voortgang.woud ??= 1;
-  s.voortgang.noviomagus ??= 0;
+  for (const G of Object.values(REGELS)) s.voortgang[G.id] ??= G.begin ?? 0;
   s.vrij ??= {};
   s.plek ??= "woud";
   return vulAan(s);
@@ -141,7 +142,7 @@ export const wolk = {
   },
 };
 
-// ------------------------------------------------------------------ de ranglijst (worker/index.js)
+// ------------------------------------------------------------------ de ranglijst (worker/ranglijst.js)
 
 // Je publieke id op de ranglijst: een hash van het eerste deel van je code (zoals de server hem maakt).
 export async function mijnPid() {
@@ -150,7 +151,7 @@ export async function mijnPid() {
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
 }
 // soort: "sterk" (meeste overwinningen) of "actief" (laatst gespeeld) → { spelers, ik, totaal, actief, nu }
-export async function haalRanglijst(soort = "sterk") {
+export async function haalRanglijst(soort = "level") {
   const ik = await mijnPid();
   return api(`ranglijst?soort=${soort}${ik ? `&ik=${ik}` : ""}`);
 }

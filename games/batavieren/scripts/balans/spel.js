@@ -7,11 +7,11 @@ import { maakGevecht, doe } from "../../src/spel/strijd.js";
 import { kiesActie } from "../../src/spel/ai.js";
 import { ITEMS, vulAan, vechtwaarden } from "../../src/spel/winkel.js";
 import { geef } from "../../src/spel/inventaris.js";
-import { SKILLS, XP_VOOR } from "../../src/spel/skills.js";
+import { STAT_IDS } from "../../src/spel/level.js";
 import { BEKEND } from "./bekend.js";
 
 export const SLOTS = ["wapen", "pantser", "helm", "armen", "benen", "schild"];
-export const LEVEL = 12;                      // alle skills: genoeg voor elke eis in de winkel
+export const PUNTEN = 3;                      // in elke stat: genoeg voor elke eis in de winkel
 export const BASIS = { pantser: "leer", helm: "kap", armen: "armstukken", benen: "beenkappen" };
 export const TEGEN = {                         // de vaste groep: licht, gewatteerd, half en vol Romeins
   "seax + leer": { wapen: "seax", pantser: "leer" },
@@ -39,7 +39,7 @@ export const SETS = {
 
 function waardenMet(kit) {
   const s = vulAan({});
-  for (const id of Object.keys(SKILLS)) s.xp[id] = XP_VOOR[LEVEL];
+  for (const id of STAT_IDS) s.punten[id] = PUNTEN;
   for (const [slot, id] of Object.entries(kit)) s.aan[slot] = geef(s, id)?.uid ?? id;
   return vechtwaarden(s);
 }

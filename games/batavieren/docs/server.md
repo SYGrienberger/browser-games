@@ -1,6 +1,22 @@
 # Server
 
-`worker/index.js` is een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van dat bestand.
+Een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van `worker/index.js`.
+
+| Bestand | Rol |
+|---|---|
+| `index.js` | Begin: alle adressen op een rij, en de exports |
+| `api.js` | De adressen (`ROUTES`): controleert het verzoek en roept een Durable Object aan |
+| `speler.js` | `Speler`: save, grootboek en het lopende gevecht van één speler |
+| `api/sociaal.js` | De adressen voor spelers onder elkaar (vrienden, uitdagen, meevragen) |
+| `api/berichten.js` | Berichten, blokkeren, melden en de beheerder |
+| `api/clans.js` | Clans: beginnen, erbij, leden, geven, bouwen, de weekkist |
+| `filter.js` | De zeef voor wat spelers typen: `schoneNaam`, `schoonBericht` |
+| `ranglijst.js` | `Ranglijst`: de lijst, unieke items |
+| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `inbox.js`, `toezicht.js` (blokkeren, melden, stilzetten), `oproepen.js`, `clans.js` (leden en rollen), `clanvragen.js` (verzoeken, uitnodigingen), `clandorp.js` (kas, bouwen, weekkist) |
+| `kaart.js` | De kaart van een strijder: wat anderen van je zien, gezeefd (`kaartVan`); `werkBij` brengt hem naar ranglijst en vrienden |
+| `raid.js` | `Raid`: één lobby, met WebSockets |
+| `scheidsrechter.js` | Een gevecht naspelen (zonder HTTP of opslag) |
+| `gemeen.js` | Codes, fouten, en hoe je bij de andere Durable Objects komt |
 
 ## Opslag
 
@@ -14,20 +30,20 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 
 1. `data/gevechten.js`: `soortVan(gebied, n)`, `bouwOpzet(save, gebied, n, seed)`, `uitkomstVan(g, ik)`. Regels per gebied in `data/gebied/<id>.regels.js`, per modus in `data/modi/<modus>.regels.js`; de beeldbestanden nemen ze over (`...regels`).
 2. Het spel vraagt de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`); de server bouwt hem met een eigen seed.
-3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning, slijtage en xp uit (`worker/scheidsrechter.js`).
+3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning en ervaring uit (`worker/scheidsrechter.js`).
 
-- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, xp. De ranglijst kijkt alleen daarnaar.
-- Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Opgegeven tweegevecht: geen xp.
-- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, repareren, verven, aantrekken. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`).
+- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten, Soulpoints, kisten en wat je clan je geeft. De eerste save van een speler telt één keer als beginstand, behalve moves, xp, punten, kisten en de clan (`VAN_SERVER`). De ranglijst kijkt alleen daarnaar.
+- Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Wie een tweegevecht opgeeft, krijgt geen xp.
+- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, verven, aantrekken, punten verdelen, een kist openen. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
 - **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
 - **Unieke items** (`uniek: true`): er bestaat er maar één; de eerste krijgt hem (tabel `uniek`).
 
 ## Ranglijst
 
-Wie Noviomagus heeft uitgespeeld (`ranglijstOpen()`, `STAD_KLAAR`) staat erop: naam, uiterlijk, uitrusting, overwinningen, gebied, laatst gespeeld. Uitzetten: **Meer → Instellingen → Op de ranglijst**.
+Wie Noviomagus heeft uitgespeeld (`ranglijstOpen()`, `STAD_KLAAR`) staat erop: naam, uiterlijk, uitrusting, level, overwinningen, gebied, laatst gespeeld. Uitzetten: **Meer → Instellingen → Op de ranglijst**.
 
-- Eén Durable Object `Ranglijst` met SQLite. `GET /api/ranglijst?soort=sterk|actief`.
-- Publiek id: hash van de code (`pidVan`, `mijnPid`); de code zelf komt nooit op de lijst. `samenvatting()` schoont op.
+- Eén Durable Object `Ranglijst` met SQLite. `GET /api/ranglijst?soort=level|sterk|actief|online`.
+- Publiek id: hash van de code (`pidVan`, `mijnPid`); de code zelf komt nooit op de lijst. `kaartVan()` (`kaart.js`) schoont op.
 
 | Tegen valsspelen | |
 |---|---|
@@ -46,15 +62,68 @@ Twee tot vier spelers samen tegen een sterke vijand, om de beurt. Op het missieb
 |---|---|
 | `data/raids.js` | De raids; de vijand groeit mee met het aantal spelers |
 | `data/modi/raid.regels.js` | Opzet uit alle saves, beloning (`verwerk`) |
-| `spel/raidtafel.js` | Verloop zonder netwerk: lobby, beurt, klok (30 s per zet, daarna verdedig je) |
+| `spel/raidtafel.js` | Verloop zonder netwerk: lobby, beurt, klok (30 s per zet plus kijktijd voor wat er net gebeurde, daarna verdedig je) |
 | `worker/raid.js` | Durable Object `Raid` per code, WebSocket per speler (hibernation) |
 | `kern/raid.js`, `schermen/raid.js` | Verbinding en lobby; andere spelers hebben besturing `"afstand"` |
 
+- **Voornemens** gaan mee met de stand (`plannen`): alle spelers zien wat de vijand van plan is.
+- **Verbinding kwijt**: alleen je eigen beurt wordt korter. **Weg**: de computer speelt je strijder verder zolang er nog iemand is; kom je terug, dan krijg je hem weer.
+- **Kreten** (`roep`): alleen een nummer uit `KRETEN` (`data/raids.js`) gaat over de lijn, nooit vrije tekst, hooguit één per 1,5 s.
+
 ## Tweegevechten
 
-Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst): **Uitdagen**, de ander krijgt een balkje (niet midden in een gevecht).
+Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst en bij je vrienden): **Uitdagen**, de ander krijgt een balkje (niet midden in een gevecht).
 
-- Een tafel op de raid-server (`raid: "duel"`, `DUEL` in `data/raids.js`; `duelRegels`, `tafelRegels(id)`). Uitdager links (`"a"`).
+- Een tafel op de raid-server (`raid: "duel"`, `DUEL` in `data/raids.js`; `duelRegels`, `tafelRegels(id)`). Uitdager links (`"a"`); de ander staat rechts, en zijn naam, leven en loopknoppen draaien mee (`loopZet` in `ui/hud/keuzes.js`).
 - Telt **apart** (`save.duel = { w, v }`, ⚔ w–v op de lijst); winnen geeft 25 sestertii.
 - Weglopen is verliezen; verbinding kwijt → na 8 s verdedig je vanzelf.
-- Online: elke 8 s `GET /api/uitdagingen` (tabel `aanwezig`, online = afgelopen 30 s). Een uitdaging staat 2 minuten open, hooguit 3 tegelijk. Afwijzen: `POST /api/uitdaging/nee`.
+- Een uitdaging is een oproep (hieronder): 2 minuten open, hooguit 3 tegelijk. Een vriend kun je ook uitdagen als hij niet op de ranglijst wil staan.
+
+## Vrienden en oproepen
+
+| Bestand | Rol |
+|---|---|
+| `worker/sociaal/` | De regels, met SQLite; getest in `scripts/check/vrienden.js` (zonder Cloudflare) |
+| `kern/oproepen.js` | "Ik ben er" (`GET /api/hier`, elke 8 s; wie nog geen tweegevechten doet elke 20 s; online = afgelopen 30 s) en het balkje. Een nieuwe soort oproep: een regel in `SOORTEN` |
+| `kern/vrienden.js`, `schermen/vrienden.js` | Opvragen en het scherm Vrienden |
+| `schermen/raid/meevragen.js` | Vrienden meevragen vanuit de lobby van een raid |
+| `schermen/spelers/` | Een andere speler laten zien (rij, bordje op het podium): voor ranglijst en vrienden |
+
+- Je vraagt iemand met zijn **vriendcode** (6 tekens; niet de exportcode) of vanaf de ranglijst. De ander moet ja zeggen. Wie niet op de ranglijst staat, is alleen met zijn code te vinden.
+- **Nee** hoort de vrager niet; hij kan het 14 dagen niet nog eens vragen. Hoogstens 50 vrienden en 20 open verzoeken, 10 pogingen per minuut.
+- Een **oproep** (`duel`, `raid`) hoort bij een lobby en vervalt als die begint of leeg raakt. Meevragen kan alleen vrienden die online zijn en de raid al mogen doen.
+- Elk adres controleert eerst de code; een pid alleen bewijst niets.
+
+## Berichten
+
+Vrienden sturen elkaar berichten (vrije tekst). Ze staan op de server, dus ze komen ook aan als de ander er niet is.
+
+| Bestand | Rol |
+|---|---|
+| `worker/sociaal/inbox.js`, `toezicht.js` | De regels; getest in `scripts/check/berichten.js` |
+| `kern/berichten.js`, `schermen/gesprek.js`, `schermen/vrienden/berichten.js` | Opvragen, het gesprek (kijkt elke 4 s) en de lijst |
+
+- Alleen tussen vrienden; hoogstens 300 tekens en 15 per minuut. Per gesprek blijven er 200 staan, hoogstens 90 dagen.
+- **De zeef** (`schoonBericht`): scheldwoorden worden `***`; links, mailadressen en telefoonnummers gaan eruit. Wat bewaard wordt, is al gezeefd.
+- **Blokkeren**: geen vrienden meer, en geen verzoeken of uitdagingen. De ander hoort dat niet. Terugdraaien: onderaan de lijst met vrienden.
+- **Melden**: de laatste 20 berichten gaan naar de beheerder. Die ziet in Vrienden het deel Meldingen, en kan iemand een week stilzetten (`STIL_MS`).
+- **De beheerder**: zet zijn vriendcode in `BEHEER` (`wrangler.jsonc`). Zolang dat leeg is, blijven meldingen staan en leest niemand ze.
+
+## Clans
+
+Een clan bouwt samen een dorp. Leden geven sestertii aan de kas, de leider en de oudsten bouwen, en iedereen krijgt daar voordeel van.
+
+| Bestand | Rol |
+|---|---|
+| `data/clandorp.js` | De gebouwen: wat ze kosten, hoe lang het duurt, wat ze geven. Voor spel en server |
+| `worker/sociaal/clans.js`, `clanvragen.js`, `clandorp.js` | De regels; getest in `scripts/check/clans.js` |
+| `spel/clan.js` | Wat de clan in een gevecht geeft: `metClan` (geld) en `clanXp` (ervaring) |
+| `spel/dorp.js`, `spel/dorp/` | Het dorp in 3D, een bestand per gebouw |
+| `kern/clan.js`, `schermen/clan.js`, `schermen/clan/` | Opvragen en het scherm, een bestand per deel op de rail |
+
+- **Rollen**: leider, oudste, lid. Oudsten nemen mensen aan, zetten leden eruit en bouwen; alleen de leider deelt rollen uit en verandert het schild. Gaat de leider weg, dan volgt de oudste op die er het langst is (anders het lid). Is de laatste weg, dan is de clan er niet meer.
+- **Erbij**: met de clancode of bij een open clan meteen; anders vraag je het. Een nee hoort de vrager niet. Uitnodigen kan alleen vrienden. Wie eruit is gezet, komt er niet zomaar weer in, en de clan krijgt een nieuwe code.
+- **Bouwen**: één gebouw tegelijk, nooit hoger dan de grote hal. Er loopt geen klok op de server: is de tijd om, dan maakt `stand()` de bouw af zodra iemand kijkt.
+- **Het voordeel**: aan het begin van elk gevecht vraagt de server het op (`clanVan`) en zet hij het in het grootboek (`save.clan = { id, naam, goud, xp }`). Het spel krijgt hetzelfde terug, dus beide rekenen gelijk. Elke `verwerk` in `data/` gaat door `metClan`, behalve het tweegevecht.
+- **Weekkist**: wie deze week (maandag tot en met zondag) minstens `MIN_GIFT` gaf, haalt er een op. Ook wie van clan wisselt, krijgt er hoogstens één keer per week.
+- **Geld en kisten** staan bij de speler, de clan bij `Sociaal`. Betalen gaat dus in twee stappen; mislukt de tweede, dan komt het geld terug (`betaal`, `api/clans.js`).

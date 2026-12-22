@@ -1,0 +1,36 @@
+/* alleen op de computer: extra regels */
+.alleenruim { display: none; }
+html:not(.app) .alleenruim { display: revert; }
+.ui { position: absolute; inset: 0; z-index: 25; pointer-events: none; display: grid; padding: var(--veilig); gap: var(--gat);
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "links rechts" "paneel rail" "onder rail"; }
+/* zonder rail lopen het paneel en de actiebalk over de hele breedte */
+.ui:has(> .rail:empty) { grid-template-areas: "links rechts" "paneel paneel" "onder onder"; }
+/* een open paneel krijgt ook de onderste rij (de actiebalk wijkt zolang; het paneel heeft een ✕) */
+.ui:has(> .paneel:has(> .zijpaneel)) { grid-template-areas: "links rechts" "paneel rail" "paneel rail"; }
+.ui:has(> .paneel:has(> .zijpaneel)):has(> .rail:empty) { grid-template-areas: "links rechts" "paneel paneel" "paneel paneel"; }
+.ui:has(> .paneel:has(> .zijpaneel)) > .onder { display: none; }
+.ui > .zone { display: flex; gap: var(--gat); min-width: 0; min-height: 0; pointer-events: none; }
+.ui > .zone > * { pointer-events: auto; }
+.zone.links { grid-area: links; align-items: center; flex-wrap: wrap; align-content: flex-start; }
+.zone.rechts { grid-area: rechts; justify-content: flex-end; align-items: flex-start; }
+.zone.paneel { grid-area: paneel; }
+.zone.rail { grid-area: rail; flex-direction: column; justify-content: center; align-items: flex-end; }
+.zone.onder { grid-area: onder; justify-content: center; align-items: flex-end; flex-wrap: nowrap; }
+/* alleen staand zichtbaar (het tegendeel van .liggend) */
+.alleenstaand { display: none !important; }
+.zone.beeld { display: none; }
+html.staand .wrap > .ui {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto var(--beeld-h, 0px) auto minmax(0, 1fr) auto !important;
+  grid-template-areas: "links rechts" "beeld beeld" "rail rail" "paneel paneel" "onder onder" !important; }
+html.staand .zone.beeld { display: block; grid-area: beeld; }
+html.staand .zone.links, html.staand .zone.rechts { --knop: clamp(38px, 11vw, 46px); align-self: center; }
+html.staand .zone.links { flex-wrap: nowrap; align-items: center; }
+@media (max-width: 360px) { html.staand .zone.links { gap: 4px; } }
+html.staand .ui > .onder { display: flex !important; flex-wrap: wrap; align-items: stretch; align-content: flex-end; }
+html.staand .zone.rail { flex-direction: row; justify-content: center; align-items: center; }
+/* .liggend: alleen in landschap (staand staat het al ergens anders) */
+html.staand .liggend { display: none !important; }
+html.staand .alleenstaand { display: flex !important; }
+/* staand met alleen icoontjes: één rij even brede knoppen */

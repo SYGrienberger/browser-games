@@ -1,32 +1,46 @@
 # Zo voeg je iets toe
 
-Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de balans: draai daarna ook `npm run balans` ([werkwijze](balans/README.md)).
+1. Volg het recept. Geef niets dubbel op: wat ergens uit te halen is, staat er niet bij.
+2. `npm run inhoud` (een paar tellen): zegt per fout welk bestand wat mist.
+3. Klaar: `node scripts/check.js` (zo'n twintig tellen; één onderwerp: `node scripts/check.js level`). Recepten met ⚖ veranderen de balans: draai daarna ook `npm run balans` ([werkwijze](balans/README.md)).
+
+## Spullen
+
+| Wat | Recept |
+|---|---|
+| ⚖ **Item op een bestaand model** | Eén regel in `data/items/` (`smid.js`, `kleermaker.js`, `buit.js`): `look: { id, stof }` en eigen waarden in `wapen: {…}` of `pantser: {…}`. Zonder waarden krijgt het die van zijn model. |
+| ⚖ **Alle spullen van een gebied** | `...reeks({ gebied, T, stof, prijs, eis })` in `ITEMS` (`data/items.js`): 27 stuks met namen uit `data/spullen.js`. Een stuk aanpassen: `anders: { "zwaard-B": {…} }`. |
+| **Stof** (brons, goud …) | Regel in `data/stoffen.js`; werkt op elk model dat zijn kleuren uit `C` haalt. |
+| ⚖ **Model van een wapen, pantser of kleding** | Een regel in de laag in `spel/figuur/` (`wapens.js`, `pantser.js`, `kleding.js`), en de standaardwaarden in `WAPENS` of `PANTSER` (`spel/regels.js`). |
+| **Kapsel of baard** | Regel in `haar.items` (`spel/figuur/kapsels.js`) of `baard.items` (`baarden.js`). Lang haar met `hang()`, `lok()` of `over(rig)`: dan valt het over pantser en mantel. `helm` is wat onder een helm uitkomt. Pas later te kiezen: `slot: { open: (save) => …, tekst: "Versla Vulcanus" }` (zonder `tekst` blijft het verborgen). |
+| **Gezicht, lichaam of teken** | Regel achteraan een lijst in `spel/figuur/gezicht.js` of `maten.js` (`LENGTE`, `BUIK`, `SPIEREN`, `BENEN`). Een heel nieuwe keuze: ook een regel in `UITERLIJK` (`spel/uiterlijk.js`). |
+| ⚖ **Betovering (mod)** | Regel in `MODS` (`spel/mods.js`): `pas` en/of haken, en `op`, `gewicht` en `rol` om hem te kunnen vinden. Vast op een ding: `mods: [{ id }]`. |
+| **Kist met buit** | Regel in `data/kisten.js`; `gebied` maakt hem de kist van dat gebied (precies één per gebied); los geven met `beloning: { kist }` op een missie of raid. Kansen: `npm run inhoud -- --kisten`. Het scherm Kisten toont hem vanzelf. |
+| **Legendarisch ding** | Item in `data/items/buit.js`, en in `vast` van een kist met een eigen kans. Is er maar één van in de wereld: `uniek: true`, alleen als beloning van een gevecht (niet uit een kist). |
+| **Nieuw slot** | Een laag in `spel/figuur/`, in `LAYERS` en `ORDER` (`spel/figuur.js`), een `geen-<slot>`-item en een tabblad in `TABS`. |
 
 ## Gevecht
 
 | Wat | Recept |
 |---|---|
-| ⚖ **Wapen** | Waarden in `WAPENS` (`spel/regels.js`), model in `LAYERS.wapen` (`spel/figuur.js`), item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Plaatje, getallen en winkel volgen vanzelf; aanvallen komen van zijn `cat` (eigen bewegingen: regel met zijn id in `PER_WAPEN`). |
-| **Kapsel of baard** | Regel in `HAAR` of `BAARD` (`spel/kapsels.js`). Lang haar met `hang()`, `lok()` of `over(rig)`: dan valt het over pantser en mantel. `helm` is wat onder een helm uitkomt. Pas later te kiezen: `slot: { open: (save) => …, tekst: "Versla Vulcanus" }` (zonder `tekst` blijft het verborgen). |
-| **Gezicht, lichaam of teken** | Regel achteraan een lijst in `spel/gezicht.js` of `spel/figuur.js` (`LENGTE`, `BUIK`, `SPIEREN`, `BENEN`). Een heel nieuwe keuze: ook een regel in `UITERLIJK` (`spel/uiterlijk.js`). |
-| **Aanvalsanimatie** | Beweging in `SLAGEN`, en in `PER_WAPEN` bij welk wapen en welke aanval (`spel/aanvallen.js`). Speren steken alleen, knotsen en bijlen slaan alleen. |
-| ⚖ **Pantser of kleding** | Zelfde rijtje met `PANTSER`. Een nieuw slot krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`. |
 | ⚖ **Schadesoort** (vuur, gif …) | Regel in `SOORTEN`, `weer` erbij in `PANTSER`, wapens of mods met `delen` ervan. |
-| ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd.js`), AI-keuze in `spel/ai.js`, animatie in `speel()` (`schermen/gevecht.js`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
-| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen beweging: zijn id in `PER_WAPEN`, anders volgt hij `anim`. |
-| ⚖ **Mod** | Regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; op een exemplaar met `mods: [{ id }]`. |
+| ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd/acties.js`), AI-keuze in `spel/ai.js`, animatie in `ANIMATIES` (`schermen/gevecht/animaties/`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
+| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen beweging: zijn id in `PER_WAPEN` (`spel/aanvallen.js`), anders volgt hij `anim`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
-| ⚖ **Eis op uitrusting** | `eis: { skill: level }` op het item. |
-| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; nieuw lijf in `MODELLEN` (`spel/modellen.js`), elk deel genummerd met `nummerDeel`. |
+| ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |
+| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) met `fases`, en een missie of raid waar je hem tegenkomt. Nieuw lijf: een bestand in `spel/modellen/` (kopieer `draak.js`) en een regel in `MODELLEN`; elk deel genummerd met `nummerDeel` (zonder nummer zie je het niet). |
+| **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`; `ploeg: true` voor een team dat mag dekken en helpen. De groepsweergave (`ui/hud/naambord.js`) komt vanzelf. |
+| **Kreet** | Regel onderaan in `KRETEN` (`data/raids.js`), met `{doel}` en `doel: true` als er een vijand in staat, `duel: true` als hij ook in een tweegevecht past. |
+| **Aanvalsanimatie** | Beweging in het bestand van zijn wapensoort (`spel/aanvallen/`), en in `PER_WAPEN` bij welk wapen en welke aanval (`spel/aanvallen.js`). Speren steken alleen, knotsen en bijlen slaan alleen. |
 | **Aanval van een raidbaas** | Zie [raidbazen.md](raidbazen.md). |
-| **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`. Doelwit kiezen: tikken of Tab. |
 
 ## Progressie
 
 | Wat | Recept |
 |---|---|
-| **Skill** | Regel in `SKILLS` (naam, icoon, groep, tekst, xp, `aanpassingen(L)`, `mijlpalen`) en regels in `XP_REGELS`. Nog niet trainbaar: `later: "tekst"`. |
+| **Stat** | Regel in `STATS` (`spel/level.js`: naam, icoon, groep, tekst, `per(n)`, `mijlpalen`). |
+| **Xp van een soort gevecht** | `xpUit` in `data/ervaring.js`. Een nieuw gebied: `nr` in zijn regels. |
 | **Move of moveset** | Vaardigheid met `set` en kenmerk `martiaal`, set in `MOVESETS` (`data/moves.js`). Geven: `leer(save, id)` in een beloning. Korte knopnaam: `kort`. |
 | **Kenmerk of voorwaarde** | Label in `KENMERKEN`; voorwaarde is een functie in `VOORWAARDEN`. |
 
@@ -34,23 +48,28 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 
 | Wat | Recept |
 |---|---|
-| **Gebied** | Uitleg bovenin `data/gebieden.js`. |
+| **Gebied** | Vijf stappen, bovenin `data/gebieden.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`). |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); verschijnt zodra `open(save)` waar is. |
+| **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |
 | **Raid** | Regel in `RAIDS` (`data/raids.js`). |
-| **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS`, beeld in `data/modi/<modus>.js` + `MODI`. |
-| **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. |
+| **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS` (geeft hij geld: `verwerk` door `metClan`), beeld in `data/modi/<modus>.js` + `MODI`. |
+| **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. Met toeval: ook in `LOOT`, en `await vraag(soort, args)`. |
+| **Adres op de server** | Regel in `ROUTES` (`worker/api.js`). |
+| **Veld dat de server bijhoudt** | In `GROOTBOEK` (`spel/grootboek.js`), beginwaarde in `vulAan` (`spel/winkel.js`). Mag het nooit uit de save komen: ook in `VAN_SERVER`. |
 | **Ranglijst** | Zie [server.md](server.md#ranglijst). |
 
 ## UI
 
 | Wat | Recept |
 |---|---|
-| **Scherm** | `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … app().replaceChildren(wrap); })` en vul de zones. |
+| **Scherm** | `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … vulMet(app(), wrap); })` en vul de zones. Zet hem in `scripts/ui/schermen.js`, en wat hij van de server krijgt in `scripts/ui/antwoorden.js`. |
 | **Knop of afdeling** | `knop(tekst, f, { icoon, hoofd, sub })` in een zone; afdeling is een regel in `TABS` (`data/items.js`). Nieuw icoon: `ui/pixel.js`. |
-| **Paneel** | `zijpaneel(scherm, { kant, titel, sluit })` + `P.vul(...)`; groot: `venster(scherm, titel, ...)`. |
+| **Paneel** | `zijpaneel(scherm, { kant, titel, sluit })` + `P.vul(...)`; groot: `venster(scherm, titel, ...)`; even iets vragen: `menukaart(scherm, titel, ...)`. Wanneer welke: [lagen](ui.md#lagen-over-het-beeld). |
 | **Iemand laten praten** | `const b = tekstballon(stage, [x, y])` met de punt boven zijn hoofd, dan `b.zeg(tekst)`. |
 | **Eindscherm** | In een gebied of modus: `ctx.uitslag({ titel, sub, feest, knoppen })`; dat gebruikt `uitslagpaneel`. Delen van `sub` scheid je met ` · `: elk een eigen regel. |
-| **Knoppen en lijsten** | Altijd uit `ui/onderdelen.js`, nooit een eigen `<button>` (alleen de gevechts-HUD heeft eigen knoppen). |
+| **Nieuw onderdeel** | Bestaat het al, of lijkt het ergens op? Kijk in de galerij (`?demo&galerij`). Zo niet: een eigen map in `ui/onderdelen/` ([stappen](ui.md#een-nieuw-onderdeel)). |
+| **Melding met een antwoord** | `melding({ naam, tekst, knoppen })`: een balkje boven elk scherm. |
+| **UI veranderd** | `npm run ui`, bekijk `.ui/`, commit `scripts/ui/stempel.json` ([regels](ui.md#zo-blijft-het-heel)). |
 | **Sneltoets** | `{ toets }` op de knop en een regel in `SNELTOETSEN`. |

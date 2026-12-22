@@ -1,60 +1,74 @@
 # Progressie
 
-Geen klassen: je wordt beter in wat je doet, en wat je draagt en kunt maakt bepaalde acties beter.
+Geen klassen: je strijder heeft één **level**, elk level geeft een **punt**, en met punten kies je zelf waar je beter in wordt. Wat je draagt maakt bepaalde acties ook beter.
 
-## Skills
+## Level en ervaring
 
-`SKILLS` in `spel/skills.js`, level 1 tot **100**, om te grinden.
+- `save.ervaring` is alle xp samen; `levelVan` (`spel/level.js`) maakt er een level van (1 tot 100). Van level L naar L + 1: `100 · L`.
+- Hoeveel een gevecht geeft, staat in `data/ervaring.js` (`xpUit`). Het spel en de server rekenen hetzelfde. Roep het aan **vóór** `verwerk()`. Het oefenveld van je clan doet er 1 tot 10% bij (`clanXp`), behalve bij een tweegevecht en de eerste keer een verhaalgevecht.
+- Het level staat op de ranglijst, in het kamp en bij je strijder.
 
-| Groep | Skill | Wat het doet |
-|---|---|---|
-| Strijd | aanval | raakkans |
-| | kracht | schade |
-| | verdediging | blokken: er komt minder door (`stat: "blok"`) |
-| Lijf en adem | gezondheid | leven |
-| | behendigheid | raken en ontwijken |
-| | uithouding | adem, rennen goedkoper |
-| | pantserdracht | zwaar pantser hindert en slijt minder (`stat: "slijt"`) |
-| Kunsten | wapenkunst | de vaardigheden van je wapen |
-| | vechtkunst | schoppen, blote handen, moves |
-| | charisma | het publiek |
-| Later | afstand, bezwering, temmen, leiderschap | staan klaar (`later`), kamp toont ze grijs, `geefXp` geeft ze niets |
+### Het tempo
 
-Een `later`-skill openzetten: regels in `XP_REGELS`, `aanpassingen` en `mijlpalen` invullen, `later` weghalen.
+Gebied `nr` (1 tot 10) is goed voor tien levels: gebied 2 brengt je tot level 20. Zoveel gewonnen gewone gevechten kost een level:
 
-## De kromme
+`24 · 1,36^(level − 10 · nr)`, en minstens 1,2
 
-`XP_VOOR` verdubbelt elke 10 levels.
-
-| Level | 2 | 10 | 20 | 50 | 70 | 89 | 100 |
+| Level in gebied 2 | 11 | 13 | 15 | 17 | 20 | 22 | 25 |
 |---|---|---|---|---|---|---|---|
-| Xp | 70 | ≈ 1.000 | ≈ 3.600 | ≈ 33.000 | ≈ 120.000 | ½ van 100 | ≈ 885.000 |
+| Gevechten | 1,5 | 2,8 | 5 | 10 | 24 (± een uur) | 44 | 112 |
 
-Doel: level ~5 na het woud, ~10–20 in Noviomagus, ~70 aan het eind van gebied 10; 100 is voor wie blijft grinden. `scripts/check.js` bewaakt het tempo. Het verband met de sterkte van spullen staat in [balans/schaal.md](balans/schaal.md).
+In gebied 3 kost level 20 er maar 1,2: doorgaan loont dus altijd meer dan blijven hangen.
 
-## Xp
+| Gevecht | Waard |
+|---|---|
+| Verhaal, eerste keer | 1,25 level (alleen het verhaal: ± 5 levels per gebied) |
+| Vrij spel, verhaal opnieuw | 1 gewoon gevecht |
+| Missie | 2,5, daarna 1,5 |
+| Overleven | 0,83 bij golf 1, oplopend tot 1,5 |
+| Raid | 3, daarna 2 |
+| Tweegevecht | 0,75 × hoeveel leven van de ander eraf is |
+| Verloren | hoogstens 40%, naar hoeveel leven van de vijand eraf is |
+| Opgegeven | niets |
 
-`xpVan(opzet, log, id)` speelt het gevecht na en telt per gebeurtenis (`XP_REGELS`). Hoe je vecht, bepaalt wat je traint:
+## Punten
 
-- snel → aanval, zwaar → kracht, normaal → beide; blote handen ook vechtkunst;
-- schade doen en opvangen → gezondheid; blokken → verdediging; klappen op je pantser → pantserdracht; ontwijken → behendigheid;
-- rennen en rusten → uithouding; wapenvaardigheden → wapenkunst; het publiek → charisma.
+`STATS` in `spel/level.js`, hoogstens 25 punten per stat. Elk punt doet hetzelfde; op 5, 10, 15, 20 en 25 komt er een mijlpaal (★) bij.
 
-Xp hangt aan de schade, dus sterkere tegenstanders geven vanzelf meer.
+| Groep | Stat | Per punt |
+|---|---|---|
+| Strijd | aanval | +1% raakkans |
+| | kracht | +1 kracht |
+| | verdediging | blokken: 1% minder schade erdoor |
+| Lijf en adem | gezondheid | +8 leven |
+| | behendigheid | +1 (raken en ontwijken) |
+| | uithouding | +5 uithouding, rennen 1% goedkoper |
+| | pantserdracht | pantser slijt 2% minder, in zwaar pantser rennen 1% goedkoper |
+| Kunsten | wapenkunst | vaardigheden van je wapen +2% schade, 1% goedkoper |
+| | vechtkunst | schop +3%, moves en blote handen +2% |
+| | charisma | +1 charisma |
 
-- Elk level levert een klein beetje op (`aanpassingen(L)`); op 25, 50, 75 en 100 een **mijlpaal** (★). `aanpassingenOp(id, L)` geeft beide.
-- `strijdniveau(save)`: je gevechtswaarde in één getal.
-- Na een gevecht komen de xp-chips onder de uitslagknoppen (`toonXp`). Goud: een level erbij; ★: een mijlpaal.
-- Oude saves: `migreerXp` (`save.xp._v = 2`) en `vanTraining` (oude training met geld), in `vulAan`, dus ook op de server.
+Verdelen doe je in het kamp bij **Training** (`ui/training.js`): met − en + maak je een voorstel, daarna bevestig je. Het is één handeling, `verdeel` (`spel/handelingen.js`), met de hele nieuwe verdeling.
+
+## Soulpoints en respec
+
+- `save.soul = { n, t }`: elke 2 uur komt er een bij (12 per dag), je bewaart er hoogstens 10. Een nieuwe strijder begint met 10. `soulStand` rekent uit hoeveel je er nu hebt; de server gebruikt zijn eigen klok.
+- Punten erbij zetten is gratis. Ergens punten weghalen is een **respec**: 2 Soulpoints, en je verdeelt alles opnieuw.
+- Uitrusting waar je na een respec te weinig punten voor hebt, gaat uit (je houdt hem wel).
+- **Later:** met Soulpoints snel reizen over de kaart. Reis je tussen gebieden, dan kun je in een hinderlaag lopen en moet je vechten. Dat bestaat nog niet; geef dan uit met `geefUit(save, hoeveel, nu)` in een nieuwe handeling.
 
 ## Eisen op uitrusting
 
-`eis: { verdediging: 10 }` op een item: kopen en aantrekken pas met dat level (`koop` en `draag` in `spel/handelingen.js`, dus ook op de server). Wat je al aanhebt, houd je aan.
+`eis: { pantserdracht: 3 }` op een item: kopen en aantrekken pas met zoveel punten in die stat (`koop` en `draag` in `spel/handelingen.js`, dus ook op de server). Wat je al aanhebt, houd je aan tot je een respec doet.
+
+## Oude saves
+
+Vroeger had elke skill een eigen level. `vulLevel` (in `vulAan`, dus ook op de server) zet een oude save om: je level volgt uit je gewonnen verhaalgevechten (`beginXp`, 1,25 level per gevecht), je oude skills vervallen en al je punten zijn vrij. De server rekent dit uit zijn eigen grootboek, niet uit de save van de speler.
 
 ## Kenmerken en aanpassingen
 
 - **Kenmerken** (`spel/kenmerken.js`): labels op acties (`ACTIE_KENMERKEN`: aanval, snel, zwaar, schop, lopen, ren, verdedig, rust, publiek, vaardigheid) en op vaardigheden.
-- **Aanpassingen** op items en skills:
+- **Aanpassingen** op items en stats:
 
   | Vorm | Betekent |
   |---|---|

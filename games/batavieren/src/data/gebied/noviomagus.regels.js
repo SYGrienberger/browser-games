@@ -7,12 +7,19 @@ import { verhaalVerwerk, vrijVerwerk, publiekBonus } from "./beloning.js";
 const v = (save) => save.voortgang.noviomagus;     // aantal verhaalgevechten gewonnen (STAD.length = kampioen)
 
 export default {
-  id: "noviomagus",
+  id: "noviomagus", nr: 2,
   verhaal: STAD, stand: v,
   open: (save) => save.voortgang.woud >= 4,
   klaar: (save) => v(save) >= STAD.length,
   // vrij spel: gladiatoren ongeveer zo sterk als Gerulf Wolfshoofd, de baas van het woud
-  vrij: { niveau: { hp: 72, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4 }, beloning: 36 },
+  vrij: {
+    niveau: { hp: 72, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4 }, beloning: 36,
+    namen: {
+      voor: ["Quintus", "Decimus", "Sextus", "Aulus", "Tiberius", "Felix", "Crixus", "Brennus", "Atticus", "Rufus", "Draco", "Spurius", "Nero", "Cassius"],
+      achter: ["de Thraciër", "Leo", "de Murmillo", "uit Lugdunum", "de Snelle", "Zonder Genade", "de Retiarius", "de Stier", "van de Waal", "Gouden Helm"],
+    },
+    wapens: ["gladius", "spatha", "pugio", "hasta", "pilum", "vleugel", "knots", "bijl"],     // wat er in de winkels van dit gebied te koop is
+  },
   vrijOpen: (save) => v(save) >= 1,
   // de arena wordt groter naarmate je verder komt
   baan: (save, n) => (n === "vrij" ? 11 : [9, 11, 11, 13][n] ?? 11),

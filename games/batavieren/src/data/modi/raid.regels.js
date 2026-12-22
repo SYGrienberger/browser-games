@@ -6,6 +6,10 @@ import { heeftVlag, zetVlag } from "../../spel/vlaggen.js";
 import { maakStrijder, tegenStrijder } from "../../spel/regels.js";
 import { vechtwaarden, heelAan, lookUitrusting } from "../../spel/winkel.js";
 import { HAIRCOLORS } from "../../spel/kleuren.js";
+import { levelNu } from "../../spel/level.js";
+import { sterker } from "../missies.js";
+import { metClan } from "../../spel/clan.js";
+import { verdienKist } from "../../spel/buit.js";
 
 export const raidVlag = (id) => `raid:${id}`;
 export const SPELER_IDS = ["a", "a2", "a3", "a4"];
@@ -17,6 +21,14 @@ export const spelerBron = (save) => ({
   uitrusting: lookUitrusting(save, heelAan(save)),
 });
 
+// Per level dat de groep gemiddeld boven het level van de raid zit: zoveel meer leven en kracht voor
+// de vijanden. Minder dan een groep er per level bij krijgt: sterker worden loont dus altijd.
+export const MEEGROEI = { hp: 0.025, kracht: 0.1 };
+export function meegegroeid(R, saves) {
+  const extra = Math.max(0, saves.reduce((t, s) => t + levelNu(s), 0) / saves.length - R.level);
+  return R.vijanden(saves.length).map((V) => sterker(V, 1 + MEEGROEI.hp * extra, Math.round(MEEGROEI.kracht * extra)));
+}
+
 // De opzet van raid id met de saves van de spelers (in volgorde van binnenkomst): de spelers naast
 // elkaar links ("a", "a2" …), de vijanden rechts. Een tweegevecht: de eerste links ("a"), de
 // tweede rechts ("b"), allebei bestuurd door een speler.
@@ -27,9 +39,10 @@ export function raidOpzet(id, saves, seed) {
   saves.forEach((save, i) => {
     const sid = SPELER_IDS[i];
     bron[sid] = spelerBron(save);
-    strijders.push(maakStrijder({ id: sid, team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x: n - 1 - i + 1 }));
+    // ploeg: samen vechten (SAMEN in spel/strijd.js); een vlag, want de besturing is bij elke speler anders
+    strijders.push({ ...maakStrijder({ id: sid, team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x: n - 1 - i + 1 }), ploeg: true });
   });
-  R.vijanden(n).forEach((V, i) => {
+  meegegroeid(R, saves).forEach((V, i) => {
     const bid = i ? `b${i + 1}` : "b", grootte = V.grootte ?? 1;
     bron[bid] = i === 0 ? { ...V, intro: R.intro } : V;
     strijders.push(tegenStrijder(V, { id: bid, x: Math.min(baan - 3 + i, baan - grootte - (grootte > 1 ? 1 : 0)) }));
@@ -78,12 +91,12 @@ export function raidRegels(G, { id }) {
     // een raid begin je niet alleen: alleen via de raid-server (worker/raid.js)
     mag: () => false,
     magMee: (save) => R.gebied === G.id && R.open(save),
-    verwerk(save, uit) {
+    verwerk: (save, uit) => metClan(save, () => {
       if (!uit.gewonnen) { save.verlies++; return { eerste: false, goud: 0 }; }
       const eerste = !heeftVlag(save, raidVlag(id)), goud = eerste ? R.beloning.goud : Math.round(R.beloning.goud / 2);
       if (eerste) zetVlag(save, raidVlag(id));
       save.goud += goud; save.winst++;
-      return { eerste, goud };
-    },
+      return { eerste, goud, kist: verdienKist(save, R.beloning.kist) };
+    }),
   };
 }

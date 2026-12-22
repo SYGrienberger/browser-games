@@ -2,7 +2,7 @@
 // karaktermaker het staat en wat er te kiezen valt. De maker, de dobbelsteen en de controle van
 // andermans strijder (ranglijst) lezen allemaal deze lijst.
 import { SKINS, LENGTE, BUIK, SCHOUDERS, SPIEREN, BENEN, HAIRCOLORS, LAYERS } from "./figuur.js";
-import { GEZICHTEN, NEUZEN, OGEN, BLIKKEN, TEKENS, LIJFTEKENS } from "./gezicht.js";
+import { GEZICHTEN, NEUZEN, OGEN, BLIKKEN, TEKENS, LIJFTEKENS } from "./figuur/gezicht.js";
 
 // volgorde: op welke maat de knoppen gesorteerd staan (de save onthoudt de plek in de lijst, niet de volgorde)
 const rij = (lijst, maat) => { const l = lijst.map((v, id) => ({ id, naam: v.naam })); return maat ? l.sort((a, b) => lijst[a.id][maat] - lijst[b.id][maat]) : l; };

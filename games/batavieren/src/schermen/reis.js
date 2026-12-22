@@ -1,12 +1,12 @@
 // De reiskaart van Germania Inferior. Je portretje loopt over de stippelpaden; tik op een plek
 // om erheen te reizen. Wat er per plek te doen is, komt uit data/gebieden.js.
-import { el, tween, app } from "../kern/dom.js";
+import { el, tween, app, vulMet } from "../kern/dom.js";
 import { registreer, hier, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { podium, portret, lookSpeler } from "../kern/podium.js";
 import { PLEKKEN, paden, route } from "../data/kaart.js";
 import { GEBIED } from "../data/gebieden.js";
-import { zijpaneel, knop, terugKnop, titelbord, geld, zet as zetZone } from "../ui/onderdelen.js";
+import { zijpaneel, knop, drukknop, terugKnop, titelbord, geld, naamregel, zet as zetZone } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
 registreer("reis", (doel = null) => {
@@ -32,9 +32,8 @@ registreer("reis", (doel = null) => {
 
   // spelden met naambordjes
   for (const [id, P] of Object.entries(PLEKKEN)) {
-    const s = el("button", { className: `speld ${open(id) ? (klaar(id) ? "klaar" : "open") : "dicht"}`, title: P.naam, onclick: (e) => { e.stopPropagation(); reis(id); } },
+    const s = drukknop({ klas: `speld ${open(id) ? (klaar(id) ? "klaar" : "open") : "dicht"}`, titel: P.naam, naam: P.naam, stil: true, onclick: () => reis(id), stijl: { left: `${P.x}px`, top: `${P.y}px` } },
       el("span", { className: "kop", textContent: open(id) ? (klaar(id) ? "✓" : P.gebied) : "🔒" }));
-    s.style.left = `${P.x}px`; s.style.top = `${P.y}px`;
     const n = el("div", { className: `plaats ${P.label}`, textContent: P.gebied ? `${P.gebied} · ${P.naam}` : P.naam });
     n.style.left = `${P.x}px`; n.style.top = `${P.y}px`;
     stage.append(n, s);
@@ -53,7 +52,7 @@ registreer("reis", (doel = null) => {
   let paneel = null;
   const sluitPaneel = () => { paneel?.weg(); paneel = null; };
   stage.addEventListener("click", sluitPaneel);
-  app().replaceChildren(wrap);
+  vulMet(app(), wrap);
 
   let bezig = false;
   async function reis(id) {
@@ -87,7 +86,7 @@ registreer("reis", (doel = null) => {
         if (s.groot) { inhoud.push(knop(s.knop, vecht(s.n), { hoofd: true, icoon: "zwaard", sub: s.naam, klas: "vol", toets: toets(s) })); continue; }
         inhoud.push(el("div", { className: `stap${s.status === "gehad" ? " gehad" : ""}${s.status === "nu" ? " nu" : ""}${s.baas ? " baas" : ""}${s.vrij ? " vrij" : ""}` },
           el("span", { className: "nr", textContent: s.vrij ? "♾" : s.status === "gehad" ? "✓" : s.baas ? "☠" : String(s.n + 1) }),
-          el("span", { className: "inaam", textContent: s.naam }),
+          naamregel(s.naam, "span"),
           s.knop ? knop(s.knop, vecht(s.n), { hoofd: s.status === "nu", toets: toets(s) }) : null));
       }
     }

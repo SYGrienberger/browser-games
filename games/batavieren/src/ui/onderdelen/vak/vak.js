@@ -1,0 +1,15 @@
+import { el, klassen } from "../../../kern/dom.js";
+import { icoon } from "../../pixel.js";
+import { drukknop } from "../knop/knop.js";
+
+// Een vierkant vakje met een ding erin (de tas, wat je draagt). beeld: een canvas of icoon; hoek: iets
+// linksonder; niveau: rechtsboven; kleur: de rand. Zonder onclick is het een lege plek.
+export const vak = ({ beeld = null, hoek = null, niveau = null, kleur = null, leeg = false, gekozen = false, past = false, titel = "", onclick = null } = {}) => {
+  const klas = klassen("cel", leeg && "leeg", gekozen && "gekozen", past && "past");
+  const kids = [beeld, hoek, niveau ? el("span", { className: "celniv", textContent: `+${niveau}` }) : null];
+  return onclick ? drukknop({ klas, titel, onclick, stijl: { "--z": kleur } }, ...kids) : el("div", { className: klas, title: titel }, ...kids);
+};
+// Het raster met vakjes (de tas).
+export const vakken = (...k) => el("div", { className: "tas" }, ...k);
+// De belangrijkste waarde van een ding, voor de hoek: vakwaarde("zwaard", "12", "Schade").
+export const vakwaarde = (ic, tekst, uitleg = "") => el("span", { className: "celwaarde", title: uitleg }, icoon(ic, 1), tekst);

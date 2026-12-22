@@ -1,0 +1,15 @@
+/* ---- uitrusting (inventaris): de tas als raster, gedragen vakken naast je strijder ------- */
+.zijpaneel.kist { width: clamp(300px, 50cqw, 600px); }
+.historie { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 6px 9px; font: calc(var(--tekst) * 0.8)/1.4 var(--font-tekst); color: #e8d6b0; background: #2a1a10; border-left: 3px solid #8a6a3a; border-radius: 4px; }
+.historie img { flex: none; margin-top: 3px; image-rendering: pixelated; }
+/* liggend: de gedragen vakken links en rechts van je strijder, over het beeld */
+.pop { position: absolute; z-index: 6; pointer-events: none; left: var(--podium-l, 0px); top: calc(var(--podium-h) - var(--podium-b) * 0.5625); width: var(--podium-b); height: calc(var(--podium-b) * 0.5625); --cel: calc(var(--podium-b) * 0.056); }
+.popkolom { position: absolute; top: 15%; bottom: 3%; display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); align-items: center; pointer-events: auto; }
+.popkolom.links { left: calc(59% - var(--cel) / 2); } .popkolom.rechts { left: calc(87% - var(--cel) / 2); }
+.popvak { display: flex; flex-direction: column; align-items: center; gap: 1px; width: var(--cel); }
+.popvak .cel { width: 100%; box-shadow: 0 2px 6px #000a; }
+.popvak small { font: 600 max(9px, calc(var(--cel) * 0.18))/1 var(--font-tekst); color: #f0d8a8; text-shadow: 1px 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
+html.staand .pop { --cel: max(34px, calc(var(--podium-b) * 0.5625 * 0.29 - 13px)); }
+html.staand .popkolom { top: 5%; bottom: 4%; grid-template-columns: repeat(2, var(--cel)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0 5px; }
+html.staand .popkolom.links { left: 3%; } html.staand .popkolom.rechts { left: auto; right: 3%; }
+html.staand .popvak small { font-size: 9px; }

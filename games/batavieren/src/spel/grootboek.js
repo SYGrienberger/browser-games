@@ -1,7 +1,7 @@
 // Het grootboek: de delen van de save die de server zelf bijhoudt, omdat ze je sterker maken of
 // op de ranglijst staan. De server past ze alleen aan met dezelfde code als het spel:
-//   gevechten   worker/scheidsrechter.js (naspelen, beloning, xp)
-//   handelingen spel/handelingen.js (kopen, verkopen, verven, aantrekken)
+//   gevechten   worker/scheidsrechter.js (naspelen, beloning, ervaring)
+//   handelingen spel/handelingen.js (kopen, verkopen, verven, aantrekken, punten verdelen)
 //   raids       worker/raid.js
 // De rest van de save (naam en uiterlijk, waar je bent, wat je al zag) is van de speler zelf.
 //
@@ -10,10 +10,13 @@
 // dus niet: de server wint.
 import { vulAan } from "./winkel.js";
 import { leeg } from "./moves.js";
+import { beginXp, beginSoul } from "./level.js";
 
 export const GROOTBOEK = [
   "winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij", "duel",   // gevechten
-  "goud", "inventaris", "aan", "teller", "xp", "moves",                                 // spullen, skills en moves
+  "goud", "inventaris", "aan", "teller", "moves", "kisten",                                    // spullen en moves
+  "ervaring", "punten", "soul",                                                         // je level (spel/level.js)
+  "clan",                                                                               // wat je clan je geeft (spel/clan.js)
 ];
 
 const kopie = (x) => (x === undefined ? undefined : structuredClone(x));
@@ -25,13 +28,20 @@ export function metGrootboek(data, boek) {
   s.voortgang ??= {}; s.vlaggen ??= {}; s.vrij ??= {};
   return vulAan(s);
 }
-// Velden die nooit uit de save komen, ook niet de eerste keer: die geeft alleen de server.
-const VAN_SERVER = { moves: leeg };
+// Velden die nooit uit de save komen, ook niet de eerste keer: die geeft alleen de server. Je level
+// begint op wat het grootboek zelf aan verhaal heeft gezien.
+const VAN_SERVER = { moves: leeg, kisten: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul(), clan: () => null };
+// Het allereerste grootboek van een speler: de save als beginstand, behalve wat alleen de server geeft.
+export function eersteBoek(data) {
+  const boek = grootboekVan(metGrootboek(data, {}));
+  for (const [k, f] of Object.entries(VAN_SERVER)) boek[k] = f(boek);
+  return boek;
+}
 // Een grootboek van vóór een nieuw veld: één keer aanvullen uit de save (de beginstand).
 export function aangevuld(boek, data) {
   if (!data) return boek;
   const s = vulAan(structuredClone(data));
   let nieuw = false;
-  for (const k of GROOTBOEK) if (boek[k] === undefined && s[k] !== undefined) { boek[k] = VAN_SERVER[k] ? VAN_SERVER[k]() : kopie(s[k]); nieuw = true; }
+  for (const k of GROOTBOEK) if (boek[k] === undefined && s[k] !== undefined) { boek[k] = VAN_SERVER[k] ? VAN_SERVER[k](boek) : kopie(s[k]); nieuw = true; }
   return nieuw;
 }

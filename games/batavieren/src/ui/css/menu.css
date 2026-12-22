@@ -1,0 +1,4 @@
+/* De uitleg in het menu ☰ (kern/menu.js) en het beeld tijdens een verhaal. */
+.pauzeuitleg { margin: 6px 0 0; font: calc(var(--tekst) * 0.85)/1.4 var(--font-tekst); color: #c9b48e; }
+/* ---- verhaal: tijdens een verteld stuk alleen Overslaan en het menu ------------ */
+.wrap.verhaalt .ui > .zone:not(.rechts), .wrap.verhaalt .ui > .rechts > :not(.overslaan, .menuknop) { visibility: hidden; }

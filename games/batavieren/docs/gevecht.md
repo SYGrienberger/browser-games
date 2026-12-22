@@ -1,6 +1,6 @@
 # Gevecht
 
-De motor staat in `src/spel/strijd.js`: puur, voorspelbaar, elke actie gaat in `g.log`.
+De motor staat in `src/spel/strijd.js` (stukken in `strijd/`): puur, voorspelbaar, elke actie gaat in `g.log`.
 
 ## Het veld
 
@@ -19,8 +19,20 @@ De motor staat in `src/spel/strijd.js`: puur, voorspelbaar, elke actie gaat in `
 | Uitdagen | voor het publiek |
 | Rusten | uithouding terug |
 | Vaardigheid | van je wapen of een move (`VAARDIGHEDEN`) |
+| Dekken (`dek`) | verdedigen, en de eerste klap per beurt op je bondgenoot vang jij op |
+| Overeind helpen (`help`) | een gevallen bondgenoot staat weer op, één keer per gevecht |
 
-Elke actie heeft een `doel` (standaard de dichtstbijzijnde vijand).
+Elke actie heeft een `doel` (standaard de dichtstbijzijnde vijand; bij `dek` en `help` de bondgenoot).
+
+## Samen vechten
+
+Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raids). Getallen: `SAMEN` in `strijd.js`.
+
+- **Samenspel**: raak je een vijand die een bondgenoot net raakte, dan doet je klap ×1,15 schade. Het merk (`geraakt`) verdwijnt als hij zelf aan de beurt is geweest.
+- **Dekken en helpen**: binnen 2 vakken, voor 8 en 15 uithouding. Wie geholpen wordt, krijgt 30% leven en 40% uithouding terug.
+- De AI-bondgenoot doet dit ook: hij kiest graag jouw doelwit.
+- Laat een regel nooit afhangen van `besturing`: die is op elk apparaat anders, en dan lopen de spelers in een raid uit elkaar.
+- Meer samenwerking maakt een groepsgevecht makkelijker: kijk in `check.js` naar de winkansen van missies en raids.
 
 ## Raken
 

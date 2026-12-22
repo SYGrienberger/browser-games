@@ -1,0 +1,11 @@
+/* Wie je aanvalt: de vijanden als knoppen bij de aanvallen (ui/hud/doelrij.js), HUD en pult. */
+.t-hout .mikz, .t-hout .doelk { position: relative; }
+.doelen { display: grid; grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: 3px; }
+.doelen .doelk { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 3px; height: 17px; padding: 0 4px 3px; overflow: hidden; min-width: 0; font: 600 7px/1 var(--font-tekst); color: #fff; background: #3a2420; border: 1px solid #2b1b17; border-radius: 3px; cursor: pointer; }
+.doelen .doelk::before, .doelen .doelk::after { display: none; }
+.doelk b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .doelk small { flex: none; color: #ffd0c8; } .doelk small.goed { color: #8fe07a; }
+.doelk .dleven { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; } .doelk .dleven > i { background: #ff5a4a; }
+.doelen .doelk.ver { color: #c9b48e; } .doelk.ver small { color: #c9b48e; }
+.doelen .doelk.aan { background: #7a1a20; color: #fff; border-color: #ffd84a; box-shadow: inset 0 0 0 1px #ffd84a; }
+.pdoelen .doelk { height: 32px; padding: 0 8px 4px; font-size: 13px; border-width: 2px; border-radius: 7px; } .pdoelen .doelk .dleven { height: 5px; }
+.pdoelen { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 5px; }

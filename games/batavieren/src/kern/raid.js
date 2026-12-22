@@ -5,6 +5,9 @@
 //   v.start()                              de host begint
 //   v.zet(actie)                           jouw zet ({ type, doel, zone? })
 //   await v.volgende()                     de volgende actie in het gevecht (van wie dan ook, in volgorde)
+//   v.roep(i, doel)                        een kreet (KRETEN in data/raids.js); komt bij iedereen binnen via bij()
+//   v.rest()                               seconden die wie aan zet is nog heeft (null: onbekend)
+//   v.plannen                              wat de vijanden van plan lijken ({ id: { toon, doel, zone } })
 //   v.weg()                                de lobby verlaten / de verbinding sluiten (in een tweegevecht: opgeven)
 //
 // Geeft je tegenstander in een tweegevecht op, dan komt er in plaats van een actie
@@ -21,7 +24,8 @@ export async function maakRaid(raid) {
 }
 
 export function verbind(lobby, { bij = () => {} } = {}) {
-  const V = { bij };
+  const V = { bij, plannen: {} };
+  let tot = null;                     // wanneer de beurt om is, op onze eigen klok
   let ws = null, dicht = false, poging = 0;
   const acties = [], wachters = [];
   let gehad = 0;                      // hoeveel acties van de log we al hebben
@@ -33,6 +37,7 @@ export function verbind(lobby, { bij = () => {} } = {}) {
     ws.onopen = () => { poging = 0; ws.send(JSON.stringify({ type: "hallo", code: wolk.code() })); };
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.tafel) { tot = m.tafel.tot ? Date.now() + m.tafel.tot - m.tafel.nu : null; V.plannen = m.tafel.plannen ?? {}; }
       if (m.type === "acties") {
         // alleen wat nieuw is (na terugkomen stuurt de server alles opnieuw)
         for (let i = Math.max(0, gehad - m.vanaf); i < m.acties.length; i++) acties.push(m.acties[i]);
@@ -57,6 +62,9 @@ export function verbind(lobby, { bij = () => {} } = {}) {
   return Object.assign(V, {
     lobby,
     start: () => stuur({ type: "start" }),
+    roep: (i, doel) => stuur({ type: "roep", i, doel }),
+    // zijn er nog zetten die je niet zag, dan loopt het beeld achter en zegt de klok niets
+    rest: () => (tot && !acties.length ? Math.max(0, Math.ceil((tot - Date.now()) / 1000)) : null),
     zet: (actie) => stuur({ type: "zet", actie }),
     volgende: () => new Promise((res) => { wachters.push(res); verder(); }),
     weg() { dicht = true; stuur({ type: "weg" }); ws?.close(); },

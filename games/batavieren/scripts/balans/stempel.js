@@ -9,7 +9,7 @@ export const STEMPEL = new URL("../../docs/balans/stempel.json", import.meta.url
 // alles wat geen functie is: de data van een module
 const data = (mod) => Object.fromEntries(Object.entries(mod).filter(([, v]) => typeof v !== "function"));
 // alleen de velden van een item die in een gevecht meetellen (naam en tekst niet)
-const VELDEN = ["id", "slot", "prijs", "eis", "bonus", "blok", "aanpassingen", "zwaar", "look", "mods", "niveau"];
+const VELDEN = ["id", "slot", "prijs", "eis", "bonus", "blok", "aanpassingen", "zwaar", "look", "wapen", "pantser", "mods", "niveau"];
 
 export async function vingerafdruk() {
   const [regels, strijd, ai, model, items, spullen] = await Promise.all([

@@ -9,37 +9,40 @@
 //   open(save)           vanaf wanneer je mee mag doen
 //   baan                 aantal vakken
 //   vijanden(n)          de vijanden bij n spelers (sterker met meer spelers)
+//   level                voor welk level hij bedoeld is. Is de groep gemiddeld verder, dan groeien de
+//                        vijanden voor een deel mee (raidOpzet: MEEGROEI), zodat het spannend blijft
 //   intro                regels voor de verteller aan het begin
-//   beloning             { goud } per speler (de eerste overwinning; daarna de helft)
+//   beloning             { goud, kist } per speler (goud: de eerste overwinning, daarna de helft; een kist elke keer)
 // Een nieuwe raid = een regel hier. Missiebord, lobby, server en beloning volgen vanzelf.
 import { MONSTERS } from "./monsters.js";
-import { legionair } from "./missies.js";
+import { legionair, sterker } from "./missies.js";
 
 export const RAIDS = {
   cohort: {
-    naam: "De zevende cohort", gebied: "noviomagus", min: 2, max: 4, baan: 13,
+    naam: "De zevende cohort", gebied: "noviomagus", level: 10, min: 2, max: 4, baan: 13,
     tekst: "Een afdeling legionairs wil de Bataven een lesje leren. Samen met andere Bataven ga je de arena in.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 1,
-    vijanden: (n) => Array.from({ length: n + 1 }, (_, i) => legionair(["Marcus", "Titus", "Gaius", "Lucius", "Servius"][i], ["gladius", "pilum", "gladius", "spatha", "pilum"][i])),
+    // spelers helpen elkaar (SAMEN in spel/strijd.js), dus met meer spelers zijn de legionairs ook taaier
+    vijanden: (n) => Array.from({ length: n + 1 }, (_, i) => sterker(legionair(["Marcus", "Titus", "Gaius", "Lucius", "Servius"][i], ["gladius", "pilum", "gladius", "spatha", "pilum"][i]), 1 + 0.2 * (n - 2), 1 + 2 * (n - 2))),
     intro: ["De poort gaat open. Tegenover jullie staat een rij schilden.", "\"Voor de keizer!\" roepen de legionairs. Het publiek joelt."],
-    beloning: { goud: 160 },
+    beloning: { goud: 160, kist: "legioenskist" },
   },
   draak: {
-    naam: "Nidhögg ontwaakt", gebied: "noviomagus", min: 2, max: 4, baan: 15,
+    naam: "Nidhögg ontwaakt", gebied: "noviomagus", level: 13, min: 2, max: 4, baan: 15,
     tekst: "De draak is terug, groter en bozer. Alleen met andere Bataven samen heb je een kans.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 4,
     // de draak groeit mee met het aantal spelers
     vijanden: (n) => {
       const D = MONSTERS.draak;
-      return [{ ...D, stats: { ...D.stats, hp: Math.round(D.stats.hp * 0.4 * n), kracht: D.stats.kracht + Math.max(0, n - 2) * 2 } }];
+      return [sterker(D, 0.47 * n, (n - 2) * 5)];
     },
     intro: ["De grond trilt. Uit de heide komt Nidhögg, groter dan ooit.", "Vandaag vecht niemand alleen."],
-    beloning: { goud: 420 },
+    beloning: { goud: 420, kist: "legioenskist" },
   },
 };
 
 // Het tweegevecht: twee spelers tegen elkaar, live. Je daagt iemand uit vanaf de ranglijst
-// (worker/index.js: /api/uitdaging); daarna loopt het als een raid met twee teams van één.
+// (worker/api.js: /api/uitdaging); daarna loopt het als een raid met twee teams van één.
 export const DUEL = {
   naam: "Tweegevecht", gebied: "noviomagus", min: 2, max: 2, baan: 9, duel: true,
   tekst: "Batavier tegen Batavier, live. Telt niet voor je overwinningen in het verhaal, wel voor je tweegevechten.",
@@ -47,5 +50,11 @@ export const DUEL = {
   intro: ["Twee Bataven, één arena. Het publiek kiest geen kant."],
   beloning: { goud: 25 },
 };
+// Wat je tijdens een raid of tweegevecht naar elkaar kunt roepen (de server stuurt alleen het nummer).
+// {doel}: de vijand die je hebt gekozen. duel: ook in een tweegevecht.
+export const KRETEN = [
+  { tekst: "Pak {doel}!", doel: true }, { tekst: "Help mij!" }, { tekst: "Ik dek je!" },
+  { tekst: "Wacht, ik rust even" }, { tekst: "Goed gedaan!", duel: true }, { tekst: "Voor de Bataven!", duel: true }, { tekst: "Is dat alles?", duel: true, alleenDuel: true },
+];
 // Alles wat op een raidtafel gespeeld wordt (worker/raid.js): de raids en het tweegevecht.
 export const TAFELS = { ...RAIDS, duel: DUEL };

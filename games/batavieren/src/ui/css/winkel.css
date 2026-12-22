@@ -1,0 +1,20 @@
+/* De waren in de winkel en het gekozen ding (ook in de tas). */
+.toonbank { position: absolute; z-index: 2; background-size: 640px 360px; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; }
+
+.istats { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; }
+.istats .skop { color: #f3e6cc; font-weight: 600; margin-bottom: 2px; }
+
+html.staand .detail .istats { grid-template-columns: minmax(0, 1fr); }
+.verschil { display: flex; flex-wrap: wrap; gap: 4px; }
+.verschil > span { padding: 1px 8px; border-radius: 999px; font: 600 calc(var(--tekst) * 0.74)/1.35 var(--font-tekst); background: #2f4a22; color: #c8f0b0; }
+.verschil > span.slechter { background: #5a1a1e; color: #ffc0b0; }
+.verschil.leeg { font: calc(var(--tekst) * 0.85) var(--font-tekst); color: #c9b48e; }
+/* twee kolommen als er plek is, anders één (dan wordt "Tegen stomp" niet afgekapt) */
+.detail .istats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr)); gap: 1px 14px; }
+.detail .istats > .skop, .detail .istats > .ibonus { grid-column: 1 / -1; }
+.istats > .ibonus.vaardig { display: flex; gap: 6px; align-items: flex-start; color: #ffd84a; text-align: left; }
+.detail .srij { grid-template-columns: minmax(0, 1.4fr) 1fr auto; gap: 5px; font-size: calc(var(--tekst) * 0.78); line-height: 1.2; }
+.detail .srij span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skop { font: 600 calc(var(--tekst) * 0.82) var(--font-tekst); color: #e8d6b0; }
+.verf .chips button { min-height: calc(var(--knop) * 0.72); }
+.verf .chips button.sw { width: calc(var(--knop) * 0.72); height: calc(var(--knop) * 0.72); }

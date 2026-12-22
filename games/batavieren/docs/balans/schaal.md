@@ -11,7 +11,9 @@ Hoe sterk spullen en strijders worden van het woud tot Rome. Alle constanten sta
 | As | Wat | Bron | Groei |
 |---|---|---|---|
 | **Tier** `T` | Het gebied waar een stuk vandaan komt, 1–10. Zelfde tier = zelfde prijsklasse | Geld | ×1,12 per tier op schade en stevigheid |
-| **Level** `L` | Je skills, 1–100 | Xp | lineair, per skill |
+| **Level** `L` | Je level, 1–100, met één punt per level (progressie.md) | Xp | lineair, per stat |
+
+Het model hieronder rekent met een strijder die in elke stat even ver is; `L` is daarin de kracht van één stat. Een punt in het spel is ongeveer vier van die levels. Een nieuw gebied moet je dus met de echte motor en een verdeling van `level − 1` punten narekenen (`scripts/check.js`, hoofdstuk 6 van het rapport).
 
 Elk gebied verwacht een level: `L = 10·T − 5` (woud 5, Noviomagus 15, … Rome 95).
 

@@ -3,12 +3,14 @@
 //
 // Een tafel (T) is gewone data, zodat de server hem kan bewaren:
 //   { raid, lobby, fase: "lobby" | "gevecht" | "klaar", spelers: [{ pid, naam }], host,
-//     opzet, bron, log, ids: { pid: strijder-id }, tot (tijd waarop de speler aan zet moet zijn), uitkomst }
+//     opzet, bron, log, ids: { pid: strijder-id }, tot (tijd waarop de speler aan zet moet zijn), uitkomst,
+//     los: [pid] (verbinding kwijt: korter wachten), weg: [pid] (weggelopen: de computer vecht voor hem) }
 // Het gevecht zelf (g) bewaren we niet: dat is altijd opnieuw te maken uit opzet en log.
 //
 // Elke actie, ook die van de computer, komt in de log. De spelers krijgen de log en spelen hem
 // in dezelfde volgorde na: zo ziet iedereen precies hetzelfde gevecht.
 import { TAFELS as RAIDS } from "../data/raids.js";
+import { deelVan } from "../data/gevechten.js";
 import { raidOpzet, SPELER_IDS, DUEL_IDS } from "../data/modi/raid.regels.js";
 import { doe, aanZet } from "./strijd.js";
 import { kiesActie } from "./ai.js";
@@ -16,6 +18,8 @@ import { speelNa, MAX_ACTIES } from "./naspel.js";
 
 export const BEURT_MS = 30_000;          // zo lang heb je voor een zet; daarna verdedig je vanzelf
 export const WEG_MS = 8_000;             // als je de verbinding kwijt bent, wachten we korter
+// tijd om te kijken: zolang duurt het in beeld ongeveer voor je echt aan de beurt bent
+export const KIJK = { begin: 10_000, actie: 1_800, max: 20_000 };
 
 export class Nee extends Error {}
 
@@ -53,7 +57,7 @@ export function begin(T, pid, saves, seed, nu = Date.now()) {
   const { opzet, bron } = raidOpzet(T.raid, T.spelers.map((s) => saves[s.pid]), seed);
   Object.assign(T, { fase: "gevecht", opzet, bron, log: [], ids: Object.fromEntries(T.spelers.map((s, i) => [s.pid, (isDuel(T) ? DUEL_IDS : SPELER_IDS)[i]])) });
   const g = gevechtVan(T);
-  draai(T, g, nu);
+  draai(T, g, nu, KIJK.begin);
   return g;
 }
 
@@ -72,11 +76,34 @@ export function wieAanZet(T, g) {
 }
 
 // Laat de computer zetten tot er een speler aan zet is (of het gevecht klaar is).
-function draai(T, g, nu) {
-  while (!g.klaar && g.log.length < MAX_ACTIES && !wieAanZet(T, g)) doe(g, kiesActie(g, aanZet(g).id));
+// Wie wegliep uit een raid, wordt ook door de computer bestuurd, zolang er nog iemand meekijkt.
+function draai(T, g, nu, kijk = 0) {
+  const voor = g.log.length;
+  const vanzelf = () => { const pid = wieAanZet(T, g); return !pid || (isWeg(T, pid) && T.spelers.some((s) => !isWeg(T, s.pid) && !T.los?.includes(s.pid))); };
+  while (!g.klaar && g.log.length < MAX_ACTIES && vanzelf()) doe(g, kiesActie(g, aanZet(g).id));
+  kijk = Math.min(KIJK.max, kijk + (g.log.length - voor) * KIJK.actie);
   T.log = g.log;
   if (g.klaar || g.log.length >= MAX_ACTIES) { T.fase = "klaar"; T.uitkomst = { winnaar: g.klaar || null }; T.tot = null; }
-  else T.tot = nu + BEURT_MS;
+  else T.tot = nu + (T.los?.includes(wieAanZet(T, g)) ? WEG_MS : BEURT_MS + kijk);
+}
+
+const isWeg = (T, pid) => !isDuel(T) && !!T.weg?.includes(pid);
+const met = (lijst, pid) => [...new Set([...(lijst ?? []), pid])];
+// De verbinding van een speler viel weg: is hij aan zet, dan wachten we nog maar even.
+export function los(T, g, pid, nu = Date.now()) {
+  if (T.fase !== "gevecht" || !T.ids?.[pid]) return;
+  T.los = met(T.los, pid);
+  if (wieAanZet(T, g) === pid) T.tot = Math.min(T.tot, nu + WEG_MS);
+}
+// Een speler is er weer: hij bestuurt zijn strijder weer zelf.
+export function terug(T, pid) { for (const k of ["los", "weg"]) if (T[k]) T[k] = T[k].filter((p) => p !== pid); }
+// Een speler loopt weg uit een raid: de computer neemt het over. Geeft de nieuwe acties.
+export function loopWeg(T, g, pid, nu = Date.now()) {
+  if (T.fase !== "gevecht" || isDuel(T) || !T.ids?.[pid]) return [];
+  T.weg = met(T.weg, pid);
+  const vanaf = g.log.length;
+  if (wieAanZet(T, g) === pid) draai(T, g, nu);
+  return g.log.slice(vanaf);
 }
 
 // Een speler doet een zet. Geeft de acties die erbij kwamen (de zet en wat de computer daarna deed).
@@ -93,11 +120,19 @@ export function zet(T, g, pid, actie, nu = Date.now()) {
 export function tijdOm(T, g, nu = Date.now()) {
   const pid = wieAanZet(T, g);
   if (T.fase !== "gevecht" || !pid || nu < T.tot) return [];
-  return zet(T, g, pid, { type: "verdedig" }, nu);
+  // verbinding kwijt in een raid: vanaf nu vecht de computer voor hem, tot hij terug is
+  if (T.los?.includes(pid) && !isDuel(T)) T.weg = met(T.weg, pid);
+  return zet(T, g, pid, isWeg(T, pid) ? kiesActie(g, aanZet(g).id) : { type: "verdedig" }, nu);
 }
 
-// Wat iedereen mag weten (zonder de saves en de interne gegevens).
 // Hoe het afliep voor speler pid (zijn team won of niet).
-export const uitkomstVoor = (T, pid) => ({ klaar: true, gewonnen: !!T.uitkomst?.winnaar && T.opzet.strijders.find((x) => x.id === T.ids[pid])?.team === T.uitkomst.winnaar });
+export function uitkomstVoor(T, g, pid) {
+  const team = T.opzet.strijders.find((x) => x.id === T.ids[pid])?.team, winnaar = T.uitkomst?.winnaar;
+  return { klaar: !!winnaar, gewonnen: !!winnaar && team === winnaar, deel: deelVan(g, team), opgegeven: T.uitkomst?.opgever === pid };
+}
 
-export const openbaar = (T) => ({ raid: T.raid, duel: isDuel(T), lobby: T.lobby, fase: T.fase, host: T.host, spelers: T.spelers.map((s) => ({ pid: s.pid, naam: s.naam, id: T.ids?.[s.pid] ?? null })), tot: T.tot ?? null });
+// Wat iedereen mag weten (zonder de saves en de interne gegevens). nu: zo weet het spel hoelang het nog
+// tot tot is, ook als zijn klok anders loopt. plannen: wat de vijanden van plan lijken (spel/ai.js).
+const plannen = (g) => Object.fromEntries(Object.values(g?.s ?? {}).filter((x) => x.plan && x.hp > 0).map((x) => [x.id, { toon: x.plan.toon, doel: x.plan.doel, zone: x.plan.zone }]));
+export const openbaar = (T, g = null, nu = Date.now()) => ({ nu, plannen: plannen(g), weg: (T.weg ?? []).map((p) => T.ids[p]),
+  raid: T.raid, duel: isDuel(T), lobby: T.lobby, fase: T.fase, host: T.host, spelers: T.spelers.map((s) => ({ pid: s.pid, naam: s.naam, id: T.ids?.[s.pid] ?? null })), tot: T.tot ?? null });

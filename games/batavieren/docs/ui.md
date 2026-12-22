@@ -14,37 +14,98 @@ Elk scherm op het podium heeft dezelfde zones, die `podium()` aanmaakt:
 
 ```js
 zet(ui.links, terugKnop(…), titelbord("ARMAMENTARIUM"), geld(save));
-ui.rechts.prepend(knop("", f, { icoon: "gezicht" }));   // de menuknop staat er al
+ui.rechts.prepend(knop("Strijder", f, { icoon: "gezicht", stapel: true }));   // de menuknop staat er al
 zet(ui.rail, rail(AFDELINGEN, actief, kies));
-zet(ui.onder, knop("Kaart", f, { icoon: "kaart" }));
+zet(ui.onder, knop("Kaart", f, { icoon: "kaart", stapel: true }));
 ```
 
-Alle maten komen uit een paar variabelen in `ui/ui.css` (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) die meeschalen met de hoogte. Gebruik die in plaats van vaste pixels.
+Alle maten komen uit een paar variabelen in `ui/css/maten.css` (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) die meeschalen met de hoogte. Gebruik die in plaats van vaste pixels.
 
-## Bouwstenen (`src/ui/`)
+## Zo blijft het heel
+
+| Regel | Wie let erop |
+|---|---|
+| Alles wat je kunt aantikken komt uit `ui/onderdelen.js` (de basis is `drukknop`) | `check.js ui` |
+| Een onderdeel bouw je niet na: zijn klassen zet alleen zijn eigen map op een element. Past het net niet, geef het dan een optie erbij | `check.js ui` |
+| Iets over het beeld heen (venster, menu, paneel) staat op `overlaag`; Esc, tabellen en hoge `z-index` staan nergens anders | `check.js ui` |
+| Inhoud zetten met `el()` en `vulMet()` (`kern/dom.js`): `null` en `false` vallen weg, lijsten mogen genest. Nooit `innerHTML` of `replaceChildren`; tekst met `<b>` of een `px()`-plaatje gaat door `opmaak()`, namen eerst door `esc()` | `check.js ui` |
+| Elke klasse heeft één eigenaar: één css-bestand | `check.js ui` |
+| Elk onderdeel heeft een eigen map met code, opmaak, voorbeeld en README, en alles wat het exporteert staat in allebei | `check.js ui` |
+| Een bestand is hoogstens 200 regels en 14 kB | `check.js bestanden` |
+| Elk scherm ziet er goed uit op computer, telefoon liggend, staand en heel klein | `npm run ui` |
+
+**UI aangeraakt? Draai `npm run ui`** (ruim een minuut) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, en knoppen die buiten beeld of achter iets anders liggen. Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar. Eén scherm: `npm run ui -- tas,kamp staand`.
+
+Nieuw scherm of paneel: zet het in `scripts/ui/schermen.js`; vraagt het iets aan de server, dan een antwoord in `scripts/ui/antwoorden.js`. Een bug die `npm run ui` niet zag: leer hem die eerst (`scripts/ui/keur.js`), los hem dan op.
+
+## Onderdelen (`src/ui/onderdelen/`)
+
+Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?demo&galerij=knop`) en lees de README in de map. Schermen importeren alles uit `ui/onderdelen.js`.
+
+| Groep | Onderdelen |
+|---|---|
+| Knoppen | `knop` (ook `terugKnop`, `overslaanKnop`, `linkknop`, en `drukknop` als basis), `menuknop`, `tegel` (ook `plekken`) |
+| Kiezen en instellen | `keuzes` (ook `tabs`, `stalen`), `filterknoppen`, `rail`, `schakelaar`, `stapper`, `invoer`, `instelrij`, `bladzijden` |
+| Laten zien hoe het staat | `titelbord`, `geld`, `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `stattabel`, `statusregel` |
+| Een ding | `itemplaatje`, `vak` (tas), `waar` (winkel), `detail` (het gekozen ding), `wapenschild` (het schild van een clan) |
+| Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
+| Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `uitslagpaneel` |
+| Een gesprek | `tekstwolk`, `wolken` |
+| Op het podium | `bordje`, `tekstballon`, `kopballon`, `zweef`, `deeltjes`, `omroep`, `verteller`, `doek` |
+
+### Een nieuw onderdeel
+
+1. Lijkt het op iets in de tabel? Geef dat een optie erbij. Alleen iets wat echt anders is, wordt nieuw.
+2. Maak `src/ui/onderdelen/<naam>/` met `<naam>.js`, `<naam>.css`, `voorbeeld.js` (elke stand, ook met een te lange tekst) en `README.md` (waarvoor, een voorbeeld, wanneer je iets anders neemt).
+3. Zet het in `ui/onderdelen.js` en `ui/css/index.css`. `node scripts/check.js ui` zegt wat je vergat.
+
+Een onderdeel kent geen scherm en geen save: wat het laat zien, geef je mee.
+
+### Lagen over het beeld
+
+`overlaag(ouder, { klas, buiten })` regelt wat elke laag nodig heeft: Esc sluit alleen de bovenste, tikken gaan niet door, sneltoetsen werken alleen in de bovenste, en bij een ander scherm is hij weg. Kies er een die erop staat:
+
+| | |
+|---|---|
+| Even iets vragen of instellen | `menukaart` |
+| Veel laten zien | `venster` |
+| Een hele pagina over elk scherm | `registreerPaneel` en `paneel` (`kern/panelen.js`) |
+| Iets melden terwijl het spel doorgaat | `melding` |
+
+Hoe hoog een laag ligt: `--z-venster`, `--z-menu`, `--z-paneel`, `--z-melding` in `css/basis.css`.
+
+### Lange lijsten
+
+Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo blijft het gekozen ding in beeld en het spel vlot, ook met honderden spullen. Uitproberen: `?demo=2&winkel=noviomagus:smid&sterk&veel`.
+
+## De rest van `src/ui/`
 
 | Bestand | Inhoud |
 |---|---|
-| `onderdelen.js` | `indeling`, `zet`, `knop`, `terugKnop`, `titelbord`, `geld`, `chip`, `rail`, `tabs`, `keuzes`, `stalen`, `schakelaar`, `lijstrij`, `tegel`, `zijpaneel`, `venster`, `balk`, `zweef`, `bordje`, `filterknoppen`; op het podium ook `tekstballon` (wie praat; blijft naast een open zijpaneel) en `uitslagpaneel` (eindscherm van een gevecht: titel, beloning, xp-chips, knoppen; `vermijd` houdt de strijders vrij) |
+| `css/` | De basis, de maten en wat bij één scherm hoort; `css/index.css` bepaalt de volgorde. Regels voor een kleiner scherm staan bij het ding zelf |
 | `pixel.js` | Alle pixel-iconen als lijstjes letters; een nieuw icoon is één regel, daarna werkt `icoon("naam")` overal |
-| `stats.js` | Alle getallen in beeld: `itemStats`, `strijderStats` (▲▼ als je iets past), `uitrustingLijst`, `kernWaarde` |
+| `stats.js` | Alle getallen in beeld: `itemStats`, `strijderStats` (▲▼ als je iets past), `uitrustingLijst`, `kernWaarde`, `verschil` (▲▼ met iets anders aan), `eisChip`, `eerstTekst` |
 | `strijder.js` | Het strijderscherm (`toonStrijder`) |
 | `draaifiguur.js`, `draaitafel.js` | Ronddraaien van een strijder of los item (`buildItem` in `figuur.js`) |
 | `kopbalk.js` | Houten balk bovenin voor schermen zonder podium |
-| `hud.js` | De HUD in een gevecht (borden met hartjes in het woud, vaandels in de arena) |
+| `hud.js`, `hud/` | De HUD in een gevecht. In `hud/` elk stuk apart, met zijn css ernaast: `naambord` (naam en leven boven iedereen), `beurtrij`, `doelrij`, `kreten`, `verloop`, en `tekens`, `mikken`, `keuzes` |
 | `pult.js` | Het gevechtspult staand |
+
+## Doelwit kiezen
+
+Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op zijn portret in de beurtvolgorde, op zijn knop bij de aanvallen, of Tab. Tik op een bondgenoot om te kiezen wie je dekt of helpt. De figuren zelf vangen geen tikken (`pointer-events: none`): het podium zoekt de dichtstbijzijnde strijder.
 
 ## Telefoon
 
 - **App-modus** (`kern/app.js`): geen kop, het spel vult het scherm, de eerste tik zet volledig scherm aan (Android). iPhone: op het beginscherm zetten (`manifest.webmanifest`, `display: fullscreen`).
 - **Staand** (`html.staand`): bovenin een houten balk met de zones links en rechts, daaronder het beeld over de hele breedte, daaronder de bediening. Het podium meet via de lege zone `beeld` (`--balk-h`, `--beeld-h`, `--podium-h`). Van "NOVIOMAGUS · DE MARKT" staat alleen het deel vóór `·` in de balk.
 - **Gevecht staand**: `podium(bg, { ui: false, balk, smal: 480 })` en het **pult**: levensbalken, publiek, lopen en rennen links, drie aanvallen als ronde knoppen rechts, onderin schoppen, verdedigen, uitdagen, rusten. HUD en pult worden samen gevoed (`samen()`), CSS toont de juiste: draaien midden in een gevecht kan.
-- `.liggend` en `.alleenstaand` tonen iets alleen in één stand.
+- `alleenStaand(e)` toont iets alleen rechtop, de klasse `.liggend` alleen liggend.
 
 ## Groot scherm
 
 - Het spel vult het venster op 16:9; maten in `cqh` met een hoge bovengrens (`html:not(.app) .wrap`).
-- Zijpanelen breder (50%, winkel 58%), skills in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij skills wat het volgende level oplevert.
+- Zijpanelen breder (50%, tas 54%), stats in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij stats de mijlpalen die je hebt.
 - Tekst alleen voor een groot scherm: class `alleenruim`.
 - `.verloop` (linksonder in een gevecht) houdt de laatste zeven gebeurtenissen bij; inklappen blijft bewaard (`batavieren-verloop`). Namen door `esc()`.
 
@@ -54,11 +115,11 @@ Alles kan met het toetsenbord (`kern/toetsen.js`).
 
 - `knop(tekst, f, { toets: "k" })` (ook `tegel`, `lijstrij`, `bordje`). Meer toetsen: `"enter 1"`. `terugKnop` heeft ⌫; rail en filterknoppen krijgen 1, 2, 3 ….
 - Een toets werkt alleen in het bovenste venster, voor een zichtbare knop die aan staat. `.voorrang` gaat voor.
-- Toetsen voor een heel scherm: `schermToetsen({ arrowleft: f })`. Het gevecht: `TOETSEN` in `schermen/gevecht.js`.
+- Toetsen voor een heel scherm: `schermToetsen({ arrowleft: f })`. Het gevecht: `TOETSEN` in `schermen/gevecht/besturing.js`; samen ook G (dekken), H (helpen) en C (kreten).
 - **?** opent het overzicht (`SNELTOETSEN` in `kern/toetsen.js`): zet een nieuwe toets daar ook in.
 
 ## Lettertypes en iconen
 
-- `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans: alles wat je leest) in `src/style.css`, met OFL-licentie in `public/fonts`.
-- Actiebalk van het kamp en de rail hebben alleen iconen; de naam staat in de tooltip (`knop("", …, { icoon, titel })`).
+- `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans: alles wat je leest) in `src/ui/css/basis.css`, met OFL-licentie in `public/fonts`.
+- Elke knop heeft een naam in beeld, ook in de actiebalk, de rail en de filterknoppen: `knop("Kaart", f, { icoon, stapel: true })` zet het icoon erboven. Alleen het ✕ van een venster is een los icoon; `scripts/check.js ui` houdt de rest tegen.
 - Titelscherm: logo met lint, je strijder tegenover je volgende tegenstander, één grote startknop.

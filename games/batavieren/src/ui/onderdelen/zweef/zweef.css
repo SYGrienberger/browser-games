@@ -1,0 +1,7 @@
+/* zwevende teksten */
+.fx { position: absolute; pointer-events: none; font-size: 10px; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17; white-space: nowrap; transform: translateX(-50%); animation: op 0.9s ease-out forwards; }
+.fx.rood { color: #ff5a4a; }
+.fx.geel { color: #ffd84a; font-size: 14px; }
+.fx.grijs { color: #d8d0c0; font-size: 8px; }
+.fx.groen { color: #7ee07a; }
+@keyframes op { 0% { opacity: 0; translate: 0 4px; } 15% { opacity: 1; translate: 0 -6px; } 100% { opacity: 0; translate: 0 -34px; } }
