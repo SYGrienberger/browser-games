@@ -6,16 +6,17 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 
 | Wat | Recept |
 |---|---|
-| ⚖ **Wapen** | Waarden in `WAPENS` (`spel/regels.js`), model in `LAYERS.wapen` (`spel/figuur.js`), item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Plaatje, getallen en winkel volgen vanzelf. |
+| ⚖ **Wapen** | Waarden in `WAPENS` (`spel/regels.js`), model in `LAYERS.wapen` (`spel/figuur.js`), item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Plaatje, getallen en winkel volgen vanzelf; aanvallen komen van zijn `cat` (eigen bewegingen: regel met zijn id in `PER_WAPEN`). |
+| **Aanvalsanimatie** | Beweging in `SLAGEN`, en in `PER_WAPEN` bij welk wapen en welke aanval (`spel/aanvallen.js`). Speren steken alleen, knotsen en bijlen slaan alleen. |
 | ⚖ **Pantser of kleding** | Zelfde rijtje met `PANTSER`. Een nieuw slot krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`. |
 | ⚖ **Schadesoort** (vuur, gif …) | Regel in `SOORTEN`, `weer` erbij in `PANTSER`, wapens of mods met `delen` ervan. |
 | ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd.js`), AI-keuze in `spel/ai.js`, animatie in `speel()` (`schermen/gevecht.js`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
-| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen animatie: een `anim` in `speel()`. |
+| ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen beweging: zijn id in `PER_WAPEN`, anders volgt hij `anim`. |
 | ⚖ **Mod** | Regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; op een exemplaar met `mods: [{ id }]`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { skill: level }` op het item. |
-| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; nieuw lijf in `MODELLEN` (`spel/modellen.js`). |
+| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; nieuw lijf in `MODELLEN` (`spel/modellen.js`), elk deel genummerd met `nummerDeel`. |
 | **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`. Doelwit kiezen: tikken of Tab. |
 
 ## Progressie

@@ -1,0 +1,115 @@
+// Het pixelwerk van de 3D-figuren: de materialen en de renderer. Een model (figuur.js, modellen.js)
+// wordt klein getekend, met per kleur een paar vaste tinten, en krijgt daarna in een tweede stap een
+// omtrek in een donkere tint van zijn eigen kleur, binnenlijnen en slagschaduwtjes.
+//
+// Daarvoor heeft elk onderdeel een nummer nodig (nummerDeel): dat reist mee in het alfakanaal. Een
+// mesh zonder nummer is onzichtbaar.
+import * as THREE from "three";
+
+const TINTEN = [0.5, 0.74, 1, 1.14];                    // helderheid per band, van schaduw naar licht
+const GRENZEN = [0.36, 0.58, 0.9];                      // waar de banden wisselen (0 = van het licht af, 1 = erheen)
+const LICHT = new THREE.Vector3(-0.2, 0.7, 0.75).normalize();   // vanuit de camera gezien
+const D = Math.PI / 180;
+
+// ------------------------------------------------------------------ materialen
+
+const kleurVan = (h) => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+const getal = (v) => v.toFixed(3), vec = (l) => l.map(getal).join(", ");
+
+const VERTEX = "varying vec3 n; varying vec2 u; void main(){ n = normalize(normalMatrix * normal); u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
+// schaduw wordt koeler, licht warmer
+const TINT = `
+  uniform vec3 kleur; uniform float heeft, id; uniform vec2 herhaal; uniform sampler2D map; varying vec3 n; varying vec2 u;
+  void main(){
+    vec3 N = normalize(n) * (gl_FrontFacing ? 1. : -1.);
+    vec3 c = kleur; if (heeft > .5) c *= texture2D(map, u * herhaal).rgb;
+    float v = dot(N, vec3(${vec(LICHT.toArray())})) * .5 + .5;
+    float t = v < ${getal(GRENZEN[0])} ? ${getal(TINTEN[0])} : v < ${getal(GRENZEN[1])} ? ${getal(TINTEN[1])} : v < ${getal(GRENZEN[2])} ? ${getal(TINTEN[2])} : ${getal(TINTEN[3])};
+    vec3 k = t < 1. ? mix(vec3(1.), vec3(.86, .9, 1.22), 1. - t) : vec3(1.04, 1.01, .92);
+    gl_FragColor = vec4(min(c * t * k, 1.), id);
+  }`;
+
+const mats = new Map();
+export function mat(color, map, side) {
+  const key = color + (map ? map.uuid : "") + (side ?? "");
+  if (!mats.has(key)) {
+    const m = new THREE.ShaderMaterial({
+      side: side ?? THREE.FrontSide, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader: TINT,
+      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 } },
+    });
+    m.userData = { kleur: color, map: map ?? null, nr: mats.size % 24 };
+    mats.set(key, m);
+  }
+  return mats.get(key);
+}
+
+// Geeft alles in g het nummer van een lichaamsdeel (1 t/m 9). Samen met de stof bepaalt dat waar een
+// binnenlijn komt. Roep eerst het grote deel aan en daarna wat eraan vastzit: het laatste nummer telt.
+export const nummerDeel = (g, deel) => g.traverse((o) => {
+  if (o.isMesh) o.onBeforeRender = (r, s, c, geo, m) => { m.uniforms.id.value = (deel * 25 + m.userData.nr) / 255; m.uniformsNeedUpdate = true; };
+});
+
+// Licht zonder tinten, omtrek of lijnen (het spoor van een wapen). Het attribuut oud (0..1) laat pixels
+// in een vast patroon wegvallen: doorzichtig, zoals in echte pixel art.
+export const gloed = (kleur) => new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { kleur: { value: kleurVan(kleur) } },
+  vertexShader: "attribute float oud; varying float o; void main(){ o = oud; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+  fragmentShader: "uniform vec3 kleur; varying float o; void main(){ vec2 p = mod(floor(gl_FragCoord.xy), 2.); float d = p.x + p.y * 2.; d = d < .5 ? .2 : d < 1.5 ? .7 : d < 2.5 ? .95 : .45; if (o > d) discard; gl_FragColor = vec4(kleur, 254. / 255.); }",
+});
+
+// ------------------------------------------------------------------ renderer
+
+const NABEWERKING = `
+  uniform sampler2D beeld, diepte; uniform vec2 maat; uniform float flits;
+  vec4 K(vec2 o){ return texture2D(beeld, (gl_FragCoord.xy + o) / maat); }
+  float Z(vec2 o){ return texture2D(diepte, (gl_FragCoord.xy + o) / maat).r * 19.9; }   // in meters
+  void main(){
+    vec4 c = K(vec2(0.)); float z = Z(vec2(0.));
+    vec2 b[4]; b[0] = vec2(0., 1.); b[1] = vec2(-1., 0.); b[2] = vec2(1., 0.); b[3] = vec2(0., -1.);
+    if (c.a < .01) {                                     // buiten het figuur: omtrek
+      for (int i = 0; i < 4; i++) { vec4 n = K(b[i]); if (n.a > .01 && n.a < .994) { gl_FragColor = vec4(mix(n.rgb * vec3(.34, .3, .42), vec3(1.), flits), 1.); return; } }
+      gl_FragColor = vec4(0.); return;
+    }
+    if (c.a > .994) { gl_FragColor = vec4(c.rgb, 1.); return; }                         // gloed
+    float id = floor(c.a * 255. + .5), deel = floor(id / 25.); vec3 uit = c.rgb; bool lijn = false;
+    for (int i = 0; i < 4; i++) {                        // binnenlijn: een buur zit ervoor
+      vec4 n = K(b[i]); if (n.a < .01 || n.a > .994) continue;
+      float ni = floor(n.a * 255. + .5);
+      if (z - Z(b[i]) > (floor(ni / 25.) != deel ? .035 : ni != id ? .03 : .12)) lijn = true;
+    }
+    if (lijn) uit *= vec3(.46, .42, .56);
+    else for (int i = 1; i < 4; i++) {                   // slagschaduw van wat erboven hangt
+      vec2 o = vec2(-.5, 1.) * float(i); float dz = z - Z(o);
+      float na = K(o).a; if (na > .01 && na < .994 && dz > .045 && dz < .6) { uit *= vec3(.68, .68, .8); break; }
+    }
+    gl_FragColor = vec4(mix(uit, vec3(1.), flits), 1.);
+  }`;
+
+// px × pw: hoogte en breedte in pixels; H: hoeveel meter dat hoog is; cy: hoogte van het midden.
+export function makeRenderer(px = 200, pw = px, H = 2.5, cy = 1.08) {
+  const glCanvas = document.createElement("canvas");
+  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(pw, px, false); renderer.setClearColor(0x000000, 0);
+  const doel = new THREE.WebGLRenderTarget(pw, px, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(pw, px, THREE.UnsignedIntType) });
+  const HW = (H * pw) / px, scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-HW / 2, HW / 2, H / 2, -H / 2, 0.1, 20);
+  cam.position.set(0, cy + 0.6, 5); cam.lookAt(0, cy, 0);
+  const na = new THREE.ShaderMaterial({
+    blending: THREE.NoBlending, depthTest: false, fragmentShader: NABEWERKING, vertexShader: "void main(){ gl_Position = vec4(position.xy, 0., 1.); }",
+    uniforms: { beeld: { value: doel.texture }, diepte: { value: doel.depthTexture }, maat: { value: new THREE.Vector2(pw, px) }, flits: { value: 0 } },
+  });
+  const vlak = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), na), tweede = new THREE.Scene(); vlak.frustumCulled = false; tweede.add(vlak);
+  return {
+    // flits: 0..1 wit (geraakt)
+    draw(model, out, yaw = 0, flits = 0) {
+      model.rotation.y = yaw * D;
+      scene.add(model);
+      renderer.setRenderTarget(doel); renderer.clear(); renderer.render(scene, cam);
+      scene.remove(model);
+      na.uniforms.flits.value = flits;
+      renderer.setRenderTarget(null); renderer.render(tweede, cam);
+      if (out.width !== pw || out.height !== px) { out.width = pw; out.height = px; }
+      const ctx = out.getContext("2d");
+      ctx.clearRect(0, 0, pw, px); ctx.drawImage(glCanvas, 0, 0);
+    },
+  };
+}
