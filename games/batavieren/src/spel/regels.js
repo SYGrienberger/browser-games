@@ -44,8 +44,8 @@ export const WAPENS = {
   gladius: { naam: "Gladius", cat: "zwaard", schade: [8, 12], bereik: 1, soort: "steek", delen: { snij: 1 }, door: 0.25, breek: 0.6, schild: 0, krit: 0.08, verdoof: 0.02 },
   spatha: { naam: "Spatha", cat: "zwaard", schade: [9, 15], bereik: 1, soort: "slag", delen: { snij: 1 }, door: 0.3, breek: 0.8, schild: 0.05, krit: 0.08, verdoof: 0.03 },
   knots: { naam: "Knots", cat: "knots", schade: [5, 10], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.1, breek: 2.2, schild: 0.35, krit: 0.04, verdoof: 0.1 },
-  hamer: { naam: "Smidshamer", cat: "knots", schade: [6, 10], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.15, breek: 2.5, schild: 0.4, krit: 0.04, verdoof: 0.14 },
-  vleugel: { naam: "Vleugelknots", cat: "knots", schade: [7, 12], bereik: 1, soort: "slag", delen: { snij: 0.1, stomp: 0.9 }, door: 0.25, breek: 2.8, schild: 0.45, krit: 0.05, verdoof: 0.14 },
+  hamer: { naam: "Smidshamer", cat: "knots", schade: [6, 11], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.15, breek: 2.5, schild: 0.4, krit: 0.04, verdoof: 0.14 },
+  vleugel: { naam: "Vleugelknots", cat: "knots", schade: [7, 13], bereik: 1, soort: "slag", delen: { snij: 0.1, stomp: 0.9 }, door: 0.25, breek: 2.8, schild: 0.45, krit: 0.05, verdoof: 0.14 },
   bijl: { naam: "Bijl", cat: "bijl", schade: [7, 12], bereik: 1, soort: "slag", delen: { snij: 0.6, stomp: 0.4 }, door: 0.1, breek: 1.3, schild: 0.3, krit: 0.06, verdoof: 0.06 },
 };
 // Wat je met een soort wapen extra kunt: vaardigheden (spel/vaardigheden.js). Een wapen in WAPENS
@@ -185,8 +185,8 @@ export const SCHOP = { kost: 14, kans: 0.65, duw: 2, schade: [2, 4] };
 //   fases     (bazen) wat er gebeurt als zijn leven onder een grens zakt: [{ onder: 0.5, naam, tekst,
 //             stats: { kracht: 2 }, vaardigheden: ["brul"], brein: "woest" }], in volgorde
 //   brein     hoe de AI kiest (BREINEN in ai.js); niet: acties die hij niet kan (een draak schopt niet)
-//   slijt     hoe zwaar pantser op hem drukt: zijn pantser vangt 1/slijt × zoveel op (skill pantserdracht)
-//   aanp      aanpassingen per kenmerk van uitrusting en skills: { kost, schade, kans } (spel/kenmerken.js)
+//   slijt     hoe zwaar pantser op hem drukt: zijn pantser vangt 1/slijt × zoveel op (stat pantserdracht)
+//   aanp      aanpassingen per kenmerk van uitrusting en punten: { kost, schade, kans } (spel/kenmerken.js)
 export function maakStrijder({ id, team, naam, wapen = "framea", W = null, hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, blok = 0.45, stukken = [], mods = [], x, grootte = 1, besturing = "ai",
   vaardigheden = null, fases = [], brein = "standaard", niet = [], aanp = null, slijt = 1 }) {
   if (!id || !team) throw new Error("maakStrijder: id en team zijn nodig");

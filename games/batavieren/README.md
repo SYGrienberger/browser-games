@@ -2,7 +2,7 @@
 
 > Een Batavier vecht zich een naam bij elkaar in Germania Inferior: eerst het woud, dan de Romeinse arena van Nijmegen, en daarna steeds meer gebieden op de reiskaart.
 
-Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als derde speler, skills tot level 100 zonder klassen, spullen per exemplaar, en een server die elk gevecht naspeelt als scheidsrechter.
+Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als derde speler, één level tot 100 met punten die je zelf verdeelt, spullen per exemplaar, en een server die elk gevecht naspeelt als scheidsrechter.
 
 ## Snel aan de slag
 
@@ -23,12 +23,12 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 | [Architectuur](docs/architectuur.md) | Mappen en modules, router, opslag, spel/ zonder graphics |
 | [Gevecht](docs/gevecht.md) | De motor, acties, wapens en pantser, graden, het publiek |
 | [Uitrusting](docs/uitrusting.md) | Winkels, items, inventaris en exemplaren, mods |
-| [Progressie](docs/progressie.md) | Skills tot 100, xp, kenmerken en aanpassingen, moves |
+| [Progressie](docs/progressie.md) | Level en xp, punten, Soulpoints en respec, kenmerken en aanpassingen, moves |
 | [Wereld](docs/wereld.md) | Gebieden, kampen, verhaal, vrij spel, spelmodi |
 | [Verhaal](VERHAAL.md) | Verhaalontwerp: tien gebieden, personages, keuzes en raids |
 | [UI](docs/ui.md) | Vaste indeling, telefoon staand/liggend, groot scherm, sneltoetsen |
 | [Server](docs/server.md) | Opslag, scheidsrechter, ranglijst, raids, tweegevechten |
-| [Toevoegen](docs/toevoegen.md) | Recepten: een wapen, actie, skill, gebied, scherm … |
+| [Toevoegen](docs/toevoegen.md) | Recepten: een wapen, actie, stat, gebied, scherm … |
 
 ### Balans
 

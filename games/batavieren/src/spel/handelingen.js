@@ -3,31 +3,43 @@
 //   spel    kern/handel.js voert de handeling meteen uit en stuurt hem dan naar de server
 //   server  worker/index.js (POST /api/handeling) voert hem uit op het grootboek
 //
-//   handel(save, soort, args) → wat het opleverde (prijs …), of gooit Nee met de reden
+//   handel(save, soort, args, nu) → wat het opleverde (prijs …), of gooit Nee met de reden
 //
 //   koop      { basis, gebied }     kopen bij de smid of kleermaakster (en meteen aantrekken)
 //   verkoop   { uid }
 //   verf      { uid, veld, waarde } een kleur of patroon (gratis)
 //   draag     { slot, ref }         aantrekken: een uid uit je inventaris, of "niks" (LEEG)
-//             (kopen en aantrekken alleen als je skills hoog genoeg zijn voor de eis van het item)
+//             (kopen en aantrekken alleen als je genoeg punten hebt voor de eis van het item)
+//   verdeel   { punten: { kracht: 3, … } }   de hele nieuwe verdeling van je punten (spel/level.js).
+//             Alleen erbij is gratis; ergens minder is een respec en kost Soulpoints.
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
+//
+// nu: de tijd (voor de Soulpoints). De server gebruikt zijn eigen klok.
 //
 // Een nieuwe handeling = een functie in HANDELINGEN; controleer alles wat de speler meestuurt.
 import { ITEM, VERF } from "../data/items.js";
 import { REGELS } from "../data/gevechten.js";
-import { geef, verkoop, kanVerkopen, isLeeg, heeft, STANDAARD_VERF } from "./inventaris.js";
+import { geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STANDAARD_VERF } from "./inventaris.js";
 import { PATTERNS } from "./kleuren.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
-import { eisMist } from "./skills.js";
+import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
 
 export class Nee extends Error {}
 const nee = (tekst) => { throw new Nee(tekst); };
-// uitrusting met een eis (ITEMS: eis: { verdediging: 10 }): pas vanaf dat level (spel/skills.js)
-const eisOk = (save, it) => { const m = eisMist(save, it?.eis); if (m.length) nee(`Daarvoor heb je ${m.map((x) => `${x.naam} ${x.nodig}`).join(" en ")} nodig.`); };
+// uitrusting met een eis (ITEMS: eis: { verdediging: 3 }): pas met zoveel punten (spel/level.js)
+const eisOk = (save, it) => { const m = eisMist(save, it?.eis); if (m.length) nee(`Daarvoor heb je ${m.map((x) => `${x.nodig} ${x.nodig === 1 ? "punt" : "punten"} ${x.naam}`).join(" en ")} nodig.`); };
 const exemplaarVan = (save, uid) => save.inventaris.find((x) => x.uid === uid) ?? nee("Dat heb je niet.");
 
 // een save zonder voortgang (nieuw of half) is gewoon dicht
 const isOpen = (save, gebied) => { try { return Object.hasOwn(REGELS, gebied) && !!REGELS[gebied].open(save); } catch { return false; } };
+
+// Wat je aanhebt maar waar je de punten niet meer voor hebt: per slot het item.
+export const teZwaar = (save, punten = save.punten) => Object.entries(save.aan).map(([slot, ref]) => [slot, ITEM[save.inventaris.find((x) => x.uid === ref)?.basis]]).filter(([, it]) => it?.eis && eisMist({ punten }, it.eis).length);
+function trekUit(save) {
+  const weg = teZwaar(save);
+  for (const [slot] of weg) save.aan[slot] = standaardVoor(slot);
+  return weg.map(([, it]) => it.id);
+}
 
 export const HANDELINGEN = {
   koop(save, { basis, gebied }) {
@@ -67,9 +79,19 @@ export const HANDELINGEN = {
     save.moves.gekozen = [...gekozen];
     return {};
   },
+  verdeel(save, { punten }, nu) {
+    if (!punten || typeof punten !== "object" || Object.keys(punten).some((id) => !Object.hasOwn(STATS, id))) nee("Die stat bestaat niet.");
+    const nieuw = Object.fromEntries(STAT_IDS.map((id) => [id, punten[id] ?? 0]).filter(([, n]) => n !== 0));
+    if (Object.values(nieuw).some((n) => !Number.isInteger(n) || n < 0 || n > MAX_PUNTEN)) nee(`Hoogstens ${MAX_PUNTEN} punten per stat.`);
+    if (verdeeld(nieuw) > totaalPunten(save)) nee("Zoveel punten heb je niet.");
+    const respec = STAT_IDS.some((id) => (nieuw[id] ?? 0) < puntenIn(save, id));
+    if (respec && !geefUit(save, RESPEC, nu)) nee(`Een respec kost ${RESPEC} Soulpoints. Je krijgt er elke twee uur een.`);
+    save.punten = nieuw;
+    return { respec, uit: respec ? trekUit(save) : [] };
+  },
 };
 
-export function handel(save, soort, args = {}) {
+export function handel(save, soort, args = {}, nu = Date.now()) {
   if (!Object.hasOwn(HANDELINGEN, soort)) nee("Onbekende handeling.");
-  return HANDELINGEN[soort](save, args && typeof args === "object" ? args : {});
+  return HANDELINGEN[soort](save, args && typeof args === "object" ? args : {}, nu);
 }

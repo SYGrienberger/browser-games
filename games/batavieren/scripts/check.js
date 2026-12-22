@@ -14,9 +14,10 @@ import { MONSTERS } from "../src/data/monsters.js";
 import { vrijTegen, vrijGroei } from "../src/data/vrijspel.js";
 import { ITEM, ITEMS, vulAan, vechtwaarden, lookUitrusting, heelAan } from "../src/spel/winkel.js";
 import { geef, verkoop, waarden, exemplaar, heeft, verfVan, basisVan } from "../src/spel/inventaris.js";
-import { xpVan, geefXp, levelVan, XP_VOOR, vanTraining, totaalLevel, MAX_LEVEL, SKILLS, levels, migreerXp, eisMist, aanpassingenOp, strijdniveau } from "../src/spel/skills.js";
+import { geefXp, levelVan, XP_VOOR, MAX_LEVEL, STATS, aanpassingenOp, verdeeld } from "../src/spel/level.js";
+import { xpUit } from "../src/data/ervaring.js";
 import { handel, Nee } from "../src/spel/handelingen.js";
-import { kostVan } from "../src/spel/kenmerken.js";
+import { kostVan, aanpassingTekst } from "../src/spel/kenmerken.js";
 import { MOVESETS, MAX_GEKOZEN, leer, gekozenMoves } from "../src/spel/moves.js";
 import { MODS } from "../src/spel/mods.js";
 import { bosman, WOUD, woudTegen, STAD, AANKOMST } from "../src/data/verhaal.js";
@@ -29,8 +30,9 @@ let fout = 0;
 const faal = (m) => { console.error("✗ " + m); fout++; };
 // een speler (team a) en een gevecht tussen twee strijders, met een seed uit rnd (zelfde reeks elke keer)
 const A = (o) => maakStrijder({ id: "a", team: "a", naam: "A", ...o });
-// oude training (kracht n, hp n, ...) als skill-xp: het level dat die training vroeger waard was
-const train = (s, t) => { s.training = t; vanTraining(s); return s; };
+// een strijder met zoveel punten per stat (en het level dat daarbij hoort)
+const KORT = { hp: "gezondheid", beh: "behendigheid", sta: "uithouding" };
+const train = (s, t) => { for (const [k, n] of Object.entries(t)) s.punten[KORT[k] ?? k] = n; s.ervaring = Math.max(s.ervaring, XP_VOOR[1 + verdeeld(s.punten)]); return s; };
 const duel = (a, b, baan = 9) => maakGevecht({ strijders: [a, b], baan, seed: (rnd() * 2 ** 32) >>> 0 });
 
 function winkans(save, n, N = 1500, naakt = false, baan = 9) {
@@ -87,7 +89,7 @@ if (woud[1] < 65) faal("de eerste tegenstander in het woud is te zwaar");
 if (woud.at(-1) > 40) faal("de baas van het woud is te makkelijk zonder training");
 const geoefend = vulAan({}); Object.assign(geoefend.aan, { helm: "kap" }); train(geoefend, { kracht: 2 });
 const b = winkans(geoefend, `woud:${WOUD.length - 1}`);
-console.log(`  met kap en kracht level ${levelVan(geoefend.xp.kracht)} tegen de baas: ${b}%`);
+console.log(`  met kap en ${geoefend.punten.kracht} punten kracht tegen de baas: ${b}%`);
 if (b < 42) faal("training en uitrusting helpen te weinig tegen de baas van het woud");
 
 // gebied 2, Noviomagus: Titus is te doen, Ursus de kampioen vraagt flink wat training
@@ -101,7 +103,7 @@ const ervaren = vulAan({});
 Object.assign(ervaren.aan, { pantser: "leer", helm: "kap" });
 train(ervaren, { kracht: 3, hp: 2, beh: 1 });
 const k = winkans(ervaren, 2);
-console.log(`  ervaren strijder (leer, kap, totaal level ${totaalLevel(ervaren)}) tegen ${STAD[2].naam}: ${k}%`);
+console.log(`  ervaren strijder (leer, kap, level ${levelVan(ervaren.ervaring)}) tegen ${STAD[2].naam}: ${k}%`);
 if (k < 40) faal("training en uitrusting helpen te weinig tegen Marcus");
 const u = winkans(ervaren, 3);
 console.log(`  ervaren strijder tegen ${STAD[3].naam}: ${u}%`);
@@ -443,16 +445,16 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
       const g = speel(antwoord.opzet, 50 + i);
       // het spel rekent zelf
       const eigen = metGrootboek(data, boek);
-      geefXp(eigen, xpVan(g.opzet, g.log, "a"));
+      geefXp(eigen, xpUit(eigen, gebied, n, uitkomstVan(g)));
       soortVan(gebied, n).verwerk(eigen, uitkomstVan(g));
       // de server speelt na
       const r = beoordeel(lopend, boek, g.log);
       // (vlaggen zijn tijdstippen: alleen welke er staan telt)
-      const norm = (b) => JSON.stringify({ ...b, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
+      const norm = (b) => JSON.stringify({ ...b, soul: null, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
       if (norm(r.boek) === norm(grootboekVan(eigen))) gelijk++;
       else faal(`scheidsrechter rekent anders dan het spel (${gebied} ${JSON.stringify(n)})`);
       if (r.uitkomst.gewonnen) winsten++;
-      if (!Object.entries(r.boek.xp ?? {}).some(([k, x]) => SKILLS[k] && x > 0)) faal("na een gevecht staat er geen xp in het grootboek");
+      if (!(r.boek.ervaring > boek.ervaring)) faal("na een gevecht staat er geen ervaring bij in het grootboek");
     }
   }
   if (!winsten) faal("de scheidsrechter ziet nooit een overwinning");
@@ -604,11 +606,11 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
     if (T.ids.u !== "a" || T.ids.v !== "b" || g.s.a.team === g.s.b.team) faal("een tweegevecht heeft geen twee teams");
     if (g.s.a.besturing !== "speler" || g.s.b.besturing !== "speler") faal("in een tweegevecht zet de computer voor een speler");
     while (T.fase === "gevecht") { const p = RT.wieAanZet(T, g); if (!p) faal("in een tweegevecht is niemand aan zet"); RT.zet(T, g, p, kiesActie({ ...g, rndAi: r }, T.ids[p])); }
-    const ua = RT.uitkomstVoor(T, "u"), ub = RT.uitkomstVoor(T, "v");
+    const ua = RT.uitkomstVoor(T, g, "u"), ub = RT.uitkomstVoor(T, g, "v");
     if (T.uitkomst.winnaar && ua.gewonnen === ub.gewonnen) faal("in een tweegevecht winnen (of verliezen) ze allebei");
     if (uitkomstVan(g, "b").gewonnen !== ub.gewonnen) faal("het scherm van de uitgedaagde ziet een andere uitslag");
     if (ua.gewonnen) winA++;
-    if (RT.uitkomstVoor(T, sterk).gewonnen) sterkWint++;
+    if (RT.uitkomstVoor(T, g, sterk).gewonnen) sterkWint++;
   }
   if (sterkWint < 120) faal(`in een tweegevecht wint de sterkere te weinig (${sterkWint}/200)`);
   // de beloning: apart bijgehouden, niet bij je overwinningen
@@ -620,7 +622,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
 }
 // ---- handelingen (spel/handelingen.js): kopen, verkopen, verven, aantrekken; spel en server gelijk
 {
-  const basis = () => vulAan({ ch: { naam: "H" }, voortgang: { woud: 4, noviomagus: 2 }, goud: 200 });
+  const basis = () => vulAan({ ch: { naam: "H" }, voortgang: { woud: 4, noviomagus: 2 }, goud: 200, soul: { n: 5, t: 0 } });
   const a = basis(), b = basis();
   const reeks = [["koop", { basis: "laarzen", gebied: "woud" }], ["koop", { basis: "seax", gebied: "woud" }]];
   for (const [soort, args] of reeks) { handel(a, soort, args); handel(b, soort, args); }
@@ -637,72 +639,82 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const g0 = a.goud; handel(a, "verkoop", { uid: a.inventaris.find((x) => x.basis === "seax").uid });
   if (!(a.goud > g0) || heeft(a, "seax")) faal("handelingen: verkopen werkt niet");
 }
-// ---- skills (spel/skills.js): de xp-curve, xp uit een gevecht, de oude training
+// ---- level (spel/level.js, data/ervaring.js): de curve, het tempo, punten, respec, Soulpoints, oude saves
 {
-  if (MAX_LEVEL !== 100) faal("het hoogste level is geen 100");
-  for (let L = 2; L <= MAX_LEVEL; L++) if (!(XP_VOOR[L] > XP_VOOR[L - 1])) { faal(`xp-curve loopt niet op bij level ${L}`); break; }
-  if (levelVan(0) !== 1 || levelVan(XP_VOOR[50]) !== 50 || levelVan(XP_VOOR[50] - 1) !== 49 || levelVan(1e12) !== 100) faal("levelVan klopt niet");
-  // zoals RuneScape: de helft van de xp voor 100 heb je pas rond level 90
-  const half = levelVan(XP_VOOR[100] / 2);
-  if (half < 87 || half > 93) faal(`de helft van de xp naar level 100 zit op level ${half} (hoort rond 90)`);
-  // minstens 10 skills waar je nu al wat aan hebt
-  const actief = Object.values(SKILLS).filter((K) => !K.later);
-  if (actief.length < 10) faal(`maar ${actief.length} skills die je kunt trainen`);
-  for (const [id, K] of Object.entries(SKILLS)) if (!K.later && !aanpassingenOp(id, 60).length) faal(`skill ${id} levert niets op`);
-  if (geefXp(vulAan({}), { afstand: 500 }).length) faal("een skill die nog niet kan (later) krijgt xp");
-  const s = vulAan({}); const op = geefXp(s, { kracht: XP_VOOR[10], onzin: 5, gezondheid: -3 });
-  if (op[0]?.mijlpaal !== null || geefXp(s, { kracht: XP_VOOR[26] })[0]?.mijlpaal !== 25) faal("geefXp meldt de mijlpaal op level 25 niet (goed)");
-  if (op.length !== 1 || op[0].naar !== 10 || s.xp.onzin || s.xp.gezondheid) faal("geefXp telt verkeerd");
-  const oud = vulAan({ training: { kracht: 2, hp: 1, beh: 1 } });
-  if (oud.training || levelVan(oud.xp.kracht) !== 9 || levelVan(oud.xp.gezondheid) !== 5 || levelVan(oud.xp.behendigheid) !== 6) faal("oude training wordt niet goed omgezet naar xp");
-  // xp van de oude kromme (tot 99): ongeveer het halve level, en het grootboek van de server gaat mee
-  const ouder = vulAan({ xp: { kracht: 70000, gezondheid: 40000 } });
-  if (ouder.xp._v !== 2 || levels(ouder).kracht !== 35 || levels(ouder).aanval !== 35 || levels(ouder).gezondheid !== 32) faal(`oude xp wordt niet goed omgezet: ${JSON.stringify(levels(ouder))}`);
-  if (JSON.stringify(migreerXp(structuredClone(ouder)).xp) !== JSON.stringify(ouder.xp)) faal("oude xp wordt twee keer omgezet");
-  {
-    const { metGrootboek } = await import("../src/spel/grootboek.js");
-    const s2 = metGrootboek(vulAan({}), { xp: { kracht: 70000 } });
-    if (levels(s2).kracht !== 35) faal("het grootboek van de server zet oude xp niet om");
+  const { MAX_PUNTEN, MIJLPALEN, SOUL_MAX, SOUL_MS, RESPEC, beginXp, levelNu, nodig, puntAanpassingen, soulStand, totaalPunten, vrijePunten } = await import("../src/spel/level.js");
+  const { gevechtenVoor } = await import("../src/data/ervaring.js");
+  const { aangevuld, grootboekVan, metGrootboek } = await import("../src/spel/grootboek.js");
+  const nee = (f, m) => { try { f(); faal(m); } catch (x) { if (!(x instanceof Nee)) throw x; } };
+  const mens = (o = {}) => vulAan({ v: 5, ch: { naam: "L" }, verhaal: "klaar", voortgang: { woud: 4, noviomagus: 2 }, vlaggen: {}, vrij: {}, goud: 9999, ...o });
+  if (levelVan(0) !== 1 || levelVan(XP_VOOR[50]) !== 50 || levelVan(XP_VOOR[50] - 1) !== 49 || levelVan(1e12) !== MAX_LEVEL) faal("levelVan klopt niet");
+  for (const [id, K] of Object.entries(STATS)) {
+    if (!aanpassingenOp(id, 1).length) faal(`stat ${id}: het eerste punt levert niets op`);
+    for (const m of MIJLPALEN) if (!K.mijlpalen[m]?.length) faal(`stat ${id} heeft geen mijlpaal op ${m}`);
+    if (aanpassingenOp(id, 0).length) faal(`stat ${id} doet al iets zonder punten`);
   }
-  // het tempo: in het woud geen sprongen, na het woud rond level 5, na honderd gevechten rond de 20
-  {
-    const t = vulAan({}), lv = [];
-    for (let i = 0; i < 100; i++) {
-      const T = i < 10 ? woudTegen(1 + (i % 3), t, (a) => lookUitrusting(t, a)) : STAD[i % 4];
-      const g = duel(A({ ...vechtwaarden(t, t.aan), x: 1 }), tegenStrijder(T, { x: 7 }));
-      while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
-      const op = geefXp(t, xpVan(g.opzet, g.log, "a"));
-      if (i === 0 && op.some((l) => l.naar > 3)) faal(`na één gevecht al level ${Math.max(...op.map((l) => l.naar))}`);
-      if (i === 9 || i === 99) lv.push(Math.max(...Object.values(levels(t))));
-    }
-    console.log(`  tempo: hoogste skill na 10 gevechten level ${lv[0]}, na 100 level ${lv[1]}`);
-    if (lv[0] < 4 || lv[0] > 10) faal("na het woud zijn de levels niet rond de 5");
-    if (lv[1] < 15 || lv[1] > 40) faal("na honderd gevechten zijn de levels niet rond de 20");
-  }
-  // eisen op uitrusting: pas kopen en aantrekken als je level hoog genoeg is
-  {
-    const e = vulAan({ v: 5, ch: { naam: "E" }, voortgang: { woud: 4, noviomagus: 2 }, vlaggen: {}, vrij: {}, goud: 9999 });
-    const nee = (f, m) => { try { f(); faal(m); } catch (x) { if (!(x instanceof Nee)) throw x; } };
-    if (!ITEM.lorica.eis || !eisMist(e, ITEM.lorica.eis).length) faal("de lorica heeft geen eis");
-    nee(() => handel(e, "koop", { basis: "lorica", gebied: "noviomagus" }), "eisen: een lorica kopen zonder pantserdracht lukt");
-    geefXp(e, { pantserdracht: XP_VOOR[ITEM.lorica.eis.pantserdracht] });
-    handel(e, "koop", { basis: "lorica", gebied: "noviomagus" });
-    if (basisVan(e.aan.pantser) !== "lorica") faal("eisen: een lorica kopen met genoeg pantserdracht lukt niet");
-    for (const i of ITEMS) for (const id of Object.keys(i.eis ?? {})) if (!SKILLS[id] || SKILLS[id].later) faal(`item ${i.id} vraagt om een skill die er (nog) niet is: ${id}`);
-  }
-  if (strijdniveau(vulAan({})) !== 1) faal("een nieuwe strijder heeft geen strijdniveau 1");
-  // xp uit een gevecht: wie raakt krijgt kracht, wie geraakt wordt gezondheid
-  // (opgeteld over drie gevechten: in één gevecht kan hij toevallig alleen snel raken)
-  const xa = {};
-  for (let i = 0; i < 3; i++) {
-    const g = duel(A({ hp: 60, sta: 60, kracht: 3, beh: 3, x: 1 }), tegenStrijder(STAD[0], { x: 7 }));
-    while (!g.klaar && g.log.length < 600) doe(g, kiesActie(g, g.beurt));
-    for (const [k, v] of Object.entries(xpVan(g.opzet, g.log, "a"))) xa[k] = (xa[k] ?? 0) + v;
-  }
-  if (!(xa.kracht > 0) || !(xa.gezondheid > 0)) faal(`xpVan mist kracht of gezondheid: ${JSON.stringify(xa)}`);
-  const sterker = vulAan({}); geefXp(sterker, { kracht: XP_VOOR[40], gezondheid: XP_VOOR[40] });
-  const w0 = vechtwaarden(vulAan({}), {}), w1 = vechtwaarden(sterker, {});
-  if (!(w1.kracht > w0.kracht) || !(w1.hp > w0.hp)) faal("skill-levels maken je niet sterker");
+  // elk punt en elke mijlpaal moet iets doen: de naam van een kenmerk of stat moet bestaan
+  for (const a of puntAanpassingen({ punten: Object.fromEntries(Object.keys(STATS).map((id) => [id, MAX_PUNTEN])) })) if (!aanpassingTekst(a) || /undefined|NaN/.test(aanpassingTekst(a))) faal(`stat-aanpassing zonder tekst: ${JSON.stringify(a)}`);
+
+  // het tempo: alleen het verhaal ±5 levels per gebied; net in gebied 2 één of twee gevechten per level;
+  // van 20 naar 21 in gebied 2 ongeveer een uur (±24 gewonnen gevechten van zo'n 2,5 minuut)
+  const win = { klaar: true, gewonnen: true, deel: 1 }, reis = mens({ voortgang: { woud: 0, noviomagus: 0 }, verhaal: "bos" }), lv = [];
+  if (levelNu(reis) !== 1 || vrijePunten(reis)) faal("een nieuwe strijder begint niet op level 1 zonder punten");
+  for (const [g, n] of [["woud", 4], ["noviomagus", 4]]) { for (let i = 0; i < n; i++) { geefXp(reis, xpUit(reis, g, i, win)); reis.voortgang[g] = i + 1; } lv.push(levelNu(reis)); }
+  if (lv[0] < 5 || lv[0] > 7 || lv[1] - lv[0] < 4 || lv[1] - lv[0] > 6) faal(`het verhaal alleen brengt je naar level ${lv.join(" en ")} (hoort ±5 per gebied)`);
+  const tel = (L) => { const s = mens({ ervaring: XP_VOOR[L] }); let n = 0; while (levelNu(s) === L && n < 999) { geefXp(s, xpUit(s, "noviomagus", "vrij", win)); n++; } return n; };
+  const t11 = tel(11), t15 = tel(15), t20 = tel(20);
+  let tien = 0; for (let L = 11; L < 20; L++) tien += tel(L);
+  console.log(`  tempo: verhaal alleen → level ${lv.join(" en ")}; in gebied 2 kost level 11 ${t11}, 15 ${t15} en 20 ${t20} gevechten (11 → 20: ${tien})`);
+  if (t11 > 2) faal(`net in een nieuw gebied kost een level ${t11} gevechten (hoort 1 of 2)`);
+  if (t20 < 20 || t20 > 30) faal(`van level 20 naar 21 in gebied 2 kost ${t20} gevechten (hoort ±24: een uur)`);
+  if (gevechtenVoor(20, 3) > 2) faal("het volgende gebied geeft niet veel meer ervaring");
+  if (!(gevechtenVoor(25, 2) > gevechtenVoor(20, 2) * 3)) faal("blijven hangen in een oud gebied wordt niet langzamer");
+  // verliezen geeft minder dan winnen, meteen verliezen of opgeven niets
+  const s0 = mens(), v = (deel, o = {}) => xpUit(s0, "noviomagus", "vrij", { klaar: true, gewonnen: false, deel, ...o });
+  if (v(0) || v(1, { opgegeven: true }) || !(v(0.9) > v(0.3)) || !(v(1) < xpUit(s0, "noviomagus", "vrij", win))) faal("xp van een verloren gevecht klopt niet");
+  if (!(xpUit(s0, null, { modus: "raid", id: "cohort" }, win) > xpUit(s0, "noviomagus", "vrij", win))) faal("een raid geeft niet meer xp dan vrij spel");
+  if (!(xpUit(s0, null, { modus: "raid", id: "duel" }, { ...win, deel: 0.1 }) < xpUit(s0, null, { modus: "raid", id: "duel" }, win))) faal("een tweegevecht dat de ander meteen opgeeft, geeft volle xp");
+  if (geefXp(mens(), NaN).xp || geefXp(mens(), -5).xp) faal("geefXp neemt onzin aan");
+
+  // punten verdelen: gratis erbij, een respec kost Soulpoints, en nooit meer dan je hebt
+  const NU = 1_800_000_000_000, p = mens({ ervaring: XP_VOOR[11], soul: { n: 3, t: NU } });
+  if (totaalPunten(p) !== 10) faal("level 11 is geen 10 punten");
+  handel(p, "verdeel", { punten: { kracht: 4, pantserdracht: 3 } }, NU);
+  if (vrijePunten(p) !== 3 || p.soul.n !== 3) faal("punten erbij zetten kost Soulpoints of telt verkeerd");
+  nee(() => handel(p, "verdeel", { punten: { kracht: 11 } }, NU), "meer punten verdelen dan je hebt lukt");
+  for (const fout of [{ kracht: -1 }, { kracht: 1.5 }, { onzin: 1 }, { __proto__: null, constructor: 1 }, { kracht: "3" }, null]) nee(() => handel(p, "verdeel", { punten: fout }, NU), `een rare verdeling lukt: ${JSON.stringify(fout)}`);
+  nee(() => handel(mens({ ervaring: XP_VOOR[60] }), "verdeel", { punten: { kracht: MAX_PUNTEN + 1 } }, NU), "meer dan het maximum in een stat lukt");
+  handel(p, "koop", { basis: "lorica", gebied: "noviomagus" }, NU);
+  if (basisVan(p.aan.pantser) !== "lorica") faal("eisen: een lorica kopen met genoeg pantserdracht lukt niet");
+  const r = handel(p, "verdeel", { punten: { kracht: 10 } }, NU);
+  if (!r.respec || p.soul.n !== 3 - RESPEC || r.uit.join() !== "lorica" || p.aan.pantser !== "geen-pantser" || !heeft(p, "lorica")) faal(`respec klopt niet: ${JSON.stringify(r)}`);
+  nee(() => handel(p, "verdeel", { punten: { gezondheid: 10 } }, NU), "een respec zonder Soulpoints lukt");
+  if (p.punten.kracht !== 10) faal("een geweigerde respec verandert toch je punten");
+  nee(() => handel(p, "draag", { slot: "pantser", ref: p.inventaris.find((x) => x.basis === "lorica").uid }, NU), "eisen: een lorica aantrekken zonder pantserdracht lukt");
+  nee(() => handel(p, "koop", { basis: "lorica", gebied: "noviomagus" }, NU), "eisen: een lorica kopen zonder pantserdracht lukt");
+  for (const i of ITEMS) for (const [id, n] of Object.entries(i.eis ?? {})) if (!STATS[id] || !(n >= 1 && n <= MAX_PUNTEN)) faal(`item ${i.id} heeft een rare eis: ${id} ${n}`);
+
+  // Soulpoints: elke twee uur een, tot tien; uitgeven gooit de wachttijd niet weg
+  const z = (n, uur) => soulStand({ soul: { n, t: NU } }, NU + uur * 3600_000);
+  if (z(0, 1.9).n !== 0 || z(0, 2).n !== 1 || z(0, 24).n !== SOUL_MAX || z(9, 100).n !== SOUL_MAX || z(3, -50).n !== 3) faal("Soulpoints komen er niet goed bij");
+  const q = mens({ ervaring: XP_VOOR[5], punten: { kracht: 4 }, soul: { n: 2, t: NU } });
+  handel(q, "verdeel", { punten: { gezondheid: 4 } }, NU + SOUL_MS * 1.5);
+  if (q.soul.n !== 1 || soulStand(q, NU + SOUL_MS * 2).n !== 2) faal("na een respec ben je je wachttijd kwijt");
+
+  // oude saves: je level volgt uit het verhaal, je oude skills vervallen
+  const oud = vulAan({ ch: { naam: "O" }, voortgang: { woud: 4, noviomagus: 4 }, xp: { _v: 2, kracht: 885000 }, training: { hp: 9 } });
+  if (oud.xp || oud.training || levelNu(oud) !== 11 || vrijePunten(oud) !== 10) faal(`een oude save wordt niet goed omgezet (level ${levelNu(oud)})`);
+  if (vulAan(structuredClone(oud)).ervaring !== oud.ervaring) faal("een oude save wordt twee keer omgezet");
+  // … en op de server ook, zonder de save van de speler te geloven
+  const boek = grootboekVan(mens({ voortgang: { woud: 4, noviomagus: 0 } })); for (const k of ["ervaring", "punten", "soul"]) delete boek[k];
+  boek.xp = { kracht: 5 };
+  const vals = mens({ ervaring: 1e6, punten: { kracht: 25 }, soul: { n: 9999, t: 0 } });
+  aangevuld(boek, vals);
+  const eerlijk = metGrootboek(vals, boek);
+  if (eerlijk.ervaring !== beginXp({ woud: 4 }) || verdeeld(eerlijk.punten) || soulStand(eerlijk).n > SOUL_MAX) faal("een vervalst level uit de save komt in het grootboek");
+  if (nodig(10) !== XP_VOOR[11] - XP_VOOR[10]) faal("nodig() en XP_VOOR kloppen niet met elkaar");
+  const w0 = vechtwaarden(vulAan({}), {}), w1 = vechtwaarden(train(vulAan({}), { kracht: 8, hp: 8 }), {});
+  if (!(w1.kracht > w0.kracht) || !(w1.hp > w0.hp)) faal("punten maken je niet sterker");
 }
 // ---- aanpassingen (spel/kenmerken.js): uitrusting verandert wat acties kosten en doen
 {
@@ -711,7 +723,7 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   if (!(kostVan(laars, "renvooruit", 10) < kostVan(kaal, "renvooruit", 10))) faal("laarzen maken rennen niet goedkoper");
   if (!(kostVan(lorica, "renvooruit", 10) > kostVan(kaal, "renvooruit", 10))) faal("een lorica maakt rennen niet duurder");
   if (kostVan(laars, "aanval", 10) !== kostVan(kaal, "aanval", 10)) faal("laarzen veranderen ook de kosten van een aanval");
-  const u = vulAan({}); geefXp(u, { uithouding: XP_VOOR[61] });
+  const u = train(vulAan({}), { sta: 15 });
   if (!(kostVan(A({ ...vechtwaarden(u, {}) }), "renvooruit", 30) < kostVan(kaal, "renvooruit", 30))) faal("uithouding maakt rennen niet goedkoper");
 }
 // ---- moves (data/moves.js): bestaan, zijn nog nergens te krijgen, alleen de server leert ze je
@@ -756,8 +768,8 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
     while (!g.klaar && g.log.length < 1500) { const x = g.s[g.beurt]; doe(g, x.besturing === "speler" ? kiesActie({ ...g, rndAi: r }, x.id) : kiesActie(g, x.id)); }
     gebruikt += g.log.filter((a) => a.wie === "a" && VAARDIGHEDEN[a.type]?.set).length;
     const eigen = mg(data, bk);
-    geefXp(eigen, xpVan(g.opzet, g.log, "a")); soortVan("noviomagus", 1).verwerk(eigen, uitkomstVan(g));
-    const norm = (b) => JSON.stringify({ ...b, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
+    geefXp(eigen, xpUit(eigen, "noviomagus", 1, uitkomstVan(g))); soortVan("noviomagus", 1).verwerk(eigen, uitkomstVan(g));
+    const norm = (b) => JSON.stringify({ ...b, soul: null, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
     if (norm(beoordeel(lopend, bk, g.log).boek) === norm(gv(eigen))) gelijk++;
   }
   if (gelijk !== 6) faal(`scheidsrechter rekent gevechten met moves anders (${gelijk}/6)`);

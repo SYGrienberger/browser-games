@@ -14,7 +14,7 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 | ⚖ **Mod** | Regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; op een exemplaar met `mods: [{ id }]`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
-| ⚖ **Eis op uitrusting** | `eis: { skill: level }` op het item. |
+| ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |
 | **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; nieuw lijf in `MODELLEN` (`spel/modellen.js`). |
 | **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`; `ploeg: true` voor een team dat mag dekken en helpen. De groepsweergave (`ui/ploeg.js`) komt vanzelf. |
 | **Kreet** | Regel onderaan in `KRETEN` (`data/raids.js`), met `{doel}` en `doel: true` als er een vijand in staat, `duel: true` als hij ook in een tweegevecht past. |
@@ -23,7 +23,8 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 
 | Wat | Recept |
 |---|---|
-| **Skill** | Regel in `SKILLS` (naam, icoon, groep, tekst, xp, `aanpassingen(L)`, `mijlpalen`) en regels in `XP_REGELS`. Nog niet trainbaar: `later: "tekst"`. |
+| **Stat** | Regel in `STATS` (`spel/level.js`: naam, icoon, groep, tekst, `per(n)`, `mijlpalen`). |
+| **Xp van een soort gevecht** | `xpUit` in `data/ervaring.js`. Een nieuw gebied: `nr` in zijn regels. |
 | **Move of moveset** | Vaardigheid met `set` en kenmerk `martiaal`, set in `MOVESETS` (`data/moves.js`). Geven: `leer(save, id)` in een beloning. Korte knopnaam: `kort`. |
 | **Kenmerk of voorwaarde** | Label in `KENMERKEN`; voorwaarde is een functie in `VOORWAARDEN`. |
 

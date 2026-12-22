@@ -42,7 +42,7 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `balans.js` | Het balansmodel (zie balans/) |
 | `naspel.js` | `speelNa(opzet, acties, { ai })`: speelt een gevecht precies na |
 | `inventaris.js`, `winkel.js`, `mods.js`, `handelingen.js` | Spullen (zie uitrusting.md) |
-| `skills.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
+| `level.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
 | `figuur.js`, `modellen.js` | De 3D-pixelfiguren (three.js) en andere lijven (de draak) |
 | `vlaggen.js` | `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen |

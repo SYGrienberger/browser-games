@@ -9,6 +9,8 @@
 //   open(save)           vanaf wanneer je mee mag doen
 //   baan                 aantal vakken
 //   vijanden(n)          de vijanden bij n spelers (sterker met meer spelers)
+//   level                voor welk level hij bedoeld is. Is de groep gemiddeld verder, dan groeien de
+//                        vijanden voor een deel mee (raidOpzet: MEEGROEI), zodat het spannend blijft
 //   intro                regels voor de verteller aan het begin
 //   beloning             { goud } per speler (de eerste overwinning; daarna de helft)
 // Een nieuwe raid = een regel hier. Missiebord, lobby, server en beloning volgen vanzelf.
@@ -17,7 +19,7 @@ import { legionair, sterker } from "./missies.js";
 
 export const RAIDS = {
   cohort: {
-    naam: "De zevende cohort", gebied: "noviomagus", min: 2, max: 4, baan: 13,
+    naam: "De zevende cohort", gebied: "noviomagus", level: 10, min: 2, max: 4, baan: 13,
     tekst: "Een afdeling legionairs wil de Bataven een lesje leren. Samen met andere Bataven ga je de arena in.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 1,
     // spelers helpen elkaar (SAMEN in spel/strijd.js), dus met meer spelers zijn de legionairs ook taaier
@@ -26,13 +28,13 @@ export const RAIDS = {
     beloning: { goud: 160 },
   },
   draak: {
-    naam: "Nidhögg ontwaakt", gebied: "noviomagus", min: 2, max: 4, baan: 15,
+    naam: "Nidhögg ontwaakt", gebied: "noviomagus", level: 13, min: 2, max: 4, baan: 15,
     tekst: "De draak is terug, groter en bozer. Alleen met andere Bataven samen heb je een kans.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 4,
     // de draak groeit mee met het aantal spelers
     vijanden: (n) => {
       const D = MONSTERS.draak;
-      return [sterker(D, 0.5 * n, (n - 2) * 5)];
+      return [sterker(D, 0.47 * n, (n - 2) * 5)];
     },
     intro: ["De grond trilt. Uit de heide komt Nidhögg, groter dan ooit.", "Vandaag vecht niemand alleen."],
     beloning: { goud: 420 },

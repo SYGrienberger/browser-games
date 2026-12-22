@@ -4,7 +4,7 @@ import { el } from "../kern/dom.js";
 import { WAPENS, ZONES, SOORTEN, MAX_WEER, bescherming, beschermingPerZone, vaardighedenVan } from "../spel/regels.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { vechtwaarden, heelAan } from "../spel/winkel.js";
-import { SKILLS, levels, totaalLevel, strijdniveau } from "../spel/skills.js";
+import { STATS, STAT_IDS, levelNu, puntenIn } from "../spel/level.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
 import { icoon } from "./pixel.js";
@@ -88,7 +88,7 @@ export function strijderStats(save, { aan = heelAan(save), straks = null } = {})
     sectie("Lichaam",
       rij("Leven", nu.hp, na.hp), rij("Uithouding", nu.sta, na.sta), rij("Kracht", nu.kracht, na.kracht, (v) => v, false, "Elke punt kracht: +0,5 schade per klap"),
       rij("Behendigheid", nu.beh, na.beh, (v) => v, false, "Elke punt: 2% vaker raak en 2% minder vaak geraakt"), rij("Charisma", nu.charisma, na.charisma, (v) => v, false, "Hoe snel het publiek je kant kiest")),
-    // wat je acties kosten, met je uitrusting en skills (alleen wat afwijkt van gewoon)
+    // wat je acties kosten, met je uitrusting en punten (alleen wat afwijkt van gewoon)
     ...(() => {
       const KOST = [["Rennen", "renvooruit"], ["Lopen", "vooruit"], ["Snel", "snel"], ["Zwaar", "zwaar"], ["Schoppen", "schop"]];
       const r = KOST.filter(([, t]) => kostMaal(nu, kenmerkenVan(t)) !== 1 || kostMaal(na, kenmerkenVan(t)) !== 1)
@@ -125,5 +125,5 @@ export function korteStats(x) {
   return el("small", { textContent: w.pantser ? `kleding · dekt ${zonesTekst(w.pantser.dekt)}` : bonusTekst(w.bonus) || "voor de sier" });
 }
 
-// Je skills op één regel: "Strijdniveau 9 · Aanval 12 · Kracht 4 · … (totaal 61)" (alleen wat je al kunt trainen).
-export const skillsTekst = (save) => `Strijdniveau ${strijdniveau(save)} · ${Object.entries(levels(save)).filter(([id]) => !SKILLS[id].later).map(([id, L]) => `${SKILLS[id].naam} ${L}`).join(" · ")} (totaal ${totaalLevel(save)})`;
+// Je level en punten op één regel: "Level 9 · Kracht 4 · Gezondheid 3" (alleen waar je punten op hebt).
+export const levelTekst = (save) => [`Level ${levelNu(save)}`, ...STAT_IDS.filter((id) => puntenIn(save, id)).map((id) => `${STATS[id].naam} ${puntenIn(save, id)}`)].join(" · ");

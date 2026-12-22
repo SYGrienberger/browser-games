@@ -14,19 +14,19 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 
 1. `data/gevechten.js`: `soortVan(gebied, n)`, `bouwOpzet(save, gebied, n, seed)`, `uitkomstVan(g, ik)`. Regels per gebied in `data/gebied/<id>.regels.js`, per modus in `data/modi/<modus>.regels.js`; de beeldbestanden nemen ze over (`...regels`).
 2. Het spel vraagt de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`); de server bouwt hem met een eigen seed.
-3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning, slijtage en xp uit (`worker/scheidsrechter.js`).
+3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning en ervaring uit (`worker/scheidsrechter.js`).
 
-- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, xp. De ranglijst kijkt alleen daarnaar.
-- Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Opgegeven tweegevecht: geen xp.
+- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten en Soulpoints. De ranglijst kijkt alleen daarnaar.
+- Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Wie een tweegevecht opgeeft, krijgt geen xp.
 - **Handelingen** (`spel/handelingen.js`): kopen, verkopen, repareren, verven, aantrekken. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`).
 - **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
 - **Unieke items** (`uniek: true`): er bestaat er maar één; de eerste krijgt hem (tabel `uniek`).
 
 ## Ranglijst
 
-Wie Noviomagus heeft uitgespeeld (`ranglijstOpen()`, `STAD_KLAAR`) staat erop: naam, uiterlijk, uitrusting, overwinningen, gebied, laatst gespeeld. Uitzetten: **Meer → Instellingen → Op de ranglijst**.
+Wie Noviomagus heeft uitgespeeld (`ranglijstOpen()`, `STAD_KLAAR`) staat erop: naam, uiterlijk, uitrusting, level, overwinningen, gebied, laatst gespeeld. Uitzetten: **Meer → Instellingen → Op de ranglijst**.
 
-- Eén Durable Object `Ranglijst` met SQLite. `GET /api/ranglijst?soort=sterk|actief`.
+- Eén Durable Object `Ranglijst` met SQLite. `GET /api/ranglijst?soort=level|sterk|actief|online`.
 - Publiek id: hash van de code (`pidVan`, `mijnPid`); de code zelf komt nooit op de lijst. `samenvatting()` schoont op.
 
 | Tegen valsspelen | |

@@ -4,6 +4,7 @@
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
 //   schermen/  titel, proloog, maker, kamp, winkel, uitrusting, reis (kaart), gevecht, meer, ranglijst, raid (lobby)
 //   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, ui.css), pixel-iconen, HUD, strijder
+import { XP_VOOR } from "./spel/level.js";
 import { MOVESETS, leer } from "./spel/moves.js";
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
@@ -58,7 +59,8 @@ if (DEMO) {
   Object.assign(save.aan, aan);
   if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
   if (q.has("monnik")) for (const id of MOVESETS.monnik.moves) leer(save, id);   // de moves van de monnik (nog nergens te krijgen)
-  if (q.has("sterk")) save.xp = { _v: 2, aanval: 33000, kracht: 33000, verdediging: 18000, gezondheid: 63000, behendigheid: 18000, pantserdracht: 9000 };   // levels van ongeveer 50, 50, 40, 60, 40, 30
+  if (q.has("level")) save.ervaring = XP_VOOR[+q.get("level")] ?? 0;   // ?demo&level=12: zo veel punten te verdelen
+  if (q.has("sterk")) Object.assign(save, { ervaring: XP_VOOR[60], punten: { aanval: 12, kracht: 12, verdediging: 8, gezondheid: 14, behendigheid: 8, pantserdracht: 5 } });
   if (q.has("lang")) save.ch.lengte = 2;
   save.gezien = q.has("aankomst") ? {} : { noviomagus: true };
   if (q.has("kaart")) ga("reis");

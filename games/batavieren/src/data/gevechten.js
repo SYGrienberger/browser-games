@@ -8,7 +8,7 @@
 //
 //   soortVan(gebiedId, n)       -> { tegen, ploeg, baan, mag, verwerk, opgeven } (alles met save)
 //   bouwOpzet(save, gebiedId, n, seed) -> de opzet voor maakGevecht (spel/strijd.js)
-//   uitkomstVan(g, id = "a")    -> { klaar, gewonnen, publiek, hp, maxHp } van een afgelopen gevecht
+//   uitkomstVan(g, id = "a")    -> { klaar, gewonnen, publiek, hp, maxHp, deel } van een afgelopen gevecht
 import woud from "./gebied/woud.regels.js";
 import noviomagus from "./gebied/noviomagus.regels.js";
 import { MODUS_REGELS } from "./modi/regels.js";
@@ -74,8 +74,13 @@ export function bouwOpzet(save, gebiedId, n, seed) {
   return { opzet: { baan, strijders, ...(seed != null ? { seed } : {}) }, bron, T, ploeg, aan };
 }
 
-// Hoe het gevecht afliep, voor verwerk(): gewonnen = jouw team ("a") staat als laatste.
+export function deelVan(g, team) {
+  const tegen = Object.values(g.s).filter((x) => x.team !== team), som = (f) => tegen.reduce((t, x) => t + f(x), 0);
+  return 1 - som((x) => Math.max(0, x.hp)) / Math.max(1, som((x) => x.maxHp));
+}
+// Hoe het gevecht afliep, voor verwerk() en xpUit(): gewonnen = jouw team ("a") staat als laatste;
+// deel (0..1) = hoeveel van het leven van de vijanden eraf is.
 export function uitkomstVan(g, id = "a") {
   const ik = g.s[id];   // g.klaar: het team dat won (of nog niets); id: wie jij bent (in een tweegevecht ook "b")
-  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp };
+  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp, deel: deelVan(g, ik.team) };
 }

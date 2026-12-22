@@ -49,7 +49,7 @@ Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op 
 ## Groot scherm
 
 - Het spel vult het venster op 16:9; maten in `cqh` met een hoge bovengrens (`html:not(.app) .wrap`).
-- Zijpanelen breder (50%, winkel 58%), skills in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij skills wat het volgende level oplevert.
+- Zijpanelen breder (50%, winkel 58%), stats in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij stats de mijlpalen die je hebt.
 - Tekst alleen voor een groot scherm: class `alleenruim`.
 - `.verloop` (linksonder in een gevecht) houdt de laatste zeven gebeurtenissen bij; inklappen blijft bewaard (`batavieren-verloop`). Namen door `esc()`.
 

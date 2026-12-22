@@ -1,5 +1,5 @@
 // De ranglijst: alle Batavieren die online spelen (worker/index.js, Ranglijst). Links de lijst
-// (meeste overwinningen, of wie het laatst speelde), rechts op het podium de gekozen strijder in
+// (hoogste level, meeste overwinningen, of wie het laatst speelde), rechts op het podium de gekozen strijder in
 // het groot, rond te draaien. ga("ranglijst", terug) — terug: het scherm waar je vandaan kwam.
 import { el, app } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
@@ -19,11 +19,12 @@ import { schermToetsen } from "../kern/toetsen.js";
 
 // De lijsten op de rail. Een nieuwe lijst = hier een regel en een soort in Ranglijst.lijst (worker).
 const SOORTEN = [
-  { id: "sterk", kort: "Sterkst", naam: "Meeste overwinningen", icoon: "lauwer" },
+  { id: "level", kort: "Level", naam: "Hoogste level", icoon: "ster" },
+  { id: "sterk", kort: "Winst", naam: "Meeste overwinningen", icoon: "lauwer" },
   { id: "actief", kort: "Actief", naam: "Wie speelde er net", icoon: "vuur" },
   { id: "online", kort: "Online", naam: "Nu online: daag iemand uit", icoon: "zwaard" },
 ];
-const KOPPEN = { sterk: "DE STERKSTE BATAVIEREN", actief: "WIE SPEELDE ER NET", online: "NU ONLINE" };
+const KOPPEN = { level: "HOOGSTE LEVEL", sterk: "MEESTE OVERWINNINGEN", actief: "WIE SPEELDE ER NET", online: "NU ONLINE" };
 const STANDAARD_VERF = verfVan(vulAan({}));
 const plat = (o = {}, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
 const X = 470;                                    // waar de gekozen strijder staat (podiumpixels)
@@ -53,12 +54,12 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
   const { wrap, stage, scherm, ui } = podium("/bg/arena1.webp");
   S.sfeer("arena");
   const nogHier = hier();
-  let soort = "sterk", data = null, gekozen = null, fig = null, sleep = null;
+  let soort = "level", data = null, gekozen = null, fig = null, sleep = null;
   const bord = el("div", { className: "rangbord" });
   stage.append(bord);
   const kop = titelbord("RANGLIJST", "even kijken wie er vecht…");
   zet(ui.links, terugKnop(() => ga(terug)), kop);
-  const P = zijpaneel(scherm, { kant: "links", titel: "DE STERKSTE BATAVIEREN" });
+  const P = zijpaneel(scherm, { kant: "links", titel: "HOOGSTE LEVEL" });
   app().replaceChildren(wrap);
 
   // de gekozen strijder op het podium; sleep om te draaien
@@ -85,7 +86,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
         try { await daagUit(s.pid); } catch (err) { if (nogHier()) { fout.textContent = err.message; e.target.closest("button")?.removeAttribute("disabled"); } }
       }, { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht`, toets: "u" }) : null;
       const duel = s.duel && s.duel.w + s.duel.v ? ` · ⚔ ${s.duel.w}–${s.duel.v}` : "";
-      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), s.level ? el("small", { textContent: `totaal level ${s.level}` }) : null, uitdaag, fout);
+      bord.replaceChildren(el("b", { textContent: s.naam }), el("small", { textContent: `#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren${duel}` }), el("small", { textContent: `level ${s.lv}` }), uitdaag, fout);
       bord.style.left = `${X}px`; bord.style.top = `${GROND - 268}px`;
     }
     bord.hidden = !s;
@@ -98,7 +99,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
     const ik = s.pid === data?.ik?.pid;
     return lijstrij({
       voor: gezicht, tekst: `${s.plek}. ${s.naam}${ik ? " (jij)" : ""}`,
-      sub: `${s.winst} verslagen${s.level ? ` · level ${s.level}` : ""} · ${gebiedVan(s)}`, na: geleden(s, data.nu),
+      sub: `level ${s.lv} · ${s.winst} verslagen · ${gebiedVan(s)}`, na: geleden(s, data.nu),
       onclick: () => kies(s), klas: ["rangrij", ik && "mijn", gekozen === s.pid && "on"].filter(Boolean).join(" "),
     });
   }

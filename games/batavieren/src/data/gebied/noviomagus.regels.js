@@ -7,7 +7,7 @@ import { verhaalVerwerk, vrijVerwerk, publiekBonus } from "./beloning.js";
 const v = (save) => save.voortgang.noviomagus;     // aantal verhaalgevechten gewonnen (STAD.length = kampioen)
 
 export default {
-  id: "noviomagus",
+  id: "noviomagus", nr: 2,
   verhaal: STAD, stand: v,
   open: (save) => save.voortgang.woud >= 4,
   klaar: (save) => v(save) >= STAD.length,

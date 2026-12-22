@@ -43,7 +43,8 @@ import { begin, beoordeel, grootboekVan, metGrootboek, uniekeIn, Ongeldig } from
 import { aangevuld } from "../src/spel/grootboek.js";
 import { handel, Nee } from "../src/spel/handelingen.js";
 import { neem } from "../src/spel/inventaris.js";
-import { geefXp, totaalLevel } from "../src/spel/skills.js";
+import { geefXp, levelNu, levelVan, beginXp } from "../src/spel/level.js";
+import { xpUit } from "../src/data/ervaring.js";
 import { randomHex, sha256, gelijk, leesCode, pidVan, Fout, roep } from "./gemeen.js";
 import { raidRegels, tafelRegels } from "../src/data/modi/raid.regels.js";
 import { RAIDS } from "../src/data/raids.js";
@@ -55,6 +56,7 @@ const MAX = 100_000;   // bytes; een save is een paar kB
 const SCHRIJF_PER_MIN = 30;
 const HANDEL_PER_MIN = 120;
 const WINST_PER_MIN = 2, WINST_START = 3;
+const BEGIN_LV = levelVan(beginXp({ woud: 4, noviomagus: 4 }));   // iedereen op de lijst is minstens zo ver
 const STAD_KLAAR = 4;               // voortgang.noviomagus: de kampioen van de arena verslagen
 const ONLINE_MS = 30_000;          // zo lang na je laatste "ik ben er" ben je online (het spel vraagt elke 8 s)
 const UITDAGING_MS = 120_000;      // zo lang staat een uitdaging open   // voortgang.woud: de baas van het woud verslagen
@@ -150,11 +152,11 @@ export class Speler extends DurableObject {
     return { data, boek: data ? await this.boek(data) : null };
   }
   // Een raid is voorbij (de Raid-server heeft het gevecht zelf bijgehouden): het grootboek bij.
-  async raidKlaar(id, raid, uit, { xp = null, strijder = null } = {}) {
+  async raidKlaar(id, raid, uit) {
     const spel = await this.ctx.storage.get("spel"); if (!spel) return null;
     const data = JSON.parse(spel.json), boek = await this.boek(data);
     const save = metGrootboek(data, boek);
-    if (xp) geefXp(save, xp);
+    geefXp(save, xpUit(save, null, { modus: "raid", id: raid }, uit));
     tafelRegels(raid).verwerk(save, uit);
     const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
     await this.ctx.storage.put("boek", nieuw);
@@ -244,7 +246,7 @@ export function samenvatting(data, boek = null) {
       verf: plat(verfVan(data), (v) => kleur(v) ?? (typeof v === "string" && /^[a-z]{1,12}$/.test(v) ? v : undefined)),
       voortgang: plat(data.voortgang, (v) => getal(v, 99)),
       duel: { w: getal(boek?.duel?.w ?? 0), v: getal(boek?.duel?.v ?? 0) },
-      level: getal(totaalLevel(boek ?? data), 9999),
+      lv: levelNu(boek ?? data),      // (oude rijen hebben level: het totaal van de skills van toen)
     },
   };
 }
@@ -320,22 +322,24 @@ export class Ranglijst extends DurableObject {
       ON CONFLICT (pid) DO UPDATE SET naam = excluded.naam, winst = excluded.winst, verlies = excluded.verlies, t = excluded.t, info = excluded.info`,
       pid, s.naam, s.winst, s.verlies, Date.now(), JSON.stringify(s.info));
   }
-  // soort "sterk": meeste overwinningen; "actief": wie het laatst speelde (afgelopen week);
+  // soort "level": hoogste level (wie sinds de levels niet speelde: BEGIN_LV); "sterk": meeste overwinningen; "actief": wie het laatst speelde (afgelopen week);
   // "online": wie het spel nu open heeft (om uit te dagen)
-  lijst(soort = "sterk", ik = null, n = 50) {
-    const nu = Date.now();
-    const rij = (r) => ({ pid: r.pid, naam: r.naam, winst: r.winst, verlies: r.verlies, t: r.t, online: this.online(r.pid), ...JSON.parse(r.info) });
+  lijst(soort = "level", ik = null, n = 50) {
+    const nu = Date.now(), LV = `COALESCE(json_extract(info, '$.lv'), ${BEGIN_LV})`;
+    const rij = (r) => ({ pid: r.pid, naam: r.naam, winst: r.winst, verlies: r.verlies, t: r.t, online: this.online(r.pid), lv: BEGIN_LV, ...JSON.parse(r.info) });
     const spelers = (soort === "actief"
       ? this.sql.exec("SELECT * FROM spelers WHERE t > ? ORDER BY t DESC LIMIT ?", nu - 7 * DAG, n)
       : soort === "online"
         ? this.sql.exec("SELECT s.* FROM spelers s JOIN aanwezig a ON a.pid = s.pid WHERE a.t > ? ORDER BY s.winst DESC LIMIT ?", nu - ONLINE_MS, n)
-        : this.sql.exec("SELECT * FROM spelers ORDER BY winst DESC, t DESC LIMIT ?", n)).toArray().map(rij);
-    const plek = (r) => this.sql.exec("SELECT COUNT(*) AS n FROM spelers WHERE winst > ? OR (winst = ? AND t > ?)", r.winst, r.winst, r.t).one().n + 1;
+        : this.sql.exec(`SELECT * FROM spelers ORDER BY ${soort === "sterk" ? "" : `${LV} DESC, `}winst DESC, t DESC LIMIT ?`, n)).toArray().map(rij);
+    // je plek: op overwinningen, en anders op level (bij gelijk level: op overwinningen)
+    const plek = (r) => soort !== "sterk" ? this.sql.exec(`SELECT COUNT(*) AS n FROM spelers WHERE ${LV} > ? OR (${LV} = ? AND (winst > ? OR (winst = ? AND t > ?)))`, r.lv, r.lv, r.winst, r.winst, r.t).one().n + 1
+      : this.sql.exec("SELECT COUNT(*) AS n FROM spelers WHERE winst > ? OR (winst = ? AND t > ?)", r.winst, r.winst, r.t).one().n + 1;
     for (const s of spelers) s.plek = plek(s);
     const mij = ik ? this.sql.exec("SELECT * FROM spelers WHERE pid = ?", ik).toArray()[0] : null;
     return {
       spelers, nu,
-      ik: mij ? { ...rij(mij), plek: plek(mij) } : null,
+      ik: mij ? { ...rij(mij), plek: plek(rij(mij)) } : null,
       totaal: this.sql.exec("SELECT COUNT(*) AS n FROM spelers").one().n,
       actief: this.sql.exec("SELECT COUNT(*) AS n FROM spelers WHERE t > ?", nu - 10 * 60_000).one().n,
       online: this.sql.exec("SELECT COUNT(*) AS n FROM aanwezig WHERE t > ?", nu - ONLINE_MS).one().n,
@@ -485,7 +489,7 @@ async function api(req, env, pad, ctx) {
   }
   if (pad === "/api/ranglijst" && req.method === "GET") {
     const q = new URL(req.url).searchParams, ik = q.get("ik");
-    const r = await ranglijst(env).lijst(["actief", "online"].includes(q.get("soort")) ? q.get("soort") : "sterk", /^[0-9a-f]{12}$/.test(ik ?? "") ? ik : null);
+    const r = await ranglijst(env).lijst(["sterk", "actief", "online"].includes(q.get("soort")) ? q.get("soort") : "level", /^[0-9a-f]{12}$/.test(ik ?? "") ? ik : null);
     return json(r);
   }
   throw new Fout(404, "Niet gevonden.");

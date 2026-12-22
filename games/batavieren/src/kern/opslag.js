@@ -4,7 +4,8 @@
 // Opbouw van een save (versie 5):
 //   ch                  het karakter (naam, huid, lengte, …)
 //   goud, winst, verlies
-//   inventaris, aan, training   zie spel/inventaris.js en spel/winkel.js (tot v4: bezit, slijt, verf)
+//   ervaring, punten, soul       je level, je punten en je Soulpoints: spel/level.js
+//   inventaris, aan              zie spel/inventaris.js en spel/winkel.js (tot v4: bezit, slijt, verf)
 //   verhaal             "bos" (proloog bezig) of "klaar"
 //   voortgang           per gebied: hoeveel verhaalgevechten gewonnen, bv. { woud: 2, noviomagus: 1 }
 //   vrij                per gebied het vrije spel: { w: overwinningen, p: gespeeld } (data/vrijspel.js)
@@ -150,7 +151,7 @@ export async function mijnPid() {
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
 }
 // soort: "sterk" (meeste overwinningen) of "actief" (laatst gespeeld) → { spelers, ik, totaal, actief, nu }
-export async function haalRanglijst(soort = "sterk") {
+export async function haalRanglijst(soort = "level") {
   const ik = await mijnPid();
   return api(`ranglijst?soort=${soort}${ik ? `&ik=${ik}` : ""}`);
 }

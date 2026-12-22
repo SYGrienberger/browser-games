@@ -7,7 +7,7 @@
 
 export const PAL = {
   K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc", E: "#4a2e28", e: "#2f1e1a", Y: "#f2c84a", S: "#e9b48a", s: "#b8805a", G: "#e8b830", N: "#5fbf5a",
-  M: "#c9cfd8", m: "#8a92a0", B: "#9a6a3a", b: "#6a4426", C: "#4f9f56", c: "#2f6f36", O: "#b07a1c", P: "#e4dcc6",
+  M: "#c9cfd8", m: "#8a92a0", B: "#9a6a3a", b: "#6a4426", C: "#4f9f56", c: "#2f6f36", O: "#b07a1c", P: "#e4dcc6", V: "#7fd0e8", v: "#3f86b0",
 };
 
 export const ICON = {
@@ -58,12 +58,13 @@ export const ICON = {
   dobbel: ["KKKKKKK", "KWWWWWK", "KWKWWWK", "KWWKWWK", "KWWWKWK", "KWWWWWK", "KKKKKKK"],
   kopie: ["KKKKK...", "KWWWK...", "KWKKKKKK", "KWKWWWWK", "KKKWWWWK", "..KWWWWK", "..KWWWWK", "..KKKKKK"],
   kist: [".KKKKKKKK.", "KBBBBBBBBK", "KbbbbbbbbK", "KKKKYYKKKK", "KBBBKKBBBK", "KBBBYYBBBK", "KbBBBBBBbK", "KbbbbbbbbK", "KKKKKKKKKK"],
-  // ---- skills (spel/skills.js)
+  // ---- stats (spel/level.js)
   ster: ["....K....", "...KYK...", "KKKKYKKKK", "KYYYYYYYK", ".KYYWYYK.", "..KYYYK..", ".KYYKYYK.", ".KYK.KYK.", ".KK...KK."],
   pijl: ["......KKKK", ".......KMK", "......KMMK", ".....BK.KK", "....BK....", "...BK.....", "RRBK......", "RBK.......", "RRR......."],
   maan: ["..KKKK...", ".KYYYK...", "KYYKK....", "KYK......", "KYK......", "KYK......", "KYYKK....", ".KYYYK...", "..KKKK..."],
   poot: [".KK...KK.", ".KbK.KbK.", "..K...K..", "KK.....KK", "KbK.K.KbK", ".K.KbK.K.", "..KbbbK..", ".KbbbbbK.", ".KKKKKKK."],
   vaandel: ["KKKKKKKK.", "KRRRRRRK.", "KRRYRRRK.", "KRYYYRRK.", "KRRYRRRK.", "KRRRRRK..", "KRRRRK...", "KKKKK....", "K........", "K........"],
+  ziel: ["....K....", "...KVK...", "..KVVK...", "..KVVVK..", ".KVVWVVK.", ".KVWWVVK.", ".KvVWVvK.", "..KvvvK..", "...KKK..."],   // Soulpoints
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

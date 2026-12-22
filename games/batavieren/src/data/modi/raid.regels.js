@@ -6,6 +6,8 @@ import { heeftVlag, zetVlag } from "../../spel/vlaggen.js";
 import { maakStrijder, tegenStrijder } from "../../spel/regels.js";
 import { vechtwaarden, heelAan, lookUitrusting } from "../../spel/winkel.js";
 import { HAIRCOLORS } from "../../spel/kleuren.js";
+import { levelNu } from "../../spel/level.js";
+import { sterker } from "../missies.js";
 
 export const raidVlag = (id) => `raid:${id}`;
 export const SPELER_IDS = ["a", "a2", "a3", "a4"];
@@ -16,6 +18,14 @@ export const spelerBron = (save) => ({
   haar: { id: save.ch.kapsel, kleur: HAIRCOLORS[save.ch.haarkleur] }, baard: { id: save.ch.baard },
   uitrusting: lookUitrusting(save, heelAan(save)),
 });
+
+// Per level dat de groep gemiddeld boven het level van de raid zit: zoveel meer leven en kracht voor
+// de vijanden. Minder dan een groep er per level bij krijgt: sterker worden loont dus altijd.
+export const MEEGROEI = { hp: 0.025, kracht: 0.1 };
+export function meegegroeid(R, saves) {
+  const extra = Math.max(0, saves.reduce((t, s) => t + levelNu(s), 0) / saves.length - R.level);
+  return R.vijanden(saves.length).map((V) => sterker(V, 1 + MEEGROEI.hp * extra, Math.round(MEEGROEI.kracht * extra)));
+}
 
 // De opzet van raid id met de saves van de spelers (in volgorde van binnenkomst): de spelers naast
 // elkaar links ("a", "a2" …), de vijanden rechts. Een tweegevecht: de eerste links ("a"), de
@@ -30,7 +40,7 @@ export function raidOpzet(id, saves, seed) {
     // ploeg: samen vechten (SAMEN in spel/strijd.js); een vlag, want de besturing is bij elke speler anders
     strijders.push({ ...maakStrijder({ id: sid, team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x: n - 1 - i + 1 }), ploeg: true });
   });
-  R.vijanden(n).forEach((V, i) => {
+  meegegroeid(R, saves).forEach((V, i) => {
     const bid = i ? `b${i + 1}` : "b", grootte = V.grootte ?? 1;
     bron[bid] = i === 0 ? { ...V, intro: R.intro } : V;
     strijders.push(tegenStrijder(V, { id: bid, x: Math.min(baan - 3 + i, baan - grootte - (grootte > 1 ? 1 : 0)) }));

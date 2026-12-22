@@ -1,5 +1,5 @@
-// Kenmerken en aanpassingen: hoe je uitrusting en je skills je in een gevecht veranderen, zonder
-// dat de motor (strijd.js) iets van items of skills weet.
+// Kenmerken en aanpassingen: hoe je uitrusting en je punten je in een gevecht veranderen, zonder
+// dat de motor (strijd.js) iets van items of levels weet.
 //
 // Een KENMERK is een label op wat je doet: "ren", "snel", "zwaar", "schop", "vaardigheid" … Elke
 // actie heeft er een paar (ACTIE_KENMERKEN), een vaardigheid zet ze zelf in VAARDIGHEDEN
@@ -12,7 +12,7 @@
 //   { kenmerk: "zwaar", schade: 1.1 }      hoe hard ze aankomen (×); bij een schadesoort naar zijn deel van de klap
 //   { kenmerk: "snel", kans: 0.03 }        trefkans erbij
 //   …, als: "zonderSchild"                 alleen als de voorwaarde (VOORWAARDEN) klopt
-// Aanpassingen komen van items (ITEMS: aanpassingen: [...]), van skills (spel/skills.js) en later
+// Aanpassingen komen van items (ITEMS: aanpassingen: [...]), van je punten (spel/level.js) en later
 // van mods, talenten of tijdelijke effecten. bouwAanpassingen() telt ze op tot strijder.aanp.
 import { VAARDIGHEDEN } from "./vaardigheden.js";
 import { SOORTEN } from "./regels.js";

@@ -23,7 +23,9 @@ import { maakGevecht, doe, opties, aanZet, vijanden, doelVan, richting, afstand,
 import { kiesActie, voornemenTekst } from "../spel/ai.js";
 import { heelAan } from "../spel/winkel.js";
 import { neemOver } from "../kern/handel.js";
-import { xpVan, geefXp, SKILLS } from "../spel/skills.js";
+import { geefXp } from "../spel/level.js";
+import { xpUit } from "../data/ervaring.js";
+import { levelBalk } from "../ui/training.js";
 import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
 import { maakHud, vaardigheden } from "../ui/hud.js";
@@ -615,19 +617,16 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       return a;
     },
   };
-  // de xp die je kreeg (en een level erbij: goud, een mijlpaal: ★). Hij komt in beeld met de
-  // uitslag (ctx.uitslag), onder de knoppen, zodat hij niet over de verteller valt.
+  // de ervaring die je kreeg en de balk naar je volgende level (een level erbij: goud, met een punt).
+  // Hij komt in beeld met de uitslag (ctx.uitslag), onder de knoppen, zodat hij niet over de verteller valt.
   let xpBalkje = null;
-  function toonXp(xp, op) {
-    const r = Object.entries(xp).filter(([id, n]) => n > 0 && SKILLS[id]); if (!r.length) return;
-    // één chip per skill; de levels eerst, dan de meeste xp
-    const naar = Object.fromEntries(op.map((l) => [l.id, l]));
-    r.sort(([a, x], [b, y]) => (b in naar) - (a in naar) || y - x);
-    xpBalkje = el("div", { className: `xpuit${op.length ? " metlevel" : ""}` }, ...r.map(([id, n], i) => el("span", {
-      className: naar[id]?.mijlpaal ? "op mijl" : id in naar ? "op" : "", style: `animation-delay:${0.3 + i * 0.1}s`,
-      textContent: `${SKILLS[id].naam} +${n}${id in naar ? ` · level ${naar[id].naar}${naar[id].mijlpaal ? " ★" : "!"}` : ""}`,
-      title: naar[id]?.mijlpaal ? `Mijlpaal ${naar[id].mijlpaal}: kijk bij training in het kamp` : "",
-    })));
+  function toonXp({ xp, van, naar }) {
+    if (!xp) return;
+    const n = naar - van;
+    xpBalkje = el("div", { className: `xpuit${n ? " metlevel" : ""}` },
+      el("span", { textContent: `+${xp.toLocaleString("nl-NL")} ervaring` }),
+      n ? el("span", { className: "op", style: "animation-delay:0.4s", textContent: `LEVEL ${naar}! +${n} ${n === 1 ? "punt" : "punten"}`, title: "Verdeel je punten bij training in het kamp" }) : null,
+      levelBalk(save));
   }
   // jouw zet in een raid: je kiest, de server zet hem in de log en stuurt hem terug. Is je tijd om,
   // dan stuurt de server zelf "verdedig" en stoppen we met wachten op de knoppen.
@@ -659,11 +658,10 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   if (!actief()) return;
   zetBanner("");
   const gewonnen = g.klaar === ik.team;
-  // xp: uit wat er echt gebeurde (spel/skills.js); de server telt hetzelfde na
-  const xp = xpVan(g.opzet, g.log, IK), op = geefXp(save, xp); bewaar();
-  toonXp(xp, op);
   // de uitkomst voor de beloning (G.verwerk); de server rekent hetzelfde na en houdt het bij
   ctx.uit = uitkomstVan(g, IK);
+  // ervaring (data/ervaring.js), vóór de beloning: de server rekent hem in dezelfde volgorde
+  toonXp(geefXp(save, xpUit(save, gebiedId, n, ctx.uit))); bewaar();
   const melding = scheidsrechter.klaar(scheids?.id, g.log);
   wait(900).then(() => S.speel(gewonnen ? "winst" : "verlies", { vol: 0.8 }));
   await G.uitslag(ctx, gewonnen);

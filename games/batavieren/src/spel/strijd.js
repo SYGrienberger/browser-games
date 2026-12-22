@@ -40,7 +40,7 @@
 // Spektakel trekt het publiek naar je toe, saai of laf spel duwt het weg. Wie het publiek mee
 // heeft, slaat harder; bij een volle meter volgt een kritieke treffer.
 //
-// Uitrusting en skills veranderen een strijder via strijder.aanp (spel/kenmerken.js): wat acties
+// Uitrusting en punten veranderen een strijder via strijder.aanp (spel/kenmerken.js): wat acties
 // met een kenmerk kosten (kostVan), hoe vaak ze raken (kansErbij) en hoe hard (schadeMaal).
 //
 // Een nieuwe actie: een regel in opties() (wanneer mag het) en een tak in ACTIES (wat doet het);

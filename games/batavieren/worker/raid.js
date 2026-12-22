@@ -21,7 +21,6 @@ import { DurableObject } from "cloudflare:workers";
 import { nieuweTafel, erbij, eraf, begin, gevechtVan, zet, tijdOm, openbaar, uitkomstVoor, isDuel, klaarVoorStart, los, terug, loopWeg, Nee } from "../src/spel/raidtafel.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
 import { KRETEN } from "../src/data/raids.js";
-import { xpVan } from "../src/spel/skills.js";
 import { metGrootboek } from "./scheidsrechter.js";
 import { leesCode, pidVan, roep, Fout } from "./gemeen.js";
 
@@ -144,7 +143,7 @@ export class Raid extends DurableObject {
     erbij(T, pid, data.ch.naam);
     terug(T, pid);
     ws.serializeAttachment({ pid });
-    await this.ctx.storage.put(`speler:${pid}`, { id: c.id, data });
+    await this.ctx.storage.put(`speler:${pid}`, { id: c.id, data: metGrootboek(data, boek ?? {}) });
     await this.bewaar();
     if (T.fase === "lobby") {
       this.iedereen({ type: "lobby", tafel: openbaar(T) });
@@ -188,14 +187,12 @@ export class Raid extends DurableObject {
   async einde() {
     const T = this.T;
     this.iedereen({ type: "klaar", winnaar: T.uitkomst.winnaar, opgegeven: T.uitkomst.opgegeven });
-    // elke speler: het grootboek bij (en de ranglijst), met xp zoals het spel die ook
-    // rekent. Wie opgaf, krijgt niets (zijn spel deed dat ook niet).
+    // elke speler: het grootboek bij (en de ranglijst), met ervaring zoals het spel die ook
+    // rekent (data/ervaring.js). Wie opgaf, krijgt die niet (zijn spel deed dat ook niet).
     const g = this.gevecht();
     for (const s of T.spelers) {
       const sp = await this.ctx.storage.get(`speler:${s.pid}`); if (!sp) continue;
-      const sid = T.ids[s.pid], weg = T.uitkomst.opgever === s.pid;
-      const extra = weg ? {} : { xp: xpVan(T.opzet, T.log, sid), strijder: g?.s?.[sid] ?? null };
-      await roep(this.env, sp.id, "raidKlaar", sp.id, T.raid, uitkomstVoor(T, s.pid), extra).catch(() => {});
+      await roep(this.env, sp.id, "raidKlaar", sp.id, T.raid, uitkomstVoor(T, g, s.pid)).catch(() => {});
     }
     await this.ctx.storage.setAlarm(Date.now() + OPRUIMEN);
   }

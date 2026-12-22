@@ -10,7 +10,7 @@ const v = (save) => save.voortgang.woud;
 export const PROLOOG_SPELER = { hp: 30, sta: 34 };      // volgende gevecht; WOUD.length = baas verslagen
 
 export default {
-  id: "woud",
+  id: "woud", nr: 1,                                 // nr: het hoeveelste gebied (voor de xp: data/ervaring.js)
   verhaal: WOUD, herhaal: 1,                          // de proloog (0) speel je niet opnieuw
   stand: v,
   open: () => true,

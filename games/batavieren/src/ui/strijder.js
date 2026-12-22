@@ -8,7 +8,7 @@ import { ITEM } from "../data/items.js";
 import { draaiFiguur } from "./draaifiguur.js";
 import { draaitafel } from "./draaitafel.js";
 import { venster, tabs } from "./onderdelen.js";
-import { strijderStats, uitrustingLijst, skillsTekst } from "./stats.js";
+import { strijderStats, uitrustingLijst, levelTekst } from "./stats.js";
 
 // het plaatje van één exemplaar, met zijn eigen kleuren en deuken (een item uit de catalogus mag ook)
 export const itemPlaatje = (save) => (doek, x, opties) => {
@@ -25,7 +25,7 @@ export function toonStrijder(scherm, save) {
     tab === "getallen" ? strijderStats(save) : uitrustingLijst(save, itemPlaatje(save)));
   teken();
   const links = el("div", { className: "stfig" }, fig.canvas, el("div", { className: "stinfo", innerHTML:
-    `<b>${esc(save.ch.naam)}</b><span>${save.winst} gewonnen · ${save.verlies} verloren</span><small>Skills: ${esc(skillsTekst(save))}</small><em>← sleep om te draaien →</em>` }));
+    `<b>${esc(save.ch.naam)}</b><span>${save.winst} gewonnen · ${save.verlies} verloren</span><small>${esc(levelTekst(save))}</small><em>← sleep om te draaien →</em>` }));
   const v = venster(scherm, "JOUW STRIJDER", el("div", { className: "strijdvenster" }, links, rechts));
   v.bijSluiten(fig.stop);
   return v;

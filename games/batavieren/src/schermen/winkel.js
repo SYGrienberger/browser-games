@@ -11,7 +11,7 @@ import { save, bewaar } from "../kern/opslag.js";
 import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook } from "../kern/podium.js";
 import { PATTERNS } from "../spel/figuur.js";
 import { ITEM, TABS, VERF, inWinkel, heelAan } from "../spel/winkel.js";
-import { eisMist, eisTekst } from "../spel/skills.js";
+import { eisMist, eisTekst } from "../spel/level.js";
 import { exemplaar, exemplarenVan, basisVan, isLeeg, kanVerkopen, verkoopPrijs, zeldzaamVan } from "../spel/inventaris.js";
 import { handel, Nee } from "../kern/handel.js";
 import { schermToetsen } from "../kern/toetsen.js";
@@ -124,11 +124,11 @@ registreer("winkel", (gebiedId, soort) => {
   function detail(it) {
     const x = mijn(it), heb = !!x || isLeeg(it.id), aan = draagt(it);
     const vp = x && kanVerkopen(x) ? verkoopPrijs(x) : 0;
-    // een eis (spel/skills.js): eerst je skills omhoog, dan pas kopen of aantrekken
+    // een eis (spel/level.js): eerst punten in die stat, dan pas kopen of aantrekken
     const mist = aan ? [] : eisMist(save, it.eis), eerst = mist.length ? `Eerst ${mist.map((m) => `${m.naam} ${m.nodig}`).join(" en ")}` : null;
     const knoppen = [
       aan ? knop("Draag je al", null, { uit: true }) : null,
-      eerst && !aan ? knop(eerst, null, { uit: true, titel: `Je hebt ${mist.map((m) => `${m.naam} ${m.heb}`).join(" en ")}. Train in gevechten (bordje training).` }) : null,
+      eerst && !aan ? knop(eerst, null, { uit: true, titel: `Je hebt ${mist.map((m) => `${m.naam} ${m.heb}`).join(" en ")}. Verdeel je punten bij training in het kamp.` }) : null,
       heb && !aan && !eerst ? knop("Aantrekken", () => trekAan(it), { hoofd: true, toets: "enter" }) : null,
       !heb && !eerst ? knop(it.prijs ? `Kopen` : "Pakken", () => koop(it), { hoofd: true, icoon: it.prijs ? "munt" : null, sub: it.prijs ? `${it.prijs}` : null, klas: it.prijs > save.goud ? "teduur" : "", toets: "enter" }) : null,
       heb && it.prijs ? knop("", () => koop(it), { icoon: "munt", titel: `Nog een kopen (${it.prijs})`, sub: `+1`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
@@ -138,7 +138,7 @@ registreer("winkel", (gebiedId, soort) => {
       el("div", { className: "dkop" },
         el("div", { className: "dnaam" }, el("b", { textContent: it.naam, style: `color:${zeldzaamVan(x ?? exemplaar(save, it.id)).kleur}`, title: soortTekst(x ?? exemplaar(save, it.id)) }),
           aan ? chip("draag je", "groen") : heb ? chip("van jou") : null,
-          it.eis ? chip(`vanaf ${eisTekst(it.eis)}`, mist.length ? "rood" : "groen", "Zo hoog moeten je skills zijn om dit te dragen") : null,
+          it.eis ? chip(`vanaf ${eisTekst(it.eis)}`, mist.length ? "rood" : "groen", "Zoveel punten heb je in die stat nodig om dit te dragen (training)") : null,
           it.waar.includes(gebiedId) ? null : chip("niet van hier", "", "Dit verkopen ze hier niet, maar het is wel van jou")),
         el("div", { className: "dknoppen" }, ...knoppen.filter(Boolean))),
       // past je het, dan zie je wat er verandert; anders wat het is (op de computer allebei, en het

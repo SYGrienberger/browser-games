@@ -4,9 +4,9 @@
 import { el, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
-import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, GROND } from "../kern/podium.js";
+import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook, GROND } from "../kern/podium.js";
 import { verteller } from "../kern/verteller.js";
-import { SKILLS, GROEPEN, levelVan, voortgang, XP_VOOR, MAX_LEVEL, totaalLevel, strijdniveau, MIJLPALEN } from "../spel/skills.js";
+import { levelNu, vrijePunten } from "../spel/level.js";
 import { aanpassingTekst } from "../spel/kenmerken.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
@@ -18,7 +18,7 @@ import { maakRaid } from "../kern/raid.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, chip } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
-import { icoon } from "../ui/pixel.js";
+import { maakTraining } from "../ui/training.js";
 import { MOVESETS, MAX_GEKOZEN } from "../spel/moves.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { handel, Nee } from "../kern/handel.js";
@@ -52,11 +52,12 @@ registreer("kamp", (id = null) => {
     const w = WK[doel] ?? {}, binnen = w.verkoper && w.bg;
     return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, dicht: doel === "restaurant", toets: { smid: "h", kleermaker: "n", training: "t" }[doel] });
   };
+  const puntTekst = () => { const n = vrijePunten(save); return n ? ` · ${n} ${n === 1 ? "punt" : "punten"} vrij` : ""; };
   const plekken = el("div", { className: "plekken" });
   const tekenPlekken = () => plekken.replaceChildren(...[
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
-    plekTegel("training", "TRAINING", `Skills · totaal level ${totaalLevel(save)}`, open === "training"),
+    plekTegel("training", "TRAINING", `Level ${levelNu(save)}${puntTekst()}`, open === "training"),
     bord() && tegel("MISSIEBORD", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bordSub(), aan: open === "missies", toets: "b" }),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"),
   ].filter(Boolean));
@@ -64,7 +65,8 @@ registreer("kamp", (id = null) => {
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
   // en het menu, onderin wat je hier kunt doen
-  zet(ui.links, titelbord(K.naam(save), `${save.winst} gewonnen · ${save.verlies} verloren`), geld(save));
+  const tekenKop = () => zet(ui.links, titelbord(K.naam(save), `Level ${levelNu(save)} · ${save.winst} gewonnen · ${save.verlies} verloren`), geld(save));
+  tekenKop();
   ui.rechts.prepend(ranglijstOpen(save) ? knop("", () => ga("ranglijst", "kamp"), { icoon: "lauwer", titel: "Ranglijst: de andere Batavieren", toets: "l" }) : "", knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen en je uitrusting", toets: "j" }));
   app().replaceChildren(wrap);
 
@@ -126,7 +128,7 @@ registreer("kamp", (id = null) => {
       // alleen icoontjes: de naam staat in de tooltip, spelers klikken zelf rond
       volgende ? knop("", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}`, toets: "enter" }) : null,
       vrij ? knop("", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)`, toets: volgende ? "v" : "v enter" }) : null,
-      knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: "liggend", titel: "Training: je skills", toets: "t" }),
+      knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: `liggend${vrijePunten(save) ? " tip" : ""}`, titel: `Training: level ${levelNu(save)}${puntTekst()}`, toets: "t" }),
       bord() ? knop("", () => kies("missies"), { icoon: "rol", aan: open === "missies", klas: "liggend", titel: `Missiebord: ${bordSub()}`, toets: "b" }) : null,
       knop("", () => ga("uitrusting", G.id), { icoon: "kist", titel: "Uitrusting: al je spullen", toets: "i" }),
       knop("", () => ga("maker"), { icoon: "gezicht", titel: "Uiterlijk", toets: "u" }),
@@ -146,42 +148,10 @@ registreer("kamp", (id = null) => {
     }
   }
 
-  // Je skills (spel/skills.js): je wordt beter in wat je in gevechten doet, niet door te betalen.
-  // Per groep; elke skill met zijn level, xp-balk, wat hij nu oplevert, het volgende level dat iets
-  // verandert en de volgende mijlpaal. Skills die nog komen (bogen, spreuken, dieren) staan grijs.
+  // Je level, en je punten verdelen over de stats (ui/training.js); daaronder je moves
   function tekenTraining() {
-    P.kop(`SKILLS · STRIJDNIVEAU ${strijdniveau(save)} · TOTAAL ${totaalLevel(save)}`);
-    const telt = (a) => (a.plus ?? 0) !== 0 || (a.maal && a.maal !== 1) || (a.kost && Math.round((1 - a.kost) * 100) !== 0) || (a.schade && Math.round((a.schade - 1) * 100) !== 0) || (a.kans && Math.round(a.kans * 100) !== 0);
-    const kaart = (id, K) => {
-      if (K.later) return el("div", { className: "skill later", title: K.tekst },
-        el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: "–" })),
-        el("p", { className: "itekst", textContent: K.tekst }), el("small", { textContent: "Komt later" }));
-      const xp = save.xp?.[id] ?? 0, L = levelVan(xp), max = L >= MAX_LEVEL;
-      const balk = el("div", { className: "xpbalk" }, el("i", { style: `width:${Math.round(voortgang(xp) * 100)}%` }));
-      const effect = (n) => K.aanpassingen(n).filter(telt).map(aanpassingTekst).join(" · ");
-      const wat = effect(L);
-      // het eerste level waarop het effect verandert, en de volgende mijlpaal
-      let volgend = null;
-      for (let n = L + 1; n <= MAX_LEVEL && !volgend; n++) if (effect(n) !== wat) volgend = { n, tekst: effect(n), xp: XP_VOOR[n] - xp };
-      const mp = MIJLPALEN.find((m) => m > L && K.mijlpalen?.[m]), gehaald = MIJLPALEN.filter((m) => m <= L && K.mijlpalen?.[m]).length;
-      const n = (x) => x.toLocaleString("nl-NL");
-      return el("div", { className: "skill", title: `${K.tekst} Xp: ${K.xp}.` },
-        el("div", { className: "skop" }, icoon(K.icoon, 2), el("b", { textContent: K.naam }), el("span", { className: "slevel", textContent: `${L}` })),
-        balk,
-        el("small", { textContent: max ? `${n(xp)} xp · maximaal` : `${n(xp)} / ${n(XP_VOOR[L + 1])} xp` }),
-        el("p", { className: "itekst", textContent: wat || K.tekst }),
-        volgend ? el("p", { className: "itekst skillvolgend alleenruim", textContent: `Level ${volgend.n} (nog ${n(volgend.xp)} xp): ${volgend.tekst}` }) : null,
-        mp ? el("p", { className: "itekst skillmijlpaal", textContent: `★ ${mp}: ${K.mijlpalen[mp].map(aanpassingTekst).join(" · ")}${gehaald ? ` (${gehaald} gehaald)` : ""}` })
-          : gehaald ? el("p", { className: "itekst skillmijlpaal", textContent: `★ Alle mijlpalen gehaald` }) : null,
-        el("p", { className: "itekst skillxp alleenruim", textContent: `Xp: ${K.xp}.` }));
-    };
-    const groepen = Object.entries(GROEPEN).map(([g, naam]) => {
-      const lijst = Object.entries(SKILLS).filter(([, K]) => K.groep === g);
-      return lijst.length ? [el("h3", { className: "skillgroep", textContent: naam.toUpperCase() }), el("div", { className: "skillgrid" }, ...lijst.map(([id, K]) => kaart(id, K)))] : [];
-    }).flat();
-    P.vul(el("p", { className: "itekst skilluitleg", textContent: "Je wordt beter in wat je doet. Hoe je vecht, bepaalt wat je traint: snelle aanvallen → aanval, zware → kracht, blokken → verdediging, schoppen → vechtkunst. Sterkere tegenstanders geven meer xp. Op 25, 50, 75 en 100 haal je een mijlpaal (★), en betere uitrusting vraagt om hogere levels." }),
-      ...groepen,
-      ...tekenMoves());
+    P.training ??= maakTraining(P, { save, extra: tekenMoves, klaar: () => { wisselLook(f, lookSpeler()); tekenKop(); tekenBalk(); tekenPlekken(); } });
+    P.training.teken();
   }
   // moves (data/moves.js): alleen als je er een kent; tik om hem mee te nemen of thuis te laten
   function tekenMoves() {
