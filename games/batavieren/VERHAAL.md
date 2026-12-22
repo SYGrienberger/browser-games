@@ -201,7 +201,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 
 **Rang:** arenavechter. **Baas:** Ursus de Beer.
 
-**Verhaal.** Je vecht je omhoog in de arena, die al in het spel zit. Na je eerste gevecht mompelt iemand uit het publiek dat hij jouw gezicht kent uit het afgelopen jaar, maar hij kan er niet opkomen waarvan. Zo blijft het mysterie rond je geheugenverlies levend.
+**Verhaal.** Je vecht je omhoog in de arena, die al in het spel zit. Na je eerste gevecht mompelt iemand uit het publiek dat hij jouw gezicht kent uit het afgelopen jaar, maar hij kan er niet opkomen waarvan. Zo blijft het mysterie rond je geheugenverlies levend. Het is Wulfric, maar zijn naam hoor je pas in Castellum.
 
 | Rol | Personage | Wie is het |
 | --- | --- | --- |
@@ -234,7 +234,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 | Rol | Personage | Wie is het |
 | --- | --- | --- |
 | Uitdager 1 | Servius Bruto | Legionair die Germanen haat; groot, luid, noemt je alleen “barbaar” |
-| Uitdager 2 | Wulfric | Bataafse hulptroeper die alleen voor het geld dient, Rome haat en jou te Romeins vindt |
+| Uitdager 2 | Wulfric | Bataafse hulptroeper die alleen voor het geld dient, Rome haat en jou te Romeins vindt. Je herkent hem: hij is de man uit het publiek in Noviomagus |
 | Uitdager 3 | Decimus | Je makker de veteraan, die je test in een oefengevecht |
 | Baas | Optio Rufus Tertius | Keihard maar eerlijk, heeft nog nooit een rekruut gespaard; de laatste proef voor je eed |
 
@@ -298,7 +298,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
   - *Ontsnappen:* Decimus neemt de straf op zich: “Ik stond op wacht.” Hij wordt gegeseld en zegt er nooit iets over, behalve bij het kampvuur: “Eén keer. Niet nog een keer.”
   - *Ontsnappen, en je toonde Varro respect:* je staat zelf op wacht bij de vluchtelingen. Flavius Afer houdt je nog steeds tegen, maar Varro gelooft jou en niet hem. Niemand wordt gestraft.
 - **Adalbert** (alleen als je het bevel uitvoert): na het gevecht beveelt de tribuun je hem te doden.
-  - *Gehoorzamen* (Romein +): hij sterft.
+  - *Gehoorzamen* (Romein +): hij sterft. Maar de tribuun hoorde Brinno “Zoon van Hartwig!” roepen en wil dat je je trouw bewijst: steek zelf de smidse van je vader in brand. Je aarzelt, en dat is voor hem genoeg om je een lesje discipline te leren. Zo begint het baasgevecht.
   - *Weigeren* (Germaan +): het baasgevecht begint meteen.
 
 **Komt terug**
@@ -395,7 +395,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 | Rivaal | Tribuun Aemilius Calvus | Geeft zijn vechters buffs op basis van jouw keuzes |
 | Uitdager 1 | Senator Publius Venenus | Sluwe senator die liever met gif vecht dan met een zwaard |
 | Uitdager 2, als je Lucius aangaf | Lucius de Deserteur | Werd veroordeeld tot de arena; Calvus kocht hem uit de gladiatorenschool van Colonia |
-| Uitdager 2, als je Lucius liet gaan | Spiculus | Gladiator die Calvus heeft omgekocht |
+| Uitdager 2, als je Lucius liet gaan | Spiculus | Gladiator die Calvus heeft omgekocht; vecht zonder buff, dankzij Lucius |
 | Uitdager 3 | Praetoriaan Severus Ferro | Elitesoldaat van de lijfwacht |
 | Baas | Draco de Onverslagen | De kampioen van Calvus in het toernooi |
 
@@ -413,7 +413,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 
 **Komt terug**
 
-- **Lucius** werkt onder een andere naam in de haven als je hem liet gaan. Hij hoort de plannen van Calvus, waarschuwt je en schakelt één van Calvus’ buffs uit.
+- **Lucius** werkt onder een andere naam in de haven als je hem liet gaan. Hij hoort de plannen van Calvus, waarschuwt je en schakelt de buff van Spiculus uit: hij kent hem uit de haven en weet waarmee hij is omgekocht.
 - **De dief:** dekte je hem in Castellum, dan ontdekt Calvus dat hier.
 
 **Zijquest: terug in de arena.** Iemand trekt in twijfel of je echt zo goed bent als men zegt. Je kunt het bewijzen door één keer als gladiator te vechten, voor een leuke beloning. Het is optioneel, en je verliest je rang niet. Meldde je Odo in Castellum, dan is hij de twijfelaar: nu legionair, hij kent alleen verhalen over jou en wil zien of ze kloppen. Anders is het een onbekende jonge legionair.
@@ -426,7 +426,7 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 
 | Rol | Personage | Wie is het |
 | --- | --- | --- |
-| Uitdager 1 | Wulfric | Uit Castellum; vond je altijd al te Romeins |
+| Uitdager 1 | Wulfric | Uit Castellum; vond je altijd al te Romeins. Nu zegt hij waarvan hij je kende: hij zag je in de opstand vechten |
 | Uitdager 2, als je vrede sloot | Adelmar Rotsvast | Zijn stam uit het Hoogland vecht mee met Brinno |
 | Uitdager 2, als je de stam ontwapende | Ulfhednar | De berserker van over de Rijn |
 | Uitdager 3 | Sigrun | Wil wraak als je Veleda uitleverde; anders vecht ze voor de opstand die Veleda voorspelde |
@@ -445,7 +445,8 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
 - **Wie met je meevecht:**
   - Titus altijd;
   - Felix, Decimus en je Germaanse makker als hun mening over jou 0 of hoger is;
-  - Brinno als je hem in de Venen liet gaan.
+  - Brinno als je hem in de Venen liet gaan;
+  - vecht niemand van hen mee, dan springen twee van je Bataafse ruiters bij. Calvus wil ook hen laten decimeren. Ze zijn zwakker dan je makkers, zodat je het gemis voelt.
 
 **Einde van het verhaal.** Je verslaat Calvus, en stadhouder Cerialis, die je in Colonia zag vechten, benoemt jou tot generaal. Je meter bepaalt hoe dat voelt, wie er naast je staat en hoe je volk je noemt:
 
@@ -489,7 +490,7 @@ Kort en grappig, met personages die je al kent. Eén missie per gebied, met een 
 | --- | --- | --- |
 | 1 | De tuniek van Hrodulf | Kale Hrodulf heeft het koud. Gaf je hem zijn lompen terug, dan wil hij een betere tuniek; liet je hem naakt lopen, dan wil hij wraak, en die is vooral sneu |
 | 2 | De gokschuld van Gaius | Schuldeisers zitten achter Gaius Ferox aan. Je vecht tegen twee knokploegen of betaalt zijn schuld af |
-| 3 | Het zwaard van Decimus | Het oude zwaard van Decimus ligt tussen de gestolen wapens. Je haalt het terug voordat iemand vragen stelt. Speelt vóór de ontknoping rond de wapendief |
+| 3 | Het zwaard van Decimus | Het oude zwaard van Decimus ligt tussen de gestolen wapens. Je haalt het terug voordat iemand vragen stelt. Het spoor leidt naar Servius Bruto, maar dat is een vals spoor: je vindt het zwaard, niet wie het daar neerlegde. Speelt vóór de ontknoping rond de wapendief |
 | 4 | De koe van Hemmo | De koe van Oude Hemmo is het veen in gelopen, achter de dwaallichtjes aan |
 | 5 | Geen | Het brandende dorp is er te serieus voor |
 | 6 | Snoet is weg | Tjallings zeehond is ontsnapt en bijt nu Romeinse soldaten |
