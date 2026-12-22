@@ -24,7 +24,8 @@ Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](
 | Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |
 | Vrienden, berichten, online, uitdagen | `worker/sociaal/`, `src/kern/oproepen.js` · [server.md](docs/server.md) |
-| Iets groots (20 gebieden, clans, chat) | eerst [groei.md](docs/groei.md) |
+| Clans en hun dorp | `src/data/clandorp.js`, `worker/sociaal/clan*.js`, `src/schermen/clan/`, `src/spel/dorp/` · [server.md](docs/server.md#clans) |
+| Iets groots (20 gebieden, clanoorlogen, chat) | eerst [groei.md](docs/groei.md) |
 
 ## Valkuilen
 

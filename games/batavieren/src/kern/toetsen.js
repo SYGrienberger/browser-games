@@ -84,8 +84,9 @@ export const SNELTOETSEN = [
   ["Kamp", [
     ["↵", "Volgende gevecht in het verhaal"], ["V", "Vrij spel"], ["T", "Training"], ["B", "Missiebord"],
     ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
-    ["K", "Kaart"], ["L", "Ranglijst"], ["F", "Vrienden"],
+    ["K", "Kaart"], ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
   ]],
+  ["Clan", [["1–5", "Dorp, kas, leden, logboek, instellingen"], ["A S D F", "Een gebouw bekijken"], ["↵", "Geven, bouwen of bewaren"]]],
   ["Kaart, winkel en uitrusting", [
     ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Vechten, kopen, aantrekken"], ["V", "Verkopen"], ["R", "Repareren"],
     ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],

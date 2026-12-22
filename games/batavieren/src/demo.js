@@ -3,7 +3,7 @@
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
 // &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
-// &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
+// &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
 // &veel (honderden verzonnen spullen in de winkels van Noviomagus en in je tas: data/items/proef.js)
 import { XP_VOOR } from "./spel/level.js";
 import { MOVESETS, leer } from "./spel/moves.js";
@@ -48,6 +48,7 @@ else if (q.has("verhaal")) ga("proloog");
 else if (q.has("meer")) ga("meer", "kamp");
 else if (q.has("ranglijst")) ga("ranglijst");
 else if (q.has("vrienden")) ga("vrienden", "kamp", q.get("vrienden") || undefined);
+else if (q.has("clan")) ga("clan", "kamp", q.get("clan") || null);
 else if (q.has("gesprek")) ga("gesprek", q.get("gesprek"));
 else if (q.has("missie")) { const id = q.get("missie") || "draak"; ga("gevecht", MISSIES[id]?.gebied ?? "noviomagus", { modus: "missie", id }); }
 else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; ga("gevecht", "noviomagus", { modus: "overleven" }); }

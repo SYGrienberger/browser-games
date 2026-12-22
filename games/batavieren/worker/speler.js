@@ -6,8 +6,10 @@ import { handel, Nee } from "../src/spel/handelingen.js";
 import { neem } from "../src/spel/inventaris.js";
 import { geefXp } from "../src/spel/level.js";
 import { xpUit } from "../src/data/ervaring.js";
+import { geefKist, kistVan, MAX_KISTEN } from "../src/spel/buit.js";
+import { REGELS } from "../src/data/gevechten.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
-import { randomHex, sha256, gelijk, pidVan, Fout, ranglijst } from "./gemeen.js";
+import { randomHex, sha256, gelijk, pidVan, Fout, ranglijst, clanVan } from "./gemeen.js";
 import { werkBij } from "./kaart.js";
 
 // toeval dat niemand kan voorspellen (buit)
@@ -18,7 +20,7 @@ const HANDEL_PER_MIN = 120;
 export class Speler extends DurableObject {
   // Fouten gaan als waarde terug: eigen eigenschappen van een Error overleven RPC niet.
   async call(methode, ...args) {
-    if (!["maak", "lees", "schrijf", "begin", "klaar", "handel", "controleer", "raidSpeler", "raidKlaar"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
+    if (!["maak", "lees", "schrijf", "begin", "klaar", "handel", "controleer", "raidSpeler", "raidKlaar", "wijzig"].includes(methode)) return { err: { status: 400, bericht: "Onbekend" } };
     try { return { ok: await this[methode](...args) }; }
     catch (e) {
       if (e instanceof Fout) return { err: { status: e.status, bericht: e.message } };
@@ -82,19 +84,34 @@ export class Speler extends DurableObject {
     return { boek, r };
   }
 
+  // Geld of kisten erbij of eraf, op verzoek van de server zelf (de clankas en de weekkist: api/clans.js). Nooit
+  // rechtstreeks vanuit een verzoek van buiten. Kisten zijn van het verste gebied waar je bent.
+  async wijzig(token, { goud = 0, kisten = 0 }) {
+    await this.controleer(token);
+    const spel = await this.ctx.storage.get("spel"); if (!spel) throw new Fout(409, "Nog geen strijder op de server.");
+    const data = JSON.parse(spel.json), save = metGrootboek(data, await this.boek(data)), kist = kistVan(Object.values(REGELS).filter((G) => G.open(save)).at(-1).id);
+    if (save.goud + goud < 0) throw new Fout(409, "Zoveel sestertii heb je niet.");
+    if (save.kisten.length + kisten > MAX_KISTEN) throw new Fout(409, "Je hebt te veel dichte kisten. Maak er eerst een paar open.");
+    save.goud += goud; for (let i = 0; i < kisten; i++) geefKist(save, kist);
+    const boek = grootboekVan(save);
+    await this.ctx.storage.put("boek", boek);
+    return { boek, ...(kisten ? { kist } : {}) };
+  }
+
   // Een nieuw gevecht. Staat er nog een open, dan telt dat als opgegeven (wie een verloren
-  // gevecht afbreekt, verliest het toch).
-  async begin(token, data, gebied, n) {
+  // gevecht afbreekt, verliest het toch). clan: wat zijn clan hem nu geeft (undefined: zoals het was).
+  async begin(token, data, gebied, n, clan) {
     await this.controleer(token);
     if (!data?.ch) throw new Fout(400, "Geen strijder in de data.");
     let boek = await this.boek(data);
     const oud = await this.ctx.storage.get("lopend");
     if (oud) boek = beoordeel(oud, boek, null, { opgegeven: true }).boek;
+    if (clan !== undefined) boek.clan = clan;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     const { lopend, antwoord } = begin(data, boek, gebied, n, seed);
     const id = randomHex(8);
     await this.ctx.storage.put({ boek, lopend: { ...lopend, id } });
-    return { id, ...antwoord };
+    return { id, ...antwoord, clan: boek.clan ?? null };
   }
 
   // Voor een raid (worker/raid.js): je save en grootboek, na controle van je code.
@@ -107,13 +124,14 @@ export class Speler extends DurableObject {
   async raidKlaar(id, raid, uit) {
     const spel = await this.ctx.storage.get("spel"); if (!spel) return null;
     const data = JSON.parse(spel.json), boek = await this.boek(data);
+    const pid = await pidVan(id), clan = await clanVan(this.env, pid); if (clan !== undefined) boek.clan = clan;
     const save = metGrootboek(data, boek);
     geefXp(save, xpUit(save, null, { modus: "raid", id: raid }, uit));
     tafelRegels(raid).verwerk(save, uit);
     const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
     await this.ctx.storage.put("boek", nieuw);
     // de ranglijst en je kaart bij (met de naam en het uiterlijk uit de save)
-    await werkBij(this.env, await pidVan(id), data, nieuw, meta?.sinds).catch(() => {});
+    await werkBij(this.env, pid, data, nieuw, meta?.sinds).catch(() => {});
     return true;
   }
 

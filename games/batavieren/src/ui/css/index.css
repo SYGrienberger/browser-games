@@ -32,6 +32,7 @@
 @import "../onderdelen/itemplaatje/itemplaatje.css";
 @import "../onderdelen/detail/detail.css";
 @import "../onderdelen/kistbeeld/kistbeeld.css";
+@import "../onderdelen/wapenschild/wapenschild.css";
 @import "../onderdelen/tegel/tegel.css";
 @import "../onderdelen/kaartje/kaartje.css";
 @import "../onderdelen/kader/kader.css";
@@ -68,7 +69,7 @@
 @import "../hud/doelrij.css";
 @import "../hud/kreten.css";
 @import "./staand.css";
-@import "./kamp.css";
+@import "./clan.css";
 @import "./pult.css";
 @import "./training.css";
 @import "./toetsen.css";

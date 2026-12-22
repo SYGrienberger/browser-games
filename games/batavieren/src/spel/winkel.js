@@ -20,6 +20,7 @@ export function vulAan(save) {
   vulLevel(save);             // ervaring, punten en Soulpoints (spel/level.js); de oude skills vervallen
   vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
   save.kisten ??= [];         // dichte kisten (data/kisten.js)
+  save.clan ??= null;         // wat je clan je geeft (spel/clan.js)
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
   return save;

@@ -36,7 +36,7 @@ Alle maten komen uit een paar variabelen in `ui/css/maten.css` (`--knop`, `--pix
 
 **UI aangeraakt? Draai `npm run ui`** (ruim een minuut) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, en knoppen die buiten beeld of achter iets anders liggen. Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar. Eén scherm: `npm run ui -- tas,kamp staand`.
 
-Nieuw scherm of paneel: zet het in `scripts/ui/schermen.js`. Een bug die `npm run ui` niet zag: leer hem die eerst (`scripts/ui/keur.js`), los hem dan op.
+Nieuw scherm of paneel: zet het in `scripts/ui/schermen.js`; vraagt het iets aan de server, dan een antwoord in `scripts/ui/antwoorden.js`. Een bug die `npm run ui` niet zag: leer hem die eerst (`scripts/ui/keur.js`), los hem dan op.
 
 ## Onderdelen (`src/ui/onderdelen/`)
 
@@ -44,10 +44,10 @@ Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?
 
 | Groep | Onderdelen |
 |---|---|
-| Knoppen | `knop` (ook `terugKnop`, `overslaanKnop`, `linkknop`, en `drukknop` als basis), `menuknop`, `tegel` |
+| Knoppen | `knop` (ook `terugKnop`, `overslaanKnop`, `linkknop`, en `drukknop` als basis), `menuknop`, `tegel` (ook `plekken`) |
 | Kiezen en instellen | `keuzes` (ook `tabs`, `stalen`), `filterknoppen`, `rail`, `schakelaar`, `stapper`, `invoer`, `instelrij`, `bladzijden` |
 | Laten zien hoe het staat | `titelbord`, `geld`, `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `stattabel`, `statusregel` |
-| Een ding | `itemplaatje`, `vak` (tas), `waar` (winkel), `detail` (het gekozen ding) |
+| Een ding | `itemplaatje`, `vak` (tas), `waar` (winkel), `detail` (het gekozen ding), `wapenschild` (het schild van een clan) |
 | Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
 | Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `uitslagpaneel` |
 | Een gesprek | `tekstwolk`, `wolken` |

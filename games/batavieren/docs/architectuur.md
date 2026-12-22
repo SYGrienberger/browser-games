@@ -32,7 +32,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `menu.js` | Menuknop ☰ op elk podium (geluid, stemmen, Meer, per scherm extra). Ook met Esc |
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
 | `toetsen.js` | Sneltoetsen (zie ui.md) |
-| `scheidsrechter.js`, `handel.js`, `raid.js`, `oproepen.js`, `vrienden.js`, `berichten.js` | De kant van het spel van de server (zie server.md) |
+| `scheidsrechter.js`, `handel.js`, `raid.js`, `oproepen.js`, `vrienden.js`, `berichten.js`, `clan.js` | De kant van het spel van de server (zie server.md) |
 | `dom.js` | Kleine hulpjes (`el`, `tween`, …) |
 
 ## `src/spel/`: puur en voorspelbaar
@@ -51,6 +51,8 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `level.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
 | `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). Per soort: `kleding`, `pantser`, `kapsels`, `baarden`, `gezicht`, `wapens`; op `bouw` (vormen, kleuren, stoffen), `texturen`, `vormen`, `passen` (om het lijf), `maten` (`STIJL` en keuzes), `lichaam` en `houding` (`POSES`) |
+| `clan.js`, `wapenschild.js` | Wat je clan je geeft in een gevecht, en de keuzes voor zijn schild |
+| `dorp.js`, `dorp/` | Het clandorp in 3D, een bestand per gebouw |
 | `modellen.js`, `modellen/` | Andere lijven, een bestand per monster |
 | `uiterlijk.js` | Alles wat een speler aan zijn uiterlijk kan kiezen (maker, dobbelsteen, ranglijst) |
 | `pixel.js` | Hun materialen en renderer: vaste tinten, omtrek en binnenlijnen |
@@ -60,12 +62,13 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 
 ## `src/schermen/`
 
-Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knoppen horen in `ui/`. Twee schermen bestaan uit stukken:
+Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knoppen horen in `ui/`. Grote schermen bestaan uit stukken:
 
 | Map | Stukken |
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
 | `kamp/` | `missies`, `moves`, `aankomst` |
+| `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
 
 ## `src/data/`
 

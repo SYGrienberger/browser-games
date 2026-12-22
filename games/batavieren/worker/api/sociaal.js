@@ -1,5 +1,6 @@
 // De adressen voor spelers onder elkaar. Overal de header X-Code (je exportcode); anderen ken je alleen als pid.
-//   GET  /api/hier                              -> { bekend, oproepen: [{ soort, van, naam, lobby, wat, t }], verzoeken: [{ van, naam, lv, t }], berichten: [{ van, naam, id, n }] }
+//   GET  /api/hier                              -> { bekend, oproepen: [{ soort, van, naam, lobby, wat, t }], verzoeken: [{ van, naam, lv, t }], berichten: [{ van, naam, id, n }],
+//                                                  clan: { uitnodigingen: [{ van, naam, clan, id }], verzoeken } }
 //                                               (ook: "ik ben online"; kern/oproepen.js vraagt dit om de paar seconden)
 //   POST /api/uitdaging         { naar }        -> { lobby }        een tweegevecht
 //   POST /api/meevragen         { naar, lobby } -> { ok }           een vriend in je raidlobby vragen
@@ -21,7 +22,7 @@ export const eis = (re, v, tekst) => { const s = String(v ?? ""); if (!re.test(s
 // Wie vraagt dit? Eerst de code controleren: een pid alleen bewijst niets.
 export const wie = async ({ speler, pid }) => { await speler("controleer"); return pid(); };
 // Hetzelfde, met zijn strijder erbij; anderen gaan hem zien, dus zijn kaart moet er zijn.
-async function strijder({ env, speler, pid }) {
+export async function strijder({ env, speler, pid }) {
   const { data, boek } = await speler("raidSpeler"), kaart = kaartVan(data, boek);
   if (!kaart) throw new Fout(400, "Bij deze code hoort nog geen strijder.");
   const p = await pid();

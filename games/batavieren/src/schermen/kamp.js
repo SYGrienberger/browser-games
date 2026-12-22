@@ -1,7 +1,7 @@
 // Het kamp van een gebied: houten bordjes naar de smid en de kleermaakster (die hebben elk een
 // eigen winkel met een verkoper: schermen/winkel.js), het restaurant (nog dicht) en de training.
 // Elk gebied heeft zijn eigen kamp (gebied.kamp: achtergrond, plek van de bordjes, naam).
-import { el, app, vulMet } from "../kern/dom.js";
+import { app, vulMet } from "../kern/dom.js";
 import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, wisselLook, GROND } from "../kern/podium.js";
@@ -9,10 +9,10 @@ import { levelNu, vrijePunten } from "../spel/level.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
-import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, alleenStaand } from "../ui/onderdelen.js";
+import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, alleenStaand, plekken } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
-import { wachtend, bijWachtend } from "../kern/oproepen.js";
+import { wachtend, clanWacht, bijWachtend } from "../kern/oproepen.js";
 import { maakTraining } from "../ui/training.js";
 import { missiebord } from "./kamp/missies.js";
 import { moves } from "./kamp/moves.js";
@@ -49,14 +49,14 @@ registreer("kamp", (id = null) => {
     return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, dicht: doel === "restaurant", toets: { smid: "h", kleermaker: "n", training: "t" }[doel] });
   };
   const puntTekst = () => { const n = vrijePunten(save); return n ? ` · ${n} ${n === 1 ? "punt" : "punten"} vrij` : ""; };
-  const plekken = el("div", { className: "plekken" });
-  const tekenPlekken = () => vulMet(plekken,
+  const rij = plekken();
+  const tekenPlekken = () => rij.vul(
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
     plekTegel("training", "TRAINING", `Level ${levelNu(save)}${puntTekst()}`, open === "training"),
     bord.open() && tegel("MISSIEBORD", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bord.sub(), aan: open === "missies", toets: "b" }),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"));
-  ui.paneel.append(plekken);
+  ui.paneel.append(rij);
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
   // en het menu, onderin wat je hier kunt doen
@@ -66,10 +66,11 @@ registreer("kamp", (id = null) => {
   const overMij = (staand) => [
     ranglijstOpen(save) ? knop("Ranglijst", () => ga("ranglijst", "kamp"), { icoon: "lauwer", stapel: true, titel: "Ranglijst: de andere Batavieren", toets: staand ? null : "l" }) : null,
     knop("Vrienden", () => ga("vrienden", "kamp"), { icoon: "vrienden", stapel: true, klas: `vriendknop${wachtend() ? " tip" : ""}`, titel: "Vrienden: wie is er online, berichten, en samen vechten", toets: staand ? null : "f" }),
+    knop("Clan", () => ga("clan", "kamp"), { icoon: "vaandel", stapel: true, klas: `clanknop${clanWacht() ? " tip" : ""}`, titel: "Je clan: samen een dorp bouwen", toets: staand ? null : "g" }),
     knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen en je uitrusting", toets: staand ? null : "j" }),
   ].filter(Boolean).map((k) => (staand ? alleenStaand(k) : (k.classList.add("liggend"), k)));
   ui.rechts.prepend(...overMij(false));
-  bijVertrek(bijWachtend((n) => { for (const k of scherm.querySelectorAll(".vriendknop")) k.classList.toggle("tip", !!n); }));
+  bijVertrek(bijWachtend((n) => { for (const k of scherm.querySelectorAll(".vriendknop")) k.classList.toggle("tip", !!n); for (const k of scherm.querySelectorAll(".clanknop")) k.classList.toggle("tip", !!clanWacht()); }));
   vulMet(app(), wrap);
 
   function kies(doel) {

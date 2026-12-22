@@ -1,4 +1,4 @@
-import { el, klassen } from "../../../kern/dom.js";
+import { el, klassen, vulMet } from "../../../kern/dom.js";
 import { drukknop } from "../knop/knop.js";
 
 // Een grote tegel naar een plek (winkel, training …): bovenin een beeld, onderin een houten bord met
@@ -16,4 +16,11 @@ export function tegel(tekst, onclick, { beeld, focus = null, zoom = 3, sub = "",
   return drukknop({ klas: klassen("tegel", dicht && "dicht", aan && "on"), titel: titel || tekst, onclick, toets },
     b, dicht ? el("i", { className: "tstempel", textContent: "DICHT" }) : null,
     el("span", { className: "tbord" }, el("b", { textContent: tekst }), sub ? el("small", { textContent: sub }) : null));
+}
+// Tegels naar plekken in beeld, alleen staand: daar zijn de bordjes op het podium te klein. Komt in ui.paneel, en
+// verdwijnt zolang er een zijpaneel open is. vul(...tegels) zet er andere in.
+export function plekken(...tegels) {
+  const e = el("div", { className: "plekken" }, ...tegels);
+  e.vul = (...k) => vulMet(e, ...k);
+  return e;
 }

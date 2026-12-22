@@ -5,7 +5,7 @@ Geen klassen: je strijder heeft één **level**, elk level geeft een **punt**, e
 ## Level en ervaring
 
 - `save.ervaring` is alle xp samen; `levelVan` (`spel/level.js`) maakt er een level van (1 tot 100). Van level L naar L + 1: `100 · L`.
-- Hoeveel een gevecht geeft, staat in `data/ervaring.js` (`xpUit`). Het spel en de server rekenen hetzelfde. Roep het aan **vóór** `verwerk()`.
+- Hoeveel een gevecht geeft, staat in `data/ervaring.js` (`xpUit`). Het spel en de server rekenen hetzelfde. Roep het aan **vóór** `verwerk()`. Het oefenveld van je clan doet er 1 tot 10% bij (`clanXp`), behalve bij een tweegevecht en de eerste keer een verhaalgevecht.
 - Het level staat op de ranglijst, in het kamp en bij je strijder.
 
 ### Het tempo

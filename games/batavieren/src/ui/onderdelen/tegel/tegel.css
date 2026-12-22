@@ -10,3 +10,11 @@
 .tegel.dicht .tbeeld { filter: grayscale(0.75) brightness(0.6); }
 .tegel .tstempel { position: absolute; top: 10px; right: -4px; transform: rotate(8deg); padding: 3px 8px; font: normal min(var(--pix), 3vw) var(--font-pix);
   color: #ffd8c8; background: #9a242c; border: 2px solid #2a1a10; box-shadow: 0 2px 0 #0008; }
+/* grote tegels naar de plekken (kamp, clandorp); alleen staand, en weg zolang er een paneel open is */
+.plekken { display: none; }
+html.staand .plekken { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: var(--gat); height: 100%; max-height: 420px; align-self: center; }
+/* lage telefoon: drie naast elkaar, zodat de namen erop passen */
+@media (max-height: 700px) { html.staand .plekken { grid-template-columns: repeat(3, minmax(0, 1fr)); } .plekken .tegel b { font-size: 1.95vw; } .plekken .tegel small { display: none; } }
+/* vier: twee bij twee */
+html.staand .plekken:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; }
+html.staand .paneel:has(> .zijpaneel) > .plekken { display: none; }

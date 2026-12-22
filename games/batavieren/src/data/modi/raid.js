@@ -2,7 +2,7 @@
 // alleen de titel en het eindscherm. De regels (beloning) staan in raid.regels.js. Ook het
 // tweegevecht (id "duel") loopt zo: zelfde server, andere regels en een ander eindscherm.
 import { bewaar } from "../../kern/opslag.js";
-import { kistTekst, kistKnop } from "../gebied/kistregel.js";
+import { erbijTekst, kistKnop } from "../gebied/kistregel.js";
 import { ga } from "../../kern/schermen.js";
 import { tafelRegels } from "./raid.regels.js";
 
@@ -28,7 +28,7 @@ export function raid(G, n) {
       }
       ctx.uitslag({
         titel: gewonnen ? "RAID GEWONNEN!" : "DE RAID IS MISLUKT",
-        sub: gewonnen ? `${R.R.naam} · +${r.goud} sestertii${r.eerste ? "" : " (al eerder gewonnen: de helft)"}${kistTekst(r)}` : "Samen kom je terug, sterker.",
+        sub: gewonnen ? `${R.R.naam} · +${r.goud} sestertii${r.eerste ? "" : " (al eerder gewonnen: de helft)"}${erbijTekst(r)}` : "Samen kom je terug, sterker.",
         feest: gewonnen ? 120 : 0,
         knoppen: [...terug, kistKnop(r, G.id)],
       });

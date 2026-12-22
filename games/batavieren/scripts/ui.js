@@ -8,7 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { build, preview } from "vite";
-import { SCHERMEN, ANTWOORDEN } from "./ui/schermen.js";
+import { SCHERMEN } from "./ui/schermen.js";
+import { ANTWOORDEN } from "./ui/antwoorden.js";
 import { SPEL, uiAfdruk, uiRegels, zetUiStempel } from "./ui/regels.js";
 import { keur } from "./ui/keur.js";
 
@@ -40,7 +41,7 @@ async function bekijk(naam, f) {
   const c = await browser.newContext({ ...FORMATEN[f], deviceScaleFactor: 1 }), p = await c.newPage(), mis = [];
   try {
     p.on("pageerror", (e) => mis.push(`fout in de code: ${e.message}`));
-    await p.route(/\/api\//, (r) => { const a = ANTWOORDEN.find(([re]) => re.test(r.request().url())); return a ? r.fulfill({ json: a[1] }) : r.fulfill({ status: 503, json: { fout: "geen server" } }); });
+    await p.route(/\/api\//, (r) => { const a = ANTWOORDEN.find(([re, , pagina]) => re.test(r.request().url()) && (!pagina || pagina.test(p.url()))); return a ? r.fulfill({ json: a[1] }) : r.fulfill({ status: 503, json: { fout: "geen server" } }); });
     const [adres, ...stappen] = SCHERMEN[naam];
     await p.goto(basis + adres);
     await p.waitForSelector("#app > *", { timeout: 15_000 });

@@ -9,7 +9,8 @@ import { metGrootboek } from "./scheidsrechter.js";
 import { werkBij } from "./kaart.js";
 import { SOCIAAL } from "./api/sociaal.js";
 import { BERICHTEN } from "./api/berichten.js";
-import { randomHex, leesCode, pidVan, Fout, roep, ranglijst, raidVan, nieuweLobby, sociaal } from "./gemeen.js";
+import { CLANS } from "./api/clans.js";
+import { randomHex, leesCode, pidVan, Fout, roep, ranglijst, raidVan, nieuweLobby, sociaal, clanVan } from "./gemeen.js";
 import { raidRegels } from "../src/data/modi/raid.regels.js";
 import { RAIDS } from "../src/data/raids.js";
 
@@ -41,10 +42,10 @@ const ROUTES = {
   },
 
   // ---- gevechten en handelingen
-  async "POST /api/gevecht"({ code, data, speler }) {
+  async "POST /api/gevecht"({ env, code, data, speler, pid }) {
     code();
     const b = (await data()) ?? {};
-    return speler("begin", b.data, b.gebied, b.n);
+    return speler("begin", b.data, b.gebied, b.n, await clanVan(env, await pid()));
   },
   async "POST /api/gevecht/klaar"({ env, ctx, code, data, speler, pid }) {
     const c = code(), b = (await data()) ?? {};
@@ -83,6 +84,7 @@ const ROUTES = {
 
   ...SOCIAAL,        // vrienden, uitdagen, meevragen (api/sociaal.js)
   ...BERICHTEN,      // berichten, blokkeren, melden (api/berichten.js)
+  ...CLANS,          // clans en hun dorp (api/clans.js)
 };
 
 // ------------------------------------------------------------------ hoe een verzoek bij zijn route komt

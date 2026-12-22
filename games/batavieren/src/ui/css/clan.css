@@ -1,0 +1,5 @@
+/* Het clandorp op het podium (schermen/clan/beeld.js). Het schuift opzij als er een paneel open is. */
+.dorpveld { position: absolute; inset: 0; transition: transform 0.35s ease-out; }
+.dorpdoek { position: absolute; left: 0; top: 26px; width: 640px; height: 300px; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { .dorpveld { transition: none; } }
+.dorpveld .bord[hidden] { display: none; }

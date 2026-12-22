@@ -36,7 +36,9 @@ export const scheidsrechter = {
       // eerst wat er nog onderweg is: gekochte spullen, en de uitslag van een vorig gevecht
       await Promise.race([bijgewerkt(), new Promise((r) => setTimeout(r, WACHT))]);
       await this.inhalen();
-      return await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
+      const r = await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
+      save.clan = r.clan;       // wat je clan je in dit gevecht geeft (spel/clan.js): de server weet het
+      return r;
     } catch { return null; }
     finally { clearTimeout(klok); }
   },

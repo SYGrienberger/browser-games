@@ -36,6 +36,8 @@ export async function sociaal(env, deel, methode, ...args) {
   if (r.err) throw new Fout(r.err.status, r.err.bericht);
   return r.ok;
 }
+// Wat iemands clan hem geeft in een gevecht (save.clan); undefined: nu niet te vragen, dan blijft het zoals het was.
+export const clanVan = (env, pid) => sociaal(env, "clandorp", "bonus", pid).catch(() => undefined);
 export const raidVan = (env, lobby) => env.RAIDS.get(env.RAIDS.idFromName(`raid:${lobby}`));
 // een code om door te geven (lobby: 5 tekens, vriendcode: 6), zonder 0/O en 1/I
 const LOBBY_TEKENS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

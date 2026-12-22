@@ -13,6 +13,7 @@ import { REGELS } from "./gevechten.js";
 import { RAIDS } from "./raids.js";
 import { missieGedaan } from "./modi/missie.regels.js";
 import { golfVan } from "./modi/overleven.regels.js";
+import { clanXp } from "../spel/clan.js";
 import { heeftVlag } from "../spel/vlaggen.js";
 import { raidVlag } from "./modi/raid.regels.js";
 import { levelNu, nodig, stand, xpOp, PER_VERHAAL } from "../spel/level.js";
@@ -43,5 +44,5 @@ export function xpUit(save, gebiedId, n, uit) {
   if (uit.gewonnen && Number.isInteger(n) && n === REGELS[gebiedId].stand(save)) return Math.max(Math.round(gewoon), xpOp(stand(save) + PER_VERHAAL) - (save.ervaring ?? 0));
   const waarde = duel ? DUEL_WAARDE : n?.modus === "missie" ? missie(save, n.id) : n?.modus === "overleven" ? overleven(save) : n?.modus === "raid" ? raid(save, n.id) : 1;
   // geeft de ander snel op in een tweegevecht, dan leer je er ook minder van
-  return Math.round(gewoon * waarde * (!uit.gewonnen ? TROOST * deel : duel ? deel : 1));
+  return Math.round(gewoon * waarde * (!uit.gewonnen ? TROOST * deel : duel ? deel : 1) * (duel ? 1 : clanXp(save)));
 }

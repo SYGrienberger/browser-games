@@ -7,3 +7,4 @@
 .railknoppen button.on { background: linear-gradient(#f0c040, #b8862a); color: var(--donker); border-color: #5a3a10; }
 html.staand .zone.rail .railknoppen { flex-direction: row; flex-wrap: nowrap; justify-content: center; width: 100%; }
 html.staand .zone.rail .railknoppen button { flex: 1 1 0; min-width: 0; width: auto; max-width: calc(var(--knop) * 1.6); min-height: var(--knop); padding: 2px 0; font-size: min(calc(var(--tekst) * 0.76), 2.45vw); }
+.railknoppen button.tip::after { top: 1px; right: 1px; width: 9px; height: 9px; }

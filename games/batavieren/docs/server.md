@@ -9,9 +9,10 @@ Een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van 
 | `speler.js` | `Speler`: save, grootboek en het lopende gevecht van één speler |
 | `api/sociaal.js` | De adressen voor spelers onder elkaar (vrienden, uitdagen, meevragen) |
 | `api/berichten.js` | Berichten, blokkeren, melden en de beheerder |
+| `api/clans.js` | Clans: beginnen, erbij, leden, geven, bouwen, de weekkist |
 | `filter.js` | De zeef voor wat spelers typen: `schoneNaam`, `schoonBericht` |
 | `ranglijst.js` | `Ranglijst`: de lijst, unieke items |
-| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `inbox.js`, `toezicht.js` (blokkeren, melden, stilzetten), `oproepen.js` |
+| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `inbox.js`, `toezicht.js` (blokkeren, melden, stilzetten), `oproepen.js`, `clans.js` (leden en rollen), `clanvragen.js` (verzoeken, uitnodigingen), `clandorp.js` (kas, bouwen, weekkist) |
 | `kaart.js` | De kaart van een strijder: wat anderen van je zien, gezeefd (`kaartVan`); `werkBij` brengt hem naar ranglijst en vrienden |
 | `raid.js` | `Raid`: één lobby, met WebSockets |
 | `scheidsrechter.js` | Een gevecht naspelen (zonder HTTP of opslag) |
@@ -31,7 +32,7 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 2. Het spel vraagt de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`); de server bouwt hem met een eigen seed.
 3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning en ervaring uit (`worker/scheidsrechter.js`).
 
-- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten, Soulpoints en kisten. De eerste save van een speler telt één keer als beginstand, behalve moves, xp, punten en kisten (`VAN_SERVER`). De ranglijst kijkt alleen daarnaar.
+- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten, Soulpoints, kisten en wat je clan je geeft. De eerste save van een speler telt één keer als beginstand, behalve moves, xp, punten, kisten en de clan (`VAN_SERVER`). De ranglijst kijkt alleen daarnaar.
 - Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Wie een tweegevecht opgeeft, krijgt geen xp.
 - **Handelingen** (`spel/handelingen.js`): kopen, verkopen, verven, aantrekken, punten verdelen, een kist openen. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
 - **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
@@ -107,3 +108,22 @@ Vrienden sturen elkaar berichten (vrije tekst). Ze staan op de server, dus ze ko
 - **Blokkeren**: geen vrienden meer, en geen verzoeken of uitdagingen. De ander hoort dat niet. Terugdraaien: onderaan de lijst met vrienden.
 - **Melden**: de laatste 20 berichten gaan naar de beheerder. Die ziet in Vrienden het deel Meldingen, en kan iemand een week stilzetten (`STIL_MS`).
 - **De beheerder**: zet zijn vriendcode in `BEHEER` (`wrangler.jsonc`). Zolang dat leeg is, blijven meldingen staan en leest niemand ze.
+
+## Clans
+
+Een clan bouwt samen een dorp. Leden geven sestertii aan de kas, de leider en de oudsten bouwen, en iedereen krijgt daar voordeel van.
+
+| Bestand | Rol |
+|---|---|
+| `data/clandorp.js` | De gebouwen: wat ze kosten, hoe lang het duurt, wat ze geven. Voor spel en server |
+| `worker/sociaal/clans.js`, `clanvragen.js`, `clandorp.js` | De regels; getest in `scripts/check/clans.js` |
+| `spel/clan.js` | Wat de clan in een gevecht geeft: `metClan` (geld) en `clanXp` (ervaring) |
+| `spel/dorp.js`, `spel/dorp/` | Het dorp in 3D, een bestand per gebouw |
+| `kern/clan.js`, `schermen/clan.js`, `schermen/clan/` | Opvragen en het scherm, een bestand per deel op de rail |
+
+- **Rollen**: leider, oudste, lid. Oudsten nemen mensen aan, zetten leden eruit en bouwen; alleen de leider deelt rollen uit en verandert het schild. Gaat de leider weg, dan volgt de oudste op die er het langst is (anders het lid). Is de laatste weg, dan is de clan er niet meer.
+- **Erbij**: met de clancode of bij een open clan meteen; anders vraag je het. Een nee hoort de vrager niet. Uitnodigen kan alleen vrienden. Wie eruit is gezet, komt er niet zomaar weer in, en de clan krijgt een nieuwe code.
+- **Bouwen**: één gebouw tegelijk, nooit hoger dan de grote hal. Er loopt geen klok op de server: is de tijd om, dan maakt `stand()` de bouw af zodra iemand kijkt.
+- **Het voordeel**: aan het begin van elk gevecht vraagt de server het op (`clanVan`) en zet hij het in het grootboek (`save.clan = { id, naam, goud, xp }`). Het spel krijgt hetzelfde terug, dus beide rekenen gelijk. Elke `verwerk` in `data/` gaat door `metClan`, behalve het tweegevecht.
+- **Weekkist**: wie deze week (maandag tot en met zondag) minstens `MIN_GIFT` gaf, haalt er een op. Ook wie van clan wisselt, krijgt er hoogstens één keer per week.
+- **Geld en kisten** staan bij de speler, de clan bij `Sociaal`. Betalen gaat dus in twee stappen; mislukt de tweede, dan komt het geld terug (`betaal`, `api/clans.js`).

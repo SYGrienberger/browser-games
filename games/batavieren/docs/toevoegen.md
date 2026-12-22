@@ -52,8 +52,9 @@
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`). |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); verschijnt zodra `open(save)` waar is. |
+| **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |
 | **Raid** | Regel in `RAIDS` (`data/raids.js`). |
-| **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS`, beeld in `data/modi/<modus>.js` + `MODI`. |
+| **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS` (geeft hij geld: `verwerk` door `metClan`), beeld in `data/modi/<modus>.js` + `MODI`. |
 | **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. Met toeval: ook in `LOOT`, en `await vraag(soort, args)`. |
 | **Adres op de server** | Regel in `ROUTES` (`worker/api.js`). |
 | **Veld dat de server bijhoudt** | In `GROOTBOEK` (`spel/grootboek.js`), beginwaarde in `vulAan` (`spel/winkel.js`). Mag het nooit uit de save komen: ook in `VAN_SERVER`. |
@@ -63,7 +64,7 @@
 
 | Wat | Recept |
 |---|---|
-| **Scherm** | `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … vulMet(app(), wrap); })` en vul de zones. Zet hem in `scripts/ui/schermen.js`. |
+| **Scherm** | `registreer("naam", () => { const { wrap, stage, scherm, ui } = podium(bg); … vulMet(app(), wrap); })` en vul de zones. Zet hem in `scripts/ui/schermen.js`, en wat hij van de server krijgt in `scripts/ui/antwoorden.js`. |
 | **Knop of afdeling** | `knop(tekst, f, { icoon, hoofd, sub })` in een zone; afdeling is een regel in `TABS` (`data/items.js`). Nieuw icoon: `ui/pixel.js`. |
 | **Paneel** | `zijpaneel(scherm, { kant, titel, sluit })` + `P.vul(...)`; groot: `venster(scherm, titel, ...)`; even iets vragen: `menukaart(scherm, titel, ...)`. Wanneer welke: [lagen](ui.md#lagen-over-het-beeld). |
 | **Iemand laten praten** | `const b = tekstballon(stage, [x, y])` met de punt boven zijn hoofd, dan `b.zeg(tekst)`. |

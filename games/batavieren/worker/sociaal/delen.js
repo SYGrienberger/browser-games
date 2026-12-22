@@ -4,8 +4,11 @@ import { Vrienden } from "./vrienden.js";
 import { Oproepen } from "./oproepen.js";
 import { Inbox } from "./inbox.js";
 import { Toezicht } from "./toezicht.js";
+import { Clans } from "./clans.js";
+import { Clandorp } from "./clandorp.js";
+import { Clanvragen } from "./clanvragen.js";
 
-const DELEN = { mensen: Mensen, vrienden: Vrienden, oproepen: Oproepen, inbox: Inbox, toezicht: Toezicht };
+const DELEN = { mensen: Mensen, vrienden: Vrienden, oproepen: Oproepen, inbox: Inbox, toezicht: Toezicht, clans: Clans, clandorp: Clandorp, clanvragen: Clanvragen };
 
 export function maakDelen(sql) {
   const delen = {};
@@ -15,7 +18,7 @@ export function maakDelen(sql) {
 
 // "Ik ben er": het spel vraagt dit om de paar seconden. Geeft alles waar je op kunt antwoorden.
 // bekend: false = de server heeft je kaart nog niet (het spel slaat dan een keer op).
-export function hier({ mensen, vrienden, oproepen, inbox }, pid) {
+export function hier({ mensen, vrienden, oproepen, inbox, clanvragen }, pid) {
   mensen.hier(pid);
-  return { bekend: !!mensen.kaart(pid), oproepen: oproepen.voor(pid), verzoeken: vrienden.verzoeken(pid), berichten: inbox.ongelezen(pid) };
+  return { bekend: !!mensen.kaart(pid), oproepen: oproepen.voor(pid), verzoeken: vrienden.verzoeken(pid), berichten: inbox.ongelezen(pid), clan: clanvragen.wacht(pid) };
 }

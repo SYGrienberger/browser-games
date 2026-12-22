@@ -9,7 +9,7 @@ import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
 import { doek } from "../../ui/onderdelen.js";
-import { kistTekst, kistKnop } from "./kistregel.js";
+import { erbijTekst, kistKnop } from "./kistregel.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
@@ -47,7 +47,7 @@ export default {
     if (gewonnen && r.eerste) await zegNa(ctx);
     const verder = this.volgende(save);
     ctx.uitslag({
-      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
+      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii${erbijTekst(r)}` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
       knoppen: [
         gewonnen && r.eerste && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
         // verloren, of een gevecht (bv. de baas) dat je al eerder won: meteen nog een keer
@@ -127,7 +127,7 @@ async function baasEinde(ctx, r) {
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${kistTekst(r)}`, feest: 60,
+    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}`, feest: 60,
     knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud")],
   });
 }

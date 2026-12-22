@@ -3,7 +3,7 @@
 // drukke markt, vlak bij de arena. Al na Titus kun je hier eindeloos vrij spelen.
 import { STAD, STADEINDE, RONSELAAR, AANKOMST } from "../verhaal.js";
 import regels from "./noviomagus.regels.js";
-import { kistTekst, kistKnop } from "./kistregel.js";
+import { erbijTekst, kistKnop } from "./kistregel.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
@@ -59,7 +59,7 @@ export default {
     const verder = this.volgende(save);
     ctx.uitslag({
       titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN",
-      sub: gewonnen ? `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}` : "Het publiek heeft medelijden: +5 sestertii",
+      sub: gewonnen ? `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}${erbijTekst(r)}` : "Het publiek heeft medelijden: +5 sestertii",
       feest: gewonnen ? 80 : 0,
       knoppen: [
         gewonnen && r.eerste && verder != null ? [`⚔ Volgende: ${STAD[verder].naam}`, () => ga("gevecht", "noviomagus", verder), true] : null,
@@ -88,7 +88,7 @@ async function kampioen(ctx, r) {
   await V.zeg(STADEINDE.ronselaar2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "KAMPIOEN!", sub: `Noviomagus ligt aan je voeten · +${r.buit} sestertii${kistTekst(r)}`, feest: 120,
+    titel: "KAMPIOEN!", sub: `Noviomagus ligt aan je voeten · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
     knoppen: [["⛺ Naar het kamp", () => ga("kamp", "noviomagus"), true], kistKnop(r, "noviomagus"), ["🗺 Naar de kaart", () => ga("reis")]],
   });
 }
