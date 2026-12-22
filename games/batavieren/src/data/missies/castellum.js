@@ -19,7 +19,7 @@ const vitus = {
 
 export const LEGERMISSIES = {
   zwaard: {
-    naam: "Het zwaard van Decimus", gebied: "castellum", bg: "/bg/castellum-nacht.webp",
+    naam: "Het zwaard van Decimus", gebied: "castellum", icoon: "zwaard", bg: "/bg/castellum-nacht.webp",
     tekst: "Decimus mist zijn oude zwaard. Het spoor leidt naar de tent van Servius Bruto. Je Romeinse makker gaat mee.",
     open: (save) => (save.voortgang.castellum ?? 0) >= 1,
     ploeg: (save) => ({ bondgenoten: [MAKKERS[romein(save)]], vijanden: [{ ...LEGER[0], stats: { ...LEGER[0].stats, hp: 150, kracht: 9, beh: 7 } }, tentmaat] }),
@@ -28,7 +28,7 @@ export const LEGERMISSIES = {
     klaarTekst: "Servius had het niet. Het zwaard ligt bij de stal, onder het stro, in een paardendeken. In de schede zit een oud wachtrooster. Eén naam is nooit afgestreept. Decimus leest hem, en wordt stil.",
   },
   wacht: {
-    naam: "De laatste wacht", gebied: "castellum", bg: "/bg/castellum-wachttoren.webp",
+    naam: "De laatste wacht", gebied: "castellum", icoon: "toren", bg: "/bg/castellum-wachttoren.webp",
     tekst: "Op het oude wachtrooster staat één naam die nooit is afgestreept. Zijn post: de wachttoren in het oosten.",
     open: (save) => heeftVlag(save, "missie:zwaard"),
     ploeg: () => ({ vijanden: [vitus] }),

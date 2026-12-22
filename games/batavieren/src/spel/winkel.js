@@ -21,6 +21,7 @@ export function vulAan(save) {
   vulLevel(save);             // ervaring, punten en Soulpoints (spel/level.js); de oude skills vervallen
   vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
   save.kisten ??= [];         // dichte kisten (data/kisten.js)
+  save.raids ??= {};          // raid → hoe vaak je hem won (data/modi/raid.regels.js)
   save.clan ??= null;         // wat je clan je geeft (spel/clan.js)
   vulTocht(save);             // waar je bent en hoe gewond je bent (spel/tocht.js)
   save.keuzes ??= {};         // keuzes in het verhaal (data/keuzes.js)

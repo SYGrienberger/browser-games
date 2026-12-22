@@ -5,6 +5,7 @@
 // Een missie:
 //   naam, tekst          op de kaart en voor het gevecht
 //   gebied               in welk gebied (en waar je vecht: achtergrond, publiek)
+//   icoon                een eigen icoon (ui/pixel/missies.js), dat geen andere missie of raid heeft
 //   open(save)           vanaf wanneer je hem op de kaart vindt
 //   ploeg(save)          wie er vechten: { vijanden: [tegenstander …], bondgenoten: [… (AI, aan jouw kant)] }
 //                        (een tegenstander zoals in data/verhaal.js of een monster uit data/monsters.js)
@@ -48,7 +49,7 @@ const batavier = {
 export const MISSIES = {
   ...WOUDMISSIES,
   rovers: {
-    naam: "Rovers in de nacht", gebied: "woud",
+    naam: "Rovers in de nacht", gebied: "woud", icoon: "dolken",
     tekst: "Twee rovers van Gerulfs bende zijn ontsnapt en overvallen reizigers. Jij tegen hen allebei.",
     open: (save) => (save.voortgang.woud ?? 0) >= 4,
     ploeg: () => ({ vijanden: [rover("Ragnar", "steenbijl", "#5a4a3a", 2), rover("Eik", "steenknots", "#3a4a2a", 4)] }),
@@ -58,7 +59,7 @@ export const MISSIES = {
   },
   ...STADMISSIES,
   draak: {
-    naam: "De draak van de Veluwe", gebied: "noviomagus",
+    naam: "De draak van de Veluwe", gebied: "noviomagus", icoon: "draak",
     tekst: "Boeren vertellen over een draak in de heide. Ursus, je oude tegenstander, en Hilde gaan met je mee. Alleen red je het niet.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 4,
     baan: 13,

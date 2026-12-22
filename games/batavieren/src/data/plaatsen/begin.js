@@ -32,13 +32,15 @@ export const BEGIN = {
       tempel: { x: 482, y: 150, naam: "Het tempelplein", tekst: "Spelen ter ere van de goden: golf na golf.", vecht: { modus: "overleven" } },
       villa: { x: 650, y: 145, naam: "Het plein van de woekeraars", tekst: "Hier leen je geld. Teruggeven doe je ook, op de ene of de andere manier.", vecht: { modus: "missie", id: "gokschuld" } },
       heide: { x: 900, y: 58, naam: "De heide", tekst: "Verbrande struiken en een grot die rookt.", vecht: { modus: "missie", id: "draak" }, label: "l" },
+      poort: { x: 124, y: 224, naam: "De westpoort", tekst: "De Zevende marcheert hier binnen, schild aan schild. Ze zoeken Bataven. Neem er een mee.", vecht: { modus: "raid", id: "cohort" } },
+      nest: { x: 908, y: 196, naam: "De verkoolde helling", tekst: "Alles is hier zwart, en nog warm. Er ademt iets, veel dieper dan de eerste keer.", vecht: { modus: "raid", id: "draak" }, label: "l" },
     },
-    kruis: { k1: { x: 356, y: 283 }, k2: { x: 460, y: 283 }, k3: { x: 362, y: 158 } }, uit: { x: 36, y: 254 },
+    kruis: { k1: { x: 356, y: 283 }, k2: { x: 460, y: 283 }, k3: { x: 362, y: 158 }, west: { x: 124, y: 254 }, oost: { x: 846, y: 143 } }, uit: { x: 36, y: 254 },
     paden: [
-      ["uit", "kamp", [[124, 254], [170, 256], [215, 258], [250, 245]]], ["kamp", "kazerne", [[290, 190], [292, 150]]], ["kamp", "taveerne", [[268, 262], [262, 290]]],
+      ["uit", "west", []], ["west", "poort", []], ["west", "kamp", [[170, 256], [215, 258], [250, 245]]], ["kamp", "kazerne", [[290, 190], [292, 150]]], ["kamp", "taveerne", [[268, 262], [262, 290]]],
       ["kamp", "k1", [[268, 262], [285, 282]]], ["k1", "k2", []], ["k2", "arena", [[495, 285]]], ["k2", "haven", [[468, 330], [468, 375]]],
       ["k1", "k3", [[356, 220]]], ["k3", "tempel", [[425, 160]]], ["tempel", "villa", [[560, 158], [635, 156]]],
-      ["villa", "heide", [[720, 156], [790, 157], [808, 148], [846, 143], [868, 108], [880, 76]]], ["arena", "school", [[575, 285], [636, 284], [646, 264]]],
+      ["villa", "oost", [[720, 156], [790, 157], [808, 148]]], ["oost", "heide", [[868, 108], [880, 76]]], ["oost", "nest", [[874, 154], [896, 172]]], ["arena", "school", [[575, 285], [636, 284], [646, 264]]],
     ],
   },
   castellum: {

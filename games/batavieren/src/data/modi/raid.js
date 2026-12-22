@@ -2,6 +2,10 @@
 // alleen de titel en het eindscherm. De regels (beloning) staan in raid.regels.js. Ook het
 // tweegevecht (id "duel") loopt zo: zelfde server, andere regels en een ander eindscherm.
 import { bewaar } from "../../kern/opslag.js";
+import { gaVerder } from "../../kern/tocht.js";
+import { inKamp } from "../../spel/tocht.js";
+import { itemVan } from "../../spel/inventaris.js";
+import { esc } from "../../kern/dom.js";
 import { erbijTekst, kistKnop } from "../gebied/kistregel.js";
 import { ga } from "../../kern/schermen.js";
 import { tafelRegels } from "./raid.regels.js";
@@ -16,7 +20,7 @@ export function raid(G, n) {
     uitslag(ctx, gewonnen) {
       const r = R.verwerk(ctx.save, ctx.uit); bewaar();
       ctx.verbinding?.weg();
-      const terug = [["⛺ Naar het kamp", () => ga("kamp", G.id), true], ["🗺 Naar de kaart", () => ga("reis")]];
+      const terug = [[inKamp(ctx.save) ? "⛺ Naar het kamp" : "⚔ Terug op pad", gaVerder, true], ["🗺 Naar de kaart", () => ga("reis")]];
       if (duel) {
         const d = ctx.save.duel;
         return ctx.uitslag({
@@ -28,9 +32,9 @@ export function raid(G, n) {
       }
       ctx.uitslag({
         titel: gewonnen ? "RAID GEWONNEN!" : "DE RAID IS MISLUKT",
-        sub: gewonnen ? `${R.R.naam} · +${r.goud} sestertii${r.eerste ? "" : " (al eerder gewonnen: de helft)"}${erbijTekst(r)}` : "Samen kom je terug, sterker.",
+        sub: gewonnen ? `${R.R.naam} · +${r.goud} sestertii${r.eerste ? "" : " (al eerder gewonnen: de helft)"}${r.item ? ` · LEGENDARISCH: ${esc(itemVan(r.item).naam)}!` : ""}${erbijTekst(r)}` : "Samen kom je terug, sterker.",
         feest: gewonnen ? 120 : 0,
-        knoppen: [...terug, kistKnop(r, G.id)],
+        knoppen: [...terug, r.item ? ["🎒 Bekijk je buit", () => ga("uitrusting", G.id)] : null, kistKnop(r, G.id)],
       });
     },
   };

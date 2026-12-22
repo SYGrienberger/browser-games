@@ -1,5 +1,5 @@
 // De kaarten van de Venen, het brandende dorp en de Kust (gebied 4, 5 en 6). Velden: data/plaatsen.js.
-const missie = (id) => ({ modus: "missie", id }), OVERLEVEN = { modus: "overleven" };
+const missie = (id) => ({ modus: "missie", id }), raid = (id) => ({ modus: "raid", id }), OVERLEVEN = { modus: "overleven" };
 
 export const NOORD = {
   venen: {
@@ -15,11 +15,12 @@ export const NOORD = {
       berken: { x: 186, y: 98, naam: "De berkenkring", tekst: "Witte bomen om oude stenen. De geesten vechten er mee: golf na golf.", vecht: OVERLEVEN },
       kar: { x: 800, y: 440, naam: "De omgevallen kar", tekst: "Verse wielsporen, verse hoefsporen, en een hap uit de heide.", vecht: missie("koe"), label: "l" },
       zijpad: { x: 350, y: 138, naam: "Het vergeten zijpad", tekst: "Deze planken staan op geen enkele kaart. Aan het eind brandt één groen licht.", vecht: missie("lichtje") },
+      wortels: { x: 884, y: 262, naam: "Tussen de wortels", tekst: "Hij is teruggegroeid, en hij heeft nieuwe armen. Kom hier niet alleen.", vecht: raid("moerwortel"), label: "l" },
     },
     kruis: { k1: { x: 285, y: 306 }, k2: { x: 605, y: 306 }, zuid: { x: 70, y: 455 }, einde: { x: 768, y: 385 } }, uit: { x: 14, y: 505 },
     paden: [
       ["kamp", "k1", [[205, 332], [240, 325]]], ["k1", "vlonder", [[340, 318], [385, 315], [440, 304]]], ["vlonder", "k2", [[520, 308], [560, 316]]],
-      ["k2", "mist", [[610, 262], [632, 230]]], ["mist", "hut", [[690, 200], [736, 180], [744, 130], [764, 100]]], ["mist", "poel", [[700, 226], [740, 236]]],
+      ["k2", "mist", [[610, 262], [632, 230]]], ["mist", "hut", [[690, 200], [736, 180], [744, 130], [764, 100]]], ["mist", "poel", [[700, 226], [740, 236]]], ["poel", "wortels", [[800, 262], [842, 276]]],
       ["k2", "einde", [[634, 340], [690, 372], [735, 384]]], ["einde", "kar", [[772, 415]]], ["kar", "weg", [[850, 418]]],
       ["k1", "berken", [[298, 260], [270, 220], [228, 170], [212, 130]]], ["berken", "zijpad", [[232, 135], [312, 126]]],
       ["kamp", "zuid", [[100, 420]]], ["zuid", "uit", [[40, 480]]], ["zuid", "boerderij", [[120, 505], [230, 528], [350, 532], [392, 525], [430, 485]]],
@@ -58,12 +59,13 @@ export const NOORD = {
       hoog: { x: 836, y: 98, naam: "Het hoge duin", tekst: "Vanaf hier zie je ze aankomen, boot na boot: golf na golf.", vecht: OVERLEVEN },
       baai: { x: 712, y: 80, naam: "De stille baai", tekst: "Er liggen netten in het zand. En een heel klein mutsje.", vecht: missie("snoet"), label: "l" },
       hutje: { x: 300, y: 222, naam: "De hut van de jutter", tekst: "Er staat een fles op tafel. Er zit geen drank in, maar een kaart.", vecht: missie("fles") },
+      spiraal: { x: 160, y: 84, naam: "Het hart van de spiraal", tekst: "Het zand draait hier langzaam rond. Wie blijft staan, zakt. Wie alleen is, ook.", vecht: raid("wadworm") },
     },
     kruis: { k1: { x: 738, y: 292 }, k2: { x: 646, y: 262 }, k3: { x: 604, y: 146 }, west: { x: 408, y: 268 }, k4: { x: 740, y: 372 } }, uit: { x: 950, y: 218 },
     paden: [
       ["uit", "kamp", [[928, 252], [942, 305], [908, 345]]], ["kamp", "k1", [[800, 340], [770, 312]]], ["k1", "k4", [[752, 330]]], ["k4", "vuurtoren", []], ["vuurtoren", "haven", [[640, 398], [590, 395]]],
       ["k1", "k2", [[696, 280]]], ["k2", "k3", [[652, 210], [636, 170]]], ["k3", "duinen", []], ["k3", "schip", [[600, 122], [560, 96]]], ["k3", "hoog", [[690, 176], [770, 172], [800, 135]]], ["hoog", "baai", [[790, 100], [750, 76]]],
-      ["k2", "west", [[600, 296], [520, 310], [450, 300]]], ["west", "hutje", [[370, 235]]], ["hutje", "wrak", [[240, 236]]], ["hutje", "wad", [[262, 180], [240, 148]]],
+      ["k2", "west", [[600, 296], [520, 310], [450, 300]]], ["west", "hutje", [[370, 235]]], ["hutje", "wrak", [[240, 236]]], ["hutje", "wad", [[262, 180], [240, 148]]], ["wad", "spiraal", [[212, 74], [178, 66]]],
     ],
   },
 };

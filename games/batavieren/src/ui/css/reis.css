@@ -15,6 +15,13 @@
 .speld.open::before { animation: wip 1.2s ease-in-out infinite; }
 .speld.doen::before { background: #2f7f9f; }
 .speld.doen .kop { color: #fff; }
+/* een missie of raid: groter, met een eigen icoon */
+.speld.metbeeld { width: 32px; height: 40px; margin: -40px 0 0 -16px; }
+.speld.metbeeld::before { width: 30px; height: 30px; }
+.speld .beeld { position: absolute; left: 50%; top: 16px; transform: translate(-50%, -50%); width: auto; height: 20px; max-width: 22px; object-fit: contain; image-rendering: pixelated; }
+.speld .af { position: absolute; right: -3px; top: -4px; width: 13px; height: 13px; border-radius: 50%; background: #5f9f3a; border: 1px solid #fff; color: #fff; font: 9px/12px var(--font-tekst); text-align: center; }
+.speld.metbeeld.klaar::before { background: #7f9a6a; }
+.speld.raid::before { background: #7a3f9f; border-color: #ffd24a; }
 .speld.uit::before { background: #f3e6cc; border-color: #2b1b17; }
 .speld.dicht::before { background: #6c7a86; border-color: #d8dde2; }
 @keyframes wip { 50% { transform: rotate(-45deg) translate(2px, -2px); } }
@@ -22,6 +29,8 @@
 .plaats { position: absolute; z-index: 3; font: 7px var(--font-pix); color: #fff; white-space: nowrap; pointer-events: none;
   text-shadow: 1px 0 0 #1a1410, -1px 0 0 #1a1410, 0 1px 0 #1a1410, 0 -1px 0 #1a1410, 1px 1px 0 #1a1410; transform: translate(14px, -24px); }
 .plaats.l { transform: translate(calc(-100% - 14px), -24px); }
+.plaats.metbeeld { transform: translate(18px, -28px); }
+.plaats.l.metbeeld { transform: translate(calc(-100% - 18px), -28px); }
 .ik { position: absolute; z-index: 5; width: 30px; height: 30px; margin: -46px 0 0 -15px; border-radius: 50%; background: #e4dcc6; border: 2px solid #2b1b17; box-shadow: 0 0 0 2px #e8b830; overflow: hidden; pointer-events: none; animation: hup 0.5s ease-in-out infinite alternate; }
 .ik canvas { width: 34px; height: 34px; margin: -3px 0 0 -4px; image-rendering: pixelated; }
 .ik.links canvas { transform: scaleX(-1); }

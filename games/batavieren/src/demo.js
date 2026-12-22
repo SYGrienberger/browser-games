@@ -1,5 +1,5 @@
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart (de wereldkaart), &gebied[=id] (de kaart van een gebied), &verhaal,
-// &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven of een missie), &hinderlaag, &pop[=pantser] (de stropop), &wond=…, &bed,
+// &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven, een missie of raid:id), &hinderlaag, &pop[=pantser] (de stropop), &wond=…, &bed,
 // &les (de tips van de tutorial; anders staan die in de demo uit),
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &castellum=N (met demo=4: gevecht N in Castellum), &sterk (snel winnen), &monnik (moves), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
@@ -14,6 +14,7 @@ import { MOVESETS, leer } from "./spel/moves.js";
 import { MAX_TAS, geef } from "./spel/inventaris.js";
 import { toeval } from "./spel/toeval.js";
 import { MISSIES } from "./data/missies.js";
+import { RAIDS } from "./data/raids.js";
 import { proefspullen, hangErbij } from "./data/items/proef.js";
 import { ga } from "./kern/schermen.js";
 import { save, zetSave, migreer } from "./kern/opslag.js";
@@ -59,7 +60,7 @@ if (q.has("veel")) {
   }
 }
 // waar je bent: vecht(gebied, n) zet je op de plek van dat gevecht (anders mag het niet)
-const id = (v) => (v === "vrij" ? "vrij" : v === "overleven" ? { modus: "overleven" } : MISSIES[v] ? { modus: "missie", id: v } : +v || 0);
+const id = (v) => (v === "vrij" ? "vrij" : v === "overleven" ? { modus: "overleven" } : v.startsWith("raid:") && RAIDS[v.slice(5)] ? { modus: "raid", id: v.slice(5) } : MISSIES[v] ? { modus: "missie", id: v } : +v || 0);
 const daar = (gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", nr: 3 }); return [gebied, n]; };
 const vecht = (gebied, n) => ga("gevecht", ...daar(gebied, n));
 const gebied = [verste, q.get("kamp"), q.get("kisten"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : q.has("castellum") ? "castellum" : "noviomagus");
