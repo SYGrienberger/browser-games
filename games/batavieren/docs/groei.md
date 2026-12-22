@@ -12,7 +12,7 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 | **20 gebieden** | Een gebied is drie bestanden en een regel in vier lijsten; de keuring zegt wat er mist | De gebieden; keuzes hieronder |
 | **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | De bazen |
 | **Kapsels** | Een regel in `haar.items` (`spel/figuur/kapsels.js`); de maker toont hem vanzelf | – |
-| **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, clans met een dorp en oorlogen, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Clanchat (hieronder) |
+| **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, clans met een dorp en oorlogen, meevragen voor een raid, tweegevechten, clanchat, wie er online is, vaste kreten | – |
 | **Clandorp** | Vier gebouwen van tien niveaus: een regel in `GEBOUWEN` (`data/clandorp.js`) en een model in `spel/dorp/` | Meer gebouwen; het podium heeft er plek voor vier, daarna moet het kunnen schuiven |
 
 ## Eerst beslissen
@@ -24,19 +24,19 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 
 ## Samen
 
-Alles behalve de clanchat is klaar. Elke stap is los bruikbaar.
+Alle stappen zijn klaar. Elke stap is los bruikbaar.
 
 | Stap | Opslag | Adressen (`ROUTES`, `worker/api.js`) |
 |---|---|---|
 | 1. **Vrienden en meevragen** | Klaar: `worker/sociaal/` ([server.md](server.md)) | `/api/vriend…`, `/api/meevragen` |
 | 2. **Inbox** | Klaar: `worker/sociaal/inbox.js` ([server.md](server.md)) | `/api/gesprek/*`, `/api/bericht` |
 | 3. **Clans en hun dorp** | Klaar: `worker/sociaal/clans.js` en twee ernaast ([server.md](server.md#clans)) | `/api/clan…`, `/api/clans` |
-| 4. **Clanchat** | Een module in `worker/sociaal/`, de laatste 100 berichten per clan. Eerst opvragen zoals een gesprek; een WebSocket (`worker/raid.js`) kan later | `/api/clan/berichten` |
+| 4. **Clanchat** | Klaar: `worker/sociaal/clanchat.js` ([server.md](server.md#clanchat)). Vraagt elke 4 s op; een WebSocket (`worker/raid.js`) kan later | `/api/clan/bericht(en)`, `/api/clan/meld` |
 | 5. **Clanoorlogen** | Klaar: `worker/sociaal/clanoorlog.js` ([server.md](server.md#clanoorlog-en-ghosts)) | `/api/clan/oorlog/*` |
 
 - **Eén `Sociaal` voor iedereen**, ook voor clans: zoeken op naam, uitnodigen van vrienden en blokkeren kijken in dezelfde tabellen. Wordt het te druk (duizenden spelers tegelijk), dan krijgt elke clan een eigen Durable Object; de modules praten alleen via `delen` met elkaar, dus die verhuizen heel.
 - **De code blijft geheim.** Andere spelers zien alleen het `pid`. Een vriendcode is dus nooit de exportcode.
 - **Wat je sterker maakt** (clanbonus, kas) hoort in het grootboek en loopt via een handeling of de server, nooit via de save.
 - **Een nieuw Durable Object** heeft een binding én een regel in `migrations` nodig (`wrangler.jsonc`), en een export in `worker/index.js`.
-- **Clanchat** gaat door dezelfde zeef (`schoonBericht`) en hetzelfde toezicht (`toezicht.js`: melden, stilzetten) als berichten. Er spelen misschien kinderen mee.
+- **Wat spelers typen** gaat altijd door `schoonBericht` en `toezicht.js` (melden, blokkeren, stilzetten). Er spelen misschien kinderen mee.
 - **Namen van clans** gaan door `schoneNaam`.

@@ -11,7 +11,7 @@ export async function meldingen(P, ingesteld) {
   try {
     const lijst = await haalMeldingen(); if (!kijkt()) return;
     P.vul(lijst.length ? kaartjes(...lijst.map((m) => kaartje({ naam: `${m.door} meldt ${m.over} · ${wanneer(m.t)}`,
-      inhoud: wolken(...m.berichten.map((b) => tekstwolk({ tekst: b.tekst, tijd: `${b.mijn ? m.door : m.over} · ${wanneer(b.t)}`, mijn: b.mijn }))),
+      inhoud: wolken(...m.berichten.map((b) => tekstwolk({ tekst: b.tekst, tijd: `${b.naam ?? (b.mijn ? m.door : m.over)} · ${wanneer(b.t)}`, mijn: b.mijn }))),
       voet: [knop("Niets aan de hand", klaar(m, false)), knop("Week stil", klaar(m, true), { hoofd: true, titel: `${m.over} kan een week geen berichten sturen` })] })))
       : detailtekst("Er zijn geen meldingen."));
   } catch (e) { if (kijkt()) P.vul(detailtekst(e.message)); }

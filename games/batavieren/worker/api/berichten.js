@@ -12,10 +12,13 @@ async function beheerder(R) {
   if (!(await sociaal(R.env, "toezicht", "isBeheer", await wie(R), R.env.BEHEER))) throw new Fout(403, "Dit is alleen voor de beheerder.");
 }
 
+// ?na=ID: alleen wat nieuwer is
+export const naVan = (R) => Math.max(0, Math.floor(Number(R.url.searchParams.get("na")) || 0));
+
 export const BERICHTEN = {
   async "GET /api/gesprek/*"(R, deel) {
-    const met = eis(PID, deel, "Welk gesprek?"), na = Math.max(0, Math.floor(Number(R.url.searchParams.get("na")) || 0));
-    return { nu: Date.now(), berichten: await sociaal(R.env, "inbox", "lees", await wie(R), met, na) };
+    const met = eis(PID, deel, "Welk gesprek?");
+    return { nu: Date.now(), berichten: await sociaal(R.env, "inbox", "lees", await wie(R), met, naVan(R)) };
   },
   async "POST /api/bericht"(R) {
     const b = await R.data(4000), naar = eis(PID, b?.naar, "Aan wie?");

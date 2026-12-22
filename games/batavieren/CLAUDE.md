@@ -23,10 +23,10 @@ Nederlands: code, commentaar, commits en docs. Kaart van alle docs: [README.md](
 | Level en punten | `src/spel/level.js` · [progressie.md](docs/progressie.md) |
 | Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |
-| Vrienden, berichten, online, uitdagen | `worker/sociaal/`, `src/kern/oproepen.js` · [server.md](docs/server.md) |
+| Vrienden, berichten, clanchat, online, uitdagen | `worker/sociaal/`, `src/kern/oproepen.js` · [server.md](docs/server.md) |
 | Clans en hun dorp | `src/data/clandorp.js`, `worker/sociaal/clan*.js`, `src/schermen/clan/`, `src/spel/dorp/` · [server.md](docs/server.md#clans) |
 | Clanoorlogen, ghosts, nepclans | `src/data/clanoorlog.js`, `src/data/nepclans.js`, `src/spel/speelstijl.js` · [server.md](docs/server.md#clanoorlog-en-ghosts) |
-| Iets groots (20 gebieden, clanchat) | eerst [groei.md](docs/groei.md) |
+| Iets groots (20 gebieden, meer bazen) | eerst [groei.md](docs/groei.md) |
 
 ## Valkuilen
 

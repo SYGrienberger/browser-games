@@ -102,6 +102,7 @@ Vrienden sturen elkaar berichten (vrije tekst). Ze staan op de server, dus ze ko
 |---|---|
 | `worker/sociaal/inbox.js`, `toezicht.js` | De regels; getest in `scripts/check/berichten.js` |
 | `kern/berichten.js`, `schermen/gesprek.js`, `schermen/vrienden/berichten.js` | Opvragen, het gesprek (kijkt elke 4 s) en de lijst |
+| `schermen/spelers/praatvak.js` | De berichten met het tikvak, ook voor de clanchat |
 
 - Alleen tussen vrienden; hoogstens 300 tekens en 15 per minuut. Per gesprek blijven er 200 staan, hoogstens 90 dagen.
 - **De zeef** (`schoonBericht`): scheldwoorden worden `***`; links, mailadressen en telefoonnummers gaan eruit. Wat bewaard wordt, is al gezeefd.
@@ -127,6 +128,15 @@ Een clan bouwt samen een dorp. Leden geven sestertii aan de kas, de leider en de
 - **Het voordeel**: aan het begin van elk gevecht vraagt de server het op (`clanVan`) en zet hij het in het grootboek (`save.clan = { id, naam, goud, xp }`). Het spel krijgt hetzelfde terug, dus beide rekenen gelijk. Elke `verwerk` in `data/` gaat door `metClan`, behalve het tweegevecht.
 - **Weekkist**: wie deze week (maandag tot en met zondag) minstens `MIN_GIFT` gaf, haalt er een op. Ook wie van clan wisselt, krijgt er hoogstens één keer per week.
 - **Geld en kisten** staan bij de speler, de clan bij `Sociaal`. Betalen gaat dus in twee stappen; mislukt de tweede, dan komt het geld terug (`betaal`, `api/clans.js`).
+
+### Clanchat
+
+`worker/sociaal/clanchat.js` (getest in `scripts/check/clanchat.js`), `worker/api/clanchat.js` en `schermen/clan/chat.js`.
+
+- Dezelfde zeef, grenzen en stilstand als berichten tussen vrienden. Per clan blijven er 200 staan, hoogstens 90 dagen.
+- Je leest wat er geschreven is sinds je bij de clan kwam. Van wie je blokkeerde, zie je niets.
+- Een melding gaat over één iemand: de beheerder leest de laatste 20 berichten tot en met zijn laatste, met de namen erbij.
+- Er komt één balkje per keer dat er iets nieuws is, niet bij elk bericht (`ongelezen` geeft het eerste dat je niet las).
 
 ### Clanoorlog en ghosts
 

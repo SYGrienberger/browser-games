@@ -7,3 +7,4 @@
 .wolken .tekstwolk.mijn p { background: #3f6a35; border-radius: 10px 3px 10px 10px; color: #fff; }
 .tekstwolk small { display: block; margin: 2px 4px 0; font: calc(var(--tekst) * 0.75) var(--font-tekst); color: #a8957a; }
 .tekstwolk.mijn small { text-align: right; }
+.tekstwolk b { display: block; margin: 0 4px 2px; font: 700 calc(var(--tekst) * 0.85) var(--font-tekst); color: #ffe58a; overflow-wrap: anywhere; }

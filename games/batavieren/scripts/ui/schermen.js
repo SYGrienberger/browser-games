@@ -41,6 +41,8 @@ export const SCHERMEN = {
   "gesprek-melden": ["?demo=4&gesprek=p1", "klik:.zpkop .knop"],
   clan: ["?demo=4&clan=dorp"],
   "clan-gebouw": ["?demo=4&clan=dorp", "s", "wacht:.zijpaneel"],
+  "clan-chat": ["?demo=4&clan=chat"],
+  "clan-chat-melden": ["?demo=4&clan=chat", "klik:.zpkop .knop", "klik:.zijpaneel .chips button"],
   "clan-oorlog": ["?demo=4&clan=oorlog", "klik:.spelerrij"],
   "clan-oorlog-ploeg": ["?demo=4&clan=oorlog", "klik:.zijpaneel .chips button:nth-child(2)"],
   "clan-oorlog-vrede": ["?demo=4&clan=oorlog&vrede"],

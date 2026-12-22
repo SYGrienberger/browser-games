@@ -38,7 +38,7 @@ export class Clans {
     this.delen.clanoorlog.stand(L.clan);           // eerst: een oorlog die net voorbij is, vult de kas
     const C = clandorp.stand(L.clan), baas = RANG[L.rol] > 0;
     const leden = this.leden(C.id).map((l) => { const { lijst, ...k } = mensen.kaart(l.pid) ?? { pid: l.pid, naam: "Onbekend", lv: 1, t: l.sinds, ch: {}, aan: {}, verf: {}, voortgang: {} }; return { ...k, mijn: l.pid === pid, rol: l.rol, sinds: l.sinds, totaal: l.totaal, week: clandorp.giftNu(l) }; });
-    return { nu, clan: { ...this.kort(C), code: C.code, rol: L.rol, ...clandorp.overzicht(C, L), oorlog: this.delen.clanoorlog.overzicht(C, L), leden: leden.sort((a, b) => RANG[b.rol] - RANG[a.rol] || b.totaal - a.totaal), verzoeken: baas ? clanvragen.verzoeken(C.id) : [] } };
+    return { nu, clan: { ...this.kort(C), code: C.code, rol: L.rol, ...clandorp.overzicht(C, L), oorlog: this.delen.clanoorlog.overzicht(C, L), chat: this.delen.clanchat.ongelezen(pid)?.n ?? 0, leden: leden.sort((a, b) => RANG[b.rol] - RANG[a.rol] || b.totaal - a.totaal), verzoeken: baas ? clanvragen.verzoeken(C.id) : [] } };
   }
   // Clans om bij te gaan. zoek: (een stuk van) de naam; zonder: wie plek heeft, open clans eerst.
   lijst(zoek = "") {
@@ -87,7 +87,7 @@ export class Clans {
     const { clan, rol } = this.mijn(pid);
     this.sql.exec("DELETE FROM clanlid WHERE pid = ?", pid);
     const over = this.leden(clan);
-    if (!over.length) { this.sql.exec("DELETE FROM clan WHERE id = ?", clan); this.delen.clandorp.wegVan(clan); this.delen.clanoorlog.wegClan(clan); return void this.delen.clanvragen.wegClan(clan); }
+    if (!over.length) { this.sql.exec("DELETE FROM clan WHERE id = ?", clan); this.delen.clandorp.wegVan(clan); this.delen.clanoorlog.wegClan(clan); this.delen.clanchat.wegClan(clan); return void this.delen.clanvragen.wegClan(clan); }
     this.delen.clandorp.schrijf(clan, `${this.naam(pid)} is weggegaan`);
     if (rol === "leider") { const op = over.find((l) => l.rol === "oudste") ?? over[0]; this.zetRol(op.pid, "leider"); this.delen.clandorp.schrijf(clan, `${this.naam(op.pid)} is nu de leider`); }
   }
