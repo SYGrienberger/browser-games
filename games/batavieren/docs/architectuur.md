@@ -10,7 +10,7 @@ src/
 ├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, reis, gevecht, meer, ranglijst
 └─ ui/         bouwstenen voor schermen (zie ui.md)
 worker/        de server (zie server.md)
-scripts/       check.js en de balansrekenmachine (zie balans/)
+scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js
 ```
 
 ## `src/kern/`
@@ -41,10 +41,11 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `vaardigheden.js` | Speciale aanvallen (`VAARDIGHEDEN`) |
 | `balans.js` | Het balansmodel (zie balans/) |
 | `naspel.js` | `speelNa(opzet, acties, { ai })`: speelt een gevecht precies na |
-| `inventaris.js`, `winkel.js`, `mods.js`, `handelingen.js` | Spullen (zie uitrusting.md) |
+| `inventaris.js`, `winkel.js`, `mods.js`, `buit.js`, `handelingen.js` | Spullen (zie uitrusting.md) |
 | `level.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
-| `figuur.js`, `modellen.js` | De 3D-pixelfiguren (three.js) en andere lijven (de draak) |
+| `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). De modellen per soort: `kleding.js`, `pantser.js`, `haar.js`, `wapens.js`, op `bouw.js` (vormen, kleuren, stoffen) en `lichaam.js` |
+| `modellen.js`, `modellen/` | Andere lijven, een bestand per monster |
 | `vlaggen.js` | `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen |
 
 ## `src/data/`
@@ -55,6 +56,6 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `kaart.js` | Plekken en paden op `/bg/kaart.webp` |
 | `verhaal.js`, `stemmen.json` | Alle verteltekst en welke opnames er zijn |
 | `tegenstanders.js`, `monsters.js` | Wie je tegenkomt |
-| `items.js`, `spullen.js`, `geschiedenis.js`, `winkels.js` | Spullen en winkels (zie uitrusting.md) |
+| `items.js`, `items/`, `spullen.js`, `stoffen.js`, `kisten.js`, `geschiedenis.js`, `winkels.js` | Spullen, buit en winkels (zie uitrusting.md) |
 | `missies.js`, `raids.js`, `modi/` | Spelmodi (zie wereld.md) |
 | `gevechten.js` | De regels van een gevecht voor spel én server (zie server.md) |

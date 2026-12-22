@@ -12,11 +12,18 @@ export const PROLOOG_SPELER = { hp: 30, sta: 34 };      // volgende gevecht; WOU
 export default {
   id: "woud", nr: 1,                                 // nr: het hoeveelste gebied (voor de xp: data/ervaring.js)
   verhaal: WOUD, herhaal: 1,                          // de proloog (0) speel je niet opnieuw
-  stand: v,
+  stand: v, begin: 1,                                 // begin: save.voortgang van een nieuwe strijder (weggelaten: 0)
   open: () => true,
   klaar: (save) => v(save) >= WOUD.length,
   // vrij spel: vechters uit het woud, ongeveer zo sterk als Ansgar en Lucius
-  vrij: { niveau: { hp: 54, sta: 55, kracht: 4, beh: 5, pantser: 0, charisma: 2 }, beloning: 12 },
+  vrij: {
+    niveau: { hp: 54, sta: 55, kracht: 4, beh: 5, pantser: 0, charisma: 2 }, beloning: 12,
+    namen: {
+      voor: ["Wodo", "Hrok", "Ingomar", "Sigmar", "Brand", "Adalwolf", "Theudo", "Eburwin", "Gunthar", "Arnulf", "Liudger", "Folkwin", "Ratbod", "Odo"],
+      achter: ["de Jager", "Berenklauw", "Zwartbaard", "de Houthakker", "IJzerhand", "Eikenhart", "de Wilde", "Ravenoog", "de Smokkelaar", "Bijlbreker"],
+    },
+    wapens: ["framea", "ever", "seax", "knots", "hamer", "bijl"],     // wat er in de winkels van dit gebied te koop is
+  },
   vrijOpen: (save) => v(save) >= 1,
   baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   tegen(save, n) {

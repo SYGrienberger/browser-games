@@ -14,7 +14,7 @@ import { beginXp, beginSoul } from "./level.js";
 
 export const GROOTBOEK = [
   "winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij", "duel",   // gevechten
-  "goud", "inventaris", "aan", "teller", "moves",                                      // spullen en moves
+  "goud", "inventaris", "aan", "teller", "moves", "kisten",                                    // spullen en moves
   "ervaring", "punten", "soul",                                                         // je level (spel/level.js)
 ];
 
@@ -29,7 +29,13 @@ export function metGrootboek(data, boek) {
 }
 // Velden die nooit uit de save komen, ook niet de eerste keer: die geeft alleen de server. Je level
 // begint op wat het grootboek zelf aan verhaal heeft gezien.
-const VAN_SERVER = { moves: leeg, ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul() };
+const VAN_SERVER = { moves: leeg, kisten: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul() };
+// Het allereerste grootboek van een speler: de save als beginstand, behalve wat alleen de server geeft.
+export function eersteBoek(data) {
+  const boek = grootboekVan(metGrootboek(data, {}));
+  for (const [k, f] of Object.entries(VAN_SERVER)) boek[k] = f(boek);
+  return boek;
+}
 // Een grootboek van vóór een nieuw veld: één keer aanvullen uit de save (de beginstand).
 export function aangevuld(boek, data) {
   if (!data) return boek;

@@ -6,7 +6,7 @@
 // voortgang, vlaggen, geld, je spullen (en hoe heel ze zijn), je level en je punten. Het spel rekent hetzelfde
 // uit en neemt daarna de stand van de server over.
 //
-// Dit bestand kent geen Durable Objects of HTTP; worker/index.js bewaart de toestand. Zo is het
+// Dit bestand kent geen Durable Objects of HTTP; worker/speler.js bewaart de toestand. Zo is het
 // in scripts/check.js te testen.
 import { bouwOpzet, soortVan, geldigeSleutel, uitkomstVan, geefOp } from "../src/data/gevechten.js";
 import { speelNa } from "../src/spel/naspel.js";
@@ -54,5 +54,5 @@ export function beoordeel(lopend, boek, acties, { opgegeven = false, nu = Date.n
 }
 
 // Unieke items (ITEMS met uniek: true) bestaan maar één keer in de hele wereld: wie ze het
-// eerst verdient, krijgt ze. worker/index.js houdt bij wie (claim); hier alleen welke het zijn.
+// eerst verdient, krijgt ze. worker/speler.js houdt bij wie (claim); hier alleen welke het zijn.
 export const uniekeIn = (nieuw) => nieuw.filter((x) => ITEM[x.basis]?.uniek).map((x) => x.basis);

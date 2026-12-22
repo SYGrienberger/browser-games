@@ -11,6 +11,8 @@ Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als
 | Alleen de site (zonder `/api`) | `npx vite --config games/batavieren/vite.config.js` |
 | Met de server | `npx wrangler dev -c games/batavieren/wrangler.jsonc` |
 | Alles controleren | `node games/batavieren/scripts/check.js` |
+| Inhoud keuren (een paar tellen) | `npm run inhoud` |
+| Schermen nalopen | `npm run ui` |
 | Balans doorrekenen | `npm run balans` |
 
 **Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart`, `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen).
@@ -22,13 +24,14 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 |---|---|
 | [Architectuur](docs/architectuur.md) | Mappen en modules, router, opslag, spel/ zonder graphics |
 | [Gevecht](docs/gevecht.md) | De motor, acties, wapens en pantser, graden, het publiek |
-| [Uitrusting](docs/uitrusting.md) | Winkels, items, inventaris en exemplaren, mods |
+| [Uitrusting](docs/uitrusting.md) | Winkels, items, inventaris en exemplaren, betoveringen, buit |
 | [Progressie](docs/progressie.md) | Level en xp, punten, Soulpoints en respec, kenmerken en aanpassingen, moves |
 | [Wereld](docs/wereld.md) | Gebieden, kampen, verhaal, vrij spel, spelmodi |
 | [Verhaal](VERHAAL.md) | Verhaalontwerp: tien gebieden, personages, keuzes en raids |
 | [UI](docs/ui.md) | Vaste indeling, telefoon staand/liggend, groot scherm, sneltoetsen |
 | [Server](docs/server.md) | Opslag, scheidsrechter, ranglijst, raids, tweegevechten |
-| [Toevoegen](docs/toevoegen.md) | Recepten: een wapen, actie, stat, gebied, scherm … |
+| [Toevoegen](docs/toevoegen.md) | **Begin hier**: recepten voor een wapen, betovering, kist, baas, gebied, scherm … |
+| [Groei](docs/groei.md) | Wat klaarstaat voor veel meer inhoud, keuzes vooraf, en het ontwerp voor vrienden, clans en chat |
 
 ### Balans
 

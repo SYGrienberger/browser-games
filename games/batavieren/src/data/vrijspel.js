@@ -2,22 +2,14 @@
 // sterker te worden en geld te verdienen. Ze zijn ongeveer zo sterk als de baas van het vorige
 // gebied (gebied.vrij.niveau) en worden met elke vrije overwinning een beetje sterker (tot +40%).
 //
+// Per gebied (vrij in data/gebied/<id>.regels.js): niveau, beloning, namen { voor, achter } en wapens (modellen).
+//
 // save.vrij[gebied] = { w: overwinningen, p: gespeelde gevechten }. De tegenstander hangt alleen
 // af van het gebied en p: zo zie je op de kaart dezelfde tegenstander als waar je tegen vecht.
 import { VERF } from "../spel/winkel.js";
 import { toeval, hash } from "../spel/toeval.js";
 import { HAIRCOLORS } from "../spel/kleuren.js";
 
-const NAMEN = {
-  woud: {
-    voor: ["Wodo", "Hrok", "Ingomar", "Sigmar", "Brand", "Adalwolf", "Theudo", "Eburwin", "Gunthar", "Arnulf", "Liudger", "Folkwin", "Ratbod", "Odo"],
-    achter: ["de Jager", "Berenklauw", "Zwartbaard", "de Houthakker", "IJzerhand", "Eikenhart", "de Wilde", "Ravenoog", "de Smokkelaar", "Bijlbreker"],
-  },
-  noviomagus: {
-    voor: ["Quintus", "Decimus", "Sextus", "Aulus", "Tiberius", "Felix", "Crixus", "Brennus", "Atticus", "Rufus", "Draco", "Spurius", "Nero", "Cassius"],
-    achter: ["de Thraciër", "Leo", "de Murmillo", "uit Lugdunum", "de Snelle", "Zonder Genade", "de Retiarius", "de Stier", "van de Waal", "Gouden Helm"],
-  },
-};
 const KIES = {
   haar: ["kaal", "kort", "stekels", "krullen", "lang", "staart", "vlecht", "vlechten", "knot", "hanenkam"],
   baard: ["geen", "stoppel", "snor", "kort", "lang", "vlecht"],
@@ -28,8 +20,6 @@ const KIES = {
   pantser: [null, null, "leer", "malien", "lorica"],
   mantel: [null, null, null, "mantel", "vel"],
   sieraad: [null, null, "armbanden", "torques", "beide"],
-  // wapens: wat er in de winkels van dat gebied te koop is
-  wapen: { woud: ["framea", "ever", "seax", "knots", "hamer", "bijl"], noviomagus: ["gladius", "spatha", "pugio", "hasta", "pilum", "vleugel", "knots", "bijl"] },
   schild: [null, "rond", "rond", "scutum"],
 };
 const BLOK = { scutum: 0.3, rond: 0.45, geen: 0.75 };
@@ -46,13 +36,13 @@ export const vrijTegen = (save, G) => { const { w, p } = vrijStand(save, G.id); 
 export function maakTegen(G, w, p, titel = `Vrij spel · ronde ${p + 1}`) {
   const r = toeval(hash(G.id) + p * 7919);
   const pak = (lijst) => lijst[Math.floor(r() * lijst.length)];
-  const N = NAMEN[G.id] ?? NAMEN.noviomagus, k = vrijGroei(w) * (0.94 + r() * 0.12), st = G.vrij.niveau;
+  const N = G.vrij.namen, k = vrijGroei(w) * (0.94 + r() * 0.12), st = G.vrij.niveau;
   const extra = Math.floor((vrijGroei(w) - 1) * 5);          // tot +2 kracht en behendigheid
   const stuk = (slot, kleur) => { const id = pak(KIES[slot]); return id ? { id, ...(kleur ? { kleur: pak(VERF) } : {}) } : undefined; };
   const schild = pak(KIES.schild);
   const uitrusting = {
     boven: { id: pak(KIES.boven), kleur: pak(VERF), trim: pak(VERF) }, onder: stuk("onder", true), schoenen: stuk("schoenen"),
-    pantser: stuk("pantser"), helm: stuk("helm"), mantel: stuk("mantel", true), sieraad: stuk("sieraad"), wapen: { id: pak(KIES.wapen[G.id] ?? KIES.wapen.noviomagus) },
+    pantser: stuk("pantser"), helm: stuk("helm"), mantel: stuk("mantel", true), sieraad: stuk("sieraad"), wapen: { id: pak(G.vrij.wapens) },
     ...(schild ? { schild: { id: schild, patroon: pak(["effen", "half", "kruis", "ring", "zon"]), kleur: pak(VERF), kleur2: pak(VERF) } } : {}),
   };
   for (const s of Object.keys(uitrusting)) if (!uitrusting[s]) delete uitrusting[s];

@@ -5,6 +5,7 @@ import { WAPENS, ZONES, SOORTEN, MAX_WEER, bescherming, beschermingPerZone, vaar
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { vechtwaarden, heelAan } from "../spel/winkel.js";
 import { STATS, STAT_IDS, levelNu, puntenIn, eisTekst } from "../spel/level.js";
+import { MODS } from "../spel/mods.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
 import { icoon } from "./pixel.js";
@@ -52,6 +53,8 @@ export function itemStats(x, save) {
   if (b) rijen.push(el("div", { className: "ibonus", textContent: b }));
   // aanpassingen per kenmerk (spel/kenmerken.js): "Rennen kost 15% minder"
   for (const a of w.aanpassingen ?? []) rijen.push(el("div", { className: "ibonus kenmerk", textContent: aanpassingTekst(a) }));
+  // betoveringen (spel/mods.js)
+  for (const m of w.mods) if (MODS[m.id]) rijen.push(el("div", { className: "ibonus kenmerk", textContent: `✦ ${MODS[m.id].naam}: ${MODS[m.id].tekst(m)}` }));
   if (!rijen.length && !isLeeg(it.id)) rijen.push(el("div", { className: "ibonus sier", textContent: "Alleen voor de sier" }));
   return el("div", { className: "istats" }, ...rijen);
 }

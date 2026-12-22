@@ -7,6 +7,7 @@
     "check": "node scripts/check.mjs",
     "ui": "node games/batavieren/scripts/ui.js",
     "balans": "node games/batavieren/scripts/balans.js",
+    "inhoud": "node games/batavieren/scripts/inhoud.js",
     "new-game": "node scripts/new-game.mjs",
     "dev": "node scripts/dev.mjs",
     "deploy": "node scripts/deploy.mjs"

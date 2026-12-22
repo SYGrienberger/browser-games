@@ -11,6 +11,7 @@
 //   baan                 (optioneel) aantal vakken
 //   intro                regels voor de verteller aan het begin
 //   beloning             { goud, item?: { basis, zeldzaam?, niveau?, mods? } } (item: een nieuw exemplaar)
+//                        kist?: een kist uit data/kisten.js
 //   klaarTekst           wat de verteller zegt als het gelukt is
 // Een nieuwe missie = een regel hier. Het bord, het gevecht en de vlag gaan vanzelf.
 import { STAD } from "./verhaal.js";

@@ -1,11 +1,11 @@
 // Het kamp: wat je kunt kopen (smid en kleermaker), en hoe je uitrusting en je punten je
 // vechtkracht bepalen. Geen graphics hier, zodat scripts/check.js het kan testen.
 import { START } from "../data/tegenstanders.js";
-import { PANTSER, WAPENS, stuk, vaardighedenVan } from "./regels.js";
+import { WAPENS, stuk, vaardighedenVan } from "./regels.js";
 import { vulMoves, gekozenMoves, setAanpassingen } from "./moves.js";
 import { bouwAanpassingen } from "./kenmerken.js";
 import { puntAanpassingen, vulLevel } from "./level.js";
-import { exemplaar, itemVan, waarden, heeft, vulInventaris, verfVan } from "./inventaris.js";
+import { exemplaar, itemVan, waarden, pantserVanItem, heeft, vulInventaris, verfVan } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
 import { ITEMS, ITEM } from "../data/items.js";
@@ -19,6 +19,7 @@ export function vulAan(save) {
   vulInventaris(save);        // inventaris en aan: zie spel/inventaris.js
   vulLevel(save);             // ervaring, punten en Soulpoints (spel/level.js); de oude skills vervallen
   vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
+  save.kisten ??= [];         // dichte kisten (data/kisten.js)
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
   return save;
@@ -60,7 +61,7 @@ export { verfVan };
 
 // ---- pantser: slijt in een gevecht (stevigheid, zie PANTSER in regels.js) en is daarna weer heel (geen slijtage,
 // geen smid nodig). ref = uid uit aan.
-export const beschermtVan = (id) => PANTSER[ITEM[id]?.look.id];                  // ook kleding
+export const beschermtVan = (id) => (ITEM[id] ? pantserVanItem(ITEM[id]) : null);                  // ook kleding
 // Wat je aan hebt (een kopie, om in te passen).
 export const heelAan = (save, aan = save.aan) => ({ ...aan });
 
@@ -78,7 +79,7 @@ export function vechtwaarden(save, aan = save.aan) {
     c.aan[slot] = it.id; if (it.zwaar) c.zwaar++;
     for (const [k, v] of Object.entries(w.bonus)) lijst.push({ stat: k, plus: v });
     lijst.push(...w.aanpassingen);
-    if (slot === "wapen") { W = w.wapen; c.wapenCat = WAPENS[it.look.id]?.cat ?? "vuist"; }
+    if (slot === "wapen") { W = w.wapen; c.wapenCat = W.cat ?? "vuist"; }
     if (slot === "schild") blok = w.blok;
     if (w.pantser) stukken.push(stuk(it.look.id, w.pantser, x.uid));
     mods.push(...w.mods);

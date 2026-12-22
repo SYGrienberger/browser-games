@@ -1,0 +1,61 @@
+// Een hele reeks spullen voor één gebied: 27 stuks (4 soorten wapens, helm, borst, armen, benen en
+// schild, elk in drie varianten: A gebalanceerd, B zwaar, C specialist). In data/items.js:
+//
+//   ...reeks({ gebied: "venen", T: 3, stof: "veen", prijs: 260, eis: 5 })
+//
+//   T      de tier van het gebied (1, 2, 3 …): bepaalt de getallen, met het balansmodel (spel/balans.js)
+//   stof   hoe het eruitziet (data/stoffen.js), op de modellen die er al zijn
+//   prijs  de middelste prijs; varianten en soorten zitten daar omheen
+//   eis    zoveel punten in aanval, verdediging of pantserdracht
+//   anders { "zwaard-B": { naam, tekst, look, … } } wat je voor één stuk zelf wilt zeggen
+//
+// De namen komen uit data/spullen.js (een rij per gebied). De getallen zijn een beginpunt: daarna
+// `npm run balans`, zoals bij elk item. Afstandswapens (SPULLEN.afstand) doen nog niet mee: het
+// gevecht kan nog niet schieten.
+import { SPULLEN } from "../spullen.js";
+import { wapenVan, pantserVan, schildVan } from "../../spel/balans.js";
+
+const r2 = (x) => Math.round(x * 100) / 100;
+const PRIK = { prik: "doorboor" };                 // het model zegt prik, het gevecht doorboor
+const delen = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [PRIK[k] ?? k, r2(v)]));
+const HOUDT = 0.6;                                 // stevigheid: de schaal van het spel ten opzichte van het model
+const LOOK = {
+  speer: { A: "hasta", B: "ever", C: "pilum" }, zwaard: { A: "gladius", B: "spatha", C: "seax" }, knots: { A: "knots", B: "hamer", C: "vleugel" }, bijl: { A: "bijl", B: "bijl", C: "bijl" },
+  helm: { A: "brons", B: "galea", C: "kap" }, borst: { A: "schubben", B: "lorica", C: "wambuis" }, armen: { A: "armstukken", B: "manica", C: "armstukken" }, benen: { A: "beenkappen", B: "ocreae", C: "beenkappen" },
+  schild: { A: "rond", B: "scutum", C: "parma" },
+};
+// soort → [slot, tab, prijsfactor, stat van de eis]
+const SOORT = {
+  speer: ["wapen", "speer", 1, "aanval"], zwaard: ["wapen", "zwaard", 1, "aanval"], knots: ["wapen", "knots", 1, "aanval"], bijl: ["wapen", "knots", 1, "aanval"],
+  helm: ["helm", "helm", 0.7, "pantserdracht"], borst: ["pantser", "pantser", 1.2, "pantserdracht"], armen: ["armen", "leden", 0.5, "pantserdracht"], benen: ["benen", "leden", 0.5, "pantserdracht"], schild: ["schild", "schild", 0.7, "verdediging"],
+};
+const PRIJS = { A: 1, B: 1.15, C: 0.95 };
+const DEKT = { helm: { hoofd: 0.85 }, borst: { romp: 0.95, armen: 0.3 }, armen: { armen: 0.75 }, benen: { benen: 0.65 } };
+const SCHILD_WEG = { knots: 0.35, bijl: 0.3, speer: 0.05, zwaard: 0 };       // zoveel van een schild telt niet
+
+export function wapenWaarden(cat, v, T, naam) {
+  const W = wapenVan(cat, v, T);
+  return { naam, cat, schade: [Math.round(W.schade * 0.78), Math.round(W.schade * 1.22)], bereik: W.bereik, soort: cat === "knots" || cat === "bijl" ? "slag" : "steek",
+    delen: delen(W.delen), door: W.door, breek: W.breek, schild: SCHILD_WEG[cat], krit: W.krit, verdoof: W.verdoof };
+}
+export function pantserWaarden(plek, v, T, naam) {
+  const P = pantserVan(plek, v, T);
+  return { naam, plek: plek === "borst" ? "pantser" : plek, dekt: { ...DEKT[plek] }, weer: { ...delen(P.b), vuur: v === "C" ? 0.15 : 0.05 }, houdt: Math.round(P.S * HOUDT) };
+}
+
+export function reeks({ gebied, T, stof, prijs, eis = 0, anders = {} }) {
+  const uit = [];
+  for (const [soort, [slot, tab, maal, stat]] of Object.entries(SOORT)) {
+    const namen = SPULLEN[soort][T - 1];
+    if (!namen) throw new Error(`data/spullen.js: ${soort} heeft geen namen voor tier ${T}`);
+    ["A", "B", "C"].forEach((v, i) => {
+      const naam = namen[i], it = { id: `${gebied}-${soort}-${v.toLowerCase()}`, slot, tab, winkel: "smid", waar: [gebied], naam, prijs: Math.round((prijs * maal * PRIJS[v]) / 5) * 5, look: { id: LOOK[soort][v], ...(stof ? { stof } : {}) } };
+      if (eis) it.eis = { [stat]: eis };
+      if (slot === "wapen") it.wapen = wapenWaarden(soort, v, T, naam);
+      else if (slot === "schild") { it.blok = r2(1 - schildVan(v, T).blok); it.kleur = "schild"; }
+      else { it.pantser = pantserWaarden(soort, v, T, naam); if (v === "B") it.zwaar = true; }
+      uit.push({ ...it, ...anders[`${soort}-${v}`] });
+    });
+  }
+  return uit;
+}

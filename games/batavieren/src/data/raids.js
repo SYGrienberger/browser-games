@@ -42,7 +42,7 @@ export const RAIDS = {
 };
 
 // Het tweegevecht: twee spelers tegen elkaar, live. Je daagt iemand uit vanaf de ranglijst
-// (worker/index.js: /api/uitdaging); daarna loopt het als een raid met twee teams van één.
+// (worker/api.js: /api/uitdaging); daarna loopt het als een raid met twee teams van één.
 export const DUEL = {
   naam: "Tweegevecht", gebied: "noviomagus", min: 2, max: 2, baan: 9, duel: true,
   tekst: "Batavier tegen Batavier, live. Telt niet voor je overwinningen in het verhaal, wel voor je tweegevechten.",

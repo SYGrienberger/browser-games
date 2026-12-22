@@ -1,21 +1,34 @@
 # Zo voeg je iets toe
 
-Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de balans: draai daarna ook `npm run balans` ([werkwijze](balans/README.md)).
+1. Volg het recept. Geef niets dubbel op: wat ergens uit te halen is, staat er niet bij.
+2. `npm run inhoud` (een paar tellen): zegt per fout welk bestand wat mist.
+3. Klaar: `node scripts/check.js` (een paar minuten). Recepten met ⚖ veranderen de balans: draai daarna ook `npm run balans` ([werkwijze](balans/README.md)).
+
+## Spullen
+
+| Wat | Recept |
+|---|---|
+| ⚖ **Item op een bestaand model** | Eén regel in `data/items/` (`smid.js`, `kleermaker.js`, `buit.js`): `look: { id, stof }` en eigen waarden in `wapen: {…}` of `pantser: {…}`. Zonder waarden krijgt het die van zijn model. |
+| ⚖ **Alle spullen van een gebied** | `...reeks({ gebied, T, stof, prijs, eis })` in `ITEMS` (`data/items.js`): 27 stuks met namen uit `data/spullen.js`. Een stuk aanpassen: `anders: { "zwaard-B": {…} }`. |
+| **Stof** (brons, goud …) | Regel in `data/stoffen.js`; werkt op elk model dat zijn kleuren uit `C` haalt. |
+| ⚖ **Model van een wapen, pantser of kleding** | Een regel in de laag in `spel/figuur/` (`wapens.js`, `pantser.js`, `kleding.js`), en de standaardwaarden in `WAPENS` of `PANTSER` (`spel/regels.js`). |
+| **Kapsel of baard** | Regel in `haar.items` of `baard.items` (`spel/figuur/haar.js`). De maker toont hem vanzelf. |
+| ⚖ **Betovering (mod)** | Regel in `MODS` (`spel/mods.js`): `pas` en/of haken, en `op`, `gewicht` en `rol` om hem te kunnen vinden. Vast op een ding: `mods: [{ id }]`. |
+| **Kist met buit** | Regel in `data/kisten.js`; geven met `beloning: { kist }` op een missie. Kansen: `npm run inhoud -- --kisten`. Openen in een scherm: `await vraag("open", { kist })` (`kern/handel.js`). |
+| **Legendarisch ding** | Item in `data/items/buit.js`, en in `vast` van een kist met een eigen kans. Is er maar één van in de wereld: `uniek: true`, alleen als beloning van een gevecht (niet uit een kist). |
+| **Nieuw slot** | Een laag in `spel/figuur/`, in `LAYERS` en `ORDER` (`spel/figuur.js`), een `geen-<slot>`-item en een tabblad in `TABS`. |
 
 ## Gevecht
 
 | Wat | Recept |
 |---|---|
-| ⚖ **Wapen** | Waarden in `WAPENS` (`spel/regels.js`), model in `LAYERS.wapen` (`spel/figuur.js`), item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Plaatje, getallen en winkel volgen vanzelf. |
-| ⚖ **Pantser of kleding** | Zelfde rijtje met `PANTSER`. Een nieuw slot krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`. |
 | ⚖ **Schadesoort** (vuur, gif …) | Regel in `SOORTEN`, `weer` erbij in `PANTSER`, wapens of mods met `delen` ervan. |
 | ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd.js`), AI-keuze in `spel/ai.js`, animatie in `speel()` (`schermen/gevecht.js`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
 | ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen animatie: een `anim` in `speel()`. |
-| ⚖ **Mod** | Regel in `MODS` (`spel/mods.js`) met `pas` en/of haken; op een exemplaar met `mods: [{ id }]`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |
-| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; nieuw lijf in `MODELLEN` (`spel/modellen.js`). |
+| **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) met `fases`, en een missie of raid waar je hem tegenkomt. Nieuw lijf: een bestand in `spel/modellen/` (kopieer `draak.js`) en een regel in `MODELLEN`. |
 | **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`; `ploeg: true` voor een team dat mag dekken en helpen. De groepsweergave (`ui/ploeg.js`) komt vanzelf. |
 | **Kreet** | Regel onderaan in `KRETEN` (`data/raids.js`), met `{doel}` en `doel: true` als er een vijand in staat, `duel: true` als hij ook in een tweegevecht past. |
 
@@ -32,13 +45,15 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 
 | Wat | Recept |
 |---|---|
-| **Gebied** | Uitleg bovenin `data/gebieden.js`. |
+| **Gebied** | Vijf stappen, bovenin `data/gebieden.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`). |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); verschijnt zodra `open(save)` waar is. |
 | **Raid** | Regel in `RAIDS` (`data/raids.js`). |
 | **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS`, beeld in `data/modi/<modus>.js` + `MODI`. |
-| **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. |
+| **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. Met toeval: ook in `LOOT`, en `await vraag(soort, args)`. |
+| **Adres op de server** | Regel in `ROUTES` (`worker/api.js`). |
+| **Veld dat de server bijhoudt** | In `GROOTBOEK` (`spel/grootboek.js`), beginwaarde in `vulAan` (`spel/winkel.js`). Mag het nooit uit de save komen: ook in `VAN_SERVER`. |
 | **Ranglijst** | Zie [server.md](server.md#ranglijst). |
 
 ## UI

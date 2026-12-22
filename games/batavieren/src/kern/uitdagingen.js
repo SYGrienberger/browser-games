@@ -1,4 +1,4 @@
-// Uitdagingen voor een tweegevecht (worker/index.js: /api/uitdaging…). Om de paar seconden
+// Uitdagingen voor een tweegevecht (worker/api.js: /api/uitdaging…). Om de paar seconden
 // vragen we de server of iemand je uitdaagt; zo weet de ranglijst meteen dat je online bent.
 // Daagt iemand je uit, dan verschijnt er een balkje over elk scherm (behalve midden in een
 // gevecht: dan wacht het tot je klaar bent).

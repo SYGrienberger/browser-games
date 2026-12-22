@@ -2,6 +2,7 @@
 import { MISSIES } from "../missies.js";
 import { heeftVlag, zetVlag } from "../../spel/vlaggen.js";
 import { geef } from "../../spel/inventaris.js";
+import { geefKist } from "../../spel/buit.js";
 
 export const missieVlag = (id) => `missie:${id}`;
 export const missieGedaan = (save, id) => heeftVlag(save, missieVlag(id));
@@ -29,6 +30,7 @@ export function missieRegels(G, { id }) {
       if (eerste) {
         zetVlag(save, missieVlag(id));
         save.goud += B.goud ?? 0;
+        if (B.kist) geefKist(save, B.kist);
         if (B.item) item = geef(save, B.item.basis, B.item);
       }
       save.winst++;

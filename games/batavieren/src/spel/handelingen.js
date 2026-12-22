@@ -1,7 +1,7 @@
 // Handelingen: alles wat je buiten een gevecht met je spullen doet. Puur (geen beeld, geen
 // netwerk), zodat het spel en de server precies hetzelfde doen:
 //   spel    kern/handel.js voert de handeling meteen uit en stuurt hem dan naar de server
-//   server  worker/index.js (POST /api/handeling) voert hem uit op het grootboek
+//   server  worker/api.js (POST /api/handeling) voert hem uit op het grootboek
 //
 //   handel(save, soort, args, nu) → wat het opleverde (prijs …), of gooit Nee met de reden
 //
@@ -14,12 +14,17 @@
 //             Alleen erbij is gratis; ergens minder is een respec en kost Soulpoints.
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
 //
+//   open      { kist }              een kist openmaken (data/kisten.js); alleen de server mag loten
+//
 // nu: de tijd (voor de Soulpoints). De server gebruikt zijn eigen klok.
+// rnd: toeval, alleen voor handelingen in LOOT. Die doet het spel niet vast zelf, het wacht op de server
+// (kern/handel.js: vraag), anders zou de speler zijn buit kunnen kiezen.
 //
 // Een nieuwe handeling = een functie in HANDELINGEN; controleer alles wat de speler meestuurt.
 import { ITEM, VERF } from "../data/items.js";
 import { REGELS } from "../data/gevechten.js";
-import { geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STANDAARD_VERF } from "./inventaris.js";
+import { openKist } from "./buit.js";
+import { MAX_TAS, geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STANDAARD_VERF } from "./inventaris.js";
 import { PATTERNS } from "./kleuren.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
@@ -28,6 +33,7 @@ export class Nee extends Error {}
 const nee = (tekst) => { throw new Nee(tekst); };
 // uitrusting met een eis (ITEMS: eis: { verdediging: 3 }): pas met zoveel punten (spel/level.js)
 const eisOk = (save, it) => { const m = eisMist(save, it?.eis); if (m.length) nee(`Daarvoor heb je ${m.map((x) => `${x.nodig} ${x.nodig === 1 ? "punt" : "punten"} ${x.naam}`).join(" en ")} nodig.`); };
+const tasOk = (save) => { if (save.inventaris.length >= MAX_TAS) nee("Je tas is vol. Verkoop eerst iets."); };
 const exemplaarVan = (save, uid) => save.inventaris.find((x) => x.uid === uid) ?? nee("Dat heb je niet.");
 
 // een save zonder voortgang (nieuw of half) is gewoon dicht
@@ -48,6 +54,7 @@ export const HANDELINGEN = {
     if (!isOpen(save, gebied)) nee("Daar kun je nog niet komen.");
     if (!it.waar.includes(gebied) && !heeft(save, basis)) nee("Dat verkopen ze hier niet.");
     eisOk(save, it);
+    tasOk(save);
     if (save.goud < it.prijs) nee("Te duur.");
     save.goud -= it.prijs;
     save.aan[it.slot] = geef(save, basis).uid;
@@ -72,6 +79,11 @@ export const HANDELINGEN = {
     save.aan[slot] = ref;
     return {};
   },
+  open(save, { kist }, nu, rnd) {
+    if (!save.kisten?.includes(kist)) nee("Die kist heb je niet.");
+    tasOk(save);
+    return { exemplaar: openKist(save, kist, rnd) };
+  },
   moves(save, { gekozen }) {
     vulMoves(save);
     if (!Array.isArray(gekozen) || gekozen.length > MAX_GEKOZEN || new Set(gekozen).size !== gekozen.length) nee(`Kies hoogstens ${MAX_GEKOZEN} moves.`);
@@ -91,7 +103,11 @@ export const HANDELINGEN = {
   },
 };
 
-export function handel(save, soort, args = {}, nu = Date.now()) {
+// Handelingen met toeval: alleen de server (of een spel zonder server) voert ze uit.
+export const LOOT = new Set(["open"]);
+
+export function handel(save, soort, args = {}, nu = Date.now(), rnd = null) {
   if (!Object.hasOwn(HANDELINGEN, soort)) nee("Onbekende handeling.");
-  return HANDELINGEN[soort](save, args && typeof args === "object" ? args : {}, nu);
+  if (LOOT.has(soort) && !rnd) throw new Error(`${soort} heeft toeval nodig: gebruik vraag() (kern/handel.js)`);
+  return HANDELINGEN[soort](save, args && typeof args === "object" ? args : {}, nu, rnd);
 }

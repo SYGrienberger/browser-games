@@ -3,6 +3,7 @@
 // server, dan nemen we zijn stand over (neemOver): de server wint.
 //
 //   handel(soort, args)  → wat het opleverde; gooit Nee als het niet mag (dan gebeurt er niks)
+//   await vraag(soort, args)  een handeling met toeval (een kist): de server loot
 //   await bijgewerkt()   wacht tot de server alles heeft (voor een gevecht begint)
 //   neemOver(boek)       de stand van de server overnemen (ook na een gevecht, of bij het opstarten)
 //
@@ -22,6 +23,21 @@ export function handel(soort, args = {}) {
   bewaar();
   if (!DEMO) { zetRij([...rij(), { soort, args }]); stuur(); }
   return r;
+}
+
+// Een handeling met toeval (LOOT: een kist openen). De server loot, dus eerst wachten op zijn antwoord.
+// Zonder code (nog niets op de server) of in de demo loot het spel zelf. Geen verbinding: gooit een fout,
+// en er is niets gebeurd.
+export async function vraag(soort, args = {}) {
+  const code = !DEMO && wolk.code();
+  if (!code) { const r = doeHandeling(save, soort, args, Date.now(), Math.random); bewaar(); return r; }
+  await bijgewerkt();
+  if (rij().length) throw new Nee("Geen verbinding met de server. Probeer het zo nog eens.");
+  let u;
+  try { u = await api("handeling", { methode: "POST", code, data: { soort, args } }); }
+  catch (e) { if (e.status === 422) throw new Nee(e.message); throw e; }
+  neemOver(u.boek);
+  return u.r;
 }
 
 let bezig = null;

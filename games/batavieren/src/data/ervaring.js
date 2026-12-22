@@ -1,5 +1,5 @@
 // Hoeveel ervaring (xp) een gevecht geeft, en daarmee het tempo van het spel. Puur en zonder toeval:
-// het spel en de server (worker/scheidsrechter.js, worker/index.js) rekenen precies hetzelfde.
+// het spel en de server (worker/scheidsrechter.js, worker/speler.js) rekenen precies hetzelfde.
 //
 // Elk gebied (nr 1 tot 10) is goed voor ongeveer tien levels: gebied r brengt je tot level 10 · r.
 //   - Net aangekomen (level 11 in gebied 2) heb je aan één of twee gewonnen gevechten genoeg.

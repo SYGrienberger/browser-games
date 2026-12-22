@@ -9,7 +9,10 @@
 
 ## Items
 
-`data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`.
+`data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`. De items staan per soort in `data/items/`.
+
+- **Uiterlijk en waarden zijn los.** `look: { id, stof }` kiest een model en een stof (`data/stoffen.js`); `wapen` of `pantser` op het item zijn de waarden. Weggelaten: die van het model (`WAPENS`, `PANTSER`). Lees ze altijd met `wapenVanItem(it)` / `pantserVanItem(it)` of `waarden(x)`, nooit rechtstreeks op de look.
+- **Een heel gebied tegelijk**: `reeks()` (`data/items/reeks.js`) maakt 27 items met waarden uit het balansmodel.
 
 | Zeldzaamheid | Volgt uit de prijs |
 |---|---|
@@ -23,9 +26,10 @@ Een item kan `zeldzaam` zelf zetten; een exemplaar kan het overschrijven. `data/
 
 ## Inventaris
 
-- `save.inventaris`: alle exemplaren, `{ uid, basis, duur?, verf?, niveau?, zeldzaam?, mods? }`. Het eerste exemplaar van een soort heeft het item-id als `uid`, een volgende `basis~xxxx` (`basisVan(uid)` werkt overal).
+- `save.inventaris`: alle exemplaren, `{ uid, basis, verf?, niveau?, zeldzaam?, mods? }`. Het eerste exemplaar van een soort heeft het item-id als `uid`, een volgende `basis~xxxx` (`basisVan(uid)` werkt overal).
 - `save.aan`: per slot de `uid` van wat je draagt. "Niks" is geen exemplaar: daar staat het item-id (`LEEG`). Gratis spul heb je altijd.
-- Elk exemplaar heeft eigen slijtage (`duur`) en kleuren (`verf`). Het gevecht krijgt de `uid` mee (`stuk.ref`), zodat `naGevecht` het juiste exemplaar bijwerkt.
+- Elk exemplaar heeft eigen kleuren (`verf`). Pantser dat in een gevecht kapot gaat, is daarna weer heel.
+- Er passen `MAX_TAS` spullen in je tas (kopen en kisten openen stopt daar; een beloning krijg je altijd).
 - **`waarden(x)`** in `spel/inventaris.js` is de enige plek waar de waarden van een exemplaar ontstaan: catalogus + `niveau` (+8% schade en weerstand per niveau) + `mods`.
 - Oude saves (v3: `bezit`, `slijt`, één `verf`) worden bij het laden exemplaren (`naarExemplaren`).
 
@@ -33,6 +37,16 @@ Een item kan `zeldzaam` zelf zetten; een exemplaar kan het overschrijven. `data/
 
 `spel/mods.js`: eigenschappen van uitrusting (betoveringen, elementen). `pas` past de waarden aan; `beurt`, `bijRaak` en `bijGeraakt` worden aangeroepen vanuit `strijd.js` (alleen `g.rnd` voor toeval). Een element is een regel in `SOORTEN`, weerstanden in `PANTSER` en een mod die een deel van de klap omzet (`meng`). Voorbeeld: `drakenvuur` op de drakentand.
 
+Met `op`, `gewicht` en `rol` is een mod ook als betovering te vinden. `ZELDZAAM` (`spel/inventaris.js`) zegt hoeveel er op een exemplaar passen: goed 1, zeldzaam 2, legendarisch 3.
+
+## Buit
+
+Een kist (`data/kisten.js`) heeft een kans per zeldzaamheid en een lijst `vast` met losse stukken met een heel kleine kans. `save.kisten` zijn je dichte kisten. **Er is nog geen kist in het spel te krijgen**: het fundament staat er, zie [groei.md](groei.md).
+
+- `spel/buit.js` loot: eerst `vast`, dan de zeldzaamheid, dan het ding, dan de betoveringen.
+- **Alleen de server loot**, met toeval dat niemand kent, bij de handeling `open`. Gebruik nooit de seed van het gevecht: die kent de speler al. Het spel wacht op het antwoord (`vraag` in `kern/handel.js`).
+- Kisten komen nooit uit de save van de speler (`VAN_SERVER` in `spel/grootboek.js`).
+
 ## Het scherm Uitrusting
 
-Zoals een RPG-inventaris: de gedragen vakken om je strijder heen, in het paneel de tas als raster met filterknopjes per soort. Elk vakje toont de zeldzaamheid (rand, `zeldzaamVan`) en de belangrijkste waarde (`kernWaarde` in `ui/stats.js`). Het gekozen ding toont alle getallen, het verschil als je het aantrekt en een stukje geschiedenis. Verkopen en repareren doe je in de winkels.
+Zoals een RPG-inventaris: de gedragen vakken om je strijder heen, in het paneel de tas als raster met filterknopjes per soort. Elk vakje toont de zeldzaamheid (rand, `zeldzaamVan`) en de belangrijkste waarde (`kernWaarde` in `ui/stats.js`). Het gekozen ding toont alle getallen, het verschil als je het aantrekt en een stukje geschiedenis. Verkopen doe je in de winkels.

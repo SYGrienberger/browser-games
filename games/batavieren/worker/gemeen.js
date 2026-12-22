@@ -1,4 +1,4 @@
-// Hulpjes die de hele worker deelt (index.js, raid.js).
+// Hulpjes die de hele worker deelt (api.js, speler.js, raid.js).
 const CODE_RE = /^([0-9a-f]{10})\.([0-9a-f]{32})$/;
 
 export const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -26,3 +26,10 @@ export async function roep(env, id, methode, ...args) {
   if (r.err) throw new Fout(r.err.status, r.err.bericht);
   return r.ok;
 }
+
+// De andere Durable Objects.
+export const ranglijst = (env) => env.RANGLIJST.get(env.RANGLIJST.idFromName("ranglijst"));
+export const raidVan = (env, lobby) => env.RAIDS.get(env.RAIDS.idFromName(`raid:${lobby}`));
+// een lobbycode: 5 tekens zonder 0/O en 1/I, zodat je hem makkelijk kunt doorgeven
+const LOBBY_TEKENS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const lobbyCode = () => [...crypto.getRandomValues(new Uint8Array(5))].map((b) => LOBBY_TEKENS[b % LOBBY_TEKENS.length]).join("");

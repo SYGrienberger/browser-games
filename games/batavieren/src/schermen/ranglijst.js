@@ -1,4 +1,4 @@
-// De ranglijst: alle Batavieren die online spelen (worker/index.js, Ranglijst). Links de lijst
+// De ranglijst: alle Batavieren die online spelen (worker/ranglijst.js). Links de lijst
 // (hoogste level, meeste overwinningen, of wie het laatst speelde), rechts op het podium de gekozen strijder in
 // het groot, rond te draaien. ga("ranglijst", terug) — terug: het scherm waar je vandaan kwam.
 import { el, app, vulMet } from "../kern/dom.js";

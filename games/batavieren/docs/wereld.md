@@ -8,7 +8,7 @@
 |---|---|
 | 1 · Woud | `gebied/woud.js` (proloog en baas), `woud.regels.js` |
 | 2 · Noviomagus | `gebied/noviomagus.js` (de arena), `noviomagus.regels.js` |
-| 3–10 | `gebied/later.js` (staan al op de kaart) |
+| 3 en verder | nog alleen op de kaart: `later: true` in `data/kaart.js` |
 
 Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `gebied/gemeen.js`; beloningen in `gebied/beloning.js`.
 
@@ -23,7 +23,7 @@ Gedeelde stukken (kaartladder, na-regels, vrij spel) staan in `gebied/gemeen.js`
 
 ## Vrij spel
 
-`data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied, per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
+`data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied (niveau, namen en wapens: `vrij` in de regels van het gebied), per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
 
 ## Spelmodi
 

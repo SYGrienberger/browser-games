@@ -7,7 +7,9 @@ import { maakGevecht, doe, opties, afstand, vijanden, trefkans, FOCUS, OPEN } fr
 import { kiesActie } from "../src/spel/ai.js";
 import { toeval } from "../src/spel/toeval.js";
 import { speelNa, stand } from "../src/spel/naspel.js";
-import { bouwOpzet } from "../src/data/gevechten.js";
+import { bouwOpzet, REGELS } from "../src/data/gevechten.js";
+import { LATER } from "../src/data/gebied/later.js";
+import { keurInhoud } from "./inhoud.js";
 import { VAARDIGHEDEN } from "../src/spel/vaardigheden.js";
 import { WAPENSOORTEN } from "../src/spel/regels.js";
 import { MONSTERS } from "../src/data/monsters.js";
@@ -51,9 +53,7 @@ function winkans(save, n, N = 1500, naakt = false, baan = 9) {
 }
 
 // elk gebied in data/gebieden.js heeft een plek op de kaart, en elke plek is bereikbaar vanaf het woud
-const gebieden = fs.readFileSync(new URL("../src/data/gebieden.js", import.meta.url), "utf8");
-const ids = [...gebieden.matchAll(/from "\.\/gebied\/(\w+)\.js"/g)].map((m) => m[1]).filter((id) => id !== "later");
-const later = [...fs.readFileSync(new URL("../src/data/gebied/later.js", import.meta.url), "utf8").matchAll(/"(\w+)"/g)].map((m) => m[1]);
+const ids = Object.keys(REGELS), later = LATER.map((g) => g.id);
 for (const id of [...ids, ...later]) if (!PLEKKEN[id]) faal(`gebied ${id} staat niet op de kaart (data/kaart.js)`);
 for (const id of Object.keys(PLEKKEN)) if (id !== "woud" && !route("woud", id).length) faal(`${id} is niet bereikbaar vanaf het woud`);
 for (const id of Object.keys(PLEKKEN)) if (![...ids, ...later].includes(id)) faal(`plek ${id} hoort bij geen gebied`);
@@ -115,7 +115,7 @@ console.log(`  sterke strijder (maliën, galea, bijl, veel training) tegen ${STA
 if (us < 45) faal("ook een sterke strijder maakt te weinig kans tegen Ursus");
 
 // vrij spel: zo sterk als de baas van het vorige gebied, voorspelbaar en langzaam sterker
-const novio = { id: "noviomagus", vrij: { niveau: { hp: 72, sta: 60, kracht: 4, beh: 4, pantser: 1, charisma: 4 }, beloning: 36 } };
+const novio = REGELS.noviomagus;
 const vs = (w, p) => vrijTegen({ vrij: { noviomagus: { w, p } } }, novio);
 if (JSON.stringify(vs(0, 5)) !== JSON.stringify(vs(0, 5))) faal("vrij spel: zelfde ronde geeft een andere tegenstander");
 if (vs(0, 5).naam === vs(0, 6).naam && vs(0, 6).naam === vs(0, 7).naam) faal("vrij spel: tegenstanders verschillen niet");
@@ -124,15 +124,11 @@ const vrij20 = Math.round(Array.from({ length: 12 }, (_, p) => winkans(ervaren, 
 console.log(`  vrij spel in Noviomagus: geoefende strijder ${vrij0}%, ervaren strijder na 20 vrije overwinningen (×${vrijGroei(20).toFixed(2)}) ${vrij20}%`);
 if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaar met de baas van het woud");
 
+// alle inhoud (items, buit, monsters, gebieden, winkels …) klopt met elkaar, en 500 wapens en pantsers passen erin
+for (const f of await keurInhoud()) faal(f);
+
 // wapens en pantser: elk wapen bestaat als plaatje, knotsen zijn beter tegen zwaar pantser dan zwaarden
 {
-  const fig = fs.readFileSync(new URL("../src/spel/figuur.js", import.meta.url), "utf8");
-  const heeftPlaatje = (id) => new RegExp(`\\b${id}: \\{ naam:`).test(fig);
-  for (const id of Object.keys(WAPENS)) if (!heeftPlaatje(id)) faal(`wapen ${id} heeft geen plaatje in spel/figuur.js`);
-  for (const id of Object.keys(PANTSER)) if (!heeftPlaatje(id)) faal(`pantser ${id} heeft geen plaatje in spel/figuur.js`);
-  for (const i of ITEMS) if (i.slot === "wapen" && !WAPENS[i.look.id]) faal(`item ${i.id} heeft geen wapenwaarden`);
-  for (const i of ITEMS) if (!i.buit && !i.waar?.length) faal(`item ${i.id} ligt in geen enkele winkel`);
-  for (const g of ["woud", "noviomagus"]) for (const w of ["smid", "kleermaker"]) if (ITEMS.filter((i) => i.winkel === w && i.waar.includes(g) && i.prijs > 0).length < 5) faal(`te weinig te koop bij de ${w} in ${g}`);
   // gemiddelde schade van een normale klap op een legionair met lorica (zonder publiek)
   const legionair = { naam: "L", uitrusting: { pantser: { id: "lorica" }, helm: { id: "galea" } }, stats: { hp: 9999, sta: 999, kracht: 4, beh: 4, charisma: 0, blok: 0.45 } };
   const gem = (wapen) => {
@@ -746,6 +742,8 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   const { aangevuld, grootboekVan: gv, metGrootboek: mg } = await import("../src/spel/grootboek.js");
   const boek = gv(vulAan({})); delete boek.moves; aangevuld(boek, s);
   if (boek.moves?.geleerd?.length !== 0 || mg(s, boek).moves.geleerd.length) faal("moves uit een (vervalste) save komen in het grootboek");
+  const { eersteBoek } = await import("../src/spel/grootboek.js"), e = eersteBoek({ ...s, ervaring: 1e6, punten: { kracht: 25 }, kisten: ["legioenskist"] });
+  if (e.moves.geleerd.length || e.kisten.length || e.punten.kracht || levelVan(e.ervaring) > 20) faal("moves, kisten, punten of xp uit een (vervalste) eerste save komen in het grootboek");
   // balans: een monnik met blote handen en licht gekleed is beter dan alleen vuisten, maar geen wondermiddel
   const kaal = vulAan({ ch: { naam: "M" } }); kaal.aan.wapen = "geen-wapen";
   if (!ITEM["geen-wapen"]) faal("geen-wapen bestaat niet (check.js)");

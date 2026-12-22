@@ -14,7 +14,7 @@
 //                             { type: "klaar", winnaar, opgegeven? }  het gevecht is voorbij
 //                                                            (opgegeven: de naam van wie wegliep, in een tweegevecht)
 //
-// Een tweegevecht (raid "duel") komt van een uitdaging op de ranglijst (worker/index.js): alleen
+// Een tweegevecht (raid "duel") komt van een uitdaging op de ranglijst (worker/api.js): alleen
 // die twee mogen erin, het begint vanzelf zodra ze er allebei zijn, en weglopen is opgeven.
 //                             { type: "fout", tekst }
 import { DurableObject } from "cloudflare:workers";
@@ -33,7 +33,7 @@ export class Raid extends DurableObject {
   async bewaar() { await this.ctx.storage.put("tafel", this.T); }
   gevecht() { return (this.g ??= this.T.fase === "lobby" ? null : gevechtVan(this.T)); }
 
-  // RPC van worker/index.js: een nieuwe raid maken
+  // RPC van worker/api.js: een nieuwe raid maken
   // (opties.alleen: wie erin mogen, bij een tweegevecht)
   async maak(raid, lobby, opties = {}) {
     if (await this.tafel()) return false;
@@ -116,7 +116,7 @@ export class Raid extends DurableObject {
     this.iedereen({ type: "lobby", tafel: openbaar(T) });
   }
 
-  // RPC van worker/index.js: de uitgedaagde wil niet. Iedereen hoort het, en de tafel verdwijnt.
+  // RPC van worker/api.js: de uitgedaagde wil niet. Iedereen hoort het, en de tafel verdwijnt.
   async afgewezen(tekst) {
     const T = await this.tafel(); if (!T || T.fase !== "lobby") return false;
     this.iedereen({ type: "fout", tekst, einde: true });

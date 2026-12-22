@@ -1,6 +1,16 @@
 # Server
 
-`worker/index.js` is een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van dat bestand.
+Een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van `worker/index.js`.
+
+| Bestand | Rol |
+|---|---|
+| `index.js` | Begin: alle adressen op een rij, en de exports |
+| `api.js` | De adressen (`ROUTES`): controleert het verzoek en roept een Durable Object aan |
+| `speler.js` | `Speler`: save, grootboek en het lopende gevecht van één speler |
+| `ranglijst.js` | `Ranglijst`: de lijst, wie er online is, uitdagingen, unieke items |
+| `raid.js` | `Raid`: één lobby, met WebSockets |
+| `scheidsrechter.js` | Een gevecht naspelen (zonder HTTP of opslag) |
+| `gemeen.js` | Codes, fouten, en hoe je bij de andere Durable Objects komt |
 
 ## Opslag
 
@@ -16,9 +26,9 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 2. Het spel vraagt de opzet (`kern/scheidsrechter.js` → `POST /api/gevecht`); de server bouwt hem met een eigen seed.
 3. Na afloop stuurt het spel de actielog (`POST /api/gevecht/klaar`); de server speelt na (`speelNa`, de AI kiest hij zelf) en rekent beloning en ervaring uit (`worker/scheidsrechter.js`).
 
-- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten en Soulpoints. De ranglijst kijkt alleen daarnaar.
+- Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten, Soulpoints en kisten. De eerste save van een speler telt één keer als beginstand, behalve moves, xp, punten en kisten (`VAN_SERVER`). De ranglijst kijkt alleen daarnaar.
 - Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Wie een tweegevecht opgeeft, krijgt geen xp.
-- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, repareren, verven, aantrekken. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`).
+- **Handelingen** (`spel/handelingen.js`): kopen, verkopen, verven, aantrekken, punten verdelen, een kist openen. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
 - **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
 - **Unieke items** (`uniek: true`): er bestaat er maar één; de eerste krijgt hem (tabel `uniek`).
 

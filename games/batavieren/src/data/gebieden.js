@@ -1,10 +1,11 @@
 // Alle gebieden van het spel. De plek op de reiskaart (positie, naam, tekst, nummer) staat in
 // data/kaart.js onder hetzelfde id; hier staat de spellogica. Een nieuw gebied toevoegen:
-//   1. zet het op de kaart: een plek in PLEKKEN en een pad in PADEN (data/kaart.js);
-//   2. maak data/gebied/<id>.regels.js (wie, baan, beloning: ook voor de server) en data/gebied/<id>.js
-//      (het beeld; kopieer woud.js of noviomagus.js) en haal het uit later.js;
-//   3. zet het in de lijst GEBIEDEN hieronder en de regels in REGELS (data/gevechten.js);
-//   4. hoort er een getal bij in save.voortgang, zet dan een standaard in kern/opslag.js (migreer).
+//   1. data/kaart.js: een plek in PLEKKEN (gebied: het nummer) en een pad in PADEN;
+//   2. data/gebied/<id>.regels.js: wie, baan, beloning, vrij spel (ook voor de server). Zet het in REGELS
+//      (data/gevechten.js). Het beginpunt van de voortgang volgt hieruit;
+//   3. data/gebied/<id>.js: het beeld (kopieer noviomagus.js). Zet het in GEBIEDEN hieronder;
+//   4. data/winkels.js: de winkels en verkopers; data/items.js: wat er te koop is (reeks());
+//   5. npm run inhoud: zegt wat er nog ontbreekt.
 //
 // Een gebied:
 //   id                             zelfde als in PLEKKEN
@@ -40,7 +41,7 @@ import { LATER } from "./gebied/later.js";
 export const GEBIEDEN = [woud, noviomagus, ...LATER];
 export const GEBIED = Object.fromEntries(GEBIEDEN.map((g) => [g.id, g]));
 // De ranglijst (en de tweegevechten) krijg je pas als je Noviomagus hebt uitgespeeld: de kampioen
-// verslagen. De server houdt dezelfde grens aan (STAD_KLAAR in worker/index.js).
+// verslagen. De server houdt dezelfde grens aan (worker/ranglijst.js).
 export const ranglijstOpen = (save) => !!save?.voortgang && GEBIED.noviomagus.klaar(save);
 
 // Het kamp waar je heen gaat: dat van het gebied waar je bent (save.plek), anders dat van het verhaal.

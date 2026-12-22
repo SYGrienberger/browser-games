@@ -13,6 +13,7 @@
 //   vlaggen             wat er eenmalig gebeurd is: { "missie:draak": tijdstip, … } (spel/vlaggen.js)
 //   overleven           de spelmodus overleven: { beste: golf, run: { golf, hp } | null } (data/modi/overleven.js)
 //   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
+import { REGELS } from "../data/gevechten.js";
 import { vulAan } from "../spel/winkel.js";
 import { instelling } from "./instellingen.js";
 
@@ -44,8 +45,7 @@ export function migreer(s) {
   s.vlaggen ??= {};
   s.overleven ??= { beste: 0, run: null };
   s.voortgang ??= {};
-  s.voortgang.woud ??= 1;
-  s.voortgang.noviomagus ??= 0;
+  for (const G of Object.values(REGELS)) s.voortgang[G.id] ??= G.begin ?? 0;
   s.vrij ??= {};
   s.plek ??= "woud";
   return vulAan(s);
@@ -142,7 +142,7 @@ export const wolk = {
   },
 };
 
-// ------------------------------------------------------------------ de ranglijst (worker/index.js)
+// ------------------------------------------------------------------ de ranglijst (worker/ranglijst.js)
 
 // Je publieke id op de ranglijst: een hash van het eerste deel van je code (zoals de server hem maakt).
 export async function mijnPid() {
