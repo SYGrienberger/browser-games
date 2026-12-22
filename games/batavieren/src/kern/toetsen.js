@@ -95,7 +95,7 @@ export const SNELTOETSEN = [
   ["Gevecht", [
     ["A D ← →", "Een stap terug of vooruit"], ["Q E", "Rennen (tot 3 vakken)"], ["1 2 3", "Snel, normaal, zwaar aanvallen"],
     ["4–9", "Je vaardigheden"], ["F", "Schoppen"], ["S", "Verdedigen"], ["W", "Uitdagen"], ["R", "Rusten"],
-    ["Tab", "Ander doelwit"], ["Spatie", "Verteller: verder"], ["O", "Overslaan"],
+    ["Tab", "Ander doelwit"], ["Z", "Ergens anders op mikken"], ["G", "Een bondgenoot dekken"], ["H", "Een bondgenoot overeind helpen"], ["C", "Iets roepen (raid)"], ["Spatie", "Verteller: verder"], ["O", "Overslaan"],
   ]],
   ["Na een gevecht", [["↵", "De hoofdknop"], ["K", "Naar de kaart"], ["H", "Naar het kamp"], ["1 2 3", "De andere knoppen"]]],
   ["Titel en uiterlijk", [["↵", "Starten of klaar"], ["M", "Meer"], ["R", "Willekeurig uiterlijk"], ["K", "Met of zonder kleding"]]],

@@ -33,6 +33,11 @@ Alle maten komen uit een paar variabelen in `ui/ui.css` (`--knop`, `--pix`, `--t
 | `kopbalk.js` | Houten balk bovenin voor schermen zonder podium |
 | `hud.js` | De HUD in een gevecht (borden met hartjes in het woud, vaandels in de arena) |
 | `pult.js` | Het gevechtspult staand |
+| `ploeg.js` | Meer dan twee strijders: naam en leven boven iedereen, ring om je doelwit, beurtvolgorde, doelknoppen (`doelRij`) en kreten |
+
+## Doelwit kiezen
+
+Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op zijn portret in de beurtvolgorde, op zijn knop bij de aanvallen, of Tab. Tik op een bondgenoot om te kiezen wie je dekt of helpt. De figuren zelf vangen geen tikken (`pointer-events: none`): het podium zoekt de dichtstbijzijnde strijder.
 
 ## Telefoon
 
@@ -54,7 +59,7 @@ Alles kan met het toetsenbord (`kern/toetsen.js`).
 
 - `knop(tekst, f, { toets: "k" })` (ook `tegel`, `lijstrij`, `bordje`). Meer toetsen: `"enter 1"`. `terugKnop` heeft ⌫; rail en filterknoppen krijgen 1, 2, 3 ….
 - Een toets werkt alleen in het bovenste venster, voor een zichtbare knop die aan staat. `.voorrang` gaat voor.
-- Toetsen voor een heel scherm: `schermToetsen({ arrowleft: f })`. Het gevecht: `TOETSEN` in `schermen/gevecht.js`.
+- Toetsen voor een heel scherm: `schermToetsen({ arrowleft: f })`. Het gevecht: `TOETSEN` in `schermen/gevecht.js`; samen ook G (dekken), H (helpen) en C (kreten).
 - **?** opent het overzicht (`SNELTOETSEN` in `kern/toetsen.js`): zet een nieuwe toets daar ook in.
 
 ## Lettertypes en iconen

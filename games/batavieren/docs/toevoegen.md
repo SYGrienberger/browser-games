@@ -16,7 +16,8 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { skill: level }` op het item. |
 | **Monster of baas** | Regel in `MONSTERS` (`data/monsters.js`) of `fases` op een tegenstander; nieuw lijf in `MODELLEN` (`spel/modellen.js`). |
-| **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`. Doelwit kiezen: tikken of Tab. |
+| **Meer strijders** | Geef `maakGevecht` meer strijders met eigen `id` en `team`; `ploeg: true` voor een team dat mag dekken en helpen. De groepsweergave (`ui/ploeg.js`) komt vanzelf. |
+| **Kreet** | Regel onderaan in `KRETEN` (`data/raids.js`), met `{doel}` en `doel: true` als er een vijand in staat, `duel: true` als hij ook in een tweegevecht past. |
 
 ## Progressie
 

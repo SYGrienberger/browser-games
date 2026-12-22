@@ -15,13 +15,14 @@ import { el } from "../kern/dom.js";
 import { AANVALLEN } from "../spel/regels.js";
 import { knop } from "./onderdelen.js";
 import { px } from "./pixel.js";
-import { kosten, OVERIG, SNELHEID, vaardigheden, mikRij } from "./hud.js";
+import { kosten, OVERIG, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst } from "./hud.js";
+import { doelRij } from "./ploeg.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
 // (opties) krijgt hier een regel en staat dan vanzelf op het pult.
 const LOPEN = [["renterug", "", "ren"], ["renvooruit", "", "ren", true], ["terug", "", "links"], ["vooruit", "", "links", true]];
 
-export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies }) {
+export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep = false }) {
   let magKiezen = false, opties = {};
   const doe = (id) => () => { if (magKiezen && opties[id]?.mag) kies(id); };
 
@@ -43,22 +44,24 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies }) {
   const aanval = el("div", { className: "paanval" }, ...Object.entries(AANVALLEN).map(([id, A]) => (K[id] = knop(A.naam.toUpperCase(), doe(id), { klas: `rond p-${id}`, sub: " " }))));
   const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: "pil", sub: " " }))));
   const besturing = el("div", { className: "pbesturing" }, lopen, aanval);
-  const M = mikRij(kies, "mik pmik");
+  const M = mikRij(kies, "mik pmik"), D = doelRij(kies, "doelen pdoelen");
   // vaardigheden: per strijder anders (en een baas kan er onderweg bij krijgen), dus steeds opnieuw
   const vaardig = el("div", { className: "pvaardig" });
   let vaardigIds = "";
-  const knoppenVak = el("div", { className: "pknoppen" }, M.rij, besturing, vaardig, overig);
+  const knoppenVak = el("div", { className: "pknoppen" }, D.rij, M.rij, besturing, vaardig, overig);
 
-  const pult = el("div", { className: `pult pt-${thema} wacht` }, el("div", { className: "pstand" }, Z.a, Z.b), publiek, knoppenVak);
+  const pult = el("div", { className: `pult pt-${thema} wacht${groep ? " groep" : ""}` }, el("div", { className: "pstand" }, Z.a, Z.b), publiek, knoppenVak);
   for (const t of ["click", "pointerdown"]) pult.addEventListener(t, (e) => e.stopPropagation());   // niet doortikken naar de verteller
   scherm.append(pult);
 
   // wat er onder een knop staat: de kans en de kosten (of waarom het nu niet kan)
   function vul() {
-    M.zet(opties.mik, opties.dekking);
-    const vs = vaardigheden(opties), ids = vs.map(([id]) => id).join();
+    M.zet(opties.mik, opties.dekking); D.zet(opties.doelen);
+    // in een ploeg staan dekken en helpen erbij (met de naam van wie)
+    const vs = [...vaardigheden(opties), ...samenDoen(opties).map(([id, tekst, icoon]) => [id, { ...opties[id], naam: samenTekst(id, tekst, opties[id]), kort: null, icoon }])];
+    const ids = vs.map(([id, o]) => (SAMENDOEN.some((s) => s[0] === id) ? `${id}:${o.naam}` : id)).join();
     if (ids !== vaardigIds) {
-      for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id];
+      for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id.split(":")[0]];
       vaardigIds = ids;
       vaardig.replaceChildren(...vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: "pil vaardig", sub: " ", titel: o.uitleg }))));
     }
@@ -68,7 +71,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies }) {
       b.disabled = !magKiezen || !o.mag; b.title = o.mag || !magKiezen ? b.dataset.titel : `${b.dataset.titel}: ${o.waarom ?? "kan nu niet"}`;
       if (!small) continue;
       if (SNELHEID[id]) small.innerHTML = o.mag ? `${o.combo ? "COMBO " : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? "");
-      else if (o.vaardigheid) small.innerHTML = o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "");
+      else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) small.innerHTML = o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "");
       else { const r = OVERIG.find((x) => x[0] === id)?.[3] ?? ""; small.innerHTML = id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r; }
     }
   }

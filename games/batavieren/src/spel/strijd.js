@@ -16,6 +16,13 @@
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
 //   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
 //   zwak (in de armen geraakt)   mank (in de benen geraakt)
+//   help { wie, doel, hp, van, naar } (een bondgenoot staat weer op)   dek { wie, doel }
+//   opgevangen { wie, doel } (wie dekt, vangt de klap die voor doel was; daarna die klap)
+//
+// Samen (SAMEN): wie met bondgenoten vecht (strijder.ploeg, gezet in de opzet: spelers en hun helpers,
+// niet de vijanden) kan drie dingen extra. Samenspel: sla je op wie een bondgenoot net raakte, dan
+// doet je klap meer. Dekken: de eerste klap per beurt op je bondgenoot komt op jouw schild. Helpen:
+// een neergeslagen bondgenoot staat weer op, één keer per gevecht. Bij die twee is doel een bondgenoot.
 //
 // Een actie mag ook een zone hebben (hoofd, romp, armen, benen: ZONES in regels.js): daar mik je op.
 // Pantser vangt een klap daar stevig op, maar maar één of twee keer; daarna ligt het eraf. Elke zone
@@ -56,6 +63,9 @@ export const OPEN = { kans: 0.15, schade: 1.25, tegen: 0.8 };
 export const RITME = { combo: 3, wissel: 0.05, saai: 3 };
 // verdedigen: zoveel uithouding als niemand je raakte voor je weer aan de beurt bent
 export const ADEM = 10;
+// samen vechten (strijder.ploeg): × schade op wie een bondgenoot net raakte; tot hoeveel vakken je een
+// bondgenoot dekt of overeind helpt, wat dat kost, en met welk deel van zijn leven en uithouding hij opstaat
+export const SAMEN = { schade: 1.15, bereik: 2, help: 15, dek: 8, hp: 0.3, sta: 0.4 };
 // Een computerstrijder kiest na zijn beurt al wat hij de volgende keer doet (ik.plan, zie ai.js), zodat
 // de ander het kan zien aankomen. ai.js meldt zich hier aan (geen kringverwijzing).
 let planner = null;
@@ -111,6 +121,13 @@ export function doelVan(g, ik, doel) {
   const d = g.s[doel];
   return d && d.team !== ik.team && overeind(d) ? d : dichtste(g, ik);
 }
+// Bondgenoten die je nu kunt helpen (ze liggen neer) of dekken; doel: wie je het liefst wilt.
+const dichtbij = (ik, x) => x !== ik && x.team === ik.team && Math.abs(x.x - ik.x) <= SAMEN.bereik;
+const liefst = (lijst, doel) => lijst.find((x) => x.id === doel) ?? lijst[0] ?? null;
+export const teHelpen = (g, ik, doel) => liefst(strijders(g).filter((x) => dichtbij(ik, x) && !overeind(x) && !x.geholpen), doel);
+export const teDekken = (g, ik, doel) => liefst(strijders(g).filter((x) => dichtbij(ik, x) && overeind(x)).sort((p, q) => p.hp / p.maxHp - q.hp / q.maxHp), doel);
+// Raakte een bondgenoot van ik deze vijand net (sinds die bondgenoot voor het laatst aan de beurt was)?
+export const samenspel = (g, ik, hij) => !!ik.ploeg && !!hij?.geraakt && hij.geraakt !== ik.id && g.s[hij.geraakt]?.team === ik.team;
 // Hoeveel vakken ruimte je achter je hebt (tot de muur).
 const ruimteAchter = (g, ik) => (richting(ik) > 0 ? ik.x : g.baan - (ik.grootte ?? 1) - ik.x);
 // Hoeveel vakken je naar voren kunt (tot je naast de dichtstbijzijnde vijand staat).
@@ -143,7 +160,8 @@ const meerFocus = (ik) => { ik.focus = Math.min(FOCUS.max, (ik.focus ?? 0) + 1);
 // ---- wat mag er?
 // Welke acties mag strijder id nu doen, tegen doel (standaard de dichtstbijzijnde vijand)?
 // Geeft per actie { mag, waarom, kans? }. zone: waar je op mikt (verandert de trefkans van aanvallen).
-export function opties(g, id, doel, zone = null) {
+// vriend: de bondgenoot die je wilt dekken of helpen (alleen als je in een ploeg vecht).
+export function opties(g, id, doel, zone = null, vriend = null) {
   const ik = g.s[id], hij = doelVan(g, ik, doel), o = {};
   const d = hij ? afstand(ik, hij) : Infinity, voor = ruimteVoor(g, ik), achter = ruimteAchter(g, ik);
   const bereik = d <= ik.W.bereik, k = (type, basis) => kostVan(ik, type, basis);
@@ -154,6 +172,11 @@ export function opties(g, id, doel, zone = null) {
   o.schop = { mag: !!hij && d === 1 && ik.sta >= k("schop", SCHOP.kost), kost: k("schop", SCHOP.kost), waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
   for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s, zone) : 0, combo: (ik.reeks ?? 0) >= RITME.combo };
   o.verdedig = { mag: true }; o.uitdagen = { mag: true }; o.rust = { mag: true };
+  if (ik.ploeg) {
+    const h = teHelpen(g, ik, vriend), v = teDekken(g, ik, vriend), kh = k("help", SAMEN.help), kd = k("dek", SAMEN.dek);
+    o.help = { mag: !!h && ik.sta >= kh, kost: kh, doel: h?.id, naam: h?.naam, waarom: h ? "Te moe" : "Niemand in de buurt ligt neer" };
+    o.dek = { mag: !!v && ik.sta >= kd, kost: kd, doel: v?.id, naam: v?.naam, waarom: v ? "Te moe" : "Te ver weg" };
+  }
   // hoeveel zijn pantser per zone tegenhoudt van jouw wapen (de mikrij laat het zien)
   o.dekking = hij ? dekkingTegen(hij.stukken, ik.W) : null;
   for (const n of ik.niet ?? []) if (o[n]) o[n] = { mag: false, waarom: "Kan dit niet" };
@@ -183,7 +206,7 @@ export function doe(g, actie) {
     const voor = ik.sta; ik.sta = Math.min(ik.maxSta, ik.sta + ADEM);
     if (ik.sta > voor) ev.push({ type: "herstel", wie: ik.id, hp: 0, sta: ik.sta - voor, adem: true });
   }
-  ik.verdedigt = false; ik.gestoord = false;
+  ik.verdedigt = false; ik.gestoord = false; delete ik.dekt;
   if (ik.verdoofd) {
     // verdoofd: deze beurt sla je over (wel wat op adem komen)
     ik.verdoofd = false; ik.sta = Math.min(ik.maxSta, ik.sta + 5);
@@ -195,10 +218,11 @@ export function doe(g, actie) {
   // elke beurt een beetje op adem komen; het publiek mee hebben geeft vleugels
   ik.sta = Math.min(ik.maxSta, ik.sta + 5 + (gunst(g, ik) > 0.5 ? 3 : 0));
   haak(g, ik, "beurt", { ev });
-  const hij = doelVan(g, ik, a.doel);
-  const type = opties(g, ik.id, hij?.id)[a.type]?.mag ? a.type : "verdedig";
+  const hij = doelVan(g, ik, a.doel), o = opties(g, ik.id, hij?.id, null, a.doel);
+  const type = o[a.type]?.mag ? a.type : "verdedig";
   g.mik = zone; g.treffers = 0; g.missers = 0;          // alleen voor deze actie (zie klap)
   if (VAARDIGHEDEN[type]) vaardigheid(g, ik, hij, ev, type);
+  else if (type === "help" || type === "dek") ACTIES[type](g, ik, g.s[o[type].doel], ev);
   else (ACTIES[type] ?? ACTIES[AANVALLEN[type] ? "aanval" : "verdedig"])(g, ik, hij, ev, type);
   // treffers op rij (een combo): een misser breekt de reeks, lopen of verdedigen niet
   if (g.missers) ik.reeks = 0; else if (g.treffers) ik.reeks = (ik.reeks ?? 0) + 1;
@@ -265,6 +289,9 @@ function duw(g, ik, hij, n, ev) {
 // soort/anim (voor het scherm), kenmerken (voor de aanpassingen van ik), tegen (dit is zelf een
 // tegenaanval: daar volgt er geen op). Geeft de gebeurtenis terug.
 function klap(g, ik, hij, ev, o) {
+  // staat er een bondgenoot voor hem (dek)? Dan vangt die de eerste klap van deze beurt op
+  const dekker = overeind(hij) && strijders(g).find((x) => x.dekt === hij.id && x.verdedigt && overeind(x) && dichtbij(hij, x) && x.dekBeurt !== g.log.length);
+  if (dekker) { dekker.dekBeurt = g.log.length; ev.push({ type: "opgevangen", wie: dekker.id, doel: hij.id }); hij = dekker; }
   const W = o.W ?? ik.W, R = g.rnd, maal = o.maal ?? 1, zwaar = !!o.zwaar;
   const e = { type: "aanval", wie: ik.id, doel: hij.id, soort: o.anim ?? o.soort ?? "normaal", wapen: W.soort, raak: false, graad: "mis", schade: 0, crit: false, geblokt: false };
   if (o.tegen) e.tegen = true;
@@ -299,6 +326,8 @@ function klap(g, ik, hij, ev, o) {
   s = s * (1 - (st ? vangtOp(st, W) * (G?.pantser ?? 1) : 0)) - hij.pantser;
   s *= (1 + 0.3 * Math.max(0, gunst(g, ik))) * (G?.maal ?? 1);
   if (e.open) s *= OPEN.schade;
+  if (samenspel(g, ik, hij)) { s *= SAMEN.schade; e.samen = true; }
+  if (ik.ploeg) hij.geraakt = ik.id;
   if (ik.zwak != null) { s *= ZWAK; e.zwak = true; }        // in de armen geraakt: slapper
   // een schampende klap is nooit kritiek (een volle meter wacht dan op de volgende echte treffer)
   let volMeter = false;
@@ -364,6 +393,8 @@ function volgende(g) {
     if (!overeind(x)) continue;
     g.beurt = x.id;
     x.open = false;            // je opening is voorbij zodra je weer aan de beurt bent
+    // wie jij vorige beurt raakte: het samenspel daarop is voorbij
+    if (x.ploeg) for (const y of strijders(g)) if (y.geraakt === x.id) delete y.geraakt;
     // afkoelen: als je aan de beurt komt een tel minder (zodat de knoppen meteen kloppen)
     for (const v of Object.keys(x.afkoel ?? {})) if (--x.afkoel[v] <= 0) delete x.afkoel[v];
     return;
@@ -420,6 +451,22 @@ const ACTIES = {
   verdedig(g, ik, hij, ev) {
     ik.verdedigt = true; ik.gestoord = false;
     ev.push({ type: "verdedig", wie: ik.id });
+  },
+  // dekken: je zet je schrap voor een bondgenoot (zie klap); voor jezelf telt het als verdedigen
+  dek(g, ik, vriend, ev) {
+    ik.sta -= kostVan(ik, "dek", SAMEN.dek);
+    ik.verdedigt = true; ik.gestoord = false; ik.dekt = vriend.id;
+    ev.push({ type: "dek", wie: ik.id, doel: vriend.id });
+    schuifPubliek(g, ik, 5, ev, `${ik.naam} gaat voor ${vriend.naam} staan!`);
+  },
+  // een neergeslagen bondgenoot staat weer op, naast wie hem helpt
+  help(g, ik, vriend, ev) {
+    ik.sta -= kostVan(ik, "help", SAMEN.help);
+    const van = vriend.x;
+    Object.assign(vriend, { hp: Math.round(vriend.maxHp * SAMEN.hp), sta: Math.max(vriend.sta, Math.round(vriend.maxSta * SAMEN.sta)), x: ik.x, geholpen: true, open: false, reeks: 0, focus: 0 });
+    for (const k of ["neer", "zwak", "mank", "geraakt"]) delete vriend[k];
+    ev.push({ type: "help", wie: ik.id, doel: vriend.id, hp: vriend.hp, van, naar: vriend.x });
+    schuifPubliek(g, ik, 20, ev, `${vriend.naam} staat weer op! Het publiek springt op!`);
   },
   uitdagen(g, ik, hij, ev) {
     ev.push({ type: "uitdagen", wie: ik.id });

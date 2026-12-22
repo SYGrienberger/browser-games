@@ -13,14 +13,15 @@
 //   beloning             { goud } per speler (de eerste overwinning; daarna de helft)
 // Een nieuwe raid = een regel hier. Missiebord, lobby, server en beloning volgen vanzelf.
 import { MONSTERS } from "./monsters.js";
-import { legionair } from "./missies.js";
+import { legionair, sterker } from "./missies.js";
 
 export const RAIDS = {
   cohort: {
     naam: "De zevende cohort", gebied: "noviomagus", min: 2, max: 4, baan: 13,
     tekst: "Een afdeling legionairs wil de Bataven een lesje leren. Samen met andere Bataven ga je de arena in.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 1,
-    vijanden: (n) => Array.from({ length: n + 1 }, (_, i) => legionair(["Marcus", "Titus", "Gaius", "Lucius", "Servius"][i], ["gladius", "pilum", "gladius", "spatha", "pilum"][i])),
+    // spelers helpen elkaar (SAMEN in spel/strijd.js), dus met meer spelers zijn de legionairs ook taaier
+    vijanden: (n) => Array.from({ length: n + 1 }, (_, i) => sterker(legionair(["Marcus", "Titus", "Gaius", "Lucius", "Servius"][i], ["gladius", "pilum", "gladius", "spatha", "pilum"][i]), 1 + 0.2 * (n - 2), 1 + 2 * (n - 2))),
     intro: ["De poort gaat open. Tegenover jullie staat een rij schilden.", "\"Voor de keizer!\" roepen de legionairs. Het publiek joelt."],
     beloning: { goud: 160 },
   },
@@ -31,7 +32,7 @@ export const RAIDS = {
     // de draak groeit mee met het aantal spelers
     vijanden: (n) => {
       const D = MONSTERS.draak;
-      return [{ ...D, stats: { ...D.stats, hp: Math.round(D.stats.hp * 0.4 * n), kracht: D.stats.kracht + Math.max(0, n - 2) * 2 } }];
+      return [sterker(D, 0.5 * n, (n - 2) * 5)];
     },
     intro: ["De grond trilt. Uit de heide komt Nidhögg, groter dan ooit.", "Vandaag vecht niemand alleen."],
     beloning: { goud: 420 },
@@ -47,5 +48,11 @@ export const DUEL = {
   intro: ["Twee Bataven, één arena. Het publiek kiest geen kant."],
   beloning: { goud: 25 },
 };
+// Wat je tijdens een raid of tweegevecht naar elkaar kunt roepen (de server stuurt alleen het nummer).
+// {doel}: de vijand die je hebt gekozen. duel: ook in een tweegevecht.
+export const KRETEN = [
+  { tekst: "Pak {doel}!", doel: true }, { tekst: "Help mij!" }, { tekst: "Ik dek je!" },
+  { tekst: "Wacht, ik rust even" }, { tekst: "Goed gedaan!", duel: true }, { tekst: "Voor de Bataven!", duel: true }, { tekst: "Is dat alles?", duel: true, alleenDuel: true },
+];
 // Alles wat op een raidtafel gespeeld wordt (worker/raid.js): de raids en het tweegevecht.
 export const TAFELS = { ...RAIDS, duel: DUEL };

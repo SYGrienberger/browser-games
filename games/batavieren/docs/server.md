@@ -46,9 +46,13 @@ Twee tot vier spelers samen tegen een sterke vijand, om de beurt. Op het missieb
 |---|---|
 | `data/raids.js` | De raids; de vijand groeit mee met het aantal spelers |
 | `data/modi/raid.regels.js` | Opzet uit alle saves, beloning (`verwerk`) |
-| `spel/raidtafel.js` | Verloop zonder netwerk: lobby, beurt, klok (30 s per zet, daarna verdedig je) |
+| `spel/raidtafel.js` | Verloop zonder netwerk: lobby, beurt, klok (30 s per zet plus kijktijd voor wat er net gebeurde, daarna verdedig je) |
 | `worker/raid.js` | Durable Object `Raid` per code, WebSocket per speler (hibernation) |
 | `kern/raid.js`, `schermen/raid.js` | Verbinding en lobby; andere spelers hebben besturing `"afstand"` |
+
+- **Voornemens** gaan mee met de stand (`plannen`): alle spelers zien wat de vijand van plan is.
+- **Verbinding kwijt**: alleen je eigen beurt wordt korter. **Weg**: de computer speelt je strijder verder zolang er nog iemand is; kom je terug, dan krijg je hem weer.
+- **Kreten** (`roep`): alleen een nummer uit `KRETEN` (`data/raids.js`) gaat over de lijn, nooit vrije tekst, hooguit één per 1,5 s.
 
 ## Tweegevechten
 

@@ -589,3 +589,12 @@ kbd.toets { position: absolute; top: 2px; right: 3px; z-index: 1; padding: 1px 3
 .bord kbd.toets { top: -5px; right: -5px; }
 html.app kbd.toets { display: none; }
 html.app .toetsknop { display: none; }
+/* lage telefoon (browser met adresbalk): alles compacter, zodat ook de onderste rij op het scherm past */
+@media (max-height: 740px) {
+  html.staand .pult { gap: 5px; } .pult .pknoppen { gap: 5px; } .pult .mikuitleg { display: none; }
+  .pult .knop.pil { min-height: calc(var(--knop) * 0.72); padding: 3px 2px; } .pult .knop.pil > .px { display: none; }
+  .pult.groep .pstand { padding: 4px 8px; } .pult.groep .pnaam { display: none; } .pult.groep .pportret { width: 28px; height: 28px; }
+  .pult.groep .pdoelen { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 4px; } .pult.groep .doelk { height: 26px; }
+}
+/* knoppen met een lange naam (DEK HILDE) of uitleg blijven binnen de knop */
+.pult .knop.pil > span, .pult .knop.pil small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

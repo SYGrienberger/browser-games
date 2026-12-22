@@ -5,10 +5,12 @@
 // Berichten van een speler:   { type: "hallo", code }       eerste bericht: wie je bent (je exportcode)
 //                             { type: "start" }              de host begint
 //                             { type: "zet", actie }         je zet als je aan de beurt bent
-//                             { type: "weg" }                je verlaat de lobby
+//                             { type: "roep", i, doel? }     een kreet (KRETEN in data/raids.js)
+//                             { type: "weg" }                je verlaat de lobby (of het gevecht: de computer neemt je over)
 // Berichten naar de spelers:  { type: "lobby", tafel }       wie er zijn (bij elke wijziging)
 //                             { type: "start", tafel, opzet, bron, ik }   het gevecht begint (ook bij terugkomen)
 //                             { type: "acties", vanaf, acties, tafel }    nieuwe zetten, in volgorde
+//                             { type: "roep", wie, i, doel? }             iemand roept iets
 //                             { type: "klaar", winnaar, opgegeven? }  het gevecht is voorbij
 //                                                            (opgegeven: de naam van wie wegliep, in een tweegevecht)
 //
@@ -16,12 +18,14 @@
 // die twee mogen erin, het begint vanzelf zodra ze er allebei zijn, en weglopen is opgeven.
 //                             { type: "fout", tekst }
 import { DurableObject } from "cloudflare:workers";
-import { nieuweTafel, erbij, eraf, begin, gevechtVan, zet, tijdOm, openbaar, uitkomstVoor, isDuel, klaarVoorStart, Nee, WEG_MS } from "../src/spel/raidtafel.js";
+import { nieuweTafel, erbij, eraf, begin, gevechtVan, zet, tijdOm, openbaar, uitkomstVoor, isDuel, klaarVoorStart, los, terug, loopWeg, Nee } from "../src/spel/raidtafel.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
+import { KRETEN } from "../src/data/raids.js";
 import { xpVan } from "../src/spel/skills.js";
 import { metGrootboek } from "./scheidsrechter.js";
 import { leesCode, pidVan, roep, Fout } from "./gemeen.js";
 
+const ROEP_MS = 1500;               // zo vaak mag je iets roepen
 const OPRUIMEN = 3 * 3600_000;      // een raid zonder activiteit verdwijnt na een paar uur
 
 export class Raid extends DurableObject {
@@ -61,6 +65,7 @@ export class Raid extends DurableObject {
       if (!wie.pid) return this.stuur(ws, { type: "fout", tekst: "Zeg eerst hallo." });
       if (m.type === "start") return await this.start(wie.pid);
       if (m.type === "zet") return await this.zet(wie.pid, m.actie);
+      if (m.type === "roep") return this.roep(ws, wie, m);
       if (m.type === "weg") return await this.weg(ws, wie.pid);
     } catch (e) {
       if (e instanceof Nee) return this.stuur(ws, { type: "fout", tekst: e.message });
@@ -71,8 +76,20 @@ export class Raid extends DurableObject {
   async webSocketClose(ws, code, reason) {
     try { ws.close(code, reason); } catch { /* al dicht */ }
     // weg tijdens het gevecht: je beurten worden sneller overgeslagen
+    // (niet als hij al terug is met een nieuwe verbinding)
     const T = await this.tafel(), pid = ws.deserializeAttachment()?.pid;
-    if (T?.fase === "gevecht" && pid && T.ids?.[pid] && T.tot) { T.tot = Math.min(T.tot, Date.now() + WEG_MS); await this.bewaar(); await this.ctx.storage.setAlarm(T.tot); }
+    if (T?.fase !== "gevecht" || !pid || this.ctx.getWebSockets().some((x) => x !== ws && x.readyState === 1 && x.deserializeAttachment()?.pid === pid)) return;
+    los(T, this.gevecht(), pid);
+    await this.bewaar();
+    if (T.tot) await this.ctx.storage.setAlarm(T.tot);
+  }
+
+  // een kreet naar iedereen; alleen vaste teksten, en niet te vaak
+  roep(ws, wie, m) {
+    const T = this.T, id = T.ids?.[wie.pid], nu = Date.now();
+    if (T.fase !== "gevecht" || !id || !Object.hasOwn(KRETEN, m.i) || nu - (wie.roep ?? 0) < ROEP_MS) return;
+    ws.serializeAttachment({ ...wie, roep: nu });
+    this.iedereen({ type: "roep", wie: id, i: Number(m.i), ...(T.opzet.strijders.some((x) => x.id === m.doel) ? { doel: m.doel } : {}) });
   }
 
   async weg(ws, pid) {
@@ -87,6 +104,14 @@ export class Raid extends DurableObject {
     }
     // de uitdager gaat weg voor het begon: de uitdaging vervalt (en de tafel ook)
     if (isDuel(T) && T.fase === "lobby") { await this.afgelopen(); return this.afgewezen("Je tegenstander is weggegaan."); }
+    // weglopen uit een raid: de computer vecht voor hem verder
+    if (T.fase === "gevecht") {
+      const g = this.gevecht(), vanaf = g.log.length;
+      loopWeg(T, g, pid);
+      await this.bewaar();
+      return this.verder(vanaf);
+    }
+    if (T.fase !== "lobby") return;
     eraf(T, pid);
     await this.bewaar();
     this.iedereen({ type: "lobby", tafel: openbaar(T) });
@@ -117,6 +142,7 @@ export class Raid extends DurableObject {
     const pid = await pidVan(c.id);
     if (T.fase === "lobby" && !tafelRegels(T.raid).magMee(metGrootboek(data, boek ?? {}))) throw new Nee("Zover ben je nog niet: deze raid is nog dicht voor jou.");
     erbij(T, pid, data.ch.naam);
+    terug(T, pid);
     ws.serializeAttachment({ pid });
     await this.ctx.storage.put(`speler:${pid}`, { id: c.id, data });
     await this.bewaar();
@@ -128,7 +154,7 @@ export class Raid extends DurableObject {
     }
     // terug in een lopend gevecht: alles vanaf het begin
     this.stuur(ws, { type: "start", tafel: openbaar(T), opzet: T.opzet, bron: T.bron, ik: T.ids[pid] ?? null });
-    this.stuur(ws, { type: "acties", vanaf: 0, acties: T.log, tafel: openbaar(T) });
+    this.stuur(ws, { type: "acties", vanaf: 0, acties: T.log, tafel: openbaar(T, this.gevecht()) });
     if (T.fase === "klaar") this.stuur(ws, { type: "klaar", winnaar: T.uitkomst?.winnaar ?? null, opgegeven: T.uitkomst?.opgegeven });
   }
 
@@ -154,7 +180,7 @@ export class Raid extends DurableObject {
   // nieuwe acties naar iedereen, de klok opnieuw, en aan het eind de beloning
   async verder(vanaf) {
     const T = this.T;
-    this.iedereen({ type: "acties", vanaf, acties: T.log.slice(vanaf), tafel: openbaar(T) });
+    this.iedereen({ type: "acties", vanaf, acties: T.log.slice(vanaf), tafel: openbaar(T, this.gevecht()) });
     if (T.fase === "klaar") return this.einde();
     await this.ctx.storage.setAlarm(T.tot);
   }

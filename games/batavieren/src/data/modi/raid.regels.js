@@ -27,7 +27,8 @@ export function raidOpzet(id, saves, seed) {
   saves.forEach((save, i) => {
     const sid = SPELER_IDS[i];
     bron[sid] = spelerBron(save);
-    strijders.push(maakStrijder({ id: sid, team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x: n - 1 - i + 1 }));
+    // ploeg: samen vechten (SAMEN in spel/strijd.js); een vlag, want de besturing is bij elke speler anders
+    strijders.push({ ...maakStrijder({ id: sid, team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x: n - 1 - i + 1 }), ploeg: true });
   });
   R.vijanden(n).forEach((V, i) => {
     const bid = i ? `b${i + 1}` : "b", grootte = V.grootte ?? 1;

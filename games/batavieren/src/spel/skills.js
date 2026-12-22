@@ -145,6 +145,9 @@ const XP_REGELS = [
   (e, c) => e.type === "pantserweg" && e.wie === c.ik && [["pantserdracht", 10]],
   (e, c) => e.type === "verdedig" && e.wie === c.ik && [["verdediging", 2]],
   (e, c) => e.type === "tegenaanval" && e.wie === c.ik && [["verdediging", 6]],
+  // samen: een bondgenoot dekken of overeind helpen
+  (e, c) => e.type === "dek" && e.wie === c.ik && [["verdediging", 4]],
+  (e, c) => e.type === "help" && e.wie === c.ik && [["charisma", 15]],
   // bewegen
   (e, c) => e.type === "lopen" && e.wie === c.ik && (e.ren ? [["uithouding", 6]] : [["behendigheid", 2]]),
   (e, c) => e.type === "rust" && e.wie === c.ik && [["uithouding", 4]],

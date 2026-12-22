@@ -12,7 +12,7 @@
 // plan.toon is dan iets anders dan wat hij echt doet.
 import { AANVALLEN, ZONES, heel } from "./regels.js";
 import { VAARDIGHEDEN } from "./vaardigheden.js";
-import { opties, afstand, vijanden, dichtste, gunst, zetPlanner } from "./strijd.js";
+import { opties, afstand, vijanden, dichtste, gunst, zetPlanner, samenspel } from "./strijd.js";
 
 // Gewichten per actie (× het standaardgewicht; 0 = nooit). vaardigheid: × alle vaardigheden.
 //   doelwit: "zwakste" (binnen bereik de zwakste, standaard) of "sterkste" (een beest op de grootste)
@@ -42,7 +42,8 @@ const gewicht = (B, a, n) => n * (B[a] ?? (VAARDIGHEDEN[a] ? B.vaardigheid ?? 1 
 export function kiesDoel(g, ik) {
   const binnen = vijanden(g, ik).filter((v) => afstand(ik, v) <= ik.W.bereik).sort((p, q) => p.hp - q.hp);
   if (brein(ik).doelwit === "sterkste") binnen.reverse();
-  return binnen[0] ?? dichtste(g, ik);
+  // in een ploeg: liefst wie een bondgenoot net raakte (samenspel)
+  return (ik.ploeg && binnen.find((v) => samenspel(g, ik, v))) || binnen[0] || dichtste(g, ik);
 }
 
 // Waar mikt hij op? Ligt een stuk pantser eraf, dan vaak daar (het hoofd het liefst). Anders om wat
@@ -62,7 +63,7 @@ export function kiesZone(g, ik, hij, R = g.rndAi) {
 // De actie voor deze beurt: wat hij vorige keer al aankondigde, als dat nog kan; anders opnieuw kiezen.
 export function kiesActie(g, id, R = g.rndAi) {
   const p = g.s[id].plan, hij = p && g.s[p.doel];
-  if (p && (!p.doel || (hij && hij.hp > 0)) && opties(g, id, p.doel, p.zone)[p.type]?.mag) return { type: p.type, ...(p.doel ? { doel: p.doel } : {}), ...(p.zone ? { zone: p.zone } : {}) };
+  if (p && p.type !== "help" && p.type !== "dek" && (!p.doel || (hij && hij.hp > 0)) && opties(g, id, p.doel, p.zone)[p.type]?.mag) return { type: p.type, ...(p.doel ? { doel: p.doel } : {}), ...(p.zone ? { zone: p.zone } : {}) };
   return kiesVers(g, id, R);
 }
 // Het voornemen voor de volgende beurt (strijd.js roept dit aan na zijn beurt).
@@ -80,11 +81,12 @@ const VOORNEMEN = {
   schop: "wil je wegtrappen", verdedig: "zet zijn schild schrap", rust: "hijgt en wil op adem komen", uitdagen: "kijkt naar het publiek",
   vooruit: "komt op je af", renvooruit: "neemt een aanloop", terug: "zoekt ruimte", renterug: "wil weg",
 };
-export function voornemenTekst(p, wie = "") {
+// opWie: de naam van zijn doelwit, als dat iemand anders is dan jij.
+export function voornemenTekst(p, wie = "", opWie = null) {
   if (!p) return null;
   const V = VAARDIGHEDEN[p.toon];
   const t = V ? `bereidt ${V.naam.toLowerCase()} voor` : VOORNEMEN[p.toon] ?? null;
-  return t && `${wie ? `${wie} ` : ""}${t}${p.zone && AANVALLEN[p.toon] ? ` (op je ${ZONES[p.zone].naam.toLowerCase()})` : ""}`;
+  return t && `${wie ? `${wie} ` : ""}${t}${opWie ? ` (op ${opWie})` : p.zone && AANVALLEN[p.toon] ? ` (op je ${ZONES[p.zone].naam.toLowerCase()})` : ""}`;
 }
 
 function kiesVers(g, id, R) {
@@ -92,6 +94,9 @@ function kiesVers(g, id, R) {
   if (!hij) return { type: "verdedig" };
   const o = opties(g, id, hij.id), Z = kiesZone(g, ik, hij, R);
   const doe = (type) => ({ type, doel: hij.id, ...(Z && (AANVALLEN[type] || VAARDIGHEDEN[type]) ? { zone: Z } : {}) });
+  // in een ploeg: wie neerligt overeind helpen, of voor een zwaargewonde gaan staan
+  if (o.help?.mag && R() < 0.75) return { type: "help", doel: o.help.doel };
+  if (o.dek?.mag && ik.hp > ik.maxHp * 0.5) { const v = g.s[o.dek.doel]; if (v.hp < v.maxHp * 0.4 && R() < 0.35) return { type: "dek", doel: v.id }; }
   // vaardigheden die nu kunnen, met hun eigen gewicht (een vaardigheid zonder doelwit of met een
   // groter bereik kan ook al van verder weg)
   const vaard = Object.entries(o).filter(([, x]) => x.vaardigheid && x.mag)

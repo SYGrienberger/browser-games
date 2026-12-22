@@ -11,9 +11,10 @@
 import { AANVALLEN, ZONES } from "../spel/regels.js";
 import { px, ICON, AMFORA } from "./pixel.js";
 import { toonToets } from "../kern/toetsen.js";
+import { doelRij } from "./ploeg.js";
 
 // de toetsen van het gevecht (schermen/gevecht.js: TOETSEN), klein op de knoppen (alleen te zien op een computer)
-const TOETS = { renterug: "Q", terug: "A", vooruit: "D", renvooruit: "E", snel: "1", normaal: "2", zwaar: "3", schop: "F", verdedig: "S", uitdagen: "W", rust: "R" };
+const TOETS = { renterug: "Q", terug: "A", vooruit: "D", renvooruit: "E", snel: "1", normaal: "2", zwaar: "3", schop: "F", verdedig: "S", uitdagen: "W", rust: "R", dek: "G", help: "H" };
 
 const LEEG = { R: "#4a2e28", r: "#2f1e1a", W: "#6a4a40" };
 const HALF = ICON.hart.map((r) => [...r].map((c, x) => (x >= 5 && "RrW".includes(c) ? { R: "E", r: "e", W: "E" }[c] : c)).join(""));
@@ -68,6 +69,11 @@ export function mikRij(kies, cls = "mik") {
 // ---------------------------------------------------------------- HUD + knoppen
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 export const OVERIG = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig", "VERDEDIG", "schild", `+10${px("bliksem", 0.8)} als niemand je raakt`], ["uitdagen", "UITDAGEN", "roep", px("duim", 0.8)], ["rust", "RUST", "rust", `+25${px("bliksem", 0.8)}`]];
+// Alleen als je met bondgenoten vecht (SAMEN in spel/strijd.js): [id, tekst, icoon]; de naam komt erachter.
+export const SAMENDOEN = [["help", "HELP", "hart"], ["dek", "DEK", "schild"]];
+// helpen staat er alleen als er iemand te helpen valt
+export const samenDoen = (o) => SAMENDOEN.filter(([id]) => o[id] && (id !== "help" || o.help.doel));
+export const samenTekst = (id, tekst, o) => (o?.naam ? `${tekst} ${o.naam.split(" ")[0].toUpperCase()}` : tekst);
 export const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
 // De vaardigheden in de opties van de motor, in volgorde: [[id, o], …]
 export const vaardigheden = (o) => Object.entries(o ?? {}).filter(([, x]) => x.vaardigheid);
@@ -126,16 +132,17 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
     if (TOETS[id]) { toonToets(b, TOETS[id]); b.title ||= `Toets ${TOETS[id]}`; }
     return b;
   }
-  const M = mikRij(kies);
+  const M = mikRij(kies), D = doelRij(kies);
   function vulLijsten() {
-    M.zet(opties.mik, opties.dekking);
-    L.aanval.replaceChildren(M.rij, ...Object.entries(AANVALLEN).map(([id, A]) =>
+    M.zet(opties.mik, opties.dekking); D.zet(opties.doelen);
+    L.aanval.replaceChildren(D.rij, M.rij, ...Object.entries(AANVALLEN).map(([id, A]) =>
       regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
       ...vaardigheden(opties).map(([id, o], i) => {
         const b = regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o);
         b.classList.add("vaardig"); b.title = `${o.uitleg ?? ""} (toets ${4 + i})`; if (i < 6) toonToets(b, String(4 + i)); return b;
       }));
-    L.overig.replaceChildren(...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
+    L.overig.replaceChildren(...samenDoen(opties).map(([id, naam, icoon]) => { const b = regel(id, samenTekst(id, naam, opties[id]), px(icoon, 1.1), id === "help" ? "staat weer op" : "vangt zijn klap", opties[id]); b.classList.add("vaardig"); return b; }),
+      ...OVERIG.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }
 
   // het getal (44/60) met een korte flits als het verandert: rood omlaag, groen omhoog
@@ -184,6 +191,8 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       if (o) vulLijsten();
       for (const k of ["terug", "vooruit", "renterug", "renvooruit"]) K[k].disabled = !aan || !o?.[k]?.mag;
       K.aanval.disabled = K.overig.disabled = !aan;
+      // er ligt iemand neer die je kunt helpen: laat zien waar dat zit
+      K.overig.classList.toggle("roept", !!aan && !!o?.help?.mag);
     },
     sluit: () => toon(null),
     // na afloop: de besturing weg (de knoppen van de uitslag staan in het uitslagpaneel op het podium)

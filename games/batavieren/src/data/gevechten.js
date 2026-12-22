@@ -70,6 +70,7 @@ export function bouwOpzet(save, gebiedId, n, seed) {
     const id = i ? `b${i + 1}` : "b", grootte = V.grootte ?? 1; bron[id] = V;
     strijders.push(tegenStrijder(V, { id, x: Math.min(vak.b + i, baan - grootte - (grootte > 1 ? 1 : 0)) }));
   });
+  if (nB) for (const x of strijders) if (x.team === "a") x.ploeg = true;      // samen vechten (SAMEN in spel/strijd.js)
   return { opzet: { baan, strijders, ...(seed != null ? { seed } : {}) }, bron, T, ploeg, aan };
 }
 

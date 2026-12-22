@@ -5,7 +5,8 @@
 // Het scherm volgt de motor (spel/strijd.js): elke strijder heeft een id (g.s[id]) en een figuur
 // (F[id]); wie aan de beurt is, kiest via de knoppen (besturing "speler") of de AI (spel/ai.js).
 // Animaties werken per gebeurtenis met wie en doel, dus ook voor meer strijders per team. Jij bent
-// "a"; staan er meer vijanden, dan kies je je doelwit door erop te tikken (of met Tab).
+// "a"; staan er meer vijanden, dan kies je je doelwit: tik op hem, op zijn portret in de beurtvolgorde
+// of op zijn knop bij de aanvallen, of druk op Tab. Tik op een bondgenoot om hem te dekken (ui/ploeg.js).
 import { el, esc, wait, tween, ease, rnd, app } from "../kern/dom.js";
 import { registreer, hier, ga, bijVertrek } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
@@ -18,7 +19,7 @@ import { BAAN, AANVALLEN, ZONES } from "../spel/regels.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { bouwOpzet, uitkomstVan, geefOp } from "../data/gevechten.js";
 import { scheidsrechter } from "../kern/scheidsrechter.js";
-import { maakGevecht, doe, opties, aanZet, vijanden, doelVan, richting } from "../spel/strijd.js";
+import { maakGevecht, doe, opties, aanZet, vijanden, doelVan, richting, afstand, samenspel } from "../spel/strijd.js";
 import { kiesActie, voornemenTekst } from "../spel/ai.js";
 import { heelAan } from "../spel/winkel.js";
 import { neemOver } from "../kern/handel.js";
@@ -28,6 +29,8 @@ import { modusVan } from "../data/modi/index.js";
 import { maakHud, vaardigheden } from "../ui/hud.js";
 import { maakPult, samen } from "../ui/pult.js";
 import * as S from "../kern/geluid.js";
+import { maakPloeg, maakKreten } from "../ui/ploeg.js";
+import { KRETEN } from "../data/raids.js";
 import { metToets } from "../kern/toetsen.js";
 import { uitslagpaneel } from "../ui/onderdelen.js";
 
@@ -39,7 +42,7 @@ const ROEP = ["Kom maar op!", "Voor de Bataven!", "Is dat alles, Romein?", "Hoor
 const AUW = 20;
 let vorigeAuw = 0;
 const auw = () => { let i; do i = 1 + rnd(AUW); while (i === vorigeAuw); vorigeAuw = i; return `auw/${i}`; };
-const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust" };
+const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", g: "dek", h: "help" };
 
 // vooraf (alleen bij een raid): { opzet, bron, ik, verbinding } van de raid-server. Dan komen alle
 // zetten (ook die van jezelf en de computer) in volgorde over de verbinding binnen.
@@ -111,7 +114,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   };
   const figs = Object.values(F);
   // je doelwit: wie je aanvalt of schopt (standaard de dichtstbijzijnde vijand)
-  let doel = doelVan(g, ik)?.id;
+  // (gekozen: je koos hem zelf, dan blijft hij het tot hij neergaat; vriend: wie je wilt dekken of helpen)
+  let doel = doelVan(g, ik)?.id, gekozen = false, vriend = null, beurtVan = g.beurt;
   const pijl = el("div", { className: "doelpijl", textContent: "▼" });
   wereld.append(pijl);
   // wat een tegenstander van plan is (spel/ai.js: plan), boven zijn hoofd als jij aan de beurt bent
@@ -121,27 +125,36 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const cam = { s: 640 / BREED_W, x: BREED_W / 2 };
   // de camera houdt alle strijders in beeld en zoomt in als ze dichtbij staan. Staand op een
   // telefoon is het beeld smaller (zicht() < 640): dan zie je ze groter (en staan ze aan het begin
-  // net niet helemaal in beeld).
+  // net niet helemaal in beeld). Met een groep wil je iedereen zien: dan mag hij verder uit, en
+  // wordt de achtergrond groter zodat er boven geen gat valt.
+  const groep = figs.length > 2;
+  let kreten = null;                                  // de kreten in een raid (verderop)
+  let bgMaal = 1;
   function camera() {
-    const Z = zicht(), sMin = 640 / BREED_W,   // nooit verder uit dan de achtergrond hoog is
-    xs = Object.values(F).map((f) => Math.max(0, Math.min(BREED_W, f.x))), xa = Math.min(...xs), xb = Math.max(...xs);
+    const Z = zicht(), maal = groep ? 640 / Z : 1, sMin = 640 / BREED_W / maal;   // nooit verder uit dan de achtergrond hoog is
+    if (maal !== bgMaal) { bgMaal = maal; const b = BREED_W * maal; Object.assign(bg.style, { left: `${(BREED_W - b) / 2}px`, top: `${GROND - GROND * k * maal}px`, width: `${b}px`, height: `${360 * k * maal}px` }); }
+    const xs = Object.entries(F).filter(([id]) => g.s[id].hp > 0 || g.s[id].team === ik.team).map(([, f]) => f).map((f) => Math.max(0, Math.min(BREED_W, f.x))), xa = Math.min(...xs), xb = Math.max(...xs);
     const doelS = Math.max(sMin, Math.min(Z < 640 ? 1.15 : 1, (Z - 80) / (Math.abs(xb - xa) + 230)));
     cam.s += (doelS - cam.s) * 0.06;
     const half = Z / 2 / cam.s;
     cam.x += (Math.max(half, Math.min(BREED_W - half, (xa + xb) / 2)) - cam.x) * 0.08;
-    const x = Math.max(half, Math.min(BREED_W - half, cam.x));
-    wereld.style.transform = `translate(${Z / 2 - x * cam.s}px, ${GROND - GROND * cam.s}px) scale(${cam.s})`;
+    const x_ = Math.max(half, Math.min(BREED_W - half, cam.x));
+    wereld.style.transform = `translate(${Z / 2 - x_ * cam.s}px, ${GROND - GROND * cam.s}px) scale(${cam.s})`;
+    ploeg_?.frame(cam.s, Z < 640 ? 60 : 104);
+    kreten?.frame(x_ - half, x_ + half);
     // de pijl boven je doelwit (alleen als er iets te kiezen is)
     const d = F[doel], toon = !!d && vijanden(g, ik).length > 1;
     pijl.style.display = toon ? "" : "none";
-    if (toon) { pijl.style.left = `${d.x - 6}px`; pijl.style.top = `${GROND - 250}px`; }
+    if (toon) { pijl.style.left = `${d.x - 6}px`; pijl.style.top = `${ploeg_.boven(doel) - 15}px`; }
     for (const [id, v] of Object.entries(voornemens)) {
       // alleen wat je moet zien aankomen: een zware klap, een trap of een vaardigheid
       const x = g.s[id], dreigt = ["zwaar", "schop"].includes(x.plan?.toon) || !!VAARDIGHEDEN[x.plan?.toon];
-      const t = toonPlannen && x.hp > 0 && dreigt ? voornemenTekst(x.plan) : null;
+      const t = toonPlannen && x.hp > 0 && dreigt ? voornemenTekst(x.plan, "", x.plan.doel && x.plan.doel !== IK ? g.s[x.plan.doel]?.naam : null) : null;
       v.style.display = t ? "" : "none"; if (!t) continue;
       if (v.textContent !== t) { v.textContent = t; v.classList.add("dreig"); }
-      v.style.left = `${F[id].x}px`; v.style.top = `${GROND - (x.grootte > 1 ? 300 : 222) - (toon && id === doel ? 30 : 0)}px`;
+      // in beeld houden, ook aan de rand
+      const w = v.offsetWidth / 2 + 6;
+      v.style.left = `${Math.max(x_ - half + w, Math.min(x_ + half - w, F[id].x))}px`; v.style.top = `${ploeg_ ? ploeg_.boven(id) - 24 - (id === doel ? 12 : 0) : GROND - (x.grootte > 1 ? 300 : 222)}px`;
     }
   }
   startLoop(() => figs, camera);
@@ -154,19 +167,33 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   // staand op een telefoon staat alles onder het beeld (ui/pult.js); CSS laat de juiste zien
   // waar je op mikt (spel/regels.js: ZONES); de rij bovenin de aanvallen zet hem (kies({ mik }))
   let mik = "romp";
-  const kies = (a) => { if (a?.mik) { mik = a.mik; if (wachten) knoppen(true); return; } wachten?.(a); };
-  const H = samen(maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies, knoplaag: balk }), maakPult(scherm, { thema: G.thema, publiekNaam: G.publiek, kies }));
+  const kies = (a) => { if (a?.doel) return kiesDoel(a.doel); if (a?.mik) { mik = a.mik; if (wachten) knoppen(true); return; } wachten?.(a); };
+  const H = samen(maakHud(stage, { thema: G.thema, publiekNaam: G.publiek, kies, knoplaag: balk }), maakPult(scherm, { thema: G.thema, publiekNaam: G.publiek, kies, groep: Object.keys(g.s).length > 2 }));
   const ticker = el("div", { className: "ticker" }), banner = el("div", { className: "banner" }), groot = el("div", { className: "groot" });
   const overslaan = metToets(el("button", { className: "overslaan", textContent: "Overslaan ⏭", onclick: () => V.slaOver() }), "o");
   stage.append(ticker, banner, groot);
   // de HUD toont jou (a) en je doelwit (b)
   let portretVan = null;
+  // meer dan twee strijders: levensbalken boven de hoofden, de beurtvolgorde en de ring (ui/ploeg.js)
+  const ploeg_ = Object.keys(g.s).length > 2 ? maakPloeg(stage, wereld, { g, F, ikId: IK, kies: (id) => kiesDoel(id) }) : null;
   const hudBij = () => {
-    if (!g.s[doel] || g.s[doel].hp <= 0) doel = doelVan(g, ik)?.id ?? doel;
+    if (!g.s[doel] || g.s[doel].hp <= 0) { doel = doelVan(g, ik)?.id ?? doel; gekozen = false; }
+    ploeg_?.bij({ aan: beurtVan, doel });
     if (portretVan !== doel) { portretVan = doel; for (const c of H.portretten("b")) portret(c, F[doel].look, -28); }
     H.bij({ a: ik, b: g.s[doel], publiek: g.publiek });
   };
   for (const c of H.portretten("a")) portret(c, F[IK].look, 28);
+  // de regel onderin: wie er aan zet is. In een raid telt de klok van de server mee, en lig je neer, dan staat dat erbij.
+  let bannerTekst = "";
+  function zetBanner(t) { bannerTekst = t; tikBanner(); }
+  function tikBanner() {
+    const s = bannerTekst && vooraf ? vooraf.verbinding.rest?.() : null;
+    const neer = bannerTekst && ik.hp <= 0 && !g.klaar ? (ik.geholpen ? " · JIJ LIGT UIT" : " · JIJ LIGT NEER, EEN BONDGENOOT KAN JE HELPEN") : "";
+    const t = `${bannerTekst}${s != null ? ` · ${s}` : ""}${neer}`;
+    if (banner.textContent !== t) banner.textContent = t;
+    banner.classList.toggle("haast", s != null && s <= 8 && !!wachten);
+  }
+  if (vooraf) { const k = setInterval(tikBanner, 250); bijVertrek(() => clearInterval(k)); }
   let tickerT;
   const roep = (tekst) => { ticker.textContent = tekst; ticker.classList.add("aan"); clearTimeout(tickerT); tickerT = setTimeout(() => ticker.classList.remove("aan"), 1800); };
   const fx = (x, y, tekst, kleur) => { const e = el("div", { className: `fx ${kleur}`, textContent: tekst }); e.style.left = `${x}px`; e.style.top = `${y}px`; wereld.append(e); setTimeout(() => e.remove(), 950); };
@@ -192,23 +219,65 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
 
   // knoppen en toetsen
   app().replaceChildren(wrap);
-  const knoppen = (aan) => H.knoppen(aan, { ...opties(g, IK, doel, mik), mik });
+  const nuOpties = () => {
+    const o = { ...opties(g, IK, doel, mik, vriend), mik };
+    if (ploeg_) o.doelen = vijanden(g, ik).map((x) => ({ id: x.id, naam: x.naam, hp: x.hp, maxHp: x.maxHp, afstand: afstand(ik, x), ver: afstand(ik, x) > ik.W.bereik, samen: samenspel(g, ik, x), aan: x.id === doel }));
+    return o;
+  };
+  const knoppen = (aan) => H.knoppen(aan, nuOpties());
+  // wie je zet raakt: je doelwit, of bij dekken en helpen een bondgenoot
+  const doelBij = (a) => opties(g, IK, doel, null, vriend)[a]?.doel ?? doel;
   const zoneBij = (a) => (AANVALLEN[a] || VAARDIGHEDEN[a] ? { zone: mik } : {});
-  // een ander doelwit: tikken op een vijand, of Tab
-  const kiesDoel = (id) => { if (!wachten || g.s[id]?.team === ik.team || !(g.s[id]?.hp > 0)) return; doel = id; hudBij(); knoppen(true); };
-  for (const [id, f] of Object.entries(F)) f.canvas.addEventListener("pointerdown", () => kiesDoel(id));
+  // een ander doelwit: tikken op een vijand (ook als je nog niet aan de beurt bent), of Tab. Een
+  // bondgenoot aantikken = die dek of help je.
+  function kiesDoel(id) {
+    const x = g.s[id]; if (!x || g.klaar || id === IK) return;
+    if (x.team === ik.team) { vriend = id; roep(x.hp > 0 ? `Wie je dekt: ${x.naam}` : `Wie je helpt: ${x.naam}`); }
+    else if (x.hp > 0) { doel = id; gekozen = true; }
+    hudBij(); if (wachten) knoppen(true);
+  }
+  // tikken in het beeld: de strijder die er het dichtst bij staat (de figuren zelf overlappen elkaar)
+  if (ploeg_) stage.addEventListener("pointerdown", (e) => {
+    if (stage.classList.contains("verborgen") || e.target.closest("button, .lijst, .zij, .pub, .verloop, .kreten, .pauze")) return;
+    const r = wereld.getBoundingClientRect(), k = r.width / BREED_W, px_ = (e.clientX - r.left) / k, py = (e.clientY - r.top) / k;
+    if (py < GROND - 290 || py > GROND + 25) return;
+    const raak = Object.keys(F).filter((id) => id !== IK && (g.s[id].hp > 0 || g.s[id].team === ik.team))
+      .map((id) => ({ id, d: Math.abs(F[id].x - px_) / (g.s[id].grootte > 1 ? 2.4 : 1) })).filter((x) => x.d < 46).sort((p, q) => p.d - q.d)[0];
+    if (raak) { S.speel("klik", { vol: 0.35 }); kiesDoel(raak.id); }
+  });
+  // kreten naar de andere spelers, en wat er verder over de verbinding komt (kern/raid.js)
+  if (vooraf) {
+    const duel = !ploeg_, V_ = vooraf.verbinding;
+    const lijst = KRETEN.map((k, i) => ({ ...k, i })).filter((k) => (duel ? k.duel : !k.alleenDuel));
+    kreten = maakKreten(stage, wereld, { F, kreten: lijst, stuur: (i, d) => V_.roep(i, d), doel: () => g.s[doel], boven: (id) => ploeg_?.boven(id) ?? GROND - 215 });
+    let weg_ = [];
+    V_.bij = (m) => {
+      if (!actief()) return;
+      if (m.type === "roep") { kreten.toon(m.wie, m.i, g.s[m.doel]?.naam); if (m.doel) ploeg_?.wijs(m.doel); if (m.wie !== IK) S.speel("klik", { vol: 0.6 }); }
+      if (m.type === "verbinding") roep("Verbinding kwijt, even opnieuw proberen…");
+      if (m.type === "fout" && m.einde) roep(m.tekst);
+      if (m.tafel?.weg) {
+        for (const id of m.tafel.weg) if (!weg_.includes(id) && id !== IK) roep(`${g.s[id].naam} is weg: de computer vecht voor hem verder`);
+        weg_ = m.tafel.weg;
+      }
+    };
+  }
   const opToets = (e) => {
+    if (e.key.toLowerCase() === "c" && kreten) return kreten.wissel();
     if (e.key.toLowerCase() === "z" && wachten) { const z = Object.keys(ZONES); kies({ mik: z[(z.indexOf(mik) + 1) % z.length] }); return; }
-    if (e.key === "Tab" && wachten) { const v = vijanden(g, ik); if (v.length > 1) { e.preventDefault(); kiesDoel(v[(v.findIndex((x) => x.id === doel) + 1) % v.length].id); } return; }
+    if (e.key === "Tab" && !g.klaar) { const v = vijanden(g, ik); if (v.length > 1) { e.preventDefault(); kiesDoel(v[(v.findIndex((x) => x.id === doel) + 1) % v.length].id); } return; }
     // 4, 5, 6 …: je vaardigheden, in de volgorde van de knoppen
-    const o = opties(g, IK, doel), v = /^[4-9]$/.test(e.key) ? vaardigheden(o)[+e.key - 4]?.[0] : null;
+    const o = opties(g, IK, doel, null, vriend), v = /^[4-9]$/.test(e.key) ? vaardigheden(o)[+e.key - 4]?.[0] : null;
     // de pijltjes in de richting van het scherm (sta je rechts, dan is links vooruit)
     const pijl_ = ik.team === "b" && { arrowleft: "vooruit", arrowright: "terug" }[e.key.toLowerCase()];
     const a = v ?? (pijl_ || TOETSEN[e.key.toLowerCase()]); if (a && wachten && o[a]?.mag) { e.preventDefault(); wachten(a); }
   };
   addEventListener("keydown", opToets);
   bijVertrek(() => removeEventListener("keydown", opToets));
-  const kiesSpeler = () => new Promise((res) => { knoppen(true); wachten = (a) => { wachten = null; knoppen(false); res(a); }; });
+  const kiesSpeler = () => new Promise((res) => {
+    // koos je zelf niemand, dan is je doelwit wie het dichtst bij staat
+    if (!gekozen) { doel = doelVan(g, ik)?.id ?? doel; hudBij(); }
+    knoppen(true); wachten = (a) => { wachten = null; knoppen(false); res(a); }; });
 
   // ---- het verloop (alleen op de computer): wat er precies gebeurde, in woorden. Klik = in- of uitklappen.
   const verloop = isApp ? null : el("div", { className: "verloop" + (localStorage.getItem("batavieren-verloop") === "dicht" ? " dicht" : ""), title: "Wat er gebeurde (klik om in of uit te klappen)" },
@@ -221,13 +290,16 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   function regelVan(e) {
     const A = naamVan(e.wie), B = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
     switch (e.type) {
-      case "aanval": return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${B}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${B}${e.focus ? ` · woede ${e.focus}` : ""}`;
+      case "aanval": return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${B}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.samen ? " · samenspel" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${B}${e.focus ? ` · woede ${e.focus}` : ""}`;
       case "schop": return e.raak ? `${A} schopt ${B}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis${e.focus ? ` · woede ${e.focus}` : ""}`;
       case "tegenaanval": return `<b>${A} slaat terug!</b>`;
       case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;
       case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
       case "verdedig": return `${A} verdedigt`;
       case "rust": return `${A} rust: +${e.erbij} uithouding`;
+      case "dek": return `${A} dekt ${B}`;
+      case "opgevangen": return `<b>${A} vangt de klap voor ${B} op!</b>`;
+      case "help": return `<b>${A} helpt ${B} overeind</b>`;
       case "uitdagen": return `${A} zweept het publiek op`;
       case "herstel": return e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
       case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
@@ -278,10 +350,14 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       else if (e.type === "moe") { const f = F[e.wie]; fx(f.x, GROND - 190, `-${e.schade} ⚡`, "grijs"); await naarPose(f, "uitpuffen", 200); await naarPose(f, rustPose(e.wie), 200); }
       else if (e.type === "pantserweg") await pantserWeg(e);
       else if (e.type === "tegenaanval") { const f = F[e.wie]; fx(f.x, GROND - 230, "TEGENAANVAL!", "geel"); vonken(f.x, GROND - 120, ["#fff", "#ffd84a"], 8, 0.6); S.speel("blok", { vol: 0.7, toon: 1.3 }); await wait(200); }
+      else if (e.type === "dek") { const f = F[e.wie]; S.speel("blok", { vol: 0.5, toon: 1.2 }); await naarPose(f, "verdedig", 240); fx(f.x, GROND - 175, `DEKT ${g.s[e.doel].naam.toUpperCase()}`, "geel"); vonken(F[e.doel].x, GROND - 110, ["#bfe8ff", "#fff"], 8, 0.6); await wait(250); }
+      else if (e.type === "opgevangen") await opgevangen(e);
+      else if (e.type === "help") await help(e);
       else if (e.type === "zwak" || e.type === "mank") { const f = F[e.wie]; fx(f.x, GROND - 205, e.type === "zwak" ? "ZWAK!" : "MANK!", "grijs"); await wait(200); }
       else if (e.type === "verdoofd") { const f = F[e.wie]; fx(f.x, GROND - 215, "VERDOOFD!", "geel"); sterretjes(f); await wait(250); }
       else if (e.type === "suf") { const f = F[e.wie]; sterretjes(f); fx(f.x, GROND - 190, "SLAAT EEN BEURT OVER", "grijs"); await tween(700, (t) => { f.pose = blendPose(POSES.staan, POSES.uitpuffen, Math.sin(t * Math.PI)); f.dy = 0; }); await naarPose(f, rustPose(e.wie), 200); }
       hudBij();
+      if (e.type === "aanval") for (const [f, x] of terugNa.splice(0)) { const van = f.x; await tween(200, (t) => { f.x = van + (x - van) * ease(t); }); }
     }
   }
   function publiekGeluid(e) {
@@ -314,6 +390,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       fx(d.x, GROND - 185, `-${e.schade}`, e.crit || vol ? "geel" : "rood");
       if (e.crit) fx(d.x, GROND - 215, "KRITIEK!", "geel");
       if (e.combo) fx(f.x, GROND - 230, "COMBO!", "geel");
+      if (e.samen) fx(f.x, GROND - (e.combo ? 250 : 230), "SAMENSPEL!", "groen");
       if (vol) fx(d.x, GROND - (e.crit ? 240 : 215), "VOLTREFFER!", "geel");
       else if (e.open && !e.crit) fx(d.x, GROND - 215, "IN DE OPENING!", "geel");
       if (schampt) fx(d.x, GROND - 205, "SCHAMPT", "grijs");
@@ -364,6 +441,32 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     } else { fx(d.x, GROND - 185, "ONTWIJKT", "grijs"); if (e.focus) fx(f.x, GROND - 205, `WOEDE ${e.focus}`, "geel"); }
     hudBij();
     await Promise.all([naarPose(f, rustPose(e.wie), 300), g.s[e.doel].hp > 0 ? naarPose(d, rustPose(e.doel), 300) : null]);
+  }
+  // een bondgenoot vangt de klap op: hij springt ervoor (na de klap staat hij weer op zijn plek)
+  async function opgevangen(e) {
+    const f = F[e.wie], d = F[e.doel], x0 = f.x, naar = d.x + richting(g.s[e.wie]) * 26;
+    fx(f.x, GROND - 230, "OPGEVANGEN!", "geel");
+    f.canvas.style.zIndex = 3; d.canvas.style.zIndex = 1;
+    await tween(200, (t) => { f.x = x0 + (naar - x0) * ease(t); f.dy = Math.sin(t * Math.PI) * 0.12; });
+    f.dy = 0;
+    terugNa.push([f, x0]);
+  }
+  const terugNa = [];
+  // overeind: wie neerlag, staat weer op naast wie hem helpt
+  async function help(e) {
+    const f = F[e.wie], d = F[e.doel];
+    await naarPose(f, "borst", 220);
+    S.speel(echt ? "juich" : "ritsel", { vol: 0.9 });
+    vonken(d.x, GROND - 20, ["#7ee07a", "#fff", "#ffd84a"], 18, 1.1);
+    d.adem = true; d.pose = structuredClone(POSES.uitpuffen);
+    const x0 = d.x, naar = plek(e.doel, e.naar);
+    await tween(700, (t) => { d.val = 1 - ease(t); d.x = x0 + (naar - x0) * ease(t); });
+    d.val = 0; d.x = naar;
+    fx(d.x, GROND - 195, `+${e.hp} ♥`, "groen"); fx(d.x, GROND - 225, "STAAT WEER OP!", "geel");
+    if (e.doel === IK) tril([40, 40, 80]);
+    const mijn = plek(e.wie); if (Math.abs(mijn - f.x) > 4) await loop_(f, mijn, 260);
+    f.x = mijn;
+    await Promise.all([naarPose(f, rustPose(e.wie), 240), naarPose(d, rustPose(e.doel), 300)]);
   }
   // een baas verandert: grote tekst, en hij laat zien wie hij is
   async function fase(e) {
@@ -467,7 +570,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
       for (const r of T.intro ?? []) await V.zeg(r);
       await binnen; for (const id of Object.keys(F)) F[id].x = plek(id);
       ctx.toon();
-      await ctx.aankondiging(T.baas ? (G.baasTitel ?? "DE BAAS") : "VECHT!", `${esc(T.naam)} · ${esc(T.titel)}`, 1400, 20, T.baas ? "16px" : "");
+      await ctx.aankondiging(T.baas ? (G.baasTitel ?? "DE BAAS") : "VECHT!", tegenIds.length > 1 ? tegenIds.map((id) => esc(g.s[id].naam)).join(" · ") : `${esc(T.naam)} · ${esc(T.titel)}`, 1400, 20, T.baas ? "16px" : "");
     },
     // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]
     // (ui/onderdelen.js: uitslagpaneel; staand staan de knoppen in het pult)
@@ -492,23 +595,23 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const KIEZERS = {
     async speler(x) {
       if (vooraf) return raidZet(x);
-      banner.textContent = x.verdoofd ? "JE BENT VERDOOFD" : "JOUW BEURT";
+      zetBanner(x.verdoofd ? "JE BENT VERDOOFD" : "JOUW BEURT");
       toonPlannen = true;
       const a = x.verdoofd ? (await wait(500), "rust") : await kiesSpeler();
       toonPlannen = false;
-      banner.textContent = "";
-      return { type: a, doel, ...zoneBij(a) };
+      zetBanner("");
+      return { type: a, doel: doelBij(a), ...zoneBij(a) };
     },
     async ai(x) {
-      banner.textContent = `${x.naam.toUpperCase()} IS AAN ZET`;
+      zetBanner(`${x.naam.toUpperCase()} IS AAN ZET`);
       await wait(450);
       return kiesActie(g, x.id);
     },
     // een andere speler (of de computer) in een raid: de zet komt van de server
     async afstand(x) {
-      banner.textContent = `${x.naam.toUpperCase()} IS AAN ZET`;
+      zetBanner(`${x.naam.toUpperCase()} IS AAN ZET`);
       const a = await vooraf.verbinding.volgende();
-      banner.textContent = "";
+      zetBanner("");
       return a;
     },
   };
@@ -529,29 +632,32 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   // jouw zet in een raid: je kiest, de server zet hem in de log en stuurt hem terug. Is je tijd om,
   // dan stuurt de server zelf "verdedig" en stoppen we met wachten op de knoppen.
   async function raidZet(x) {
-    banner.textContent = x.verdoofd ? "JE BENT VERDOOFD" : "JOUW BEURT";
+    zetBanner(x.verdoofd ? "JE BENT VERDOOFD" : "JOUW BEURT");
     const komt = vooraf.verbinding.volgende();
     let binnen = false;
+    // wat de vijanden van plan lijken, weet alleen de server (die kiest voor ze)
+    for (const [id, p] of Object.entries(vooraf.verbinding.plannen ?? {})) if (g.s[id]) g.s[id].plan = p;
     komt.then(() => { binnen = true; wachten?.(null); });
     toonPlannen = true;
     const a = x.verdoofd ? (await wait(500), "rust") : await kiesSpeler();
     toonPlannen = false;
-    if (a && !binnen) vooraf.verbinding.zet({ type: a, doel, ...zoneBij(a) });
+    if (a && !binnen) vooraf.verbinding.zet({ type: a, doel: doelBij(a), ...zoneBij(a) });
     const zet_ = await komt;
-    banner.textContent = "";
+    zetBanner("");
     return zet_;
   }
   while (!g.klaar && actief()) {
+    beurtVan = g.beurt; hudBij();
     const x = aanZet(g), a = await (KIEZERS[x.besturing] ?? KIEZERS.ai)(x);
     if (!actief()) return;
     // je tegenstander in een tweegevecht gaf op: jij wint
     if (a?.opgegeven) { g.klaar = a.winnaar; roep(`${a.opgegeven} geeft op!`); break; }
     // in een raid moet de zet van de server bij wie er aan zet is horen (anders lopen we uit de pas)
-    if (vooraf && a.wie && a.wie !== x.id) { banner.textContent = "VERBINDING KWIJT"; return; }
+    if (vooraf && a.wie && a.wie !== x.id) { zetBanner("VERBINDING KWIJT"); return; }
     await speel(doe(g, a));
   }
   if (!actief()) return;
-  banner.textContent = "";
+  zetBanner("");
   const gewonnen = g.klaar === ik.team;
   // xp: uit wat er echt gebeurde (spel/skills.js); de server telt hetzelfde na
   const xp = xpVan(g.opzet, g.log, IK), op = geefXp(save, xp); bewaar();
