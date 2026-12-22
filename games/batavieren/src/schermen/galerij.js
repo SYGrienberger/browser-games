@@ -22,7 +22,7 @@ registreer("galerij", (welk) => {
   zet(ui.links, terugKnop(() => ga("titel")), titelbord(welk ? welk.toUpperCase() : "GALERIJ · ALLE ONDERDELEN"), geld(save));
   const plaatje = itemPlaatje(save);
   const h = {
-    save, stage, scherm, zones: ui, niks: () => {}, LANG: "Een heel lange naam die nergens past", rij: chips,
+    save, stage, scherm, zones: ui, niks: () => {}, vraag: new URLSearchParams(location.search), LANG: "Een heel lange naam die nergens past", rij: chips,
     doek: (id, maat) => plaatje(exemplaar(save, id), { maat, snel: 0 }),
   };
   const lijst = VOORBEELDEN.filter((v) => (welk ? v.naam === welk : !v.apart));

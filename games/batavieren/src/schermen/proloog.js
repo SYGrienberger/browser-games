@@ -9,7 +9,7 @@ import * as S from "../kern/geluid.js";
 
 registreer("proloog", async () => {
   const actief = hier();
-  const { wrap, stage, scherm, ui } = podium("/bg/bos2.webp");
+  const { wrap, stage, scherm, ui } = podium("/bg/bosrand.webp");
   S.sfeer("bos");
   const bg = stage.querySelector("img.bg");
   const lid = [el("div", { className: "ooglid boven" }), el("div", { className: "ooglid onder" })];

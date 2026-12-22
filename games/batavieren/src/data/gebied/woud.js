@@ -20,13 +20,14 @@ export default {
   thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD", baasNaam: "De baas van het woud",
   // het dorpje aan de rivier, een halve dag lopen van Noviomagus
   kamp: {
-    bg: "/bg/kamp1.webp", sfeer: "bos", x: 262,
+    bg: "/bg/dorpje.webp", sfeer: "bos", x: 345,
     naam: () => "HET DORPJE · AAN DE RIVIER", kop: "WELKOM IN HET DORPJE",
-    borden: { smid: [118, 176], training: [452, 196], kleermaker: [540, 150], restaurant: [345, 146] },
+    borden: { smid: [84, 146], training: [465, 140], kleermaker: [578, 128], restaurant: [263, 150] },
     // staand: welk stukje van het kamp de tegel van een plek toont (anders rond het bordje)
-    beeld: { training: [80, 200] },
+    beeld: { smid: [70, 180], training: [462, 185], kleermaker: [590, 170], restaurant: [263, 195] },
   },
-  bg: (n) => (n === 2 || n === 0 ? "/bg/bos2.webp" : "/bg/bos1.webp"),
+  // bij elk gevecht de plek waar het verhaal is: bosrand, stropersplek, kamp van de deserteur, rovershol
+  bg: (n) => `/bg/${["bosrand", "stroper", "deserteur", "rovershol"][n] ?? "bos1"}.webp`,
   ladder(save) { return verhaalLadder(this, save); },
   // het woud zegt de struiken wat als het "publiek" reageert
   publiekTekst: () => BOS.struiken[Math.floor(Math.random() * BOS.struiken.length)],

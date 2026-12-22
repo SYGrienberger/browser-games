@@ -107,4 +107,7 @@ html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h);
 .pult .knop small .px, .pult .knop small img { height: 11px; width: auto; }
 .puitslag { display: flex; flex-direction: column; gap: 10px; justify-content: center; flex: 1; }
 .puitslag .knop { min-height: 58px; justify-content: center; font-size: 11px; }
+.puitslag .knop > span, .pauzeknoppen .knop > span:has(.volkskant) { align-items: center; text-align: center; white-space: normal; }
+.puitslag .knop .volkskant { margin-top: 0; font-size: 1.15em; }
+.puitslag .volksmeter { width: 86%; margin: 0 auto 6px; font-size: 12px; }
 @media (max-width: 340px) { .pkruis { padding: 6px; gap: 5px 6px; } .paanval { gap: 1px; } .pbesturing { gap: 4px; } .pult .knop.rond > span { font-size: 6px; } .pult .poverig .knop.pil > span { font-size: 6.5px; } .pult .knop.rond small { font-size: 9px; } }

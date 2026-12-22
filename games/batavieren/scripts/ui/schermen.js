@@ -54,4 +54,5 @@ export const SCHERMEN = {
   groep: ["?demo&missie=rovers", "gevecht"],
   "groep-aanval": ["?demo&missie=draak", "gevecht", "klik:.kn.aanval"],
   uitslag: ["?demo&galerij=uitslagpaneel"],
+  keuze: ["?demo&galerij=uitslagpaneel&keuze"],
 };

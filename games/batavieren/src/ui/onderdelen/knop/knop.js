@@ -18,11 +18,12 @@ export function drukknop({ klas = "", titel = "", onclick = null, toets = null, 
 //   stapel: het icoon boven de naam (balken met veel knoppen). Een knop heeft altijd een naam in beeld; alleen
 //   het ✕ van een venster is een los icoon (zonder tekst wordt hij vierkant).
 // spiegel: het icoon omgedraaid (een pijl naar links wordt een pijl naar rechts)
+// sub: een regel eronder, tekst of een element (volkskant)
 // toets: een sneltoets ("k", "enter", "backspace"; meer mag: "enter 1"), zie kern/toetsen.js
 export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "", titel = "", sub = null, uit = false, aan = false, stapel = false, spiegel = false, toets = null } = {}) {
   return drukknop({ klas: klassen("knop", hoofd && "hoofd", aan && "on", ic && !tekst && "vierkant", stapel && "stapel", klas), titel: titel || tekst || "", onclick, uit, toets },
     ic ? icoon(ic, 2, { flip: spiegel }) : null,
-    tekst ? el("span", {}, tekst, sub ? el("small", { textContent: sub }) : null) : null);
+    tekst ? el("span", {}, tekst, sub ? el("small", {}, sub) : null) : null);
 }
 export const terugKnop = (onclick, titel = "Terug") => knop("Terug", onclick, { icoon: "terug", stapel: true, titel, klas: "terug", toets: "backspace" });
 

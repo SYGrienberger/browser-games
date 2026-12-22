@@ -1,10 +1,10 @@
 // ctx: wat een gebied (data/gebied/) of modus mag gebruiken voor zijn opening en uitslag. En je ervaring.
-import { ervaringregel } from "../../ui/onderdelen.js";
 import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
 import { figuur, naarPose, loop_ } from "../../kern/podium.js";
-import { uitslagpaneel, levelBalk } from "../../ui/onderdelen.js";
+import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant } from "../../ui/onderdelen.js";
 import { vakX } from "./opzet.js";
+import { meter, bijnaam } from "../../spel/keuzes.js";
 import * as S from "../../kern/geluid.js";
 
 export function maakVerhaal(B) {
@@ -30,14 +30,14 @@ export function maakVerhaal(B) {
       ctx.toon();
       await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
     },
-    // een vraag met knoppen [tekst, id]; geeft het gekozen id. (staand staan de knoppen in het pult)
+    // een vraag met de meter en knoppen [tekst, id, schuif?] (schuif: hoeveel de meter opschuift); geeft het gekozen id. (staand staan de knoppen in het pult)
     // Even wachten met luisteren: wie nog op de aanvalstoets ramt, kiest anders per ongeluk.
     kies(titel, opties) {
-      const vanaf = Date.now() + 700;
+      const vanaf = Date.now() + 700, balk = () => volksmeter({ stand: meter(save), naam: bijnaam(save), kansen: opties.map((o) => o[2]).filter(Boolean) });
       return new Promise((klaar) => {
-        const kn = opties.map(([tekst, id], i) => [tekst, () => { if (Date.now() < vanaf) return; P.weg(); B.H.uitslag([]); klaar(id); }, false, String(i + 1)]);
-        const P = uitslagpaneel(B.stage, { titel, knoppen: kn, vermijd: Object.values(B.F).map((f) => f.schaduw) });
-        B.H.uitslag(kn);
+        const kn = opties.map(([tekst, id, schuif], i) => [tekst, () => { if (Date.now() < vanaf) return; P.weg(); B.H.uitslag([]); klaar(id); }, false, String(i + 1), schuif ? () => volkskant(schuif) : null]);
+        const P = uitslagpaneel(B.stage, { titel, chips: balk(), knoppen: kn, vermijd: Object.values(B.F).map((f) => f.schaduw) });
+        B.H.uitslag(kn, balk());
       });
     },
     // klaar als de server de uitslag heeft en zijn stand is overgenomen (schermen/gevecht.js)
@@ -49,9 +49,9 @@ export function maakVerhaal(B) {
       // sneltoetsen: Enter voor de hoofdknop, K naar de kaart, H naar het kamp, de rest 1, 2, 3 …
       let nr = 0;
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
-      const kn = knoppen.filter(Boolean);
-      uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: B.xpBalkje, vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
-      B.H.uitslag(kn);
+      const kn = knoppen.filter(Boolean), balk = () => (this.schoof ? volksmeter({ ...this.schoof, naam: bijnaam(save) }) : null);
+      uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: [balk(), B.xpBalkje], vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
+      B.H.uitslag(kn, balk());
       if (B.xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
       B.xpBalkje = null;
     },
