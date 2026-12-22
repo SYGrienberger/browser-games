@@ -46,7 +46,8 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `inventaris.js`, `winkel.js`, `mods.js`, `handelingen.js` | Spullen (zie uitrusting.md) |
 | `skills.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
-| `figuur.js`, `modellen.js` | De 3D-pixelfiguren (three.js; bouw in `STIJL`) en andere lijven (de draak) |
+| `uiterlijk.js` | Alles wat een speler aan zijn uiterlijk kan kiezen (maker, dobbelsteen, ranglijst) |
+| `figuur.js`, `kapsels.js`, `gezicht.js`, `bouw.js`, `modellen.js` | De 3D-pixelfiguren (three.js; bouw in `STIJL`) en andere lijven (de draak) |
 | `pixel.js` | Hun materialen en renderer: vaste tinten, omtrek en binnenlijnen |
 | `aanvallen.js` | Hoe een aanval eruitziet: bewegingen (`SLAGEN`) per wapen, aanval en zone (`PER_WAPEN`) |
 | `raidbazen.js`, `baasaanvallen.js` | De vier raidbazen en hun zestien aanvallen; nog niet aangesloten (zie raidbazen.md) |

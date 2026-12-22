@@ -67,7 +67,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
       el("div", {}, el("b", { textContent: save.ch.naam }),
         el("div", { innerHTML: `<span class="goud">${save.goud}</span> sestertii · ${save.winst} gewonnen · ${save.verlies} verloren` }),
         el("small", { textContent: `Gebieden: ${gebieden}` }))),
-      venster ? null : rij("gezicht", "Uiterlijk aanpassen", "Naam, lichaam, haar en baard", () => ga("maker"))));
+      venster ? null : rij("gezicht", "Uiterlijk aanpassen", "Naam, lichaam, gezicht, haar en baard", () => ga("maker"))));
   }
 
   // ---- sneltoetsen: op een computer meteen in beeld

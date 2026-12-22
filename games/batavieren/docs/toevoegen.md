@@ -7,6 +7,8 @@ Elk recept eindigt met `node scripts/check.js`. Recepten met ⚖ veranderen de b
 | Wat | Recept |
 |---|---|
 | ⚖ **Wapen** | Waarden in `WAPENS` (`spel/regels.js`), model in `LAYERS.wapen` (`spel/figuur.js`), item in `ITEMS` (`data/items.js`, met `waar` en `tab`). Plaatje, getallen en winkel volgen vanzelf; aanvallen komen van zijn `cat` (eigen bewegingen: regel met zijn id in `PER_WAPEN`). |
+| **Kapsel of baard** | Regel in `HAAR` of `BAARD` (`spel/kapsels.js`). Lang haar met `hang()`, `lok()` of `over(rig)`: dan valt het over pantser en mantel. `helm` is wat onder een helm uitkomt. Pas later te kiezen: `slot: { open: (save) => …, tekst: "Versla Vulcanus" }` (zonder `tekst` blijft het verborgen). |
+| **Gezicht, lichaam of teken** | Regel achteraan een lijst in `spel/gezicht.js` of `spel/figuur.js` (`LENGTE`, `BUIK`, `SPIEREN`, `BENEN`). Een heel nieuwe keuze: ook een regel in `UITERLIJK` (`spel/uiterlijk.js`). |
 | **Aanvalsanimatie** | Beweging in `SLAGEN`, en in `PER_WAPEN` bij welk wapen en welke aanval (`spel/aanvallen.js`). Speren steken alleen, knotsen en bijlen slaan alleen. |
 | ⚖ **Pantser of kleding** | Zelfde rijtje met `PANTSER`. Een nieuw slot krijgt een laag in `LAYERS`, een plek in `ORDER`, een `geen-<slot>`-item en een tabblad in `TABS`. |
 | ⚖ **Schadesoort** (vuur, gif …) | Regel in `SOORTEN`, `weer` erbij in `PANTSER`, wapens of mods met `delen` ervan. |
