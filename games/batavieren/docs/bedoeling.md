@@ -4,7 +4,7 @@ Wat voor spel dit is, en waarom het zo werkt. Zonder code: lees dit eerst, ook a
 
 ## In één alinea
 
-Je bent een jonge Batavier die beroofd wakker wordt in het bos. Je **reist** over een kaart van plek naar plek, komt uitdagers tegen en beslist elke keer: **vechten of weglopen?** Je wonden neem je mee. Alleen in een kamp kun je genezen, dus elke reis is een afweging: ga ik door, of eerst terug? Wie zich voorbereidt wint; wie maar doorrent gaat dood.
+Je bent een Batavier die naakt en zonder geheugen wakker wordt in het bos. Je **reist** over een kaart van plek naar plek, komt uitdagers tegen en beslist elke keer: **vechten of weglopen?** Je wonden neem je mee. Alleen in een kamp kun je genezen, dus elke reis is een afweging: ga ik door, of eerst terug? Wie zich voorbereidt wint; wie maar doorrent gaat dood.
 
 ![De kaart van het woud](plaatjes/gebied.webp)
 
@@ -32,6 +32,15 @@ flowchart LR
 
 ![De ontmoeting: zijn getallen naast die van jou](plaatjes/ontmoeting.webp)
 
+## Wat je er op de lange termijn voor terugkrijgt
+
+- **Een eigen karakter.** Na de meeste verhaalgevechten beslis je wat er met de verliezer gebeurt. Dat schuift een meter tussen **Germaan** en **Romein** en geeft je een bijnaam. Er is geen goede of foute kant, en je kiest maar één keer.
+- **Een sterkere strijder.** Elk level geeft een punt dat je zelf verdeelt. Er zijn geen klassen.
+- **Beter materiaal.** Elk gebied heeft zijn eigen materiaal, passend bij je rang: hout en steen in het woud, koper en brons in de stad, ijzer pas als je soldaat wordt. Zo zie je aan iemand hoe ver hij is.
+- **Een clan.** Samen bouw je een dorp, praat je in de clanchat en vecht je een dag lang tegen een andere clan. Je vecht dan tegen hun **ghosts**: spelers zoals ze nu zijn, nagespeeld door de computer. Niemand hoeft tegelijk online te zijn.
+
+![Het kamp: hier bereid je je voor](plaatjes/kamp.webp)
+
 ## Waarom het zo werkt
 
 | Keuze | Waarom |
@@ -43,6 +52,7 @@ flowchart LR
 | Je ziet zijn stats vooraf | Verliezen moet voelen als je eigen keuze, niet als pech |
 | Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
 | Een drankje kost je beurt, daarna 4 beurten wachten | Het redt je één keer, maar je wint er geen gevecht mee dat je niet aankunt |
+| Je keuzes veranderen niet hoe het afloopt | Het verhaal blijft te maken en in te spreken, en je hoeft nooit bang te zijn dat je iets misliep |
 | Missies geven meer | Ze zijn moeilijker en liggen verder weg |
 | Raids, tweegevechten en clanoorlogen met vol leven | Samen spelen mag niet afhangen van hoe jouw reis net liep |
 
@@ -58,9 +68,11 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 |---|---|
 | Speelbaar | Gebied 1 (Het Woud) en 2 (Noviomagus) |
 | Op de kaart, nog dicht | Gebied 3 tot en met 10; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
-| Op de kaart van elk gebied | Vier verhaalgevechten, vrij spel, overleven en missies |
-| In elk kamp | Winkels, training, bed en drankjes, stropop, raids, je clan met clanoorlogen |
-| Nog niet | Het restaurant en de raidbazen ([groei](groei.md)) |
+| Verhaal per gebied | Drie uitdagers en een baas, met een keuze erna (niet na de baas van Noviomagus). Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
+| Verder op elke kaart | Vrij spel, overleven en een of twee missies |
+| In elk kamp | Winkels, training, bed en drankjes, stropop, kisten, vrienden en je clan |
+| Samen | Raids (vanaf je eerste overwinning in Noviomagus), tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
+| Nog niet | Het restaurant, de vier [raidbazen](raidbazen.md) van het verhaal, en de stemmen van een deel van gebied 2 |
 
 ## Verder lezen
 
@@ -68,3 +80,6 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 - Hoe een nieuwe speler het leert: [De tutorial](tutorial.md)
 - Het gevecht zelf: [Gevecht](gevecht.md)
 - Sterker worden: [Progressie](progressie.md) en [Uitrusting](uitrusting.md)
+- Het verhaal, en wat er in gebied 3 tot en met 10 komt: [VERHAAL.md](../VERHAAL.md)
+- Clans, chat en oorlogen: [Server](server.md#clans)
+- Zelf iets maken: [Toevoegen](toevoegen.md)

@@ -6,14 +6,14 @@
 
 | Gebied | Bestanden |
 |---|---|
-| 1 · Woud | `gebied/woud.js` (proloog en baas), `woud.regels.js` |
-| 2 · Noviomagus | `gebied/noviomagus.js` (de arena), `noviomagus.regels.js` |
+| 1 · Woud | `gebied/woud.js` (eerste gevecht en baas), `woud.regels.js`; de proloog zelf is `schermen/proloog.js` |
+| 2 · Noviomagus | `gebied/noviomagus.js` (de aankomst, de arena en de oproep van Varro), `noviomagus.regels.js` |
 | 3 en verder | nog alleen op de kaart: `later: true` in `data/kaart.js` |
 
 Gedeelde stukken (na-regels, vrij spel) staan in `gebied/gemeen.js`, wat er na een gevecht komt (verder, doodgaan) in `gebied/afloop.js`; beloningen in `gebied/beloning.js`.
 
 - **Achtergrond**: `gebied.bg(n)` geeft de plek van gevecht n (`public/bg/`, 1280×720, onderste derde leeg voor de vechters). In het woud: `bosrand` (ook de proloog), `stroper`, `deserteur`, `rovershol`; het kamp is `dorpje`.
-- **Kamp**: elk gebied heeft er een (`gebied.kamp`: achtergrond, bordjes, naam). `ga("kamp")` werkt alleen als je tocht in een kamp is; anders kom je op de kaart. Je vindt er rusten, de oefenpop (`modi/stropop`), training, winkels en raids. Vechten voor het verhaal doe je op pad. Staand staan winkels en training ook als tegels onder het beeld (`.plekken`).
+- **Kamp**: elk gebied heeft er een (`gebied.kamp`: achtergrond, bordjes, naam). `ga("kamp")` werkt alleen als je tocht in een kamp is; anders kom je op de kaart. Je vindt er rusten, de oefenpop (`modi/stropop`), training, winkels, kisten, raids, vrienden en je clan. Vechten voor het verhaal doe je op pad. Staand staan winkels en training ook als tegels onder het beeld (`.plekken`).
 - **Aankomst**: `aankomst(ctx)` in het gebied; `kamp.js` speelt hem één keer af (`save.gezien`).
 
 ## Je tocht
@@ -39,7 +39,7 @@ De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md]
 
 ## Spelmodi
 
-`ga("gevecht", gebied, n)` met een getal (arena), `"vrij"`, of `{ modus: "missie", id }` / `{ modus: "overleven" }`.
+`ga("gevecht", gebied, n)` met een getal (verhaal), `"vrij"`, of een modus: `{ modus: "missie", id }`, `{ modus: "overleven" }` … Op de kaart gaat daar altijd een `ga("ontmoeting", gebied, n)` aan vooraf.
 
 Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je leven), `titel`, `baan`, `intro`, `uitslag` en `opgeven`; het gevechtsscherm weet niets van missies. Regels (ook op de server) in `modi/<modus>.regels.js`, beeld in `modi/<modus>.js`.
 
@@ -48,4 +48,5 @@ Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je
 | Missies | `data/missies.js`: eenmalig, op een plek op de kaart |
 | Hinderlaag, stropop | `modi/hinderlaag`, `modi/stropop`: onderweg en in het kamp |
 | Overleven | `modi/golven.js` maakt de golven (puur, getest) |
-| Raids en tweegevechten | zie [server.md](server.md) |
+| Raids en tweegevechten | `data/raids.js`; zie [server.md](server.md#raids) |
+| Clanoorlog | `data/clanoorlog.js`, `modi/oorlog`; alleen met de server ([server.md](server.md#clanoorlog-en-ghosts)) |

@@ -84,6 +84,8 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
 | Knots, hamer | stomp | 2,2–2,8 | ijzer: gaat erdoor en slaat het in een paar klappen kapot; een wambuis vangt het op |
 | Bijl | snijden + stomp | 1,3 | schilden |
 
+De echte getallen per wapen staan in het [rapport](balans/rapport.md). Waar een wapen van gemaakt is, hoort bij het gebied: [de trap](uitrusting.md#de-trap-waar-spullen-van-gemaakt-zijn).
+
 Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt.
 
 ## Het publiek

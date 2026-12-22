@@ -7,7 +7,8 @@ src/
 ├─ kern/       wat elk scherm gebruikt (router, opslag, geluid, podium)
 ├─ spel/       regels en rekenwerk, zonder graphics: draait ook op de server
 ├─ data/       inhoud: gebieden, verhaal, items, tegenstanders, modi
-├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gebied, ontmoeting, gevecht, meer, ranglijst, vrienden, gesprek
+├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gebied, ontmoeting, gevecht,
+│              raid, clan, vrienden, gesprek, ranglijst, meer, galerij
 └─ ui/         bouwstenen voor schermen (zie ui.md)
 worker/        de server (zie server.md)
 scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js
@@ -28,12 +29,13 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
-| `baastoneel.js`, `baasdecor.js`, `baaseffecten.js` | Het toneel, de achtergronden en de effecten voor de raidbazen; nog niet aangesloten (zie raidbazen.md) |
+| `baastoneel.js`, `baasbeweging.js`, `baasdecor.js`, `baaseffecten.js` | Het toneel, de achtergronden en de effecten voor de raidbazen; nog niet aangesloten (zie raidbazen.md) |
 | `menu.js` | Menuknop ☰ op elk podium (geluid, stemmen, Meer, per scherm extra). Ook met Esc |
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
 | `toetsen.js` | Sneltoetsen (zie ui.md) |
 | `scheidsrechter.js`, `handel.js`, `raid.js`, `oproepen.js`, `vrienden.js`, `berichten.js`, `clan.js` | De kant van het spel van de server (zie server.md) |
 | `tocht.js`, `les.js` | Waar je verdergaat op je tocht (zie tocht.md); de tips voor een nieuwe speler (zie tutorial.md) |
+| `verhuizing.js` | Neemt je voortgang mee van het oude adres (`arena.grienberger.net`); draait als eerste |
 | `dom.js` | Kleine hulpjes (`el`, `tween`, …) |
 
 ## `src/spel/`: puur en voorspelbaar
@@ -50,13 +52,15 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `balans.js` | Het balansmodel (zie balans/) |
 | `naspel.js` | `speelNa(opzet, acties, { ai })`: speelt een gevecht precies na |
 | `inventaris.js`, `winkel.js`, `mods.js`, `buit.js`, `handelingen.js` | Spullen (zie uitrusting.md) |
+| `tocht.js`, `reizen.js`, `inschatting.js` | Je tocht: de stand, de handelingen (reizen, slapen, kopen), en hoe groot je kans is (zie tocht.md) |
 | `level.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
+| `raidtafel.js` | Het verloop van een raid of tweegevecht, zonder netwerk (zie server.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
 | `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). Per soort: `kleding`, `pantser`, `kapsels`, `baarden`, `gezicht`, `wapens`; op `bouw` (vormen, kleuren, stoffen), `texturen`, `vormen`, `passen` (om het lijf), `maten` (`STIJL` en keuzes), `lichaam` en `houding` (`POSES`) |
 | `clan.js`, `wapenschild.js` | Wat je clan je geeft in een gevecht, en de keuzes voor zijn schild |
 | `dorp.js`, `dorp/` | Het clandorp in 3D, een bestand per gebouw |
 | `modellen.js`, `modellen/` | Andere lijven, een bestand per monster |
-| `uiterlijk.js` | Alles wat een speler aan zijn uiterlijk kan kiezen (maker, dobbelsteen, ranglijst) |
+| `uiterlijk.js`, `kleuren.js` | Alles wat een speler aan zijn uiterlijk kan kiezen (maker, dobbelsteen, ranglijst) |
 | `pixel.js` | Hun materialen en renderer: vaste tinten, omtrek en binnenlijnen |
 | `aanvallen.js`, `aanvallen/` | Hoe een aanval eruitziet: bewegingen (`SLAGEN`) per wapen, aanval en zone (`PER_WAPEN`) |
 | `raidbazen.js`, `baasaanvallen.js` (elk een map met een bestand per baas) | De vier raidbazen en hun zestien aanvallen; nog niet aangesloten (zie raidbazen.md) |
@@ -69,10 +73,12 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 
 | Map | Stukken |
 |---|---|
-| `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
+| `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `lessen` (de tips), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
 | `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn) |
 | `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
-| `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `chat`, `oorlog`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
+| `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `chat`, `oorlog`, `kas`, `leden`, `logboek`, `instellen` (met `schildkeuze`), `zoeken`, `oprichten` |
+| `spelers/` | Andere spelers en praten: `rij`, `bord`, `look`, `praatvak`; voor ranglijst, vrienden en clan |
+| `vrienden/`, `raid/`, `kisten/` | `berichten`, `meldingen`, `toevoegen`; `meevragen`; `openen` |
 
 ## `src/data/`
 
@@ -82,8 +88,12 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | `kaart.js` | De wereldkaart: tien gebieden en de wegen ertussen |
 | `plaatsen.js` | De kaart binnen een gebied: plekken, wegen en wie waar vecht |
 | `hinderlaag.js`, `paden.js` | Wie je onderweg overvalt en hoe vaak; routes en afstanden |
-| `verhaal.js`, `stemmen.json` | Alle verteltekst en welke opnames er zijn |
+| `verhaal.js`, `keuzes.js`, `stemmen.json` | Alle verteltekst, de keuzes na een gevecht, en welke opnames er zijn |
+| `uitleg.js`, `lessen.js` | De uitleg in Meer; de tips van de tutorial |
 | `tegenstanders.js`, `monsters.js` | Wie je tegenkomt |
 | `items.js`, `items/`, `spullen.js`, `stoffen.js`, `kisten.js`, `geschiedenis.js`, `winkels.js` | Spullen, buit en winkels (zie uitrusting.md) |
-| `missies.js`, `raids.js`, `modi/` | Spelmodi (zie wereld.md) |
+| `missies.js`, `raids.js`, `vrijspel.js`, `modi/` | Spelmodi (zie wereld.md) |
+| `ervaring.js`, `moves.js` | Hoeveel xp een gevecht geeft; de movesets (zie progressie.md) |
+| `beloningen.js` | Wat een gevecht oplevert, in woorden (voor de ontmoeting) |
+| `clandorp.js`, `clanoorlog.js`, `nepclans.js` | De clans (zie server.md) |
 | `gevechten.js` | De regels van een gevecht voor spel én server (zie server.md) |

@@ -6,7 +6,6 @@ Geen klassen: je strijder heeft één **level**, elk level geeft een **punt**, e
 
 - `save.ervaring` is alle xp samen; `levelVan` (`spel/level.js`) maakt er een level van (1 tot 100). Van level L naar L + 1: `100 · L`.
 - Hoeveel een gevecht geeft, staat in `data/ervaring.js` (`xpUit`). Het spel en de server rekenen hetzelfde. Roep het aan **vóór** `verwerk()`. Het oefenveld van je clan doet er 1 tot 10% bij (`clanXp`), behalve bij een tweegevecht en de eerste keer een verhaalgevecht.
-- Een aanval in een clanoorlog telt als twee gewone gevechten in het verste gebied waar je bent.
 - Het level staat op de ranglijst, in het kamp en bij je strijder.
 
 ### Het tempo
@@ -29,7 +28,8 @@ In gebied 3 kost level 20 er maar 1,2: doorgaan loont dus altijd meer dan blijve
 | Overleven | 0,83 bij golf 1, oplopend tot 1,5 |
 | Raid | 3, daarna 2 |
 | Tweegevecht | 0,75 × hoeveel leven van de ander eraf is |
-| Hinderlaag | een deel van een gewoon gevecht (`data/ervaring.js`) |
+| Clanoorlog | 2 (in het verste gebied waar je bent) |
+| Hinderlaag | 0,6 (`HINDERLAAG.xp` in `data/hinderlaag.js`) |
 | Stropop | niets |
 | Verloren | hoogstens 40%, naar hoeveel leven van de vijand eraf is |
 | Opgegeven | niets |
@@ -58,7 +58,8 @@ Verdelen doe je in het kamp bij **Training** (`ui/training.js`): met − en + ma
 - `save.soul = { n, t }`: elke 2 uur komt er een bij (12 per dag), je bewaart er hoogstens 10. Een nieuwe strijder begint met 10. `soulStand` rekent uit hoeveel je er nu hebt; de server gebruikt zijn eigen klok.
 - Punten erbij zetten is gratis. Ergens punten weghalen is een **respec**: 2 Soulpoints, en je verdeelt alles opnieuw.
 - Uitrusting waar je na een respec te weinig punten voor hebt, gaat uit (je houdt hem wel).
-- **Later:** met Soulpoints snel reizen over de kaart. Reis je tussen gebieden, dan kun je in een hinderlaag lopen en moet je vechten. Dat bestaat nog niet; geef dan uit met `geefUit(save, hoeveel, nu)` in een nieuwe handeling.
+- **Doodgaan op je tocht** kost er een. Heb je er geen, dan kost het een kwart van je geld ([de tocht](tocht.md)).
+- Iets nieuws dat Soulpoints kost: `geefUit(save, hoeveel, nu)` in een handeling. Bedenk dat ze ook je vangnet zijn bij doodgaan.
 
 ## Eisen op uitrusting
 
