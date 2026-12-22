@@ -536,6 +536,8 @@ Kort en grappig, met personages die je al kent. Eén missie per gebied, met een 
 
 **Wat er al in het spel zit:** de proloog (wakker worden zonder kleren), het woud met 4 vechters, de arena van Noviomagus met 4 vechters en de draak als missie.
 
+**Hoe je door het verhaal reist.** Elk gebied heeft een eigen kaart; je loopt van plek naar plek en leest daar het verhaal voordat je kiest: vechten of weglopen. Een nieuw verhaalgevecht heeft dus ook een plek nodig (`src/data/plaatsen.js`). Zie [de tocht](docs/tocht.md).
+
 **Wat er verandert**
 
 - **De draak.** De missie “De draak van de Veluwe” in `src/data/missies.js` gaat eruit. Nidhögg (`src/data/monsters.js`) komt terug als baas van gebied 8 en daarna als raid 3.

@@ -10,11 +10,12 @@ Een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van 
 | `api/sociaal.js` | De adressen voor spelers onder elkaar (vrienden, uitdagen, meevragen) |
 | `api/berichten.js` | Berichten, blokkeren, melden en de beheerder |
 | `api/clans.js` | Clans: beginnen, erbij, leden, geven, bouwen, de weekkist |
+| `api/clanchat.js`, `api/clanoorlog.js` | De clanchat; een oorlog zoeken, aanvallen en de buit |
 | `filter.js` | De zeef voor wat spelers typen: `schoneNaam`, `schoonBericht` |
 | `ranglijst.js` | `Ranglijst`: de lijst, unieke items |
-| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `inbox.js`, `toezicht.js` (blokkeren, melden, stilzetten), `oproepen.js`, `clans.js` (leden en rollen), `clanvragen.js` (verzoeken, uitnodigingen), `clandorp.js` (kas, bouwen, weekkist) |
+| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `inbox.js`, `toezicht.js` (blokkeren, melden, stilzetten), `oproepen.js`, `clans.js` (leden en rollen), `clanvragen.js` (verzoeken, uitnodigingen), `clandorp.js` (kas, bouwen, weekkist), `clanchat.js`, `clanoorlog.js` met `oorlogsbeeld.js` en `vechters.js`. `delen.js` zet ze bij elkaar |
 | `kaart.js` | De kaart van een strijder: wat anderen van je zien, gezeefd (`kaartVan`); `werkBij` brengt hem naar ranglijst en vrienden |
-| `raid.js` | `Raid`: één lobby, met WebSockets |
+| `raid.js`, `raid/tafel.js` | `Raid`: één lobby, met WebSockets |
 | `scheidsrechter.js` | Een gevecht naspelen (zonder HTTP of opslag) |
 | `gemeen.js` | Codes, fouten, en hoe je bij de andere Durable Objects komt |
 
@@ -35,7 +36,7 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 - Het **grootboek** (`GROOTBOEK` in `spel/grootboek.js`): winst, verlies, voortgang, verhaal, vlaggen, overleven, vrij spel, tweegevechten, geld, spullen, level, punten, Soulpoints, kisten, je keuzes in het verhaal en wat je clan je geeft. De eerste save van een speler telt één keer als beginstand, behalve moves, xp, punten, kisten, keuzes en de clan (`VAN_SERVER`). De ranglijst kijkt alleen daarnaar.
 - Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Wie een tweegevecht opgeeft, krijgt geen xp.
 - Je **tocht** (`save.tocht`: waar je bent, je wonden, drankjes, bedden) staat ook in het grootboek. De server laat een gevecht alleen toe op de plek waar je bent (`plaatsBij`), en telt een niet afgemaakt gevecht als opgegeven; het spel doet bij het opstarten hetzelfde (`weggelopen` in `kern/scheidsrechter.js`).
-- **Handelingen** (`spel/handelingen.js`): reizen, vluchten, slapen, kopen, verkopen, verven, aantrekken, punten verdelen, een kist openen, kiezen in het verhaal. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
+- **Handelingen** (`spel/handelingen.js`): reizen, vluchten, slapen, een bed of drankjes kopen, spullen kopen, verkopen, verven, aantrekken, punten verdelen (`verdeel`), een kist openen, kiezen in het verhaal. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
 - **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
 - **Unieke items** (`uniek: true`): er bestaat er maar één; de eerste krijgt hem (tabel `uniek`).
 
