@@ -53,6 +53,8 @@
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`). |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); verschijnt zodra `open(save)` waar is. |
 | **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |
+| **Clan van het spel zelf** | Regel in `NEPCLANS` (`data/nepclans.js`): level, naam, schild en minstens 15 namen. |
+| **Situatie voor de ghost** | Regel in `SITUATIES` (`spel/speelstijl.js`); de eerste die klopt, telt. |
 | **Raid** | Regel in `RAIDS` (`data/raids.js`). |
 | **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS` (geeft hij geld: `verwerk` door `metClan`), beeld in `data/modi/<modus>.js` + `MODI`. |
 | **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. Met toeval: ook in `LOOT`, en `await vraag(soort, args)`. |

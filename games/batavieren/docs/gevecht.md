@@ -91,6 +91,7 @@ De derde speler: een meter van −100 tot +100. Treffers en combo's maken het bl
 
 ## AI en bazen
 
+- **Een ghost** (`strijder.stijl`) kiest zoals de speler die hij nadoet (`speelstijl.js`), en laat zijn plan niet zien.
 - `ai.js` kiest actie en doelwit met een **eigen toevalsstroom**, zodat zijn keuzes de worpen van het gevecht niet verschuiven. Karakter: een `brein` uit `BREINEN` (standaard, woest, voorzichtig, showman, beest).
 - **Verdedigen hangt af van het schild** (`SCHILD_AI`, `schildMaal`): ((1 − blok) / 0,4)². Zonder schild ×0,4, rond ×1,9, parma ×2,4, scutum ×3,2. Zo is een beter schild ook voor de AI meer waard.
 - Bazen met **fases**: `fases: [{ onder: 0.35, naam, tekst, stats, vaardigheden, brein, herstel }]`. Zakt het leven onder de grens, dan verandert hij (één keer per fase) met een aankondiging.

@@ -2,6 +2,9 @@
 // Eén vorm voor de ranglijst en voor vrienden. Alles gaat eerst door de zeef.
 import { levelNu } from "../src/spel/level.js";
 import { REGELS } from "../src/data/gevechten.js";
+import { metGrootboek } from "../src/spel/grootboek.js";
+import { vechtwaarden } from "../src/spel/winkel.js";
+import { spelerBron } from "../src/data/modi/raid.regels.js";
 import { ranglijst, sociaal } from "./gemeen.js";
 import { tekst, schoneNaam } from "./filter.js";
 
@@ -47,12 +50,24 @@ export function kaartVan(data, boek = null) {
   };
 }
 
-// De kaart naar wie hem laat zien: de ranglijst en het sociale deel (vrienden). opLijst: false = de speler wil
-// niet op de ranglijst; null = zoals het was.
-export async function werkBij(env, pid, data, boek, sinds, opLijst = null) {
-  const k = kaartVan(data, boek);
+// De strijder zoals anderen tegen hem vechten als hij er zelf niet is: zijn ghost (clanoorlog). Een tegenstander
+// zoals in data/, met zijn vechtwaarden al uitgerekend (tegenStrijder) en zijn speelstijl erbij.
+export function vechterVan(data, boek, stijl = null) {
+  const k = kaartVan(data, boek); if (!k) return null;
+  const save = metGrootboek(data, boek ?? {}), { ch, lv } = k.info;
+  return { ...spelerBron({ ...save, ch: { ...ch } }), titel: `level ${lv}`, lv, waarden: { ...vechtwaarden(save), ...(stijl?.n ? { stijl } : {}) } };
+}
+
+// Naar het sociale deel: de kaart voor wie je ziet, de vechter voor wie tegen je ghost vecht.
+export const naarSociaal = (env, pid, kaart, { data, boek, stijl }, opLijst = null) => Promise.all([
+  sociaal(env, "mensen", "zet", pid, kaart, opLijst), sociaal(env, "vechters", "zet", pid, vechterVan(data, boek, stijl)),
+]);
+// Alles bij na een save of een gevecht: de ranglijst en het sociale deel. wat: { data, boek, stijl, sinds }. opLijst: false = de
+// speler wil niet op de ranglijst; null = zoals het was.
+export async function werkBij(env, pid, wat, opLijst = null) {
+  const k = kaartVan(wat.data, wat.boek);
   await Promise.all([
-    env.RANGLIJST ? ranglijst(env).bij(pid, opLijst !== false && k?.klaar ? k : null, sinds) : null,
-    env.SOCIAAL && k ? sociaal(env, "mensen", "zet", pid, k, opLijst) : null,
+    env.RANGLIJST ? ranglijst(env).bij(pid, opLijst !== false && k?.klaar ? k : null, wat.sinds) : null,
+    env.SOCIAAL && k ? naarSociaal(env, pid, k, wat, opLijst) : null,
   ]);
 }

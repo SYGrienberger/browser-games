@@ -36,9 +36,12 @@ export async function zetOp(actief, gebiedId, n, vooraf) {
   // wie er vechten en waar (data/gevechten.js). Is er verbinding, dan deelt de server het gevecht
   // uit (kern/scheidsrechter.js) en speelt hij het na afloop na; anders zetten we het zelf op, met
   // precies dezelfde code. bron[id]: de tegenstander-data van een strijder (voor zijn uiterlijk).
-  const lokaal = vooraf ? null : bouwOpzet(save, gebiedId, n), aan = lokaal?.aan ?? heelAan(save);
-  const scheids = vooraf ? null : await scheidsrechter.start(gebiedId, n);
+  // viaServer (een clanoorlog): alleen de server weet wie de tegenstander is; lukt het niet, dan terug met de reden.
+  const lokaal = vooraf || G.viaServer ? null : bouwOpzet(save, gebiedId, n), aan = lokaal?.aan ?? heelAan(save);
+  let scheids = null, nee = null;
+  if (!vooraf) try { scheids = await scheidsrechter.start(gebiedId, n, { moet: !!G.viaServer }); } catch (e) { nee = e.message; }
   if (!actief()) return null;
+  if (nee) { G.gaatNiet(nee); return null; }
   const { opzet, bron } = vooraf ? alsRaid(vooraf) : scheids ?? lokaal;
   // wie jij bent (in een tweegevecht kan dat ook rechts zijn: "b") en wie je tegenstanders zijn
   const IK = vooraf?.ik ?? "a", mijnTeam = opzet.strijders.find((x) => x.id === IK)?.team ?? "a";

@@ -10,6 +10,7 @@
 // in scripts/check.js te testen.
 import { bouwOpzet, soortVan, geldigeSleutel, uitkomstVan, geefOp } from "../src/data/gevechten.js";
 import { speelNa } from "../src/spel/naspel.js";
+import { leegStijl, noteer } from "../src/spel/speelstijl.js";
 import { geefXp } from "../src/spel/level.js";
 import { xpUit } from "../src/data/ervaring.js";
 import { GROOTBOEK, grootboekVan, metGrootboek } from "../src/spel/grootboek.js";
@@ -33,7 +34,8 @@ export function begin(data, boek, gebied, n, seed, nu = Date.now()) {
 }
 
 // Het gevecht is klaar (of opgegeven): naspelen en het grootboek bijwerken.
-// Geeft { boek, uitkomst, nieuw } met nieuw: de exemplaren die de speler erbij kreeg.
+// Geeft { boek, uitkomst, nieuw, stijl } met nieuw: de exemplaren die de speler erbij kreeg, en stijl: hoe hij in
+// dit gevecht speelde (voor zijn ghost: spel/speelstijl.js).
 export function beoordeel(lopend, boek, acties, { opgegeven = false, nu = Date.now() } = {}) {
   const save = metGrootboek(lopend.save, boek);
   const voor = new Set((save.inventaris ?? []).map((x) => x.uid));
@@ -43,14 +45,14 @@ export function beoordeel(lopend, boek, acties, { opgegeven = false, nu = Date.n
     return { boek: grootboekVan(save), uitkomst: { klaar: true, gewonnen: false, opgegeven: true }, nieuw: [] };
   }
   if (!Array.isArray(acties)) throw new Ongeldig("Geen acties.");
-  const g = speelNa(lopend.opzet, acties, { ai });
+  const stijl = leegStijl(), g = speelNa(lopend.opzet, acties, { ai, kijk: (h, ik, a) => noteer(stijl, h, ik, a) });
   if (g.fout) throw new Ongeldig(`Dat gevecht klopt niet: ${g.fout}`);
   const uitkomst = uitkomstVan(g);
   if (!uitkomst.klaar) throw new Ongeldig("Dat gevecht is nog niet afgelopen.");
   geefXp(save, xpUit(save, lopend.gebied, lopend.n, uitkomst));    // eerst: verwerk past de voortgang aan
   soortVan(lopend.gebied, lopend.n).verwerk(save, uitkomst);
   const nieuw = (save.inventaris ?? []).filter((x) => !voor.has(x.uid));
-  return { boek: grootboekVan(save), uitkomst, nieuw };
+  return { boek: grootboekVan(save), uitkomst, nieuw, stijl };
 }
 
 // Unieke items (ITEMS met uniek: true) bestaan maar één keer in de hele wereld: wie ze het

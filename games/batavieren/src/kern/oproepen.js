@@ -32,12 +32,14 @@ const SOORTEN = {
   // later: het verzoek blijft staan in het scherm Vrienden (daar kun je ook nee zeggen)
   vriend: { tekst: () => "wil vrienden met je worden", ja: ["Bekijk", () => ga("vrienden", "kamp")], nee: ["Later", () => {}] },
   clan: { tekst: (u) => `nodigt je uit voor de clan ${u.clan}`, ja: ["Bekijk", () => ga("clan", "kamp", "zoeken")], nee: ["Later", () => {}] },
+  // je clan is in oorlog en jij kunt nog aanvallen
+  oorlog: { tekst: (u) => `is met jullie in oorlog. Je mag nog ${u.over} keer aanvallen`, ja: ["Naar de oorlog", () => ga("clan", "kamp", "oorlog")], nee: ["Later", () => {}] },
   bericht: { tekst: (u) => (u.n > 1 ? `stuurde je ${u.n} berichten` : "stuurde je een bericht"), ja: ["Lees", (u) => ga("gesprek", u.van)], nee: ["Later", () => {}] },
 };
 
 const luisteraars = new Set();
 export const wachtend = () => vragen.length + brieven.length;
-export const clanWacht = () => clan.uitnodigingen.length + clan.verzoeken;
+export const clanWacht = () => clan.uitnodigingen.length + clan.verzoeken + (clan.oorlog ? 1 : 0);
 export function bijWachtend(f) { luisteraars.add(f); return () => luisteraars.delete(f); }
 const vertel = () => { for (const f of luisteraars) f(wachtend()); };
 export function zetVerzoeken(lijst) { vragen = lijst ?? []; vertel(); }
@@ -57,11 +59,11 @@ async function vraag() {
 
 const sleutel = (u) => u.lobby ?? `${u.soort}:${u.van}:${u.id ?? ""}`;
 function toon() {
-  const stil = [...vragen.map((v) => ({ soort: "vriend", ...v })), ...clan.uitnodigingen.map((c) => ({ soort: "clan", ...c })), ...brieven.map((b) => ({ soort: "bericht", ...b }))];
+  const stil = [...vragen.map((v) => ({ soort: "vriend", ...v })), ...clan.uitnodigingen.map((c) => ({ soort: "clan", ...c })), ...(clan.oorlog?.over ? [{ soort: "oorlog", naam: clan.oorlog.tegen, ...clan.oorlog }] : []), ...brieven.map((b) => ({ soort: "bericht", ...b }))];
   const alles = [...open, ...stil].filter((x) => SOORTEN[x.soort]);
   if (NIET_NU.has(scherm())) return;
   // op het scherm waar ze staan, hoef je ze niet te melden
-  for (const u of stil) if (scherm() === (u.soort === "clan" ? "clan" : "vrienden")) gehad.add(sleutel(u));
+  for (const u of stil) if (scherm() === (u.soort === "clan" || u.soort === "oorlog" ? "clan" : "vrienden")) gehad.add(sleutel(u));
   const u = alles.find((x) => !gehad.has(sleutel(x)));
   if (!u) return weg();
   if (pop?.sleutel === sleutel(u)) return;

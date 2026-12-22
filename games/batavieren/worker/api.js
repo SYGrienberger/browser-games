@@ -10,6 +10,7 @@ import { werkBij } from "./kaart.js";
 import { SOCIAAL } from "./api/sociaal.js";
 import { BERICHTEN } from "./api/berichten.js";
 import { CLANS } from "./api/clans.js";
+import { CLANOORLOG, meldAanval } from "./api/clanoorlog.js";
 import { randomHex, leesCode, pidVan, Fout, roep, ranglijst, raidVan, nieuweLobby, sociaal, clanVan } from "./gemeen.js";
 import { raidRegels } from "../src/data/modi/raid.regels.js";
 import { RAIDS } from "../src/data/raids.js";
@@ -35,9 +36,9 @@ const ROUTES = {
   async "PUT /api/spel"({ env, ctx, code, data }) {
     const c = code(), { data: save, lijst } = (await data()) ?? {};
     if (!save || typeof save !== "object" || !save.ch) throw new Fout(400, "Geen strijder in de data.");
-    const { t, sinds, boek } = await alsSpeler(env, c, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(save)));
+    const { t, sinds, boek, stijl } = await alsSpeler(env, c, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(save)));
     // pas na een geldige code: de ranglijst bijwerken (op de achtergrond)
-    ctx.waitUntil(pidVan(c.id).then((pid) => werkBij(env, pid, save, boek, sinds, lijst !== false)).catch(() => {}));
+    ctx.waitUntil(pidVan(c.id).then((pid) => werkBij(env, pid, { data: save, boek, stijl, sinds }, lijst !== false)).catch(() => {}));
     return { t };
   },
 
@@ -45,13 +46,15 @@ const ROUTES = {
   async "POST /api/gevecht"({ env, code, data, speler, pid }) {
     code();
     const b = (await data()) ?? {};
+    if (b.n?.modus === "oorlog") throw new Fout(400, "Een aanval begint via de clanoorlog.");      // api/clanoorlog.js kiest de tegenstander
     return speler("begin", b.data, b.gebied, b.n, await clanVan(env, await pid()));
   },
   async "POST /api/gevecht/klaar"({ env, ctx, code, data, speler, pid }) {
     const c = code(), b = (await data()) ?? {};
     const r = await speler("klaar", String(b.id ?? ""), b.acties, !!b.opgegeven, c.id);
+    await meldAanval(env, r.aanval, r.uitkomst);
     const wie = await pid();
-    ctx.waitUntil(werkBij(env, wie, r.data, r.boek, r.sinds, b.lijst !== false).catch(() => {}));
+    ctx.waitUntil(werkBij(env, wie, r, b.lijst !== false).catch(() => {}));
     return { uitkomst: r.uitkomst, weg: r.weg, boek: r.boek };
   },
   async "POST /api/handeling"({ code, data, speler }) {
@@ -84,7 +87,7 @@ const ROUTES = {
 
   ...SOCIAAL,        // vrienden, uitdagen, meevragen (api/sociaal.js)
   ...BERICHTEN,      // berichten, blokkeren, melden (api/berichten.js)
-  ...CLANS,          // clans en hun dorp (api/clans.js)
+  ...CLANS, ...CLANOORLOG,          // clans, hun dorp en hun oorlogen (api/clans.js, api/clanoorlog.js)
 };
 
 // ------------------------------------------------------------------ hoe een verzoek bij zijn route komt

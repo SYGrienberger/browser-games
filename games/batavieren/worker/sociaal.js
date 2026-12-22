@@ -8,6 +8,8 @@
 //   clans      wie zit in welke clan, en wie is de baas
 //   clandorp   de kas, de gebouwen, de weekkist en het logboek van een clan
 //   clanvragen bij een clan komen: verzoeken en uitnodigingen
+//   vechters   de ghost van elke speler: zijn uitrusting, level en speelstijl
+//   clanoorlog een dag vechten tegen de ghosts van een andere clan
 //   oproepen   wat maar even geldt: een uitdaging, of "doe je mee met deze raid?"
 import { DurableObject } from "cloudflare:workers";
 import { maakDelen, hier } from "./sociaal/delen.js";

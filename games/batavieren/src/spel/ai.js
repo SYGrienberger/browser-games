@@ -12,6 +12,7 @@
 // plan.toon is dan iets anders dan wat hij echt doet.
 import { AANVALLEN, ZONES, heel } from "./regels.js";
 import { VAARDIGHEDEN } from "./vaardigheden.js";
+import { kiesStijl } from "./speelstijl.js";
 import { opties, afstand, vijanden, dichtste, gunst, zetPlanner, samenspel } from "./strijd.js";
 
 // Gewichten per actie (× het standaardgewicht; 0 = nooit). vaardigheid: × alle vaardigheden.
@@ -92,6 +93,9 @@ export function voornemenTekst(p, wie = "", opWie = null) {
 function kiesVers(g, id, R) {
   const ik = g.s[id], hij = kiesDoel(g, ik), B = brein(ik);
   if (!hij) return { type: "verdedig" };
+  // de ghost van een speler: meestal wat die hier zou doen; hoe minder we van hem weten, hoe vaker de AI kiest
+  const ghost = ik.stijl && kiesStijl(g, ik, hij, R);
+  if (ghost) return { ...ghost, doel: hij.id };
   const o = opties(g, id, hij.id), Z = kiesZone(g, ik, hij, R);
   const doe = (type) => ({ type, doel: hij.id, ...(Z && (AANVALLEN[type] || VAARDIGHEDEN[type]) ? { zone: Z } : {}) });
   // in een ploeg: wie neerligt overeind helpen, of voor een zwaargewonde gaan staan

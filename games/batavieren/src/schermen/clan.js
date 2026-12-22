@@ -11,6 +11,7 @@ import { BEGIN_DORP } from "../data/clandorp.js";
 import * as S from "../kern/geluid.js";
 import { dorpsbeeld } from "./clan/beeld.js";
 import { gebouw } from "./clan/gebouw.js";
+import { oorlog } from "./clan/oorlog.js";
 import { kas } from "./clan/kas.js";
 import { leden } from "./clan/leden.js";
 import { logboek } from "./clan/logboek.js";
@@ -22,6 +23,7 @@ const VERS = 15_000;                              // zo vaak kijken we of er iet
 // De delen op de rail: teken(P, D, S) vult het paneel. Een nieuw deel = een bestand in clan/ en een regel hier.
 const DELEN = [
   { id: "dorp", kort: "Dorp", naam: "Het dorp", icoon: "hamer" },
+  { id: "oorlog", kort: "Oorlog", naam: "De clanoorlog", icoon: "zwaard", teken: oorlog, tip: ({ oorlog: O }) => O.buit > 0 || O.nu?.over > 0 },
   { id: "kas", kort: "Kas", naam: "De kas", icoon: "munt", teken: kas, tip: (C) => C.kist.mag },
   { id: "leden", kort: "Leden", naam: "De leden", icoon: "vrienden", teken: leden, tip: (C) => C.verzoeken.length > 0 },
   { id: "logboek", kort: "Logboek", naam: "Wat er gebeurde", icoon: "rol", teken: logboek },

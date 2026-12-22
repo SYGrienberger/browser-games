@@ -16,22 +16,25 @@ import { heel, PANTSER, stuk } from "./pantser.js";
 //             stats: { kracht: 2 }, vaardigheden: ["brul"], brein: "woest" }], in volgorde
 //   brein     hoe de AI kiest (BREINEN in ai.js); niet: acties die hij niet kan (een draak schopt niet)
 //   slijt     hoe zwaar pantser op hem drukt: zijn pantser vangt 1/slijt × zoveel op (stat pantserdracht)
+//   stijl     de ghost van een speler: hoe die meestal vecht (spel/speelstijl.js); de AI doet dat na
 //   aanp      aanpassingen per kenmerk van uitrusting en punten: { kost, schade, kans } (spel/kenmerken.js)
 export function maakStrijder({ id, team, naam, wapen = "framea", W = null, hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, blok = 0.45, stukken = [], mods = [], x, grootte = 1, besturing = "ai",
-  vaardigheden = null, fases = [], brein = "standaard", niet = [], aanp = null, slijt = 1 }) {
+  vaardigheden = null, fases = [], brein = "standaard", niet = [], aanp = null, slijt = 1, stijl = null }) {
   if (!id || !team) throw new Error("maakStrijder: id en team zijn nodig");
   if (!WAPENS[wapen] && !W) wapen = "geen";
   W ??= WAPENS[wapen];
   return { id, team, naam, besturing, wapen, W: structuredClone(W), hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, grootte,
     verdedigt: false, verdoofd: false, mods: structuredClone(mods),
     vaardigheden: [...(vaardigheden ?? vaardighedenVan(W))], afkoel: {}, fases: structuredClone(fases), fase: 0, brein, niet: [...niet],
-    ...(aanp ? { aanp: structuredClone(aanp) } : {}), ...(slijt !== 1 ? { slijt } : {}),
+    ...(aanp ? { aanp: structuredClone(aanp) } : {}), ...(slijt !== 1 ? { slijt } : {}), ...(stijl ? { stijl } : {}),
     stukken: stukken.filter(heel).map((s) => ({ ...s, dekt: { ...s.dekt }, weer: { ...s.weer }, ...(s.vast ? {} : { over: s.houdt }) })) };
 }
 // Een tegenstander uit de data: zijn pantser, helm en kleding (uitrusting) worden echte stukken.
 // Een monster (T.monster) heeft geen uitrusting maar eigen waarden: T.W (zijn "wapen": klauwen,
 // tanden), T.stukken (schubben), T.vaardigheden, T.fases, T.brein, T.niet, T.grootte.
+// De ghost van een speler heeft T.waarden: alles voor maakStrijder, al uitgerekend (worker/kaart.js: vechterVan).
 export function tegenStrijder(T, { id = "b", team = "b", x, besturing = "ai" } = {}) {
+  if (T.waarden) return maakStrijder({ ...T.waarden, id, team, naam: T.naam, besturing, x });
   const stukken = [...Object.values(T.uitrusting ?? {}).map((l) => l?.id).filter((id) => PANTSER[id]).map((id) => stuk(id)), ...(T.stukken ?? [])];
   return maakStrijder({ id, team, naam: T.naam, besturing, wapen: T.uitrusting?.wapen?.id ?? T.wapen ?? "geen", W: T.W ?? null, ...T.stats, pantser: 0, stukken, x,
     grootte: T.grootte ?? 1, vaardigheden: T.vaardigheden ?? null, fases: T.fases ?? [], brein: T.brein ?? "standaard", niet: T.niet ?? [] });
