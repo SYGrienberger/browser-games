@@ -3,6 +3,7 @@
 // drukke markt, vlak bij de arena. Al na Titus kun je hier eindeloos vrij spelen.
 import { STAD, STADEINDE, RONSELAAR, AANKOMST } from "../verhaal.js";
 import regels from "./noviomagus.regels.js";
+import { kistTekst, kistKnop } from "./kistregel.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
@@ -87,7 +88,7 @@ async function kampioen(ctx, r) {
   await V.zeg(STADEINDE.ronselaar2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "KAMPIOEN!", sub: `Noviomagus ligt aan je voeten · +${r.buit} sestertii`, feest: 120,
-    knoppen: [["⛺ Naar het kamp", () => ga("kamp", "noviomagus"), true], ["🗺 Naar de kaart", () => ga("reis")]],
+    titel: "KAMPIOEN!", sub: `Noviomagus ligt aan je voeten · +${r.buit} sestertii${kistTekst(r)}`, feest: 120,
+    knoppen: [["⛺ Naar het kamp", () => ga("kamp", "noviomagus"), true], kistKnop(r, "noviomagus"), ["🗺 Naar de kaart", () => ga("reis")]],
   });
 }

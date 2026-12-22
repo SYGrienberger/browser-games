@@ -14,6 +14,7 @@ import { vulAan } from "../spel/winkel.js";
 import { save, bewaar, api, wolk, DEMO } from "./opslag.js";
 
 export { Nee };
+const MELDING = "batavieren-melding";      // een uitslag die nog niet bij de server is (kern/scheidsrechter.js)
 const RIJ = "batavieren-handelingen";
 const rij = () => { try { return JSON.parse(localStorage.getItem(RIJ)) ?? []; } catch { return []; } };
 const zetRij = (r) => (r.length ? localStorage.setItem(RIJ, JSON.stringify(r)) : localStorage.removeItem(RIJ));
@@ -32,10 +33,15 @@ export async function vraag(soort, args = {}) {
   const code = !DEMO && wolk.code();
   if (!code) { const r = doeHandeling(save, soort, args, Date.now(), Math.random); bewaar(); return r; }
   await bijgewerkt();
-  if (rij().length) throw new Nee("Geen verbinding met de server. Probeer het zo nog eens.");
+  if (rij().length || localStorage.getItem(MELDING)) throw new Nee("Geen verbinding met de server. Probeer het zo nog eens.");
   let u;
   try { u = await api("handeling", { methode: "POST", code, data: { soort, args } }); }
-  catch (e) { if (e.status === 422) throw new Nee(e.message); throw e; }
+  catch (e) {
+    if (e.status !== 422) throw e;
+    // de server weet het anders (bv. een kist uit een gevecht zonder verbinding): zijn stand overnemen
+    await api("spel", { code }).then(({ boek }) => neemOver(boek)).catch(() => {});
+    throw new Nee(e.message);
+  }
   neemOver(u.boek);
   return u.r;
 }
@@ -67,7 +73,7 @@ export const openHandelingen = () => rij().length;
 // De stand van de server overnemen (alleen de velden van het grootboek; alleen als er niets meer
 // onderweg is, anders is het een oude stand).
 export function neemOver(boek) {
-  if (!boek || !save || rij().length || localStorage.getItem("batavieren-melding")) return false;
+  if (!boek || !save || rij().length || localStorage.getItem(MELDING)) return false;
   let anders = false;
   for (const k of GROOTBOEK) {
     if (boek[k] === undefined || JSON.stringify(boek[k]) === JSON.stringify(save[k])) continue;

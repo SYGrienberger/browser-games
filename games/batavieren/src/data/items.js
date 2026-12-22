@@ -32,7 +32,7 @@ export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 const afd = (id, naam, kort, icoon = id) => ({ id, naam, kort, icoon });
 export const TABS = {
   smid: [afd("speer", "Speren", "Speer"), afd("zwaard", "Zwaarden en messen", "Zwaard"), afd("knots", "Knotsen en bijlen", "Bijl"), afd("schild", "Schilden", "Schild"),
-    afd("pantser", "Pantser", "Pantser"), afd("helm", "Helmen", "Helm"), afd("leden", "Armen en benen", "Leden")],
+    afd("pantser", "Pantser", "Borst"), afd("helm", "Helmen", "Helm"), afd("leden", "Armen en benen", "Leden")],
   kleermaker: [afd("boven", "Bovenkleding", "Boven"), afd("onder", "Broek of rok", "Broek"), afd("schoenen", "Schoenen", "Schoen"), afd("mantel", "Mantels", "Mantel"), afd("sieraad", "Sieraden", "Sieraad")],
 };
 // De kleuren waaruit je kunt kiezen bij het verven.

@@ -29,6 +29,7 @@ export * from "./onderdelen/vak/vak.js";
 export * from "./onderdelen/waar/waar.js";
 export * from "./onderdelen/itemplaatje/itemplaatje.js";
 export * from "./onderdelen/detail/detail.js";
+export * from "./onderdelen/kistbeeld/kistbeeld.js";
 export * from "./onderdelen/tegel/tegel.js";
 export * from "./onderdelen/kaartje/kaartje.js";
 export * from "./onderdelen/kader/kader.js";

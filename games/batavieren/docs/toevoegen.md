@@ -14,7 +14,7 @@
 | ⚖ **Model van een wapen, pantser of kleding** | Een regel in de laag in `spel/figuur/` (`wapens.js`, `pantser.js`, `kleding.js`), en de standaardwaarden in `WAPENS` of `PANTSER` (`spel/regels.js`). |
 | **Kapsel of baard** | Regel in `haar.items` of `baard.items` (`spel/figuur/haar.js`). De maker toont hem vanzelf. |
 | ⚖ **Betovering (mod)** | Regel in `MODS` (`spel/mods.js`): `pas` en/of haken, en `op`, `gewicht` en `rol` om hem te kunnen vinden. Vast op een ding: `mods: [{ id }]`. |
-| **Kist met buit** | Regel in `data/kisten.js`; geven met `beloning: { kist }` op een missie. Kansen: `npm run inhoud -- --kisten`. Openen in een scherm: `await vraag("open", { kist })` (`kern/handel.js`). |
+| **Kist met buit** | Regel in `data/kisten.js`; `gebied` maakt hem de kist van dat gebied (precies één per gebied); los geven met `beloning: { kist }` op een missie of raid. Kansen: `npm run inhoud -- --kisten`. Het scherm Kisten toont hem vanzelf. |
 | **Legendarisch ding** | Item in `data/items/buit.js`, en in `vast` van een kist met een eigen kans. Is er maar één van in de wereld: `uniek: true`, alleen als beloning van een gevecht (niet uit een kist). |
 | **Nieuw slot** | Een laag in `spel/figuur/`, in `LAYERS` en `ORDER` (`spel/figuur.js`), een `geen-<slot>`-item en een tabblad in `TABS`. |
 

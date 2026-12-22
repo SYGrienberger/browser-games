@@ -14,9 +14,9 @@ Elk scherm op het podium heeft dezelfde zones, die `podium()` aanmaakt:
 
 ```js
 zet(ui.links, terugKnop(…), titelbord("ARMAMENTARIUM"), geld(save));
-ui.rechts.prepend(knop("", f, { icoon: "gezicht" }));   // de menuknop staat er al
+ui.rechts.prepend(knop("Strijder", f, { icoon: "gezicht", stapel: true }));   // de menuknop staat er al
 zet(ui.rail, rail(AFDELINGEN, actief, kies));
-zet(ui.onder, knop("Kaart", f, { icoon: "kaart" }));
+zet(ui.onder, knop("Kaart", f, { icoon: "kaart", stapel: true }));
 ```
 
 Alle maten komen uit een paar variabelen in `ui/css/maten.css` (`--knop`, `--pix`, `--tekst`, `--gat`, `--rand`) die meeschalen met de hoogte. Gebruik die in plaats van vaste pixels.
@@ -120,5 +120,5 @@ Alles kan met het toetsenbord (`kern/toetsen.js`).
 ## Lettertypes en iconen
 
 - `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans: alles wat je leest) in `src/ui/css/basis.css`, met OFL-licentie in `public/fonts`.
-- Actiebalk van het kamp en de rail hebben alleen iconen; de naam staat in de tooltip (`knop("", …, { icoon, titel })`).
+- Elke knop heeft een naam in beeld, ook in de actiebalk, de rail en de filterknoppen: `knop("Kaart", f, { icoon, stapel: true })` zet het icoon erboven. Alleen het ✕ van een venster is een los icoon; `scripts/check.js ui` houdt de rest tegen.
 - Titelscherm: logo met lint, je strijder tegenover je volgende tegenstander, één grote startknop.

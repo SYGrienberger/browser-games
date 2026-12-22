@@ -5,6 +5,7 @@
 //      (data/gevechten.js). Het beginpunt van de voortgang volgt hieruit;
 //   3. data/gebied/<id>.js: het beeld (kopieer noviomagus.js). Zet het in GEBIEDEN hieronder;
 //   4. data/winkels.js: de winkels en verkopers; data/items.js: wat er te koop is (reeks());
+//      data/kisten.js: de kist die je er verdient (gebied: "<id>");
 //   5. npm run inhoud: zegt wat er nog ontbreekt.
 //
 // Een gebied:

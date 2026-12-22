@@ -49,7 +49,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   const pijl = (flip) => px("links", 2.2, { flip, map: hout ? {} : { W: "#c8323a" } });
   // een loopknop op zijn plek: het pijltje en de toets horen bij de plek, de zet bij de kant waar je staat
   const loop = (cls, plek, flip, dubbel) => {
-    const b = knop(`loop ${cls}`, dubbel ? `<span class="dubbel">${pijl(flip)}${pijl(flip)}</span>` : pijl(flip), plek), zet = loopZet(plek, rechts);
+    const b = knop(`loop ${cls}`, `${dubbel ? `<span class="dubbel">${pijl(flip)}${pijl(flip)}</span>` : pijl(flip)}<span${hout ? ' class="o"' : ""}>${dubbel ? "REN" : "LOOP"}</span>`, plek), zet = loopZet(plek, rechts);
     b.title = `${LOOPTITEL[zet]} (${TOETS[plek]}${{ terug: " of ←", vooruit: " of →" }[plek] ?? ""})`;
     b.onclick = () => magKiezen && opties[zet]?.mag && kies(zet);
     return [zet, b];

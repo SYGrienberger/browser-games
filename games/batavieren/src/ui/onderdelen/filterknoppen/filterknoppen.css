@@ -1,5 +1,5 @@
 .filterknoppen { display: flex; gap: 4px; }
-.filterknoppen button { flex: 1 1 0; min-width: 0; height: calc(var(--knop) * 0.78); display: grid; place-items: center; padding: 0; background: #2a1a10; border: 2px solid #5a3a22; border-radius: 6px; cursor: pointer; box-shadow: 0 2px 0 #0008; }
+.filterknoppen button { flex: 1 1 0; min-width: 0; min-height: calc(var(--knop) * 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px 0; color: var(--perkament); font: 700 clamp(9px, calc(var(--tekst) * 0.7), 14px)/1.05 var(--font-tekst); background: #2a1a10; border: 2px solid #5a3a22; border-radius: 6px; cursor: pointer; box-shadow: 0 2px 0 #0008; }
 .filterknoppen button:hover { background: #3a2618; }
 .filterknoppen button.on { background: #6a4a1c; border-color: var(--goud); }
-.filterknoppen img { width: min(60%, 26px); height: auto; image-rendering: pixelated; }
+.filterknoppen img { width: auto; height: calc(var(--knop) * 0.38); max-width: 70%; object-fit: contain; image-rendering: pixelated; }

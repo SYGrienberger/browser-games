@@ -44,7 +44,7 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
   const pm = podiumMenu(stage, menu, ui?.rechts);
   let staandbalk = null;
   if (!ui && balkTekst) {
-    const mk = menuKnop(() => (pm.isOpen() ? pm.dicht() : pm.open()), { klas: "knop vierkant" });
+    const mk = menuKnop(() => (pm.isOpen() ? pm.dicht() : pm.open()), { klas: "knop stapel" });
     for (const t of ["click", "pointerdown"]) mk.addEventListener(t, (e) => e.stopPropagation());
     staandbalk = el("div", { className: "staandbalk" }, titelbord(balkTekst.titel, balkTekst.sub), mk);
     wrap.append(staandbalk); wrap.classList.add("met-staandbalk");

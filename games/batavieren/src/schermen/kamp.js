@@ -9,7 +9,7 @@ import { levelNu, vrijePunten } from "../spel/level.js";
 import { GEBIED, kampVan, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { vrijTegen } from "../data/vrijspel.js";
-import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel } from "../ui/onderdelen.js";
+import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, alleenStaand } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
 import { maakTraining } from "../ui/training.js";
@@ -61,7 +61,12 @@ registreer("kamp", (id = null) => {
   // en het menu, onderin wat je hier kunt doen
   const tekenKop = () => zet(ui.links, titelbord(K.naam(save), `Level ${levelNu(save)} · ${save.winst} gewonnen · ${save.verlies} verloren`), geld(save));
   tekenKop();
-  ui.rechts.prepend(...[ranglijstOpen(save) ? knop("", () => ga("ranglijst", "kamp"), { icoon: "lauwer", titel: "Ranglijst: de andere Batavieren", toets: "l" }) : [], knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen en je uitrusting", toets: "j" })].flat());
+  // de knoppen over jezelf: liggend rechtsboven, staand onderin (daar is de balk bovenin te smal)
+  const overMij = (staand) => [
+    ranglijstOpen(save) ? knop("Ranglijst", () => ga("ranglijst", "kamp"), { icoon: "lauwer", stapel: true, titel: "Ranglijst: de andere Batavieren", toets: staand ? null : "l" }) : null,
+    knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen en je uitrusting", toets: staand ? null : "j" }),
+  ].filter(Boolean).map((k) => (staand ? alleenStaand(k) : (k.classList.add("liggend"), k)));
+  ui.rechts.prepend(...overMij(false));
   vulMet(app(), wrap);
 
   function kies(doel) {
@@ -73,14 +78,15 @@ registreer("kamp", (id = null) => {
   function tekenBalk() {
     const n = G.volgende(save), volgende = n != null ? G.tegen(save, n) : null, vrij = G.vrijOpen(save) ? vrijTegen(save, G) : null;
     zet(ui.onder,
-      // alleen icoontjes: de naam staat in de tooltip, spelers klikken zelf rond
-      volgende ? knop("", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}`, toets: "enter" }) : null,
-      vrij ? knop("", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)`, toets: volgende ? "v" : "v enter" }) : null,
-      knop("", () => kies("training"), { icoon: "vuist", aan: open === "training", klas: `liggend${vrijePunten(save) ? " tip" : ""}`, titel: `Training: level ${levelNu(save)}${puntTekst()}`, toets: "t" }),
-      bord.open() ? knop("", () => kies("missies"), { icoon: "rol", aan: open === "missies", klas: "liggend", titel: `Missiebord: ${bord.sub()}`, toets: "b" }) : null,
-      knop("", () => ga("uitrusting", G.id), { icoon: "kist", titel: "Uitrusting: al je spullen", toets: "i" }),
-      knop("", () => ga("maker"), { icoon: "gezicht", titel: "Uiterlijk", toets: "u" }),
-      knop("", () => ga("reis"), { icoon: "kaart", titel: "Kaart", toets: "k" }));
+      volgende ? knop(volgende.baas ? "Baas" : "Verhaal", () => ga("gevecht", G.id, n), { hoofd: true, icoon: "zwaard", stapel: true, titel: `${volgende.baas ? "Baas" : "Verhaal"}: ${volgende.naam}`, toets: "enter" }) : null,
+      vrij ? knop("Vrij spel", () => ga("gevecht", G.id, "vrij"), { hoofd: !volgende, icoon: "beker", stapel: true, titel: `Vrij spel: ${vrij.naam} (${vrij.beloning} sestertii)`, toets: volgende ? "v" : "v enter" }) : null,
+      knop("Training", () => kies("training"), { icoon: "vuist", stapel: true, aan: open === "training", klas: `liggend${vrijePunten(save) ? " tip" : ""}`, titel: `Training: level ${levelNu(save)}${puntTekst()}`, toets: "t" }),
+      bord.open() ? knop("Missies", () => kies("missies"), { icoon: "rol", stapel: true, aan: open === "missies", klas: "liggend", titel: `Missiebord: ${bord.sub()}`, toets: "b" }) : null,
+      knop("Uitrusting", () => ga("uitrusting", G.id), { icoon: "helm", stapel: true, titel: "Uitrusting: al je spullen", toets: "i" }),
+      knop("Kisten", () => ga("kisten", G.id), { icoon: "kist", stapel: true, klas: save.kisten.length ? "tip" : "", titel: save.kisten.length ? `Kisten: ${save.kisten.length} om te openen` : "Kisten: hoe je ze verdient", toets: "c" }),
+      knop("Uiterlijk", () => ga("maker"), { icoon: "schaar", stapel: true, titel: "Uiterlijk: je haar, je lijf en je naam", toets: "u" }),
+      knop("Kaart", () => ga("reis"), { icoon: "kaart", stapel: true, titel: "Kaart", toets: "k" }),
+      ...overMij(true));
   }
   function teken() {
     for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", k === open);

@@ -2,24 +2,28 @@
 // de server (worker/scheidsrechter.js), zodat de server een gevecht kan naspelen en de beloning zelf
 // kan uitrekenen. Een verwerk-functie past de save aan en geeft terug wat er in beeld moet.
 import { vrijTegen, vrijStand } from "../vrijspel.js";
+import { verdienKist, kistVan, KIST_PER } from "../../spel/buit.js";
 
 // Een verhaalgevecht n in gebied G. De eerste keer: de volle beloning en een stap verder in het
-// verhaal; een herhaling: de helft. Verloren: een troostprijs. bonus: van het publiek.
+// verhaal (van een baas ook een kist); een herhaling: de helft. Verloren: een troostprijs. bonus: van het publiek.
 export function verhaalVerwerk(G, save, n, gewonnen, { troost, bonus = 0 }) {
   const T = G.tegen(save, n), eerste = n === G.stand(save);
   const buit = gewonnen ? (eerste ? T.beloning : Math.round(T.beloning / 2)) + bonus : troost;
   save.goud += buit;
   if (gewonnen) { save.winst++; if (eerste) save.voortgang[G.id] = G.stand(save) + 1; } else save.verlies++;
-  return { buit, bonus, eerste, baas: !!T.baas && eerste && gewonnen };
+  const baas = !!T.baas && eerste && gewonnen;
+  return { buit, bonus, eerste, baas, kist: baas ? verdienKist(save, kistVan(G.id)) : null };
 }
 
-// Vrij spel: de beloning van de tegenstander (en het publiek), anders 3 sestertii.
+// Vrij spel: de beloning van de tegenstander (en het publiek), en elke vijfde
+// overwinning in dit gebied een kist. Verloren: 3 sestertii.
 export function vrijVerwerk(G, save, gewonnen, bonus = 0) {
   const T = vrijTegen(save, G), stand = vrijStand(save, G.id);
   const buit = gewonnen ? T.beloning + bonus : 3;
   save.goud += buit; stand.p++;
   if (gewonnen) { save.winst++; stand.w++; } else save.verlies++;
-  return { buit, bonus, stand };
+  const kist = gewonnen && stand.w % KIST_PER === 0 ? verdienKist(save, kistVan(G.id)) : null;
+  return { buit, bonus, stand, kist };
 }
 
 // Het publiek geeft een bonus: een tiende van de meter (alleen als je wint en het publiek echt is).

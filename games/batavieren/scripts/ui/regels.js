@@ -17,6 +17,7 @@ const ONDERDELEN = "src/ui/onderdelen";
 const VERBODEN = [
   [/el\(\s*["'`]button["'`]|createElement\(\s*["'`]button["'`]/, ["src/ui/onderdelen/knop/knop.js"], "maak geen eigen knop: gebruik een onderdeel uit ui/onderdelen.js (knop, tegel, vak, drukknop …)"],
   [/el\(\s*["'`]input["'`]|createElement\(\s*["'`]input["'`]/, ["src/ui/onderdelen/invoer/invoer.js"], "maak geen eigen tekstveld: gebruik invoer() uit ui/onderdelen.js"],
+  [/\bknop\(\s*(""|''|``)/, ["src/ui/onderdelen/venster/venster.js", "src/ui/onderdelen/zijpaneel/zijpaneel.js", "src/ui/onderdelen/knop/voorbeeld.js"], "een knop heeft een naam in beeld: knop(\"Kaart\", f, { icoon, stapel: true })"],
   [/el\(\s*["'`]table["'`]/, ["src/ui/onderdelen/stattabel/stattabel.js"], "maak geen eigen tabel: gebruik stattabel() uit ui/onderdelen.js"],
   [/["'`]Escape["'`]/, ["src/ui/onderdelen/overlaag/overlaag.js", "src/kern/menu.js"], "Esc is geregeld in overlaag(): bouw je laag daarop (venster, menukaart, paneel)"],
   [/\.(innerHTML|outerHTML)\b|insertAdjacentHTML/, ["src/kern/dom.js"], "geen innerHTML: gebruik el() en vulMet(), en opmaak() voor tekst met opmaak"],

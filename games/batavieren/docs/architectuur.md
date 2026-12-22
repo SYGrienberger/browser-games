@@ -7,7 +7,7 @@ src/
 ├─ kern/       wat elk scherm gebruikt (router, opslag, geluid, podium)
 ├─ spel/       regels en rekenwerk, zonder graphics: draait ook op de server
 ├─ data/       inhoud: gebieden, verhaal, items, tegenstanders, modi
-├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, reis, gevecht, meer, ranglijst
+├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gevecht, meer, ranglijst
 └─ ui/         bouwstenen voor schermen (zie ui.md)
 worker/        de server (zie server.md)
 scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js

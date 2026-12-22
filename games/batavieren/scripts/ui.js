@@ -50,6 +50,8 @@ async function bekijk(naam, f) {
         const beurt = () => p.evaluate(() => /JOUW BEURT/.test(document.querySelector(".banner")?.textContent ?? "") && !document.querySelector(".stage.verborgen"));
         const eind = Date.now() + 20_000;
         while (!(await beurt())) { if (Date.now() > eind) throw new Error("je komt niet aan de beurt"); await p.keyboard.press("o"); await p.waitForTimeout(150); }
+      } else if (stap.startsWith("wacht:")) {
+        await p.waitForSelector(stap.slice(6), { timeout: 5000 });
       } else if (stap.startsWith("klik:")) {
         const k = p.locator(stap.slice(5)).locator("visible=true").first();
         // staand bestaat een knop soms niet (het pult toont alles al)

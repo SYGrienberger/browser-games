@@ -41,8 +41,22 @@ Met `op`, `gewicht` en `rol` is een mod ook als betovering te vinden. `ZELDZAAM`
 
 ## Buit
 
-Een kist (`data/kisten.js`) heeft een kans per zeldzaamheid en een lijst `vast` met losse stukken met een heel kleine kans. `save.kisten` zijn je dichte kisten. **Er is nog geen kist in het spel te krijgen**: het fundament staat er, zie [groei.md](groei.md).
+Een kist (`data/kisten.js`) heeft een kans per zeldzaamheid en een lijst `vast` met losse stukken met een heel kleine kans. `save.kisten` zijn je dichte kisten.
 
+Je verdient een kist (de soort hoort bij het gebied, `gebied` in `data/kisten.js`) met:
+
+| Gevecht | Kist |
+|---|---|
+| Vrij spel | elke 5e overwinning in dat gebied (`KIST_PER`) |
+| Overleven | elke 5e golf |
+| De baas van een gebied | de eerste keer |
+| Missie | de eerste keer, als `beloning.kist` er staat |
+| Raid | elke keer dat je wint, als `beloning.kist` er staat |
+
+Welk gevecht een kist geeft, staat dus vast: `verdienKist` in de `verwerk`-functies, hetzelfde in spel en server. Verloren gevechten en tweegevechten geven niets. Je bewaart er hoogstens `MAX_KISTEN`; daarna krijg je er geen bij, en dat staat op het eindscherm (`data/gebied/kistregel.js`).
+
+- Openen: het scherm Kisten (`schermen/kisten.js`, toets C in het kamp), met de kansen erbij. De kaart met wat erin zat: `schermen/kisten/openen.js`.
+- Iets bijzonders brengt bij verkoop meer op (`waard` in `ZELDZAAM`).
 - `spel/buit.js` loot: eerst `vast`, dan de zeldzaamheid, dan het ding, dan de betoveringen.
 - **Alleen de server loot**, met toeval dat niemand kent, bij de handeling `open`. Gebruik nooit de seed van het gevecht: die kent de speler al. Het spel wacht op het antwoord (`vraag` in `kern/handel.js`).
 - Kisten komen nooit uit de save van de speler (`VAN_SERVER` in `spel/grootboek.js`).

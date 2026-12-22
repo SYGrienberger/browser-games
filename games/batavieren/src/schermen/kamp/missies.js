@@ -22,7 +22,7 @@ export function missiebord(G) {
       ...missies().map((m) => {
         const gedaan = missieGedaan(save, m.id);
         return kaartje({ naam: m.naam, tekst: m.tekst, klas: gedaan ? "gedaan" : "", voet: [
-          gedaan ? chip("Gedaan", "groen") : chip(`+${m.beloning?.goud ?? 0}${m.beloning?.item ? " + buit" : ""}`, "goud"),
+          gedaan ? chip("Gedaan", "groen") : chip(`+${m.beloning?.goud ?? 0}${m.beloning?.item ? " + buit" : ""}${m.beloning?.kist ? " + kist" : ""}`, "goud"),
             knop(gedaan ? "Nog eens" : "Begin", () => ga("gevecht", G.id, { modus: "missie", id: m.id }), { hoofd: !gedaan, icoon: "zwaard", titel: m.naam, toets: cijfer() })] });
       }),
       overlevenOpen() ? kaartje({ naam: "Overleven", tekst: "Golf na golf, zonder te genezen. Hoe ver kom jij?", voet: [
@@ -30,7 +30,7 @@ export function missiebord(G) {
           knop(S.run ? "Verder" : "Begin", () => ga("gevecht", G.id, { modus: "overleven" }), { hoofd: true, icoon: "beker", titel: "Overleven", toets: cijfer() })] }) : null,
       // raids: samen met andere spelers (2 tot 4). Maak er een, of doe mee met een code.
       ...raids().map((R) => kaartje({ naam: `Raid: ${R.naam}`, klas: `raid${R.open(save) ? "" : " dicht"}`, tekst: R.open(save) ? R.tekst : "Nog dicht: kom verder in het verhaal.", voet: [
-        chip(`${R.min}-${R.max} spelers · +${R.beloning.goud}`, "goud"),
+        chip(`${R.min}-${R.max} spelers · +${R.beloning.goud} + kist`, "goud"),
           R.open(save) ? knop("Nieuwe raid", () => nieuweRaid(G, P, R.id), { hoofd: true, icoon: "zwaard", titel: `Maak een raid: ${R.naam}`, toets: cijfer() }) : null] })),
       raids().length ? meedoen(G) : null));
   }

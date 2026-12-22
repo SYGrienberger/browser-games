@@ -14,6 +14,8 @@
 //   rol(rnd) wat er geloot wordt, bv. { kracht: 2 }
 // Een nieuwe mod = een regel in MODS. Kracht veranderd? `npm run check` test of een betoverd ding niet te sterk is.
 const tussen = (a, b) => (rnd) => ({ kracht: a + Math.floor(rnd() * (b - a + 1)) });
+// een statbonus van m.kracht erbij
+const erbij = (stat) => (w, m) => { w.bonus[stat] = (w.bonus[stat] ?? 0) + m.kracht; };
 const LIJF = ["helm", "pantser", "armen", "benen"];
 export const MODS = {
   // de drakentand (missie "draak"): een derde van de klap is vuur, en hij is scherper
@@ -21,12 +23,18 @@ export const MODS = {
     naam: "Drakenvuur", tekst: () => "een derde van de klap is vuur, +2 schade",
     pas: (w) => { if (!w.wapen) return; w.wapen.delen = meng(w.wapen.delen, "vuur", 1 / 3); w.wapen.schade = w.wapen.schade.map((v) => v + 2); },
   },
-  // ---- betoveringen (nog nergens te vinden: data/kisten.js)
+  // ---- betoveringen (te vinden in kisten: data/kisten.js)
   scherp: { naam: "Scherp", op: ["wapen"], rol: tussen(1, 2), tekst: (m) => `+${m.kracht} schade`, pas: (w, m) => { w.wapen.schade = w.wapen.schade.map((v) => v + m.kracht); } },
   vurig: { naam: "Vurig", op: ["wapen"], gewicht: 0.4, tekst: () => "een vijfde van de klap is vuur", pas: (w) => { w.wapen.delen = meng(w.wapen.delen, "vuur", 0.2); } },
+  // de hamer van Donar (alleen in een kist)
+  donder: { naam: "Donderslag", tekst: () => "elke treffer kost je tegenstander 4 uithouding", bijRaak: ({ doel }) => { doel.sta = Math.max(0, doel.sta - 4); } },
+  woest: { naam: "Woest", op: ["wapen", "armen"], gewicht: 0.4, rol: () => ({ kracht: 1 }), tekst: (m) => `+${m.kracht} kracht`, pas: erbij("kracht") },
+  vlug: { naam: "Vlug", op: ["wapen", "schoenen", "benen", "sieraad"], gewicht: 0.6, rol: () => ({ kracht: 1 }), tekst: (m) => `+${m.kracht} behendigheid`, pas: erbij("beh") },
+  adem: { naam: "Lange adem", op: ["schoenen", "mantel", "benen", "sieraad"], rol: tussen(2, 6), tekst: (m) => `+${m.kracht} uithouding`, pas: erbij("sta") },
+  ontzag: { naam: "Ontzagwekkend", op: ["helm", "mantel", "sieraad", "schild"], gewicht: 0.7, rol: tussen(1, 2), tekst: (m) => `+${m.kracht} charisma`, pas: erbij("charisma") },
   dorst: { naam: "Bloeddorst", op: ["wapen"], gewicht: 0.3, tekst: () => "elke treffer geeft je 1 leven", bijRaak: ({ ik }) => { ik.hp = Math.min(ik.maxHp, ik.hp + 1); } },
   gehard: { naam: "Gehard", op: LIJF, rol: tussen(1, 3), tekst: (m) => `${m.kracht * 10}% steviger`, pas: (w, m) => { if (w.pantser?.houdt) w.pantser.houdt = Math.round(w.pantser.houdt * (1 + m.kracht / 10)); } },
-  taai: { naam: "Taai", op: [...LIJF, "schild", "mantel"], rol: tussen(1, 4), tekst: (m) => `+${m.kracht} leven`, pas: (w, m) => { w.bonus.hp = (w.bonus.hp ?? 0) + m.kracht; } },
+  taai: { naam: "Taai", op: [...LIJF, "schild", "mantel", "sieraad", "schoenen"], rol: tussen(1, 4), tekst: (m) => `+${m.kracht} leven`, pas: erbij("hp") },
   doornen: { naam: "Doornen", op: ["pantser", "schild"], gewicht: 0.3, tekst: () => "wie je raakt, verliest 1 leven", bijGeraakt: ({ aanvaller }) => { aanvaller.hp = Math.max(1, aanvaller.hp - 1); } },
 };
 

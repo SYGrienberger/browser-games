@@ -9,7 +9,7 @@
 .spelhud button { font: 6px var(--font-pix); color: #fff; padding: 0; border-radius: 2px; box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 5px; }
 .spelhud button:disabled { opacity: 0.45; cursor: default; }
 .spelhud.wacht .kn { opacity: 0.5; }
-.spelhud .loop { bottom: 10px; width: 48px; height: 42px; }
+.spelhud .loop { bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 5px; }
 .spelhud .loop.rl { left: 10px; } .spelhud .loop.l { left: 62px; } .spelhud .loop.r { left: 114px; } .spelhud .loop.rr { left: 166px; }
 .spelhud .loop.ren { width: 46px; }
 .spelhud .dubbel { display: flex; } .spelhud .dubbel .px + .px { margin-left: -12px; }

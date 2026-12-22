@@ -34,4 +34,3 @@ html.staand .zone.rail { flex-direction: row; justify-content: center; align-ite
 html.staand .liggend { display: none !important; }
 html.staand .alleenstaand { display: flex !important; }
 /* staand met alleen icoontjes: één rij even brede knoppen */
-html.staand .ui > .onder:has(> .knop.vierkant):not(:has(> .knop:not(.vierkant))) { flex-wrap: nowrap; }

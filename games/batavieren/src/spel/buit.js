@@ -43,6 +43,13 @@ export function geefKist(save, id) {
   if (!KISTEN[id] || save.kisten.length >= MAX_KISTEN) return false;
   save.kisten.push(id); return true;
 }
+// ---- kisten verdienen met vechten. Welke gevechten een kist geven, staat vast (geen toeval): spel en server
+// rekenen het allebei uit in de verwerk-functies (data/gebied/beloning.js en data/modi/*.regels.js).
+export const KIST_PER = 5;          // elke zoveelste vrije overwinning en elke zoveelste golf
+export const kistVan = (gebied) => Object.keys(KISTEN).find((id) => KISTEN[id].gebied === gebied) ?? null;
+// Geeft de kist id en zegt wat er in beeld moet: { id, vol } (vol: je hebt er al MAX_KISTEN), of null.
+export const verdienKist = (save, id) => (KISTEN[id] ? { id, vol: !geefKist(save, id) } : null);
+
 // De kist gaat open: hij verdwijnt en het ding zit in je tas. Geeft het exemplaar.
 export function openKist(save, id, rnd) {
   save.kisten.splice(save.kisten.indexOf(id), 1);

@@ -2,7 +2,7 @@
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &sterk (snel winnen), &monnik (moves), &meer,
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
-// &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
+// &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
 // &ranglijst, &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
 // &veel (honderden verzonnen spullen in de winkels van Noviomagus en in je tas: data/items/proef.js)
 import { XP_VOOR } from "./spel/level.js";
@@ -51,6 +51,7 @@ else if (q.has("missie")) { const id = q.get("missie") || "draak"; ga("gevecht",
 else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; ga("gevecht", "noviomagus", { modus: "overleven" }); }
 else if (q.has("bos")) ga("gevecht", "woud", 0);
 else if (q.has("woud") && !q.has("kamp")) ga("gevecht", "woud", woud);
+else if (q.has("kisten")) { save.kisten = ["woudkist", "woudkist", "legioenskist"]; ga("kisten", q.get("kisten") || null); }
 else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
 else if (q.has("kamp")) ga("kamp", q.get("kamp") || null);
 else if (q.has("vrij")) ga("gevecht", q.get("vrij") || "noviomagus", "vrij");

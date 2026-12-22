@@ -12,7 +12,7 @@
 //   level                voor welk level hij bedoeld is. Is de groep gemiddeld verder, dan groeien de
 //                        vijanden voor een deel mee (raidOpzet: MEEGROEI), zodat het spannend blijft
 //   intro                regels voor de verteller aan het begin
-//   beloning             { goud } per speler (de eerste overwinning; daarna de helft)
+//   beloning             { goud, kist } per speler (goud: de eerste overwinning, daarna de helft; een kist elke keer)
 // Een nieuwe raid = een regel hier. Missiebord, lobby, server en beloning volgen vanzelf.
 import { MONSTERS } from "./monsters.js";
 import { legionair, sterker } from "./missies.js";
@@ -25,7 +25,7 @@ export const RAIDS = {
     // spelers helpen elkaar (SAMEN in spel/strijd.js), dus met meer spelers zijn de legionairs ook taaier
     vijanden: (n) => Array.from({ length: n + 1 }, (_, i) => sterker(legionair(["Marcus", "Titus", "Gaius", "Lucius", "Servius"][i], ["gladius", "pilum", "gladius", "spatha", "pilum"][i]), 1 + 0.2 * (n - 2), 1 + 2 * (n - 2))),
     intro: ["De poort gaat open. Tegenover jullie staat een rij schilden.", "\"Voor de keizer!\" roepen de legionairs. Het publiek joelt."],
-    beloning: { goud: 160 },
+    beloning: { goud: 160, kist: "legioenskist" },
   },
   draak: {
     naam: "Nidhögg ontwaakt", gebied: "noviomagus", level: 13, min: 2, max: 4, baan: 15,
@@ -37,7 +37,7 @@ export const RAIDS = {
       return [sterker(D, 0.47 * n, (n - 2) * 5)];
     },
     intro: ["De grond trilt. Uit de heide komt Nidhögg, groter dan ooit.", "Vandaag vecht niemand alleen."],
-    beloning: { goud: 420 },
+    beloning: { goud: 420, kist: "legioenskist" },
   },
 };
 

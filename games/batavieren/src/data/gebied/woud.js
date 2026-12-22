@@ -9,6 +9,7 @@ import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
 import { doek } from "../../ui/onderdelen.js";
+import { kistTekst, kistKnop } from "./kistregel.js";
 import { verhaalLadder, zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
@@ -41,7 +42,7 @@ export default {
     if (n === 0) return bosEinde(ctx, gewonnen);
     if (n === "vrij") return vrijUitslag(ctx, gewonnen);
     const r = this.verwerk(save, n, ctx.uit);
-    if (r.baas) return baasEinde(ctx);
+    if (r.baas) return baasEinde(ctx, r);
     bewaar();
     if (gewonnen && r.eerste) await zegNa(ctx);
     const verder = this.volgende(save);
@@ -110,7 +111,7 @@ async function bosEinde(ctx, gewonnen) {
 }
 
 // ---- de baas is dood; de toeschouwer in de struiken blijkt een ronselaar
-async function baasEinde(ctx) {
+async function baasEinde(ctx, r) {
   const { save, F, V, T } = ctx;
   save.plek = "woud"; bewaar();      // de beloning is al verwerkt (regels.verwerk)
   V.vlug = false; ctx.verberg();
@@ -126,7 +127,7 @@ async function baasEinde(ctx) {
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii`, feest: 60,
-    knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true]],
+    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${kistTekst(r)}`, feest: 60,
+    knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud")],
   });
 }

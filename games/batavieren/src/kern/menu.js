@@ -13,7 +13,7 @@ import { isApp, kanVolledig, isVolledig, volledigScherm, volledigSchermUitleg } 
 export function podiumMenu(stage, acties = [], plek = null) {
   let kaart = null;
   const isOpen = () => !!kaart?.el.isConnected, dicht = () => kaart?.sluit();
-  const knop = menuKnop(() => (isOpen() ? dicht() : open()), { klas: plek ? "knop vierkant" : "", label: "Esc" });
+  const knop = menuKnop(() => (isOpen() ? dicht() : open()), { klas: plek ? "knop stapel" : "", label: "Esc" });
   for (const t of ["click", "pointerdown"]) knop.addEventListener(t, (e) => e.stopPropagation());   // niet door naar de verteller
 
   const schakel = (k, tekst) => instelrij(tekst, schakelaar(() => instelling(k), (v) => zet(k, v)));

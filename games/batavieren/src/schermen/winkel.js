@@ -75,7 +75,7 @@ registreer("winkel", (gebiedId, soort) => {
   const plaatje = itemPlaatje(save);
   const bord = titelbord(W.titel);
   zet(ui.links, terugKnop(() => vertrek(), "Terug naar het kamp"), bord, geld(save));
-  ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen", toets: "j" }));
+  ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   vulMet(app(), wrap);
   // ← → (of ↑ ↓): het vorige of volgende ding in deze afdeling
   const blader = (d) => () => { if (tab === "verf") return; const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); const n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesItem(l[n]); } };
@@ -124,7 +124,7 @@ registreer("winkel", (gebiedId, soort) => {
       eerst && !aan ? knop(eerst, null, { uit: true, titel: `Je hebt ${mist.map((m) => `${m.naam} ${m.heb}`).join(" en ")}. Verdeel je punten bij training in het kamp.` }) : null,
       heb && !aan && !eerst ? knop("Aantrekken", () => trekAan(it), { hoofd: true, toets: "enter" }) : null,
       !heb && !eerst ? knop(it.prijs ? `Kopen` : "Pakken", () => koop(it), { hoofd: true, icoon: it.prijs ? "munt" : null, sub: it.prijs ? `${it.prijs}` : null, klas: it.prijs > save.goud ? "teduur" : "", toets: "enter" }) : null,
-      heb && it.prijs ? knop("", () => koop(it), { icoon: "munt", titel: `Nog een kopen (${it.prijs})`, sub: `+1`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
+      heb && it.prijs ? knop("Nog een", () => koop(it), { titel: `Nog een kopen (${it.prijs})`, sub: `${it.prijs}`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
       vp ? knop(zeker === x.uid ? "Zeker?" : "Verkopen", () => verkoopX(x), { sub: `+${vp}`, klas: zeker === x.uid ? "teduur" : "", titel: `Verkopen voor ${vp} goud`, toets: "v" }) : null,
     ];
     const z = x ?? exemplaar(save, it.id);

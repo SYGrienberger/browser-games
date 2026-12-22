@@ -36,11 +36,12 @@ export function proefGroei(fout) {
       let n = 0; while (!g.klaar && n++ < 800) doe(g, kiesActie(g, g.beurt));
       if (!g.klaar) fout(`proef: een gevecht met ${nieuw[i].id} eindigt niet`);
     }
-    // een legendarische betovering is een voordeel, geen zekere winst
+    // de beste drie betoveringen samen zijn een voordeel, geen zekere winst
     const kans = (mods) => { let w = 0; const N = 400; for (let i = 0; i < N; i++) { const g = maakGevecht({ baan: 9, seed: i * 77 + 1, strijders: ["a", "b"].map((id, k) => { const p = vulAan({ ch: { naam: id } }); p.aan.wapen = geef(p, "gladius", id === "a" ? { mods } : {}).uid; return maakStrijder({ id, team: id, naam: id, ...vechtwaarden(p, p.aan), x: k ? 6 : 1 }); }) }); let n = 0; while (!g.klaar && n++ < 800) doe(g, kiesActie(g, g.beurt)); if (g.klaar === "a") w++; } return w / N; };
     const kaal = kans([]), los = Object.entries(MODS).filter(([, M]) => M.op?.includes("wapen")).map(([id, M]) => ({ id, ...M.rol?.(() => 0.999) }));
-    const sterk = kans(los.slice(0, 3)) - kaal;
+    const drietallen = los.flatMap((a, i) => los.slice(i + 1).flatMap((b, j) => los.slice(i + j + 2).map((c) => [a, b, c])));
+    const sterk = Math.max(...drietallen.map(kans)) - kaal;
     if (sterk > 0.35) fout(`een wapen met drie betoveringen wint ${Math.round(sterk * 100)} procentpunt vaker (hoogstens 35)`);
-    proefGroei.uitslag = `${wapens} wapens en ${nieuw.length - wapens} stukken pantser erbij: past, volle tas ${Math.round(kb)} kB, drie betoveringen +${Math.round(sterk * 100)}%`;
+    proefGroei.uitslag = `${wapens} wapens en ${nieuw.length - wapens} stukken pantser erbij: past, volle tas ${Math.round(kb)} kB, de beste drie betoveringen +${Math.round(sterk * 100)}%`;
   } finally { haalWeg(); }
 }

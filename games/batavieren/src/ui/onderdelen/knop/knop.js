@@ -15,15 +15,16 @@ export function drukknop({ klas = "", titel = "", onclick = null, toets = null, 
 }
 
 // knop("Training", fn, { icoon: "vuist", hoofd: true, sub: "niveau 3" })
-//   icoon zonder tekst geeft een vierkante icoonknop (geef dan wel een titel mee).
+//   stapel: het icoon boven de naam (balken met veel knoppen). Een knop heeft altijd een naam in beeld; alleen
+//   het ✕ van een venster is een los icoon (zonder tekst wordt hij vierkant).
 // spiegel: het icoon omgedraaid (een pijl naar links wordt een pijl naar rechts)
 // toets: een sneltoets ("k", "enter", "backspace"; meer mag: "enter 1"), zie kern/toetsen.js
-export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "", titel = "", sub = null, uit = false, aan = false, spiegel = false, toets = null } = {}) {
-  return drukknop({ klas: klassen("knop", hoofd && "hoofd", aan && "on", ic && !tekst && "vierkant", klas), titel: titel || tekst || "", onclick, uit, toets },
+export function knop(tekst, onclick, { icoon: ic = null, hoofd = false, klas = "", titel = "", sub = null, uit = false, aan = false, stapel = false, spiegel = false, toets = null } = {}) {
+  return drukknop({ klas: klassen("knop", hoofd && "hoofd", aan && "on", ic && !tekst && "vierkant", stapel && "stapel", klas), titel: titel || tekst || "", onclick, uit, toets },
     ic ? icoon(ic, 2, { flip: spiegel }) : null,
     tekst ? el("span", {}, tekst, sub ? el("small", { textContent: sub }) : null) : null);
 }
-export const terugKnop = (onclick, titel = "Terug") => knop("", onclick, { icoon: "terug", titel, klas: "terug", toets: "backspace" });
+export const terugKnop = (onclick, titel = "Terug") => knop("Terug", onclick, { icoon: "terug", stapel: true, titel, klas: "terug", toets: "backspace" });
 
 // Een verteld stuk overslaan. klein: op het podium zelf (tijdens een gevecht), anders rechtsboven in de balk.
 export const overslaanKnop = (onclick, { klein = false } = {}) => (klein

@@ -42,8 +42,8 @@ registreer("maker", (opts = {}) => {
     vulMet(panel, P ? el("p", { className: "spiegel", textContent: PROLOOG.spiegel }) : null, sec("Naam", naam), tabs, ...inhoud,
       el("div", { className: "row makeracties" },
         knop(P ? "Dit ben ik" : "Klaar", klaar, { hoofd: true, icoon: "zwaard", toets: "enter" }),
-        knop("", () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); }, { icoon: "dobbel", titel: "Willekeurig", toets: "r" }),
-        P ? null : knop("", () => { kleding = !kleding; teken(); }, { icoon: "boven", aan: !kleding, titel: kleding ? "Zonder kleding bekijken" : "Met uitrusting bekijken", toets: "k" }),
+        knop("Willekeurig", () => { Object.assign(ch, { huid: rnd(10), lengte: rnd(3), buik: rnd(3), schouders: rnd(3), kapsel: kapsels[rnd(kapsels.length)].id, haarkleur: rnd(HAIRCOLORS.length), baard: baarden[rnd(baarden.length)].id }); teken(); }, { icoon: "dobbel", stapel: true, titel: "Kies een willekeurig uiterlijk", toets: "r" }),
+        P ? null : knop(kleding ? "Kleren uit" : "Kleren aan", () => { kleding = !kleding; teken(); }, { icoon: "boven", stapel: true, aan: !kleding, titel: kleding ? "Zonder kleding bekijken" : "Met uitrusting bekijken", toets: "k" }),
         save?.ch && !P ? knop("Annuleren", () => ga("kamp"), { klas: "annuleer", toets: "backspace" }) : null));
     bouw();
   }

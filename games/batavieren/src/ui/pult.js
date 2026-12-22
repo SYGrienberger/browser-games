@@ -21,7 +21,7 @@ import { doelRij } from "./hud/doelrij.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
 // (opties) krijgt hier een regel en staat dan vanzelf op het pult.
-const LOPEN = [["renterug", "", "ren"], ["renvooruit", "", "ren", true], ["terug", "", "links"], ["vooruit", "", "links", true]];
+const LOPEN = [["renterug", "Ren", "ren"], ["renvooruit", "Ren", "ren", true], ["terug", "Loop", "links"], ["vooruit", "Loop", "links", true]];
 
 export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep = false, rechts = false }) {
   let magKiezen = false, opties = {};
@@ -42,7 +42,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
   const K = {};
   const lopen = el("div", { className: "pkruis" }, ...LOPEN.map(([plek, tekst, ic, spiegel]) => {
     const id = loopZet(plek, rechts);
-    return (K[id] = knop(tekst, doe(id), { icoon: ic, spiegel, klas: `p-${plek}`, titel: LOOPTITEL[id] }));
+    return (K[id] = knop(tekst, doe(id), { icoon: ic, spiegel, stapel: true, klas: `p-${plek}`, titel: LOOPTITEL[id] }));
   }));
   const aanval = el("div", { className: "paanval" }, ...Object.entries(AANVALLEN).map(([id, A]) => (K[id] = knop(A.naam.toUpperCase(), doe(id), { klas: `rond p-${id}`, sub: " " }))));
   const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: "pil", sub: " " }))));

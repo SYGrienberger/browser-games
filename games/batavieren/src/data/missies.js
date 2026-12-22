@@ -42,7 +42,7 @@ export const MISSIES = {
     open: (save) => (save.voortgang.woud ?? 0) >= 4,
     ploeg: () => ({ vijanden: [rover("Ragnar", "bijl", "#5a4a3a", 2), rover("Eik", "knots", "#3a4a2a", 4)] }),
     intro: ["Het is donker in het woud. Tussen de bomen glimmen twee messen.", "\"Daar is hij. Die heeft onze hoofdman verslagen.\""],
-    beloning: { goud: 120 },
+    beloning: { goud: 120, kist: "woudkist" },
     klaarTekst: "De rovers vluchten het woud uit. De reizigers kunnen weer veilig over het pad.",
   },
   legioen: {
@@ -52,7 +52,7 @@ export const MISSIES = {
     baan: 11,
     ploeg: () => ({ bondgenoten: [batavier], vijanden: [sterker(legionair("Quintus", "gladius"), 1.3), sterker(legionair("Decimus", "pilum"), 1.3)] }),
     intro: ["Vandaag geen één tegen één. Het publiek wil een veldslag zien.", "Naast je staat Hilde, met haar framea. Tegenover jullie: twee legionairs in vol ornaat."],
-    beloning: { goud: 220 },
+    beloning: { goud: 220, kist: "legioenskist" },
     klaarTekst: "Hilde lacht en slaat je op de schouder. \"Samen zijn we niet te stoppen.\"",
   },
   draak: {

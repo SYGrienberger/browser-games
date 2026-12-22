@@ -18,13 +18,14 @@ import { ITEMS, ITEM } from "../data/items.js";
 import { WAPENS, PANTSER } from "./regels.js";
 import { MODS } from "./mods.js";
 
-// Hoe bijzonder een exemplaar is: de kleur van de naam en hoeveel mods erop passen (spel/buit.js loot ze).
+// Hoe bijzonder een exemplaar is: de kleur van de naam, hoeveel mods erop passen (spel/buit.js loot ze) en
+// hoeveel keer zoveel het bij verkoop waard is.
 export const ZELDZAAM = {
   gewoon: { naam: "Gewoon", kleur: "#e4dcc6", mods: 0 },
-  goed: { naam: "Goed", kleur: "#7fc96b", mods: 1 },
-  zeldzaam: { naam: "Zeldzaam", kleur: "#5fa8e8", mods: 2 },
-  legendarisch: { naam: "Legendarisch", kleur: "#e0a33a", mods: 3 },
-  uniek: { naam: "Uniek", kleur: "#e8604f", mods: 3 },
+  goed: { naam: "Goed", kleur: "#7fc96b", mods: 1, waard: 1.3 },
+  zeldzaam: { naam: "Zeldzaam", kleur: "#5fa8e8", mods: 2, waard: 1.8 },
+  legendarisch: { naam: "Legendarisch", kleur: "#e0a33a", mods: 3, waard: 3 },
+  uniek: { naam: "Uniek", kleur: "#e8604f", mods: 3, waard: 3 },
 };
 export const MAX_NIVEAU = 5;
 export const MAX_TAS = 400;            // zoveel spullen passen er in je tas (de save blijft klein)
@@ -96,7 +97,7 @@ function zorgGratis(save) {
 export const kanVerkopen = (x) => !x.los && (itemVan(x)?.prijs ?? 0) > 0;
 export function verkoopPrijs(x) {
   const it = itemVan(x); if (!it?.prijs) return 0;
-  return Math.max(1, Math.round(it.prijs * 0.33 * (1 + (x.niveau ?? 0) * 0.25)));
+  return Math.max(1, Math.round(it.prijs * 0.33 * (1 + (x.niveau ?? 0) * 0.25) * (zeldzaamVan(x).waard ?? 1)));
 }
 export function verkoop(save, uid) {
   const x = save.inventaris.find((x) => x.uid === uid); if (!x || !kanVerkopen(x)) return 0;

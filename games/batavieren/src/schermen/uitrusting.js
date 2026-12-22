@@ -33,13 +33,13 @@ const SLOTICOON = { wapen: "zwaard", schild: "schild", helm: "helm", pantser: "p
 // De filterknopjes boven de tas.
 const FILTERS = [
   { id: "alles", naam: "Alles", icoon: "kist", slots: null },
-  { id: "wapen", naam: "Wapens", icoon: "zwaard", slots: ["wapen"] },
-  { id: "schild", naam: "Schilden", icoon: "schild", slots: ["schild"] },
-  { id: "helm", naam: "Helmen", icoon: "helm", slots: ["helm"] },
-  { id: "pantser", naam: "Borstpantser", icoon: "pantser", slots: ["pantser"] },
-  { id: "leden", naam: "Armen en benen", icoon: "leden", slots: ["armen", "benen"] },
-  { id: "kleding", naam: "Kleding en schoenen", icoon: "boven", slots: ["boven", "onder", "schoenen"] },
-  { id: "opsmuk", naam: "Mantels en sieraden", icoon: "mantel", slots: ["mantel", "sieraad"] },
+  { id: "wapen", naam: "Wapens", kort: "Wapen", icoon: "zwaard", slots: ["wapen"] },
+  { id: "schild", naam: "Schilden", kort: "Schild", icoon: "schild", slots: ["schild"] },
+  { id: "helm", naam: "Helmen", kort: "Helm", icoon: "helm", slots: ["helm"] },
+  { id: "pantser", naam: "Borstpantser", kort: "Borst", icoon: "pantser", slots: ["pantser"] },
+  { id: "leden", naam: "Armen en benen", kort: "Leden", icoon: "leden", slots: ["armen", "benen"] },
+  { id: "kleding", naam: "Kleding en schoenen", kort: "Kleren", icoon: "boven", slots: ["boven", "onder", "schoenen"] },
+  { id: "opsmuk", naam: "Mantels en sieraden", kort: "Sier", icoon: "mantel", slots: ["mantel", "sieraad"] },
 ];
 const filterVan = (slot) => FILTERS.find((f) => f.slots?.includes(slot)) ?? FILTERS[0];
 const VOLGORDE = [...RECHTS, ...LINKS];
@@ -63,7 +63,7 @@ registreer("uitrusting", (id = null) => {
   const herbouw = () => wisselLook(ik, lookSpeler(save, heelAan(save, pas ? { ...save.aan, [itemVan(pas).slot]: pas.uid } : save.aan)));
   const bord = titelbord("UITRUSTING", "");
   zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug naar het kamp"), bord, geld(save));
-  ui.rechts.prepend(knop("", () => toonStrijder(scherm, save), { icoon: "gezicht", titel: "Jouw strijder: alle getallen", toets: "j" }));
+  ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   // liggend: de gedragen vakken naast je strijder, over het beeld heen
   const pop = el("div", { className: "pop" });
   scherm.append(pop);

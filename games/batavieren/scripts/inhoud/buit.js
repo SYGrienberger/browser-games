@@ -2,6 +2,7 @@
 import { KISTEN } from "../../src/data/kisten.js";
 import { loot, inKist } from "../../src/spel/buit.js";
 import { toeval } from "../../src/spel/toeval.js";
+import { REGELS } from "../../src/data/gevechten.js";
 import { MODS } from "../../src/spel/mods.js";
 import { ITEM } from "../../src/data/items.js";
 import { ZELDZAAM } from "../../src/spel/inventaris.js";
@@ -32,6 +33,10 @@ export function keurKisten(fout) {
   for (const [id, M] of Object.entries(MODS)) {
     if (!M.naam || typeof M.tekst?.({ id, ...M.rol?.(() => 0.5) }) !== "string") fout(`mod ${id}: naam of tekst(m) ontbreekt (spel/mods.js)`);
     for (const s of M.op ?? []) if (!LAYERS[s]) fout(`mod ${id}: op slot "${s}" bestaat niet`);
+  }
+  for (const g of Object.keys(REGELS)) {
+    const n = Object.values(KISTEN).filter((K) => K.gebied === g).length;
+    if (n !== 1) fout(`gebied ${g} heeft ${n} kisten met "gebied: ${g}" (data/kisten.js), hoort er 1`);
   }
   for (const [id, K] of Object.entries(KISTEN)) {
     if (!K.naam) fout(`kist ${id} heeft geen naam`);

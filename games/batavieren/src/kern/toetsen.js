@@ -83,7 +83,7 @@ export const SNELTOETSEN = [
   ]],
   ["Kamp", [
     ["↵", "Volgende gevecht in het verhaal"], ["V", "Vrij spel"], ["T", "Training"], ["B", "Missiebord"],
-    ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting (kist)"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
+    ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
     ["K", "Kaart"], ["L", "Ranglijst"],
   ]],
   ["Kaart, winkel en uitrusting", [

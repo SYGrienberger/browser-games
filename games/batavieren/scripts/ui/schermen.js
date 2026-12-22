@@ -1,6 +1,6 @@
 // Alle schermen die `npm run ui` opent: naam → [adres (zie src/demo.js), toetsen of klikken
 // om er te komen]. Een nieuw scherm of paneel? Zet het hier erbij.
-// Een stap is een toets ("t") of een klik ("klik:.kn.aanval"). gevecht: wacht tot je aan de beurt bent.
+// Een stap is een toets ("t"), een klik ("klik:.kn.aanval") of wachten op iets ("wacht:.detail"). gevecht: wacht tot je aan de beurt bent.
 const KAMP = "?demo=4&kamp=noviomagus&level=12", LANG = "&naam=Wolfgang%20Wwwwww&goud=123456";
 export const SCHERMEN = {
   galerij: ["?demo&galerij"],
@@ -18,6 +18,8 @@ export const SCHERMEN = {
   menu: [KAMP, "Escape"],
   tas: [`${KAMP}&romein&kist${LANG}`, "i"],
   "tas-gekozen": [`${KAMP}&romein&kist`, "i", "ArrowRight"],
+  kisten: [`${KAMP}&kisten`],
+  "kist-open": [`${KAMP}&kisten`, "Enter", "wacht:.pauzekaart .detail"],
   smid: [`?demo=2&winkel=noviomagus:smid${LANG}`],
   "smid-gekozen": ["?demo=2&winkel=noviomagus:smid", "5", "ArrowRight"],
   // honderden spullen: blijven winkel en tas bruikbaar?
