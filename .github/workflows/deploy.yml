@@ -58,6 +58,8 @@ jobs:
           json=$(printf '%s\n' $games | jq -R . | jq -sc 'map(select(length>0))')
           echo "Te deployen: $json"
           echo "games=$json" >> "$GITHUB_OUTPUT"
+      # de controles van sommige games gebruiken pakketten (batavieren: three)
+      - run: npm ci
       - run: node scripts/check.mjs
 
   deploy:
