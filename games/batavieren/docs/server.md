@@ -128,3 +128,23 @@ Een clan bouwt samen een dorp. Leden geven sestertii aan de kas, de leider en de
 - **Het voordeel**: aan het begin van elk gevecht vraagt de server het op (`clanVan`) en zet hij het in het grootboek (`save.clan = { id, naam, goud, xp }`). Het spel krijgt hetzelfde terug, dus beide rekenen gelijk. Elke `verwerk` in `data/` gaat door `metClan`, behalve het tweegevecht.
 - **Weekkist**: wie deze week (maandag tot en met zondag) minstens `MIN_GIFT` gaf, haalt er een op. Ook wie van clan wisselt, krijgt er hoogstens één keer per week.
 - **Geld en kisten** staan bij de speler, de clan bij `Sociaal`. Betalen gaat dus in twee stappen; mislukt de tweede, dan komt het geld terug (`betaal`, `api/clans.js`).
+
+### Clanoorlog en ghosts
+
+Twee clans vechten een dag lang tegen elkaars **ghosts**. Een ghost is een speler zoals hij nu is: zijn uitrusting, zijn level en zijn speelstijl.
+
+| Bestand | Rol |
+|---|---|
+| `data/clanoorlog.js` | De getallen (duur, aanvallen, beloning), sterren tellen, wie wint |
+| `data/nepclans.js` | De clans van het spel zelf, met hun vaste spelers |
+| `spel/speelstijl.js` | De opname van hoe iemand vecht: `noteer`, `voegBij`, `kiesStijl`, `stijlTekst` |
+| `worker/sociaal/clanoorlog.js`, `oorlogsbeeld.js`, `vechters.js` | De regels, wat een clan ervan ziet, en de ghost van elke speler |
+| `worker/api/clanoorlog.js` | `POST /api/clan/oorlog/{zoek,stop,meedoen,gevecht,buit}`; de stand zit in `GET /api/clan` |
+| `data/modi/oorlog(.regels).js`, `schermen/clan/oorlog.js` | Het gevecht en het scherm |
+
+- **Zoeken**: de leider of een oudste begint. Een clan past als het level gemiddeld hoogstens `MAX_VERSCHIL` scheelt en geen van beide twee keer zo groot is. Is er na `ZOEKTIJD` geen echte clan, dan komt er een uit `nepclans.js`.
+- **Aanvallen**: twee per strijder. Een aanval is op zodra hij begint, dus afbreken levert niets op. Per vijand telt het beste gevecht. De server kiest de tegenstander (`/api/gevecht` weigert `oorlog`) en speelt het gevecht na; zonder server is er geen gevecht (`viaServer`).
+- **De speelstijl** leert de server bij elk nagespeeld gevecht: per situatie wat je deed en wat je had kunnen doen (opslag `stijl` bij de speler, ongeveer je laatste vijftien gevechten). Is er weinig gezien, dan kiest de gewone AI mee. Een ghost laat zijn plan niet zien.
+- **Een kopie**: bij het begin legt de oorlog elke strijder vast. Vechtwaarden en de stijl zelf blijven op de server; anderen zien alleen een paar woorden.
+- **Nepclans**: vaste namen, gezichten en karakters. Hun kracht komt van jullie eigen strijders, zodat het op elk level spannend is (`scripts/check/nepclans.js`: je wint ongeveer 50 tot 75%). In beeld staat dat ze bij het spel horen.
+- **Geen klok**: `stand()` begint en beëindigt een oorlog zodra iemand kijkt.

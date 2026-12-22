@@ -6,6 +6,7 @@
 import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer } from "../spel/figuur.js";
 import { PX_PER_M } from "../spel/pixel.js";
 import { bouwModel, zetPose, zetVal } from "../spel/modellen.js";
+import { uiterlijkGeldig } from "../spel/uiterlijk.js";
 import { lookUitrusting, heelAan } from "../spel/winkel.js";
 import { el, tween, ease } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
@@ -94,7 +95,9 @@ export const lookVan = (ch, uitrusting) => ({ ...uitrusting, ch, haar: { id: ch.
 // schade: per item-id hoe gehavend (standaard uit de opslag; in een gevecht uit de strijder)
 // aan: per slot een ref (uid van een exemplaar); schade(ref): hoe gehavend (standaard uit de opslag)
 export const lookSpeler = (s = save, aan = heelAan(s), schade) => lookVan(s.ch, lookUitrusting(s, aan, schade));
-export const lookTegen = (t) => (t.monster ? { monster: t.monster, kleur: t.kleur, ...(t.draagt ? { draagt: t.draagt } : {}) } : { ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
+// (een andere speler met een kapsel dat we niet kennen: een gewone Batavier in plaats van niets)
+const GEWOON = { ch: {}, haar: { id: "knot", kleur: "#8a5a2a" }, baard: { id: "kort" } };
+export const lookTegen = (t) => (t.speler && !uiterlijkGeldig(t.ch) ? { ...t.uitrusting, ...GEWOON } : t.monster ? { monster: t.monster, kleur: t.kleur, ...(t.draagt ? { draagt: t.draagt } : {}) } : { ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
 
 // ------------------------------------------------------------------ figuren
 

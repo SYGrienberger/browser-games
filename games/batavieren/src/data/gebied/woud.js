@@ -21,13 +21,14 @@ export default {
   thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD",
   // het dorpje aan de rivier, een halve dag lopen van Noviomagus
   kamp: {
-    bg: "/bg/kamp1.webp", sfeer: "bos", x: 262, pop: [150, 302],
+    bg: "/bg/dorpje.webp", sfeer: "bos", x: 345, pop: [150, 302],
     naam: () => "HET DORPJE · AAN DE RIVIER", kop: "WELKOM IN HET DORPJE",
-    borden: { smid: [118, 176], training: [452, 196], kleermaker: [540, 150], restaurant: [345, 146] },
+    borden: { smid: [84, 146], training: [465, 140], kleermaker: [578, 128], restaurant: [263, 150] },
     // staand: welk stukje van het kamp de tegel van een plek toont (anders rond het bordje)
-    beeld: { training: [80, 200] },
+    beeld: { smid: [70, 180], training: [462, 185], kleermaker: [590, 170], restaurant: [263, 195] },
   },
-  bg: (n) => (n === 2 || n === 0 ? "/bg/bos2.webp" : "/bg/bos1.webp"),
+  // bij elk gevecht de plek waar het verhaal is: bosrand, stropersplek, kamp van de deserteur, rovershol
+  bg: (n) => `/bg/${["bosrand", "stroper", "deserteur", "rovershol"][n] ?? "bos1"}.webp`,
   // het woud zegt de struiken wat als het "publiek" reageert
   publiekTekst: () => BOS.struiken[Math.floor(Math.random() * BOS.struiken.length)],
 
@@ -44,13 +45,12 @@ export default {
     const r = this.verwerk(save, n, ctx.uit);
     if (r.baas) return baasEinde(ctx, r);
     bewaar();
-    const schuif = gewonnen && r.eerste ? await zegNa(ctx) : "";
+    if (gewonnen && r.eerste) await zegNa(ctx);
     if (!gewonnen) return uitslagDood(ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}${achter(schuif)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud")] });
+    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud")] });
   },
 };
 
-const achter = (schuif) => (schuif ? ` · ${schuif}` : "");      // wat je keuze met de meter deed
 const LOMPEN = { boven: { id: "mouwloos", kleur: "#7a6a52", trim: "#5a4a3a" }, onder: { id: "lendendoek", kleur: "#6a5a42" } };
 
 // ---- de proloog: wakker in het bos, de kale man komt eraan in jouw kleren
@@ -93,7 +93,7 @@ async function bosEinde(ctx, gewonnen) {
   await V.zeg(BOS.regel);
   await V.zeg(BOS.lompen);
   // met of zonder lompen: hij rent hoe dan ook het bos in
-  const schuif = await maakKeuze(ctx, "hrodulf", async (optie) => {
+  await maakKeuze(ctx, "hrodulf", async (optie) => {
     if (optie === "lompen") { wisselLook(b, lookTegen({ ...T, uitrusting: LOMPEN })); await wait(V.vlug ? 300 : 2600); }
     b.yaw = 62; await loop_(b, ctx.breed + 120, 1300);
   });
@@ -105,7 +105,7 @@ async function bosEinde(ctx, gewonnen) {
   await V.zeg(BOS.kamp);
   await V.zeg(BOS.dreiging);
   V.stop(); V.weg(); ctx.overslaan.remove();
-  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${r.buit} sestertii${achter(schuif)}`, knoppen: [["Naar het dorpje", () => ga("kamp", "woud"), true]] });
+  ctx.uitslag({ titel: "HOOFDSTUK I", sub: `Het woud · +${r.buit} sestertii`, knoppen: [["Naar het dorpje", () => ga("kamp", "woud"), true]] });
 }
 
 // ---- de baas is verslagen: jij beslist over hem; de toeschouwer in de struiken blijkt een ronselaar
@@ -116,7 +116,7 @@ async function baasEinde(ctx, r) {
   naarPose(F.a, "staan", 500);
   await V.zeg(BAAS.val);
   F.b.adem = true; await V.zeg(BAAS.gerulf); F.b.adem = false;
-  const schuif = await maakKeuze(ctx, "gerulf");
+  await maakKeuze(ctx, "gerulf");
   await V.zeg(BAAS.stil);
   const c = ctx.figuur(RONSELAAR, ctx.breed + 80, -62);
   await V.zeg(BAAS.applaus);
@@ -130,7 +130,7 @@ async function baasEinde(ctx, r) {
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}${achter(schuif)}`, feest: 60,
+    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}`, feest: 60,
     knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud")],
   });
 }

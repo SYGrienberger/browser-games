@@ -63,10 +63,11 @@ export { opties } from "./strijd/opties.js";
 
 // Een computerstrijder kiest na zijn beurt al wat hij de volgende keer doet (ik.plan, zie ai.js), zodat
 // de ander het kan zien aankomen. ai.js meldt zich hier aan (geen kringverwijzing).
+// Een ghost (ik.stijl) kiest pas als hij aan de beurt is, net als de speler die hij nadoet.
 let planner = null;
 export const zetPlanner = (f) => { planner = f; };
 function plan(g, ik) {
-  if (planner && ik.besturing === "ai" && overeind(ik) && !g.klaar) ik.plan = planner(g, ik.id);
+  if (planner && ik.besturing === "ai" && !ik.stijl && overeind(ik) && !g.klaar) ik.plan = planner(g, ik.id);
   else delete ik.plan;
 }
 

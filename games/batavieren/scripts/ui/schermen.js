@@ -57,6 +57,10 @@ export const SCHERMEN = {
   "gesprek-melden": ["?demo=4&gesprek=p1", "klik:.zpkop .knop"],
   clan: ["?demo=4&clan=dorp"],
   "clan-gebouw": ["?demo=4&clan=dorp", "s", "wacht:.zijpaneel"],
+  "clan-oorlog": ["?demo=4&clan=oorlog", "klik:.spelerrij"],
+  "clan-oorlog-ploeg": ["?demo=4&clan=oorlog", "klik:.zijpaneel .chips button:nth-child(2)"],
+  "clan-oorlog-vrede": ["?demo=4&clan=oorlog&vrede"],
+  "clan-oorlog-zoekt": ["?demo=4&clan=oorlog&zoekt"],
   "clan-kas": ["?demo=4&clan=kas"],
   "clan-leden": ["?demo=4&clan=leden", "klik:.spelerrij:not(.mijn)"],
   "clan-logboek": ["?demo=4&clan=logboek"],
@@ -70,4 +74,5 @@ export const SCHERMEN = {
   groep: ["?demo&missie=rovers", "gevecht"],
   "groep-aanval": ["?demo&missie=draak", "gevecht", "klik:.kn.aanval"],
   uitslag: ["?demo&galerij=uitslagpaneel"],
+  keuze: ["?demo&galerij=uitslagpaneel&keuze"],
 };

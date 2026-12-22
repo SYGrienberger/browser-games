@@ -44,7 +44,7 @@ flowchart LR
 | Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
 | Een drankje kost je beurt, daarna 4 beurten wachten | Het redt je één keer, maar je wint er geen gevecht mee dat je niet aankunt |
 | Missies geven meer | Ze zijn moeilijker en liggen verder weg |
-| Raids en tweegevechten met vol leven | Samen spelen mag niet afhangen van hoe jouw reis net liep |
+| Raids, tweegevechten en clanoorlogen met vol leven | Samen spelen mag niet afhangen van hoe jouw reis net liep |
 
 Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 
@@ -59,8 +59,8 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 | Speelbaar | Gebied 1 (Het Woud) en 2 (Noviomagus) |
 | Op de kaart, nog dicht | Gebied 3 tot en met 10; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
 | Op de kaart van elk gebied | Vier verhaalgevechten, vrij spel, overleven en missies |
-| In elk kamp | Winkels, training, bed en drankjes, stropop, raids |
-| Nog niet | Het restaurant, de raidbazen, clanoorlogen ([groei](groei.md)) |
+| In elk kamp | Winkels, training, bed en drankjes, stropop, raids, je clan met clanoorlogen |
+| Nog niet | Het restaurant en de raidbazen ([groei](groei.md)) |
 
 ## Verder lezen
 

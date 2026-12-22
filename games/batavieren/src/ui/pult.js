@@ -110,8 +110,9 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     plek: (id) => (id === "mik" ? M.rij : AANVALLEN[id] ? aanval : K[id]),
     sluit() {},
     // na afloop: de knoppen van de uitslag (naar het kamp, nog een keer …) in plaats van de besturing
-    uitslag(knoppen) {
-      vulMet(knoppenVak, el("div", { className: "puitslag" }, ...knoppen.map(([tekst, actie, hoofd]) => knop(tekst, actie, { hoofd, klas: "vol" }))));
+    // boven: wat er groot boven de knoppen komt (de meter bij een keuze)
+    uitslag(knoppen, boven = null) {
+      vulMet(knoppenVak, el("div", { className: "puitslag" }, boven, ...knoppen.map(([tekst, actie, hoofd, , onder]) => knop(tekst, actie, { hoofd, sub: onder?.(), klas: "vol" }))));
     },
   };
 }
@@ -124,5 +125,5 @@ export const samen = (...huds) => ({
   // de zichtbare van de twee: waar deze zet zit (een tip wijst ernaar)
   plek: (id) => huds.map((h) => h.plek(id)).find((e) => e?.getClientRects().length) ?? null,
   sluit: () => huds.forEach((h) => h.sluit()),
-  uitslag: (k) => huds.forEach((h) => h.uitslag?.(k)),
+  uitslag: (...a) => huds.forEach((h) => h.uitslag?.(...a)),
 });

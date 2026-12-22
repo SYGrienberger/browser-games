@@ -15,15 +15,17 @@
 //   baan(save, n), bg(n)    de arena
 //   intro(ctx), uitslag(ctx, gewonnen)   zoals bij een gebied (data/gebieden.js)
 //   bijElke(B, e)           (optioneel) bij elke gebeurtenis van de motor (de stropop telt je schade)
+//   viaServer, gaatNiet(waarom)   dit gevecht bestaat alleen met de server; wat je doet als die nee zegt
 //   opgeven(save, n)        wat er gebeurt als je opgeeft (naast een verlies)
 // Een nieuwe modus = een bestand in deze map en een regel in MODI.
 import { missie } from "./missie.js";
 import { overleven } from "./overleven.js";
 import { raid } from "./raid.js";
 import { hinderlaag } from "./hinderlaag.js";
+import { oorlog } from "./oorlog.js";
 import { stropop } from "./stropop.js";
 
-export const MODI = { missie, overleven, raid, hinderlaag, stropop };
+export const MODI = { missie, overleven, raid, oorlog, hinderlaag, stropop };
 
 // Het gevecht n in gebied G: het gebied zelf, of een modus eroverheen.
 export function modusVan(G, n) {

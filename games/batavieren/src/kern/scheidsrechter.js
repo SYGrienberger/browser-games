@@ -13,6 +13,7 @@ import { bijgewerkt, neemOver, eerstMelden } from "./handel.js";
 import { geefOp } from "../data/gevechten.js";
 
 const OPEN = "batavieren-melding";
+const WACHT_MOET = 15_000;
 const WACHT = 2500;          // zo lang wachten we op de server voordat we zonder beginnen
 
 const onderweg = new Map();   // dezelfde melding gaat maar één keer tegelijk
@@ -50,19 +51,24 @@ export function weggelopen() {
   return dood;
 }
 
+let laatste = null;         // de uitslag die nu naar de server gaat
 export const scheidsrechter = {
-  async start(gebied, n) {
+  // Wacht tot de laatste uitslag er is (of niet aankwam): een scherm dat ernaar vraagt, ziet hem dan.
+  gemeld: () => laatste,
+  // moet: zonder server is er geen gevecht (een clanoorlog). Dan wachten we langer, en een fout komt bij jou terug.
+  async start(gebied, n, { moet = false } = {}) {
     const code = wolk.code();
-    if (DEMO || !code || !save) return null;
-    const ctrl = new AbortController(), klok = setTimeout(() => ctrl.abort(), WACHT);
+    if (DEMO || !code || !save) { if (moet) throw new Error("Geen verbinding met de server."); return null; }
+    const ctrl = new AbortController(), klok = setTimeout(() => ctrl.abort(), moet ? WACHT_MOET : WACHT);
     try {
       // eerst wat er nog onderweg is: gekochte spullen, en de uitslag van een vorig gevecht
       await Promise.race([bijgewerkt(), new Promise((r) => setTimeout(r, WACHT))]);
       await this.inhalen();
-      const r = await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
+      const r = n?.modus === "oorlog" ? await api("clan/oorlog/gevecht", { methode: "POST", code, data: { gebied, tegen: n.tegen, data: save }, signaal: ctrl.signal })
+        : await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
       save.clan = r.clan;       // wat je clan je in dit gevecht geeft (spel/clan.js): de server weet het
       return r;
-    } catch { return null; }
+    } catch (e) { if (moet) throw e; return null; }
     finally { clearTimeout(klok); }
   },
   // Een uitslag die nog niet aankwam, alsnog melden (en de stand van de server overnemen).
@@ -76,7 +82,7 @@ export const scheidsrechter = {
     if (!id) return Promise.resolve(null);
     const m = { id, acties: log, opgegeven };
     localStorage.setItem(OPEN, JSON.stringify(m));
-    return stuur(m).catch(() => null);
+    return (laatste = stuur(m).catch(() => null));
   },
 };
 eerstMelden(() => scheidsrechter.inhalen());

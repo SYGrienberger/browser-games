@@ -33,7 +33,6 @@ Het verhaalontwerp is samen bedacht in gesprekken met de maker van het spel. Wie
 
 - Hoeveel een keuze schuift: 5 bij Hrodulf, 10 bij Ansgar, Lucius en Gerulf.
 - Welke kant Ansgar en Gerulf op schuiven: laten gaan is Germaan, naar de wacht of afmaken is Romein.
-- De nieuwe regels van gebied 1 zelf: ze staan in `scripts/nog-inspreken.json` en krijgen pas een stem als ze zijn nagelezen.
 
 ## 2. Het verhaal in het kort
 
@@ -507,9 +506,9 @@ Kort en grappig, met personages die je al kent. Eén missie per gebied, met een 
 
 ## 9. Gevolgen voor de code
 
-**Gedaan: gebied 1.** De keuze na elk van de vier gevechten (`src/data/keuzes.js`), de meter en de bijnaam volgens de meter (`src/spel/keuzes.js`), de naam en eerste zin van Aulus Crispus, en het dorpje. Wie het woud al had uitgespeeld, krijgt de keuzes alsnog in het kamp.
+**Gedaan: gebied 1.** De keuze na elk van de vier gevechten (`src/data/keuzes.js`), de meter en de bijnaam volgens de meter (`src/spel/keuzes.js`), de naam en eerste zin van Aulus Crispus, en het dorpje. Alle regels zijn ingesproken en elk gevecht heeft zijn eigen achtergrond. Bij een keuze zie je de meter en op elke knop welke kant hij op gaat. Wie het woud al had uitgespeeld, krijgt de keuzes alsnog in het kamp.
 
-**Nog niet van gebied 1:** de stemmen bij de nieuwe regels, de zijmissie van Hrodulf en de bijnamen voor een daad (die kunnen pas vanaf gebied 4). Van de andere gebieden is nog niets gedaan.
+**Nog niet van gebied 1:** de zijmissie van Hrodulf en de bijnamen voor een daad (die kunnen pas vanaf gebied 4). Van de andere gebieden is nog niets gedaan.
 
 **Wat er al in het spel zit:** de proloog (wakker worden zonder kleren), het woud met 4 vechters, de arena van Noviomagus met 4 vechters en de draak als missie.
 

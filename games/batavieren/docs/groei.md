@@ -12,7 +12,7 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 | **20 gebieden** | Een gebied is drie bestanden en een regel in vier lijsten; de keuring zegt wat er mist | De gebieden; keuzes hieronder |
 | **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | De bazen |
 | **Kapsels** | Een regel in `haar.items` (`spel/figuur/kapsels.js`); de maker toont hem vanzelf | – |
-| **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, clans met een dorp, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Clanchat en clanoorlogen (hieronder) |
+| **Groepen, clans, chat** | Vrienden, berichten, blokkeren en melden, clans met een dorp en oorlogen, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Clanchat (hieronder) |
 | **Clandorp** | Vier gebouwen van tien niveaus: een regel in `GEBOUWEN` (`data/clandorp.js`) en een model in `spel/dorp/` | Meer gebouwen; het podium heeft er plek voor vier, daarna moet het kunnen schuiven |
 
 ## Eerst beslissen
@@ -24,7 +24,7 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 
 ## Samen
 
-De eerste drie stappen zijn klaar, de rest is ontwerp. Elke stap is los bruikbaar.
+Alles behalve de clanchat is klaar. Elke stap is los bruikbaar.
 
 | Stap | Opslag | Adressen (`ROUTES`, `worker/api.js`) |
 |---|---|---|
@@ -32,7 +32,7 @@ De eerste drie stappen zijn klaar, de rest is ontwerp. Elke stap is los bruikbaa
 | 2. **Inbox** | Klaar: `worker/sociaal/inbox.js` ([server.md](server.md)) | `/api/gesprek/*`, `/api/bericht` |
 | 3. **Clans en hun dorp** | Klaar: `worker/sociaal/clans.js` en twee ernaast ([server.md](server.md#clans)) | `/api/clan…`, `/api/clans` |
 | 4. **Clanchat** | Een module in `worker/sociaal/`, de laatste 100 berichten per clan. Eerst opvragen zoals een gesprek; een WebSocket (`worker/raid.js`) kan later | `/api/clan/berichten` |
-| 5. **Clanoorlogen** | Een module in `worker/sociaal/`: twee clans, een paar dagen, elk lid een paar gevechten tegen leden van de ander. De server speelt ze na, zoals een tweegevecht | `/api/clan/oorlog` |
+| 5. **Clanoorlogen** | Klaar: `worker/sociaal/clanoorlog.js` ([server.md](server.md#clanoorlog-en-ghosts)) | `/api/clan/oorlog/*` |
 
 - **Eén `Sociaal` voor iedereen**, ook voor clans: zoeken op naam, uitnodigen van vrienden en blokkeren kijken in dezelfde tabellen. Wordt het te druk (duizenden spelers tegelijk), dan krijgt elke clan een eigen Durable Object; de modules praten alleen via `delen` met elkaar, dus die verhuizen heel.
 - **De code blijft geheim.** Andere spelers zien alleen het `pid`. Een vriendcode is dus nooit de exportcode.

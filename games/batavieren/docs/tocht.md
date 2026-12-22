@@ -43,7 +43,7 @@ flowchart TB
 
 ## Regels die je moet kennen
 
-- **`blijvend(gebied, n)`** zegt bij welke gevechten je leven blijft staan: verhaal, vrij spel, missies, overleven en hinderlagen. Niet: de proloog, raids, tweegevechten en de stropop.
+- **`blijvend(gebied, n)`** zegt bij welke gevechten je leven blijft staan: verhaal, vrij spel, missies, overleven en hinderlagen. Niet: de proloog, raids, tweegevechten, clanoorlogen en de stropop.
 - Bewaard wordt je **wond** (hoeveel leven je mist), niet je leven. Een beter pantser of een level erbij telt zo vanzelf mee.
 - Je **allereerste reis** is veilig. Vlak na een hinderlaag is de kans half zo groot.
 - Een **plek** zie je pas als je eraan toe bent (`plaatsStand`). Vechten kan alleen waar je bent; de server controleert dat.
