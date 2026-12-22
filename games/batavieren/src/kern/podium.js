@@ -97,7 +97,7 @@ export const lookVan = (ch, uitrusting) => ({ ...uitrusting, ch, haar: { id: ch.
 export const lookSpeler = (s = save, aan = heelAan(s), schade) => lookVan(s.ch, lookUitrusting(s, aan, schade));
 // (een andere speler met een kapsel dat we niet kennen: een gewone Batavier in plaats van niets)
 const GEWOON = { ch: {}, haar: { id: "knot", kleur: "#8a5a2a" }, baard: { id: "kort" } };
-export const lookTegen = (t) => (t.speler && !uiterlijkGeldig(t.ch) ? { ...t.uitrusting, ...GEWOON } : t.monster ? { monster: t.monster, kleur: t.kleur } : { ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
+export const lookTegen = (t) => (t.speler && !uiterlijkGeldig(t.ch) ? { ...t.uitrusting, ...GEWOON } : t.monster ? { monster: t.monster, kleur: t.kleur, ...(t.draagt ? { draagt: t.draagt } : {}) } : { ...t.uitrusting, ch: t.ch, haar: t.haar, baard: t.baard });
 
 // ------------------------------------------------------------------ figuren
 

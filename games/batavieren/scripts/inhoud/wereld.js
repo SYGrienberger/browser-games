@@ -6,7 +6,8 @@ import { KISTEN } from "../../src/data/kisten.js";
 import { MODELLEN } from "../../src/spel/modellen.js";
 import { BREINEN } from "../../src/spel/ai.js";
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
-import { PLEKKEN } from "../../src/data/kaart.js";
+import { PLEKKEN, PADEN, KAART } from "../../src/data/kaart.js";
+import { KAARTEN, routeIn, plaatsBij } from "../../src/data/plaatsen.js";
 import { REGELS } from "../../src/data/gevechten.js";
 import { WINKELS, VERKOPERS, REGELS as VERKOOPREGELS } from "../../src/data/winkels.js";
 import { MONSTERS } from "../../src/data/monsters.js";
@@ -24,6 +25,27 @@ export function keurMonsters(fout) {
     for (const f of M.fases ?? []) { if (!(f.onder > 0 && f.onder < 1) || !f.naam) fout(`monster ${id}: een fase heeft onder (0..1) en een naam nodig`); if (f.brein && !BREINEN[f.brein]) fout(`monster ${id}: brein "${f.brein}" van een fase bestaat niet`); }
     if (!M.intro?.length) fout(`monster ${id} heeft geen intro`);
   }
+}
+
+// De kaarten: elke plek is te bereiken, elk gevecht heeft een plek, en de plaatjes bestaan.
+export function keurKaarten(fout) {
+  if (!bestaat(`../../public${KAART.bg}`)) fout(`de wereldkaart ${KAART.bg} ontbreekt in public/`);
+  for (const [a, b] of PADEN) for (const p of [a, b]) if (!PLEKKEN[p]) fout(`een pad op de wereldkaart gaat naar "${p}", maar dat gebied bestaat niet (data/kaart.js)`);
+  for (const [id, G] of Object.entries(REGELS)) {
+    const K = KAARTEN[id], waar = `de kaart van ${id} (data/plaatsen.js)`;
+    if (!K) { fout(`${waar} ontbreekt`); continue; }
+    if (!bestaat(`../../public${K.bg}`)) fout(`${waar}: ${K.bg} ontbreekt in public/`);
+    if (!K.plaatsen.kamp || !K.uit) { fout(`${waar} mist kamp of uit`); continue; }
+    if (!(G.prijzen?.bed > 0 && G.prijzen?.drank > 0)) fout(`gebied ${id} mist prijzen { bed, drank }`);
+    const punten = { ...K.plaatsen, ...K.kruis, uit: K.uit }, onbekend = K.paden.flatMap(([a, b]) => [a, b]).filter((p) => !punten[p]);
+    if (onbekend.length) { fout(`${waar}: een pad gaat naar ${onbekend.join(", ")}, maar dat punt bestaat niet`); continue; }
+    for (const [p, P] of Object.entries(punten)) {
+      if (P.x < 0 || P.y < 0 || P.x > K.breed || P.y > K.hoog) fout(`${waar}: ${p} ligt buiten de kaart`);
+      if (p !== "kamp" && !routeIn(id, "kamp", p)?.length) fout(`${waar}: er loopt geen pad van het kamp naar ${p}`);
+    }
+    if (!plaatsBij(id, "vrij")) fout(`${waar} heeft geen plek voor vrij spel`);
+  }
+  for (const [m, M] of Object.entries(MISSIES)) if (!plaatsBij(M.gebied, { modus: "missie", id: m })) fout(`missie ${m} heeft geen plek op de kaart van ${M.gebied} (data/plaatsen.js)`);
 }
 
 export function keurGebieden(fout) {

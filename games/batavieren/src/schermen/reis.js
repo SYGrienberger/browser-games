@@ -1,98 +1,46 @@
-// De reiskaart van Germania Inferior. Je portretje loopt over de stippelpaden; tik op een plek
-// om erheen te reizen. Wat er per plek te doen is, komt uit data/gebieden.js.
-import { el, tween, app, vulMet } from "../kern/dom.js";
+// De wereldkaart van Germania Inferior: de tien gebieden. Je reist van gebied naar gebied; dat is ver, en
+// onderweg kun je in een hinderlaag lopen. Wat nog dicht is, zie je niet: alleen het volgende gebied heeft
+// een naam. Binnen een gebied reis je op de kaart van dat gebied (schermen/gebied.js).
 import { registreer, hier, ga } from "../kern/schermen.js";
-import { save, bewaar } from "../kern/opslag.js";
-import { podium, portret, lookSpeler } from "../kern/podium.js";
-import { PLEKKEN, paden, route } from "../data/kaart.js";
+import { save } from "../kern/opslag.js";
+import { PLEKKEN, KAART, paden, route } from "../data/kaart.js";
 import { GEBIED } from "../data/gebieden.js";
-import { zijpaneel, knop, drukknop, terugKnop, titelbord, geld, naamregel, zet as zetZone } from "../ui/onderdelen.js";
+import { gaVerder } from "../kern/tocht.js";
+import { zijpaneel, knop, terugKnop, titelbord, geld, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
+import { kaartbeeld } from "./kaart/kaartbeeld.js";
+import { ga_op_reis, gevaar, regelLeven } from "./kaart/reis.js";
 import * as S from "../kern/geluid.js";
 
 registreer("reis", (doel = null) => {
-  const actief = hier();
+  const actief = hier(), t = save.tocht;
+  if (t.val) return gaVerder();
   S.sfeer("bos");
-  const { wrap, stage, scherm, ui } = podium("/bg/kaart.webp");
-  stage.classList.add("reis");
-  const plek = () => (PLEKKEN[save.plek] ? save.plek : "woud");
-  const open = (id) => !!GEBIED[id] && !GEBIED[id].later && GEBIED[id].open(save);
-  const klaar = (id) => open(id) && GEBIED[id]?.klaar(save);
-
-  // stippelpaden
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("class", "paden"); svg.setAttribute("viewBox", "0 0 640 360");
-  for (const p of paden()) {
-    const l = document.createElementNS(NS, "polyline");
-    l.setAttribute("points", p.punten.map((q) => q.join(",")).join(" "));
-    l.setAttribute("class", open(p.a) && open(p.b) ? "pad" : "pad dicht");
-    svg.append(l);
-  }
-  stage.append(svg);
-
-  // spelden met naambordjes
-  for (const [id, P] of Object.entries(PLEKKEN)) {
-    const s = drukknop({ klas: `speld ${open(id) ? (klaar(id) ? "klaar" : "open") : "dicht"}`, titel: P.naam, naam: P.naam, stil: true, onclick: () => reis(id), stijl: { left: `${P.x}px`, top: `${P.y}px` } },
-      el("span", { className: "kop", textContent: open(id) ? (klaar(id) ? "✓" : P.gebied) : "🔒" }));
-    const n = el("div", { className: `plaats ${P.label}`, textContent: P.gebied ? `${P.gebied} · ${P.naam}` : P.naam });
-    n.style.left = `${P.x}px`; n.style.top = `${P.y}px`;
-    stage.append(n, s);
-  }
-
-  // jij: een rond portretje dat over de paden loopt
-  const ik = el("div", { className: "ik" }), gezicht = el("canvas");
-  ik.append(gezicht);
-  portret(gezicht, lookSpeler(), 20);
-  const zet = (x, y) => { ik.style.left = `${x}px`; ik.style.top = `${y}px`; };
-  zet(PLEKKEN[plek()].x, PLEKKEN[plek()].y);
-  stage.append(ik);
-
-  // vaste indeling: terug naar het kamp, de titel en je geld linksboven; een plek opent een paneel
-  zetZone(ui.links, terugKnop(() => ga("kamp", plek()), "Naar het kamp"), titelbord("GERMANIA INFERIOR", "het jaar 70"), geld(save));
-  let paneel = null;
-  const sluitPaneel = () => { paneel?.weg(); paneel = null; };
-  stage.addEventListener("click", sluitPaneel);
-  vulMet(app(), wrap);
-
-  let bezig = false;
-  async function reis(id) {
-    if (bezig || !actief()) return;
-    if (!open(id) || id === plek()) return toon(id);
-    bezig = true; sluitPaneel();
-    const pts = route(plek(), id);
-    for (let i = 1; i < pts.length; i++) {
-      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], ms = Math.hypot(x1 - x0, y1 - y0) * 9;
-      ik.classList.toggle("links", x1 < x0);
-      await tween(ms, (t) => zet(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t));
-      if (!actief()) return;
-    }
-    save.plek = id; bewaar(); bezig = false;
-    toon(id);
-  }
+  const hierben = t.gebied, open = (id) => !!GEBIED[id] && !GEBIED[id].later && GEBIED[id].open(save), klaar = (id) => open(id) && GEBIED[id].klaar(save);
+  // het eerste gebied dat nog dicht is: daar weet je de naam van
+  const volgende = Object.keys(PLEKKEN).sort((a, b) => PLEKKEN[a].gebied - PLEKKEN[b].gebied).find((id) => !open(id));
+  const naam = (id) => (open(id) || id === volgende ? PLEKKEN[id].naam : "???");
+  const K = kaartbeeld({ ...KAART, x: PLEKKEN[hierben].x, y: PLEKKEN[hierben].y });
+  for (const p of paden()) K.pad(p.punten, open(p.a) && open(p.b) ? "pad" : "pad dicht");
+  for (const [id, P] of Object.entries(PLEKKEN)) K.speld({ x: P.x, y: P.y, naam: naam(id), kop: open(id) ? (klaar(id) ? "✓" : P.gebied) : "🔒", stand: open(id) ? (klaar(id) ? "klaar" : "open") : "dicht", links: P.x > KAART.breed - 180, kies: () => toon(id) });
+  zet(K.ui.links, terugKnop(gaVerder, "Terug naar waar je bent"), titelbord("GERMANIA INFERIOR", regelLeven()), geld(save));
+  let bezig = false, paneel = null;
 
   function toon(id) {
+    if (bezig) return;
     const P = PLEKKEN[id], G = GEBIED[id];
-    const plaatje = el("div", { className: "plekplaatje" });
-    plaatje.style.backgroundPosition = `${-(P.x * 2 - 40)}px ${-(P.y * 2 - 40)}px`;
-    const inhoud = [el("div", { className: "plekkop" }, plaatje, el("p", { textContent: P.tekst }))];
-    if (!open(id)) inhoud.push(el("p", { className: "slot", textContent: `🔒 ${G?.slot ?? "Nog niet ontdekt."}` }));
-    else {
-      inhoud.push(knop("Naar het kamp", () => ga("kamp", id), { icoon: "kook", klas: "vol", toets: "h" }));
-      const vecht = (n) => () => ga("gevecht", id, n);
-      // sneltoetsen: het volgende gevecht ook met Enter, vrij spel met V, de rest 1, 2, 3 …
-      let enter = false;
-      const toets = (s) => (s.vrij ? "v" : `${s.status === "nu" && !enter && (enter = true) ? "enter " : ""}${s.n + 1}`);
-      for (const s of G.ladder(save)) {
-        if (s.groot) { inhoud.push(knop(s.knop, vecht(s.n), { hoofd: true, icoon: "zwaard", sub: s.naam, klas: "vol", toets: toets(s) })); continue; }
-        inhoud.push(el("div", { className: `stap${s.status === "gehad" ? " gehad" : ""}${s.status === "nu" ? " nu" : ""}${s.baas ? " baas" : ""}${s.vrij ? " vrij" : ""}` },
-          el("span", { className: "nr", textContent: s.vrij ? "♾" : s.status === "gehad" ? "✓" : s.baas ? "☠" : String(s.n + 1) }),
-          naamregel(s.naam, "span"),
-          s.knop ? knop(s.knop, vecht(s.n), { hoofd: s.status === "nu", toets: toets(s) }) : null));
-      }
-    }
-    sluitPaneel();
-    paneel = zijpaneel(scherm, { kant: P.x < 320 ? "rechts" : "links", titel: P.gebied ? `GEBIED ${P.gebied} · ${P.naam.toUpperCase()}` : P.naam.toUpperCase(), sluit: sluitPaneel });
-    paneel.vul(...inhoud);
+    paneel?.weg();
+    paneel = zijpaneel(K.scherm, { kant: "rechts", titel: naam(id) === "???" ? "ONBEKEND GEBIED" : `GEBIED ${P.gebied} · ${P.naam.toUpperCase()}`, sluit: id === hierben ? null : () => toon(hierben) });
+    K.kijk(P.x, P.y);
+    if (naam(id) === "???") return paneel.vul(uitlegregel("Niemand die je kent is daar ooit geweest. Of teruggekomen."));
+    const anders = Object.keys(PLEKKEN).filter((k) => open(k) && k !== hierben);
+    paneel.vul(uitlegregel(P.tekst),
+      !open(id) ? uitlegregel(`🔒 ${G?.slot ?? "Nog niet ontdekt."}`) : id === hierben ? [knop(`Terug: ${P.naam}`, gaVerder, { hoofd: !anders.length, icoon: "terug", klas: "vol", toets: "h" }), anders.length ? kopje("REIZEN NAAR") : null,
+        anders.map((k, i) => knop(PLEKKEN[k].naam, () => reis(k), { icoon: "voet", hoofd: !klaar(k), klas: "vol", sub: gevaar({ gebied: k }), toets: !klaar(k) && !i ? "enter 1" : String(i + 1) }))]
+        : [knop(`Reis naar ${P.naam}`, () => reis(id), { hoofd: true, icoon: "voet", klas: "vol", sub: gevaar({ gebied: id }), toets: "enter" })]);
   }
-  if (doel) reis(doel); else toon(plek());
+  function reis(id) {
+    if (bezig) return; bezig = true; paneel?.weg(); paneel = null;
+    ga_op_reis(K, { gebied: id }, route(hierben, id), actief, () => ga("kamp", id));
+  }
+  toon(doel && PLEKKEN[doel] ? doel : hierben);
 });

@@ -2,7 +2,7 @@
 import { maakTegen } from "../vrijspel.js";
 
 export const GOLF_BELONING = 12;          // sestertii per gewonnen golf
-export const HERSTEL = 0.25;              // deel van je leven dat je na een golf terugkrijgt
+export const HERSTEL = 0.25;              // deel van je leven dat je na een golf terugkrijgt (nooit meer dan je had toen je begon)
 
 // De vijanden van golf k in gebied G (alleen afhankelijk van k: iedereen krijgt dezelfde golven).
 export function golfVijanden(G, k) {

@@ -7,6 +7,7 @@
 // een spelmodus { modus: "missie", id } / { modus: "overleven" } (data/modi/).
 //
 //   soortVan(gebiedId, n)       -> { tegen, ploeg, baan, mag, verwerk, opgeven } (alles met save)
+//                                  mag: ook of je er nu bent (je tocht: spel/tocht.js, data/plaatsen.js)
 //   bouwOpzet(save, gebiedId, n, seed) -> de opzet voor maakGevecht (spel/strijd.js)
 //   uitkomstVan(g, id = "a")    -> { klaar, gewonnen, publiek, hp, maxHp, deel } van een afgelopen gevecht
 import woud from "./gebied/woud.regels.js";
@@ -15,6 +16,8 @@ import { MODUS_REGELS } from "./modi/regels.js";
 import { vrijStand } from "./vrijspel.js";
 import { maakStrijder, tegenStrijder, BAAN } from "../spel/regels.js";
 import { vechtwaarden, heelAan } from "../spel/winkel.js";
+import { blijvend, hpVan, sterf } from "../spel/tocht.js";
+import { plaatsBij } from "./plaatsen.js";
 
 export const REGELS = { woud, noviomagus };
 
@@ -29,30 +32,38 @@ export function geldigeSleutel(gebiedId, n) {
   return !!n && typeof n === "object" && Object.hasOwn(MODUS_REGELS, n.modus) && (n.modus !== "missie" || typeof n.id === "string") && (n.modus !== "oorlog" || !!n.vechter);
 }
 
+// Ben je waar dit gevecht is? De proloog, raids en hinderlagen hebben geen plek op de kaart.
+export function opPlek(save, gebiedId, n) {
+  const p = plaatsBij(gebiedId, n), t = save.tocht;
+  return !p || (!!t && !t.val && t.gebied === gebiedId && t.plek === p);
+}
+
 // Hetzelfde voor elk soort gevecht, met save als enige invoer.
 export function soortVan(gebiedId, n) {
   const G = REGELS[gebiedId];
   if (!G) throw new Error(`onbekend gebied ${gebiedId}`);
   if (n && typeof n === "object") {
     const M = MODUS_REGELS[n.modus](G, n);
-    return { opgeven: () => {}, ...M, verwerk: (save, uit) => M.verwerk(save, uit) };
+    return { opgeven: () => {}, ...M, mag: (save) => opPlek(save, gebiedId, n) && M.mag(save), verwerk: (save, uit) => M.verwerk(save, uit) };
   }
   return {
     tegen: (save) => G.tegen(save, n),
     ploeg: (save) => ({ vijanden: [G.tegen(save, n)] }),
     baan: (save) => G.baan?.(save, n) ?? BAAN,
     // verhaal: tot en met het volgende gevecht (vanaf herhaal opnieuw); vrij spel: als het open is
-    mag: (save) => G.open(save) && (n === "vrij" ? G.vrijOpen(save) : n === G.stand(save) || (n < G.stand(save) && n >= (G.herhaal ?? 0))),
+    mag: (save) => opPlek(save, gebiedId, n) && G.open(save) && (n === "vrij" ? G.vrijOpen(save) : n === G.stand(save) || (n < G.stand(save) && n >= (G.herhaal ?? 0))),
     verwerk: (save, uit) => G.verwerk(save, n, uit),
     opgeven: (save) => { if (n === "vrij") vrijStand(save, gebiedId).p++; },
   };
 }
 
-// Opgeven telt als verlies (en de spelmodus kan er iets mee: overleven stopt de run).
-export function geefOp(save, gebiedId, n) {
+// Opgeven telt als verlies, en op je tocht als doodgaan (en de spelmodus kan er iets mee: overleven stopt de run).
+export function geefOp(save, gebiedId, n, nu = Date.now()) {
+  const dood = blijvend(gebiedId, n) ? sterf(save, nu) : null;
   const S = soortVan(gebiedId, n);
   if (S.telt !== false) save.verlies++;
   S.opgeven(save);
+  return dood;
 }
 
 // De opzet van een gevecht: jij ("a") met je bondgenoten ("a2", "a3" …, elk een vak achter je)
@@ -67,7 +78,8 @@ export function bouwOpzet(save, gebiedId, n, seed) {
   // T.speler: een gevecht dat jou minder geeft dan je hebt (de proloog: kort en naakt)
   if (T.speler?.hp) ik.hp = ik.maxHp = Math.min(ik.maxHp, T.speler.hp);
   if (T.speler?.sta) ik.sta = ik.maxSta = Math.min(ik.maxSta, T.speler.sta);
-  if (ploeg.speler?.hp != null) ik.hp = Math.max(1, Math.min(ik.maxHp, ploeg.speler.hp));
+  // op je tocht: je wonden en je drankjes gaan mee
+  if (blijvend(gebiedId, n)) { ik.hp = hpVan(ik.maxHp, save.tocht?.wond); ik.drank = save.tocht?.drank ?? 0; }
   const strijders = [ik], bron = {};
   (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; bron[id] = B; strijders.push(tegenStrijder(B, { id, team: "a", x: Math.max(0, ikX - 1 - i) })); });
   ploeg.vijanden.forEach((V, i) => {
@@ -86,5 +98,5 @@ export function deelVan(g, team) {
 // deel (0..1) = hoeveel van het leven van de vijanden eraf is.
 export function uitkomstVan(g, id = "a") {
   const ik = g.s[id];   // g.klaar: het team dat won (of nog niets); id: wie jij bent (in een tweegevecht ook "b")
-  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp, deel: deelVan(g, ik.team) };
+  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp, ...(ik.drank != null ? { drank: ik.drank } : {}), deel: deelVan(g, ik.team) };
 }

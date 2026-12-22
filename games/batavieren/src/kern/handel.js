@@ -46,12 +46,16 @@ export async function vraag(soort, args = {}) {
   return u.r;
 }
 
+// Een uitslag gaat voor: anders reist de server al verder terwijl hij je gevecht nog niet kent. (scheidsrechter.js meldt zich hier.)
+let meld = null;
+export const eerstMelden = (f) => { meld = f; };
 let bezig = null;
 // alles wat nog in de rij staat, een voor een naar de server
 function stuur() {
   if (bezig) return bezig;
   bezig = (async () => {
     let boek = null;
+    if (localStorage.getItem(MELDING)) { await meld?.(); if (localStorage.getItem(MELDING)) return; }
     for (;;) {
       const r = rij(), h = r[0], code = wolk.code();
       if (!h || !code) break;

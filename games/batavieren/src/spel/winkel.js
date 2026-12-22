@@ -5,6 +5,7 @@ import { WAPENS, stuk, vaardighedenVan } from "./regels.js";
 import { vulMoves, gekozenMoves, setAanpassingen } from "./moves.js";
 import { bouwAanpassingen } from "./kenmerken.js";
 import { puntAanpassingen, vulLevel } from "./level.js";
+import { vulTocht } from "./tocht.js";
 import { exemplaar, itemVan, waarden, pantserVanItem, heeft, vulInventaris, verfVan } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
@@ -21,6 +22,7 @@ export function vulAan(save) {
   vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
   save.kisten ??= [];         // dichte kisten (data/kisten.js)
   save.clan ??= null;         // wat je clan je geeft (spel/clan.js)
+  vulTocht(save);             // waar je bent en hoe gewond je bent (spel/tocht.js)
   save.keuzes ??= {};         // keuzes in het verhaal (data/keuzes.js)
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }

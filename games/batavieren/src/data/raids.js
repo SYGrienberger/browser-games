@@ -1,9 +1,9 @@
 // Raids: gevechten met meer echte spelers samen (2 tot 4) tegen een sterke vijand. Om de beurt,
 // zoals altijd; de server (worker/raid.js) houdt het gevecht bij en stuurt elke zet naar iedereen.
-// Ze staan op het missiebord van hun gebied.
+// Je vindt ze in het kamp van hun gebied, bij Raids.
 //
 // Een raid:
-//   naam, tekst          op het missiebord
+//   naam, tekst          in het kamp
 //   gebied               in welk kamp hij hangt (achtergrond en publiek van het gevecht)
 //   min, max             hoeveel spelers
 //   open(save)           vanaf wanneer je mee mag doen

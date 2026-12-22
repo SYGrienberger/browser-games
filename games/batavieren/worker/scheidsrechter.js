@@ -10,6 +10,7 @@
 // in scripts/check.js te testen.
 import { bouwOpzet, soortVan, geldigeSleutel, uitkomstVan, geefOp } from "../src/data/gevechten.js";
 import { speelNa } from "../src/spel/naspel.js";
+import { naGevecht } from "../src/spel/tocht.js";
 import { leegStijl, noteer } from "../src/spel/speelstijl.js";
 import { geefXp } from "../src/spel/level.js";
 import { xpUit } from "../src/data/ervaring.js";
@@ -41,7 +42,7 @@ export function beoordeel(lopend, boek, acties, { opgegeven = false, nu = Date.n
   const voor = new Set((save.inventaris ?? []).map((x) => x.uid));
   const ai = lopend.opzet.strijders.filter((x) => x.besturing !== "speler").map((x) => x.id);
   if (opgegeven || nu - lopend.t > MAX_DUUR) {
-    geefOp(save, lopend.gebied, lopend.n);
+    geefOp(save, lopend.gebied, lopend.n, nu);
     return { boek: grootboekVan(save), uitkomst: { klaar: true, gewonnen: false, opgegeven: true }, nieuw: [] };
   }
   if (!Array.isArray(acties)) throw new Ongeldig("Geen acties.");
@@ -50,6 +51,7 @@ export function beoordeel(lopend, boek, acties, { opgegeven = false, nu = Date.n
   const uitkomst = uitkomstVan(g);
   if (!uitkomst.klaar) throw new Ongeldig("Dat gevecht is nog niet afgelopen.");
   geefXp(save, xpUit(save, lopend.gebied, lopend.n, uitkomst));    // eerst: verwerk past de voortgang aan
+  naGevecht(save, lopend.gebied, lopend.n, uitkomst, nu);          // je wonden, of doodgaan
   soortVan(lopend.gebied, lopend.n).verwerk(save, uitkomst);
   const nieuw = (save.inventaris ?? []).filter((x) => !voor.has(x.uid));
   return { boek: grootboekVan(save), uitkomst, nieuw, stijl };

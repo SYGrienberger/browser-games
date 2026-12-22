@@ -1,0 +1,27 @@
+// Op reis, voor beide kaarten: de handeling, de wandeling in beeld, en wat er aan het eind gebeurt.
+import { ga } from "../../kern/schermen.js";
+import { save } from "../../kern/opslag.js";
+import { handel, Nee } from "../../kern/handel.js";
+import { HINDER, gaVerder, leven } from "../../kern/tocht.js";
+import { balk, chip, chips } from "../../ui/onderdelen.js";
+import { valKans, levenNu } from "../../spel/reizen.js";
+import * as S from "../../kern/geluid.js";
+
+export const gevaar = (doel) => { const k = Math.round(valKans(save, doel) * 100); return k ? `${k}% kans op een hinderlaag` : "Veilig"; };
+// Hoe je ervoor staat, bovenin het paneel.
+export const toestand = () => { const { hp, max } = levenNu(save), n = save.tocht.drank;
+  return [balk("Leven", hp / max, `${hp}/${max}`, "Je leven blijft zo tot je slaapt in een kamp, of een drankje neemt in een gevecht."), chips(chip(`${n} ${n === 1 ? "drankje" : "drankjes"}`, n ? "groen" : "rood"))]; };
+export const regelLeven = () => { const n = save.tocht.drank; return `leven ${leven()} · ${n} ${n === 1 ? "drankje" : "drankjes"}`; };
+
+// doel: { naar } of { gebied }; punten: de route; aan(): je bent er.
+export async function ga_op_reis(K, doel, punten, actief, aan) {
+  let r;
+  try { r = handel("reis", doel); } catch (e) { if (e instanceof Nee) return gaVerder(); throw e; }
+  S.speel("ritsel", { vol: 0.5 });
+  await K.loop(punten, { tot: r.val ? 0.55 : 1, actief });
+  if (!actief()) return;
+  if (!r.val) return aan();
+  S.speel("grom", { vol: 0.9 });
+  await K.roep("HINDERLAAG!", "er springt iemand op het pad");
+  if (actief()) ga("ontmoeting", save.tocht.gebied, HINDER);
+}

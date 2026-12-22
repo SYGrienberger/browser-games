@@ -7,7 +7,7 @@ src/
 ├─ kern/       wat elk scherm gebruikt (router, opslag, geluid, podium)
 ├─ spel/       regels en rekenwerk, zonder graphics: draait ook op de server
 ├─ data/       inhoud: gebieden, verhaal, items, tegenstanders, modi
-├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gevecht, meer, ranglijst, vrienden, gesprek
+├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gebied, ontmoeting, gevecht, meer, ranglijst, vrienden, gesprek
 └─ ui/         bouwstenen voor schermen (zie ui.md)
 worker/        de server (zie server.md)
 scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js
@@ -24,7 +24,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `schermen.js` | De router: `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen), `hier()` (is dit scherm nog open?) |
 | `panelen.js` | `registreerPaneel(naam, maak)` en `paneel(naam)`: een hele pagina over het huidige scherm (Meer) |
 | `opslag.js` | De save (versie 5: `voortgang` per gebied, spullen als exemplaren, `vlaggen`, `overleven`), `migreer()`, `bewaar()`, `wolk` (exportcode en kopie op de server) |
-| `instellingen.js` | Geluid, stemmen en trillen: per apparaat, niet in de save |
+| `instellingen.js` | Geluid, stemmen, trillen en tips: per apparaat, niet in de save |
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
@@ -33,6 +33,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
 | `toetsen.js` | Sneltoetsen (zie ui.md) |
 | `scheidsrechter.js`, `handel.js`, `raid.js`, `oproepen.js`, `vrienden.js`, `berichten.js`, `clan.js` | De kant van het spel van de server (zie server.md) |
+| `tocht.js`, `les.js` | Waar je verdergaat op je tocht (zie tocht.md); de tips voor een nieuwe speler (zie tutorial.md) |
 | `dom.js` | Kleine hulpjes (`el`, `tween`, …) |
 
 ## `src/spel/`: puur en voorspelbaar
@@ -69,7 +70,8 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | Map | Stukken |
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
-| `kamp/` | `missies`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
+| `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn) |
+| `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
 | `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `oorlog`, `kas`, `leden`, `logboek`, `instellen`, `zoeken`, `oprichten` |
 
 ## `src/data/`
@@ -77,7 +79,9 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | Bestand | Inhoud |
 |---|---|
 | `gebieden.js`, `gebied/*.js` | De gebieden (zie wereld.md) |
-| `kaart.js` | Plekken en paden op `/bg/kaart.webp` |
+| `kaart.js` | De wereldkaart: tien gebieden en de wegen ertussen |
+| `plaatsen.js` | De kaart binnen een gebied: plekken, wegen en wie waar vecht |
+| `hinderlaag.js`, `paden.js` | Wie je onderweg overvalt en hoe vaak; routes en afstanden |
 | `verhaal.js`, `stemmen.json` | Alle verteltekst en welke opnames er zijn |
 | `tegenstanders.js`, `monsters.js` | Wie je tegenkomt |
 | `items.js`, `items/`, `spullen.js`, `stoffen.js`, `kisten.js`, `geschiedenis.js`, `winkels.js` | Spullen, buit en winkels (zie uitrusting.md) |

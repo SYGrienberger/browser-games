@@ -7,31 +7,54 @@
 //
 // Een melding die niet aankomt (verbinding weg), blijft bewaard en gaat mee bij het volgende
 // gevecht. Anders telt de server het open gevecht als opgegeven.
-import { api, wolk, save, DEMO } from "./opslag.js";
+import { api, wolk, save, bewaar, DEMO } from "./opslag.js";
 import { instelling } from "./instellingen.js";
-import { bijgewerkt, neemOver } from "./handel.js";
+import { bijgewerkt, neemOver, eerstMelden } from "./handel.js";
+import { geefOp } from "../data/gevechten.js";
 
 const OPEN = "batavieren-melding";
 const WACHT_MOET = 15_000;
 const WACHT = 2500;          // zo lang wachten we op de server voordat we zonder beginnen
 
-async function stuur(m) {
+const onderweg = new Map();   // dezelfde melding gaat maar één keer tegelijk
+const stuur = (m) => {
+  if (!onderweg.has(m.id)) onderweg.set(m.id, verstuur(m).finally(() => onderweg.delete(m.id)));
+  return onderweg.get(m.id);
+};
+// alleen deze melding weg: er kan alweer een nieuwere klaarstaan
+const klaarMet = (m) => { try { if (JSON.parse(localStorage.getItem(OPEN))?.id === m.id) localStorage.removeItem(OPEN); } catch { localStorage.removeItem(OPEN); } };
+async function verstuur(m) {
   const code = wolk.code(); if (!code) return;
   try {
     const r = await api("gevecht/klaar", { methode: "POST", code, data: { ...m, lijst: instelling("ranglijst") }, keepalive: true });
-    localStorage.removeItem(OPEN);
+    klaarMet(m);
     return r;
   } catch (e) {
     // 409/422: de server kent dit gevecht niet (meer) of keurt het af; opnieuw sturen helpt niet
-    if (/loopt niet|klopt niet|niet afgelopen|Geen acties/.test(e.message)) localStorage.removeItem(OPEN);
+    if (/loopt niet|klopt niet|niet afgelopen|Geen acties/.test(e.message)) klaarMet(m);
     throw e;
   }
 }
 
-let onderweg = null;         // de uitslag die nu naar de server gaat
+// Het gevecht waar je nu in zit (alleen op je tocht). Sluit je het spel halverwege, dan telt dat als opgeven,
+// net als op de server: anders kon je een verloren gevecht ontlopen door de pagina te verversen.
+const BEZIG = "batavieren-gevecht";
+export const onthoudGevecht = (g) => { if (!DEMO) localStorage.setItem(BEZIG, JSON.stringify(g)); };
+export const vergeetGevecht = () => localStorage.removeItem(BEZIG);
+// Bij het opstarten: liep er nog een gevecht? Geeft wat doodgaan kostte, of null.
+export function weggelopen() {
+  let g = null; try { g = JSON.parse(localStorage.getItem(BEZIG)); } catch { /* onleesbaar: weg */ }
+  vergeetGevecht();
+  if (!g || !save?.tocht) return null;
+  const dood = geefOp(save, g.gebied, g.n); bewaar();
+  scheidsrechter.klaar(g.id, [], { opgegeven: true }).then((r) => neemOver(r?.boek));
+  return dood;
+}
+
+let laatste = null;         // de uitslag die nu naar de server gaat
 export const scheidsrechter = {
   // Wacht tot de laatste uitslag er is (of niet aankwam): een scherm dat ernaar vraagt, ziet hem dan.
-  gemeld: () => onderweg,
+  gemeld: () => laatste,
   // moet: zonder server is er geen gevecht (een clanoorlog). Dan wachten we langer, en een fout komt bij jou terug.
   async start(gebied, n, { moet = false } = {}) {
     const code = wolk.code();
@@ -59,6 +82,7 @@ export const scheidsrechter = {
     if (!id) return Promise.resolve(null);
     const m = { id, acties: log, opgegeven };
     localStorage.setItem(OPEN, JSON.stringify(m));
-    return (onderweg = stuur(m).catch(() => null));
+    return (laatste = stuur(m).catch(() => null));
   },
 };
+eerstMelden(() => scheidsrechter.inhalen());

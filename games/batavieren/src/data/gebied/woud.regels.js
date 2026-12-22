@@ -24,6 +24,7 @@ export default {
     },
     wapens: ["framea", "ever", "seax", "knots", "hamer", "bijl"],     // wat er in de winkels van dit gebied te koop is
   },
+  prijzen: { bed: 25, drank: 8 },                     // in het kamp (spel/reizen.js)
   vrijOpen: (save) => v(save) >= 1,
   baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   tegen(save, n) {
@@ -40,6 +41,6 @@ export default {
       save.goud += T.beloning; save.verhaal = "klaar"; save.voortgang.woud = Math.max(v(save), 1);
       return { buit: T.beloning, eerste: true };
     }
-    return verhaalVerwerk(this, save, n, uit.gewonnen, { troost: 3 });
+    return verhaalVerwerk(this, save, n, uit.gewonnen, {});
   },
 };

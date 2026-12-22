@@ -6,9 +6,11 @@ import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen, lookVan } from "../kern/podium.js";
+import { PLEKKEN } from "../data/kaart.js";
 import { STAD } from "../data/verhaal.js";
 import { huidigGebied, ranglijstOpen } from "../data/gebieden.js";
 import { knop, zet } from "../ui/onderdelen.js";
+import { gaVerder, leven } from "../kern/tocht.js";
 import { icoon } from "../ui/pixel.js";
 import { nieuwKarakter } from "./maker.js";
 import { vulAan, lookUitrusting } from "../spel/winkel.js";
@@ -31,9 +33,9 @@ registreer("titel", () => {
     const stand = `${save.winst} gewonnen · ${save.verlies} verloren`;
     kaart.append(el("b", { textContent: save.ch.naam }), el("p", { textContent: stand }),
       el("p", { className: "geldregel" }, icoon("munt", 2), ` ${save.goud} sestertii`),
-      t ? el("p", { className: "tegen" }, "Volgende tegenstander: ", el("b", { textContent: t.naam })) : "");
+      el("p", { textContent: `${PLEKKEN[save.tocht.gebied].naam} · leven ${leven()}` }));
     if (save.verhaal !== "klaar") menu.push(knop("Verder", () => ga("gevecht", "woud", 0), { hoofd: true, icoon: "rol", sub: save.ch.naam, klas: "start", toets: "enter" }));
-    else menu.push(knop("Naar het kamp", () => ga("kamp"), { hoofd: true, icoon: "zwaard", sub: `${save.ch.naam} · ${save.winst} gewonnen`, klas: "start", toets: "enter" }), knop("Kaart", () => ga("reis"), { icoon: "kaart", stapel: true, titel: "Naar de kaart", toets: "k" }));
+    else menu.push(knop("Verder", gaVerder, { hoofd: true, icoon: "zwaard", sub: `${save.ch.naam} · leven ${leven()}`, klas: "start", toets: "enter" }));
   } else {
     const start = vulAan({});
     wij = lookVan(nieuwKarakter(), lookUitrusting(start, start.aan)); zij = lookTegen(STAD[2]);

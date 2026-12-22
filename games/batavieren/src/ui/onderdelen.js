@@ -14,6 +14,7 @@ export * from "./onderdelen/overlaag/overlaag.js";
 export * from "./onderdelen/venster/venster.js";
 export * from "./onderdelen/menukaart/menukaart.js";
 export * from "./onderdelen/melding/melding.js";
+export * from "./onderdelen/wijzer/wijzer.js";
 export * from "./onderdelen/keuzes/keuzes.js";
 export * from "./onderdelen/schakelaar/schakelaar.js";
 export * from "./onderdelen/instelrij/instelrij.js";

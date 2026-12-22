@@ -48,7 +48,6 @@ export function migreer(s) {
   s.voortgang ??= {};
   for (const G of Object.values(REGELS)) s.voortgang[G.id] ??= G.begin ?? 0;
   s.vrij ??= {};
-  s.plek ??= "woud";
   return vulAan(s);
 }
 

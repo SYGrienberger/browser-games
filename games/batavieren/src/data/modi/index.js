@@ -4,6 +4,7 @@
 // (schermen/gevecht.js), hoeveel modi er ook bij komen.
 //
 // Starten: ga("gevecht", gebiedId, { modus: "missie", id: "draak" }) of { modus: "overleven" }.
+// Een hinderlaag ({ modus: "hinderlaag" }) begint op reis (schermen/kaart/reis.js), de stropop in het kamp.
 // Een raid start vanuit de lobby (schermen/raid.js), met de opzet en verbinding van de server.
 // Een getal of "vrij" in plaats van een object = het gebied zelf (verhaal of vrij spel).
 //
@@ -13,15 +14,18 @@
 //   titel(save, n, T)       de titel in de balk
 //   baan(save, n), bg(n)    de arena
 //   intro(ctx), uitslag(ctx, gewonnen)   zoals bij een gebied (data/gebieden.js)
+//   bijElke(B, e)           (optioneel) bij elke gebeurtenis van de motor (de stropop telt je schade)
 //   viaServer, gaatNiet(waarom)   dit gevecht bestaat alleen met de server; wat je doet als die nee zegt
 //   opgeven(save, n)        wat er gebeurt als je opgeeft (naast een verlies)
 // Een nieuwe modus = een bestand in deze map en een regel in MODI.
 import { missie } from "./missie.js";
 import { overleven } from "./overleven.js";
 import { raid } from "./raid.js";
+import { hinderlaag } from "./hinderlaag.js";
 import { oorlog } from "./oorlog.js";
+import { stropop } from "./stropop.js";
 
-export const MODI = { missie, overleven, raid, oorlog };
+export const MODI = { missie, overleven, raid, oorlog, hinderlaag, stropop };
 
 // Het gevecht n in gebied G: het gebied zelf, of een modus eroverheen.
 export function modusVan(G, n) {

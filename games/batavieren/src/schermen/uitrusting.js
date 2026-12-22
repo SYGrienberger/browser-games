@@ -62,7 +62,7 @@ registreer("uitrusting", (id = null) => {
   P.inhoud.parentElement.classList.add("kist");
   const herbouw = () => wisselLook(ik, lookSpeler(save, heelAan(save, pas ? { ...save.aan, [itemVan(pas).slot]: pas.uid } : save.aan)));
   const bord = titelbord("UITRUSTING", "");
-  zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug naar het kamp"), bord, geld(save));
+  zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug"), bord, geld(save));
   ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   // liggend: de gedragen vakken naast je strijder, over het beeld heen
   const pop = el("div", { className: "pop" });

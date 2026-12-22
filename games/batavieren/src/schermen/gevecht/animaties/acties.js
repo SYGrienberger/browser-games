@@ -53,6 +53,15 @@ export async function herstel(B, e) {
   await naarPose(f, B.rustPose(e.wie), 300);
 }
 
+export async function drink(B, e) {
+  const f = B.F[e.wie];
+  await naarPose(f, "borst", 220); S.speel("winst", { vol: 0.35, toon: 1.4 });
+  B.fx(f.x, GROND - 195, `+${e.hp} ♥`, "groen");
+  B.vonken(f.x, GROND - 120, ["#5fbf5a", "#d8343c", "#fff"], 16, 0.8);
+  await wait(400);
+  await naarPose(f, B.rustPose(e.wie), 300);
+}
+
 export async function moe(B, e) {
   const f = B.F[e.wie];
   B.fx(f.x, GROND - 190, `-${e.schade} ⚡`, "grijs");

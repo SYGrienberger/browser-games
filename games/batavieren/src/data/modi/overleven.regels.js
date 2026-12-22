@@ -1,5 +1,6 @@
 // Spelmodus overleven zonder beeld: golf na golf; wat een golf oplevert. Ook voor de server.
-// save.overleven = { beste, run: { golf, hp } | null }.
+// save.overleven = { beste, run: { golf, wond } | null }. wond: hoe gewond je aan de run begon; je leven zelf
+// staat in save.tocht (spel/tocht.js). Weglopen stopt de run (kom in spel/reizen.js).
 import { metClan } from "../../spel/clan.js";
 import { verdienKist, kistVan, KIST_PER } from "../../spel/buit.js";
 import { golfVijanden, GOLF_BELONING, HERSTEL } from "./golven.js";
@@ -10,15 +11,17 @@ export const golfVan = (save) => overleefStand(save).run?.golf ?? 1;
 export function overlevenRegels(G) {
   return {
     tegen: (save) => golfVijanden(G, golfVan(save))[0],
-    ploeg: (save) => { const run = overleefStand(save).run; return { vijanden: golfVijanden(G, golfVan(save)), speler: run?.hp != null ? { hp: run.hp } : {} }; },
+    ploeg: (save) => ({ vijanden: golfVijanden(G, golfVan(save)) }),
     baan: () => 11,
-    mag: (save) => G.open(save),
-    // uit.hp / uit.maxHp: hoe je erbij staat na de golf
+    mag: (save) => G.open(save) && G.vrijOpen(save),
+    // je wonden zijn al bijgewerkt (naGevecht); hier krijg je een deel terug
     verwerk: (save, uit) => metClan(save, () => {
       const S = overleefStand(save), k = golfVan(save);
       if (uit.gewonnen) {
         save.winst++; save.goud += GOLF_BELONING * k;
-        S.run = { golf: k + 1, hp: Math.min(uit.maxHp, uit.hp + Math.round(uit.maxHp * HERSTEL)) };
+        const wond = S.run?.wond ?? uit.wondVoor ?? 0, t = save.tocht;
+        t.wond = Math.min(t.wond, Math.max(wond, t.wond - Math.round(uit.maxHp * HERSTEL)));
+        S.run = { golf: k + 1, wond };
         S.beste = Math.max(S.beste, k);
         return { golf: k, buit: GOLF_BELONING * k, kist: k % KIST_PER === 0 ? verdienKist(save, kistVan(G.id)) : null };
       }

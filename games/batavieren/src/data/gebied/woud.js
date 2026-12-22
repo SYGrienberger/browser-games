@@ -10,17 +10,18 @@ import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
 import { doek } from "../../ui/onderdelen.js";
 import { erbijTekst, kistKnop } from "./kistregel.js";
-import { verhaalLadder, zegNa, maakKeuze, vrijIntro, vrijUitslag } from "./gemeen.js";
+import { verder, uitslagDood } from "./afloop.js";
+import { zegNa, maakKeuze, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
 
 
 // wie je tegenkomt en wat het oplevert staat in woud.regels.js (ook voor de server); hier het beeld
 export default {
   ...regels,
-  thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD", baasNaam: "De baas van het woud",
+  thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD",
   // het dorpje aan de rivier, een halve dag lopen van Noviomagus
   kamp: {
-    bg: "/bg/dorpje.webp", sfeer: "bos", x: 345,
+    bg: "/bg/dorpje.webp", sfeer: "bos", x: 345, pop: [150, 302],
     naam: () => "HET DORPJE · AAN DE RIVIER", kop: "WELKOM IN HET DORPJE",
     borden: { smid: [84, 146], training: [465, 140], kleermaker: [578, 128], restaurant: [263, 150] },
     // staand: welk stukje van het kamp de tegel van een plek toont (anders rond het bordje)
@@ -28,7 +29,6 @@ export default {
   },
   // bij elk gevecht de plek waar het verhaal is: bosrand, stropersplek, kamp van de deserteur, rovershol
   bg: (n) => `/bg/${["bosrand", "stroper", "deserteur", "rovershol"][n] ?? "bos1"}.webp`,
-  ladder(save) { return verhaalLadder(this, save); },
   // het woud zegt de struiken wat als het "publiek" reageert
   publiekTekst: () => BOS.struiken[Math.floor(Math.random() * BOS.struiken.length)],
 
@@ -46,17 +46,8 @@ export default {
     if (r.baas) return baasEinde(ctx, r);
     bewaar();
     if (gewonnen && r.eerste) await zegNa(ctx);
-    const verder = this.volgende(save);
-    ctx.uitslag({
-      titel: gewonnen ? "OVERWINNING!" : "VERSLAGEN", sub: gewonnen ? `+${r.buit} sestertii${erbijTekst(r)}` : "Je kruipt terug naar het kamp: +3 sestertii", feest: gewonnen ? 50 : 0,
-      knoppen: [
-        gewonnen && r.eerste && verder != null ? ["⚔ Verder het woud in", () => ga("gevecht", "woud", verder), true] : null,
-        // verloren, of een gevecht (bv. de baas) dat je al eerder won: meteen nog een keer
-        !gewonnen || !r.eerste ? ["⚔ Nog een keer", () => ga("gevecht", "woud", n), true] : null,
-        ["🗺 Naar de kaart", () => ga("reis")],
-        ["⛺ Naar het kamp", () => ga("kamp", "woud")],
-      ],
-    });
+    if (!gewonnen) return uitslagDood(ctx);
+    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud")] });
   },
 };
 
@@ -120,7 +111,7 @@ async function bosEinde(ctx, gewonnen) {
 // ---- de baas is verslagen: jij beslist over hem; de toeschouwer in de struiken blijkt een ronselaar
 async function baasEinde(ctx, r) {
   const { save, F, V, T } = ctx;
-  save.plek = "woud"; bewaar();      // de beloning is al verwerkt (regels.verwerk)
+  bewaar();      // de beloning is al verwerkt (regels.verwerk)
   V.vlug = false; ctx.verberg();
   naarPose(F.a, "staan", 500);
   await V.zeg(BAAS.val);
