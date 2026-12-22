@@ -15,7 +15,7 @@ const gevraagd = process.argv.slice(2), vreemd = gevraagd.filter((n) => !alle.in
 if (vreemd.length) { console.error(`Onbekend: ${vreemd.join(", ")}. Kies uit: ${alle.join(", ")}`); process.exit(1); }
 
 const draai = (naam) => new Promise((klaar) => {
-  const begin = Date.now(), p = spawn(process.execPath, [fileURLToPath(new URL(`${naam}.js`, MAP))]);
+  const begin = Date.now(), p = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", fileURLToPath(new URL(`${naam}.js`, MAP))]);
   let tekst = "";
   for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { tekst += d; });
   p.on("close", (code) => {

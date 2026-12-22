@@ -2,7 +2,7 @@
 //   kern/      router (schermen), opslag + exportcode, instellingen, geluid, podium, verteller
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
-//   schermen/  titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis (kaart), gevecht, meer, ranglijst, raid (lobby), galerij (alleen in de demo)
+//   schermen/  titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis (kaart), gevecht, meer, ranglijst, vrienden, raid (lobby), galerij (alleen in de demo)
 //   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, css/), pixel-iconen, HUD, strijder
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
@@ -22,8 +22,9 @@ import "./schermen/reis.js";
 import "./schermen/gevecht.js";
 import "./schermen/meer.js";
 import "./schermen/ranglijst.js";
+import "./schermen/vrienden.js";
 import "./schermen/raid.js";
-import { start as uitdagingen } from "./kern/uitdagingen.js";
+import { start as oproepen } from "./kern/oproepen.js";
 import { neemOver } from "./kern/handel.js";
 
 // de toets ?: het overzicht van de sneltoetsen (in Meer; staat Meer al open, dan daarheen scrollen)
@@ -41,5 +42,5 @@ if (DEMO) import("./demo.js");   // ?demo: meteen ergens heen, zonder op te slaa
 else {
   ga("titel");
   wolk.ophalen().then((boek) => neemOver(boek));      // de stand van de server wint (kern/handel.js)
-  uitdagingen();          // tweegevechten: wie daagt je uit (en de ranglijst weet dat je online bent)
+  oproepen();             // wie daagt je uit, vraagt je mee of wil vrienden worden (en: je bent online)
 }

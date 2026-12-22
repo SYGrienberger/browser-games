@@ -1,8 +1,8 @@
 // De basis onder een raid (../raid.js): de tafel in opslag, de verbindingen, en de klok. Hier staat wat er
 // zonder bericht van een speler gebeurt: een raid maken, zetten doorgeven, de beloning, tijd om, opruimen.
 import { DurableObject } from "cloudflare:workers";
-import { nieuweTafel, gevechtVan, tijdOm, openbaar, uitkomstVoor } from "../../src/spel/raidtafel.js";
-import { roep } from "../gemeen.js";
+import { nieuweTafel, gevechtVan, tijdOm, openbaar, uitkomstVoor, isDuel } from "../../src/spel/raidtafel.js";
+import { roep, sociaal } from "../gemeen.js";
 
 const OPRUIMEN = 3 * 3600_000;      // een raid zonder activiteit verdwijnt na een paar uur
 
@@ -47,10 +47,14 @@ export class RaidTafel extends DurableObject {
     return true;
   }
 
-  // een tweegevecht dat begint of niet doorgaat: de uitdaging van de ranglijst halen
-  async afgelopen() {
-    if (this.env.RANGLIJST) await this.env.RANGLIJST.get(this.env.RANGLIJST.idFromName("ranglijst")).uitdagingWeg(this.T.lobby).catch(() => {});
+  // RPC van worker/api/sociaal.js: pid zit in deze lobby en mag er nog iemand bij vragen? Geeft { raid, spelers }, of null.
+  async lobbyVan(pid) {
+    const T = await this.tafel();
+    return T?.fase === "lobby" && !isDuel(T) && T.spelers.some((s) => s.pid === pid) ? { raid: T.raid, spelers: T.spelers.map((s) => s.pid) } : null;
   }
+
+  // het begint, of gaat niet door: niemand hoeft meer te antwoorden op een uitdaging of een uitnodiging
+  async afgelopen() { await sociaal(this.env, "oproepen", "weg", this.T.lobby).catch(() => {}); }
 
   // nieuwe acties naar iedereen, de klok opnieuw, en aan het eind de beloning
   async verder(vanaf) {

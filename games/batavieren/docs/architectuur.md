@@ -7,7 +7,7 @@ src/
 ├─ kern/       wat elk scherm gebruikt (router, opslag, geluid, podium)
 ├─ spel/       regels en rekenwerk, zonder graphics: draait ook op de server
 ├─ data/       inhoud: gebieden, verhaal, items, tegenstanders, modi
-├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gevecht, meer, ranglijst
+├─ schermen/   titel, proloog, maker, kamp, winkel, uitrusting, kisten, reis, gevecht, meer, ranglijst, vrienden
 └─ ui/         bouwstenen voor schermen (zie ui.md)
 worker/        de server (zie server.md)
 scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js
@@ -30,7 +30,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `menu.js` | Menuknop ☰ op elk podium (geluid, stemmen, Meer, per scherm extra). Ook met Esc |
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
 | `toetsen.js` | Sneltoetsen (zie ui.md) |
-| `scheidsrechter.js`, `handel.js`, `raid.js`, `uitdagingen.js` | De kant van het spel van de server (zie server.md) |
+| `scheidsrechter.js`, `handel.js`, `raid.js`, `oproepen.js`, `vrienden.js` | De kant van het spel van de server (zie server.md) |
 | `dom.js` | Kleine hulpjes (`el`, `tween`, …) |
 
 ## `src/spel/`: puur en voorspelbaar

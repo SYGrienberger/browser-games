@@ -59,7 +59,7 @@
 @import "./menu.css";
 @import "./meer.css";
 @import "./app.css";
-@import "./ranglijst.css";
+@import "./spelers.css";
 @import "./gevecht.css";
 @import "../hud/verloop.css";
 @import "../hud/naambord.css";
@@ -69,6 +69,5 @@
 @import "./staand.css";
 @import "./kamp.css";
 @import "./pult.css";
-@import "./uitdaging.css";
 @import "./training.css";
 @import "./toetsen.css";

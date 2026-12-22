@@ -7,7 +7,10 @@ Een Cloudflare Worker met Durable Objects. Tegen valsspelen: zie ook de kop van 
 | `index.js` | Begin: alle adressen op een rij, en de exports |
 | `api.js` | De adressen (`ROUTES`): controleert het verzoek en roept een Durable Object aan |
 | `speler.js` | `Speler`: save, grootboek en het lopende gevecht van één speler |
-| `ranglijst.js` | `Ranglijst`: de lijst, wie er online is, uitdagingen, unieke items |
+| `api/sociaal.js` | De adressen voor spelers onder elkaar (vrienden, uitdagen, meevragen) |
+| `ranglijst.js` | `Ranglijst`: de lijst, unieke items |
+| `sociaal.js`, `sociaal/` | `Sociaal`: één voor iedereen, met per onderwerp een module: `mensen.js` (kaarten, wie is online), `vrienden.js`, `oproepen.js` |
+| `kaart.js` | De kaart van een strijder: wat anderen van je zien, gezeefd (`kaartVan`, `schoneNaam`); `werkBij` brengt hem naar ranglijst en vrienden |
 | `raid.js` | `Raid`: één lobby, met WebSockets |
 | `scheidsrechter.js` | Een gevecht naspelen (zonder HTTP of opslag) |
 | `gemeen.js` | Codes, fouten, en hoe je bij de andere Durable Objects komt |
@@ -37,7 +40,7 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 Wie Noviomagus heeft uitgespeeld (`ranglijstOpen()`, `STAD_KLAAR`) staat erop: naam, uiterlijk, uitrusting, level, overwinningen, gebied, laatst gespeeld. Uitzetten: **Meer → Instellingen → Op de ranglijst**.
 
 - Eén Durable Object `Ranglijst` met SQLite. `GET /api/ranglijst?soort=level|sterk|actief|online`.
-- Publiek id: hash van de code (`pidVan`, `mijnPid`); de code zelf komt nooit op de lijst. `samenvatting()` schoont op.
+- Publiek id: hash van de code (`pidVan`, `mijnPid`); de code zelf komt nooit op de lijst. `kaartVan()` (`kaart.js`) schoont op.
 
 | Tegen valsspelen | |
 |---|---|
@@ -66,9 +69,24 @@ Twee tot vier spelers samen tegen een sterke vijand, om de beurt. Op het missieb
 
 ## Tweegevechten
 
-Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst): **Uitdagen**, de ander krijgt een balkje (niet midden in een gevecht).
+Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst en bij je vrienden): **Uitdagen**, de ander krijgt een balkje (niet midden in een gevecht).
 
 - Een tafel op de raid-server (`raid: "duel"`, `DUEL` in `data/raids.js`; `duelRegels`, `tafelRegels(id)`). Uitdager links (`"a"`); de ander staat rechts, en zijn naam, leven en loopknoppen draaien mee (`loopZet` in `ui/hud/keuzes.js`).
 - Telt **apart** (`save.duel = { w, v }`, ⚔ w–v op de lijst); winnen geeft 25 sestertii.
 - Weglopen is verliezen; verbinding kwijt → na 8 s verdedig je vanzelf.
-- Online: elke 8 s `GET /api/uitdagingen` (tabel `aanwezig`, online = afgelopen 30 s). Een uitdaging staat 2 minuten open, hooguit 3 tegelijk. Afwijzen: `POST /api/uitdaging/nee`.
+- Een uitdaging is een oproep (hieronder): 2 minuten open, hooguit 3 tegelijk. Een vriend kun je ook uitdagen als hij niet op de ranglijst wil staan.
+
+## Vrienden en oproepen
+
+| Bestand | Rol |
+|---|---|
+| `worker/sociaal/` | De regels, met SQLite; getest in `scripts/check/vrienden.js` (zonder Cloudflare) |
+| `kern/oproepen.js` | "Ik ben er" (`GET /api/hier`, elke 8 s; wie nog geen tweegevechten doet elke 20 s; online = afgelopen 30 s) en het balkje. Een nieuwe soort oproep: een regel in `SOORTEN` |
+| `kern/vrienden.js`, `schermen/vrienden.js` | Opvragen en het scherm Vrienden |
+| `schermen/raid/meevragen.js` | Vrienden meevragen vanuit de lobby van een raid |
+| `schermen/spelers/` | Een andere speler laten zien (rij, bordje op het podium): voor ranglijst en vrienden |
+
+- Je vraagt iemand met zijn **vriendcode** (6 tekens; niet de exportcode) of vanaf de ranglijst. De ander moet ja zeggen. Wie niet op de ranglijst staat, is alleen met zijn code te vinden.
+- **Nee** hoort de vrager niet; hij kan het 14 dagen niet nog eens vragen. Hoogstens 50 vrienden en 20 open verzoeken, 10 pogingen per minuut.
+- Een **oproep** (`duel`, `raid`) hoort bij een lobby en vervalt als die begint of leeg raakt. Meevragen kan alleen vrienden die online zijn en de raid al mogen doen.
+- Elk adres controleert eerst de code; een pid alleen bewijst niets.

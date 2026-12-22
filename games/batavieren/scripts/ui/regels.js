@@ -91,7 +91,7 @@ function nabouwRegels() {
 }
 
 // De vingerafdruk van alles wat bepaalt hoe het eruitziet.
-const KERN = ["app", "dom", "menu", "panelen", "podium", "schermen", "toetsen", "uitdagingen"].map((n) => `src/kern/${n}.js`);
+const KERN = ["app", "dom", "menu", "panelen", "podium", "schermen", "toetsen", "oproepen"].map((n) => `src/kern/${n}.js`);
 export function uiAfdruk() {
   const h = crypto.createHash("sha256");
   for (const f of [...bestanden("src/ui", ".js"), ...bestanden("src/ui", ".css"), ...bestanden("src/schermen", ".js"), ...KERN, "index.html"]) h.update(`${f}\n${lees(f)}\n`);

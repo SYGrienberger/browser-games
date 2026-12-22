@@ -1,0 +1,19 @@
+// De modules van het sociale deel bij elkaar (zonder Cloudflare, zodat scripts/check/vrienden.js ze los kan testen).
+import { Mensen } from "./mensen.js";
+import { Vrienden } from "./vrienden.js";
+import { Oproepen } from "./oproepen.js";
+
+const DELEN = { mensen: Mensen, vrienden: Vrienden, oproepen: Oproepen };
+
+export function maakDelen(sql) {
+  const delen = {};
+  for (const [naam, Deel] of Object.entries(DELEN)) delen[naam] = new Deel(sql, delen);
+  return delen;
+}
+
+// "Ik ben er": het spel vraagt dit om de paar seconden. Geeft alles waar je op kunt antwoorden.
+// bekend: false = de server heeft je kaart nog niet (het spel slaat dan een keer op).
+export function hier({ mensen, vrienden, oproepen }, pid) {
+  mensen.hier(pid);
+  return { bekend: !!mensen.kaart(pid), oproepen: oproepen.voor(pid), verzoeken: vrienden.verzoeken(pid) };
+}

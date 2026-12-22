@@ -12,7 +12,7 @@ Wat er klaarstaat om het spel veel groter te maken, wat nog niet, en welke keuze
 | **20 gebieden** | Een gebied is drie bestanden en een regel in vier lijsten; de keuring zegt wat er mist | De gebieden; keuzes hieronder |
 | **20 bazen** | `MONSTERS` met fases, eigen lijf per bestand in `spel/modellen/` | De bazen |
 | **Kapsels** | Een regel in `haar.items` (`spel/figuur/haar.js`); de maker toont hem vanzelf | – |
-| **Vrienden, groepen, clans, chat** | Raids, tweegevechten, wie er online is, vaste kreten | Alles hieronder onder Samen |
+| **Berichten, groepen, clans, chat** | Vrienden, meevragen voor een raid, tweegevechten, wie er online is, vaste kreten | Alles hieronder onder Samen |
 
 ## Eerst beslissen
 
@@ -27,8 +27,8 @@ Bouw in deze volgorde; elke stap is los bruikbaar.
 
 | Stap | Opslag | Adressen (`ROUTES`, `worker/api.js`) |
 |---|---|---|
-| 1. **Vrienden** | Nieuwe tabel `vriend (pid, met, staat, t)` in de Ranglijst; allebei moeten ja zeggen | `GET /api/vrienden`, `POST /api/vriend`, `…/ja`, `…/weg` |
-| 2. **Vechten met vrienden** | Niets nieuws: een uitdaging (`uitdaging`) krijgt een veld `raid`, en `magUitdagen` laat vrienden ook toe zonder plek op de ranglijst | `POST /api/uitdaging` met `raid` |
+| 1. **Vrienden en meevragen** | Klaar: `worker/sociaal/` ([server.md](server.md)) | `/api/vriend…`, `/api/meevragen` |
+| 2. **Inbox** (ook als iemand offline is) | Een module `worker/sociaal/inbox.js` met een tabel `bericht`; een regel in `DELEN` (`sociaal/delen.js`) en een deel op de rail van `schermen/vrienden.js` | `GET /api/berichten`, `POST /api/bericht` |
 | 3. **Clans** | Nieuw Durable Object `Clan` per clan: leden, rol, wapen (kleuren en patroon van een schild), kas. De speler bewaart alleen `clan: id` | `POST /api/clan`, `…/lid`, `GET /api/clan/*` |
 | 4. **Chat** | In het `Clan`-object: de laatste 100 berichten, WebSocket zoals `worker/raid.js` | `GET /api/clan/*` (WebSocket) |
 

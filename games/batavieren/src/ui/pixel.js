@@ -50,6 +50,8 @@ export const ICON = {
   onder: ["KKKKKKKK", "KCCCCCCK", "KCCCCCCK", "KCCKKCCK", "KCcKKCcK", "KCCKKCCK", "KCcKKCcK", "KKKKKKKK"],
   schoenen: ["..KKKK....", "..KBBK....", "..KBBK....", "..KBBK....", "..KBBBKKK.", "..KBBBBBBK", "..KbbbbbbK", "..KKKKKKKK"],
   mantel: ["...KKKK...", "..KRGGRK..", ".KRRRRRRK.", ".KRRRRRRK.", "KRRRRRRrRK", "KRRRRRRrRK", "KRrRRRRrRK", "KKKKKKKKKK"],
+  vrienden: ["..KKK.KKK.", ".KSSSKSSSK", ".KSSSKSSSK", ".KSSSKSSSK", "..KKK.KKK.", ".KCCCKRRRK", "KCCCCKRRRR", "KCCCCKRRRR", "KKKKKKKKKK"],
+  brief: ["KKKKKKKKKK", "KPKPPPPKPK", "KPPKPPKPPK", "KPPPKKPPPK", "KPPPPPPPPK", "KPPPPPPPPK", "KKKKKKKKKK"],
   lauwer: ["..K....K..", ".KCK..KCK.", "KCcK..KcCK", "KCCK..KCCK", "KcCK..KCcK", ".KCCKKCCK.", "..KCRRCK..", "...KRRK...", "..KRKKRK.."],
   vuur: ["....K....", "...KRK...", "...KRRK..", "..KRYRK..", ".KRRYYRK.", ".KRYYYRK.", "KRYYWYYRK", "KRYWWWYRK", ".KRYYYRK.", "..KKKKK.."],
   geluid: ["....K.....", "...KWK..K.", "KKKWWK...K", "KWWWWK.K.K", "KWWWWK.K.K", "KKKWWK...K", "...KWK..K.", "....K....."],

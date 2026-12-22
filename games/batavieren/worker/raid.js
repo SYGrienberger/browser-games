@@ -14,7 +14,7 @@
 //                             { type: "klaar", winnaar, opgegeven? }  het gevecht is voorbij
 //                                                            (opgegeven: de naam van wie wegliep, in een tweegevecht)
 //
-// Een tweegevecht (raid "duel") komt van een uitdaging op de ranglijst (worker/api.js): alleen
+// Een tweegevecht (raid "duel") komt van een uitdaging op de ranglijst (worker/api/sociaal.js): alleen
 // die twee mogen erin, het begint vanzelf zodra ze er allebei zijn, en weglopen is opgeven.
 //                             { type: "fout", tekst }
 import { erbij, eraf, begin, zet, openbaar, isDuel, klaarVoorStart, los, terug, loopWeg, Nee } from "../src/spel/raidtafel.js";
@@ -85,6 +85,7 @@ export class Raid extends RaidTafel {
     if (T.fase !== "lobby") return;
     eraf(T, pid);
     await this.bewaar();
+    if (!T.spelers.length) await this.afgelopen();
     this.iedereen({ type: "lobby", tafel: openbaar(T) });
   }
 
@@ -106,7 +107,7 @@ export class Raid extends RaidTafel {
     if (T.fase === "lobby") {
       this.iedereen({ type: "lobby", tafel: openbaar(T) });
       // een tweegevecht: zodra ze er allebei zijn, begint het (de uitdager is de "host")
-      if (klaarVoorStart(T)) { await this.afgelopen(); await this.start(T.host); }
+      if (klaarVoorStart(T)) await this.start(T.host);
       return;
     }
     // terug in een lopend gevecht: alles vanaf het begin
@@ -120,6 +121,7 @@ export class Raid extends RaidTafel {
     for (const s of T.spelers) saves[s.pid] = (await this.ctx.storage.get(`speler:${s.pid}`))?.data;
     this.g = begin(T, pid, saves, crypto.getRandomValues(new Uint32Array(1))[0]);
     await this.bewaar();
+    await this.afgelopen();
     for (const ws of this.ctx.getWebSockets()) {
       const p = ws.deserializeAttachment()?.pid; if (!p) continue;
       this.stuur(ws, { type: "start", tafel: openbaar(T), opzet: T.opzet, bron: T.bron, ik: T.ids[p] ?? null });

@@ -1,4 +1,0 @@
-/* Uitdagen op de ranglijst (schermen/ranglijst.js). */
-.stage .rangbord .knop { pointer-events: auto; margin-top: 4px; }
-.stage .rangbord .rangfout { color: #ff9a8a; white-space: normal; max-width: 220px; text-align: center; }
-.stage .rangbord .rangfout:empty { display: none; }

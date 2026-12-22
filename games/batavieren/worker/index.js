@@ -13,13 +13,10 @@
 //   POST /api/handeling      (X-Code) { soort, args }            -> { boek, r }  (kopen, verkopen …: spel/handelingen.js)
 //   POST /api/raid           (X-Code) { raid }                   -> { lobby }   (een nieuwe raid)
 //   GET  /api/raid/<LOBBY>   WebSocket: meedoen aan een raid (zie worker/raid.js)
-//   GET  /api/uitdagingen    (X-Code)                            -> { uitdagingen: [{ van, naam, lobby, t }] }
-//                            (ook: "ik ben online"; het spel vraagt dit om de paar seconden)
-//   POST /api/uitdaging      (X-Code) { naar: pid }              -> { lobby }   (een tweegevecht)
-//   POST /api/uitdaging/nee  (X-Code) { lobby }                  -> { ok }
+//   vrienden, uitdagen, meevragen en "ik ben er": zie api/sociaal.js
 //
-// Tweegevechten: op de ranglijst daag je iemand uit die nu online is. De uitdaging staat in de
-// Ranglijst (tabel uitdaging); het gevecht zelf is een tafel in de Raid-server (raid "duel"),
+// Tweegevechten: je daagt iemand uit die nu online is (ranglijst of vrienden). De uitdaging staat in het
+// sociale deel (sociaal/oproepen.js); het gevecht zelf is een tafel in de Raid-server (raid "duel"),
 // waar alleen jullie twee in mogen.
 //
 // Gevechten: de server is scheidsrechter (worker/scheidsrechter.js). Hij deelt elk gevecht uit
@@ -39,14 +36,15 @@
 //   stijg je hooguit een paar overwinningen per minuut sinds je code bestaat;
 // - namen: alleen letters, cijfers en een paar leestekens, zonder scheldwoorden.
 //
-// Bestanden: api.js (de adressen hierboven), speler.js, ranglijst.js, raid.js (de Durable Objects),
-// scheidsrechter.js (naspelen), gemeen.js (hulpjes). Een nieuw adres = een regel in ROUTES (api.js).
+// Bestanden: api.js (de adressen hierboven), speler.js, ranglijst.js, raid.js, sociaal.js (de Durable Objects),
+// kaart.js (wat anderen van je zien), scheidsrechter.js (naspelen), gemeen.js (hulpjes). Een nieuw adres = een regel in ROUTES (api.js).
 import { api, json } from "./api.js";
 import { Fout } from "./gemeen.js";
 
 export { leesCode, pidVan } from "./gemeen.js";
 export { Speler } from "./speler.js";
-export { Ranglijst, samenvatting, schoneNaam } from "./ranglijst.js";
+export { Ranglijst } from "./ranglijst.js";
+export { Sociaal } from "./sociaal.js";
 export { Raid } from "./raid.js";
 
 export default {

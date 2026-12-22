@@ -1,5 +1,5 @@
 // De lobby van een raid: wie er meedoen, de code om door te geven, en (voor wie hem maakte) de
-// knop om te beginnen. ga("raid", lobby, gebiedId). Zodra de host begint, gaat iedereen tegelijk
+// knop om te beginnen. Vrienden vraag je mee met raid/meevragen.js. ga("raid", lobby, gebiedId). Zodra de host begint, gaat iedereen tegelijk
 // het gevecht in (schermen/gevecht.js, met de verbinding als bron van alle zetten).
 import { deelcode } from "../ui/onderdelen.js";
 import { app, vulMet } from "../kern/dom.js";
@@ -7,6 +7,7 @@ import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { mijnPid } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler } from "../kern/podium.js";
 import { verbind } from "../kern/raid.js";
+import { meevragen } from "./raid/meevragen.js";
 import { TAFELS as RAIDS } from "../data/raids.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, chip, lijstrij, kaartje, kaartjes, kaartvoet, uitlegregel } from "../ui/onderdelen.js";
 
@@ -43,8 +44,11 @@ registreer("raid", async (lobby, gebiedId) => {
       kaartvoet( knop("Annuleren", terug, { icoon: "terug", toets: "backspace" }))));
   }
 
+  let mee = null;                       // vrienden meevragen (alleen bij een raid)
+  bijVertrek(() => mee?.stop());
   function toon(T) {
     if (T.duel) return toonDuel(T);
+    mee ??= meevragen(lobby);
     const R = RAIDS[T.raid];
     const host = T.host === ik, genoeg = T.spelers.length >= R.min;
     P.kop(`${R.naam.toUpperCase()} · ${T.spelers.length}/${R.max}`);
@@ -53,6 +57,7 @@ registreer("raid", async (lobby, gebiedId) => {
         tekst: "Andere spelers kiezen op het missiebord \"Meedoen\" en typen deze code.",
         voet: [knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol", toets: "c" })] }),
       ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "maakte de raid" : "doet mee", na: s.pid === ik ? chip("jij", "goud") : null })),
+      T.spelers.length < R.max ? mee.kaart(T) : null,
       kaartvoet(
         host ? knop(genoeg ? "Begin de raid" : `Nog ${R.min - T.spelers.length} nodig`, () => v.start(), { hoofd: true, icoon: "zwaard", uit: !genoeg, toets: "enter" })
           : uitlegregel("Wachten tot de maker begint…"))));

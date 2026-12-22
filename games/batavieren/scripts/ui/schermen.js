@@ -30,6 +30,8 @@ export const SCHERMEN = {
   kaart: ["?demo=2&kaart"],
   meer: ["?demo&meer"],
   ranglijst: ["?demo&ranglijst"],
+  vrienden: ["?demo=4&vrienden"],
+  "vrienden-erbij": ["?demo=4&vrienden=toevoegen"],
   gevecht: [`?demo=2&romein${LANG}`, "gevecht"],
   aanval: ["?demo=2&romein&monnik", "gevecht", "klik:.kn.aanval"],
   overig: ["?demo=2", "gevecht", "klik:.kn.meer"],
@@ -41,3 +43,6 @@ export const SCHERMEN = {
 // De ranglijst zonder server: met een lange naam, iemand online en een nul-stand.
 const sp = (plek, naam, lv, o = {}) => ({ pid: `p${plek}`, plek, naam, lv, winst: 412, verlies: 97, t: 1e12, ch: {}, aan: {}, verf: {}, voortgang: { woud: 4, noviomagus: 4 }, ...o });
 export const RANGLIJST = { nu: 1e12, totaal: 3, online: 1, actief: 2, ik: null, spelers: [sp(1, "Wolfgang Wwwwww", 100, { online: true, duel: { w: 12, v: 8 } }), sp(2, "Brecht", 17, { t: 1e12 - 9e7 }), sp(3, "Al", 1, { winst: 0, verlies: 0 })] };
+// Je vrienden zonder server: een verzoek, een lange naam die online is, en iemand die er niet is.
+export const VRIENDEN = { nu: 1e12, code: "K7QXWM", max: 50, verzoeken: [{ van: "p7", naam: "Mmmmmmm Wwwwwwww", lv: 34, t: 1e12 }], gevraagd: [{ pid: "p8", naam: "Fenna" }, { pid: "p9", naam: "Wolfgang Wwwwww" }],
+  vrienden: [sp(1, "Wolfgang Wwwwww", 100, { online: true, klaar: true, duel: { w: 12, v: 8 } }), sp(2, "Brecht", 17, { t: 1e12 - 9e7 })] };

@@ -1,4 +1,4 @@
-// De adressen van de server: ROUTES hieronder. Een route krijgt R:
+// De adressen van de server: ROUTES hieronder (een groep adressen mag in een eigen bestand in api/). Een route krijgt R:
 //   R.req, R.env, R.ctx, R.url
 //   R.code()             de spelercode uit de header X-Code: { id, token }; anders 401
 //   R.data(max?)         de JSON uit het bericht; te groot 413, geen JSON 400
@@ -6,9 +6,10 @@
 //   R.pid()              zijn publieke id
 // en geeft gewone data terug (wordt JSON) of een Response. Fout: gooi new Fout(status, "tekst").
 import { metGrootboek } from "./scheidsrechter.js";
-import { samenvatting, schoneNaam } from "./ranglijst.js";
-import { randomHex, leesCode, pidVan, Fout, roep, ranglijst, raidVan, lobbyCode } from "./gemeen.js";
-import { raidRegels, tafelRegels } from "../src/data/modi/raid.regels.js";
+import { werkBij } from "./kaart.js";
+import { SOCIAAL } from "./api/sociaal.js";
+import { randomHex, leesCode, pidVan, Fout, roep, ranglijst, raidVan, nieuweLobby, sociaal } from "./gemeen.js";
+import { raidRegels } from "../src/data/modi/raid.regels.js";
 import { RAIDS } from "../src/data/raids.js";
 
 const MAX = 100_000;               // bytes; een save is een paar kB
@@ -34,7 +35,7 @@ const ROUTES = {
     if (!save || typeof save !== "object" || !save.ch) throw new Fout(400, "Geen strijder in de data.");
     const { t, sinds, boek } = await alsSpeler(env, c, () => roep(env, c.id, "schrijf", c.token, JSON.stringify(save)));
     // pas na een geldige code: de ranglijst bijwerken (op de achtergrond)
-    if (env.RANGLIJST) ctx.waitUntil(pidVan(c.id).then((pid) => ranglijst(env).bij(pid, lijst === false ? null : samenvatting(save, boek), sinds)).catch(() => {}));
+    ctx.waitUntil(pidVan(c.id).then((pid) => werkBij(env, pid, save, boek, sinds, lijst !== false)).catch(() => {}));
     return { t };
   },
 
@@ -48,7 +49,7 @@ const ROUTES = {
     const c = code(), b = (await data()) ?? {};
     const r = await speler("klaar", String(b.id ?? ""), b.acties, !!b.opgegeven, c.id);
     const wie = await pid();
-    if (env.RANGLIJST && b.lijst !== false) ctx.waitUntil(ranglijst(env).bij(wie, samenvatting(r.data, r.boek), r.sinds).catch(() => {}));
+    ctx.waitUntil(werkBij(env, wie, r.data, r.boek, r.sinds, b.lijst !== false).catch(() => {}));
     return { uitkomst: r.uitkomst, weg: r.weg, boek: r.boek };
   },
   async "POST /api/handeling"({ code, data, speler }) {
@@ -73,41 +74,13 @@ const ROUTES = {
     return raidVan(env, lobby).fetch(req);
   },
 
-  // ---- tweegevechten
-  async "GET /api/uitdagingen"({ env, code, speler, pid }) {
-    code();
-    await speler("controleer");
-    return { uitdagingen: await ranglijst(env).hier(await pid()) };
-  },
-  async "POST /api/uitdaging"({ env, code, data, speler, pid }) {
-    code();
-    const naar = String((await data())?.naar ?? "");
-    if (!PID.test(naar)) throw new Fout(400, "Wie wil je uitdagen?");
-    const { data: save, boek } = await speler("raidSpeler");
-    const naam = schoneNaam(save?.ch?.naam);
-    if (!naam) throw new Fout(400, "Bij deze code hoort nog geen strijder.");
-    if (!tafelRegels("duel").magMee(metGrootboek(save, boek ?? {}))) throw new Fout(403, "Tweegevechten zijn er pas als je Noviomagus hebt uitgespeeld.");
-    const van = await pid(), nee = await ranglijst(env).magUitdagen(van, naar);
-    if (nee) throw new Fout(409, nee);
-    const lobby = await nieuweLobby(env, "duel", { alleen: [van, naar] });
-    await ranglijst(env).uitdaag(van, naam, naar, lobby);
-    return { lobby };
-  },
-  async "POST /api/uitdaging/nee"({ env, code, data, speler, pid }) {
-    code();
-    const b = await data();
-    await speler("controleer");
-    const lobby = String(b?.lobby ?? "");
-    if (!LOBBY.test(lobby)) throw new Fout(400, "Welke uitdaging?");
-    const r = await ranglijst(env).uitdagingWeg(lobby, await pid());
-    if (r) await raidVan(env, lobby).afgewezen("Je tegenstander wil nu niet vechten.");
-    return { ok: !!r };
-  },
-
   async "GET /api/ranglijst"({ env, url }) {
     const q = url.searchParams, ik = q.get("ik"), soort = q.get("soort");
-    return ranglijst(env).lijst(["sterk", "actief", "online"].includes(soort) ? soort : "level", PID.test(ik ?? "") ? ik : null);
+    const online = await sociaal(env, "mensen", "wieOnline");
+    return ranglijst(env).lijst(["sterk", "actief", "online"].includes(soort) ? soort : "level", PID.test(ik ?? "") ? ik : null, online);
   },
+
+  ...SOCIAAL,        // vrienden, uitdagen, meevragen (api/sociaal.js)
 };
 
 // ------------------------------------------------------------------ hoe een verzoek bij zijn route komt
@@ -130,14 +103,6 @@ export async function api(req, env, pad, ctx) {
   const speler = (methode, ...args) => { const c = code(); return roep(env, c.id, methode, c.token, ...args); };
   const r = await f({ req, env, ctx, url: new URL(req.url), code, data, speler, pid: () => pidVan(code().id) }, deel);
   return r instanceof Response ? r : json(r);
-}
-
-async function nieuweLobby(env, raid, opties) {
-  for (let i = 0; i < 5; i++) {
-    const lobby = lobbyCode();
-    if (await raidVan(env, lobby).maak(raid, lobby, ...(opties ? [opties] : []))) return lobby;
-  }
-  throw new Fout(500, "Probeer het nog eens.");
 }
 
 // Het spel heette eerst "arena": codes van toen staan in die worker (binding ARENA). Kennen we

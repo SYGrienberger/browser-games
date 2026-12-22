@@ -8,7 +8,7 @@ import { geefXp } from "../src/spel/level.js";
 import { xpUit } from "../src/data/ervaring.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
 import { randomHex, sha256, gelijk, pidVan, Fout, ranglijst } from "./gemeen.js";
-import { samenvatting } from "./ranglijst.js";
+import { werkBij } from "./kaart.js";
 
 // toeval dat niemand kan voorspellen (buit)
 const echtToeval = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
@@ -112,10 +112,8 @@ export class Speler extends DurableObject {
     tafelRegels(raid).verwerk(save, uit);
     const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
     await this.ctx.storage.put("boek", nieuw);
-    // de ranglijst bij (met de naam en het uiterlijk uit de save)
-    if (this.env.RANGLIJST) {
-      await ranglijst(this.env).bij(await pidVan(id), samenvatting(data, nieuw), meta?.sinds).catch(() => {});
-    }
+    // de ranglijst en je kaart bij (met de naam en het uiterlijk uit de save)
+    await werkBij(this.env, await pidVan(id), data, nieuw, meta?.sinds).catch(() => {});
     return true;
   }
 

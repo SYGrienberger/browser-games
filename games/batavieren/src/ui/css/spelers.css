@@ -1,0 +1,22 @@
+/* Andere spelers: de rijen en het bordje boven de gekozen speler (schermen/spelers/, voor ranglijst en vrienden). */
+.spelerrij .voor { background: #6a8a4a; }
+.spelerportret { width: 100%; height: 100%; image-rendering: pixelated; }
+.spelerrij.on { background: #4a2e22; box-shadow: inset 4px 0 var(--goud); }
+.spelerrij.mijn .tx b { color: var(--goud); }
+.spelerrij .na { font: calc(var(--tekst) * 0.85) var(--font-tekst); color: #c9b48e; }
+.spelerrij .nuactief { color: #7fdc6a; font-weight: 700; }
+.spelerrij .nuactief::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.35em; border-radius: 50%; background: #5fbf5a; box-shadow: 0 0 6px #5fbf5a; animation: puls 1.6s infinite; }
+@keyframes puls { 50% { opacity: 0.35; } }
+.rangscheiding { margin: var(--gat) 0 0; padding-top: var(--gat); border-top: 2px solid #4a2e22; font: var(--pix) var(--font-pix); color: var(--goud); text-align: center; }
+.stage .spelerbord { position: absolute; z-index: 5; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px; background: #2a1a15ee; border: 3px solid #2b1b17; border-radius: 4px; box-shadow: 0 0 0 2px #e8b83066; white-space: nowrap; pointer-events: none; }
+.stage .spelerbord b { font: 10px var(--font-pix); color: #e8b830; }
+.stage .spelerbord small { font: 7px var(--font-pix); color: #f3e6cc; }
+.stage .spelerbord .knop { pointer-events: auto; margin-top: 4px; }
+.stage .spelerbord .spelerknoppen { display: flex; gap: 6px; }
+.stage .spelerbord .spelerbericht { color: #9fe08a; white-space: normal; max-width: 220px; text-align: center; }
+.stage .spelerbord .spelerbericht.fout { color: #ff9a8a; }
+.stage .spelerbord .spelerbericht:empty { display: none; }
+/* staand: het bericht onder de knoppen, over de hele breedte */
+html.staand .spelerbericht.alleenstaand { flex: 1 1 100%; font: var(--tekst) var(--font-tekst); color: #9fe08a; text-align: center; }
+html.staand .spelerbericht.alleenstaand.fout { color: #ff9a8a; }
+html.staand .spelerbericht.alleenstaand:empty, html.staand .spelerbord .spelerbericht { display: none !important; }

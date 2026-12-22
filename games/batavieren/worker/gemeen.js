@@ -29,7 +29,19 @@ export async function roep(env, id, methode, ...args) {
 
 // De andere Durable Objects.
 export const ranglijst = (env) => env.RANGLIJST.get(env.RANGLIJST.idFromName("ranglijst"));
+export const vanSociaal = (env) => env.SOCIAAL.get(env.SOCIAAL.idFromName("sociaal"));
+// Een methode van een van zijn modules ("mensen", "vrienden", "oproepen"); een fout komt terug als Fout.
+export async function sociaal(env, deel, methode, ...args) {
+  const r = await vanSociaal(env).call(deel, methode, ...args);
+  if (r.err) throw new Fout(r.err.status, r.err.bericht);
+  return r.ok;
+}
 export const raidVan = (env, lobby) => env.RAIDS.get(env.RAIDS.idFromName(`raid:${lobby}`));
-// een lobbycode: 5 tekens zonder 0/O en 1/I, zodat je hem makkelijk kunt doorgeven
+// een code om door te geven (lobby: 5 tekens, vriendcode: 6), zonder 0/O en 1/I
 const LOBBY_TEKENS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const lobbyCode = () => [...crypto.getRandomValues(new Uint8Array(5))].map((b) => LOBBY_TEKENS[b % LOBBY_TEKENS.length]).join("");
+export const deelCode = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => LOBBY_TEKENS[b % LOBBY_TEKENS.length]).join("");
+// Een nieuwe tafel op de raid-server (een raid of een tweegevecht); geeft de lobbycode.
+export async function nieuweLobby(env, raid, opties = {}) {
+  for (let i = 0; i < 5; i++) { const lobby = deelCode(5); if (await raidVan(env, lobby).maak(raid, lobby, opties)) return lobby; }
+  throw new Fout(500, "Probeer het nog eens.");
+}

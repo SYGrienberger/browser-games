@@ -2,7 +2,7 @@
 // eigen winkel met een verkoper: schermen/winkel.js), het restaurant (nog dicht) en de training.
 // Elk gebied heeft zijn eigen kamp (gebied.kamp: achtergrond, plek van de bordjes, naam).
 import { el, app, vulMet } from "../kern/dom.js";
-import { registreer, ga } from "../kern/schermen.js";
+import { registreer, ga, bijVertrek } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, wisselLook, GROND } from "../kern/podium.js";
 import { levelNu, vrijePunten } from "../spel/level.js";
@@ -12,6 +12,7 @@ import { vrijTegen } from "../data/vrijspel.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, alleenStaand } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
+import { verzoeken, bijVerzoeken } from "../kern/oproepen.js";
 import { maakTraining } from "../ui/training.js";
 import { missiebord } from "./kamp/missies.js";
 import { moves } from "./kamp/moves.js";
@@ -64,9 +65,11 @@ registreer("kamp", (id = null) => {
   // de knoppen over jezelf: liggend rechtsboven, staand onderin (daar is de balk bovenin te smal)
   const overMij = (staand) => [
     ranglijstOpen(save) ? knop("Ranglijst", () => ga("ranglijst", "kamp"), { icoon: "lauwer", stapel: true, titel: "Ranglijst: de andere Batavieren", toets: staand ? null : "l" }) : null,
+    knop("Vrienden", () => ga("vrienden", "kamp"), { icoon: "vrienden", stapel: true, klas: `vriendknop${verzoeken().length ? " tip" : ""}`, titel: "Vrienden: wie is er online, en samen vechten", toets: staand ? null : "f" }),
     knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen en je uitrusting", toets: staand ? null : "j" }),
   ].filter(Boolean).map((k) => (staand ? alleenStaand(k) : (k.classList.add("liggend"), k)));
   ui.rechts.prepend(...overMij(false));
+  bijVertrek(bijVerzoeken((lijst) => { for (const k of scherm.querySelectorAll(".vriendknop")) k.classList.toggle("tip", !!lijst.length); }));
   vulMet(app(), wrap);
 
   function kies(doel) {
