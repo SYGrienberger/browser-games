@@ -1,0 +1,20 @@
+// Hoe hard elke spreuk is (×). Niet met de hand invullen: `node scripts/balans/stel.js` meet het en schrijft dit bestand,
+// zodat elke spreuk een gevecht ongeveer evenveel verandert (scripts/balans/moves.js bewaakt het).
+export const KRACHT = {
+  wolvenbeet: 0.82, berenklauw: 1.59, uilenblik: 1.16, hertensprong: 1.06, zwijnenstorm: 1.17, doornhaag: 0.64,
+  spinnenweb: 1.21, bijenzwerm: 0.48, eikenhuid: 1.04, vossenlist: 0.98, vlammentong: 1.16, vuurregen: 0.75,
+  gloeiendblad: 0.99, asregen: 0.98, vuurwals: 0.75, aanwakkeren: 1.06, drakenhart: 1.64, meteoor: 1.6,
+  offervuur: 1.12, magneet: 1.3, roest: 0.49, zwaardendans: 0.54, ijzerenmuur: 3, speerregen: 1.17,
+  klok: 1.2, smidshamer: 0.94, kettingen: 1.29, splinters: 0.54, legioensgeest: 1.4, dwaallicht: 0.99,
+  gifkus: 0.93, moerasdamp: 0.98, drijfzand: 0.84, bloedzuigers: 0.76, moerreus: 1.09, ettering: 0.87,
+  kikkerbad: 1.58, schim: 0.96, huilebalk: 0.99, bloedpact: 2.29, spokenhond: 1.1, dodendans: 1.17,
+  bloedbron: 1.48, wraakgeest: 0.54, grafkou: 0.83, voorouders: 2.19, vloed: 0.85, harpoen: 1.08,
+  wervelwind: 0.82, zoutstorm: 1.58, zeemansgeluk: 1.12, donderklap: 0.98, wadworm: 0.56, kettingbliksem: 0.7,
+  oogvandestorm: 0.71, ijspegel: 0.77, sneeuwstorm: 0.92, rotsblok: 0.86, glasijs: 0.63, bronwater: 1.74,
+  lawine: 1.48, steenhuid: 0.61, ijskooi: 0.93, noordenwind: 0.93, runekracht: 2.02, runevuur: 0.69,
+  wodansspeer: 0.75, galgenstrop: 1.04, mededrank: 1.98, achtbenig: 1.06, drakenbloed: 0.85, bessengang: 1.48,
+  runeketen: 1.19, zonnestraal: 0.95, jupiter: 0.68, mars: 0.94, arend: 0.68, zegel: 0.71,
+  venus: 0.71, sterrenregen: 0.62, spiegel: 0.25, morgenrood: 1.93, vulkaan: 0.36, nachtmes: 0.96,
+  schaduwbeeld: 1.24, noodlot: 0.52, tempelvloek: 0.78, zwartgat: 1.19, slangenbeet: 0.81, ommekeer: 1,
+  godenhamer: 1.49, tijdzand: 2.5, laatstewoord: 0.45,
+};

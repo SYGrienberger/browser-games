@@ -52,8 +52,8 @@ export async function baasklap(B, e) {
   if (B.g.s[e.doel].hp > 0) await naarPose(d, B.rustPose(e.doel), 220);
 }
 
-const KLEUR = { gif: ["#7ac943", "#3f7a2a", "#c8f08a"], brand: ["#ff8a2a", "#ffd84a", "#c8323c"], bloed: ["#c8323c", "#7a1e24", "#f07a6a"] };
-const ROEP = { gif: ["VERGIFTIGD!", "groen"], brand: ["IN BRAND!", "geel"], bloed: ["BLOEDT!", "rood"] };
+const KLEUR = { gif: ["#7ac943", "#3f7a2a", "#c8f08a"], brand: ["#ff8a2a", "#ffd84a", "#c8323c"], bloed: ["#c8323c", "#7a1e24", "#f07a6a"], vorst: ["#8ad0f0", "#ffffff", "#4a90c0"], vloek: ["#8a6ad0", "#2a1a4a", "#d8b8ff"] };
+const ROEP = { gif: ["VERGIFTIGD!", "groen"], brand: ["IN BRAND!", "geel"], bloed: ["BLOEDT!", "rood"], vorst: ["BEVROREN!", "wit"], vloek: ["VERVLOEKT!", "rood"] };
 export async function vergiftigd(B, e) {
   const f = B.F[e.wie];
   B.fx(f.x, GROND - 215, ...ROEP[e.soort]);

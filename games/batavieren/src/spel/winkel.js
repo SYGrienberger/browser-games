@@ -2,7 +2,7 @@
 // vechtkracht bepalen. Geen graphics hier, zodat scripts/check.js het kan testen.
 import { START } from "../data/tegenstanders.js";
 import { WAPENS, stuk, vaardighedenVan } from "./regels.js";
-import { vulMoves, gekozenMoves, setAanpassingen } from "./moves.js";
+import { vulMoves, gekozenMoves, setAanpassingen, past } from "./moves.js";
 import { bouwAanpassingen } from "./kenmerken.js";
 import { puntAanpassingen, vulLevel } from "./level.js";
 import { vulTocht } from "./tocht.js";
@@ -73,22 +73,32 @@ export const beschermtVan = (id) => (ITEM[id] ? pantserVanItem(ITEM[id]) : null)
 // Wat je aan hebt (een kopie, om in te passen).
 export const heelAan = (save, aan = save.aan) => ({ ...aan });
 
+// Waar de voorwaarden naar kijken (spel/kenmerken.js): per slot het item-id, hoeveel zware stukken, de soort wapen.
+export function draagtNu(save, aan = save.aan) {
+  const c = { aan: {}, zwaar: 0, wapenCat: "vuist" };
+  for (const [slot, ref] of Object.entries(aan)) {
+    const x = exemplaar(save, ref), it = itemVan(x); if (!it) continue;
+    c.aan[slot] = it.id; if (it.zwaar) c.zwaar++;
+    if (slot === "wapen") c.wapenCat = waarden(x)?.wapen?.cat ?? "vuist";
+  }
+  return c;
+}
 // Vechtwaarden: start + punten + uitrusting (zie waarden() in inventaris.js voor één exemplaar).
 // Alles wat je sterker maakt, is een aanpassing (spel/kenmerken.js): de bonussen van items, hun
 // aanpassingen per kenmerk en wat je skill-levels opleveren. Geeft ook W (de wapenwaarden van
 // jouw exemplaar), mods en aanp (per kenmerk: kost, schade, kans) voor maakStrijder.
 export function vechtwaarden(save, aan = save.aan) {
-  const s = { ...START.stats, blok: 0, slijt: 1 }, stukken = [], mods = [], lijst = [...puntAanpassingen(save), ...setAanpassingen(save)];
-  const c = { aan: {}, zwaar: 0, wapenCat: "vuist" };
+  const s = { ...START.stats, blok: 0, slijt: 1 }, stukken = [], mods = [], c = draagtNu(save, aan);
+  // vaardigheden: die van je wapen, plus de moves die je meeneemt en die bij je uitrusting passen
+  const moves = gekozenMoves(save).filter((id) => past(id, c)), lijst = [...puntAanpassingen(save), ...setAanpassingen(moves)];
   let W = null, schiet = null, blok = null;
   for (const [slot, ref] of Object.entries(aan)) {
     const x = exemplaar(save, ref), w = waarden(x); if (!w) continue;
     const it = itemVan(x);
-    c.aan[slot] = it.id; if (it.zwaar) c.zwaar++;
     for (const [k, v] of Object.entries(w.bonus)) lijst.push({ stat: k, plus: v });
     lijst.push(...w.aanpassingen);
     if (slot === "afstand") schiet = w.wapen;
-    if (slot === "wapen") { W = w.wapen; c.wapenCat = W.cat ?? "vuist"; }
+    if (slot === "wapen") W = w.wapen;
     if (slot === "schild") blok = w.blok;
     if (w.pantser) stukken.push(stuk(it.look.id, w.pantser, x.uid));
     // van een wapen: de betovering werkt alleen met dat wapen (haak in mods.js)
@@ -99,8 +109,7 @@ export function vechtwaarden(save, aan = save.aan) {
   const aanp = bouwAanpassingen(s, lijst, c);
   s.beh = Math.max(1, s.beh);
   const wapen = itemVan(exemplaar(save, aan.wapen))?.look.id ?? "geen";
-  // vaardigheden: die van je wapen, plus de moves die je meeneemt
-  const moves = gekozenMoves(save), eigen = moves.length ? { vaardigheden: [...new Set([...vaardighedenVan(W ?? WAPENS[wapen] ?? WAPENS.geen), ...moves])] } : {};
+  const eigen = moves.length ? { vaardigheden: [...new Set([...vaardighedenVan(W ?? WAPENS[wapen] ?? WAPENS.geen), ...moves])] } : {};
   // blok: dat van je schild, plus wat je punten eraan doen (s.blok); nooit onder 0.1
   return { ...s, wapen, W, blok: Math.round(Math.max(0.1, Math.min(1, (blok ?? 0.75) + s.blok)) * 1000) / 1000, stukken, mods, aanp, ...eigen, ...(schiet ? { schiet } : {}) };
 }

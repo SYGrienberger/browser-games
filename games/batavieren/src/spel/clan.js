@@ -4,7 +4,7 @@ const procent = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0);
 
 // Een verwerk-functie met de handelspost erbij: over wat dit gevecht aan geld opleverde. Het extra staat in
 // het resultaat als clan: { goud, naam }. De regels van
-// elk soort gevecht roepen dit aan (data/gebied/beloning.js, data/modi/*.regels.js), behalve het tweegevecht:
+// elk soort gevecht roepen dit aan (data/modi/*.regels.js, of via metBeloning in spel/moves.js), behalve het tweegevecht:
 // anders verdient een clan aan elkaar.
 export function metClan(save, verwerk) {
   const voor = save.goud, r = verwerk(), extra = Math.floor((Math.max(0, save.goud - voor) * procent(save.clan?.goud)) / 100);

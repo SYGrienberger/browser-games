@@ -25,7 +25,7 @@ import { levenNu, heeftBed, prijsBed } from "../spel/reizen.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder, pakBericht, leven } from "../kern/tocht.js";
 import { doodTekst } from "../data/gebied/afloop.js";
-import { moves } from "./kamp/moves.js";
+import { moves, moveVrij } from "./kamp/moves.js";
 import { aankomst } from "./kamp/aankomst.js";
 import { herinner } from "./kamp/herinnering.js";
 import { bijnaam } from "../spel/keuzes.js";
@@ -128,7 +128,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
 
   // Je level, en je punten verdelen over de stats (ui/training.js); daaronder je moves
   function tekenTraining() {
-    P.training ??= maakTraining(P, { save, extra: () => moves(tekenTraining), klaar: () => { wisselLook(f, lookSpeler()); tekenKop(); tekenBalk(); tekenPlekken(); } });
+    P.training ??= maakTraining(P, { save, extra: () => moves(G.id), klaar: () => { wisselLook(f, lookSpeler()); tekenKop(); tekenBalk(); tekenPlekken(); } });
     P.training.teken();
   }
   teken();
@@ -141,6 +141,6 @@ registreer("kamp", (_gebied = null, deel = null) => {
   // de tips van het kamp (data/lessen.js), wat nu het meest helpt eerst
   const { hp, max } = levenNu(save), wond = hp < max, bed = heeftBed(save), knopje = (t) => metToets(scherm, t);
   if (G.aankomst && !save.gezien[G.id]) return;
-  toonLes([vrijePunten(save) ? ["punt", knopje("t")] : null, wond && !bed && save.goud >= prijsBed(G.id) ? ["bed", knopje("r")] : null, wond && bed ? ["slaap", knopje("r")] : null,
+  toonLes([vrijePunten(save) ? ["punt", knopje("t")] : null, moveVrij() ? ["move", knopje("t")] : null, wond && !bed && save.goud >= prijsBed(G.id) ? ["bed", knopje("r")] : null, wond && bed ? ["slaap", knopje("r")] : null,
     ["pad", knopje("k")], save.winst > 2 ? ["pop", knopje("o")] : null]);
 });

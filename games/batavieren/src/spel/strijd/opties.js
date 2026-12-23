@@ -50,9 +50,9 @@ export function opties(g, id, doel, zone = null, vriend = null) {
     const V = VAARDIGHEDEN[v]; if (!V) continue;
     const br = bereikVan(V, ik), over = ik.afkoel?.[v] ?? 0, dichtbij = br === null || (!!hij && d <= br);
     const kost = kostVan(ik, v, V.kost);
-    const mag = !over && ik.sta >= kost && dichtbij && (V.mag?.(motorVoor(g, ik, hij, [])) ?? true);
+    const mag = !over && !ik.stil && ik.sta >= kost && dichtbij && (V.mag?.(motorVoor(g, ik, hij, [])) ?? true);
     o[v] = { mag, vaardigheid: true, naam: V.naam, kort: V.kort ?? V.naam, icoon: V.icoon, kost, over, uitleg: V.uitleg,
-      waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : ik.sta < kost ? "Te moe" : !dichtbij ? "Te ver weg" : "Kan nu niet" };
+      waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : ik.stil ? "Je bent stil" : ik.sta < kost ? "Te moe" : !dichtbij ? "Te ver weg" : V.anders ?? "Kan nu niet" };
   }
   return o;
 }

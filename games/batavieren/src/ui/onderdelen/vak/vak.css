@@ -8,7 +8,7 @@ button.cel:hover { filter: brightness(1.25); }
 .cel.gekozen { border-color: var(--goud); box-shadow: 0 0 0 1px var(--goud), 0 0 10px #ffd34a99; }
 .cel.past { outline: 2px dashed var(--goud); outline-offset: -5px; }
 .cel.schaduw { border-style: dashed; }
-.cel.schaduw canvas { filter: brightness(0) opacity(0.55); }
+.cel.schaduw > :is(canvas, img) { filter: brightness(0) opacity(0.55); }
 .celleeg { width: 46%; height: auto; opacity: 0.22; filter: grayscale(1); image-rendering: pixelated; }
 .celwaarde { position: absolute; left: 2px; bottom: 1px; display: flex; align-items: center; gap: 2px; font: 700 max(9px, calc(var(--tekst) * 0.62))/1 var(--font-tekst); color: #fff3d0; text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
 .celwaarde img { width: 9px; height: auto; image-rendering: pixelated; }

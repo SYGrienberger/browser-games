@@ -20,7 +20,7 @@ import { SOORTEN } from "./regels.js";
 export const KENMERKEN = {
   aanval: "aanvallen", snel: "snelle aanvallen", zwaar: "zware aanvallen", schiet: "schieten", schop: "schoppen",
   lopen: "lopen", ren: "rennen", verdedig: "verdedigen", rust: "rusten", publiek: "het publiek opzwepen",
-  vaardigheid: "vaardigheden", martiaal: "vechtkunst",
+  vaardigheid: "vaardigheden", martiaal: "vechtkunst", spreuk: "spreuken",
   ...Object.fromEntries(Object.entries(SOORTEN).map(([k, S]) => [k, `${S.naam.toLowerCase()}`])),
 };
 export const ACTIE_KENMERKEN = {
@@ -31,12 +31,20 @@ export const ACTIE_KENMERKEN = {
 export const kenmerkenVan = (type) => ACTIE_KENMERKEN[type] ?? (VAARDIGHEDEN[type] ? ["vaardigheid", ...(VAARDIGHEDEN[type].kenmerken ?? [])] : []);
 
 // Voorwaarden: kijken naar wat je draagt (c = { aan: per slot het item-id, zwaar: hoeveel zware stukken }).
-// Ze gelden voor het hele gevecht, zodat de opzet gewone JSON blijft.
+// Moves gebruiken ze ook: hun eis (spel/vaardigheden/). Ze gelden voor het hele gevecht, zodat de opzet gewone JSON blijft.
+const draagt = (c, slot) => !!c.aan[slot] && c.aan[slot] !== `geen-${slot}`;
 export const VOORWAARDEN = {
   zonderSchild: { tekst: "zonder schild", als: (c) => c.aan.schild === "geen-schild" },
   metSchild: { tekst: "met schild", als: (c) => c.aan.schild && c.aan.schild !== "geen-schild" },
   lichtGekleed: { tekst: "zonder zwaar pantser", als: (c) => c.zwaar === 0 },
-  zwaarGepantserd: { tekst: "in zwaar pantser", als: (c) => c.zwaar >= 2 },
+  zwaarGepantserd: { tekst: "met twee zware stukken pantser", als: (c) => c.zwaar >= 2 },
+  zwaard: { tekst: "met een zwaard of dolk", als: (c) => c.wapenCat === "zwaard" },
+  bijl: { tekst: "met een bijl", als: (c) => c.wapenCat === "bijl" },
+  metAfstand: { tekst: "met een afstandswapen", als: (c) => draagt(c, "afstand") },
+  metSieraad: { tekst: "met een sieraad om", als: (c) => draagt(c, "sieraad") },
+  metMantel: { tekst: "met een mantel om", als: (c) => draagt(c, "mantel") },
+  metHelm: { tekst: "met een helm op", als: (c) => draagt(c, "helm") },
+  zonderHelm: { tekst: "zonder helm", als: (c) => !draagt(c, "helm") },
   speer: { tekst: "met een speer", als: (c) => c.wapenCat === "speer" },
   knots: { tekst: "met een knots of hamer", als: (c) => c.wapenCat === "knots" },
   zonderWapen: { tekst: "met blote handen", als: (c) => c.wapenCat === "vuist" },

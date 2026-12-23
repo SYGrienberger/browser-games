@@ -1,7 +1,7 @@
 // Spelmodus overleven zonder beeld: golf na golf; wat een golf oplevert. Ook voor de server.
 // save.overleven = { beste, run: { golf, wond } | null }. wond: hoe gewond je aan de run begon; je leven zelf
 // staat in save.tocht (spel/tocht.js). Weglopen stopt de run (kom in spel/reizen.js).
-import { metClan } from "../../spel/clan.js";
+import { metBeloning } from "../../spel/moves.js";
 import { verdienKist, kistVan, KIST_PER } from "../../spel/buit.js";
 import { golfVijanden, GOLF_BELONING, HERSTEL } from "./golven.js";
 
@@ -15,7 +15,7 @@ export function overlevenRegels(G) {
     baan: () => 11,
     mag: (save) => G.open(save) && G.vrijOpen(save),
     // je wonden zijn al bijgewerkt (naGevecht); hier krijg je een deel terug
-    verwerk: (save, uit) => metClan(save, () => {
+    verwerk: (save, uit) => metBeloning(save, () => {
       const S = overleefStand(save), k = golfVan(save);
       if (uit.gewonnen) {
         save.winst++; save.goud += GOLF_BELONING * k;

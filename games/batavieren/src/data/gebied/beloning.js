@@ -2,13 +2,13 @@
 // de server (worker/scheidsrechter.js), zodat de server een gevecht kan naspelen en de beloning zelf
 // kan uitrekenen. Een verwerk-functie past de save aan en geeft terug wat er in beeld moet.
 import { vrijTegen, vrijStand } from "../vrijspel.js";
-import { metClan } from "../../spel/clan.js";
+import { metBeloning } from "../../spel/moves.js";
 import { verdienKist, kistVan, KIST_PER } from "../../spel/buit.js";
 
 // Een verhaalgevecht n in gebied G. De eerste keer: de volle beloning en een stap verder in het
 // verhaal (van een baas ook een kist); een herhaling: de helft. Verloren: niets (en je gaat dood: spel/tocht.js). bonus: van het publiek.
-// Bij allebei komt het geld van je clan er nog bij (clan in het resultaat: spel/clan.js).
-export const verhaalVerwerk = (G, save, ...rest) => metClan(save, () => verhaal(G, save, ...rest));
+// Bij allebei komen het geld van je clan (clan) en de moves die je ermee leert (moves) in het resultaat: metBeloning.
+export const verhaalVerwerk = (G, save, ...rest) => metBeloning(save, () => verhaal(G, save, ...rest));
 function verhaal(G, save, n, gewonnen, { bonus = 0 }) {
   const T = G.tegen(save, n), eerste = n === G.stand(save);
   const buit = gewonnen ? (eerste ? T.beloning : Math.round(T.beloning / 2)) + bonus : 0;
@@ -20,7 +20,7 @@ function verhaal(G, save, n, gewonnen, { bonus = 0 }) {
 
 // Vrij spel: de beloning van de tegenstander (en het publiek), en elke vijfde
 // overwinning in dit gebied een kist. Verloren: niets.
-export const vrijVerwerk = (G, save, ...rest) => metClan(save, () => vrij(G, save, ...rest));
+export const vrijVerwerk = (G, save, ...rest) => metBeloning(save, () => vrij(G, save, ...rest));
 function vrij(G, save, gewonnen, bonus = 0) {
   const T = vrijTegen(save, G), stand = vrijStand(save, G.id);
   const buit = gewonnen ? T.beloning + bonus : 0;

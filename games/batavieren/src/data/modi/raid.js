@@ -6,7 +6,7 @@ import { gaVerder } from "../../kern/tocht.js";
 import { inKamp } from "../../spel/tocht.js";
 import { itemVan } from "../../spel/inventaris.js";
 import { esc } from "../../kern/dom.js";
-import { erbijTekst, kistKnop } from "../gebied/kistregel.js";
+import { erbijTekst, kistKnop, moveKnop } from "../gebied/kistregel.js";
 import { ga } from "../../kern/schermen.js";
 import { tafelRegels } from "./raid.regels.js";
 
@@ -34,7 +34,7 @@ export function raid(G, n) {
         titel: gewonnen ? "RAID GEWONNEN!" : "DE RAID IS MISLUKT",
         sub: gewonnen ? `${R.R.naam} · +${r.goud} sestertii${r.eerste ? "" : " (al eerder gewonnen: de helft)"}${r.item ? ` · LEGENDARISCH: ${esc(itemVan(r.item).naam)}!` : ""}${erbijTekst(r)}${r.week ? " · Baas van de week: nog een kist!" : ""}` : "Samen kom je terug, sterker.",
         feest: gewonnen ? 120 : 0,
-        knoppen: [...terug, r.item ? ["🎒 Bekijk je buit", () => ga("uitrusting", G.id)] : null, kistKnop(r, G.id)],
+        knoppen: [...terug, r.item ? ["🎒 Bekijk je buit", () => ga("uitrusting", G.id)] : null, kistKnop(r, G.id), moveKnop(r, G.id)],
       });
     },
   };

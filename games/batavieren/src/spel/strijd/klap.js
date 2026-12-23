@@ -82,6 +82,7 @@ export function klap(g, ik, hij, ev, o) {
   if (samenspel(g, ik, hij)) { s *= SAMEN.schade; e.samen = true; }
   if (ik.ploeg) hij.geraakt = ik.id;
   if (ik.zwak != null) { s *= ZWAK; e.zwak = true; }        // in de armen geraakt: slapper
+  if (ik.lading && !o.tegen) { s *= 1 + ik.lading; e.lading = true; delete ik.lading; }   // opgeladen (een spreuk): deze ene klap
   // een schampende klap is nooit kritiek (een volle meter wacht dan op de volgende echte treffer)
   let volMeter = false;
   if (graad !== "schampt" && gunst(g, ik) >= 1) { e.crit = volMeter = true; g.publiek = teken(ik) * 50; }

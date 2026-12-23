@@ -9,7 +9,7 @@ import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
 import { doek } from "../../ui/onderdelen.js";
-import { erbijTekst, kistKnop } from "./kistregel.js";
+import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
 import { verder, uitslagDood } from "./afloop.js";
 import { zegNa, maakKeuze, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/podium.js";
@@ -47,7 +47,7 @@ export default {
     bewaar();
     if (gewonnen && r.eerste) await zegNa(ctx);
     if (!gewonnen) return uitslagDood(ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud")] });
+    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud"), moveKnop(r, "woud")] });
   },
 };
 
@@ -131,6 +131,6 @@ async function baasEinde(ctx, r) {
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
     titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}`, feest: 60,
-    knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud")],
+    knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud"), moveKnop(r, "woud")],
   });
 }

@@ -29,6 +29,7 @@ export function volgVerloop(B) {
       case "verdedig": return `${A} verdedigt`;
       case "rust": return `${A} rust: +${e.erbij} uithouding`;
       case "drink": return `${A} drinkt: +${e.hp} leven`;
+      case "offer": return `${A} geeft <b>${e.schade}</b> leven`;
       case "dek": return `${A} dekt ${C}`;
       case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;
       case "help": return `<b>${A} helpt ${C} overeind</b>`;
@@ -38,8 +39,10 @@ export function volgVerloop(B) {
       case "verdoofd": return e.vast ? `${A} zit vast` : `${A} is verdoofd`;
       case "zwak": return `${A} is in de arm geraakt: zijn volgende klap is slapper`;
       case "mank": return `${A} is in het been geraakt: kan niet rennen`;
-      case "vergiftigd": return e.soort === "brand" ? `${A} staat in brand` : e.soort === "bloed" ? `${A} bloedt` : `${A} is vergiftigd`;
-      case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${{ brand: "het vuur", bloed: "een diepe wond" }[e.soort] ?? "het gif"}`;
+      case "vergiftigd": return `${A} ${{ brand: "staat in brand", bloed: "bloedt", vorst: "bevriest", vloek: "is vervloekt" }[e.soort] ?? "is vergiftigd"}`;
+      case "versterkt": return `${A} ${{ focus: "ziet alles scherp: raakt vaker", combo: "heeft een combo klaar", lading: "is opgeladen: de volgende rake klap is veel harder" }[e.wat]}`;
+      case "stil": return `${A} kan even geen vaardigheden gebruiken`;
+      case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${{ brand: "het vuur", bloed: "een diepe wond", vorst: "de kou", vloek: "de vloek" }[e.soort] ?? "het gif"}`;
       case "mod": return `${A}: <i>${esc(e.tekst)}</i>`;
       case "terrein": return terreinRegel(e, A);
       case "los": return `<b>${A} hakt ${C} los!</b>`;

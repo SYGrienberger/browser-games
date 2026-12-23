@@ -21,6 +21,7 @@ Een nieuwe speler leert het spel door te spelen. Er is geen apart oefenlevel: op
 | | `mikken` | in je tweede gevecht, als je hem kunt raken |
 | Elk gevecht op je tocht | `drank` | minder dan 45% leven en een drankje op zak |
 | Kamp | `punt` | je hebt een punt te verdelen |
+| | `move` | je kent een move en hebt nog een plek vrij |
 | | `bed`, `slaap` | je bent gewond (en kunt een bed betalen, of hebt er een) |
 | | `pad` | je eerste keer in het kamp |
 | | `pop` | na drie overwinningen |

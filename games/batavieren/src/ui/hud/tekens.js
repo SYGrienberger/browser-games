@@ -26,7 +26,9 @@ export function staat(s, hout) {
     + (s.open ? `<span class="open" title="Open na een misser: makkelijker en harder te raken"><b${o}>OPEN</b></span>` : "")
     + (s.zwak != null ? `<span class="open" title="In de armen geraakt: zijn volgende aanval doet minder schade"><b${o}>ZWAK</b></span>` : "")
     + (s.mank != null ? `<span class="open" title="In de benen geraakt: kan niet rennen en is makkelijker te raken"><b${o}>MANK</b></span>` : "")
-    + (s.gif ? `<span class="open" title="Nog ${s.gif.n} ${s.gif.n === 1 ? "beurt" : "beurten"} ${s.gif.schade} leven kwijt aan het begin van je beurt"><b${o}>${s.gif.soort === "brand" ? "BRAND" : "GIF"} ${s.gif.n}</b></span>` : "");
+    + (s.lading ? `<span class="combo" title="Je volgende rake klap doet ${Math.round(s.lading * 100)}% meer schade"><b${o}>KRACHT</b></span>` : "")
+    + (s.stil ? `<span class="open" title="Nog ${s.stil} ${s.stil === 1 ? "beurt" : "beurten"} geen vaardigheden"><b${o}>STIL ${s.stil}</b></span>` : "")
+    + (s.gif ? `<span class="open" title="Nog ${s.gif.n} ${s.gif.n === 1 ? "beurt" : "beurten"} ${s.gif.schade} leven kwijt aan het begin van je beurt"><b${o}>${{ brand: "BRAND", bloed: "WOND", vorst: "KOU", vloek: "VLOEK" }[s.gif.soort] ?? "GIF"} ${s.gif.n}</b></span>` : "");
 }
 
 // ---------------------------------------------------------------- HUD + knoppen

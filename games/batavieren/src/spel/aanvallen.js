@@ -21,22 +21,23 @@ import { bijl } from "./aanvallen/bijl.js";
 import { knots } from "./aanvallen/knots.js";
 import { vuist } from "./aanvallen/vuist.js";
 import { monster } from "./aanvallen/monster.js";
+import { kunsten } from "./aanvallen/kunsten.js";
 
-export const SLAGEN = { ...speer, ...zwaard, ...bijl, ...knots, ...vuist, ...monster };
+export const SLAGEN = { ...speer, ...zwaard, ...bijl, ...knots, ...vuist, ...monster, ...kunsten };
 
 // Per aanval: een beweging, of per zone een andere (rest = de overige zones), of een rij: de zoveelste klap
 // van een vaardigheid. Een vaardigheid zonder regel valt terug op zijn anim (snel, normaal, zwaar).
 export const PER_WAPEN = {
   speer: { snel: "prik", normaal: { hoofd: "bovenhands", benen: "lageSteek", rest: "stoot" }, zwaar: "uitval", doorsteek: "stormsteek" },
-  zwaard: { snel: "korteSteek", normaal: "dwarsslag", zwaar: "schuineHouw", flits: ["korteSteek", "opwaarts"] },
-  pugio: { snel: "korteSteek", normaal: "onderhands", zwaar: "dolkstoot", flits: ["onderhands", "korteSteek"] },
+  zwaard: { snel: "korteSteek", normaal: "dwarsslag", zwaar: "schuineHouw", flits: ["korteSteek", "opwaarts"], bloedhaal: "bloedhaal" },
+  pugio: { snel: "korteSteek", normaal: "onderhands", zwaar: "dolkstoot", flits: ["onderhands", "korteSteek"], bloedhaal: "bloedhaal" },
   bijl: { snel: "hak", normaal: "bijlzwaai", zwaar: "klapVanBoven", splijt: "terugslag" },
-  knots: { snel: "tik", normaal: { benen: "benenzwaai", rest: "zwaai" }, zwaar: "beuk", verpletter: "sprongklap" },
+  knots: { snel: "tik", normaal: { benen: "benenzwaai", rest: "zwaai" }, zwaar: "beuk", verpletter: "sprongklap", aardbeving: "grondklap" },
   vuist: { snel: "linkse", normaal: "rechtse", zwaar: "opstoot" },
   klauw: { snel: "hap", normaal: "hap", zwaar: "hap" },
 };
 // Vaardigheden die met het lijf gaan, welk wapen je ook draagt.
-const LIJF = { handpalm: "handpalm", drukpunt: "drukpunt", wervelschop: "wervelschop", vuistenregen: ["linkse", "rechtse", "opstoot"] };
+const LIJF = { handpalm: "handpalm", drukpunt: "drukpunt", wervelschop: "wervelschop", vuistenregen: ["linkse", "rechtse", "opstoot"], schildstoot: "schildstoot", stormram: "ram" };
 
 // Hoger of lager mikken: dit komt bij de houding op (de uithaal krijgt er een deel van).
 const HOOGTE = {

@@ -105,7 +105,7 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
 
 De echte getallen per wapen staan in het [rapport](balans/rapport.md). Waar een wapen van gemaakt is, hoort bij het gebied: [de trap](uitrusting.md#de-trap-waar-spullen-van-gemaakt-zijn).
 
-Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt.
+Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt. Daarnaast neem je hoogstens drie moves mee ([progressie](progressie.md#moves)). Een spreuk kan je ook stil maken (even geen vaardigheden), bevriezen of vervloeken (werkt als gif), naar zich toe trekken, of zichzelf opladen (`lading`: de volgende rake klap is harder).
 
 ## Afstandswapens
 
@@ -137,7 +137,7 @@ De derde speler: een meter van −100 tot +100. Treffers en combo's maken het bl
 - `ai.js` kiest actie en doelwit met een **eigen toevalsstroom**, zodat zijn keuzes de worpen van het gevecht niet verschuiven. Karakter: een `brein` uit `BREINEN` (standaard, woest, voorzichtig, showman, beest).
 - **Verdedigen hangt af van het schild** (`SCHILD_AI`, `schildMaal`): ((1 − blok) / 0,4)². Zonder schild ×0,4, rond ×1,9, parma ×2,4, scutum ×3,2. Zo is een beter schild ook voor de AI meer waard.
 - Bazen met **fases**: `fases: [{ onder: 0.35, naam, tekst, stats, vaardigheden, brein, herstel }]`. Zakt het leven onder de grens, dan verandert hij (één keer per fase) met een aankondiging.
-- Een vaardigheid krijgt een klein, veilig gereedschap (`klap`, `duw`, `moe`, `publiek`, `vijanden`) en hoeft de motor niet te kennen. Monsters hebben eigen vaardigheden (vuuradem, staartzwaai, brul).
+- Een vaardigheid krijgt een klein, veilig gereedschap (`klap`, `duw`, `moe`, `publiek`, `vijanden`, `raakt`, `naar`, `terug`, `offer` …; `spel/strijd/motor.js`) en hoeft de motor niet te kennen. Monsters hebben eigen vaardigheden (vuuradem, staartzwaai, brul).
 
 ## Balans
 

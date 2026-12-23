@@ -11,6 +11,7 @@ export const LESSEN = {
   drank: "Je bent zwaar gewond. Een drankje geeft je leven terug, maar het kost je beurt.",
   // op pad
   punt: "Je bent een level hoger! Zet je punt hier op iets waar je beter in wilt worden.",
+  move: "Je hebt een move geleerd! Hier kies je welke je meeneemt, hoogstens drie. Let op wat hij van je uitrusting vraagt.",
   pad: "Hier begint je reis: de kaart van het woud, met de mensen die je moet verslaan.",
   bed: "Je bent gewond, en dat gaat niet vanzelf over. Koop een bed, dan kun je hier altijd genezen.",
   slaap: "Je bent gewond. Slaap in je bed voordat je weer gaat.",

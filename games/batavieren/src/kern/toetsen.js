@@ -82,7 +82,7 @@ export const SNELTOETSEN = [
     ["Tab ↵", "Elke andere knop: Tab tot hij oplicht, dan Enter"],
   ]],
   ["Kamp", [
-    ["↵ K", "Op pad: de kaart van het gebied"], ["R", "Rusten: bed en drankjes"], ["O", "Oefenpop"], ["T", "Training"], ["B", "Raids"],
+    ["↵ K", "Op pad: de kaart van het gebied"], ["R", "Rusten: bed en drankjes"], ["O", "Oefenpop"], ["T", "Training"], ["M", "Je moves (bij Training)"], ["B", "Raids"],
     ["H", "Smid"], ["N", "Kleermaakster"], ["Z", "Magiewinkel"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
     ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
   ]],

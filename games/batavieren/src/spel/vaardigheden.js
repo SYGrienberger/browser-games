@@ -2,7 +2,7 @@
 // voor je hem weer kunt gebruiken). Een strijder heeft een lijstje ids (strijder.vaardigheden); dat
 // komt van zijn wapensoort (WAPENSOORTEN in regels.js), van een monster of baas (data), van een
 // mod op een uniek wapen (mods.js: pas kan w.vaardigheden aanvullen), of van de moves die je
-// geleerd en gekozen hebt (data/moves.js: movesets zoals die van de monnik).
+// geleerd en gekozen hebt (data/moves.js).
 //
 // Een vaardigheid is data plus één functie, en kent de motor niet: doe(m) krijgt een kleine
 // motor-API mee (zie strijd.js, motorVoor):
@@ -14,7 +14,14 @@
 //   m.herstel(doel, { hp, sta })  op adem komen (niet boven het maximum)
 //   m.vijanden(bereik?)            vijanden overeind (binnen bereik vakken)
 //   m.afstand(doel)
-//   m.gif(doel, beurten, schade, soort)   gif of brand (strijd/gif.js)
+//   m.gif(doel, beurten, schade, soort)   gif, brand, bloed, vorst of vloek (strijd/gif.js)
+//   m.raakt(doel, "mank" of "zwak")   geraakt in benen of armen (een groot monster merkt daar niets van)
+//   m.naar(doel), m.terug(n)       zelf rennen: tot naast hem (geeft hoeveel vakken), of n vakken achteruit
+//   m.offer(n), m.schoon(doel)     eigen leven geven (nooit het laatste); gif, bloed en brand weg
+//   m.vrienden(bereik)             jijzelf en je bondgenoten overeind
+//   m.suf(doel), m.stil(doel, n)   verdoofd; n beurten geen vaardigheden
+//   m.trek(doel, n)                n vakken naar je toe
+//   m.schild(), m.focus(n), m.combo(), m.lading(n), m.fris(n)   bij jezelf: verdedigen, focus, een volle reeks, je volgende rake klap × (1 + n), sneller afgekoeld
 //   m.vast(doel, cat)              zijn volgende beurt kwijt, tenzij een maat met wapensoort cat hem losmaakt
 //
 // Velden:
@@ -22,16 +29,18 @@
 //   kenmerken     labels (spel/kenmerken.js), zodat uitrusting en punten er iets aan kunnen doen:
 //                 bv. ["aanval", "zwaar"] wordt sterker van alles wat zware aanvallen sterker maakt
 //   bereik(ik)    hoe ver het doelwit mag staan (standaard: het bereik van je wapen); null = geen doelwit nodig
-//   mag(m)        (optioneel) nog een voorwaarde
+//   mag(m)        (optioneel) nog een voorwaarde; anders: wat er dan op de knop staat
+//   set, eis      alleen bij een move: zijn moveset, en wat je moet dragen (een id uit VOORWAARDEN, spel/kenmerken.js)
 //   ai(m)         (optioneel) hoe graag de AI hem kiest (gewicht; 0 = niet); standaard 2.5
-//   anim          hoe het scherm de klap laat zien: "snel", "normaal", "zwaar", "vuur" of "baas"
+//   anim          hoe het scherm de klap laat zien: "snel", "normaal", "zwaar", "vuur", "baas" of "move" (een eigen beeld: schermen/gevecht/animaties/move/)
 // Een nieuwe vaardigheid = een regel hier (en een id in de lijst van wie hem heeft).
 // Een animatie op maat kan het scherm geven via de gebeurtenis { type: "vaardigheid", id }.
-// Moves van de monnik vechten met het lijf, niet met je wapen, en worden beter met behendigheid.
 import { BAZENVAARDIGHEDEN } from "./vaardigheden/bazen.js";
+import { OPENHAND } from "./vaardigheden/openhand.js";
+import { WAPENKUNST } from "./vaardigheden/wapenkunst.js";
+import { LISTEN } from "./vaardigheden/listen.js";
+import { SPREUKEN } from "./vaardigheden/spreuken.js";
 
-const LIJF = { soort: "steek", schade: [4, 7], bereik: 1, delen: { stomp: 1 }, door: 0.1, breek: 0.6, schild: 0.15, krit: 0.06, verdoof: 0.08 };
-const lenig = (ik) => 1 + 0.04 * Math.max(0, ik.beh - 4);
 const VUUR = { soort: "adem", delen: { vuur: 1 }, door: 0.3, breek: 0.5, schild: 0.5, krit: 0.04, verdoof: 0, schade: [7, 12] };
 
 export const VAARDIGHEDEN = {
@@ -64,40 +73,8 @@ export const VAARDIGHEDEN = {
     doe: (m) => m.klap(m.hij, { maal: 1.15, kans: 0.68, geenBlok: true, breek: 1.4 }),
   },
 
-  // ---- moves om te leren (data/moves.js); kenmerk "martiaal": uitrusting en movesets kunnen ze versterken
-  handpalm: {
-    set: "monnik", kenmerken: ["aanval", "snel", "martiaal"],
-    naam: "Handpalmstoot", kort: "Handpalm", icoon: "vuist", kost: 12, afkoel: 2, anim: "snel", bereik: () => 1,
-    uitleg: "Een stoot met de open hand: duwt een vak weg en slaat de adem uit je tegenstander.",
-    doe: (m) => { const e = m.klap(m.hij, { W: LIJF, maal: 0.9 * lenig(m.ik), kans: 0.86 }); if (e.raak && m.hij.hp > 0) { m.moe(m.hij, 8); m.duw(m.hij, 1); } },
-  },
-  wervelschop: {
-    set: "monnik", kenmerken: ["schop", "martiaal"],
-    naam: "Wervelschop", kort: "Werveltrap", icoon: "voet", kost: 18, afkoel: 3, anim: "schop", bereik: () => 1,
-    uitleg: "Een draaiende trap die iedereen naast je raakt en twee vakken wegslaat.",
-    ai: (m) => 2 * m.vijanden(1).length,
-    doe: (m) => { for (const v of m.vijanden(1)) { const e = m.klap(v, { W: LIJF, maal: 1.15 * lenig(m.ik), kans: 0.74 }); if (e.raak && v.hp > 0) m.duw(v, 2); } m.publiek(4, "Een wervelschop! Het publiek joelt."); },
-  },
-  drukpunt: {
-    set: "monnik", kenmerken: ["aanval", "martiaal"],
-    naam: "Drukpunt", icoon: "duim", kost: 16, afkoel: 4, anim: "snel", bereik: () => 1,
-    uitleg: "Twee vingers op precies de goede plek: weinig schade, maar vaak verdoofd en uitgeput.",
-    ai: (m) => (m.hij && !m.hij.verdoofd ? 2.5 : 0.5),
-    doe: (m) => { const e = m.klap(m.hij, { W: { ...LIJF, door: 0.6 }, maal: 0.45 * lenig(m.ik), kans: 0.8, verdoof: 4, geenBlok: true }); if (e.raak) m.moe(m.hij, 16); },
-  },
-  vuistenregen: {
-    set: "monnik", kenmerken: ["aanval", "snel", "martiaal"],
-    naam: "Vuistenregen", kort: "Vuisten", icoon: "bliksem", kost: 22, afkoel: 4, anim: "snel", bereik: () => 1,
-    uitleg: "Drie snelle stoten achter elkaar. Hoe leniger je bent, hoe harder.",
-    doe: (m) => { for (let i = 0; i < 3 && m.hij.hp > 0; i++) m.klap(m.hij, { W: LIJF, maal: 0.42 * lenig(m.ik), kans: 0.78 }); },
-  },
-  ijzerenadem: {
-    set: "monnik", kenmerken: ["rust", "martiaal"],
-    naam: "IJzeren adem", kort: "Adem", icoon: "rust", kost: 0, afkoel: 5, anim: "normaal", bereik: null,
-    uitleg: "Een diepe, rustige ademhaling: veel uithouding terug en wat leven.",
-    ai: (m) => (m.ik.sta < m.ik.maxSta * 0.4 ? 4 : 0.2),
-    doe: (m) => { m.herstel(m.ik, { sta: 22 + 2 * m.ik.beh, hp: 4 + m.ik.beh }); m.publiek(3, "Doodstil staat hij daar. Het publiek houdt de adem in."); },
-  },
+  // ---- moves om te leren (data/moves.js): waar je ze krijgt en welke uitrusting ze vragen (eis)
+  ...OPENHAND, ...WAPENKUNST, ...LISTEN, ...SPREUKEN,
 
   // ---- van monsters
   vuuradem: {

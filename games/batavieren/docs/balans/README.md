@@ -46,6 +46,7 @@
 | 7 · Afstandswapens | **echte motor**, in alle 10 gebieden | wie er een draagt wint 55–68% van wie er geen heeft, de drie van een gebied schelen hooguit 10%, en alleen weglopen en schieten wint hooguit 74% |
 | 8 · Sets en legendes | **echte motor**, tegen winkelspul uit hetzelfde gebied | vier stukken 53–74%, de hele set 62–86% en minstens 3% beter dan vier, een los episch stuk 47–66%, een legende 52–72% (met 9 los te draaien: `node scripts/balans.js --sets --snel`, ±15 s) |
 | 9 · Verbeteren | **echte motor**, winkelspul op +5 | alleen het wapen beter 50–64%, alles beter 66–90%, alles beter tegen een hele epische set 28–62%, tegen het winkelspul van het volgende gebied 45–82% (mee met `--sets`) |
+| 10 · Moves | **echte motor**, tegen dezelfde strijder zonder moves | één move gemiddeld 52–64%, drie samen 55–80% (los: `node scripts/balans.js --moves --snel`) |
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 
@@ -58,6 +59,7 @@ Een afwijking in hoofdstuk 6 die je (nog) niet oplost, zet je met een reden in `
 | Commando | Doet |
 |---|---|
 | `npm run balans` | Alles, schrijft rapporten en stempel |
+| `node scripts/balans/stel.js <id>,<id>` | Zoekt hoe hard een spreuk moet zijn (zonder ids: alle spreuken, een paar minuten) en schrijft `spreuken/kracht.js`; daarna `npm run balans` |
 | `… balans.js --snel` | Minder duels, schrijft niets |
 | `… balans.js --tier 7` | Het rapport voor een ander gebied, schrijft niets |
 | `… balans.js --spullen` | Alleen de tabel met alle spullen per gebied |
