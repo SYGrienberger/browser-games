@@ -12,5 +12,6 @@
 .stage .terreinbord { position: absolute; z-index: 11; left: 50%; top: 58px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 2px 5px; font: 6px var(--font-pix); color: #f3e6cc; background: #2a1a15dd; border: 1px solid #6b4428; border-radius: 2px; box-shadow: none; }
 .terreinbord .px { display: block; width: auto; height: 9px; image-rendering: pixelated; }
 .terreinbord.nu { background: #5e6673; border-color: #e8eef0; }
+.stage:has(.beurtrij) .terreinbord { top: 84px; }  /* met een ploeg: onder de rij van wie aan de beurt is */
 .stage.verborgen .terreinbord { display: none; }
 .straal { position: absolute; top: 0; width: 28px; z-index: 4; pointer-events: none; background: linear-gradient(90deg, #fff0, #bfe8ff 30%, #fff 50%, #bfe8ff 70%, #fff0); clip-path: polygon(40% 0, 70% 0, 52% 22%, 80% 24%, 48% 48%, 74% 50%, 46% 74%, 62% 76%, 44% 100%, 34% 78%, 50% 72%, 24% 54%, 48% 46%, 28% 28%, 48% 22%); }
