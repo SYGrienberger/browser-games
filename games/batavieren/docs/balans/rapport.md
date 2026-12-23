@@ -657,19 +657,36 @@ Winstkans van wie de move meeneemt tegen precies dezelfde strijder zonder (50% =
 
 | Drie samen | Moves | Gebied 1 (Woud) | Gebied 5 (Brandend dorp) | Gebied 10 (Vetera) | Gemiddeld |
 |---|---|---|---|---|---|
-| Lijfwacht (speer, schild) | Speerdans, Schildstoot, Levenslied | 57% | 66% | 65% | **63%** |
-| Legionair (zwaard, zwaar pantser) | Bloedhaal, Schildstoot, Stormram | 74% | 74% | 77% | **75%** |
-| Berserker (bijl, geen schild) | Bijlworp, Berserkergang, Schaduwsprong | 70% | 69% | 69% | **70%** |
-| Reus (knots, zwaar pantser) | Aardbeving, Stormram, Wintergreep | 62% | 63% | 66% | **64%** |
-| Ziener (sieraad) | Vuurbal, Bliksemschicht, Zielendief | 59% | 61% | 68% | **63%** |
-| Druïde (mantel, licht) | Wortelstrik, Ravenzwerm, Levenslied | 60% | 64% | 70% | **65%** |
-| Jager (boog) | Regen uit de lucht, Wortelstrik, Ravenzwerm | 63% | 67% | 72% | **67%** |
-| Vuurtovenaar (sieraad) | Offervuur, Aanwakkeren, Vuurbal | 67% | 70% | 73% | **70%** |
-| IJsheks (bijl, mantel) | IJspegel, Splijtend ijs, Sneeuwstorm | 67% | 65% | 72% | **68%** |
-| Gifmenger (sieraad, mantel) | Paddenkus, Moerasdamp, Heksensoep | 66% | 71% | 74% | **70%** |
-| Bergreus (zwaar pantser) | Lawine, Muil van de Wadworm, Vuurwals | 59% | 62% | 71% | **64%** |
-| Schaduw (zwaard, geen schild) | Nachtmes, Tempelvloek, Laatste woord | 66% | 69% | 74% | **70%** |
-| Runenspeer (speer, licht) | Rune van kracht, Speer van Wodan, Galgenstrop | 66% | 68% | 70% | **68%** |
-| Stille broeder (licht) | Handpalmstoot, Vuistenregen, Drukpunt | 64% | 77% | 79% | **73%** |
+| Lijfwacht (speer, schild) | Speerdans, Schildstoot, Levenslied | 56% | 64% | 63% | **61%** |
+| Legionair (zwaard, zwaar pantser) | Bloedhaal, Schildstoot, Stormram | 69% | 71% | 75% | **72%** |
+| Berserker (bijl, geen schild) | Bijlworp, Berserkergang, Schaduwsprong | 67% | 67% | 66% | **67%** |
+| Reus (knots, zwaar pantser) | Aardbeving, Stormram, Wintergreep | 58% | 62% | 62% | **61%** |
+| Ziener (sieraad) | Vuurbal, Bliksemschicht, Zielendief | 57% | 60% | 64% | **60%** |
+| Druïde (mantel, licht) | Wortelstrik, Ravenzwerm, Levenslied | 59% | 64% | 67% | **63%** |
+| Jager (boog) | Regen uit de lucht, Wortelstrik, Ravenzwerm | 64% | 61% | 68% | **64%** |
+| Vuurtovenaar (sieraad) | Offervuur, Aanwakkeren, Vuurbal | 62% | 66% | 68% | **65%** |
+| IJsheks (bijl, mantel) | IJspegel, Splijtend ijs, Sneeuwstorm | 65% | 64% | 68% | **66%** |
+| Gifmenger (sieraad, mantel) | Paddenkus, Moerasdamp, Heksensoep | 63% | 67% | 70% | **67%** |
+| Bergreus (zwaar pantser) | Lawine, Muil van de Wadworm, Vuurwals | 57% | 59% | 63% | **60%** |
+| Schaduw (zwaard, geen schild) | Nachtmes, Tempelvloek, Laatste woord | 63% | 64% | 71% | **66%** |
+| Runenspeer (speer, licht) | Rune van kracht, Speer van Wodan, Galgenstrop | 65% | 64% | 65% | **65%** |
+| Stille broeder (licht) | Handpalmstoot, Vuistenregen, Drukpunt | 62% | 73% | 76% | **70%** |
+
+## 11. De sterkste combinaties (echte motor)
+
+De computer zoekt per uitrusting de drie moves waarmee een speler halverwege een gebied het vaakst van de baas wint, uit alles wat hij dan al kan leren (spullen op +3). Regels: met winkelspul hooguit 85%, met de hele epische set hooguit 97%.
+
+| Gebied | Uitrusting | Zonder moves | Beste drietal | Wint | Daarna |
+|---|---|---|---|---|---|
+| 5 · dorp | Zwaard en schild | 36% | Bronzen klok, Heksensoep, Grafkou | **71%** | Heksensoep, Bronzen klok, Zwaardendans (68%) |
+| 5 · dorp | Speer en schild | 72% | Bloedpact, Voorouders, Handpalmstoot | **85%** | Bloedpact, Eikenhuid, Handpalmstoot (84%) |
+| 5 · dorp | Knots en schild | 44% | Bloedzuigers, Heksensoep, Spinnenweb | **82%** | Bloedzuigers, Heksensoep, Berserkergang (80%) |
+| 5 · dorp | Bijl, geen schild of helm, wel een boog | 39% | Eikenhuid, Wervelschop, Heksensoep | **58%** | Berserkergang, Uilenblik, Heksensoep (56%) |
+| 5 · dorp | Hele epische set | 75% | Bloedzuigers, Aanwakkeren, Drakenhart | **96%** | Aanwakkeren, Asregen, Drakenhart (94%) |
+| 10 · vetera | Zwaard en schild | 46% | Springvloed, Adem van Nidhögg, Vuurregen | **78%** | Springvloed, Adem van Nidhögg, Vlammentong (77%) |
+| 10 · vetera | Speer en schild | 46% | Speerregen, Noordenwind, Adem van Nidhögg | **67%** | Moerasdamp, Zout in de wonden, Adem van Nidhögg (65%) |
+| 10 · vetera | Knots en schild | 48% | Aardbeving, Bronzen klok, Oog van de storm | **82%** | Aardbeving, Noordenwind, Bronzen klok (80%) |
+| 10 · vetera | Bijl, geen schild of helm, wel een boog | 43% | Zwart gat, Noordenwind, Klaagzang | **73%** | Zwart gat, Dodendans, Sneeuwstorm (71%) |
+| 10 · vetera | Hele epische set | 61% | Vuurregen, Vlammentong, Asregen | **93%** | Sterrenregen, Noordenwind, Sneeuwstorm (90%) |
 
 OK: de balans klopt binnen de grenzen.

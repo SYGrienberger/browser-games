@@ -8,7 +8,7 @@ const { pomponius, wido, flavius, adalbert, saturninus } = MENSEN;
 export const DORP = {
   lijst: [
     {
-      ...pomponius, titel: "Plundert het liefst wat al brandt", ...vechter(5, 1.25, { charisma: 1 }), uitrusting: { ...pomponius.uitrusting, afstand: { id: "brandpot", munitie: 3 } },
+      ...pomponius, titel: "Plundert het liefst wat al brandt", ...vechter(5, 1.08, { charisma: 1, loon: 1.25 }), uitrusting: { ...pomponius.uitrusting, afstand: { id: "brandpot", munitie: 3 } },
       intro: ["Uit een brandende schuur komt gelach. Pomponius de Hyena laadt een kar vol: potten, dekens, een wieg.", "\"Straf is straf, Bataaf. En wat overblijft, is van mij.\"", "\"Wil je die wieg terug? Kom hem dan halen.\""],
       na: ["\"Neem de kar maar. De wieg kraakte toch.\""],
     },

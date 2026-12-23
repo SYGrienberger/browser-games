@@ -30,6 +30,7 @@
 | ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd/acties.js`), AI-keuze in `spel/ai.js`, animatie in `ANIMATIES` (`schermen/gevecht/animaties/`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
 | ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen beweging: zijn id in `PER_WAPEN` (`spel/aanvallen.js`), anders volgt hij `anim`. |
 | ⚖ **Truc van een verhaalvechter** | Regel in `LIJST` (`spel/vaardigheden/trucs.js`) met een `SOORT`, en `truc: "<id>"` op de persoon (`data/verhaal.js`, `data/verhaal/`, of `TRUC` in `data/mensen.js`). `node scripts/check.js trucs` zegt wie er geen heeft. |
+| ⚖ **Spreuken van een tegenstander** | Zijn plek in `VERHAAL` (`data/vijandmoves.js`), vanaf gebied 4: alleen moves die passen bij wat hij draagt. `node scripts/check.js vijandmoves` zegt wat er niet klopt; daarna `node scripts/afstellen.js <gebied>`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |

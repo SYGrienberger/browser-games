@@ -109,6 +109,10 @@ De echte getallen per wapen staan in het [rapport](balans/rapport.md). Waar een 
 
 Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt. Daarnaast neem je hoogstens drie moves mee ([progressie](progressie.md#moves)). Een spreuk kan je ook stil maken (even geen vaardigheden), bevriezen of vervloeken (werkt als gif), naar zich toe trekken, of zichzelf opladen (`lading`: de volgende rake klap is harder).
 
+- **Na een move moeten je andere moves een beurt op adem komen** (`MOVERUST` in `strijd/getallen.js`; de vaardigheid van je wapen niet). Zo is één move zo sterk als altijd, maar stapelen drie moves niet eindeloos.
+- **Trekken gaat nooit langs iemand heen**: hij stopt naast de eerste tegenstander. Anders lopen ze daarna van elkaar weg en eindigt het gevecht nooit.
+- **Tegenstanders vanaf gebied 4 hebben zelf moves** (`data/vijandmoves.js`): in het verhaal één of twee, een baas twee of drie, en in het vrije spel en Overleven soms een spreuk. Voor hen gelden dezelfde regels als voor jou, ook wat ze ervoor moeten dragen. Je ziet ze voor het gevecht bij "Spreuken" en tijdens het gevecht als voornemen.
+
 ## Afstandswapens
 
 Een boog, kruisboog, slinger, stokslinger of iets om te gooien draag je **naast** je gewone wapen (slot `afstand`). In één gevecht gebruik je ze allebei: schieten zolang hij ver weg is, slaan als hij voor je staat. Regels en modellen: `SCHIET` en `AFSTANDSWAPENS` (`spel/regels/schieten.js`).

@@ -21,7 +21,7 @@
    node games/batavieren/scripts/balans.js --snel
    ```
 
-3. **Volle run** (±2 min, op vier kernen):
+3. **Volle run** (±10 min, op vier kernen):
 
    ```bash
    npm run balans
@@ -47,6 +47,7 @@
 | 8 · Sets en legendes | **echte motor**, tegen winkelspul uit hetzelfde gebied | vier stukken 53–74%, de hele set 62–86% en minstens 3% beter dan vier, een los episch stuk 47–66%, een legende 52–72% (met 9 los te draaien: `node scripts/balans.js --sets --snel`, ±15 s) |
 | 9 · Verbeteren | **echte motor**, winkelspul op +5 | alleen het wapen beter 50–64%, alles beter 66–90%, alles beter tegen een hele epische set 28–62%, tegen het winkelspul van het volgende gebied 45–82% (mee met `--sets`) |
 | 10 · Moves | **echte motor**, tegen dezelfde strijder zonder moves | één move gemiddeld 52–64%, drie samen 55–80% (los: `node scripts/balans.js --moves --snel`) |
+| 11 · Sterkste combinaties | **echte motor**, een speler halverwege gebied 5 en 10 tegen de baas daar | de run zoekt zelf het beste drietal uit alles wat je dan kunt leren, voor vier uitrustingen en de epische set: met winkelspul hooguit 85%, met de hele epische set hooguit 97% (los: `node scripts/balans.js --combis 5 --snel`, ±20 s). Te sterk? Kijk eerst of de baas zelf te makkelijk is (kolom "Zonder moves") |
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 

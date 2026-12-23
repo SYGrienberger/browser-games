@@ -64,6 +64,7 @@ export const SCHERMEN = {
   "ontmoeting-raid": ["?demo&ver=venen:5&tegen=raid:moerwortel", "wacht:.zijpaneel"],
   "smid-vetera": ["?demo&ver=vetera:2&winkel=vetera:smid&goud=123456"],
   magie: ["?demo&ver=venen:5&winkel=venen:magie"],
+  "ontmoeting-spreuken": ["?demo&ver=kust:3&tegen=3", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
   "ontmoeting-buffs": ["?demo&ver=colonia:3&tegen=3", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
   "ontmoeting-ploeg": ["?demo&ver=vetera:4&tegen=4", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
   "ontmoeting-twee": ["?demo=4&tegen=gokschuld", "wacht:.overslaan", "o", "wacht:.zijpaneel"],

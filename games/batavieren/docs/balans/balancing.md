@@ -51,6 +51,7 @@ Drie schadesoorten, drie soorten pantser. Pantser beschermt per soort anders; ee
 | 3 treffers op rij: **combo** (de volgende klap minstens zo zwaar als een zware) | Een goede reeks voelt goed |
 | **Verdedigen** en niet geraakt: 15% uithouding terug | Verdedigen is geen verloren beurt |
 | **Aankondiging**: je ziet wat de ander van plan is | Ruimte voor een tegenzet (schild omhoog tegen een zware klap) |
+| Na een move wachten je **andere moves** een beurt (`MOVERUST`) | Drie moves samen zijn een keuze, geen machine |
 
 ## Grenzen
 
@@ -72,6 +73,7 @@ Gemeten met vaste seeds, dus elke run geeft dezelfde getallen.
 | Echte pantserset: voordeel op geen pantser | ≥ 8% | 6 |
 | Echt metaal: voordeel tegen zwaarden − tegen knotsen | ≥ 10% | 6 |
 | Echt gewatteerd tegenover leer: beter tegen knotsen dan tegen zwaarden | ≥ 5% | 6 |
+| Sterkste drietal moves tegen de baas | ≤ 85% met winkelspul, ≤ 97% met een epische set | 11 |
 
 De 5% marge in hoofdstuk 6 is ruis: 800 duels per item geven ongeveer ±2%. Items worden getest op een strijder in een leren basisuitrusting, pantser in volle sets: de AI mikt op blote plekken, dus een los stuk op een verder blote strijder zegt weinig.
 

@@ -53,6 +53,7 @@ flowchart LR
 | Je ziet zijn stats vooraf | Verliezen moet voelen als je eigen keuze, niet als pech |
 | Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
 | Iedere verhaalvechter heeft één eigen truc, met één goed antwoord | Winnen is meer dan betere spullen: je leert iemand kennen. Hij kondigt hem aan, en na de eerste keer vertellen we wat je ertegen doet |
+| Tegenstanders kunnen zelf spreuken, en je andere moves wachten na elke move een beurt | Laat in het spel moet je blijven nadenken: geen enkele combinatie wint vanzelf |
 | Steeds dezelfde aanval raakt minder vaak | Anders is elk gevecht één knop |
 | Een drankje kost je beurt, daarna 4 beurten wachten | Het redt je één keer, maar je wint er geen gevecht mee dat je niet aankunt |
 | Je keuzes veranderen niet dát je generaal wordt, wel welk van de drie eindes je krijgt | Het verhaal blijft te maken en in te spreken, en je hoeft nooit bang te zijn dat je iets misliep |

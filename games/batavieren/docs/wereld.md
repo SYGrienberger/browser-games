@@ -58,7 +58,7 @@ De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md]
 
 ## Vrij spel
 
-`data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied (niveau, namen, `wapens` en `spullen`, met hun stof: `vrij` in de regels van het gebied), per vrije overwinning 2% sterker (tot +40%). Stand per gebied in `save.vrij`.
+`data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied (niveau, namen, `wapens` en `spullen`, met hun stof: `vrij` in de regels van het gebied), per vrije overwinning 2% sterker (tot +40%), en vanaf gebied 4 vaak met een spreuk uit de school van dat gebied (`metSpreuk`). Stand per gebied in `save.vrij`.
 
 ## Spelmodi
 

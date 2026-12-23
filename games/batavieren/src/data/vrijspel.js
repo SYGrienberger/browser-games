@@ -11,6 +11,7 @@
 import { VERF } from "../spel/winkel.js";
 import { AFSTAND } from "./items/afstand.js";
 import { toeval, hash } from "../spel/toeval.js";
+import { metSpreuk } from "./vijandmoves.js";
 import { HAIRCOLORS } from "../spel/kleuren.js";
 
 const KIES = {
@@ -33,7 +34,7 @@ export const vrijGroei = (w) => 1 + Math.min(w * 0.02, MAX_GROEI);
 
 const AFSTAND_KANS = 0.35;
 // De volgende vrije tegenstander in gebied G.
-export const vrijTegen = (save, G) => { const { w, p } = vrijStand(save, G.id); return maakTegen(G, w, p); };
+export const vrijTegen = (save, G) => { const { w, p } = vrijStand(save, G.id); return metSpreuk(G, maakTegen(G, w, p), p); };
 
 // Een willekeurige tegenstander uit gebied G: w maakt hem sterker (vrijGroei), p kiest wie het is
 // (zelfde p = zelfde tegenstander). Ook gebruikt door de spelmodi (data/modi/).

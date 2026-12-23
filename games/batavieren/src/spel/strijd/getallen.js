@@ -10,6 +10,9 @@ export const OPEN = { kans: 0.15, schade: 1.25, tegen: 0.8 };
 // keer dezelfde aanval ziet de ander hem aankomen: voorspelbaar trefkans eraf per keer, tot maxVoorspelbaar. Wie je
 // aanvallen onthoudt (de truc geheugen), heeft aan één keer genoeg: dan is het meteen geheugen.
 export const RITME = { combo: 3, wissel: 0.05, saai: 3, voorspelbaar: 0.08, maxVoorspelbaar: 0.24, geheugen: 0.3 };
+// na een move (vaardigheden met een set: data/moves.js) moeten je andere moves zoveel beurten op adem komen. Eén move is zo
+// net zo sterk als altijd, maar drie achter elkaar kan niet: anders telt elke spreuk erbij dubbel.
+export const MOVERUST = 1;
 // verdedigen: zoveel uithouding als niemand je raakte voor je weer aan de beurt bent
 export const ADEM = 10;
 // samen vechten (strijder.ploeg): × schade op wie een bondgenoot net raakte; tot hoeveel vakken je een

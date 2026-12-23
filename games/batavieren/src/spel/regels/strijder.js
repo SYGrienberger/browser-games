@@ -38,12 +38,14 @@ export function maakStrijder({ id, team, naam, wapen = "framea", W = null, hp = 
 // Een tegenstander uit de data: zijn pantser, helm en kleding (uitrusting) worden echte stukken.
 // Een monster (T.monster) heeft geen uitrusting maar eigen waarden: T.W (zijn "wapen": klauwen,
 // tanden), T.stukken (schubben), T.vaardigheden, T.fases, T.brein, T.niet, T.grootte.
+// T.moves: spreuken en andere moves die hij kent, naast wat zijn wapen kan (data/vijandmoves.js).
 // De ghost van een speler heeft T.waarden: alles voor maakStrijder, al uitgerekend (worker/kaart.js: vechterVan).
 export function tegenStrijder(T, { id = "b", team = "b", x, besturing = "ai" } = {}) {
   if (T.waarden) return maakStrijder({ ...T.waarden, id, team, naam: T.naam, besturing, x });
   const stukken = [...Object.values(T.uitrusting ?? {}).map((l) => l?.id).filter((id) => PANTSER[id]).map((id) => stuk(id)), ...(T.stukken ?? [])];
   // zijn afstandswapen: { id, stof, munitie? } (minder schoten dan jij, bv. voor een beginner)
   const ver = T.uitrusting?.afstand, schiet = ver ? schietWaarden(ver.id, 1, ver.munitie ? { munitie: ver.munitie } : {}) : null;
-  return maakStrijder({ id, team, naam: T.naam, besturing, schiet, wapen: T.uitrusting?.wapen?.id ?? T.wapen ?? "geen", W: T.W ?? null, ...T.stats, pantser: 0, stukken, x,
-    grootte: T.grootte ?? 1, vaardigheden: T.vaardigheden ?? null, fases: T.fases ?? [], brein: T.brein ?? "standaard", niet: T.niet ?? [], truc: T.truc ?? null });
+  const wapen = T.uitrusting?.wapen?.id ?? T.wapen ?? "geen";
+  return maakStrijder({ id, team, naam: T.naam, besturing, schiet, wapen, W: T.W ?? null, ...T.stats, pantser: 0, stukken, x,
+    grootte: T.grootte ?? 1, vaardigheden: T.moves ? [...(T.vaardigheden ?? vaardighedenVan(T.W ?? WAPENS[wapen] ?? WAPENS.geen)), ...T.moves] : T.vaardigheden ?? null, fases: T.fases ?? [], brein: T.brein ?? "standaard", niet: T.niet ?? [], truc: T.truc ?? null });
 }

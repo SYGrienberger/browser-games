@@ -1,4 +1,4 @@
-// Rekent hoofdstuk 6 (wat: "item"), 7 ("afstand"), 8 ("set"), 9 ("smid") en 10 ("move") op alle processorkernen tegelijk. De volgorde en de uitkomst blijven gelijk.
+// Rekent hoofdstuk 6 (wat: "item"), 7 ("afstand"), 8 ("set"), 9 ("smid") 10 ("move") en 11 ("combi") op alle processorkernen tegelijk. De volgorde en de uitkomst blijven gelijk.
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { availableParallelism } from "node:os";
 
@@ -13,7 +13,7 @@ export async function verdeel(welke, n, wat = "item") {
   return uit;
 }
 if (!isMainThread) {
-  const MEET = { afstand: () => import("./afstand.js").then((m) => m.meetAfstand), set: () => import("./sets.js").then((m) => m.meetSet), move: () => import("./moves.js").then((m) => m.meetMove), stel: () => import("./stel.js").then((m) => m.stelIn), smid: () => import("./smeden.js").then((m) => m.meetSmid), item: () => import("./spel.js").then((m) => m.meetItem) };
+  const MEET = { afstand: () => import("./afstand.js").then((m) => m.meetAfstand), set: () => import("./sets.js").then((m) => m.meetSet), move: () => import("./moves.js").then((m) => m.meetMove), combi: () => import("./combis.js").then((m) => m.meetCombi), stel: () => import("./stel.js").then((m) => m.stelIn), smid: () => import("./smeden.js").then((m) => m.meetSmid), item: () => import("./spel.js").then((m) => m.meetItem) };
   const klaar = MEET[workerData.wat]();
   parentPort.on("message", async ({ i, nr }) => parentPort.postMessage({ i, r: (await klaar)(nr, workerData.n) }));
 }

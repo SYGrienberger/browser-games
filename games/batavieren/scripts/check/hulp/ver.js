@@ -1,14 +1,19 @@
 // Strijders die al ver in het verhaal zijn (gebied 4 en verder), en hoe vaak de computer met hen wint.
 //   aangekomen(nr)  net binnen in gebied nr: level 10 × nr − 7, met winkelspul van het vorige gebied, drie stappen verbeterd
 //   halverwege(nr)  level 10 × nr − 4, met winkelspul van gebied nr zelf, ook +3
-//   kansVan(save, gebied, n, N)  het percentage gewonnen, met makkers en al (data/gevechten.js: bouwOpzet)
+//   kansVan(save, gebied, n, N, vanaf)  het percentage gewonnen in N gevechten (vanaf: andere worpen), met makkers en al (data/gevechten.js: bouwOpzet)
 import { vulAan } from "../../../src/spel/winkel.js";
 import { geef } from "../../../src/spel/inventaris.js";
 import { maakGevecht, doe } from "../../../src/spel/strijd.js";
 import { kiesActie } from "../../../src/spel/ai.js";
 import { REGELS, bouwOpzet } from "../../../src/data/gevechten.js";
 import { TRAPPEN } from "../../../src/data/items/gebied/trappen.js";
+import { leer } from "../../../src/spel/moves.js";
 import { train, faal } from "../hulp.js";
+
+// De moves van een gewone speler: uit het verhaal van gebied 2 en 3, en ze passen bij een zwaard en een schild. Wat de sterkste
+// combinaties doen, meet hoofdstuk 11 van de balans (scripts/balans/combis.js).
+export const GEWOON = ["bloedhaal", "schildstoot", "gloeiendblad"];
 
 const EIS = { 3: 5, ...Object.fromEntries(Object.entries(TRAPPEN).map(([t, x]) => [t, x.eis])) };
 export function strijderVer(nr, level, trap) {
@@ -20,17 +25,19 @@ export function strijderVer(nr, level, trap) {
   const g = Object.values(REGELS).find((G) => G.nr === trap).id;
   for (const [slot, id] of [["pantser", "borst-a"], ["helm", "helm-a"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) s.aan[slot] = geef(s, `${g}-${id}`, { niveau: 3 }).uid;
   Object.assign(s.tocht, { gebied: Object.values(REGELS).find((G) => G.nr === nr).id, plek: "kamp", wond: 0 });
+  for (const id of GEWOON) leer(s, id);
+  s.moves.gekozen = [...GEWOON];
   return s;
 }
 export const aangekomen = (nr) => strijderVer(nr, 10 * nr - 7, nr - 1);
 export const halverwege = (nr) => strijderVer(nr, 10 * nr - 4, nr);
 
-export function kansVan(save, gebied, n, N = 150) {
+export function kansVan(save, gebied, n, N = 150, vanaf = 0) {
   let w = 0, beurten = 0;
   for (let i = 0; i < N; i++) {
-    const g = maakGevecht(bouwOpzet(save, gebied, n, 77 + i * 7919).opzet);
+    const g = maakGevecht(bouwOpzet(save, gebied, n, 77 + (vanaf + i) * 7919).opzet);
     while (!g.klaar && g.log.length < 1500) { if (g.beurt === "a") beurten++; doe(g, kiesActie(g, g.beurt)); }
-    if (!g.klaar) faal(`${gebied}: gevecht ${JSON.stringify(n)} eindigt niet`);
+    if (!g.klaar) faal(`${gebied}: gevecht ${JSON.stringify(n)} eindigt niet (poging ${vanaf + i}, met ${save.moves.gekozen})`);
     if (g.klaar === "a") w++;
   }
   kansVan.beurten = beurten / N;
