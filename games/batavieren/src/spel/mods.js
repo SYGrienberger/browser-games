@@ -14,11 +14,13 @@
 //   rol(rnd) wat er geloot wordt, bv. { kracht: 2 }
 // Een nieuwe mod = een regel in MODS. Kracht veranderd? `npm run check` test of een betoverd ding niet te sterk is.
 import { vergiftig } from "./strijd/gif.js";
+import { BIJZONDER } from "./mods/bijzonder.js";
 const tussen = (a, b) => (rnd) => ({ kracht: a + Math.floor(rnd() * (b - a + 1)) });
 // een statbonus van m.kracht erbij
 const erbij = (stat) => (w, m) => { w.bonus[stat] = (w.bonus[stat] ?? 0) + m.kracht; };
 const LIJF = ["helm", "pantser", "armen", "benen"];
 export const MODS = {
+  ...BIJZONDER,      // alleen op epische en legendarische stukken, en van een set (mods/bijzonder.js)
   // de drakentand (missie "draak"): een derde van de klap is vuur, en hij is scherper
   drakenvuur: {
     naam: "Drakenvuur", tekst: () => "een derde van de klap is vuur, +2 schade",

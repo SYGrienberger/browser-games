@@ -70,6 +70,7 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 | Verhaal per gebied | Drie of vier uitdagers en een baas, met keuzes erna. Vanaf gebied 4 praat je 's avonds met een makker bij het kampvuur. Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
 | Verder op elke kaart | Vrij spel, overleven en een of twee missies, elk met een eigen icoon |
 | In elk kamp | Winkels, training, bed en drankjes, stropop, kisten, vrienden en je clan |
+| Verzamelen | 110 epische stukken in tien sets met setbonussen, en legendes die echt zeldzaam zijn, met een eigen scherm |
 | Elke dag | Het prikbord: drie klussen, en elke week een baas met een extra kist |
 | Samen | Zes raids: een baas op de kaart die je alleen met vrienden aankunt, zo vaak je wilt, met een eigen legendarisch stuk. Verder tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
 | Nog niet | Het restaurant |

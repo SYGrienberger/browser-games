@@ -8,11 +8,11 @@ import { lopen, schop, duw, opgevangen, help } from "./beweging.js";
 import { baasaanval, baasklap, vergiftigd, gif, los } from "./baas.js";
 import { fase, pantserWeg, ko } from "./toestand.js";
 import { terrein } from "./terrein.js";
-import { verdedig, uitdagen, rust, publiek, vaardigheid, herstel, drink, moe, tegenaanval, dek, verdoofd, suf, verzwakt } from "./acties.js";
+import { verdedig, uitdagen, rust, publiek, vaardigheid, herstel, drink, moe, tegenaanval, dek, verdoofd, suf, verzwakt, mod } from "./acties.js";
 
 const ANIMATIES = {
   aanval: (B, e) => (e.soort === "baas" ? baasklap(B, e) : aanval(B, e)), lopen, schop, duw, opgevangen, help, fase, pantserweg: pantserWeg, ko,
-  verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : vaardigheid(B, e)), herstel, drink, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt,
+  verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : vaardigheid(B, e)), herstel, drink, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt, mod,
 };
 
 export async function speel(B, ev) {

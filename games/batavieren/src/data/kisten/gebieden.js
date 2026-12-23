@@ -1,5 +1,6 @@
+import { legendeUit } from "../items/episch.js";
 // De kisten van gebied 4 tot en met 10, en die van de zes raids. Velden: data/kisten.js.
-// Een raidkist put uit hetzelfde spul als zijn gebied, maar met betere kansen en een legendarisch stuk erbij.
+// Een raidkist put uit hetzelfde spul als zijn gebied, maar met veel betere kansen, en met de legende van die baas.
 const K = [
   // gebied, id, naam, [hout, donker hout, beslag], naam van de raidkist, id, legende, mods
   ["venen", "veenkist", "Veenkist", ["#4a5a3a", "#2e3a24", "#8fd05a"]],
@@ -22,6 +23,12 @@ const RAID = [
 const kleur = ([B, b, Y]) => ({ B, b, Y });
 
 export const maakKisten = (uitGebied) => Object.fromEntries([
-  ...K.map(([gebied, id, naam, kl], i) => [id, { naam, gebied, kleuren: kleur(kl), kans: { gewoon: 52 - i * 2, goed: 32, zeldzaam: 13 + i, legendarisch: 3 + i }, uit: uitGebied(gebied) }]),
-  ...RAID.map(([gebied, id, naam, kl, basis, mods]) => [id, { naam, kleuren: kleur(kl), kans: { gewoon: 0, goed: 45, zeldzaam: 40, legendarisch: 15 }, uit: uitGebied(gebied), vast: [{ basis, kans: LEGENDEKANS, mods }] }]),
+  ...K.map(([gebied, id, naam, kl], i) => [id, { naam, gebied, kleuren: kleur(kl), kans: { gewoon: 44 - i, goed: 32, zeldzaam: 13 + i, episch: 11 }, uit: uitGebied(gebied) }]),
+  ...RAID.map(([gebied, id, naam, kl, basis, mods]) => [id, { naam, streek: gebied, kleuren: kleur(kl), kans: { gewoon: 0, goed: 30, zeldzaam: 40, episch: 30 }, uit: uitGebied(gebied), vast: [{ basis, kans: LEGENDEKANS, mods }] }]),
 ]);
+// Elke kist krijgt het legendarische stuk van zijn gebied erbij, met een heel kleine kans, en een grens aan je pech.
+export const VONDSTKANS = { gebied: 0.005, raid: 0.02 }, ZEKER_EPISCH = { gebied: 8, raid: 3 };
+export const metVondsten = (kisten) => Object.fromEntries(Object.entries(kisten).map(([id, K]) => {
+  const soort = K.gebied ? "gebied" : "raid", streek = K.streek ?? K.gebied;
+  return [id, { ...K, streek, zeker: ZEKER_EPISCH[soort], vast: [...(K.vast ?? []), { basis: legendeUit(streek).id, kans: VONDSTKANS[soort] }] }];
+}));

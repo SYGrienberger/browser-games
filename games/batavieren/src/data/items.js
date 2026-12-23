@@ -12,6 +12,8 @@
 //               die van zijn model. Een afstandswapen (slot afstand): AFSTANDSWAPENS. Zo kunnen honderd zwaarden hetzelfde model delen.
 // eis: hoeveel punten je in een stat nodig hebt om het te kopen of aan te trekken (spel/level.js), bv. { verdediging: 3 }
 // zeldzaam: hoe bijzonder (ZELDZAAM in spel/inventaris.js); standaard volgt het uit de prijs.
+// mods: vaste eigenschappen (spel/mods.js) die een gevonden exemplaar meekrijgt; set: bij welke set het hoort (spel/sets.js);
+// vondst: in de kisten van welk gebied het zit (data/items/episch/).
 // geschiedenis: een stukje echte geschiedenis (data/geschiedenis.js).
 //
 // De items zelf staan per soort in data/items/; een heel gebied tegelijk: reeks() (data/items/reeks.js).
@@ -28,8 +30,9 @@ import { RIJN } from "./items/gebied/rijn.js";
 import { COLONIA } from "./items/gebied/colonia.js";
 import { VETERA } from "./items/gebied/vetera.js";
 import { BUIT } from "./items/buit.js";
+import { EPISCH } from "./items/episch.js";
 
-export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT];
+export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT, ...EPISCH];
 for (const i of ITEMS) {
   i.tab ??= i.slot;
   i.zeldzaam ??= i.prijs > 150 ? "zeldzaam" : i.prijs > 60 ? "goed" : "gewoon";

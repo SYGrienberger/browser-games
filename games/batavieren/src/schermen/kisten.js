@@ -16,6 +16,7 @@ import { zijpaneel, zet, knop, terugKnop, titelbord, geld, chip, chips, kaartje,
 import * as S from "../kern/geluid.js";
 import { openKaart } from "./kisten/openen.js";
 
+const kort = (n) => (Number.isInteger(n) ? n : Math.round(n));
 const inTas = (id) => save.kisten.filter((k) => k === id).length;
 const openGebied = (id) => !!GEBIED[id]?.open(save);
 
@@ -27,6 +28,7 @@ registreer("kisten", (id = null) => {
   startLoop(() => [ik]);
   const bord = titelbord("KISTEN", "");
   zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug"), bord, geld(save));
+  ui.rechts.prepend(knop("Verzameling", () => ga("verzameling", G.id, "kisten"), { icoon: "ster", stapel: true, titel: "Alle epische en legendarische stukken", toets: "v" }));
   const P = zijpaneel(scherm, { kant: "links" });
   P.kop("JOUW KISTEN");
   vulMet(app(), wrap);
@@ -48,11 +50,11 @@ registreer("kisten", (id = null) => {
     // de kans per zeldzaamheid, voor alles met een betovering
     const kansen = Object.entries(D.kans).filter(([z]) => ZELDZAAM[z].mods).map(([z, kans]) => {
       const n = ZELDZAAM[z].mods;
-      return chip(`${ZELDZAAM[z].naam} ${Math.round((kans / som) * 100)}%`, "", `De kans op iets met ${n} ${n > 1 ? "betoveringen" : "betovering"}`);
+      return chip(`${ZELDZAAM[z].naam} ${kort((kans / som) * 100)}%`, z === "episch" ? "goud" : "", z === "episch" ? "De kans op een vast stuk met een eigen naam, uit de set van dit gebied" : `De kans op iets met ${n} ${n > 1 ? "betoveringen" : "betovering"}`);
     });
     return kaartje({
       naam: heb ? `${D.naam} × ${heb}` : D.naam, inhoud: [kistbeeld({ kleuren: D.kleuren }), chips(...kansen)],
-      tekst: D.vast?.length ? `Met heel veel geluk: ${D.vast.map((V) => `${ITEM[V.basis].naam} (1 op ${Math.round(1 / V.kans)})`).join(" of ")}.` : null,
+      tekst: `${D.zeker - (save.pech[k] ?? 0) > 1 ? `Uiterlijk over ${D.zeker - (save.pech[k] ?? 0)} kisten zit er iets episch in.` : "In de volgende zit zeker iets episch of beter!"} Met heel veel geluk iets legendarisch: ${D.vast.map((V) => `${save.gevonden.includes(V.basis) || !ITEM[V.basis].vondst ? ITEM[V.basis].naam : "???"} (1 op ${Math.round(1 / V.kans)})`).join(" of ")}.`,
       voet: [knop(heb ? "Openen" : "Je hebt er geen", () => open(k), { hoofd: !!heb, uit: !heb, icoon: "kist", titel: D.naam, toets: heb && eerste ? "enter" : null })],
     });
   }

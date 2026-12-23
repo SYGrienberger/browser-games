@@ -18,6 +18,8 @@
 | ⚖ **Betovering (mod)** | Regel in `MODS` (`spel/mods.js`): `pas` en/of haken, en `op`, `gewicht` en `rol` om hem te kunnen vinden. Vast op een ding: `mods: [{ id }]`. Te koop: een regel in `data/betovering.js`. |
 | **Kist met buit** | Regel in `data/kisten.js`; `gebied` maakt hem de kist van dat gebied (precies één per gebied); los geven met `beloning: { kist }` op een missie of raid. Kansen: `npm run inhoud -- --kisten`. Het scherm Kisten toont hem vanzelf. |
 | **Legendarisch ding** | Item in `data/items/buit.js`, en in `vast` van een kist met een eigen kans. Is er maar één van in de wereld: `uniek: true`, alleen als beloning van een gevecht (niet uit een kist). |
+| ⚖ **Episch stuk of set** | Regel in `data/items/episch/` (de velden staan boven `bouw.js`): soort, naam, tekst en mods; de waarden volgen uit het gebied. Kist, verzameling en set-uitleg komen vanzelf. |
+| ⚖ **Bijzondere eigenschap** | Regel in `BIJZONDER` (`spel/mods/bijzonder.js`), kracht per gebied in `KRACHT` (`data/items/episch/bouw.js`). |
 | **Nieuw slot** | Een laag in `spel/figuur/`, in `LAYERS` en `ORDER` (`spel/figuur.js`), een `geen-<slot>`-item en een tabblad in `TABS`. |
 
 ## Gevecht

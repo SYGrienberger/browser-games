@@ -8,6 +8,7 @@ import { MODS } from "../spel/mods.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
 import { icoon } from "./pixel.js";
+import { setBlok, gedragenSets } from "./stats/sets.js";
 import { pct, CAT, delenTekst, zonesTekst, wapenRijen, schietRijen, pantserRijen } from "./stats/rijen.js";
 import { balk, chip, bonusregel, stattabel, stattabellen } from "./onderdelen.js";
 
@@ -28,6 +29,7 @@ export function itemStats(x, save) {
   // betoveringen (spel/mods.js)
   for (const m of w.mods) if (MODS[m.id]) rijen.push(bonusregel(`✦ ${MODS[m.id].naam}: ${MODS[m.id].tekst(m)}`, "kenmerk"));
   if (!rijen.length && !isLeeg(it.id)) rijen.push(bonusregel("Alleen voor de sier", "sier"));
+  if (it.set) rijen.push(setBlok(it.set, save?.aan ?? {}));
   return el("div", { className: "istats" }, ...rijen);
 }
 
@@ -73,6 +75,7 @@ export function strijderStats(save, { aan = heelAan(save), straks = null } = {})
   const sectie = (t, ...rijen) => stattabel(t, rijen);
   const zones = beschermingPerZone(na.stukken);
   return stattabellen(
+    ...gedragenSets(straks ?? aan),
     sectie("Lichaam",
       rij("Leven", nu.hp, na.hp), rij("Uithouding", nu.sta, na.sta), rij("Kracht", nu.kracht, na.kracht, (v) => v, false, "Elke punt kracht: +0,5 schade per klap"),
       rij("Behendigheid", nu.beh, na.beh, (v) => v, false, "Elke punt: 2% vaker raak en 2% minder vaak geraakt"), rij("Charisma", nu.charisma, na.charisma, (v) => v, false, "Hoe snel het publiek je kant kiest")),

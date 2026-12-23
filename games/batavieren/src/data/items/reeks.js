@@ -22,7 +22,7 @@ const r2 = (x) => Math.round(x * 100) / 100;
 const PRIK = { prik: "doorboor" };                 // het model zegt prik, het gevecht doorboor
 const delen = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [PRIK[k] ?? k, r2(v)]));
 const HOUDT = 0.6;                                 // stevigheid: de schaal van het spel ten opzichte van het model
-const LOOK = {
+export const LOOK = {
   speer: { A: "hasta", B: "ever", C: "pilum" }, zwaard: { A: "gladius", B: "spatha", C: "seax" }, knots: { A: "knots", B: "hamer", C: "vleugel" }, bijl: { A: "bijl", B: "bijl", C: "bijl" },
   helm: { A: "brons", B: "galea", C: "kap" }, borst: { A: "schubben", B: "lorica", C: "wambuis" }, armen: { A: "armstukken", B: "manica", C: "armstukken" }, benen: { A: "beenkappen", B: "ocreae", C: "beenkappen" },
   schild: { A: "rond", B: "scutum", C: "parma" },

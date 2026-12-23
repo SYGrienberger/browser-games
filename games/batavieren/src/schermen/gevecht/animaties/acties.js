@@ -92,6 +92,13 @@ export async function verzwakt(B, e) {
   await wait(200);
 }
 
+// een bijzondere eigenschap van zijn uitrusting (spel/mods/bijzonder.js)
+export async function mod(B, e) {
+  const f = B.F[e.wie];
+  B.fx(f.x, GROND - 225, e.tekst.toUpperCase(), "geel"); B.vonken(f.x, GROND - 110, ["#b66ae8", "#ffd84a", "#fff"], 14, 0.7);
+  await wait(220);
+}
+
 export async function verdoofd(B, e) {
   const f = B.F[e.wie];
   B.fx(f.x, GROND - 215, e.vast ? "ZIT VAST!" : "VERDOOFD!", "geel");
