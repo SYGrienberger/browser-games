@@ -46,6 +46,7 @@ const brein = (ik) => BREINEN[ik.brein] ?? BREINEN.standaard;
 // Hoe vaak de computer het antwoord op een aangekondigde truc weet (als hij jou speelt, of naast je vecht), en hoe
 // zwaar hij een voorspelbare aanval laat liggen.
 const DOORZIET = 0.6, HERHAAL = 2.5;
+const LES = 4;                                             // de move die hij je leert (strijder.les), tot hij hem heeft laten zien
 const gewicht = (B, a, n) => n * (B[a] ?? (VAARDIGHEDEN[a] ? B.vaardigheid ?? 1 : 1));
 
 // Op wie gaat hij af? Binnen bereik de zwakste (of sterkste); anders de dichtstbijzijnde.
@@ -113,6 +114,7 @@ function kiesVers(g, id, R) {
   const o = opties(g, id, hij.id), Z = kiesZone(g, ik, hij, R);
   const doe = (type) => ({ type, doel: hij.id, ...(Z && (AANVALLEN[type] || type === "schiet" || VAARDIGHEDEN[type]) ? { zone: Z } : {}) });
   if (o.drink?.mag && ik.hp < ik.maxHp * 0.4) return { type: "drink" };    // (alleen als de computer jou speelt: de tests)
+  if (o.hulp?.mag && ik.hp < ik.maxHp * (ik.hulp.id === "ebbo" ? 0.95 : 0.6)) return { type: "hulp", doel: hij.id };
   // zijn truc zien aankomen, en er iets op weten
   const truc = TRUCS[hij.plan?.toon];
   if (truc?.antwoord && R() < DOORZIET) { const a = truc.antwoord.find((t) => o[t]?.mag); if (a) return doe(a); }
@@ -123,7 +125,7 @@ function kiesVers(g, id, R) {
   // vaardigheden die nu kunnen, met hun eigen gewicht (een vaardigheid zonder doelwit of met een
   // groter bereik kan ook al van verder weg)
   const vaard = Object.entries(o).filter(([, x]) => x.vaardigheid && x.mag)
-    .map(([v]) => [v, gewicht(B, v, VAARDIGHEDEN[v].ai?.({ g, ik, hij, afstand: (x) => afstand(ik, x), vijanden: (b = Infinity) => vijanden(g, ik).filter((x) => afstand(ik, x) <= b) }) ?? 2.5)])
+    .map(([v]) => [v, gewicht(B, v, VAARDIGHEDEN[v].ai?.({ g, ik, hij, afstand: (x) => afstand(ik, x), vijanden: (b = Infinity) => vijanden(g, ik).filter((x) => afstand(ik, x) <= b) }) ?? 2.5) * (v === ik.les && !g.log.some((a) => a.wie === id && a.type === v) ? LES : 1)])
     .filter(([, n]) => n > 0);
   const kies = (lijst) => {
     lijst = lijst.filter(([a, n]) => n > 0 && o[a]?.mag);

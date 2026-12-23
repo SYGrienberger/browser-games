@@ -5,6 +5,8 @@
 // &moves=vuurbal,speerdans (die moves meenemen; &moves zonder iets: alle moves geleerd) en &aan=castellum-schild-a,torques (die spullen aan), &mv[=move] (het scherm Moves),
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
+// &band=n (zo goed zijn je makkers met je), &mee[=romein|decimus|germaan] (hij loopt mee), &makker=titus:0 (een missie uit zijn verhaal),
+// &vete[=keer] (iemand zoekt je; met &hinderlaag is hij het), &roem (prestaties), &ronde[=n] (nieuw spel+), &reiziger=move (hij verkoopt die in dit kamp), &geoefend (je moves hebben al levels),
 // &afstand=<item-id> (dat afstandswapen aan, bv. woud-afstand-a),
 // &paneel=prikbord (met kamp: dat paneel open; &volledig: twee klussen af),
 // &set=id (alle acht stukken van die set aan, bv. zegetocht), &verzameling[=gebied] (het scherm Verzameling, met een deel gevonden),
@@ -28,6 +30,7 @@ import { save, zetSave, migreer } from "./kern/opslag.js";
 import { alleGemist, meter } from "./spel/keuzes.js";
 import { GEBIED } from "./data/gebieden.js";
 import { klussen, dagVan } from "./spel/prikbord.js";
+import { PLEKKEN, makkerOp, banden } from "./data/mening.js";
 import { KEUZES } from "./data/keuzes.js";
 import { plaatsBij } from "./data/plaatsen.js";
 import { gaVerder, zetBericht, OPGEGEVEN } from "./kern/tocht.js";
@@ -76,6 +79,13 @@ if (q.has("veel")) {
     geef(save, it.id, r() < 0.2 ? { zeldzaam: "legendarisch", mods: it.slot === "wapen" ? mods : [] } : {});
   }
 }
+if (q.has("band")) for (const g of Object.keys(GEBIED)) for (const p of PLEKKEN) if (+q.get("band") > banden(save)[p]) save.band.arm[`${g}:${makkerOp(save, p)}`] = { n: 1, won: true };
+if (q.has("geoefend")) for (const [i, id] of save.moves.geleerd.entries()) save.moves.gebruikt[id] = 170 >> i;
+if (q.has("reiziger")) save.moves.reiziger = { deel: 0, gebied: verste || "noviomagus", move: q.get("reiziger") || "meteoor", wie: 2 };
+if (q.has("vete")) save.vete = { gebied: verste || "noviomagus", p: 3, naam: "Tullio de Trage", keer: +q.get("vete") || 1, nr: 0 };
+if (q.has("roem")) Object.assign(save, { winst: 260, raids: { cohort: 5 }, prestaties: { gehad: ["vechter", "held"], titel: "held", tel: { gaaf: 3, neer: 12 } } });
+if (q.has("ronde")) save.ronde = +q.get("ronde") || 1;
+if (q.has("mee")) save.band.mee = q.get("mee") || "romein";
 // waar je bent: vecht(gebied, n) zet je op de plek van dat gevecht (anders mag het niet)
 const id = (v) => (v === "vrij" ? "vrij" : v === "overleven" ? { modus: "overleven" } : v.startsWith("raid:") && RAIDS[v.slice(5)] ? { modus: "raid", id: v.slice(5) } : MISSIES[v] ? { modus: "missie", id: v } : +v || 0);
 const daar = (gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", nr: 3 }); return [gebied, n]; };
@@ -86,7 +96,7 @@ if (q.has("gevallen")) zetBericht(OPGEGEVEN, { soul: 1 });
 if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
 else if (q.has("kaart")) ga("reis", q.get("kaart") || null);
 else if (q.has("tegen")) ga("ontmoeting", ...daar(gebied, id(q.get("tegen"))));
-else if (q.has("hinderlaag")) { save.tocht.val = { gebied, doel: "kamp", nr: 3, vast: false }; gaVerder(); }
+else if (q.has("hinderlaag")) { save.tocht.val = { gebied, doel: "kamp", nr: 3, vast: false, ...(save.vete ? { vete: true } : {}) }; gaVerder(); }
 else if (q.has("weg")) { save.tocht.weg = { id: q.get("weg") || "dobbelaar" }; ga("gebied"); }
 else if (q.has("krachten")) { const k = +q.get("krachten") || 1, heb = Object.keys(KRACHTEN).slice(0, k - 1); save.overleven.run = { golf: k + 1, wond: 0, krachten: heb, keuze: kansenNa(save, k, heb) }; ga("ontmoeting", ...daar(gebied, { modus: "overleven" })); }
 else if (q.has("pop")) ga("gevecht", gebied, { modus: "stropop", pantser: q.get("pop") });
@@ -97,6 +107,7 @@ else if (q.has("ranglijst")) ga("ranglijst");
 else if (q.has("vrienden")) ga("vrienden", "kamp", q.get("vrienden") || undefined);
 else if (q.has("clan")) ga("clan", "kamp", q.get("clan") || null);
 else if (q.has("gesprek")) ga("gesprek", q.get("gesprek"));
+else if (q.has("makker")) vecht(gebied, { modus: "makker", id: q.get("makker") || "titus:0" });
 else if (q.has("missie")) { const m = q.get("missie") || "draak"; vecht(MISSIES[m]?.gebied ?? "noviomagus", { modus: "missie", id: m }); }
 else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; vecht("noviomagus", { modus: "overleven" }); }
 else if (q.has("bos")) ga("gevecht", "woud", 0);

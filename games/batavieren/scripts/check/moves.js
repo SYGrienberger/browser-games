@@ -1,16 +1,15 @@
-// Moves (data/moves.js): waar je ze leert, wat ze van je uitrusting vragen, kiezen, en of de server het eens is.
-import { MOVESETS, SCHOLEN, rollenBij, BRONNEN, ALLE_MOVES, MAX_GEKOZEN, leer, metBeloning, moveBij, past, eisTekst, vulMoves } from "../../src/spel/moves.js";
+// Moves (data/moves.js): elke move is af, wat ze van je uitrusting vragen, kiezen, en of de server het eens is. Leren en levels: moveleren.js.
+import { MOVESETS, BRONNEN, ALLE_MOVES, MAX_GEKOZEN, leer, past, eisTekst, vulMoves } from "../../src/spel/moves.js";
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
 import { faal, train, winkans, opWeg } from "./hulp.js";
 import { naGevecht } from "../../src/spel/tocht.js";
-import { telKlussen } from "../../src/spel/prikbord.js";
+import { telGevecht } from "../../src/spel/tellers.js";
 import { vulAan, vechtwaarden, draagtNu, ITEMS } from "../../src/spel/winkel.js";
 import { geef } from "../../src/spel/inventaris.js";
 import { Nee, handel } from "../../src/spel/handelingen.js";
 import { levelVan, geefXp } from "../../src/spel/level.js";
 import { STAD } from "../../src/data/verhaal.js";
-import { MISSIES } from "../../src/data/missies.js";
-import { REGELS } from "../../src/data/gevechten.js";
+import { REGELS, uitkomstVan } from "../../src/data/gevechten.js";
 import { maakGevecht, doe } from "../../src/spel/strijd.js";
 import { toeval } from "../../src/spel/toeval.js";
 import { kiesActie } from "../../src/spel/ai.js";
@@ -27,8 +26,7 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
   for (const [sid, M] of Object.entries(MOVESETS)) for (const id of M.moves) {
     const V = VAARDIGHEDEN[id], B = BRONNEN[id];
     if (V?.set !== sid) { faal(`move ${id} staat niet (goed) in VAARDIGHEDEN`); continue; }
-    wil(B?.waar && B.les, `move ${id} is nergens te leren (BRONNEN)`);
-    wil(!B?.missie || MISSIES[B.missie]?.gebied === B.gebied, `move ${id}: missie ${B?.missie} bestaat niet in ${B?.gebied}`);
+    wil(B?.les && REGELS[B.gebied], `move ${id} hoort nergens thuis (BRONNEN)`);
     wil(V.eis && eisTekst(id), `move ${id} vraagt niets van je uitrusting`);
     wil(ICON[V.icoon], `move ${id}: icoon ${V.icoon} bestaat niet`);
     wil(V.recept || new RegExp(`^  ${id}: \\{`, "m").test(beeld), `move ${id} heeft geen eigen animatie (animaties/move/)`);
@@ -36,35 +34,6 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
   const iconen = ALLE_MOVES.map((id) => VAARDIGHEDEN[id].icoon);
   wil(new Set(iconen).size === iconen.length, "twee moves hebben hetzelfde icoon");
   for (const id of Object.keys(BRONNEN)) wil(ALLE_MOVES.includes(id), `BRONNEN.${id}: die move bestaat niet`);
-  // verspreid over het spel: elk gebied geeft er ongeveer evenveel, en nergens leer je er twee tegelijk
-  for (const g of Object.keys(REGELS)) { const n = Object.values(BRONNEN).filter((B) => B.gebied === g).length; wil(n >= 9 && n <= 14, `${g} leert je ${n} moves (9 tot 14)`); }
-  const plekken = Object.values(BRONNEN).map((B) => `${B.gebied}:${["missie", "n", "golf", "vrij", "raid", "rol"].filter((k) => B[k] !== undefined).map((k) => k + B[k])}`);
-  wil(new Set(plekken).size === plekken.length, "twee moves zijn op dezelfde plek te leren");
-}
-{ // ---- een spreukrol: alleen waar je al bent, één keer, en je betaalt hem
-  const s = vulAan({ goud: 100 }), rol = rollenBij(s, "woud")[0], prijs = BRONNEN[rol].rol;
-  handel(s, "leer", { move: rol });
-  wil(s.goud === 100 - prijs && s.moves.geleerd.join() === rol && !rollenBij(s, "woud").includes(rol), "een spreukrol kopen klopt niet");
-  nee(() => handel(s, "leer", { move: rol }), "leer: dezelfde rol twee keer kopen lukt"); wil(s.goud === 100 - prijs, "een rol die je al kent kost toch geld");
-  nee(() => handel(s, "leer", { move: "wolvenbeet" }), "leer: een spreuk kopen die geen rol is lukt");
-  nee(() => handel(s, "leer", { move: "constructor" }), "leer: een onbekende move kopen lukt");
-  s.goud = 1e6; nee(() => handel(s, "leer", { move: rollenBij(s, "vetera")[0] }), "leer: een rol kopen in een gebied waar je nog niet bent lukt");
-  s.goud = prijs - 1; nee(() => handel(s, "leer", { move: rollenBij(s, "woud")[0] }), "leer: te duur lukt toch");
-  // vrije gevechten en raids tellen ook, en je hoort het vooraf
-  const v = vulAan({ voortgang: { woud: 4 }, vrij: { woud: { w: 2, p: 2 } }, raids: { draak: 1 } });
-  wil(v.moves.geleerd.includes("hertensprong") && v.moves.geleerd.includes("drakenhart") && !v.moves.geleerd.includes("zwijnenstorm"), "spreuken uit vrije gevechten of raids kloppen niet");
-  wil(moveBij(v, "woud", "vrij") === "zwijnenstorm" && moveBij(v, "venen", { modus: "raid", id: "moerwortel" }) === "moerreus", "moveBij kent vrije gevechten of raids niet");
-}
-{ // ---- leren: uit je voortgang (ook met terugwerkende kracht), nooit vanzelf mee, en maar één keer nieuw
-  wil(!vulAan({}).moves.geleerd.length, "een nieuwe strijder kent al moves");
-  const s = vulAan({ voortgang: { woud: 2 } });
-  wil(moveBij(s, "woud", 2) === "speerdans" && !moveBij(s, "woud", 1), "moveBij wijst de verkeerde move aan");
-  const wint = () => metBeloning(s, () => { s.voortgang.woud = 3; return { goud: 0 }; });
-  wil(wint().moves?.join() === "speerdans" && !s.moves.gekozen.length, "je leert speerdans niet van Lucius, of hij gaat vanzelf mee");
-  wil(!wint().moves, "een move is twee keer nieuw");
-  const oud = vulAan({ voortgang: { woud: 4, noviomagus: 4 }, vlaggen: { "missie:draak": true }, overleven: { beste: 7, run: null } });
-  for (const id of ["speerdans", "berserkergang", "aardbeving", "vuurbal", "ijzerenadem"]) wil(oud.moves.geleerd.includes(id), `een oude save kent ${id} niet`);
-  wil(!oud.moves.geleerd.includes("vuistenregen") && !oud.moves.geleerd.includes("bloedhaal"), "een oude save kent moves die hij niet verdiende");
 }
 { // ---- kiezen: alleen wat je kent, hoogstens drie, geen dubbele
   const s = vulAan({ voortgang: { woud: 4 } });
@@ -97,7 +66,7 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
   const e = eersteBoek({ ...s, ervaring: 1e6, punten: { kracht: 25 }, kisten: ["legioenskist"] });
   wil(!e.moves.geleerd.length && !e.kisten.length && !e.punten.kracht && levelVan(e.ervaring) <= 20, "moves, kisten, punten of xp uit een (vervalste) eerste save komen in het grootboek");
   // de server rekent gevechten met moves precies zo uit als het spel, ook wat je ervan leert
-  const { begin, beoordeel } = await import("../../worker/scheidsrechter.js"), { soortVan, uitkomstVan } = await import("../../src/data/gevechten.js");
+  const { begin, beoordeel } = await import("../../worker/scheidsrechter.js"), { soortVan } = await import("../../src/data/gevechten.js");
   let gelijk = 0, geleerd = 0; const gebruikt = new Set(), TRIO = [["wervelschop", "ijzerenadem", "drukpunt"], ["speerdans", "schildstoot", "berserkergang"], ["wintergreep", "ravenzwerm", "wortelstrik"], ["vuurbal", "bliksemschicht", "zielendief"]];
   for (let i = 0; i < 12; i++) {
     const data = vulAan({ v: 5, ch: { naam: "M" }, verhaal: "klaar", voortgang: { woud: 4, noviomagus: 3 }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } });
@@ -107,7 +76,7 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
     while (!g.klaar && g.log.length < 1500) { const x = g.s[g.beurt]; doe(g, x.besturing === "speler" ? kiesActie({ ...g, rndAi: r }, x.id) : kiesActie(g, x.id)); }
     for (const a of g.log) if (a.wie === "a" && VAARDIGHEDEN[a.type]?.set) gebruikt.add(a.type);
     const eigen = mg(data, bk), uit = uitkomstVan(g), had = eigen.moves.geleerd.length;
-    geefXp(eigen, xpUit(eigen, "noviomagus", 3, uit)); telKlussen(eigen, "noviomagus", 3, uit, Date.now()); naGevecht(eigen, "noviomagus", 3, uit); soortVan("noviomagus", 3).verwerk(eigen, uit);
+    geefXp(eigen, xpUit(eigen, "noviomagus", 3, uit)); telGevecht(eigen, "noviomagus", 3, uit, Date.now()); naGevecht(eigen, "noviomagus", 3, uit); soortVan("noviomagus", 3).verwerk(eigen, uit);
     if (eigen.moves.geleerd.length > had) geleerd++;
     const norm = (b) => JSON.stringify({ ...b, soul: null, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
     if (norm(beoordeel(lopend, bk, g.log).boek) === norm(gv(eigen))) gelijk++;

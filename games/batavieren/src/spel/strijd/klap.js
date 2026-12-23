@@ -1,5 +1,5 @@
 // Eén klap en alles wat eruit volgt: schade, pantser, tegenaanval, fases van een baas, duwen, knock-out.
-import { clamp, OPEN, SAMEN, FOCUS } from "./getallen.js";
+import { clamp, OPEN, SAMEN, FOCUS, DEKKING } from "./getallen.js";
 import { richting, overeind, strijders, dichtbij, schuifPubliek, gunst, samenspel, teken, afstand } from "./veld.js";
 import { trefkans, meerFocus } from "./kansen.js";
 import { stoor, riposteert, isGewoonte } from "./truc.js";
@@ -93,6 +93,7 @@ export function klap(g, ik, hij, ev, o) {
   if (e.crit) s *= 1.6;
   // een schild vangt een deel op; knotsen en bijlen slaan er beter doorheen
   if (hij.verdedigt && !o.geenBlok) { e.geblokt = true; s *= 1 - (1 - hij.blok) * (1 - W.schild); }
+  if (hij.afgedekt) { delete hij.afgedekt; s *= DEKKING; e.geholpen = true; }      // je makker houdt zijn schild voor je (hulp.js)
   e.schade = Math.max(1, Math.round(s));
   // eigenschappen van de uitrusting mogen de schade nog aanpassen (e.schade) of iets extra's doen
   haak(g, ik, "bijRaak", { e, ev, doel: hij, met: o.schot ? "afstand" : "wapen" });

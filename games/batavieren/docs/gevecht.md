@@ -111,6 +111,8 @@ Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaar
 
 - **Na een move moeten je andere moves een beurt op adem komen** (`MOVERUST` in `strijd/getallen.js`; de vaardigheid van je wapen niet). Zo is één move zo sterk als altijd, maar stapelen drie moves niet eindeloos.
 - **Trekken gaat nooit langs iemand heen**: hij stopt naast de eerste tegenstander. Anders lopen ze daarna van elkaar weg en eindigt het gevecht nooit.
+- **Je makker helpt**: loopt er een met je mee, dan staat hij één keer per gevecht bij Overig (`HULP` in `strijd/hulp.js`: brood, een schild, een bijl …). Het kost je beurt. Vecht hij zelf al mee, dan niet ([makkers](makkers.md)).
+- **Elke move heeft een eigen level** en wordt sterker als je hem gebruikt ([progressie](progressie.md#hoe-het-werkt)).
 - **Tegenstanders vanaf gebied 4 hebben zelf moves** (`data/vijandmoves.js`): in het verhaal één of twee, een baas twee of drie, en in het vrije spel en Overleven soms een spreuk. Voor hen gelden dezelfde regels als voor jou, ook wat ze ervoor moeten dragen. Je ziet ze voor het gevecht bij "Spreuken" en tijdens het gevecht als voornemen.
 
 ## Afstandswapens

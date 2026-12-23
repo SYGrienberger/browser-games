@@ -18,5 +18,7 @@ export const ADEM = 10;
 // samen vechten (strijder.ploeg): × schade op wie een bondgenoot net raakte; tot hoeveel vakken je een
 // bondgenoot dekt of overeind helpt, wat dat kost, en met welk deel van zijn leven en uithouding hij opstaat
 export const SAMEN = { schade: 1.15, bereik: 2, help: 15, dek: 8, hp: 0.3, sta: 0.4 };
+// de makker die met je meeloopt, houdt zijn schild voor je (hulp.js): zoveel komt er nog door van de volgende klap
+export const DEKKING = 0.25;
 // een drankje: welk deel van je leven je terugkrijgt, en hoeveel beurten later het volgende kan
 export const DRANK = { deel: 0.4, afkoel: 4 };

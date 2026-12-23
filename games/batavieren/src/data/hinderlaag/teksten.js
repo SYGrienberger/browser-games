@@ -35,3 +35,9 @@ export const WRAAK = {
     ],
   },
 };
+// Wie je al eens versloeg en terugkomt (spel/vete.js): de eerste keer, de tweede keer, en daarna.
+export const VETE = [
+  ["Je kent die loop. Je kent ook die laars, van heel dichtbij.", "\"Jij leeft nog? Dan was ik niet klaar.\""],
+  ["Iemand zit op een steen op je te wachten. Hij heeft brood bij zich. Hij zit er al even.", "\"Weer jij. Ik begin me hier thuis te voelen, op jou.\""],
+  ["Hij groet je als een oude vriend. Dat is hij niet.", "\"Mijn vrouw vraagt al hoe het met je gaat. Slecht, zeg ik dan.\""],
+];

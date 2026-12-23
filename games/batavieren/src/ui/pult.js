@@ -80,7 +80,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       if (!small) continue;
       if (SNELHEID[id]) vulMet(small, opmaak(o.mag ? `${o.combo ? "COMBO " : o.straf ? "▼" : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? ""))), b.classList.toggle("doorzien", !!(o.mag && o.straf)), o.mag && o.straf && (b.title = doorzienTitel(o));
       else if (id === "schiet") { b.title = schietTitel(o); vulMet(small, `${schietKans(o)} · ${o.heeft}/${o.max}`); }
-      else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "")));
+      else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? (o.doet ? o.doet.toLowerCase() : `${o.kost}${px("bliksem", 1)}`) : (o.waarom ?? "")));
       else {
         const r = id === "drink" ? (o.mag ? `nog ${o.heeft}` : o.over ? `over ${o.over}` : o.heeft ? "nog heel" : "op") : (overigNu[id] ?? "").split(" als ")[0];   // alleen het getal: de knoppen zijn smal
         vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));

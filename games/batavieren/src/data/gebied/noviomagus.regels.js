@@ -1,6 +1,7 @@
 // Gebied 2, Noviomagus: wie je tegenkomt in de arena en wat het oplevert (zonder beeld; zie
 // noviomagus.js). Ook gebruikt door de server (worker/scheidsrechter.js).
 import { STAD } from "../verhaal.js";
+import { metMoves } from "../vijandmoves.js";
 import { vrijTegen } from "../vrijspel.js";
 import { verhaalVerwerk, vrijVerwerk, publiekBonus } from "./beloning.js";
 
@@ -26,11 +27,11 @@ export default {
   vrijOpen: (save) => v(save) >= 1,
   // de arena wordt groter naarmate je verder komt
   baan: (save, n) => (n === "vrij" ? 11 : [9, 11, 11, 13][n] ?? 11),
-  tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : STAD[n]; },
+  tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : metMoves("noviomagus", n, STAD[n]); },
   volgende: (save) => (v(save) < STAD.length ? v(save) : null),
   verwerk(save, n, uit) {
     const bonus = publiekBonus(uit);
     if (n === "vrij") return vrijVerwerk(this, save, uit.gewonnen, bonus);
-    return verhaalVerwerk(this, save, n, uit.gewonnen, { bonus });
+    return verhaalVerwerk(this, save, n, uit.gewonnen, { bonus, uit });
   },
 };

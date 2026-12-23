@@ -3,3 +3,4 @@
 .voornemen { position: absolute; z-index: 7; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font: 600 9px/1.2 var(--font-tekst); color: #2b1b17; background: #f7ecd4e8; border: 2px solid #2b1b17; border-radius: 8px; padding: 2px 7px 3px; box-shadow: 0 2px #0005; }
 .voornemen::after { content: ""; position: absolute; left: 50%; top: 100%; width: 5px; height: 5px; margin: 2px 0 0 -3px; border: 2px solid #2b1b17; border-radius: 50%; background: #f7ecd4; }
 .voornemen.dreig { background: #ffe1d8f0; border-color: #8a1e24; color: #8a1e24; }
+.kreet.lang { white-space: normal; width: max-content; max-width: 220px; }

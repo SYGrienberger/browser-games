@@ -21,7 +21,7 @@ import { doe, aanZet } from "../spel/strijd.js";
 import { kiesActie } from "../spel/ai.js";
 import { neemOver } from "../kern/handel.js";
 import { geefXp } from "../spel/level.js";
-import { telKlussen } from "../spel/prikbord.js";
+import { telGevecht } from "../spel/tellers.js";
 import { xpUit } from "../data/ervaring.js";
 import { RAIDS } from "../data/raids.js";
 import { AUW } from "./gevecht/effecten.js";
@@ -37,6 +37,7 @@ import { maakEffecten } from "./gevecht/effecten.js";
 import { maakRaid, raidZet } from "./gevecht/raid.js";
 import { volgVerloop } from "./gevecht/verloop.js";
 import { maakVerhaal } from "./gevecht/verhaal.js";
+import { maakMakkerroep } from "./gevecht/makkerroep.js";
 import { maakLessen } from "./gevecht/lessen.js";
 import { speel } from "./gevecht/animaties/index.js";
 import { maakTempo, opTempo } from "./gevecht/tempo.js";
@@ -89,8 +90,11 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   maakVerhaal(B);
   B.lessen = maakLessen(B);
 
+  maakMakkerroep(B);
+
   B.hudBij();
   await (B.G.intro ? B.G.intro(B.ctx) : B.ctx.standaardIntro());
+  B.kreetBegin?.();
   while (!B.g.klaar && B.actief()) {
     B.beurtVan = B.g.beurt; B.hudBij();
     const x = aanZet(B.g), a = await (KIEZERS[x.besturing] ?? KIEZERS.ai)(B, x);
@@ -109,7 +113,8 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   if (B.G.oefenen) return B.G.uitslag(B.ctx, gewonnen);     // de stropop: niets te verdienen
   // ervaring (data/ervaring.js), vóór de beloning: de server rekent hem in dezelfde volgorde
   B.toonXp(geefXp(save, xpUit(save, B.gebiedId, B.n, B.ctx.uit)));
-  B.toonKlussen(telKlussen(save, B.n?.modus === "raid" ? RAIDS[B.n.id]?.gebied : B.gebiedId, B.n, B.ctx.uit, Date.now()));
+  B.toonKlussen(telGevecht(save, B.n?.modus === "raid" ? RAIDS[B.n.id]?.gebied : B.gebiedId, B.n, B.ctx.uit, Date.now()));
+  B.toonMoves(B.ctx.uit.moves); B.toonExtra(B.ctx.uit.extra);
   naGevecht(save, B.gebiedId, B.n, B.ctx.uit); bewaar();      // je wonden, of doodgaan (spel/tocht.js)
   vergeetGevecht();
   const melding = scheidsrechter.klaar(B.scheids?.id, B.g.log);

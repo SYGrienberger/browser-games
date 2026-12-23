@@ -16,7 +16,7 @@ export const dagVan = (nu) => Math.floor((nu + UUR) / DAG);              // een 
 export const weekVan = (nu) => Math.floor((dagVan(nu) + 3) / 7);         // een week begint op maandag
 export const totMorgen = (nu) => (dagVan(nu) + 1) * DAG - UUR - nu;
 export const dagenTotMaandag = (nu) => 7 - ((dagVan(nu) + 3) % 7);
-export const prikbordOpen = (save) => (save.voortgang?.woud ?? 0) >= 4;   // eerst leren vechten
+export const prikbordOpen = (save) => (save.voortgang?.woud ?? 0) >= 4 || (save.ronde ?? 0) > 0;   // eerst leren vechten
 
 export const weekbaas = (nu) => WEEKBAZEN[weekVan(nu) % WEEKBAZEN.length];
 export const weekbaasGehad = (save, nu) => save.prikbord?.week === weekVan(nu);

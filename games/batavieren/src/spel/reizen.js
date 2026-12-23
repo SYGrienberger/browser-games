@@ -15,7 +15,10 @@ import { plaatsStand, afstandIn } from "../data/plaatsen.js";
 import { HINDERLAAG, overvaller } from "../data/hinderlaag.js";
 import { vechtwaarden } from "./winkel.js";
 import { Nee } from "./nee.js";
+import { kijkReiziger } from "./reiziger.js";
 import { kijkOnderweg, kiesWeg } from "./onderweg.js";
+import { veteWacht } from "./vete.js";
+import { voorRonde } from "../data/ronde.js";
 import { inKamp, worp, hpVan, MAX_DRANK } from "./tocht.js";
 
 const nee = (tekst) => { throw new Nee(tekst); };
@@ -34,7 +37,7 @@ export function valKans(save, { naar, gebied }) {
   return Math.round(kans * (t.rust ? 0.5 : 1) * 100) / 100;
 }
 // De kans dat je wegkomt uit de hinderlaag waar je nu in zit: jouw behendigheid tegen die van hem.
-export const vluchtKans = (save) => klem(Math.round((0.5 + 0.04 * (vechtwaarden(save).beh - overvaller(save).stats.beh)) * 100) / 100, 0.15, 0.9);
+export const vluchtKans = (save) => klem(Math.round((0.5 + 0.04 * (vechtwaarden(save).beh - voorRonde(save, save.tocht.gebied, { modus: "hinderlaag" }, overvaller(save)).stats.beh)) * 100) / 100, 0.15, 0.9);
 
 // Je komt aan op je doel (na de reis, een gewonnen hinderlaag of een geslaagde vlucht).
 export function kom(save, { gebied, doel }) {
@@ -63,7 +66,8 @@ export const REISHANDELINGEN = {
     const doel = { gebied: gebied ?? t.gebied, doel: gebied ? "kamp" : naar };
     t.nr++; t.rust = false;
     t.weg = null;
-    if (val) t.val = { ...doel, nr: t.nr, vast: false }; else { kom(save, doel); kijkOnderweg(save); }
+    if (val) t.val = { ...doel, nr: t.nr, vast: false, ...(veteWacht(save) ? { vete: true } : {}) }; else { kom(save, doel); kijkOnderweg(save); }
+    kijkReiziger(save);
     return { val, kans, weg: t.weg?.id ?? null };
   },
   weg(save, args) { nogVast(save); return kiesWeg(save, args); },
@@ -72,7 +76,7 @@ export const REISHANDELINGEN = {
     if (!t.val) nee("Er is niemand om voor te vluchten.");
     if (t.val.vast) nee("Je kunt geen kant meer op.");
     const kans = vluchtKans(save), gelukt = worp(save, "vlucht") < kans;
-    if (gelukt) { kom(save, t.val); t.rust = true; } else t.val.vast = true;
+    if (gelukt) { if (t.val.vete) save.vete.nr = t.nr; kom(save, t.val); t.rust = true; } else t.val.vast = true;
     return { gelukt, kans };
   },
   slaap(save) {

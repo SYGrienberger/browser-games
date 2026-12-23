@@ -8,7 +8,7 @@ import { vaardigheden } from "../../ui/hud.js";
 import { loopZet } from "../../ui/hud/keuzes.js";
 import * as S from "../../kern/geluid.js";
 
-const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", p: "drink", g: "dek", h: "help", t: "schiet" };
+const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", p: "drink", g: "dek", b: "hulp", h: "help", t: "schiet" };
 
 export function maakBesturing(B) {
   // je doelwit: wie je aanvalt of schopt (standaard de dichtstbijzijnde vijand)

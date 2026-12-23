@@ -54,6 +54,8 @@ flowchart LR
 | Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
 | Iedere verhaalvechter heeft één eigen truc, met één goed antwoord | Winnen is meer dan betere spullen: je leert iemand kennen. Hij kondigt hem aan, en na de eerste keer vertellen we wat je ertegen doet |
 | Tegenstanders kunnen zelf spreuken, en je andere moves wachten na elke move een beurt | Laat in het spel moet je blijven nadenken: geen enkele combinatie wint vanzelf |
+| Een move leer je pas als iemand hem tegen je gebruikt | Dan weet je wat hij doet, en is elke nieuwe move een gebeurtenis. Daarna wordt hij beter door hem te gebruiken, dus je bouwt iets op |
+| Een vijand die je versloeg, komt terug | Verliezen krijgt een gezicht, en de volgende keer heb je iets goed te maken |
 | Steeds dezelfde aanval raakt minder vaak | Anders is elk gevecht één knop |
 | Een drankje kost je beurt, daarna 4 beurten wachten | Het redt je één keer, maar je wint er geen gevecht mee dat je niet aankunt |
 | Je keuzes veranderen niet dát je generaal wordt, wel welk van de drie eindes je krijgt | Het verhaal blijft te maken en in te spreken, en je hoeft nooit bang te zijn dat je iets misliep |
@@ -71,11 +73,14 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 | | |
 |---|---|
 | Speelbaar | Alle tien gebieden, van Het Woud tot en met Vetera; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
-| Verhaal per gebied | Drie of vier uitdagers en een baas, met keuzes erna. Vanaf gebied 4 praat je 's avonds met een makker bij het kampvuur. Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
+| Verhaal per gebied | Drie of vier uitdagers en een baas, met keuzes erna. Vanaf gebied 4 praat je 's avonds met je makkers bij het kampvuur. Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
+| Je makkers | Zes mensen met een eigen karakter: ze stellen vragen, lopen mee, helpen in een gevecht, en hebben elk een eigen verhaal van drie missies ([makkers](makkers.md)) |
+| Moves | Zeldzaam: je leert ze van wie ze tegen je gebruikt, of koopt ze van een reiziger. Ze groeien mee als je ze gebruikt |
 | Verder op elke kaart | Vrij spel, overleven en een of twee missies, elk met een eigen icoon |
 | In elk kamp | Winkels, training, bed en drankjes, stropop, kisten, vrienden en je clan |
 | Verzamelen | 110 epische stukken in tien sets met setbonussen, en legendes die echt zeldzaam zijn, met een eigen scherm |
 | Elke dag | Het prikbord: drie klussen, en elke week een baas met een extra kist |
+| Op lange termijn | Prestaties met een titel, iemand die je onthoudt en terugkomt, en na het einde het verhaal opnieuw, zwaarder |
 | Samen | Zes raids: een baas op de kaart die je alleen met vrienden aankunt, zo vaak je wilt, met een eigen legendarisch stuk. Verder tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
 | Nog niet | Het restaurant |
 

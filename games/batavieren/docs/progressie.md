@@ -106,14 +106,16 @@ Elk gebied heeft zijn eigen school (`SCHOLEN` in `data/moves/spreuken.js`): het 
 
 ### Hoe het werkt
 
-- **Leren**: elke move heeft één plek in het spel (`BRONNEN`): een tegenstander, een missie, een raid, een aantal gewonnen vrije gevechten, een golf in Overleven, of een spreukrol die je in het kamp koopt (handeling `leer`). Elk gebied geeft er negen tot veertien. Je hoort het vóór het gevecht (bij de beloning) en erna op het eindscherm.
-- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (3) mee, en kiest altijd zelf; een nieuwe move gaat nooit vanzelf mee. Scherm Moves (`schermen/moves.js`): via Training, Uitrusting of het eindscherm. Elke school heeft een bladzijde. Wat je nog niet kent, staat er als schaduw, met wat hij doet en waar je hem leert.
+- **Leren van een tegenstander**: achttien mensen uit het verhaal, één of twee per gebied, leren je iets (`data/moves/leermeesters.js`). Je leert de move alleen als hij hem in dat gevecht **tegen je gebruikte** en jij won. Liet hij hem niet zien, dan zegt het eindscherm dat, en vecht je later nog eens tegen hem.
+- **Kopen van een reiziger**: alle andere moves. Vanaf de eerste overwinning in Noviomagus zit er steeds in één kamp een vreemde met één move te koop (`spel/reiziger.js`). Na zeven reizen is het iemand anders, ergens anders. De prijs is drie keer een vrij gevecht in je nieuwste gebied. Wie, waar en wat volgt uit je tocht: opnieuw laden helpt niet.
+- **Een eigen level**: elke move begint op level 1 en gaat tot 10, door hem te gebruiken (`STAPPEN` in `spel/moves.js`: 5 keer voor level 2, 163 keer voor level 10). Elk level geeft 3% meer kracht en 2% minder kosten. Per gevecht tellen hoogstens vier keer: een gevecht rekken helpt niet.
+- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (3) mee en kiest zelf; een nieuwe move gaat nooit vanzelf mee. Het scherm Moves (`schermen/moves.js`) toont bovenaan in één keer alles wat je kent, met het level. Daaronder staat wat er nog te leren is.
 - **Uitrusting**: elke move heeft een `eis` (`VOORWAARDEN`). Past hij niet bij wat je draagt, dan doet hij niet mee (`vechtwaarden`), maar hij blijft gekozen. Wissel je van wapen, dan komt hij terug.
 - **Uniek en in balans**: elke move doet iets wat geen andere doet. `npm run balans -- --moves` meet elke move en veertien combinaties tegen dezelfde strijder zonder moves, en `--combis` zoekt zelf de sterkste drie ([rapport, hoofdstuk 10 en 11](balans/rapport.md)).
 - **Set**: zolang je een move uit een set meeneemt, gelden de `aanpassingen` van die set.
-- **Eerlijk**: `save.moves = { geleerd, gekozen }`. Wat je geleerd hebt, volgt uit je voortgang (`verdiend` in `spel/moves.js`) en uit de rollen die je kocht, en dat staat allebei in het grootboek. De server rekent het dus zelf na, en een oude save krijgt meteen wat hij al verdiend had.
+- **Eerlijk**: `save.moves = { geleerd, gekozen, gebruikt, reiziger }` staat in het grootboek en verandert alleen door een gevecht (`telMoves`) of een handeling. Wie al moves kende voordat ze zeldzaam werden, houdt ze.
 
-Uitproberen: `?demo=2&pop&aan=torques&moves=vuurbal` (op de oefenpop), `?demo=2&kamp&moves&mv` (het scherm, alles geleerd).
+Uitproberen: `?demo=2&pop&aan=torques&moves=vuurbal` (op de oefenpop), `?demo=2&kamp&moves&mv&geoefend` (het scherm, alles geleerd, met levels), `?demo=2&kamp&reiziger=vuurbal` (een reiziger in dit kamp). Controle: `node scripts/check.js moveleren`.
 
 ## Het prikbord
 
@@ -124,3 +126,17 @@ In elk kamp, zodra het Woud uit is (`src/spel/prikbord.js`, klussen in `src/data
 - **De baas van de week** (maandag wisselt hij): de eerste overwinning op die raidbaas geeft een tweede kist van hem.
 
 De dag begint om middernacht (wintertijd). De telling staat in het grootboek; de server gebruikt zijn eigen klok.
+
+## Prestaties en titels
+
+Achttien prestaties (`data/prestaties.js`), te vinden bij het prikbord. Haal je er een op (handeling `prestatie`), dan krijg je twee keer een vrij gevecht aan geld en een titel, zoals de Ongeraakte. Je kiest zelf welke titel je draagt (handeling `titel`); anderen zien hem op de ranglijst. Zonder keuze heet je naar je daden in het verhaal. De stand volgt uit de save of uit een teller in `save.prestaties.tel` (`TELLERS`, na elk gevecht bijgewerkt).
+
+## Nieuw spel+
+
+Heb je Vetera uit, dan kun je in elk kamp bij het prikbord het verhaal opnieuw beginnen (handeling `opnieuw`, `spel/opnieuw.js`).
+
+- **Je houdt** je level, spullen, geld, moves met hun levels, prestaties en aandenkens. **Opnieuw** gaan het verhaal, je keuzes, de missies, je vete en de band met je makkers.
+- **Zwaarder**: iedereen in het verhaal, vrij spel, missies en hinderlagen is zo sterk als in Vetera (`voorRonde` in `data/ronde.js`), en elke ronde daarna nog sterker (`ERBIJ`). Raids, tweegevechten, Overleven en clanoorlogen veranderen niet.
+- **Meer loon**: geld alsof je in Vetera vecht, en van elke gebiedsbaas ook een kist van Vetera.
+
+Uitproberen: `?demo&ver=vetera:4&kamp=vetera&roem` en `&ronde=1`. Controle: `node scripts/check.js ronde`.

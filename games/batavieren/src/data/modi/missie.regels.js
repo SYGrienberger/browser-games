@@ -2,7 +2,7 @@
 import { MISSIES, lees } from "../missies.js";
 import { heeftVlag, zetVlag } from "../../spel/vlaggen.js";
 import { geef } from "../../spel/inventaris.js";
-import { metBeloning } from "../../spel/moves.js";
+import { metClan } from "../../spel/clan.js";
 import { verdienKist } from "../../spel/buit.js";
 
 export const missieVlag = (id) => `missie:${id}`;
@@ -25,7 +25,7 @@ export function missieRegels(G, { id }) {
     baan: () => M.baan ?? 11,
     mag: (save) => M.gebied === G.id && M.open(save),
     // gewonnen: de eerste keer de beloning en een vlag; daarna alleen de overwinning
-    verwerk: (save, uit) => metBeloning(save, () => {
+    verwerk: (save, uit) => metClan(save, () => {
       if (!uit.gewonnen) { save.verlies++; return { eerste: false }; }
       const eerste = !missieGedaan(save, id), B = M.beloning ?? {};
       let item = null, kist = null;

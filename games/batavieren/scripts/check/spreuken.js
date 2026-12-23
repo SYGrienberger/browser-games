@@ -1,14 +1,12 @@
 // De honderd spreuken (spel/vaardigheden/spreuken/): genoeg, elk recept klopt, en geen twee doen of tonen hetzelfde.
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
-import { MOVESETS, SCHOLEN, BRONNEN } from "../../src/spel/moves.js";
+import { MOVESETS, SCHOLEN } from "../../src/spel/moves.js";
 import { VOORWAARDEN } from "../../src/spel/kenmerken.js";
 import { EFFECT, MITS } from "../../src/spel/vaardigheden/spreuken/effecten.js";
 import { KRACHT } from "../../src/spel/vaardigheden/spreuken/kracht.js";
 import { SOORTEN, ZONES, maakStrijder } from "../../src/spel/regels.js";
 import { maakGevecht, doe } from "../../src/spel/strijd.js";
 import { REGELS } from "../../src/data/gevechten.js";
-import { MISSIES } from "../../src/data/missies.js";
-import { RAIDS } from "../../src/data/raids.js";
 import { ICON, PAL } from "../../src/ui/pixel.js";
 import { faal } from "./hulp.js";
 import fs from "node:fs";
@@ -35,9 +33,7 @@ for (const id of recepten) {
   for (const e of [...(R.eerst ?? []), ...(R.na ?? []), ...(R.zelf ?? [])]) wil(EFFECT[e.split(":")[0]], `${id}: effect ${e} bestaat niet`);
   wil(KRACHT[id] > 0, `${id} is niet afgesteld: node scripts/balans/stel.js ${id}`);
   const rijen = ICON[id] ?? []; wil(rijen.length && rijen.every((r) => r.length === rijen[0].length && [...r].every((c) => c === "." || PAL[c])), `${id}: het icoon klopt niet`);
-  const B = BRONNEN[id]; wil(!B.raid || RAIDS[B.raid]?.gebied === B.gebied, `${id}: raid ${B.raid} is niet in ${B.gebied}`);
-  wil(!B.missie || B.waar.includes(MISSIES[B.missie]?.naam), `${id}: de naam van missie ${B.missie} klopt niet (${B.waar})`);
-  wil(!/undefined|NaN/.test(B.waar + VAARDIGHEDEN[id].uitleg), `${id}: er mist iets in de tekst (${B.waar} · ${VAARDIGHEDEN[id].uitleg})`);
+  wil(!/undefined|NaN/.test(VAARDIGHEDEN[id].uitleg), `${id}: er mist iets in de tekst (${VAARDIGHEDEN[id].uitleg})`);
 }
 for (const id of Object.keys(KRACHT)) wil(recepten.includes(id), `kracht.js: ${id} bestaat niet meer`);
 

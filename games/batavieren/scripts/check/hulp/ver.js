@@ -11,9 +11,10 @@ import { TRAPPEN } from "../../../src/data/items/gebied/trappen.js";
 import { leer } from "../../../src/spel/moves.js";
 import { train, faal } from "../hulp.js";
 
-// De moves van een gewone speler: uit het verhaal van gebied 2 en 3, en ze passen bij een zwaard en een schild. Wat de sterkste
+// De moves van een gewone speler: twee uit het verhaal van gebied 3 en een van een reiziger, passend bij een zwaard en een schild,
+// en zo vaak gebruikt als je tot daar vecht (GEBRUIK per gebied). Wat de sterkste
 // combinaties doen, meet hoofdstuk 11 van de balans (scripts/balans/combis.js).
-export const GEWOON = ["bloedhaal", "schildstoot", "gloeiendblad"];
+export const GEWOON = ["bloedhaal", "stormram", "gloeiendblad"], GEBRUIK = 14;
 
 const EIS = { 3: 5, ...Object.fromEntries(Object.entries(TRAPPEN).map(([t, x]) => [t, x.eis])) };
 export function strijderVer(nr, level, trap) {
@@ -27,6 +28,7 @@ export function strijderVer(nr, level, trap) {
   Object.assign(s.tocht, { gebied: Object.values(REGELS).find((G) => G.nr === nr).id, plek: "kamp", wond: 0 });
   for (const id of GEWOON) leer(s, id);
   s.moves.gekozen = [...GEWOON];
+  for (const id of GEWOON) s.moves.gebruikt[id] = GEBRUIK * (nr - 3);
   return s;
 }
 export const aangekomen = (nr) => strijderVer(nr, 10 * nr - 7, nr - 1);

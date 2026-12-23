@@ -11,6 +11,7 @@ import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
 import { terreinBij, TERREINEN } from "../data/terrein.js";
 import { buffTekst } from "../data/calvus.js";
+import { voorRondePloeg } from "../data/ronde.js";
 import { beloningVan } from "../data/beloningen.js";
 import { gaVerder, alVerteld, verteld, HINDER } from "../kern/tocht.js";
 import { toonLes, metToets } from "../kern/les.js";
@@ -28,7 +29,7 @@ import * as S from "../kern/geluid.js";
 registreer("ontmoeting", async (gebiedId, n) => {
   const actief = hier(), val = n?.modus === "hinderlaag";
   if (save.tocht.val && !val) return ga("ontmoeting", save.tocht.gebied, HINDER);
-  const G = modusVan(GEBIED[gebiedId], n), ploeg = G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] }, T = ploeg.vijanden[0], naam = n?.modus === "raid" ? G.R.naam : ploeg.vijanden.length > 2 ? `${T.naam} en ${ploeg.vijanden.length - 1} man` : ploeg.vijanden.map((v) => v.naam).join(" en ");
+  const G = modusVan(GEBIED[gebiedId], n), ploeg = voorRondePloeg(save, gebiedId, n, G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] }), T = ploeg.vijanden[0], naam = n?.modus === "raid" ? G.R.naam : ploeg.vijanden.length > 2 ? `${T.naam} en ${ploeg.vijanden.length - 1} man` : ploeg.vijanden.map((v) => v.naam).join(" en ");
   const { wrap, stage, scherm, ui } = podium(G.bg(n, save));
   S.sfeer(G.sfeer);
   // liggend staat rechts het paneel: dan staan ze samen links

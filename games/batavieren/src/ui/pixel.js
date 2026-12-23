@@ -7,6 +7,7 @@
 
 import { MISSIE_ICON } from "./pixel/missies.js";
 import { TERREIN_ICON } from "./pixel/terrein.js";
+import { AANDENKEN_ICON } from "./pixel/aandenkens.js";
 import { MOVE_ICON } from "./pixel/moves.js";
 
 export const PAL = {
@@ -82,7 +83,7 @@ export const ICON = {
   // ---- de meter Germaan ↔ Romein (onderdelen/volksmeter)
   wolf: ["K.......K", "KmK...KmK", "KmmKKKmmK", "KmmmmmmmK", "KmYmmmYmK", "KmmmMmmmK", ".KmMMMmK.", "..KMKMK..", "...KKK..."],
   adelaar: ["KKK.KKK.KKK", "KGGKGGYKGGK", "KGGGKGKGGGK", "KGOGGGGGOGK", ".KGOGGGOGK.", "..KKGGGKK..", "...KGOGK...", "..KOKGKOK..", "..KK.K.KK.."],
-  ...MISSIE_ICON, ...TERREIN_ICON, ...MOVE_ICON,
+  ...MISSIE_ICON, ...TERREIN_ICON, ...AANDENKEN_ICON, ...MOVE_ICON,
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

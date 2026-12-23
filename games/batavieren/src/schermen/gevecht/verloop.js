@@ -1,5 +1,6 @@
 // Wat er precies gebeurde, in woorden, voor het verloop linksonder (ui/hud/verloop.js).
 import { TRUCS } from "../../spel/vaardigheden/trucs.js";
+import { HULP } from "../../spel/strijd/hulp.js";
 import { esc } from "../../kern/dom.js";
 import { maakVerloop } from "../../ui/hud/verloop.js";
 
@@ -30,6 +31,7 @@ export function volgVerloop(B) {
       case "verdedig": return `${A} verdedigt`;
       case "rust": return `${A} rust: +${e.erbij} uithouding`;
       case "drink": return `${A} drinkt: +${e.hp} leven`;
+      case "hulp": return `<b>${esc(e.naam)}</b>: ${esc(HULP[e.id].naam.toLowerCase())}${e.schade ? ` · ${C} <b>-${e.schade}</b>` : ""}`;
       case "offer": return `${A} geeft <b>${e.schade}</b> leven`;
       case "dek": return `${A} dekt ${C}`;
       case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;

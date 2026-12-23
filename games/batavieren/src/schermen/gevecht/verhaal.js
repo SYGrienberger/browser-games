@@ -5,6 +5,9 @@ import { figuur, naarPose, loop_ } from "../../kern/podium.js";
 import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips } from "../../ui/onderdelen.js";
 import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
+import { levelTekst } from "../../spel/moves.js";
+import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
+import { rondeVan } from "../../data/ronde.js";
 import { meter, bijnaam } from "../../spel/keuzes.js";
 import * as S from "../../kern/geluid.js";
 
@@ -69,5 +72,9 @@ export function maakVerhaal(B) {
   function toonKlussen(k) {
     if (k) B.klusregels = [chip(`Prikbord: ${k.klaar.length > 1 ? `${k.klaar.length} klussen` : "klus"} af! +${k.goud}`, "goud", k.klaar.join(" · ")), ...(k.vol ? [chip(`Alles af vandaag: +${k.kisten.length} ${k.kisten.length > 1 ? "kisten" : "kist"}`, "groen")] : [])];
   }
-  Object.assign(B, { ctx, toonXp, toonKlussen });
+  // een move die een level hoger is (spel/moves.js)
+  function toonMoves(m) { if (m?.hoger.length) B.klusregels = [...(B.klusregels ?? []), ...m.hoger.map(({ id, level }) => chip(`${VAARDIGHEDEN[id].naam}: level ${level}`, "groen", levelTekst(level)))]; }
+  // een latere ronde geeft meer (data/ronde.js)
+  function toonExtra(x) { if (x) B.klusregels = [...(B.klusregels ?? []), chip(`Ronde ${rondeVan(save) + 1}: +${x.goud}${x.kist ? " en een kist uit Vetera" : ""}`, "goud")]; }
+  Object.assign(B, { ctx, toonXp, toonKlussen, toonMoves, toonExtra });
 }

@@ -10,7 +10,7 @@
 // Elke actie, ook die van de computer, komt in de log. De spelers krijgen de log en spelen hem
 // in dezelfde volgorde na: zo ziet iedereen precies hetzelfde gevecht.
 import { TAFELS as RAIDS } from "../data/raids.js";
-import { deelVan } from "../data/gevechten.js";
+import { deelVan, daden } from "../data/gevechten.js";
 import { raidOpzet, SPELER_IDS, DUEL_IDS } from "../data/modi/raid.regels.js";
 import { doe, aanZet } from "./strijd.js";
 import { kiesActie } from "./ai.js";
@@ -129,7 +129,7 @@ export function tijdOm(T, g, nu = Date.now()) {
 // Hoe het afliep voor speler pid (zijn team won of niet).
 export function uitkomstVoor(T, g, pid) {
   const team = T.opzet.strijders.find((x) => x.id === T.ids[pid])?.team, winnaar = T.uitkomst?.winnaar;
-  return { klaar: !!winnaar, gewonnen: !!winnaar && team === winnaar, deel: deelVan(g, team), opgegeven: T.uitkomst?.opgever === pid };
+  return { klaar: !!winnaar, gewonnen: !!winnaar && team === winnaar, deel: deelVan(g, team), opgegeven: T.uitkomst?.opgever === pid, ...daden(g, g.s[T.ids[pid]]) };
 }
 
 // Hoe speler pid in dit gevecht speelde (voor zijn ghost: speelstijl.js). null: hij liep weg, de computer speelde.

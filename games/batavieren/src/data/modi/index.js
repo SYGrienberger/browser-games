@@ -24,8 +24,9 @@ import { raid } from "./raid.js";
 import { hinderlaag } from "./hinderlaag.js";
 import { oorlog } from "./oorlog.js";
 import { stropop } from "./stropop.js";
+import { makker } from "./makker.js";
 
-export const MODI = { missie, overleven, raid, oorlog, hinderlaag, stropop };
+export const MODI = { missie, overleven, raid, oorlog, hinderlaag, stropop, makker };
 
 // Het gevecht n in gebied G: het gebied zelf, of een modus eroverheen.
 export function modusVan(G, n) {

@@ -2,12 +2,15 @@
 // Eén vorm voor de ranglijst en voor vrienden. Alles gaat eerst door de zeef.
 import { levelNu } from "../src/spel/level.js";
 import { REGELS } from "../src/data/gevechten.js";
+import { PRESTATIES } from "../src/data/prestaties.js";
 import { metGrootboek } from "../src/spel/grootboek.js";
 import { vechtwaarden } from "../src/spel/winkel.js";
 import { spelerBron } from "../src/data/modi/raid.regels.js";
 import { ranglijst, sociaal } from "./gemeen.js";
 import { tekst, schoneNaam } from "./filter.js";
 
+// wie aan een nieuwe ronde begon (data/ronde.js), had het hele verhaal al uit
+const UITGESPEELD = Object.fromEntries(Object.values(REGELS).map((G) => [G.id, G.verhaal.length]));
 const STAD_KLAAR = REGELS.noviomagus.verhaal.length;               // de kampioen van de arena verslagen
 
 // alleen in een veilige vorm (de save komt van de speler)
@@ -35,7 +38,7 @@ function verfVan(data) {
 export function kaartVan(data, boek = null) {
   const ch = data?.ch; if (!ch || typeof ch !== "object") return null;
   const naam = schoneNaam(ch.naam); if (!naam) return null;
-  if (boek) data = { ...data, winst: boek.winst, verlies: boek.verlies, voortgang: boek.voortgang };
+  if (boek) data = { ...data, winst: boek.winst, verlies: boek.verlies, voortgang: boek.ronde > 0 ? UITGESPEELD : boek.voortgang };
   return {
     naam, winst: getal(data.winst), verlies: getal(data.verlies), klaar: getal(data.voortgang?.noviomagus, 99) >= STAD_KLAAR,
     info: {
@@ -45,6 +48,7 @@ export function kaartVan(data, boek = null) {
       verf: plat(verfVan(data), (v) => kleur(v) ?? (typeof v === "string" && /^[a-z]{1,12}$/.test(v) ? v : undefined)),
       voortgang: plat(data.voortgang, (v) => getal(v, 99)),
       duel: { w: getal(boek?.duel?.w ?? 0), v: getal(boek?.duel?.v ?? 0) },
+      titel: PRESTATIES[boek?.prestaties?.titel] ? boek.prestaties.titel : null, ronde: getal(boek?.ronde ?? 0, 99),
       lv: levelNu(boek ?? data),      // (oude rijen hebben level: het totaal van de skills van toen)
     },
   };

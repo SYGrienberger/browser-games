@@ -11,6 +11,9 @@ import { LEGER, AANKOMST_LEGER, GESTOLEN, DIEF, ODO, EED } from "../src/data/ver
 import { verhaalRegels, VERTELLER } from "../src/data/verhaal/regels.js";
 import { VERHALEN } from "../src/data/verhaal/alle.js";
 import { vuurRegels } from "../src/data/kampvuur.js";
+import { gesprekRegels } from "../src/data/gesprekken.js";
+import { lijnRegels } from "../src/data/verhaallijnen.js";
+import { kreetRegels } from "../src/data/kreten.js";
 import { KEUZES } from "../src/data/keuzes.js";
 import { VERKOPERS } from "../src/data/winkels.js";
 
@@ -26,7 +29,7 @@ export function alleRegels() {
   bij([PROLOOG, BOS, BAAS, AANKOMST, PUBLIEKSMAN, STADEINDE, AANKOMST_LEGER, GESTOLEN, DIEF, { ...ODO, mens: null }, EED].flatMap(alle).map(zegt(null)));
   for (const T of [...WOUD, ...STAD, ...LEGER]) if (T) bij([...(T.intro ?? []), ...(T.na ?? [])].map(zegt(T.stem)));
   for (const V of Object.values(VERHALEN)) bij(verhaalRegels(V));
-  bij(vuurRegels());
+  bij(vuurRegels()); bij(gesprekRegels()); bij(lijnRegels()); bij(kreetRegels());
   for (const K of Object.values(KEUZES)) bij(Object.values(K.opties).flatMap((o) => alle(o.na)).map(zegt(K.stem ?? null)));
   for (const V of Object.values(VERKOPERS)) bij(["welkom", "niks", "gekocht", "duur", "dag"].flatMap((k) => V[k]).map((tekst) => ({ stem: V.stem, tekst })));
   return uit;

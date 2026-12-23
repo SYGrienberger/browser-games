@@ -2,6 +2,7 @@
 // verhaal in beeld). Ook gebruikt door de server (worker/scheidsrechter.js).
 import { WOUD, bosman } from "../verhaal.js";
 import { lookUitrusting } from "../../spel/winkel.js";
+import { metMoves } from "../vijandmoves.js";
 import { vrijTegen } from "../vrijspel.js";
 import { verhaalVerwerk, vrijVerwerk } from "./beloning.js";
 
@@ -30,7 +31,7 @@ export default {
   baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   tegen(save, n) {
     if (n === "vrij") return vrijTegen(save, this);
-    return n === 0 ? { ...bosman(save, (aan) => lookUitrusting(save, aan)), naakt: true, vakken: { a: 2, b: 6 }, speler: PROLOOG_SPELER } : WOUD[n];
+    return n === 0 ? { ...bosman(save, (aan) => lookUitrusting(save, aan)), naakt: true, vakken: { a: 2, b: 6 }, speler: PROLOOG_SPELER } : metMoves("woud", n, WOUD[n]);
   },
   volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
   // de proloog (n = 0): gewonnen = je kleren terug en het verhaal begint echt
@@ -42,6 +43,6 @@ export default {
       save.goud += T.beloning; save.verhaal = "klaar"; save.voortgang.woud = Math.max(v(save), 1);
       return { buit: T.beloning, eerste: true };
     }
-    return verhaalVerwerk(this, save, n, uit.gewonnen, {});
+    return verhaalVerwerk(this, save, n, uit.gewonnen, { uit });
   },
 };

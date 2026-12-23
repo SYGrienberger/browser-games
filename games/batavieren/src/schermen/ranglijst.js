@@ -6,6 +6,7 @@ import { registreer, ga, hier } from "../kern/schermen.js";
 import { save, wolk, haalRanglijst, DEMO } from "../kern/opslag.js";
 import { daagUit } from "../kern/oproepen.js";
 import { wordVriend, haalVrienden, band } from "../kern/vrienden.js";
+import { PRESTATIES } from "../data/prestaties.js";
 import { GEBIEDEN, ranglijstOpen } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 import { podium } from "../kern/podium.js";
@@ -46,7 +47,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
     gekozen = s?.pid ?? null;
     const mijn = !!s && s.pid === data?.ik?.pid, kan = !!s && !mijn && !DEMO && !!wolk.code();
     const duel = s?.duel && s.duel.w + s.duel.v ? ` · ⚔ ${s.duel.w}–${s.duel.v}` : "";
-    bord.toon(s, { mijn, regels: s ? [`#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren`, `level ${s.lv}${duel}`] : [], knoppen: [
+    bord.toon(s, { mijn, regels: s ? [`#${s.plek} · ${s.winst} verslagen · ${s.verlies} verloren`, `level ${s.lv}${s.ronde ? ` · ronde ${s.ronde + 1}` : ""}${duel}`] : [], knoppen: [
       // uitdagen: wie nu online is (en jij mag zelf ook op de ranglijst)
       kan && s.online && ranglijstOpen(save) && ["Uitdagen", () => daagUit(s.pid), { hoofd: true, icoon: "zwaard", titel: `Daag ${s.naam} uit voor een tweegevecht`, toets: "u" }],
       kan && !band(s.pid) && ["Word vrienden", () => wordVriend({ pid: s.pid }), { icoon: "vrienden", titel: `Vraag of ${s.naam} vrienden wil worden`, toets: "v" }],
@@ -56,7 +57,7 @@ registreer("ranglijst", (terug = save?.ch ? "kamp" : "titel") => {
 
   const rij = (s) => {
     const mijn = s.pid === data?.ik?.pid;
-    return spelerRij(s, { nu: data.nu, mijn, aan: gekozen === s.pid, tekst: `${s.plek}. ${s.naam}${mijn ? " (jij)" : ""}`, sub: `level ${s.lv} · ${s.winst} verslagen · ${gebiedVan(s)}`, onclick: () => kies(s) });
+    return spelerRij(s, { nu: data.nu, mijn, aan: gekozen === s.pid, tekst: `${s.plek}. ${s.naam}${mijn ? " (jij)" : ""}`, sub: `${PRESTATIES[s.titel] ? `${PRESTATIES[s.titel].titel} · ` : ""}level ${s.lv} · ${s.winst} verslagen · ${gebiedVan(s)}`, onclick: () => kies(s) });
   };
 
   function teken() {

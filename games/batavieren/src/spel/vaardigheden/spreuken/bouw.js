@@ -11,7 +11,6 @@
 //   mits       [voorwaarde, factor]   zoveel keer de schade als het klopt (MITS)
 //   kost, af   uithouding (20) en afkoelen (4)
 //   beeld      "vorm kleuren gebaar" (schermen/gevecht/animaties/move/vormen.js)
-//   leer       waar je hem leert: { n } { missie } { vrij } { raid } of { rol: prijs } (data/moves.js)
 //
 // Hoe hard hij is, staat niet in het recept maar in kracht.js: dat meet scripts/balans/stel.js, zodat elke spreuk
 // evenveel scheelt. Twee spreuken met dezelfde werking mag niet (scripts/check/spreuken.js).

@@ -11,7 +11,7 @@
 // vijand (standaard de dichtstbijzijnde). Een tekst ("snel") mag ook. doe() geeft een lijst
 // gebeurtenissen terug voor animaties en tekst, elk met wie (id) en waar nodig doel:
 //   herstel { wie, hp, sta }   lopen { van, naar, ren }   schop { raak, schade, van, naar, muur }   aanval { soort, raak, graad, schade,
-//   zone, stuk, crit, geblokt, deuk } (graad: mis, schampt, raak of voltreffer; raak is waar bij alles behalve mis)   pantserweg { plek, id, naam }   verdoofd   suf   verdedig
+//   zone, stuk, crit, geblokt, deuk, geholpen? } (geholpen: je makker hield zijn schild ervoor; graad: mis, schampt, raak of voltreffer; raak is waar bij alles behalve mis)   pantserweg { plek, id, naam }   verdoofd   suf   verdedig
 //   uitdagen   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
 //   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
@@ -19,6 +19,7 @@
 //   vergiftigd { soort } en gif { soort, schade } (gif of brand: elke beurt leven kwijt)   los { wie, doel } (een maat bevrijdt je)
 //   zwak (in de armen geraakt)   mank (in de benen geraakt)
 //   truc { id, uit: laadt | raak | doorzien, tekst } (de truc van een verhaalvechter: strijd/truc.js)
+//   hulp { wie, id, naam, doel? } (de makker die met je meeloopt helpt: strijd/hulp.js; daarna wat hij doet)
 //   help { wie, doel, hp, van, naar } (een bondgenoot staat weer op)   dek { wie, doel }
 //   aanval met schot { over, vakken } is een schot met je afstandswapen (over: munitie die je nog hebt)
 //   terrein { soort, wie?, … } (wat het veld zelf doet: strijd/terreinwerk.js)

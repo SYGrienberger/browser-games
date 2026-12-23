@@ -14,6 +14,7 @@ import { RAIDS } from "./raids.js";
 import { HINDERLAAG } from "./hinderlaag.js";
 import { missieGedaan } from "./modi/missie.regels.js";
 import { golfVan } from "./modi/overleven.regels.js";
+import { inRonde, rondeVan } from "./ronde.js";
 import { clanXp } from "../spel/clan.js";
 import { heeftVlag } from "../spel/vlaggen.js";
 import { raidVlag } from "./modi/raid.regels.js";
@@ -32,7 +33,7 @@ export const gevechtenVoor = (L, nr) => Math.max(MIN_GEVECHTEN, PER_GRENS * KROM
 const missie = (save, id) => (missieGedaan(save, id) ? 1.5 : 2.5);
 const overleven = (save) => Math.min(1.5, 0.75 + 0.08 * golfVan(save));    // latere golven zijn zwaarder
 const raid = (save, id) => (heeftVlag(save, raidVlag(id)) ? 2 : 3);
-const DUEL_WAARDE = 0.75, OORLOG_WAARDE = 2;
+const DUEL_WAARDE = 0.75, OORLOG_WAARDE = 2, MAKKER_WAARDE = 2.5;
 
 // Roep dit aan vóór verwerk(): of het de eerste keer is, ziet hij aan de save.
 // n: zoals in gevechten.js (een getal, "vrij" of { modus, id }); uit: van uitkomstVan().
@@ -41,9 +42,9 @@ export function xpUit(save, gebiedId, n, uit) {
   const L = levelNu(save), deel = Math.max(0, Math.min(1, uit.deel ?? 0)), duel = n?.modus === "raid" && n.id === "duel", oorlog = n?.modus === "oorlog";
   // een tweegevecht of een clanoorlog hoort bij het verste gebied waar je bent
   const nr = duel || oorlog ? versteGebied(save).nr : REGELS[n?.modus === "raid" ? RAIDS[n.id].gebied : gebiedId].nr;
-  const gewoon = nodig(L) / gevechtenVoor(L, nr);
+  const gewoon = nodig(L) / gevechtenVoor(L, inRonde(save, n) || ((duel || oorlog) && rondeVan(save)) ? REGELS.vetera.nr : nr);
   if (uit.gewonnen && Number.isInteger(n) && n === REGELS[gebiedId].stand(save)) return Math.max(Math.round(gewoon), xpOp(stand(save) + PER_VERHAAL) - (save.ervaring ?? 0));
-  const waarde = duel ? DUEL_WAARDE : oorlog ? OORLOG_WAARDE : n?.modus === "missie" ? missie(save, n.id) : n?.modus === "overleven" ? overleven(save) : n?.modus === "raid" ? raid(save, n.id) : n?.modus === "hinderlaag" ? HINDERLAAG.xp : 1;
+  const waarde = duel ? DUEL_WAARDE : oorlog ? OORLOG_WAARDE : n?.modus === "missie" ? missie(save, n.id) : n?.modus === "makker" ? MAKKER_WAARDE : n?.modus === "overleven" ? overleven(save) : n?.modus === "raid" ? raid(save, n.id) : n?.modus === "hinderlaag" ? (save.tocht.val?.vete ? HINDERLAAG.vete.xp : HINDERLAAG.xp) : 1;
   // geeft de ander snel op in een tweegevecht, dan leer je er ook minder van
   return Math.round(gewoon * waarde * (!uit.gewonnen ? TROOST * deel : duel ? deel : 1) * (duel ? 1 : clanXp(save)));
 }

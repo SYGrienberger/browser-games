@@ -19,8 +19,8 @@ Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als
 | Schermen nalopen (een paar minuten) | `npm run ui` |
 | Balans doorrekenen | `npm run balans` |
 
-**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart[=gebied]` (wereld), `&gebied[=id]`, `&tegen=2` (ontmoeting; ook `vrij`, `overleven`, `rovers`), `&hinderlaag`, `&pop=lorica` (stropop), `&wond=30`, `&bed`, `&gevallen`, `&les` (de tips van de tutorial aan), `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen), `&clan[=chat]` (ook `oorlog`), `&vergeten` (gemiste keuzes). Alles: `src/demo.js`.
-Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lang`, `&kist`, `&moves=vuurbal,speerdans` (leeg: alle geleerd), `&aan=torques`, `&mv` (het scherm Moves), `&kamp=noviomagus&aankomst`.
+**Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart[=gebied]` (wereld), `&gebied[=id]`, `&tegen=2` (ontmoeting; ook `vrij`, `overleven`, `rovers`), `&hinderlaag`, `&pop=lorica` (stropop), `&wond=30`, `&bed`, `&gevallen`, `&les` (de tips van de tutorial aan), `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen), `&clan[=chat]` (ook `oorlog`), `&vergeten` (gemiste keuzes), `&band=9`, `&mee`, `&makker=titus:0`, `&vete`, `&roem`, `&ronde`. Alles: `src/demo.js`.
+Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lang`, `&kist`, `&moves=vuurbal,speerdans` (leeg: alle geleerd), `&aan=torques`, `&mv` (het scherm Moves), `&reiziger=vuurbal`, `&geoefend`, `&kamp=noviomagus&aankomst`.
 
 ## Documentatie
 
@@ -32,7 +32,8 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 | [Architectuur](docs/architectuur.md) | Mappen en modules, router, opslag, spel/ zonder graphics |
 | [Gevecht](docs/gevecht.md) | De motor, acties, wapens en pantser, graden, het publiek |
 | [Uitrusting](docs/uitrusting.md) | Winkels, items, materiaal per gebied, inventaris en exemplaren, betoveringen, buit |
-| [Progressie](docs/progressie.md) | Level en xp, punten, Soulpoints en respec, kenmerken en aanpassingen, moves |
+| [Progressie](docs/progressie.md) | Level en xp, punten, Soulpoints en respec, kenmerken en aanpassingen, moves, prestaties en nieuw spel+ |
+| [Makkers](docs/makkers.md) | De band met je makkers, gesprekken, hun missies, hulp in een gevecht, spelletjes |
 | [Wereld](docs/wereld.md) | Gebieden, kampen, verhaal, keuzes en de meter, vrij spel, spelmodi |
 | [Verhaal](VERHAAL.md) | Verhaalontwerp: tien gebieden, personages, keuzes en raids |
 | [UI](docs/ui.md) | Vaste indeling, telefoon staand/liggend, groot scherm, sneltoetsen |
