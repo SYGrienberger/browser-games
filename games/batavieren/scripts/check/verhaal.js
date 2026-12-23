@@ -15,6 +15,9 @@ import { stand } from "../stemmen.js";
 import { VERHALEN } from "../../src/data/verhaal/alle.js";
 import { verhaalRegels } from "../../src/data/verhaal/regels.js";
 import { alleTegen } from "../../src/data/gebied/sjabloon.regels.js";
+import { EINDES, eindeVan } from "../../src/data/verhaal/eindes.js";
+import { wraakVan } from "../../src/data/hinderlaag.js";
+import { WRAAK } from "../../src/data/hinderlaag/teksten.js";
 
 // elk gebied in data/gebieden.js heeft een plek op de kaart, en elke plek is bereikbaar vanaf het woud
 const ids = Object.keys(REGELS), later = LATER.map((g) => g.id);
@@ -86,4 +89,25 @@ for (const [id, V] of Object.entries(VERHALEN)) {
   const { aangevuld, grootboekVan, metGrootboek } = await import("../../src/spel/grootboek.js");
   const boek = grootboekVan(s); if (metGrootboek({ ch: {}, keuzes: {} }, boek).keuzes.lucius !== "laten") faal("de server bewaart de keuzes niet");
   delete boek.keuzes; aangevuld(boek, s); if (Object.keys(boek.keuzes).length) faal("keuzes uit een save komen ongezien in het grootboek");
+}
+// de drie eindes: elk is te halen met keuzes uit het verhaal, geeft één keer een legendarisch stuk, en de hinderlagen
+// van wie boos op je is, horen bij dezelfde kant
+{
+  const einde = Object.keys(KEUZES).filter((id) => id !== "dief" && id !== "titus"), V = REGELS.vetera, laatste = V.verhaal.length - 1, stukken = new Set();
+  for (const [kant, wens] of [["germaan", -1], ["romein", 1], ["midden", 0]]) {
+    const save = vulAan({ v: 5, ch: { naam: "Test" }, verhaal: "klaar", voortgang: { vetera: laatste }, keuzes: {} });
+    for (const id of einde) {
+      const O = KEUZES[id].opties, w = wens || -Math.sign(meter(save)) || 1;
+      save.keuzes[id] = Object.keys(O).sort((a, b) => w * ((O[b].schuif ?? 0) - (O[a].schuif ?? 0)))[0];
+    }
+    if (eindeVan(save) !== kant) faal(`einde ${kant} is niet te halen (meter ${meter(save)})`);
+    const E = EINDES[kant], r = V.verwerk(save, laatste, { gewonnen: true }), nog = V.verwerk(save, laatste, { gewonnen: true });
+    if (r.einde?.basis !== E.item.basis || r.einde.zeldzaam !== "legendarisch") faal(`einde ${kant} geeft zijn legendarische stuk niet`);
+    if (nog.einde) faal(`einde ${kant} geeft zijn stuk twee keer`);
+    if (!E.titel || !E.sub || !E.scene.some((s) => s.toneel)) faal(`einde ${kant} mist een titel of een eigen plek`);
+    stukken.add(E.item.basis);
+    const W = [3, 6, 9].map((nr) => wraakVan(save, nr)), gewoon = wraakVan(save, 4);
+    if (gewoon || W.some((w) => w !== (wens ? WRAAK[kant] : null))) faal(`de hinderlagen passen niet bij de kant ${kant}`);
+  }
+  if (stukken.size !== 3) faal("twee eindes geven hetzelfde stuk");
 }

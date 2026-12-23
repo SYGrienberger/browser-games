@@ -2,7 +2,7 @@
 import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
 import { figuur, naarPose, loop_ } from "../../kern/podium.js";
-import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip } from "../../ui/onderdelen.js";
+import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips } from "../../ui/onderdelen.js";
 import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
 import { meter, bijnaam } from "../../spel/keuzes.js";
@@ -52,10 +52,10 @@ export function maakVerhaal(B) {
       let nr = 0;
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
       const kn = knoppen.filter(Boolean), balk = () => (this.schoof ? volksmeter({ ...this.schoof, naam: `${bijnaam(save)} · ${this.schoof.wat}` }) : null);
-      uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: [balk(), B.xpBalkje], vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
+      uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: [balk(), B.xpBalkje, B.klusregels ? chips(...B.klusregels) : null], vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
       B.H.uitslag(kn, balk());
       if (B.xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
-      B.xpBalkje = null;
+      B.xpBalkje = null; B.klusregels = null;
     },
   };
   // de ervaring die je kreeg en de balk naar je volgende level (een level erbij: goud, met een punt).
@@ -65,5 +65,9 @@ export function maakVerhaal(B) {
     if (!xp) return;
     B.xpBalkje = ervaringregel({ xp, level: naar, erbij: naar - van }, levelBalk(save));
   }
-  Object.assign(B, { ctx, toonXp });
+  // een klus van het prikbord af (spel/prikbord.js): onder je ervaring
+  function toonKlussen(k) {
+    if (k) B.klusregels = [chip(`Prikbord: ${k.klaar.length > 1 ? `${k.klaar.length} klussen` : "klus"} af! +${k.goud}`, "goud", k.klaar.join(" · ")), ...(k.vol ? [chip(`Alles af vandaag: +${k.kisten.length} ${k.kisten.length > 1 ? "kisten" : "kist"}`, "groen")] : [])];
+  }
+  Object.assign(B, { ctx, toonXp, toonKlussen });
 }

@@ -3,9 +3,9 @@ import { icoon } from "../../pixel.js";
 import { drukknop } from "../knop/knop.js";
 
 // Een vierkant vakje met een ding erin (de tas, wat je draagt). beeld: een canvas of icoon; hoek: iets
-// linksonder; niveau: rechtsboven; kleur: de rand. Zonder onclick is het een lege plek.
-export const vak = ({ beeld = null, hoek = null, niveau = null, kleur = null, leeg = false, gekozen = false, past = false, titel = "", onclick = null } = {}) => {
-  const klas = klassen("cel", leeg && "leeg", gekozen && "gekozen", past && "past");
+// linksonder; niveau: rechtsboven; kleur: de rand; schaduw: alleen de vorm. Zonder onclick is het een lege plek.
+export const vak = ({ beeld = null, hoek = null, niveau = null, kleur = null, leeg = false, gekozen = false, past = false, schaduw = false, titel = "", onclick = null } = {}) => {
+  const klas = klassen("cel", leeg && "leeg", gekozen && "gekozen", past && "past", schaduw && "schaduw");
   const kids = [beeld, hoek, niveau ? el("span", { className: "celniv", textContent: `+${niveau}` }) : null];
   return onclick ? drukknop({ klas, titel, onclick, stijl: { "--z": kleur } }, ...kids) : el("div", { className: klas, title: titel }, ...kids);
 };

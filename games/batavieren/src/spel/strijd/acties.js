@@ -5,6 +5,8 @@ import { richting, schuifPubliek, ruimteVoor, ruimteAchter, afstand } from "./ve
 import { schopkans, meerFocus, trefkans, schietkans } from "./kansen.js";
 import { clamp, RITME, SAMEN, LOOP, DRANK } from "./getallen.js";
 import { verlies, valt, klap } from "./klap.js";
+import { renNaar } from "./terrein.js";
+import { terreinMuur } from "./terreinwerk.js";
 
 // Per actie: (g, ik, hij, ev, type) → schrijft gebeurtenissen in ev.
 export const ACTIES = {
@@ -26,6 +28,7 @@ export const ACTIES = {
     e.schade = Math.max(1, Math.round((SCHOP.schade[0] + R() * (SCHOP.schade[1] - SCHOP.schade[0]) + ik.kracht * 0.25 + (e.muur ? 4 : 0)) * schadeMaal(ik, ["schop"], { stomp: 1 })));
     const na = []; verlies(g, hij, e.schade, na);
     ev.push(e, ...na);
+    if (e.muur) terreinMuur(g, hij, ev);
     schuifPubliek(g, ik, e.muur ? 12 : 6, ev, e.muur ? "Tegen de muur! Het publiek gaat uit z'n dak!" : "Wat een trap!");
     valt(g, ik, hij, ev);
   },
@@ -99,8 +102,7 @@ function lopen(g, ik, hij, ev, type) {
 // rennen: tot 3 vakken in één keer, maar niet tegen een vijand aan of door de muur
 function rennen(g, ik, hij, ev, type) {
   const van = ik.x, vooruit = type === "renvooruit";
-  const n = Math.min(REN.vakken, vooruit ? ruimteVoor(g, ik) : ruimteAchter(g, ik));
-  ik.x += (vooruit ? 1 : -1) * richting(ik) * n; ik.sta -= kostVan(ik, type, REN.kost);
+  ik.x = renNaar(g, ik, vooruit); ik.sta -= kostVan(ik, type, REN.kost);
   ev.push({ type: "lopen", wie: ik.id, van, naar: ik.x, ren: true });
   if (vooruit) schuifPubliek(g, ik, 5, ev, `${ik.naam} stormt naar voren!`);
   else schuifPubliek(g, ik, -6, ev, "Het publiek joelt: rent hij weg?");

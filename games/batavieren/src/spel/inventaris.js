@@ -7,7 +7,7 @@
 //     basis     het item-id uit de catalogus
 //     verf      eigen kleuren (alleen wat je kunt verven), zie STANDAARD_VERF
 //     niveau    0..MAX_NIVEAU: opgewaardeerd bij de smid (later), maakt het sterker (zie waarden)
-//     zeldzaam  zie ZELDZAAM (later: gevonden of uniek spul)
+//     zeldzaam  zie ZELDZAAM; episch en legendarisch zijn vaste stukken met een eigen naam (data/items/episch/)
 //     mods      [{ id, ... }] eigenschappen uit spel/mods.js (betoverd, elementen …)
 //
 // save.inventaris  alle exemplaren
@@ -24,6 +24,7 @@ export const ZELDZAAM = {
   gewoon: { naam: "Gewoon", kleur: "#e4dcc6", mods: 0 },
   goed: { naam: "Goed", kleur: "#7fc96b", mods: 1, waard: 1.3 },
   zeldzaam: { naam: "Zeldzaam", kleur: "#5fa8e8", mods: 2, waard: 1.8 },
+  episch: { naam: "Episch", kleur: "#b66ae8", mods: 2, waard: 2.2 },
   legendarisch: { naam: "Legendarisch", kleur: "#e0a33a", mods: 3, waard: 3 },
   uniek: { naam: "Uniek", kleur: "#e8604f", mods: 3, waard: 3 },
 };
@@ -79,7 +80,10 @@ export const exemplarenVan = (save, basis) => save.inventaris.filter((x) => x.ba
 export const heeft = (save, basis) => isLeeg(basis) || save.inventaris.some((x) => x.basis === basis);
 export const draagt = (save, x) => save.aan[itemVan(x)?.slot] === x.uid;
 
-export function geef(save, basis, extra) { const x = maakExemplaar(save, basis, extra); save.inventaris.push(x); return x; }
+export function geef(save, basis, extra) { const x = maakExemplaar(save, basis, extra); save.inventaris.push(x); onthoud(save, basis); return x; }
+// De verzameling (schermen/verzameling.js): welke epische en legendarische stukken je ooit vond, ook als je ze verkocht.
+export const isBijzonder = (it) => it?.zeldzaam === "episch" || it?.zeldzaam === "legendarisch";
+const onthoud = (save, basis) => { if (isBijzonder(ITEM[basis]) && !(save.gevonden ??= []).includes(basis)) save.gevonden.push(basis); };
 // Weg uit je inventaris (verkocht); droeg je het, dan draag je nu het standaardding.
 export function neem(save, uid) {
   const i = save.inventaris.findIndex((x) => x.uid === uid); if (i < 0) return null;
@@ -119,7 +123,7 @@ export const pantserVanItem = (it) => (isWapen(it) ? null : it.pantser ?? PANTSE
 //   wapen   kopie van WAPENS (of AFSTANDSWAPENS, slot afstand)  pantser kopie van PANTSER (of null)   mods  de mods van het ding
 export function waarden(x) {
   const it = itemVan(x); if (!it) return null;
-  const w = { bonus: { ...it.bonus }, aanpassingen: [...(it.aanpassingen ?? [])], blok: it.blok, wapen: null, pantser: null, mods: x.mods ?? [] };
+  const w = { bonus: { ...it.bonus }, aanpassingen: [...(it.aanpassingen ?? [])], blok: it.blok, wapen: null, pantser: null, mods: x.mods ?? it.mods ?? [] };
   if (isWapen(it) && it.id !== LEEG.afstand) { const W = wapenVanItem(it); w.wapen = { ...W, schade: [...W.schade], delen: { ...W.delen } }; }
   const P = pantserVanItem(it);
   if (P) w.pantser = { ...P, weer: { ...P.weer }, dekt: { ...P.dekt } };
@@ -163,6 +167,8 @@ export function vulInventaris(save) {
   naarExemplaren(save);
   for (const x of save.inventaris) delete x.duur;      // slijtage bestaat niet meer: pantser is na elk gevecht weer heel
   zorgGratis(save);
+  save.gevonden = Array.isArray(save.gevonden) ? save.gevonden.filter((id) => isBijzonder(ITEM[id])) : [];
+  for (const x of save.inventaris) onthoud(save, x.basis);
   save.aan ??= { ...STANDAARD_AAN };
   for (const slot of SLOTS) {
     const ref = save.aan[slot];

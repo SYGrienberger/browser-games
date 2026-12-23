@@ -9,16 +9,18 @@ import { isStaand } from "../kern/app.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen, loop_ } from "../kern/podium.js";
 import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
+import { terreinBij, TERREINEN } from "../data/terrein.js";
 import { buffTekst } from "../data/calvus.js";
 import { beloningVan } from "../data/beloningen.js";
 import { gaVerder, alVerteld, verteld, HINDER } from "../kern/tocht.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { vluchtKans } from "../spel/reizen.js";
 import { winkans, inWoorden } from "../spel/inschatting.js";
-import { zijpaneel, knop, titelbord, uitlegregel, chip, chips, kaartje, kaartjes, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
+import { zijpaneel, knop, titelbord, uitlegregel, chip, chips, kaartje, kaartjes, lijstrij, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
 import { vergelijk } from "../ui/vergelijk.js";
 import { toestand, regelLeven } from "./kaart/reis.js";
 import { vulOproep, verzamel } from "./raid/oproep.js";
+import { icoon } from "../ui/pixel.js";
 import * as S from "../kern/geluid.js";
 
 registreer("ontmoeting", async (gebiedId, n) => {
@@ -60,7 +62,9 @@ registreer("ontmoeting", async (gebiedId, n) => {
   function toon(bericht = null) {
     const vast = val && save.tocht.val?.vast, { tekst, kleur } = inWoorden(winkans(save, gebiedId, n));
     const P = zijpaneel(scherm, { kant: "rechts", titel: `${naam.toUpperCase()}${ploeg.vijanden.length > 1 ? "" : ` · ${T.titel.toUpperCase()}`}` });
+    const veld = TERREINEN[terreinBij(gebiedId, n)];
     P.vul(bericht ? uitlegregel(bericht) : null, chips(chip(tekst, kleur, "Zo schat je het in met je leven, je spullen en je drankjes van nu"), ...beloningVan(save, gebiedId, n).map((b) => chip(b, "goud"))),
+      veld ? lijstrij({ voor: icoon(veld.icoon, 2), tekst: veld.naam, sub: `${veld.kort} ${veld.tip}` }) : null,
       stattabellen(...ploeg.vijanden.map((V) => vergelijk(save, V, ploeg.vijanden.length > 1))), T.buffs?.length ? kaartjes(...T.buffs.map((b) => kaartje({ naam: b.naam, tekst: b.door, voet: [chip(buffTekst(b), "rood")] }))) : null, toestand());
     zet(ui.onder,
       knop("Vechten", () => ga("gevecht", gebiedId, n), { hoofd: true, icoon: "zwaard", stapel: true, toets: "enter" }),

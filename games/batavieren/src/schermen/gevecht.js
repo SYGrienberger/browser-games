@@ -21,13 +21,16 @@ import { doe, aanZet } from "../spel/strijd.js";
 import { kiesActie } from "../spel/ai.js";
 import { neemOver } from "../kern/handel.js";
 import { geefXp } from "../spel/level.js";
+import { telKlussen } from "../spel/prikbord.js";
 import { xpUit } from "../data/ervaring.js";
+import { RAIDS } from "../data/raids.js";
 import { AUW } from "./gevecht/effecten.js";
 import { verteller } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 import { zetOp } from "./gevecht/opzet.js";
 import { maakWereld } from "./gevecht/wereld.js";
 import { maakBesturing, luister } from "./gevecht/besturing.js";
+import { maakTerreinBeeld } from "./gevecht/terrein.js";
 import { maakCamera } from "./gevecht/camera.js";
 import { maakHudbalk } from "./gevecht/hud.js";
 import { maakEffecten } from "./gevecht/effecten.js";
@@ -69,6 +72,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   if (!B) return;
   maakWereld(B);
   maakBesturing(B);
+  maakTerreinBeeld(B);
   maakCamera(B);
   startLoop(() => B.figs, B.camera);
   B.V = verteller(B.stage, B.scherm);
@@ -103,6 +107,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   if (B.G.oefenen) return B.G.uitslag(B.ctx, gewonnen);     // de stropop: niets te verdienen
   // ervaring (data/ervaring.js), vóór de beloning: de server rekent hem in dezelfde volgorde
   B.toonXp(geefXp(save, xpUit(save, B.gebiedId, B.n, B.ctx.uit)));
+  B.toonKlussen(telKlussen(save, B.n?.modus === "raid" ? RAIDS[B.n.id]?.gebied : B.gebiedId, B.n, B.ctx.uit, Date.now()));
   naGevecht(save, B.gebiedId, B.n, B.ctx.uit); bewaar();      // je wonden, of doodgaan (spel/tocht.js)
   vergeetGevecht();
   const melding = scheidsrechter.klaar(B.scheids?.id, B.g.log);

@@ -12,13 +12,15 @@ import { vulAan } from "./winkel.js";
 import { leeg } from "./moves.js";
 import { beginXp, beginSoul } from "./level.js";
 import { beginTocht } from "./tocht.js";
+import { leegPrikbord } from "./prikbord.js";
 
 export const GROOTBOEK = [
   "winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij", "duel", "raids",   // gevechten (raids: hoe vaak je elke raidbaas versloeg)
-  "goud", "inventaris", "aan", "teller", "moves", "kisten",                                    // spullen en moves
+  "goud", "inventaris", "aan", "teller", "moves", "kisten", "pech", "gevonden",                                    // spullen en moves
   "ervaring", "punten", "soul",                                                         // je level (spel/level.js)
   "keuzes",                                                                             // het verhaal (data/keuzes.js)
   "tocht",                                                                              // waar je bent, je wonden, je bed en drankjes (spel/tocht.js)
+  "prikbord",                                                                           // de klussen van vandaag en de baas van de week (spel/prikbord.js)
   "clan",                                                                               // wat je clan je geeft (spel/clan.js)
 ];
 
@@ -33,7 +35,7 @@ export function metGrootboek(data, boek) {
 }
 // Velden die nooit uit de save komen, ook niet de eerste keer: die geeft alleen de server. Je level
 // begint op wat het grootboek zelf aan verhaal heeft gezien.
-const VAN_SERVER = { moves: leeg, raids: () => ({}), kisten: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul(), clan: () => null, keuzes: () => ({}), tocht: (boek) => beginTocht(boek.voortgang) };
+const VAN_SERVER = { moves: leeg, raids: () => ({}), kisten: () => [], pech: () => ({}), gevonden: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul(), clan: () => null, prikbord: leegPrikbord, keuzes: () => ({}), tocht: (boek) => beginTocht(boek.voortgang) };
 // Het allereerste grootboek van een speler: de save als beginstand, behalve wat alleen de server geeft.
 export function eersteBoek(data) {
   const boek = grootboekVan(metGrootboek(data, {}));

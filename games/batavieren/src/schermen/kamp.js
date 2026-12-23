@@ -15,6 +15,8 @@ import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
 import { wachtend, clanWacht, bijWachtend } from "../kern/oproepen.js";
 import { maakTraining } from "../ui/training.js";
+import { prikbord, nieuweKlussen } from "./kamp/prikbord.js";
+import { prikbordOpen } from "../spel/prikbord.js";
 import { raidbord } from "./kamp/raids.js";
 import { rusten } from "./kamp/rusten.js";
 import { oefenpop, popNu } from "./kamp/oefenpop.js";
@@ -67,8 +69,10 @@ registreer("kamp", (_gebied = null, deel = null) => {
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
     borden.magie && plekTegel("magie", WK.magie.titel, VERKOPERS[WK.magie.verkoper]?.naam),
     plekTegel("training", "TRAINING", `Level ${levelNu(save)}${puntTekst()}`, open === "training"),
+    prikbordOpen(save) && tegel("PRIKBORD", () => kies("prikbord"), { beeld: K.bg, focus: rond("smid"), sub: nieuweKlussen() ? "Drie nieuwe klussen" : "De klussen van vandaag", aan: open === "prikbord", toets: "p" }),
     bord.open() && tegel("RAIDS", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bord.sub(), aan: open === "missies", toets: "b" }),
-    K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"));
+    // hoogstens zes tegels, anders past het niet op een kleine telefoon: dan zonder het restaurant, dat toch dicht is
+    K.borden.restaurant && !(borden.magie && prikbordOpen(save) && bord.open()) && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"));
   ui.paneel.append(rij);
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
@@ -95,6 +99,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
     const { hp, max } = levenNu(save), gewond = hp < max;
     zet(ui.onder,
       knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, titel: "Op pad: de kaart van het gebied", toets: "enter k" }),
+      prikbordOpen(save) ? knop("Prikbord", () => kies("prikbord"), { icoon: "prikbord", stapel: true, aan: open === "prikbord", klas: `liggend${nieuweKlussen() ? " tip" : ""}`, titel: "Prikbord: de klussen van vandaag en de baas van de week", toets: "p" }) : null,
       knop("Rusten", () => kies("rusten"), { icoon: "bed", stapel: true, aan: open === "rusten", klas: gewond ? "tip" : "", titel: `Rusten: leven ${hp}/${max}, je bed en drankjes`, toets: "r" }),
       knop("Oefenpop", () => kies("oefenpop"), { icoon: "pop", stapel: true, aan: open === "oefenpop", titel: "Oefenpop: test je wapens op een man van stro", toets: "o" }),
       knop("Training", () => kies("training"), { icoon: "vuist", stapel: true, aan: open === "training", klas: `liggend${vrijePunten(save) ? " tip" : ""}`, titel: `Training: level ${levelNu(save)}${puntTekst()}`, toets: "t" }),
@@ -111,6 +116,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
     if (!open) return;
     P ??= Object.assign(zijpaneel(scherm, { kant, sluit: () => { open = null; teken(); } }), { voor: open });
     if (open === "training") return tekenTraining();
+    if (open === "prikbord") return prikbord(P, G.id);
     if (open === "missies") return bord.teken(P);
     if (open === "rusten") return rusten(P, () => { tekenKop(); teken(); }, scherm);
     if (open === "oefenpop") return oefenpop(P, G, () => wisselLook(pop, lookTegen(popNu(G))));

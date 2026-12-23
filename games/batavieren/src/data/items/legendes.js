@@ -23,6 +23,13 @@ export const VERSTOPT = [
   legende(9, "gezichtvanrome", "helm", "helm", "Het Gezicht van Rome", { id: "galea", stof: "goud" }, "Een gouden masker dat altijd kalm kijkt. Erachter mag je zelf weten hoe je kijkt.", { bonus: { hp: 16, charisma: 4 }, pantser: pantserWaarden("helm", "B", 10, "Het Gezicht van Rome") }),
   legende(10, "leeuwenhuid", "mantel", "mantel", "De Leeuwenhuid", { id: "vel" }, "Hercules droeg er ook zo een. Deze leeuw spint nog, als je achter zijn oor krabt.", { bonus: { hp: 26, charisma: 3 } }),
 ];
+// Je krijgt er één aan het einde van het verhaal: welke, hangt van je keuzes af (data/verhaal/eindes.js).
+const einde = (id, naam, look, tekst, bonus) => legende(10, id, "sieraad", "sieraad", naam, { id: look }, tekst, { bonus });
+export const EINDBUIT = [
+  einde("ringvanhartwig", "De Ring van Hartwig", "torques", "Aan de binnenkant staat jouw naam. Je vader maakte hem voor de dag dat je thuiskwam.", { hp: 20, sta: 6 }),
+  einde("bandenvandekeizer", "De Banden van de Keizer", "armbanden", "Voor moed, zegt de keizer. Er staat een naam in. Eén letter is fout.", { hp: 20, charisma: 4 }),
+  einde("ringenbanden", "Ring en Banden", "beide", "Een halsring van je volk, twee banden van Rome. Ze passen niet bij elkaar. Jij wel.", { hp: 22, sta: 3, charisma: 2 }),
+];
 export const RAIDBUIT = [
   schild(2, "muurvandezevende", "B", "Muur van de Zevende", { id: "scutum", stof: "goud" }, "Een cohort is vierhonderd schilden die samen één muur zijn. Dit is er een. De andere 399 missen hem.", { hp: 8 }),
   legende(2, "vleugelvansmeul", "mantel", "mantel", "Vleugel van Smeul", { id: "mantel", kleur: "#8a2a1e" }, "Hij groeit wel weer aan, zegt Smeul. Zijn gezicht zegt iets anders.", { bonus: { hp: 8, charisma: 2 } }),

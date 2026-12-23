@@ -52,7 +52,7 @@ function waardenMet(kit) {
   for (const [slot, id] of Object.entries(kit)) s.aan[slot] = geef(s, id)?.uid ?? id;
   return vechtwaarden(s);
 }
-function winst(a, b, n, seed) {
+export function winst(a, b, n, seed) {
   let w = 0;
   for (let i = 0; i < n; i++) {
     seed = (seed * 16807) % 2147483647;

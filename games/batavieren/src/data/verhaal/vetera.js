@@ -3,6 +3,7 @@
 import { MENSEN } from "../mensen.js";
 import { LEGER } from "./castellum.js";
 import { vechter } from "../gebied/niveau.js";
+import { EINDES } from "./eindes.js";
 
 const { adelmar, ulfhednar, sigrun, brinno, calvus } = MENSEN;
 const goud = (id, rest = {}) => ({ id, stof: "goud", ...rest }), runen = (id, rest = {}) => ({ id, stof: "runen", ...rest });
@@ -84,18 +85,8 @@ export const VETERA = {
     "Calvus ligt in de modder, tussen zijn eigen bladzijden. Buiten is het tellen gestopt.",
     { op: "cerialis", x: 140 }, "cerialis: Ik zei: geen doden na de slag. Dat was mijn bevel. Hij hield nooit van lezen wat er echt stond.",
     "cerialis: Dit verslag is nat. Ik kan het niet lezen. Jammer. Iemand een vuurtje?",
-    { toneel: "/bg/vetera-triomf.webp", ik: -60 }, { op: "cerialis", x: 60, van: "er" },
-    { als: { waar: "germaans" }, dan: [
-      "cerialis: Rome heeft een generaal nodig die de Bataven rustig houdt. Dat kan er maar één. Jij. Ik vind het ook vreemd.",
-      "Het is geen eer. Het is een afspraak. Julius Civilis zou erom lachen. Je volk ook, een beetje. En dan juichen ze.",
-    ], anders: [
-      "cerialis: Jij kwam zonder kleren. Je gaat als generaal. Rome vergeet veel, maar dit verhaal wil ik zelf vertellen.",
-      "Er is een optocht, met trommels en een wagen. Iemand houdt een krans boven je hoofd. Hij kriebelt.",
-    ] },
-    { op: ["decimus", "romein"], x: 120 }, { als: { brinno: "laten" }, dan: [{ op: "brinno", x: -170, van: "links" }, "brinno: Generaal. Je vader had je uitgelachen. En daarna had hij je omhelsd."] },
-    "decimus: Vijfentwintig jaar leger. En ik mag salueren voor een Bataaf. Doe niet zo trots. Je helm staat scheef.",
-    { als: { waar: "titus" }, dan: ["titus: Mijn moeder gelooft er niks van! Ik heb haar geschreven, en ze gelooft er NIKS van!"], anders: ["felix: Ik heb die brief gelezen. Die aan mijzelf. Er stond: het komt goed, sukkel."] },
-    "Je heet nog steeds geen Romein. Je heet ook geen opstandeling meer.", "Je bent de zoon van Hartwig, uit het dorp aan de rivier. En iedereen weet het.",
+    // en dan waar je heen gaat: data/verhaal/eindes.js
+    { als: { waar: "eindeGermaan" }, dan: EINDES.germaan.scene }, { als: { waar: "eindeRomein" }, dan: EINDES.romein.scene }, { als: { waar: "eindeMidden" }, dan: EINDES.midden.scene },
   ],
   kreten: ["Een hoorn schalt over de heuvel.", "Je ruiters slaan op hun schilden.", "Een vaandel valt, en wordt opgeraapt.", "Kraaien wachten geduldig.", "Iemand roept: voor de Bataven!"],
 };
