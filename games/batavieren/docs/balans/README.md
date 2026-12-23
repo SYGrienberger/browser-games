@@ -50,6 +50,8 @@
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 
+In hoofdstuk 6 en 7 meet de run alles eerst snel. Valt iets buiten de grens, dan meet hij dat stuk vanzelf na met veel meer gevechten, en telt alleen die uitslag. Zo is een ongelukkige reeks worpen geen fout.
+
 ## Bekende afwijkingen
 
 Een afwijking in hoofdstuk 6 die je (nog) niet oplost, zet je met een reden in `scripts/balans/bekend.js`: die laat de run niet falen, **een nieuwe afwijking wel**. Nu staat er niets in. Los je er een op, dan meldt de run `ℹ … haal hem weg`.

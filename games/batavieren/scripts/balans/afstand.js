@@ -73,10 +73,13 @@ export async function afstand() {
   p();
   p(`Twee gelijke strijders met het level en de spullen van het gebied; de een heeft er een afstandswapen bij, de ander niet. Winst = hoe vaak de schutter wint (50% = je hebt er niets aan). Regels: tussen ${pc(EISEN.min)} en ${pc(EISEN.max)}, en de drie van een gebied hoogstens ${pc(EISEN.samen)} uit elkaar. Laatste kolom: een speler die alleen maar wegloopt en schiet; dat wint hoogstens ${pc(EISEN.weg)}.`);
   p();
-  const rijen = (await verdeel(MET.length, SNEL ? 100 : 300, "afstand")).map((r) => ({ ...r, it: ITEM[r.id] }));
+  const ruis = SNEL ? 0.03 : 0, meting = await verdeel(MET.length, SNEL ? 100 : 300, "afstand");
+  // wat net buiten de grenzen valt, meten we na met veel meer gevechten (zoals in spel.js): toeval is geen fout
+  const buiten = meting.flatMap((r, i) => (r.winst < EISEN.min - ruis || r.winst > EISEN.max + ruis || r.weg > EISEN.weg + ruis ? [i] : []));
+  (await verdeel(buiten, 1500, "afstand")).forEach((r, k) => { meting[buiten[k]] = r; });
+  const rijen = meting.map((r) => ({ ...r, it: ITEM[r.id] }));
   tabel(["Gebied", "Wapen", "Schade", "Schoten", "Winst", "Geschoten per gevecht", "Deel van de schade", "Beurten", "Weglopen en schieten"], rijen.map((r) =>
     [`${r.T} · ${GEBIEDEN[r.T - 1]}`, r.it.naam, r.it.wapen.schade.join("–"), r.it.wapen.munitie, `**${pc(r.winst)}**`, n1(r.schoten), pc(r.deel), n1(r.beurten), `${pc(r.weg)} (${n1(r.wegSchoten)} schoten)`]));
-  const ruis = SNEL ? 0.03 : 0;
   for (const r of rijen) {
     eis(r.winst >= EISEN.min - ruis && r.winst <= EISEN.max + ruis, `${r.it.naam} (gebied ${r.T}) wint ${pc(r.winst)} (moet tussen ${pc(EISEN.min)} en ${pc(EISEN.max)})`);
     eis(r.weg <= EISEN.weg + ruis, `${r.it.naam} (gebied ${r.T}): alleen weglopen en schieten wint ${pc(r.weg)} (hoogstens ${pc(EISEN.weg)})`);

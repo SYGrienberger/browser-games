@@ -1,6 +1,6 @@
 // De grote aanvallen van een raidbaas: het hele beeld wordt even één 3D-toneel (kern/baastoneel.js), met de baas en
 // wie hij pakt. De schade komt daarna, als het gewone beeld weer terug is. En gif, brand en losgehakt worden.
-import { el, wait, tween } from "../../../kern/dom.js";
+import { el, wait, tween, tempo } from "../../../kern/dom.js";
 import { tril } from "../../../kern/instellingen.js";
 import { naarPose, GROND } from "../../../kern/podium.js";
 import { bijVertrek } from "../../../kern/schermen.js";
@@ -28,7 +28,7 @@ export async function baasaanval(B, e) {
     const stap = (nu) => {
       if (!B.actief()) return klaar();
       // hoogstens een twintigste seconde per beeld: op een trage telefoon liever trager dan met sprongen
-      const dt = Math.min(0.05, (nu - vorige) / 1000); vorige = nu; T.stap(dt); T.teken(doek);
+      const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo(); vorige = nu; T.stap(dt); T.teken(doek);
       for (const r of T.roep) if (!gezien.has(r)) { gezien.add(r); const z = zweef(B.stage, naam, r.wie === "baas" ? 90 : 190, r.tekst, r.wie === "baas" ? "geel" : "rood", 1100); if (z) z.style.zIndex = 9; }
       if (T.schok > 0.5 && !klapte) { klapte = true; S.speel("vuist", { vol: 1, toon: 0.6 }); if (B.benIk(doel)) tril(140); } else if (T.schok < 0.2) klapte = false;
       if (T.bezig) requestAnimationFrame(stap); else klaar();

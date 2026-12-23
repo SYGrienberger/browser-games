@@ -26,7 +26,7 @@ export function overleven(G) {
         return ctx.uitslag({
           titel: `GOLF ${r.golf} OVERLEEFD`, sub: `+${r.buit} sestertii · je leven: ${hp}/${max}${erbijTekst(r)}`, feest: 30,
           // weglopen is stoppen: op reis naar een andere plek begint het opnieuw (spel/reizen.js: kom)
-          knoppen: [["⚔ De volgende golf", () => ga("ontmoeting", G.id, { modus: "overleven" }), true], verder(false), kistKnop(r, G.id), moveKnop(r, G.id)],
+          knoppen: [["⚔ Kies een kracht en vecht door", () => ga("ontmoeting", G.id, { modus: "overleven" }), true], verder(false), kistKnop(r, G.id), moveKnop(r, G.id)],
         });
       }
       uitslagDood(ctx, `Je haalde golf ${r.golf} (record: golf ${S.beste}). `);

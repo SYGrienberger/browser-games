@@ -12,13 +12,13 @@ import { vlak, kosten, harten, amfora, bliksems, zetGetal, staat } from "./hud/t
 import { vulMet, opmaak, el } from "../kern/dom.js";
 import { px } from "./pixel.js";
 import { drukknop, weegmeter } from "./onderdelen.js";
-import { TOETS, SNELHEID, vaardigheden, samenDoen, samenTekst, overigIn, loopZet, LOOPTITEL, schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
+import { TOETS, SNELHEID, vaardigheden, samenDoen, samenTekst, overigIn, doorzienTitel, loopZet, LOOPTITEL, schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
 import { mikRij } from "./hud/mikken.js";
 import { doelRij } from "./hud/doelrij.js";
 import { AANVALLEN } from "../spel/regels.js";
 export { harten, bliksems, amfora, kosten, staat, zetGetal } from "./hud/tekens.js";
 export { mikRij } from "./hud/mikken.js";
-export { OVERIG, overigIn, SAMENDOEN, samenDoen, samenTekst, SNELHEID, vaardigheden } from "./hud/keuzes.js";
+export { doorzienTitel, OVERIG, overigIn, SAMENDOEN, samenDoen, samenTekst, SNELHEID, vaardigheden } from "./hud/keuzes.js";
 
 export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag = null, rechts = false }) {
   const laag = vlak(`spelhud t-${thema}`);
@@ -77,9 +77,9 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   K.overig.onclick = () => magKiezen && toon("overig");
 
   // naam is gewone tekst (er kan een naam van een speler in staan); icoon en rechts zijn opmaak (px)
-  function regel(id, naam, icoon, rechts, o, { vaardig = false, uitleg = "", toets = TOETS[id] } = {}) {
+  function regel(id, naam, icoon, rechts, o, { vaardig = false, klas = "", uitleg = "", toets = TOETS[id] } = {}) {
     const o_ = { className: hout ? "o" : "" };
-    const b = drukknop({ klas: `optie${o.mag ? "" : " uit"}${vaardig ? " vaardig" : ""}`, uit: !o.mag, label: toets, titel: uitleg && toets ? `${uitleg} (toets ${toets})` : uitleg || (toets ? `Toets ${toets}` : ""),
+    const b = drukknop({ klas: `optie${o.mag ? "" : " uit"}${vaardig ? " vaardig" : ""}${klas}`, uit: !o.mag, label: toets, titel: uitleg && toets ? `${uitleg} (toets ${toets})` : uitleg || (toets ? `Toets ${toets}` : ""),
       onclick: () => { if (!magKiezen || !o.mag) return; toon(null); kies(id); } },
       opmaak(icoon), el("b", o_, naam), el("span", o_, opmaak(o.mag ? rechts : o.waarom ?? "")));
     b.dataset.id = id; return b;
@@ -88,7 +88,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   function vulLijsten() {
     M.zet(opties.mik, opties.dekking, opties.dekkingVer); D.zet(opties.doelen);
     vulMet(L.aanval, D.rij, M.rij, Object.entries(AANVALLEN).map(([id, A]) =>
-      regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
+      regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : opties[id].straf ? " · DOORZIEN" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id], opties[id].straf ? { uitleg: doorzienTitel(opties[id]), klas: " doorzien" } : {})),
       vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })));
     vulMet(L.overig, samenDoen(opties).map(([id, naam, icoon]) => regel(id, samenTekst(id, naam, opties[id]), px(icoon, 1.1), id === "help" ? "staat weer op" : "vangt zijn klap", opties[id], { vaardig: true })),
       ...overigIn(opties).map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));

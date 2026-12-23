@@ -5,6 +5,7 @@ import { handel, Nee } from "../../kern/handel.js";
 import { HINDER, gaVerder, leven } from "../../kern/tocht.js";
 import { balk, chip, chips } from "../../ui/onderdelen.js";
 import { valKans, levenNu } from "../../spel/reizen.js";
+import { toonOnderweg } from "./onderweg.js";
 import * as S from "../../kern/geluid.js";
 
 export const gevaar = (doel) => { const k = Math.round(valKans(save, doel) * 100); return k ? `${k}% kans op een hinderlaag` : "Veilig"; };
@@ -20,6 +21,7 @@ export async function ga_op_reis(K, doel, punten, actief, aan) {
   S.speel("ritsel", { vol: 0.5 });
   await K.loop(punten, { tot: r.val ? 0.55 : 1, actief });
   if (!actief()) return;
+  if (r.weg) return toonOnderweg(K.scherm, (u) => { if (actief()) u?.val ? gaVerder() : aan(); });
   if (!r.val) return aan();
   S.speel("grom", { vol: 0.9 });
   await K.roep("HINDERLAAG!", "er springt iemand op het pad");

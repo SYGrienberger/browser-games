@@ -39,6 +39,7 @@ import { volgVerloop } from "./gevecht/verloop.js";
 import { maakVerhaal } from "./gevecht/verhaal.js";
 import { maakLessen } from "./gevecht/lessen.js";
 import { speel } from "./gevecht/animaties/index.js";
+import { maakTempo, opTempo } from "./gevecht/tempo.js";
 
 // Wie aan de beurt is, kiest: jij met de knoppen, de rest met de AI of (in een raid) via de server.
 const KIEZERS = {
@@ -53,7 +54,7 @@ const KIEZERS = {
   },
   async ai(B, x) {
     B.zetBanner(`${x.naam.toUpperCase()} IS AAN ZET`);
-    await wait(450);
+    await opTempo(() => wait(450));
     return kiesActie(B.g, x.id);
   },
   // een andere speler (of de computer) in een raid: de zet komt van de server
@@ -73,6 +74,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   maakWereld(B);
   maakBesturing(B);
   maakTerreinBeeld(B);
+  maakTempo(B);
   maakCamera(B);
   startLoop(() => B.figs, B.camera);
   B.V = verteller(B.stage, B.scherm);

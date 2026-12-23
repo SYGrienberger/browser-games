@@ -39,12 +39,14 @@ import { BAZENVAARDIGHEDEN } from "./vaardigheden/bazen.js";
 import { OPENHAND } from "./vaardigheden/openhand.js";
 import { WAPENKUNST } from "./vaardigheden/wapenkunst.js";
 import { LISTEN } from "./vaardigheden/listen.js";
+import { TRUCVAARDIGHEDEN } from "./vaardigheden/trucs.js";
 import { SPREUKEN } from "./vaardigheden/spreuken.js";
 
 const VUUR = { soort: "adem", delen: { vuur: 1 }, door: 0.3, breek: 0.5, schild: 0.5, krit: 0.04, verdoof: 0, schade: [7, 12] };
 
 export const VAARDIGHEDEN = {
   ...BAZENVAARDIGHEDEN,                       // van de raidbazen (vaardigheden/bazen.js)
+  ...TRUCVAARDIGHEDEN,                        // van verhaalvechters, één per persoon (vaardigheden/trucs.js)
   // ---- van wapens (WAPENSOORTEN in regels.js)
   doorsteek: {
     kenmerken: ["aanval"],
@@ -104,6 +106,7 @@ export const VAARDIGHEDEN = {
 
 // Controle bij het laden: elke vaardigheid is compleet en botst niet met een gewone actie.
 const GEWOON = ["vooruit", "terug", "renvooruit", "renterug", "schop", "snel", "normaal", "zwaar", "schiet", "verdedig", "uitdagen", "rust"];
+for (const id of Object.keys(TRUCVAARDIGHEDEN)) if (VAARDIGHEDEN[id] !== TRUCVAARDIGHEDEN[id]) throw new Error(`truc ${id} heet als een andere vaardigheid`);
 for (const [id, V] of Object.entries(VAARDIGHEDEN)) {
   if (GEWOON.includes(id)) throw new Error(`vaardigheid ${id} heet als een gewone actie`);
   if (!V.naam || !(V.kost >= 0) || !(V.afkoel >= 0) || typeof V.doe !== "function") throw new Error(`vaardigheid ${id} is niet compleet`);

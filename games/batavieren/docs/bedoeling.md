@@ -14,6 +14,7 @@ Je bent een Batavier die naakt en zonder geheugen wakker wordt in het bos. Je **
 flowchart LR
   K["Kamp<br/>slapen, kopen, trainen, oefenen"] --> R["Reizen<br/>over de kaart"]
   R -- "pech" --> H["Hinderlaag<br/>vluchten of vechten"]
+  R -- "soms" --> W["Iemand onderweg<br/>helpen, gokken, doorlopen"]
   R --> O["Ontmoeting<br/>verhaal, dan zijn stats"]
   H --> O
   O -- "te sterk" --> R
@@ -25,7 +26,7 @@ flowchart LR
 
 1. **Bereid je voor in het kamp.** Koop spullen, verdeel je punten, test je wapen op de stropop, slaap in je bed.
 2. **Ga op pad.** De kaart laat alleen zien waar het verhaal verdergaat en waar je al kunt komen. Wie daar staat, weet je nog niet.
-3. **Onderweg kan het misgaan.** Hoe langer de weg, hoe groter de kans op een hinderlaag. Die kans zie je voordat je vertrekt.
+3. **Onderweg kan het misgaan.** Hoe langer de weg, hoe groter de kans op een hinderlaag. Die kans zie je voordat je vertrekt. Soms staat er iemand die geen ruzie zoekt: dan kies je, en later weet hij dat nog.
 4. **Kijk voor je vecht.** Eerst het verhaal, dan zijn getallen naast die van jou en een inschatting in woorden.
 5. **Vecht, of loop weg.** Weglopen kost niets. Eenmaal begonnen is er geen weg terug.
 6. **Tel je wonden.** Door naar de volgende, of terug naar het kamp?
@@ -51,6 +52,8 @@ flowchart LR
 | Zonder Soulpoints betaal je met geld | Je kunt **altijd** door blijven spelen; het wordt nooit wachten |
 | Je ziet zijn stats vooraf | Verliezen moet voelen als je eigen keuze, niet als pech |
 | Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
+| Iedere verhaalvechter heeft één eigen truc, met één goed antwoord | Winnen is meer dan betere spullen: je leert iemand kennen. Hij kondigt hem aan, en na de eerste keer vertellen we wat je ertegen doet |
+| Steeds dezelfde aanval raakt minder vaak | Anders is elk gevecht één knop |
 | Een drankje kost je beurt, daarna 4 beurten wachten | Het redt je één keer, maar je wint er geen gevecht mee dat je niet aankunt |
 | Je keuzes veranderen niet dát je generaal wordt, wel welk van de drie eindes je krijgt | Het verhaal blijft te maken en in te spreken, en je hoeft nooit bang te zijn dat je iets misliep |
 | Missies geven meer | Ze zijn moeilijker en liggen verder weg |

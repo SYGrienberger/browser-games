@@ -2,7 +2,8 @@
 import { kostVan, schadeMaal, kenmerkenVan } from "../kenmerken.js";
 import { SCHOP, AANVALLEN, REN, SCHIET } from "../regels.js";
 import { richting, schuifPubliek, ruimteVoor, ruimteAchter, afstand } from "./veld.js";
-import { schopkans, meerFocus, trefkans, schietkans } from "./kansen.js";
+import { schopkans, meerFocus, trefkans, schietkans, voorspelbaar } from "./kansen.js";
+import { stoor } from "./truc.js";
 import { clamp, RITME, SAMEN, LOOP, DRANK } from "./getallen.js";
 import { verlies, valt, klap } from "./klap.js";
 import { renNaar } from "./terrein.js";
@@ -28,6 +29,7 @@ export const ACTIES = {
     e.schade = Math.max(1, Math.round((SCHOP.schade[0] + R() * (SCHOP.schade[1] - SCHOP.schade[0]) + ik.kracht * 0.25 + (e.muur ? 4 : 0)) * schadeMaal(ik, ["schop"], { stomp: 1 })));
     const na = []; verlies(g, hij, e.schade, na);
     ev.push(e, ...na);
+    stoor(g, hij, ik, "schop", ev);
     if (e.muur) terreinMuur(g, hij, ev);
     schuifPubliek(g, ik, e.muur ? 12 : 6, ev, e.muur ? "Tegen de muur! Het publiek gaat uit z'n dak!" : "Wat een trap!");
     valt(g, ik, hij, ev);
@@ -38,10 +40,10 @@ export const ACTIES = {
     // een combo (treffers op rij): deze klap telt als een zware, voor de prijs van wat je koos
     const combo = (ik.reeks ?? 0) >= RITME.combo;
     if (combo) ik.reeks = 0;
-    const kans = trefkans(g, ik, hij, soort);
+    const kans = trefkans(g, ik, hij, soort), straf = voorspelbaar(ik, hij, soort);
     // afwisselen: dezelfde aanval te vaak achter elkaar verveelt het publiek
     ik.zelfde = ik.vorige === soort ? (ik.zelfde ?? 1) + 1 : 1; ik.vorige = soort;
-    const e = klap(g, ik, hij, ev, { soort, maal: combo ? Math.max(A.maal, Z.maal) : A.maal, kans, zwaar: combo || soort === "zwaar", kenmerken: kenmerkenVan(soort) });
+    const e = klap(g, ik, hij, ev, { soort, maal: combo ? Math.max(A.maal, Z.maal) : A.maal, kans, zwaar: combo || soort === "zwaar", kenmerken: kenmerkenVan(soort), straf });
     if (combo) { e.combo = true; if (e.raak) schuifPubliek(g, ik, 12, ev, "Combo! Het publiek gaat los!"); }
     if (ik.zelfde >= RITME.saai) schuifPubliek(g, ik, -4, ev, "Steeds hetzelfde… het publiek gaapt.");
   },

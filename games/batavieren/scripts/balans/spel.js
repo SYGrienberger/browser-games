@@ -74,14 +74,20 @@ export function meetItem(i, n) {
   const tegen = (groep ??= Object.values(TEGEN).map(waardenMet)).map((t, j) => winst(me, t, n, 7 + j));
   return { id: it.id, naam: it.naam, slot: it.slot, tier: tierVan(it), prijs: it.prijs, tegen, gem: tegen.reduce((a, b) => a + b) / tegen.length };
 }
+const NAMETEN = 1000;
+const zwakker = (a, b) => a.slot === b.slot && a.prijs >= b.prijs + REGELS.prijsVerschil && a.gem < b.gem - REGELS.marge;   // duurder, en toch minder
 export async function rekenSpel(n = 200) {
   const items = await verdeel(TEKOOP.length, n);
   const fouten = [], gevonden = new Set();
   const meld = (sleutel, tekst) => { gevonden.add(sleutel); if (!BEKEND[sleutel]) fouten.push(`${tekst} (${sleutel})`); };
   const pc = (x) => `${Math.round(x * 100)}%`;
+  // Een vermoeden meten we na met zoveel gevechten dat de uitslag niet meer aan het toeval ligt (n gevechten schommelen
+  // twee tot drie procentpunt, de marge is er vijf); dan pas is het een fout.
+  const verdacht = () => new Set(items.flatMap((a, i) => [...(a.gem > maxVoor(a.tier) ? [i] : []), ...items.flatMap((b, j) => (zwakker(a, b) ? [i, j] : []))]));
+  for (let l, klaar = new Set(); (l = [...verdacht()].filter((i) => !klaar.has(i))).length;) (await verdeel(l, NAMETEN)).forEach((x, k) => { items[l[k]] = x; klaar.add(l[k]); });
   for (const a of items) {
     if (a.gem > maxVoor(a.tier)) meld(`${a.id}>max`, `${a.naam} wint gemiddeld ${pc(a.gem)}: te sterk (max ${pc(maxVoor(a.tier))} in gebied ${a.tier})`);
-    for (const b of items) if (a.slot === b.slot && a.prijs >= b.prijs + REGELS.prijsVerschil && a.gem < b.gem - REGELS.marge)
+    for (const b of items) if (zwakker(a, b))
       meld(`${a.id}<${b.id}`, `${a.naam} (${a.prijs}) wint ${pc(a.gem)}, minder dan ${b.naam} (${b.prijs}) met ${pc(b.gem)}`);
   }
   // elk gebied is een stap vooruit

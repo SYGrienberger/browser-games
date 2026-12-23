@@ -56,3 +56,13 @@ export const MENSEN = {
   ruiter: mens("Bataafse ruiter", "Jan", [1, 1, 0, 1], ["staart", "#d9b46a"], "snor", { boven: lang("#3f8f46", "#d9b44a"), onder: ruit("#6a5a3a"), schoenen: LAARS, pantser: zilver("malien"), helm: zilver("brons"), wapen: zilver("hasta"), schild: rond("zilver", "half", "#3f8f46", "#d9b44a") }),
   wacht: mens("Wacht", "Bernard", [4, 1, 1, 1], ["kort", "#2e2624"], "stoppel", { boven: ROOD, onder: DOEK, schoenen: LAARS, pantser: ijzer("lorica"), helm: ijzer("galea"), wapen: ijzer("hasta"), schild: scutum("ijzer") }),
 };
+// Ieders eigen truc (spel/vaardigheden/trucs.js). Kom je hem later weer tegen, dan ken je hem al.
+const TRUC = {
+  brinno: "mistspeer", hemmo: "polsstok", pullo: "lampworp", wiske: "ketelslok",
+  pomponius: "graai", wido: "aambeeld", flavius: "kentje", saturninus: "discipline",
+  sextus: "kapiteinsgroet", ewout: "visnet", tjalling: "snoetpak", okke: "kielhalen",
+  ruthard: "mijnslag", gerbrand: "wolfssprong", gunna: "runen", cornelius: "goudstof", adelmar: "aardschok",
+  ulfhednar: "berserk", sigrun: "witschild", rebilus: "wijnslok",
+  venenus: "gifprik", spiculus: "buiging", ferro: "lijfwacht", draco: "slangenworg", calvus: "dossier",
+};
+for (const [id, truc] of Object.entries(TRUC)) MENSEN[id].truc = truc;

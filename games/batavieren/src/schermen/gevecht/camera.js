@@ -5,6 +5,10 @@ import { GROND } from "../../kern/podium.js";
 import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
 import { vijanden } from "../../spel/strijd.js";
 import { voornemenTekst } from "../../spel/ai.js";
+import { TRUCS } from "../../spel/vaardigheden/trucs.js";
+
+// een gewoonte (vaardigheden/trucs.js) zie je op het moment dat hij telt: zijn schild is omhoog, of je hebt net geslagen
+const GEWOONTE = { riposte: (x) => x.verdedigt, geheugen: (x, ik) => ["snel", "normaal", "zwaar"].includes(ik.vorige) };
 
 export function maakCamera(B) {
   const pijl = el("div", { className: "doelpijl", textContent: "▼" });
@@ -41,8 +45,9 @@ export function maakCamera(B) {
       // alleen wat je moet zien aankomen: een zware klap, een trap of een vaardigheid
       const x = B.g.s[id], dreigt = ["zwaar", "schop", "schiet"].includes(x.plan?.toon) || !!VAARDIGHEDEN[x.plan?.toon];
       const t = B.toonPlannen && x.hp > 0 && dreigt && !B.g.terrein?.mist ? voornemenTekst(x.plan, "", x.plan.doel && x.plan.doel !== B.IK ? B.g.s[x.plan.doel]?.naam : null) : null;
-      v.zeg(t);
-      if (t) v.op(B.F[id].x, B.ploeg ? B.ploeg.boven(id) - 24 - (id === B.doel ? 12 : 0) : GROND - (x.grootte > 1 ? 300 : 222), [x_ - half, x_ + half]);
+      const T = TRUCS[x.truc], stil = !t && B.toonPlannen && x.hp > 0 && !B.g.terrein?.mist && GEWOONTE[T?.soort]?.(x, B.ik) ? `${x.naam} ${T.ziet}` : null;
+      v.zeg(t ?? stil);
+      if (t ?? stil) v.op(B.F[id].x, B.ploeg ? B.ploeg.boven(id) - 24 - (id === B.doel ? 12 : 0) : GROND - (x.grootte > 1 ? 300 : 222), [x_ - half, x_ + half]);
     }
   }
   Object.assign(B, { camera });

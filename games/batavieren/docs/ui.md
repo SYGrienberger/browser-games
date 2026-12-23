@@ -94,6 +94,10 @@ Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo b
 | `hud.js`, `hud/` | De HUD in een gevecht. In `hud/` elk stuk apart, met zijn css ernaast: `naambord` (naam en leven boven iedereen), `beurtrij`, `doelrij`, `kreten`, `verloop`, `schadeteller` (bij de stropop), en `tekens`, `mikken`, `keuzes` |
 | `pult.js` | Het gevechtspult staand |
 
+## Tempo
+
+Wachten en bewegen in een gevecht loopt via `wait` en `tween` (`kern/dom.js`), en die delen door `tempo()`. `schermen/gevecht/tempo.js` zet het op 2 zolang er beelden lopen (`opTempo`), nooit terwijl je kiest. Gebruik dus geen losse `setTimeout` in een animatie. De keuze blijft bewaard (instelling `vlug`).
+
 ## Doelwit kiezen
 
 Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op zijn portret in de beurtvolgorde, op zijn knop bij de aanvallen, of Tab. Tik op een bondgenoot om te kiezen wie je dekt of helpt. De figuren zelf vangen geen tikken (`pointer-events: none`): het podium zoekt de dichtstbijzijnde strijder.

@@ -68,6 +68,8 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
   Zwak en mank duren tot na zijn volgende beurt. Een groot monster (`grootte` > 1) merkt niets van zone-effecten.
 - **Mikrij**: per zone hoeveel zijn pantser tegenhoudt van jouw wapen (`opties().dekking`, `dekkingTegen`); onder 10% staat er "bloot". Eronder één regel met wat de gekozen plek doet.
 - **Voornemens**: de AI kiest zijn volgende zet al vooraf (`ik.plan`). In beeld staan alleen dreigingen: een zware klap, een trap of een vaardigheid, met waar hij op mikt.
+- **Trucs** (`vaardigheden/trucs.js`, motor in `strijd/truc.js`): iedereen in het verhaal heeft er precies één (`truc` op de persoon). Hij kondigt hem altijd eerlijk aan. `SOORT` zegt per soort welk antwoord werkt; wie doorzien wordt staat open of verliest zijn beurt. Twee soorten zijn geen aanval maar een gewoonte (`riposte`, `geheugen`): die staan steeds boven zijn hoofd. Raakt een truc je voor het eerst, dan krijg je het antwoord te lezen (`save.gezien["truc:<id>"]`).
+- **Voorspelbaar**: vanaf de derde keer dezelfde aanval gaat er 8% trefkans af per keer, hoogstens 24% (`RITME.voorspelbaar`). `opties()` geeft het als `straf`, en de knop toont het.
 - **Graden** (`GRADEN`, `graadVan`): hoe ver de worp onder de trefkans blijft.
 
   | Graad | Effect |

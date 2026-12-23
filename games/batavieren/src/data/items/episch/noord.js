@@ -4,7 +4,7 @@ import { vondst, stat, doet } from "./bouw.js";
 export const NOORD = [
   vondst("venen", 4, {
     set: { id: "veenlijk", naam: "Wat het Veen Bewaart", stof: "veenlijk", verf: ["#3f5a2a", "#b8ff5a", "ring"], tekst: "Het veen geeft niets terug. Behalve dit. Er zat soms nog iemand in.", bonus: {
-      2: { aanpassingen: [stat("sta", 5)] }, 4: { aanpassingen: [doet("lopen", { kost: 0.6 }), doet("aanval", { kost: 0.97 })] }, 6: { mods: "gif" }, 8: { mods: "levensbron=1" } } },
+      2: { aanpassingen: [stat("sta", 5)] }, 4: { aanpassingen: [doet("lopen", { kost: 0.6 }), doet("aanval", { kost: 0.98 })] }, 6: { mods: "gif" }, 8: { mods: "levensbron=1" } } },
     stukken: {
       wapen: ["speer-C", "Prikkeldoorn", "Er drupt iets af. Niet aan ruiken.", "scherp gif"],
       schild: ["schild-C", "Deksel van de Poel", "Hij lag op iets. Dat iets is nu weg.", "taai adem"],

@@ -4,6 +4,7 @@ import { kostVan, kenmerkenVan } from "../kenmerken.js";
 import { klap, duw } from "./klap.js";
 import { vergiftig } from "./gif.js";
 import { FOCUS, RITME } from "./getallen.js";
+import { trucMotor } from "./truc.js";
 import { overeind, strijders, schuifPubliek, vijanden, bondgenoten, afstand, richting, ruimteVoor, ruimteAchter } from "./veld.js";
 
 export function vaardigheid(g, ik, hij, ev, id) {
@@ -52,6 +53,7 @@ export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardi
     },
     vijanden: (bereik = Infinity) => vijanden(g, ik).filter((v) => afstand(ik, v) <= bereik),
     afstand: (doel) => afstand(ik, doel),
+    ...trucMotor(g, ik, hij, ev, id),
   };
 }
 // Zelf een eind rennen of terugspringen (n vakken, negatief is achteruit). Geeft hoeveel vakken het waren.

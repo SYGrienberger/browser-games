@@ -70,6 +70,6 @@ Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je
 |---|---|
 | Missies | `data/missies/<gebied>.js`: eenmalig, op een plek op de kaart; met `open` kun je er een verstoppen achter een andere |
 | Hinderlaag, stropop | `modi/hinderlaag`, `modi/stropop`: onderweg en in het kamp |
-| Overleven | `modi/golven.js` maakt de golven (puur, getest) |
+| Overleven | `modi/golven.js` maakt de golven (licht begin, ze groeien steeds harder); na elke golf kies je een kracht uit `modi/krachten.js` (handeling `kracht`), alleen voor deze run. Controle: `node scripts/check.js overleven` |
 | Raids en tweegevechten | `data/raids.js`; een raidbaas staat op de kaart, met vrienden en zo vaak je wilt; zie [server.md](server.md#raids) |
 | Clanoorlog | `data/clanoorlog.js`, `modi/oorlog`; alleen met de server ([server.md](server.md#clanoorlog-en-ghosts)) |

@@ -39,3 +39,6 @@
 /* staand is het beeld klein: de namen en spelden groter */
 html.staand .plaats { font-size: 11px; }
 html.staand .speld { transform: scale(1.4); transform-origin: 50% 100%; }
+
+/* wie je onderweg tegenkomt (schermen/kaart/onderweg.js) */
+.wegportret { display: block; width: 52px; height: 52px; margin: 0 auto 4px; image-rendering: pixelated; background: #6a8a4a; border: 2px solid var(--goud); border-radius: 50%; }

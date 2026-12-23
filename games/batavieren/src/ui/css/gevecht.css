@@ -15,3 +15,11 @@
 .stage:has(.beurtrij) .terreinbord { top: 84px; }  /* met een ploeg: onder de rij van wie aan de beurt is */
 .stage.verborgen .terreinbord { display: none; }
 .straal { position: absolute; top: 0; width: 28px; z-index: 4; pointer-events: none; background: linear-gradient(90deg, #fff0, #bfe8ff 30%, #fff 50%, #bfe8ff 70%, #fff0); clip-path: polygon(40% 0, 70% 0, 52% 22%, 80% 24%, 48% 48%, 74% 50%, 46% 74%, 62% 76%, 44% 100%, 34% 78%, 50% 72%, 24% 54%, 48% 46%, 28% 28%, 48% 22%); }
+
+/* het tempo (schermen/gevecht/tempo.js): bovenaan in het midden, naast het terreinbordje, met een ruim raakvlak */
+.stage .tempoknop { position: absolute; z-index: 11; right: 8px; top: 62px; min-width: 24px; padding: 3px 5px; font: 7px var(--font-pix); color: #f3e6cc; background: #2a1a15dd; border: 1px solid #6b4428; border-radius: 2px; box-shadow: none; }
+.stage .tempoknop::after { content: ""; position: absolute; inset: -8px; }
+.tempoknop.aan { background: #8a1e24; border-color: #e8b830; color: #ffe9a8; }
+.stage.verborgen .tempoknop { display: none; }
+/* steeds dezelfde aanval: hij ziet hem aankomen (o.straf in spel/strijd/opties.js) */
+.spelhud .optie.doorzien span, .pult .knop.doorzien small { color: #ffb08a; }

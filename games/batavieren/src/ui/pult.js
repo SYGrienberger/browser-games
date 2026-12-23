@@ -16,7 +16,7 @@ import { el, vulMet, opmaak } from "../kern/dom.js";
 import { AANVALLEN } from "../spel/regels.js";
 import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
-import { kosten, OVERIG, overigIn, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
+import { doorzienTitel, kosten, OVERIG, overigIn, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
 import { schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
 import { doelRij } from "./hud/doelrij.js";
 
@@ -78,7 +78,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       b.dataset.titel ??= b.title;
       b.disabled = !magKiezen || !o.mag; b.title = o.mag || !magKiezen ? b.dataset.titel : `${b.dataset.titel}: ${o.waarom ?? "kan nu niet"}`;
       if (!small) continue;
-      if (SNELHEID[id]) vulMet(small, opmaak(o.mag ? `${o.combo ? "COMBO " : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? "")));
+      if (SNELHEID[id]) vulMet(small, opmaak(o.mag ? `${o.combo ? "COMBO " : o.straf ? "▼" : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? ""))), b.classList.toggle("doorzien", !!(o.mag && o.straf)), o.mag && o.straf && (b.title = doorzienTitel(o));
       else if (id === "schiet") { b.title = schietTitel(o); vulMet(small, `${schietKans(o)} · ${o.heeft}/${o.max}`); }
       else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? `${o.kost}${px("bliksem", 1)}` : (o.waarom ?? "")));
       else {

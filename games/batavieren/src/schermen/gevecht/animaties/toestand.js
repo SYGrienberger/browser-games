@@ -1,5 +1,5 @@
 // Grote momenten: een baas verandert, pantser deukt of valt eraf, iemand gaat neer.
-import { esc, wait, tween } from "../../../kern/dom.js";
+import { esc, wait, tween, tempo } from "../../../kern/dom.js";
 import { tril } from "../../../kern/instellingen.js";
 import { naarPose, wisselLook, GROND } from "../../../kern/podium.js";
 import { auw } from "../effecten.js";
@@ -12,7 +12,7 @@ export async function fase(B, e) {
   B.vonken(f.x, GROND - 120, ["#c8323c", "#ffd84a", "#fff"], 24, 1.5);
   naarPose(f, "juich", 300);
   B.roep(e.tekst ?? "");
-  await B.ctx.aankondiging(esc(e.naam), "", 1300, 0, "14px");
+  await B.ctx.aankondiging(esc(e.naam), "", 1300 * tempo(), 0, "14px");
   await naarPose(f, B.rustPose(e.wie), 300);
 }
 

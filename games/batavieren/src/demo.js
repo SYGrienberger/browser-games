@@ -1,5 +1,5 @@
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart (de wereldkaart), &gebied[=id] (de kaart van een gebied), &verhaal,
-// &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven, een missie of raid:id), &hinderlaag, &pop[=pantser] (de stropop), &wond=…, &bed,
+// &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven, een missie of raid:id), &hinderlaag, &weg=id (een ontmoeting onderweg: data/onderweg.js), &krachten[=n] (overleven: kies na golf n een kracht), &pop[=pantser] (de stropop), &wond=…, &bed,
 // &les (de tips van de tutorial; anders staan die in de demo uit),
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &castellum=N (met demo=4: gevecht N in Castellum), &sterk (snel winnen), &meer,
 // &moves=vuurbal,speerdans (die moves meenemen; &moves zonder iets: alle moves geleerd) en &aan=castellum-schild-a,torques (die spullen aan), &mv[=move] (het scherm Moves),
@@ -22,6 +22,7 @@ import { ITEMS } from "./data/items.js";
 import { MISSIES } from "./data/missies.js";
 import { RAIDS } from "./data/raids.js";
 import { proefspullen, hangErbij } from "./data/items/proef.js";
+import { KRACHTEN, kansenNa } from "./data/modi/krachten.js";
 import { ga } from "./kern/schermen.js";
 import { save, zetSave, migreer } from "./kern/opslag.js";
 import { alleGemist, meter } from "./spel/keuzes.js";
@@ -86,6 +87,8 @@ if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q
 else if (q.has("kaart")) ga("reis", q.get("kaart") || null);
 else if (q.has("tegen")) ga("ontmoeting", ...daar(gebied, id(q.get("tegen"))));
 else if (q.has("hinderlaag")) { save.tocht.val = { gebied, doel: "kamp", nr: 3, vast: false }; gaVerder(); }
+else if (q.has("weg")) { save.tocht.weg = { id: q.get("weg") || "dobbelaar" }; ga("gebied"); }
+else if (q.has("krachten")) { const k = +q.get("krachten") || 1, heb = Object.keys(KRACHTEN).slice(0, k - 1); save.overleven.run = { golf: k + 1, wond: 0, krachten: heb, keuze: kansenNa(save, k, heb) }; ga("ontmoeting", ...daar(gebied, { modus: "overleven" })); }
 else if (q.has("pop")) ga("gevecht", gebied, { modus: "stropop", pantser: q.get("pop") });
 else if (q.has("gebied")) ga("gebied");
 else if (q.has("verhaal")) ga("proloog");

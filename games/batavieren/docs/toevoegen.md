@@ -29,6 +29,7 @@
 | ⚖ **Schadesoort** (vuur, gif …) | Regel in `SOORTEN`, `weer` erbij in `PANTSER`, wapens of mods met `delen` ervan. |
 | ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd/acties.js`), AI-keuze in `spel/ai.js`, animatie in `ANIMATIES` (`schermen/gevecht/animaties/`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
 | ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen beweging: zijn id in `PER_WAPEN` (`spel/aanvallen.js`), anders volgt hij `anim`. |
+| ⚖ **Truc van een verhaalvechter** | Regel in `LIJST` (`spel/vaardigheden/trucs.js`) met een `SOORT`, en `truc: "<id>"` op de persoon (`data/verhaal.js`, `data/verhaal/`, of `TRUC` in `data/mensen.js`). `node scripts/check.js trucs` zegt wie er geen heeft. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |
@@ -59,6 +60,7 @@
 |---|---|
 | **Gebied** | Sjabloon: [wereld.md](wereld.md#het-sjabloon-gebied-4-en-verder). De stappen staan bovenin `data/gebieden.js`; de kaart binnen het gebied in `data/plaatsen.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
 | **Plek op de kaart** | [Stappen](tocht.md#een-plek-erbij) in tocht.md. |
+| **Iemand onderweg** | [Stappen](tocht.md#iemand-onderweg-erbij) in tocht.md. |
 | **Tip voor een nieuwe speler** | Tekst in `LESSEN` (`data/lessen.js`), moment met `toonLes`: [tutorial](tutorial.md#een-tip-erbij). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json` (`node scripts/stemmen.js` schrijft die). |
@@ -69,6 +71,7 @@
 | **Situatie voor de ghost** | Regel in `SITUATIES` (`spel/speelstijl.js`); de eerste die klopt, telt. |
 | **Raid** | Regel in `RAIDS` (`data/raids.js`), een eigen icoon (`ui/pixel/missies.js`), een plek op de kaart (`data/plaatsen/`), een kist met één vaste legende (`RAID` in `data/kisten/gebieden.js`) en die legende in `RAIDBUIT` (`data/items/legendes.js`). |
 | **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS` (geeft hij geld: `verwerk` door `metClan`), beeld in `data/modi/<modus>.js` + `MODI`. |
+| ⚖ **Kracht in Overleven** | Regel in `KRACHTEN` (`data/modi/krachten.js`); `eens` als hij niet mag stapelen. |
 | **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. Met toeval: ook in `LOOT`, en `await vraag(soort, args)`. |
 | **Adres op de server** | Regel in `ROUTES` (`worker/api.js`). |
 | **Veld dat de server bijhoudt** | In `GROOTBOEK` (`spel/grootboek.js`), beginwaarde in `vulAan` (`spel/winkel.js`). Mag het nooit uit de save komen: ook in `VAN_SERVER`. |

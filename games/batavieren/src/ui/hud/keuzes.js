@@ -19,6 +19,8 @@ export const SAMENDOEN = [["help", "HELP", "hart"], ["dek", "DEK", "schild"]];
 // helpen staat er alleen als er iemand te helpen valt
 export const samenDoen = (o) => SAMENDOEN.filter(([id]) => o[id] && (id !== "help" || o.help.doel));
 export const samenTekst = (id, tekst, o) => (o?.naam ? `${tekst} ${o.naam.split(" ")[0].toUpperCase()}` : tekst);
+// Steeds dezelfde aanval: hij ziet hem aankomen (voorspelbaar in spel/strijd/kansen.js).
+export const doorzienTitel = (o) => `Doorzien: hij kent deze klap nu. ${Math.round(o.straf * 100)}% minder kans op raak; doe eerst een andere aanval.`;
 export const SNELHEID = { snel: 1, normaal: 2, zwaar: 3 };
 // De vaardigheden in de opties van de motor, in volgorde: [[id, o], …]
 export const vaardigheden = (o) => Object.entries(o ?? {}).filter(([, x]) => x.vaardigheid);

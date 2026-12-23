@@ -10,6 +10,7 @@
 //     nr              de hoeveelste reis dit is (bepaalt het toeval)
 //     rust            net een hinderlaag gehad: de volgende reis is veiliger
 //     val             een hinderlaag waar je nu in zit: { gebied, doel, nr, vast } (vast: vluchten mislukte)
+//     weg, ontmoet    ontmoetingen onderweg: wie er op je antwoord wacht, en wat je eerder koos (spel/onderweg.js)
 //   }
 // De reis zelf, slapen en kopen zijn handelingen (spel/reizen.js). Elke worp volgt uit wat er al in het
 // grootboek staat, dus het spel en de server komen altijd op hetzelfde uit.
@@ -29,14 +30,14 @@ export const blijvend = (gebied, n) => (n && typeof n === "object" ? ["missie", 
 
 export const hpVan = (max, wond = 0) => Math.max(1, Math.min(max, max - wond));
 
-// Het toeval van reis nr: soort is waar de worp voor is ("val", "vlucht").
+// Het toeval van reis nr: soort is waar de worp voor is ("val", "vlucht", "weg" …).
 export const worp = (save, soort) => toeval(hash(`${soort}:${save.tocht.nr}:${save.winst}:${save.verlies}:${save.tocht.gebied}`))();
 
 // Je gaat neer: een Soulpoint kwijt (of een deel van je geld), en je wordt heel wakker in het kamp van dit
 // gebied. Geeft { soul } of { goud }: wat het kostte.
 export function sterf(save, nu = Date.now()) {
   const t = vulTocht(save);
-  Object.assign(t, { plek: "kamp", wond: 0, val: null, rust: true });
+  Object.assign(t, { plek: "kamp", wond: 0, val: null, weg: null, rust: true });
   if (geefUit(save, DOOD.soul, nu)) return { soul: DOOD.soul };
   const goud = Math.floor((save.goud ?? 0) * DOOD.goud);
   save.goud -= goud;

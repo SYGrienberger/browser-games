@@ -1,6 +1,6 @@
 # De tocht
 
-Reizen, hinderlagen, wonden, genezen en doodgaan. Waarom het zo werkt: [De bedoeling](bedoeling.md).
+Reizen, hinderlagen, ontmoetingen onderweg, wonden, genezen en doodgaan. Waarom het zo werkt: [De bedoeling](bedoeling.md).
 
 ## Aan welke knop draai je?
 
@@ -8,6 +8,7 @@ Reizen, hinderlagen, wonden, genezen en doodgaan. Waarom het zo werkt: [De bedoe
 |---|---|---|
 | Meer of minder hinderlagen | `HINDERLAAG.gebied`, `.wereld` in `data/hinderlaag.js`: [vast, per kaartpixel, hoogstens] | 6% tot 35% in een gebied, 20% tot 50% tussen gebieden |
 | Sterkere overvallers | `HINDERLAAG.hp`, `.kracht` | 55% leven, 1 kracht minder dan vrij spel |
+| Vaker of minder vaak iemand onderweg | `WEG` in `spel/onderweg.js` | 22% van de reizen zonder hinderlaag; dezelfde pas na 5 reizen weer |
 | Vluchten makkelijker | `vluchtKans` in `spel/reizen.js` | 50%, ± 4% per punt verschil in behendigheid; altijd 15 tot 90% |
 | De prijs van een bed of drankje | `prijzen` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15, Castellum 300 en 30, daarna zie `gebied/niveau.js` |
 | Wat een drankje doet | `DRANK` in `spel/strijd/getallen.js` | 40% leven, daarna 4 beurten wachten |
@@ -36,6 +37,7 @@ flowchart TB
 | De wereldkaart | `data/kaart.js`, `schermen/reis.js` |
 | De kaart van een gebied | `data/plaatsen.js`, `schermen/gebied.js` |
 | Onderweg | handeling `reis`; `schermen/kaart/reis.js` laat je lopen |
+| Iemand onderweg | handeling `weg`; `data/onderweg.js`, `spel/onderweg.js`, `schermen/kaart/onderweg.js` |
 | Oog in oog | `schermen/ontmoeting.js`, `ui/vergelijk.js` |
 | Slapen en kopen | handelingen `slaap`, `koopbed`, `koopdrank`; `schermen/kamp/rusten.js` |
 | Na een gevecht | `naGevecht`: wonden en drankjes bij, of `sterf` |
@@ -47,6 +49,7 @@ flowchart TB
 - Bewaard wordt je **wond** (hoeveel leven je mist), niet je leven. Een beter pantser of een level erbij telt zo vanzelf mee.
 - Sta je op de meter 40 of verder naar één kant, dan is elke derde overvaller iemand die daar boos om is: een Bataaf met een rekening, of een Romeinse patrouille (`HINDERLAAG.wraak`, teksten in `WRAAK`). Hij is even sterk als een gewone.
 - Je **allereerste reis** is veilig. Vlak na een hinderlaag is de kans half zo groot.
+- **Iemand onderweg** (`tocht.weg`) houdt je nooit tegen: je bent al aangekomen, en reis je door zonder te kiezen, dan is hij weg. Wat je koos staat in `tocht.ontmoet`: eenmalige ontmoetingen schuiven de meter een klein beetje op en kunnen later terugkomen (`als`). Wat vaker kan (`vaker`), raakt de meter niet.
 - Een **plek** zie je pas als je eraan toe bent (`plaatsStand`). Vechten kan alleen waar je bent; de server controleert dat.
 - **Weglopen bij overleven** begint de golven opnieuw.
 - **Sluiten midden in een gevecht** is opgeven, en dat is doodgaan (`weggelopen` in `kern/scheidsrechter.js`).
@@ -59,6 +62,13 @@ flowchart TB
 3. `npm run inhoud`: zegt of hij te bereiken is en of elk gevecht een plek heeft.
 4. Bekijken: `?demo&gebied=woud`.
 
+## Iemand onderweg erbij
+
+1. Een blok in `data/onderweg/eenmalig.js`, `vervolg.js` (met `als`) of `vaker.js`; de velden staan bovenin `data/onderweg.js`. Twee of drie opties, en minstens één die niets kost.
+2. Geld reken je in drankjes (`goud: 2` = twee keer de prijs van een drankje in dat gebied), zo klopt het overal.
+3. `node scripts/check.js onderweg`: voert elke keuze uit, rijk en arm.
+4. Bekijken: `?demo&gebied=woud&weg=<id>`. De teksten hebben geen stem.
+
 ## Uitproberen
 
 | Adres | Wat |
@@ -69,6 +79,7 @@ flowchart TB
 | `?demo=4&castellum=2&missie=zwaard&level=20` | Een missie, meteen in het gevecht |
 | `?demo&woud=2&tegen=2&wond=15` | Een ontmoeting, gewond |
 | `?demo&woud=2&gebied=woud&hinderlaag` | Een hinderlaag |
+| `?demo&woud=3&gebied=woud&weg=gewonde&wond=20` | Iemand onderweg |
 | `?demo=2&pop=lorica` | De stropop met pantser |
 | `?demo&woud=2&kamp=woud&wond=40` | Gewond in het kamp (met `&bed`: je hebt een bed) |
 | `?demo&woud=2&kamp=woud&gevallen` | Wakker worden nadat je doodging |

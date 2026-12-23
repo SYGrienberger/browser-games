@@ -1,5 +1,6 @@
 // Een strijder maken: een speler of een tegenstander uit de data.
 import { WAPENS, vaardighedenVan } from "./wapens.js";
+import { TRUCS } from "../vaardigheden/trucs.js";
 import { heel, PANTSER, stuk } from "./pantser.js";
 import { schietWaarden } from "./schieten.js";
 
@@ -20,16 +21,17 @@ import { schietWaarden } from "./schieten.js";
 //   schiet    de waarden van zijn afstandswapen (AFSTANDSWAPENS), of niets; munitie: hoeveel schoten hij nog heeft
 //   drank     hoeveel drankjes hij bij zich heeft (alleen jij, op je tocht: spel/tocht.js)
 //   stijl     de ghost van een speler: hoe die meestal vecht (spel/speelstijl.js); de AI doet dat na
+//   truc      de eigen truc van een verhaalvechter (vaardigheden/trucs.js)
 //   aanp      aanpassingen per kenmerk van uitrusting en punten: { kost, schade, kans } (spel/kenmerken.js)
 export function maakStrijder({ id, team, naam, wapen = "framea", W = null, hp = 60, sta = 60, kracht = 4, beh = 4, pantser = 0, charisma = 3, blok = 0.45, stukken = [], mods = [], x, grootte = 1, besturing = "ai",
-  vaardigheden = null, fases = [], drank = null, brein = "standaard", niet = [], aanp = null, slijt = 1, stijl = null, schiet = null }) {
+  vaardigheden = null, fases = [], drank = null, brein = "standaard", niet = [], aanp = null, slijt = 1, stijl = null, schiet = null, truc = null }) {
   if (!id || !team) throw new Error("maakStrijder: id en team zijn nodig");
   if (!WAPENS[wapen] && !W) wapen = "geen";
   W ??= WAPENS[wapen];
   return { id, team, naam, besturing, wapen, W: structuredClone(W), hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, grootte,
     verdedigt: false, verdoofd: false, mods: structuredClone(mods),
-    vaardigheden: [...(vaardigheden ?? vaardighedenVan(W))], afkoel: {}, fases: structuredClone(fases), fase: 0, brein, niet: [...niet],
-    ...(aanp ? { aanp: structuredClone(aanp) } : {}), ...(slijt !== 1 ? { slijt } : {}), ...(stijl ? { stijl } : {}), ...(drank != null ? { drank } : {}),
+    vaardigheden: [...(vaardigheden ?? vaardighedenVan(W)), ...(truc && !TRUCS[truc].gewoonte ? [truc] : [])], afkoel: {}, fases: structuredClone(fases), fase: 0, brein, niet: [...niet],
+    ...(aanp ? { aanp: structuredClone(aanp) } : {}), ...(slijt !== 1 ? { slijt } : {}), ...(stijl ? { stijl } : {}), ...(truc ? { truc } : {}), ...(drank != null ? { drank } : {}),
     ...(schiet ? { schiet: structuredClone(schiet), munitie: schiet.munitie } : {}),
     stukken: stukken.filter(heel).map((s) => ({ ...s, dekt: { ...s.dekt }, weer: { ...s.weer }, ...(s.vast ? {} : { over: s.houdt }) })) };
 }
@@ -43,5 +45,5 @@ export function tegenStrijder(T, { id = "b", team = "b", x, besturing = "ai" } =
   // zijn afstandswapen: { id, stof, munitie? } (minder schoten dan jij, bv. voor een beginner)
   const ver = T.uitrusting?.afstand, schiet = ver ? schietWaarden(ver.id, 1, ver.munitie ? { munitie: ver.munitie } : {}) : null;
   return maakStrijder({ id, team, naam: T.naam, besturing, schiet, wapen: T.uitrusting?.wapen?.id ?? T.wapen ?? "geen", W: T.W ?? null, ...T.stats, pantser: 0, stukken, x,
-    grootte: T.grootte ?? 1, vaardigheden: T.vaardigheden ?? null, fases: T.fases ?? [], brein: T.brein ?? "standaard", niet: T.niet ?? [] });
+    grootte: T.grootte ?? 1, vaardigheden: T.vaardigheden ?? null, fases: T.fases ?? [], brein: T.brein ?? "standaard", niet: T.niet ?? [], truc: T.truc ?? null });
 }
