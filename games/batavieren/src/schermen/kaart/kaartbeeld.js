@@ -3,7 +3,8 @@
 //
 //   const K = kaartbeeld({ bg, breed, hoog, x, y })   x, y: waar jij staat
 //   K.pad(punten, "pad dicht")                        een stippelpad
-//   K.speld({ x, y, naam, kop, stand, links, kies })  een speld met zijn naam; stand: open, klaar, nu, thuis, dicht
+//   K.speld({ x, y, naam, kop, stand, links, kies })  een speld met zijn naam; stand: open, klaar, nu, thuis, dicht, raid
+//                                                    icoon: een pixelicoon in plaats van kop (een grotere speld); af: met een vinkje
 //   K.kijk(x, y)                                      schuif de kaart daarheen
 //   await K.loop(punten, { tot, actief })             jouw portretje loopt (tot 0.5: halverwege stil)
 //   K.roep("HINDERLAAG!")                             grote letters over de kaart
@@ -12,6 +13,7 @@ import { podium, portret, lookSpeler, BREED, HOOG } from "../../kern/podium.js";
 import { isStaand } from "../../kern/app.js";
 import { lengte } from "../../data/paden.js";
 import { drukknop, omroep } from "../../ui/onderdelen.js";
+import { icoon } from "../../ui/pixel.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const MS_PER_PIXEL = 7;
@@ -60,9 +62,9 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
     l.setAttribute("points", punten.map((q) => q.join(",")).join(" ")); l.setAttribute("class", klas);
     svg.append(l); return l;
   }
-  function speld({ x: px, y: py, naam, kop, stand, links = false, kies }) {
-    const b = drukknop({ klas: `speld ${stand}`, titel: naam, naam, stil: true, onclick: kies, stijl: { left: `${px}px`, top: `${py}px` } }, el("span", { className: "kop", textContent: kop }));
-    const n = el("div", { className: `plaats${links ? " l" : ""}`, textContent: naam });
+  function speld({ x: px, y: py, naam, kop, icoon: beeld = null, af = false, stand, links = false, kies }) {
+    const b = drukknop({ klas: `speld ${stand}${beeld ? " metbeeld" : ""}`, titel: naam, naam, stil: true, onclick: kies, stijl: { left: `${px}px`, top: `${py}px` } }, beeld ? icoon(beeld, 2, { cls: "beeld" }) : el("span", { className: "kop", textContent: kop }), af && beeld ? el("span", { className: "af", textContent: "✓" }) : null);
+    const n = el("div", { className: `plaats${links ? " l" : ""}${beeld ? " metbeeld" : ""}`, textContent: naam });
     n.style.left = `${px}px`; n.style.top = `${py}px`;
     vlak.append(n, b); return b;
   }

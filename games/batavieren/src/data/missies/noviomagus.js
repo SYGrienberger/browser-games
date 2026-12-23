@@ -15,7 +15,7 @@ const PLOEGEN = [
 
 export const STADMISSIES = {
   gokschuld: {
-    naam: "De gokschuld van Gaius", gebied: "noviomagus", bg: "/bg/stad1.webp",
+    naam: "De gokschuld van Gaius", gebied: "noviomagus", icoon: "dobbel", bg: "/bg/stad1.webp",
     tekst: "Gaius Ferox heeft gegokt. Met geld van twee woekeraars tegelijk. Hij zoekt iemand die naast hem wil staan.",
     open: (save) => (save.voortgang.noviomagus ?? 0) >= 2,
     ploeg: () => ({ bondgenoten: [{ ...STAD[1], titel: "Heeft schulden", fases: [] }], vijanden: PLOEGEN }),

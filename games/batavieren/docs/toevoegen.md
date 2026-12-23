@@ -54,11 +54,11 @@
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json` (`node scripts/stemmen.js` schrijft die). |
 | **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud of de arena speelt `zegNa` hem vanzelf af; in een eigen eindscène: `await maakKeuze(ctx, id)`. |
-| **Missie** | Regel in `MISSIES` (`data/missies.js`); en een plek ervoor in `data/plaatsen.js`; hij verschijnt op de kaart zodra `open(save)` waar is. |
+| **Missie** | Regel in `MISSIES` (`data/missies.js`); een eigen icoon in `ui/pixel/missies.js`, en een plek ervoor in `data/plaatsen.js`; hij verschijnt op de kaart zodra `open(save)` waar is. |
 | **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |
 | **Clan van het spel zelf** | Regel in `NEPCLANS` (`data/nepclans.js`): level, naam, schild en minstens 15 namen. |
 | **Situatie voor de ghost** | Regel in `SITUATIES` (`spel/speelstijl.js`); de eerste die klopt, telt. |
-| **Raid** | Regel in `RAIDS` (`data/raids.js`). |
+| **Raid** | Regel in `RAIDS` (`data/raids.js`), een eigen icoon (`ui/pixel/missies.js`), een plek op de kaart (`data/plaatsen/`), een kist met één vaste legende (`RAID` in `data/kisten/gebieden.js`) en die legende in `RAIDBUIT` (`data/items/legendes.js`). |
 | **Spelmodus** | Regels in `data/modi/<modus>.regels.js` + `MODUS_REGELS` (geeft hij geld: `verwerk` door `metClan`), beeld in `data/modi/<modus>.js` + `MODI`. |
 | **Handeling** | Functie in `HANDELINGEN` (`spel/handelingen.js`) die alles controleert; in een scherm `handel(soort, args)`. Met toeval: ook in `LOOT`, en `await vraag(soort, args)`. |
 | **Adres op de server** | Regel in `ROUTES` (`worker/api.js`). |

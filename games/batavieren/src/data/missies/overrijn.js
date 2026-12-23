@@ -16,7 +16,7 @@ const held = (naam, huid, haar, wapen, maal, rest) => kwaad("Nieuwe gladiator", 
 
 export const OVERRIJNMISSIES = {
   mijnlicht: {
-    naam: "Licht in de mijn", gebied: "hoogland", bg: "/bg/hoogland-mijn.webp",
+    naam: "Licht in de mijn", gebied: "hoogland", icoon: "houweel", bg: "/bg/hoogland-mijn.webp",
     tekst: "Achter de planken zitten nog mijnwerkers opgesloten. Ruthard Steenhand kent de weg, ook zonder lamp.",
     open: stand("hoogland", 1),
     ploeg: () => ({ bondgenoten: [maat(MENSEN.ruthard, "Kent elke steen", 7, 0.65)], vijanden: [opzichter("Bibulus", ["romeins", "#3a2a1a"], "knots", 1), opzichter("Crassus", ["kalend", "#5a4a3a"], "spatha", 0.9, { beh: 1 })] }),
@@ -25,7 +25,7 @@ export const OVERRIJNMISSIES = {
     klaarTekst: "Elf mijnwerkers knipperen tegen het daglicht. De oudste pakt je mouw. Diep onder in de gang hoorden ze elke nacht iemand hameren. Van de andere kant. Uit de richting van de waterval.",
   },
   waterval: {
-    naam: "De smid achter het water", gebied: "hoogland", bg: "/bg/hoogland-stenen.webp",
+    naam: "De smid achter het water", gebied: "hoogland", icoon: "aambeeld", bg: "/bg/hoogland-stenen.webp",
     tekst: "Achter de waterval klinkt een hamer. De stam zegt dat daar al honderd jaar niemand woont.",
     open: na("mijnlicht"),
     ploeg: () => ({ vijanden: [{
@@ -37,7 +37,7 @@ export const OVERRIJNMISSIES = {
     klaarTekst: "\"Hm. Je staat nog.\" Hij drukt de hamer in je handen. Als je omkijkt, staan er alleen nog stenen. Maar de hamer is warm. En hij klopt.",
   },
   drinkgelag: {
-    naam: "Het drinkgelag", gebied: "rijn", bg: "/bg/rijn-hal.webp",
+    naam: "Het drinkgelag", gebied: "rijn", icoon: "kroes", bg: "/bg/rijn-hal.webp",
     tekst: "Quintus Rebilus geeft een feest. De regels zijn simpel: wie als laatste staat, krijgt het laatste vat.",
     open: stand("rijn", 3),
     ploeg: () => ({ bondgenoten: [maat(MENSEN.rebilus, "Je gastheer", 8, 0.65)], vijanden: [drinker("Hrothgar", ["krijgersvlecht", "#c0581e"], "bijl", 1.15, { beh: -2 }), drinker("Kleine Odda", ["wildebos", "#e8c060"], "hamer", 1.05, { kracht: 1, beh: -2 })] }),
@@ -46,7 +46,7 @@ export const OVERRIJNMISSIES = {
     klaarTekst: "Het laatste vat is leeg. Dat was het al de hele avond. Quintus vertelt nog één verhaal: over een held op de heuvel, begraven met zijn bijl. Die bijl bijt, zegt hij. En dan valt hij van zijn bank.",
   },
   wolf: {
-    naam: "De held op de heuvel", gebied: "rijn", bg: "/bg/rijn-woud.webp",
+    naam: "De held op de heuvel", gebied: "rijn", icoon: "wolf", bg: "/bg/rijn-woud.webp",
     tekst: "Op de heuvel ligt een held begraven, met een bijl die bijt. Hij slaapt licht.",
     open: na("drinkgelag"),
     ploeg: () => ({ vijanden: [{
@@ -58,7 +58,7 @@ export const OVERRIJNMISSIES = {
     klaarTekst: "\"Goede slag,\" zegt Hariwulf. \"Die telt.\" Hij gaat weer liggen, en trekt een steen over zich heen als een deken. De bijl laat hij buiten staan.",
   },
   veteranen: {
-    naam: "Terug in de arena", gebied: "colonia", bg: "/bg/colonia-arena.webp",
+    naam: "Terug in de arena", gebied: "colonia", icoon: "beer", bg: "/bg/colonia-arena.webp",
     tekst: "Ursus de Beer geeft les aan de gladiatorenschool. Zijn nieuwe leerlingen geloven niet dat jij hem ooit versloeg.",
     open: stand("colonia", 1),
     ploeg: () => ({ bondgenoten: [maat(STAD[3], "Oude vriend, oude rug", 9, 0.8)], vijanden: [held("Ferocio", 6, ["kort", "#1a1614"], "gladius", 1.15, { beh: 1 }), held("Astyr", 8, ["kaal", "#1a1614"], "hasta", 1.05, { beh: 1 })] }),
@@ -67,7 +67,7 @@ export const OVERRIJNMISSIES = {
     klaarTekst: "\"Ze luisteren nu beter,\" zegt Ursus tevreden. Een van de jongens wil iets goedmaken. Hij sjouwde vorige week kisten naar een schip met het zegel van Calvus. Ze rammelden. En er keek iemand uit.",
   },
   zegel: {
-    naam: "Het schip van Calvus", gebied: "colonia", bg: "/bg/colonia-haven.webp",
+    naam: "Het schip van Calvus", gebied: "colonia", icoon: "schip", bg: "/bg/colonia-haven.webp",
     tekst: "In de haven ligt een schip met het zegel van Calvus. Er zit iets in het ruim wat van Rome is, en niet van hem.",
     open: na("veteranen"),
     ploeg: () => ({ vijanden: [{
@@ -79,7 +79,7 @@ export const OVERRIJNMISSIES = {
     klaarTekst: "Het masker valt. Eronder zit een heel gewone man, met sproeten. \"Mag ik nu naar huis?\" vraagt hij. Het masker mag jij houden. Hij wil het nooit meer zien.",
   },
   tempel: {
-    naam: "De leeuw van Magusanus", gebied: "vetera", bg: "/bg/vetera-tempel.webp",
+    naam: "De leeuw van Magusanus", gebied: "vetera", icoon: "leeuw", bg: "/bg/vetera-tempel.webp",
     tekst: "In de tempel van de Bataven brandt nog licht. Iemand bewaakt daar de huid van een leeuw. Al heel lang.",
     open: stand("vetera", 2),
     ploeg: () => ({ vijanden: [{

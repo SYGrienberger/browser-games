@@ -1,14 +1,15 @@
-// De legendarische stukken van gebied 4 tot en met 10. VERSTOPT: elk achter een zijmissie (data/missies/). RAIDBUIT:
-// alleen uit de kist van een raid (data/kisten/raids.js). De getallen zijn die van het beste spul uit hun gebied
+// De legendarische stukken van de zijmissies vanaf gebied 4, en die van alle raids. VERSTOPT: elk achter een zijmissie (data/missies/). RAIDBUIT:
+// alleen van een raidbaas (data/kisten/gebieden.js). De getallen zijn die van het beste spul uit hun gebied
 // (reeks, een trap boven het gebied); wat ze bijzonder maakt, is hun mod.
 import { wapenWaarden, pantserWaarden } from "./reeks.js";
 import { schildVan } from "../../spel/balans.js";
 import { TRAPPEN } from "./gebied/bouw.js";
 
 const EIS = { wapen: "aanval", schild: "verdediging", helm: "pantserdracht" };
+const TRAP = { 2: { prijs: 200, eis: 3 }, ...TRAPPEN };
 const legende = (nr, id, slot, tab, naam, look, tekst, rest) => ({
-  id, slot, tab, winkel: null, waar: [], buit: true, zeldzaam: "legendarisch", naam, prijs: Math.round(TRAPPEN[nr].prijs * 1.6 / 10) * 10,
-  ...(EIS[slot] ? { eis: { [EIS[slot]]: TRAPPEN[nr].eis } } : {}), look, tekst, ...rest,
+  id, slot, tab, winkel: null, waar: [], buit: true, zeldzaam: "legendarisch", naam, prijs: Math.round(TRAP[nr].prijs * 1.6 / 10) * 10,
+  ...(EIS[slot] ? { eis: { [EIS[slot]]: TRAP[nr].eis } } : {}), look, tekst, ...rest,
 });
 const wapen = (nr, id, cat, v, naam, look, tekst, bonus) => legende(nr, id, "wapen", cat === "bijl" ? "knots" : cat, naam, look, tekst, { bonus, wapen: wapenWaarden(cat, v, nr + 1, naam) });
 const schild = (nr, id, v, naam, look, tekst, bonus) => legende(nr, id, "schild", "schild", naam, look, tekst, { bonus, blok: Math.round((1 - schildVan(v, nr + 1).blok) * 100) / 100, kleur: "schild" });
@@ -23,6 +24,8 @@ export const VERSTOPT = [
   legende(10, "leeuwenhuid", "mantel", "mantel", "De Leeuwenhuid", { id: "vel" }, "Hercules droeg er ook zo een. Deze leeuw spint nog, als je achter zijn oor krabt.", { bonus: { hp: 26, charisma: 3 } }),
 ];
 export const RAIDBUIT = [
+  schild(2, "muurvandezevende", "B", "Muur van de Zevende", { id: "scutum", stof: "goud" }, "Een cohort is vierhonderd schilden die samen één muur zijn. Dit is er een. De andere 399 missen hem.", { hp: 8 }),
+  legende(2, "vleugelvansmeul", "mantel", "mantel", "Vleugel van Smeul", { id: "mantel", kleur: "#8a2a1e" }, "Hij groeit wel weer aan, zegt Smeul. Zijn gezicht zegt iets anders.", { bonus: { hp: 8, charisma: 2 } }),
   wapen(4, "moerkloof", "bijl", "B", "Moerkloof", { id: "bijl", stof: "veen" }, "Gegroeid, niet gesmeed. Uit de steel komt elk voorjaar een blaadje.", { hp: 6 }),
   wapen(6, "wadtand", "speer", "B", "Tand van het Wad", { id: "ever", stof: "been" }, "Eén tand van de Wadworm, aan een mast gebonden. Hij heeft er nog zeshonderd.", { sta: 6 }),
   schild(8, "wereldschub", "B", "Schub van Nidhögg", { id: "scutum", stof: "staal" }, "Eén schub, zo groot als een deur. Hij is van binnen nog steeds warm.", { hp: 20 }),

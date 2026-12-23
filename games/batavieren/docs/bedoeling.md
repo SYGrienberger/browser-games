@@ -66,13 +66,12 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 
 | | |
 |---|---|
-| Speelbaar | Gebied 1 (Het Woud), 2 (Noviomagus) en 3 (Castellum) |
-| Op de kaart, nog dicht | Gebied 4 tot en met 10; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
-| Verhaal per gebied | Drie uitdagers en een baas, met een keuze erna (niet na de baas van Noviomagus). Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
-| Verder op elke kaart | Vrij spel, overleven en een of twee missies |
+| Speelbaar | Alle tien gebieden, van Het Woud tot en met Vetera; het verhaal staat in [VERHAAL.md](../VERHAAL.md) |
+| Verhaal per gebied | Drie of vier uitdagers en een baas, met keuzes erna. Vanaf gebied 4 praat je 's avonds met een makker bij het kampvuur. Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
+| Verder op elke kaart | Vrij spel, overleven en een of twee missies, elk met een eigen icoon |
 | In elk kamp | Winkels, training, bed en drankjes, stropop, kisten, vrienden en je clan |
-| Samen | Raids (vanaf je eerste overwinning in Noviomagus), tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
-| Nog niet | Het restaurant, de vier [raidbazen](raidbazen.md) van het verhaal en de kampvuurgesprekken |
+| Samen | Zes raids: een baas op de kaart die je alleen met vrienden aankunt, zo vaak je wilt, met een eigen legendarisch stuk. Verder tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
+| Nog niet | Het restaurant, en een bonus van een makker die je graag mag |
 
 ## Verder lezen
 
@@ -80,6 +79,6 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 - Hoe een nieuwe speler het leert: [De tutorial](tutorial.md)
 - Het gevecht zelf: [Gevecht](gevecht.md)
 - Sterker worden: [Progressie](progressie.md) en [Uitrusting](uitrusting.md)
-- Het verhaal, en wat er in gebied 4 tot en met 10 komt: [VERHAAL.md](../VERHAAL.md)
+- Het verhaal, per gebied: [VERHAAL.md](../VERHAAL.md)
 - Clans, chat en oorlogen: [Server](server.md#clans)
 - Zelf iets maken: [Toevoegen](toevoegen.md)

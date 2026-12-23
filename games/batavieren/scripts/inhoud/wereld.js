@@ -17,6 +17,7 @@ import { MAGIE } from "../../src/data/betovering.js";
 import { MODS } from "../../src/spel/mods.js";
 import { MISSIES } from "../../src/data/missies.js";
 import { RAIDS } from "../../src/data/raids.js";
+import { ICON } from "../../src/ui/pixel.js";
 
 const lees = (p) => fs.readFileSync(new URL(p, import.meta.url), "utf8");
 const bestaat = (p) => fs.existsSync(new URL(p, import.meta.url));
@@ -50,6 +51,7 @@ export function keurKaarten(fout) {
     if (!plaatsBij(id, "vrij")) fout(`${waar} heeft geen plek voor vrij spel`);
   }
   for (const [m, M] of Object.entries(MISSIES)) if (!plaatsBij(M.gebied, { modus: "missie", id: m })) fout(`missie ${m} heeft geen plek op de kaart van ${M.gebied} (data/plaatsen.js)`);
+  for (const [r, R] of Object.entries(RAIDS)) if (!plaatsBij(R.gebied, { modus: "raid", id: r })) fout(`raid ${r} heeft geen plek op de kaart van ${R.gebied} (data/plaatsen.js)`);
 }
 
 export function keurGebieden(fout) {
@@ -84,7 +86,17 @@ export function keurGebieden(fout) {
 }
 
 export function keurMissies(fout) {
+  const iconen = new Map(), legendes = new Map();
+  // elke raidbaas heeft een eigen legende, die nergens anders uit een kist komt
+  for (const [id, R] of Object.entries(RAIDS)) {
+    const vast = KISTEN[R.beloning?.kist]?.vast ?? [], L = vast[0]?.basis;
+    if (vast.length !== 1 || ITEM[L]?.zeldzaam !== "legendarisch") fout(`raid ${id}: zijn kist hoort precies één vast, legendarisch stuk te hebben (data/kisten/gebieden.js)`);
+    if (legendes.has(L)) fout(`raid ${id} en ${legendes.get(L)} laten hetzelfde stuk vallen`); legendes.set(L, id);
+    if (R.bg && !bestaat(`../../public${R.bg}`)) fout(`raid ${id}: ${R.bg} ontbreekt in public/`);
+  }
   for (const [soort, lijst] of [["missie", MISSIES], ["raid", RAIDS]]) for (const [id, M] of Object.entries(lijst)) {
+    if (!ICON[M.icoon]) fout(`${soort} ${id}: icoon "${M.icoon}" bestaat niet (ui/pixel/missies.js)`);
+    if (iconen.has(M.icoon)) fout(`${soort} ${id} heeft hetzelfde icoon als ${iconen.get(M.icoon)}`); iconen.set(M.icoon, `${soort} ${id}`);
     if (!REGELS[M.gebied]) fout(`${soort} ${id}: gebied "${M.gebied}" is niet speelbaar`);
     const B = M.beloning ?? {};
     if (B.item && !ITEM[B.item.basis]) fout(`${soort} ${id}: beloning "${B.item.basis}" is geen item`);

@@ -15,7 +15,7 @@ const jager = (naam, haar, wapen, maal, rest) => kwaad("Robbenjager", mens(naam,
 
 export const NOORDMISSIES = {
   koe: {
-    naam: "De koe van Hemmo", gebied: "venen", bg: "/bg/venen-boerderij.webp",
+    naam: "De koe van Hemmo", gebied: "venen", icoon: "koe", bg: "/bg/venen-boerderij.webp",
     tekst: "Hemmo is zijn koe kwijt. Ze heet Koe. Hij is er kapot van, en hij gaat mee.",
     open: stand("venen", 1),
     ploeg: () => ({ bondgenoten: [makkerIn({ ...MENSEN.hemmo, titel: "Wil zijn koe terug", stats: { charisma: 2, blok: 0.75 } }, 4, 0.6)], vijanden: [smokkelaar("Dodde", ["kaal", "#3a2a1a"], "bijl", 0.95, { beh: 1 }), smokkelaar("Rikkert", ["staart", "#8a5a30"], "pugio", 0.85, { beh: 2 })] }),
@@ -24,7 +24,7 @@ export const NOORDMISSIES = {
     klaarTekst: "Koe loopt vanzelf naar huis. Onderweg blijft ze staan, en ze kijkt naar het noorden. Daar ligt een zijpad dat op geen kaart staat. Aan het eind brandt een groen licht.",
   },
   lichtje: {
-    naam: "Het laatste lichtje", gebied: "venen", bg: "/bg/venen-berken.webp",
+    naam: "Het laatste lichtje", gebied: "venen", icoon: "lantaarn", bg: "/bg/venen-berken.webp",
     tekst: "Wiske heeft al haar lampjes geteld. Er brandt er één te veel.",
     open: na("koe"),
     ploeg: () => ({ vijanden: [{
@@ -36,7 +36,7 @@ export const NOORDMISSIES = {
     klaarTekst: "\"O,\" zegt de Lantaarnman. \"Dáár was het pad.\" Hij loopt weg, over water dat veel te diep is. Zijn mes ligt nog te gloeien in het mos.",
   },
   put: {
-    naam: "Wat er in de put ligt", gebied: "dorp", bg: "/bg/dorp-plein.webp",
+    naam: "Wat er in de put ligt", gebied: "dorp", icoon: "put", bg: "/bg/dorp-plein.webp",
     tekst: "Op de bodem van de put ligt iets in een geoliede doek. Je vader verstopte daar altijd alles. Je bent niet de enige die dat weet.",
     open: stand("dorp", 2),
     ploeg: () => ({ vijanden: [plunderaar("Nerva", ["krullen", "#1e1a18"], "gladius", 0.62, { beh: -3 }), plunderaar("Scaurus", ["kort", "#5a4a3a"], "hamer", 0.5, { beh: -4 })] }),
@@ -45,7 +45,7 @@ export const NOORDMISSIES = {
     klaarTekst: "In de doek zit een speer. Hij is precies zo lang als jij nu bent, niet zoals je toen was. In de schacht staat iets gekrast: voor als hij thuiskomt.",
   },
   snoet: {
-    naam: "Snoet is weg", gebied: "kust", bg: "/bg/kust-duinen.webp",
+    naam: "Snoet is weg", gebied: "kust", icoon: "zeehond", bg: "/bg/kust-duinen.webp",
     tekst: "Tjalling huilt. Een zeerover die huilt, dat wil je niet horen. Robbenjagers hebben zijn zeehond.",
     open: stand("kust", 3),
     ploeg: () => ({ bondgenoten: [makkerIn({ ...MENSEN.tjalling, titel: "Snoets beste vriend", stats: { charisma: 3, blok: 0.45 } }, 6, 0.65)], vijanden: [jager("Bouke", ["kalend", "#8a5a30"], "pilum", 0.92), jager("Lolke", ["warrig", "#e8c060"], "bijl", 0.82)] }),
@@ -54,7 +54,7 @@ export const NOORDMISSIES = {
     klaarTekst: "Snoet klapt, en geeft jou iets nats: de kurk van een fles. De fles zelf staat bij de jutter op tafel, zegt Tjalling. Al jaren. Hij kreeg hem alleen nooit open.",
   },
   fles: {
-    naam: "De kaart in de fles", gebied: "kust", bg: "/bg/kust-wrak.webp",
+    naam: "De kaart in de fles", gebied: "kust", icoon: "flespost", bg: "/bg/kust-wrak.webp",
     tekst: "De kurk past. In de fles zit een kaart, met een kruis precies onder het wrak.",
     open: na("snoet"),
     ploeg: () => ({ vijanden: [{

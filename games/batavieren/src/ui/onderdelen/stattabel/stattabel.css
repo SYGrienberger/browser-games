@@ -8,4 +8,7 @@
 .statblokken { columns: 2 170px; column-gap: calc(var(--gat) * 2); }
 .statblokken .stattabel { margin-bottom: var(--gat); font-size: calc(var(--tekst) * 0.85); }
 .statblokken tr { break-inside: avoid; }
+/* in twee kolommen: een lange waarde (wat een baas allemaal kan) loopt door op de volgende regel */
+.statblokken .stattabel td + td { white-space: normal; }
+.statblokken .stattabel td { vertical-align: top; }
 .ibonus.sier { color: #c9b48e; font-style: italic; }
