@@ -44,7 +44,9 @@
 | 5 · Tier en level | model | tier hoger 58–80%, 10 levels hoger 55–90%, in elk gebied |
 | 6 · Spullen in het spel | **echte motor** | duurder ≥ goedkoper − 5% (zelfde slot, ≥ 20 sestertii verschil), niets boven 62%; elke pantserset ≥ 8% beter dan niets, de wapens van een gebied ≥ 3% beter dan die van het vorige (dicht bij de 100% krimpt die eis mee), metaal ≥ 10% beter tegen zwaarden dan tegen knotsen, gewatteerd andersom (die pantsermeting met 4× zoveel gevechten: het zijn verschillen van verschillen) |
 | 7 · Afstandswapens | **echte motor**, in alle 10 gebieden | wie er een draagt wint 55–68% van wie er geen heeft, de drie van een gebied schelen hooguit 10%, en alleen weglopen en schieten wint hooguit 74% |
-| 8 · Sets en legendes | **echte motor**, tegen winkelspul uit hetzelfde gebied | vier stukken 53–74%, de hele set 62–86% en minstens 3% beter dan vier, een los episch stuk 47–66%, een legende 52–72% (los te draaien: `node scripts/balans.js --sets --snel`, ±15 s) |
+| 8 · Sets en legendes | **echte motor**, tegen winkelspul uit hetzelfde gebied | vier stukken 53–74%, de hele set 62–86% en minstens 3% beter dan vier, een los episch stuk 47–66%, een legende 52–72% (met 9 los te draaien: `node scripts/balans.js --sets --snel`, ±15 s) |
+| 9 · Verbeteren | **echte motor**, winkelspul op +5 | alleen het wapen beter 50–64%, alles beter 66–90%, alles beter tegen een hele epische set 28–62%, tegen het winkelspul van het volgende gebied 45–82% (mee met `--sets`) |
+| 10 · Moves | **echte motor**, tegen dezelfde strijder zonder moves | één move gemiddeld 52–64%, drie samen 55–80% (los: `node scripts/balans.js --moves --snel`) |
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 

@@ -9,7 +9,7 @@ const LEGERSMID = reeks({
     "speer-A": { tekst: "De stootspeer van de derde linie. Houdt alles op twee vakken afstand, ook je meerderen." },
     "speer-B": { tekst: "De zware speer van de hulptroepen, met een dwarshout. Lelijk, maar hij komt altijd terug." },
     "speer-C": { tekst: "Een loden bal achter een dunne ijzeren punt. Gaat door een schild alsof het er niet is." },
-    "zwaard-A": { wapen: { door: 0.3 }, bonus: { beh: 1 }, tekst: "Kort, recht en scherp. Met dit zwaard werd de halve wereld Romeins." },
+    "zwaard-A": { wapen: { door: 0.3 }, tekst: "Kort, recht en scherp. Met dit zwaard werd de halve wereld Romeins." },
     "zwaard-B": { wapen: { schade: [10, 16], door: 0.35 }, tekst: "Lang genoeg om vanaf een paard te hakken. Zonder paard hak je gewoon harder." },
     "zwaard-C": { look: ijzer("pugio"), tekst: "Voor als het zwaard kwijt is. Of als iemand anders het zwaard kwijt moet." },
     "knots-A": { tekst: "Officieel een paaltjesklopper. Het paaltje mag ook een Germaan zijn, of een Romein." },

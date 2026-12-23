@@ -46,7 +46,8 @@ train(ervaren, { kracht: 3, hp: 2, beh: 1 });
 // Een soldaat halverwege Castellum: ijzer van de wapenmeester, en een kleine twintig levels.
 export const inIJzer = () => {
   const s = vulAan({ ch: { naam: "T" }, voortgang: { woud: 4, noviomagus: 4, castellum: 2 } }); train(s, { aanval: 2, kracht: 5, hp: 5, beh: 3, verdediging: 2 });
-  return Object.assign(s, { aan: { ...s.aan, pantser: geef(s, "castellum-borst-b").uid, helm: geef(s, "castellum-helm-b").uid, wapen: geef(s, "castellum-zwaard-a").uid, schild: geef(s, "castellum-schild-b").uid } });
+  const koop = (id) => geef(s, `castellum-${id}`, { niveau: 2 }).uid;
+  return Object.assign(s, { aan: { ...s.aan, pantser: koop("borst-a"), helm: koop("helm-a"), wapen: koop("zwaard-a"), schild: koop("schild-a") } });
 };
 
 // de speler staat op de plek van gevecht n (data/plaatsen.js): anders mag hij het niet beginnen

@@ -1,0 +1,74 @@
+// Winkel en smid: de winkels verkopen alleen de basis, en verbeteren kost elke stap meer, doet altijd iets en levert
+// bij verkoop nooit winst op. Hoe sterk het maakt, meet scripts/balans/smeden.js.
+import { faal } from "./hulp.js";
+import { REGELS } from "../../src/data/gevechten.js";
+import { STAT_IDS } from "../../src/spel/level.js";
+import { ITEMS, ITEM } from "../../src/data/items.js";
+import { TRAP } from "../../src/data/spullen.js";
+import { KISTEN } from "../../src/data/kisten.js";
+import { inKist } from "../../src/spel/buit.js";
+import { handel, Nee } from "../../src/spel/handelingen.js";
+import { geef, verkoopPrijs, waarden } from "../../src/spel/inventaris.js";
+import { MAX_NIVEAU } from "../../src/spel/niveau.js";
+import { teVerbeteren, prijsVoor, eenBeter } from "../../src/spel/smeden.js";
+import { beterTekst } from "../../src/ui/stats/beter.js";
+import { eersteBoek, metGrootboek } from "../../src/spel/grootboek.js";
+import { vulAan, inWinkel } from "../../src/spel/winkel.js";
+
+const wil = (waar, m) => { if (!waar) faal(`verbeteren: ${m}`); };
+const nieuw = (goud = 0) => vulAan({ v: 5, ch: { naam: "Test" }, verhaal: "klaar", voortgang: { woud: 4 }, vrij: {}, vlaggen: {}, goud });
+const mag = (s, soort, args) => { try { handel(s, soort, args); return true; } catch (e) { if (!(e instanceof Nee)) throw e; return false; } };
+
+// een strijder die overal mag komen, alles kan betalen en overal punten genoeg voor heeft
+const rijk = () => Object.assign(nieuw(1e6), { voortgang: Object.fromEntries(Object.values(REGELS).map((G) => [G.id, G.verhaal.length])), punten: Object.fromEntries(STAT_IDS.map((k) => [k, 50])) });
+
+// de winkels: per soort één basisstuk (in de eerste twee gebieden hoogstens twee van een soort zwaard of speer)
+let meeste = 0;
+for (const [i, { id: gebied }] of TRAP.entries()) {
+  const koop = ITEMS.filter((it) => it.winkel && it.prijs > 0 && !it.buit && it.waar.includes(gebied)), smid = koop.filter((it) => it.winkel === "smid" && it.slot !== "afstand");
+  meeste = Math.max(meeste, koop.length);
+  if (i >= 2) {
+    wil(smid.length === 9 && koop.length === 17, `${gebied} verkoopt ${koop.length} dingen, waarvan ${smid.length} wapens en pantser: hoort 17 en 9`);
+    for (const it of smid) wil(Object.keys(it.bonus ?? {}).every((k) => k === "hp" || k === "sta") && !it.aanpassingen && !it.mods, `${it.id} is te koop en geeft meer dan leven of uithouding`);
+  }
+  for (const it of koop) wil(mag(rijk(), "koop", { basis: it.id, gebied }), `${it.id} staat in de winkel maar kun je niet kopen`);
+  wil(koop.every((it) => it.zeldzaam === "gewoon"), `${gebied} verkoopt iets dat niet gewoon is`);
+  // wat niet te koop is, zit in de kist, en koop je echt nergens
+  const variant = ITEMS.filter((it) => it.buit && it.waar.includes(gebied)), K = Object.values(KISTEN).find((k) => k.gebied === gebied), uit = new Set(inKist(K).map((it) => it.id));
+  for (const it of variant) {
+    wil(uit.has(it.id), `${it.id} is niet te koop en zit in geen kist`);
+    wil(!mag(rijk(), "koop", { basis: it.id, gebied }), `${it.id} kun je kopen`);
+  }
+}
+{ // een variant die je al had, blijft van jou en blijft in beeld
+  const s = nieuw(); geef(s, "hamer");
+  wil(inWinkel(s, "woud", "smid", "knots").some((i) => i.id === "hamer"), "een hamer die je al had, is uit de winkel verdwenen");
+  wil(!inWinkel(nieuw(), "woud", "smid", "knots").some((i) => i.id === "hamer"), "de hamer staat nog in de winkel");
+}
+// elke stap van elk ding: duurder dan de vorige, je ziet verschil, en verkopen is nooit winst
+for (const it of ITEMS.filter((i) => teVerbeteren({ basis: i.id }))) {
+  let x = { uid: it.id, basis: it.id }, vorig = 0;
+  for (let n = 0; n < MAX_NIVEAU; n++) {
+    const prijs = prijsVoor(x), y = eenBeter(x), tekst = beterTekst(x, y);
+    wil(prijs > vorig, `${it.id}: stap ${n + 1} kost ${prijs}, de vorige ${vorig}`);
+    wil(tekst && !/undefined|NaN/.test(tekst), `${it.id}: stap ${n + 1} verandert niets ("${tekst}")`);
+    wil(verkoopPrijs(y) - verkoopPrijs(x) < prijs, `${it.id}: stap ${n + 1} levert bij verkoop winst op`);
+    vorig = prijs; x = y;
+  }
+  wil(prijsVoor(x) === null, `${it.id} kan verder dan +${MAX_NIVEAU}`);
+}
+{ // de handeling: betaalt precies, stopt bij +5, en weigert wat niet kan; de server krijgt hetzelfde
+  const s = nieuw(1e5), x = geef(s, "seax"), boek = eersteBoek(s), server = metGrootboek(nieuw(), JSON.parse(JSON.stringify(boek)));
+  let kost = 0;
+  for (let n = 1; n <= MAX_NIVEAU; n++) { const a = handel(s, "verbeter", { uid: x.uid, gebied: "woud" }); handel(server, "verbeter", { uid: x.uid, gebied: "woud" }); kost += a.prijs; wil(a.niveau === n && x.niveau === n, `stap ${n} geeft niveau ${x.niveau}`); }
+  wil(s.goud === 1e5 - kost && server.goud === s.goud && server.inventaris.find((i) => i.uid === x.uid)?.niveau === MAX_NIVEAU, "spel en server komen anders uit");
+  wil(!mag(s, "verbeter", { uid: x.uid, gebied: "woud" }), "+6 lukt");
+  wil(waarden(x).wapen.schade[1] > waarden({ uid: "seax", basis: "seax" }).wapen.schade[1], "+5 slaat niet harder");
+  const arm = nieuw(5), y = geef(arm, "seax");
+  wil(!mag(arm, "verbeter", { uid: y.uid, gebied: "woud" }) && arm.goud === 5 && !y.niveau, "verbeteren lukt zonder geld");
+  wil(!mag(s, "verbeter", { uid: "gladius", gebied: "woud" }) && !mag(s, "verbeter", { uid: "geen-schild", gebied: "woud" }), "je kunt iets verbeteren dat je niet hebt");
+  wil(!mag(s, "verbeter", { uid: x.uid, gebied: "vetera" }), "je kunt bij een smid terecht waar je nog niet mag komen");
+}
+const zwaard = { uid: "castellum-zwaard-a", basis: "castellum-zwaard-a" };
+let som = 0; for (let x = zwaard, p; (p = prijsVoor(x)); x = eenBeter(x)) som += p;
+console.log(`  verbeteren: hoogstens ${meeste} dingen per gebied te koop; een zwaard van ${ITEM[zwaard.basis].prijs} helemaal verbeteren kost ${som}`);

@@ -18,20 +18,21 @@ export const SETEISEN = {
   los: [0.47, 0.66],      // één los episch stuk
   legende: [0.52, 0.72],  // één legendarisch stuk
 };
-const KERN = ["wapen", "schild", "helm", "pantser", "armen", "benen", "mantel", "sieraad"];
+export const KERN = ["wapen", "schild", "helm", "pantser", "armen", "benen", "mantel", "sieraad"];
 const HALF = ["wapen", "helm", "pantser", "mantel"];
 const tier = (gebied) => TRAP.findIndex((t) => t.id === gebied) + 1;
 
 // Het winkelspul dat het meest op dit stuk lijkt: zelfde soort wapen of variant als het kan, anders het duurste.
-function gewoon(gebied, slot, als) {
+export function gewoon(gebied, slot, als) {
   const lijst = ITEMS.filter((i) => i.slot === slot && !i.buit && i.prijs > 0 && i.waar.includes(gebied)).sort((a, b) => b.prijs - a.prijs);
   const zelfde = lijst.filter((i) => (slot === "wapen" ? als && wapenVanItem(i).cat === wapenVanItem(als).cat : slot === "afstand" ? als && i.wapen.cat === als.wapen.cat : als && !!i.zwaar === !!als.zwaar));
   return (zelfde[0] ?? lijst[0])?.id;
 }
-function waardenMet(T, kit) {
+// niveau: { slot: 0..5 } hoeveel stappen dat stuk verbeterd is
+export function waardenMet(T, kit, niveau = {}) {
   const s = vulAan({});
   for (const st of STAT_IDS) s.punten[st] = Math.round(levelVoorGebied(T) / STAT_IDS.length);
-  for (const [slot, id] of Object.entries(kit)) if (id) s.aan[slot] = geef(s, id).uid;
+  for (const [slot, id] of Object.entries(kit)) if (id) s.aan[slot] = geef(s, id, niveau[slot] ? { niveau: niveau[slot] } : {}).uid;
   return vechtwaarden(s);
 }
 // Wat er gemeten wordt: per set de helft en het geheel, en elk los stuk.

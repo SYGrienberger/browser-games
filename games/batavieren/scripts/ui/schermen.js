@@ -34,6 +34,8 @@ export const SCHERMEN = {
   "moves-gekozen": [`${KAMP}&moves=speerdans,schildstoot&mv`, "u"],
   "training-moves": [`${KAMP}&moves=speerdans,vuurbal,bijlworp`, "t"],
   "move-vuurbal": ["?demo=2&pop&aan=torques&moves=vuurbal", "gevecht"],
+  "winkel-beter": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "Enter"],
+  "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],
   verzameling: [`${KAMP}&verzameling`],
   "verzameling-stuk": [`${KAMP}&verzameling`, "klik:.tas .cel:nth-child(2)"],
   "verzameling-geheim": [`?demo&ver=dorp:4&kamp&verzameling=dorp`, "klik:.tas .cel:last-child"],

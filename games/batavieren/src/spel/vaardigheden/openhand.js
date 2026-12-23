@@ -13,14 +13,14 @@ export const OPENHAND = van({
     kenmerken: ["aanval", "snel", "martiaal"],
     naam: "Handpalmstoot", kort: "Handpalm", icoon: "vuist", kost: 12, afkoel: 2, anim: "snel",
     uitleg: "Een stoot met de open hand: duwt een vak weg en slaat de adem uit je tegenstander.",
-    doe: (m) => { const e = m.klap(m.hij, { W: lijf(m.ik), maal: 1.05 * lenig(m.ik), kans: 0.86 }); if (e.raak && m.hij.hp > 0) { m.moe(m.hij, 8); m.duw(m.hij, 1); } },
+    doe: (m) => { const e = m.klap(m.hij, { W: lijf(m.ik), maal: 0.95 * lenig(m.ik), kans: 0.86 }); if (e.raak && m.hij.hp > 0) { m.moe(m.hij, 8); m.duw(m.hij, 1); } },
   },
   wervelschop: {
     kenmerken: ["schop", "martiaal"],
     naam: "Wervelschop", kort: "Werveltrap", icoon: "voet", kost: 18, afkoel: 3, anim: "schop",
     uitleg: "Een draaiende trap die iedereen naast je raakt en twee vakken wegslaat.",
     ai: (m) => 2 * m.vijanden(1).length,
-    doe: (m) => { for (const v of m.vijanden(1)) { const e = m.klap(v, { W: lijf(m.ik), maal: 1.35 * lenig(m.ik), kans: 0.74 }); if (e.raak && v.hp > 0) m.duw(v, 2); } m.publiek(4, "Een wervelschop! Het publiek joelt."); },
+    doe: (m) => { for (const v of m.vijanden(1)) { const e = m.klap(v, { W: lijf(m.ik), maal: 1.3 * lenig(m.ik), kans: 0.74 }); if (e.raak && v.hp > 0) m.duw(v, 2); } m.publiek(4, "Een wervelschop! Het publiek joelt."); },
   },
   drukpunt: {
     kenmerken: ["aanval", "martiaal"],

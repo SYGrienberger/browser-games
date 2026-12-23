@@ -1,4 +1,4 @@
-// Hoofdstuk 9: de moves (data/moves.js), met de echte motor. Twee gelijke strijders met het level en het winkelspul van
+// Hoofdstuk 10: de moves (data/moves.js), met de echte motor. Twee gelijke strijders met het level en het winkelspul van
 // een gebied, gekleed zoals de move het vraagt; de een neemt de move mee, de ander niets. Elke move moet ongeveer
 // evenveel schelen (dan is kiezen een kwestie van stijl), en drie samen mogen een gevecht niet beslissen.
 import { p, pc, SNEL, tabel, eis } from "./schrijf.js";
@@ -74,7 +74,7 @@ export function meetMove(i, n) {
 // Eén move over alle gebieden, met een ander toeval dan het rapport (voor stel.js).
 export const meetEen = (id, n) => METINGEN.filter((m) => m.moves.length === 1 && m.moves[0] === id).reduce((t, m, k) => { const kit = kitVoor(m.T, m.eis, m.wapen); return t + winst(waardenMet(m.T, kit, m.moves), waardenMet(m.T, kit), n, 5000 + k) / TIERS.length; }, 0);
 export async function moves() {
-  p("## 9. Moves (echte motor)");
+  p("## 10. Moves (echte motor)");
   p();
   p(`Winstkans van wie de move meeneemt tegen precies dezelfde strijder zonder (50% = de move doet niets). Regels: één move gemiddeld ${MOVEEISEN.een.map(pc).join(" tot ")}, tussen de sterkste en de zwakste hoogstens ${pc(MOVEEISEN.spreiding)}, drie samen ${MOVEEISEN.drie.map(pc).join(" tot ")}.`);
   p();

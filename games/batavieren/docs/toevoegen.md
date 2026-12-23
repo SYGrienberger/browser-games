@@ -9,7 +9,7 @@
 | Wat | Recept |
 |---|---|
 | ⚖ **Item op een bestaand model** | Eén regel in `data/items/` (`smid.js`, `kleermaker.js`, `buit.js`): `look: { id, stof }` en eigen waarden in `wapen: {…}` of `pantser: {…}`. Zonder waarden krijgt het die van zijn model. |
-| ⚖ **Alle spullen van een gebied** | `...reeks({ gebied, T, stof, prijs, eis })` in `ITEMS` (`data/items.js`): 27 stuks met namen uit `data/spullen.js`. Vanaf gebied 4: `spullen()` (`data/items/gebied/bouw.js`), die ook kleren, prijs, eis en bonussen regelt. Een stuk aanpassen: `anders: { "zwaard-B": {…} }`. |
+| ⚖ **Alle spullen van een gebied** | `...reeks({ gebied, T, stof, prijs, eis })` in `ITEMS` (`data/items.js`): 27 stuks met namen uit `data/spullen.js` (de gewone te koop, zwaar en licht in de kisten). Vanaf gebied 4: `spullen()` (`data/items/gebied/bouw.js`), die ook kleren, prijs, eis en bonussen regelt. Een stuk aanpassen: `anders: { "zwaard-B": {…} }`. |
 | **Stof** (brons, goud …) | Regel in `data/stoffen.js`; werkt op elk model dat zijn kleuren uit `C` haalt. |
 | ⚖ **Model van een wapen, pantser of kleding** | Een regel in de laag in `spel/figuur/` (`wapens.js`, `pantser.js`, `kleding.js`), en de standaardwaarden in `WAPENS` of `PANTSER` (`spel/regels.js`). |
 | ⚖ **Afstandswapen** | Model in `spel/figuur/afstand.js` en zijn projectiel in `projectielen.js` (met `VLUCHT`), waarden in `AFSTANDSWAPENS` (`spel/regels/schieten.js`), regel in `data/items/afstand.js`. Een nieuwe `cat` wil een beweging in `spel/aanvallen/schieten.js`. |

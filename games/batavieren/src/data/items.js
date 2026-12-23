@@ -5,13 +5,15 @@
 //               kost minder; een knots: zware aanvallen harder. Met als: alleen onder een voorwaarde.
 // zwaar: zwaar pantser (voor voorwaarden als "zonder zwaar pantser")
 // look: wat de laag in figuur.js tekent; kleur: of je het mag verven
-// waar: in welke gebieden het te koop is (in het woud eenvoudig spul, in de stad Romeins)
+// waar: in welke gebieden het te koop is, of bij buit te vinden (in het woud eenvoudig spul, in de stad Romeins)
 // tab: onder welk tabblad het in de winkel staat
 // look: { id, stof? }: id = een model (spel/figuur/), stof = waar het van gemaakt is (data/stoffen.js)
 // wapen / pantser: de vechtwaarden van dit item (velden: WAPENS en PANTSER in spel/regels.js). Weggelaten:
 //               die van zijn model. Een afstandswapen (slot afstand): AFSTANDSWAPENS. Zo kunnen honderd zwaarden hetzelfde model delen.
 // eis: hoeveel punten je in een stat nodig hebt om het te kopen of aan te trekken (spel/level.js), bv. { verdediging: 3 }
-// zeldzaam: hoe bijzonder (ZELDZAAM in spel/inventaris.js); standaard volgt het uit de prijs.
+// zeldzaam: hoe bijzonder (ZELDZAAM in spel/inventaris.js); standaard gewoon.
+// buit: nooit te koop, alleen te vinden. De winkels hebben per soort één basisstuk; met buit en een waar ligt een variant (zwaar,
+//               licht) in de kisten van dat gebied.
 // mods: vaste eigenschappen (spel/mods.js) die een gevonden exemplaar meekrijgt; set: bij welke set het hoort (spel/sets.js);
 // vondst: in de kisten van welk gebied het zit (data/items/episch/).
 // geschiedenis: een stukje echte geschiedenis (data/geschiedenis.js).
@@ -35,7 +37,7 @@ import { EPISCH } from "./items/episch.js";
 export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT, ...EPISCH];
 for (const i of ITEMS) {
   i.tab ??= i.slot;
-  i.zeldzaam ??= i.prijs > 150 ? "zeldzaam" : i.prijs > 60 ? "goed" : "gewoon";
+  i.zeldzaam ??= "gewoon";
   i.geschiedenis ??= GESCHIEDENIS[i.id];
 }
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

@@ -4,7 +4,7 @@ import { vondst, stat, doet } from "./bouw.js";
 export const BEGIN = [
   vondst("woud", 1, {
     set: { id: "roedel", naam: "De Roedel", stof: "wolf", verf: ["#4a4e58", "#c8ccd4", "half"], tekst: "Acht jagers, één roedel. Ze jaagden tot er niemand meer wegliep.", bonus: {
-      2: { aanpassingen: [stat("hp", 4)] }, 4: { aanpassingen: [doet("snel", { schade: 1.05 }), doet("ren", { kost: 0.8 })] }, 6: { mods: "bloed=1" }, 8: { mods: "beul=10" } } },
+      2: { aanpassingen: [stat("hp", 2)] }, 4: { aanpassingen: [doet("snel", { schade: 1.05 }), doet("ren", { kost: 0.8 })] }, 6: { mods: "bloed=1" }, 8: { mods: "beul=10" } } },
     stukken: {
       wapen: ["bijl-A", "Muil van de Roedel", "Stenen tanden in een kaak van eikenhout. Hij hapt.", "scherp vlug"],
       schild: ["schild-A", "Rug van de Roedel", "Met een vel eroverheen, dus hij ruikt als het regent.", "taai doornen"],
@@ -44,14 +44,14 @@ export const BEGIN = [
   }),
   vondst("castellum", 3, {
     set: { id: "adelaar", naam: "Het Verloren Legioen", stof: "adelaar", verf: ["#8a2a2e", "#f2c84a", "zon"], tekst: "Drie legioenen gingen het bos in en kwamen er niet uit. Hun spullen soms wel.", bonus: {
-      2: { aanpassingen: [stat("hp", 5)] }, 4: { aanpassingen: [stat("blok", -0.03), doet("verdedig", { kost: 0.8 })] }, 6: { mods: "kaatser" }, 8: { mods: "onverzettelijk" } } },
+      2: { aanpassingen: [stat("hp", 3)] }, 4: { aanpassingen: [stat("blok", -0.01), doet("verdedig", { kost: 0.8 })] }, 6: { mods: "kaatser=2" }, 8: { mods: "onverzettelijk" } } },
     stukken: {
-      wapen: ["zwaard-A", "Zwaard van het Negentiende", "Het nummer is weggevijld. Je voelt het nog als je erover wrijft.", "scherp taai"],
-      schild: ["schild-B", "Muur van Varus", "Hij hield alles tegen. Alleen de regen niet, en het bos.", "taai adem"],
-      helm: ["helm-B", "Helm van de Vaandrig", "Er zit een deuk in de vorm van een boomtak.", "taai gehard"],
+      wapen: ["zwaard-A", "Zwaard van het Negentiende", "Het nummer is weggevijld. Je voelt het nog als je erover wrijft.", "vlug taai"],
+      schild: ["schild-B", "Muur van Varus", "Hij hield alles tegen. Alleen de regen niet, en het bos.", "adem gehard"],
+      helm: ["helm-A", "Helm van de Vaandrig", "Er zit een deuk in de vorm van een boomtak.", "taai gehard", { id: "galea" }],
       pantser: ["borst-B", "Platen van het Negentiende", "Elke plaat is van een andere man. Samen passen ze.", "gehard taai"],
       armen: ["armen-B", "Arm van de Centurio", "De arm waarmee hij wees. De verkeerde kant op, bleek later.", "gehard taai"],
-      benen: ["benen-B", "Marsplaten", "Honderd mijl in drie dagen. De eerste negentig gingen prima.", "adem gehard"],
+      benen: ["benen-A", "Marsplaten", "Honderd mijl in drie dagen. De eerste negentig gingen prima.", "adem gehard", { id: "ocreae" }],
       mantel: ["", "Mantel van de Vaandrig", "Hij wikkelde de adelaar erin en liep het moeras in.", "taai ontzag", { kleur: "#8a2a2e" }],
       sieraad: ["", "Zeven medailles", "Voor zeven veldslagen. De achtste gaf geen medaille.", "ontzag taai"],
     },

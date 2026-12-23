@@ -17,9 +17,9 @@
 
 import { maakKisten, metVondsten } from "./kisten/gebieden.js";
 
-// Wat de smid van een gebied heeft, en opsmuk waar een betovering op past.
+// Wat de winkels van een gebied niet hebben (de zware en lichte varianten), en opsmuk waar een betovering op past.
 const MET_BETOVERING = ["schoenen", "mantel", "sieraad"];
-const uitGebied = (gebied) => (it) => it.waar.includes(gebied) && (it.winkel === "smid" || MET_BETOVERING.includes(it.slot));
+const uitGebied = (gebied) => (it) => it.waar.includes(gebied) && (it.buit || MET_BETOVERING.includes(it.slot));
 
 export const KISTEN = metVondsten({
   ...maakKisten(uitGebied),                      // gebied 4 tot en met 10 en de raids (data/kisten/gebieden.js)
