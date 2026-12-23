@@ -1,5 +1,5 @@
-// Losse effecten in het beeld: zwevende tekst, vonken, confetti, schudden, sterretjes; en de kreten bij pijn.
-import { zweef, vonken, confetti, sterretjes } from "../../ui/onderdelen.js";
+// Losse effecten in het beeld: zwevende tekst, vonken, vlammen, confetti, schudden, sterretjes; en de kreten bij pijn.
+import { zweef, vonken, confetti, sterretjes, vlammen } from "../../ui/onderdelen.js";
 import { rnd } from "../../kern/dom.js";
 import { GROND } from "../../kern/podium.js";
 
@@ -16,5 +16,5 @@ export function maakEffecten(B) {
   const rustPose = (id) => (B.g.s[id].verdedigt ? "verdedig" : B.g.s[id].sta < B.g.s[id].maxSta * 0.2 ? "uitpuffen" : "staan");
   // ben ik dat (geluid en trillen als jij geraakt wordt)?
   const benIk = (id) => B.g.s[id]?.besturing === "speler";
-  Object.assign(B, { fx, vonken: spat, confetti: feest, schud, rustPose, benIk, sterretjes: (f) => sterretjes(B.wereld, f.x, GROND - 180) });
+  Object.assign(B, { fx, vonken: spat, vlammen: (x, y, o) => vlammen(B.wereld, x, y, o), confetti: feest, schud, rustPose, benIk, sterretjes: (f) => sterretjes(B.wereld, f.x, GROND - 180) });
 }
