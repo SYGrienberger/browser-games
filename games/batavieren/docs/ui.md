@@ -127,6 +127,6 @@ Alles kan met het toetsenbord (`kern/toetsen.js`).
 
 ## Lettertypes en iconen
 
-- `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans: alles wat je leest) in `src/ui/css/basis.css`, met OFL-licentie in `public/fonts`.
+- `--font-pix` (Press Start 2P: koppen, knoppen, bordjes) en `--font-tekst` (Pixelify Sans: alles wat je leest) in `src/ui/css/basis.css`, met OFL-licentie in `public/fonts`. Cijfers komen in allebei uit Jersey 20 (`unicode-range`): daar lijkt een 2 niet op een 8.
 - Elke knop heeft een naam in beeld, ook in de actiebalk, de rail en de filterknoppen: `knop("Kaart", f, { icoon, stapel: true })` zet het icoon erboven. Alleen het ✕ van een venster is een los icoon; `scripts/check.js ui` houdt de rest tegen.
 - Titelscherm: logo met lint, je strijder tegenover je volgende tegenstander, één grote startknop.

@@ -14,9 +14,10 @@ import { buffTekst } from "../data/calvus.js";
 import { beloningVan } from "../data/beloningen.js";
 import { gaVerder, alVerteld, verteld, HINDER } from "../kern/tocht.js";
 import { toonLes, metToets } from "../kern/les.js";
-import { vluchtKans } from "../spel/reizen.js";
+import { vluchtKans, levenNu, heeftBed } from "../spel/reizen.js";
+import { blijvend } from "../spel/tocht.js";
 import { winkans, inWoorden } from "../spel/inschatting.js";
-import { zijpaneel, knop, titelbord, uitlegregel, chip, chips, kaartje, kaartjes, lijstrij, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
+import { zijpaneel, menukaart, menuknoppen, knop, titelbord, uitlegregel, chip, chips, kaartje, kaartjes, lijstrij, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
 import { vergelijk } from "../ui/vergelijk.js";
 import { toestand, regelLeven } from "./kaart/reis.js";
 import { kiesKracht, krachtKeuze, krachtChips } from "./kaart/krachten.js";
@@ -69,13 +70,21 @@ registreer("ontmoeting", async (gebiedId, n) => {
       veld ? lijstrij({ voor: icoon(veld.icoon, 2), tekst: veld.naam, sub: `${veld.kort} ${veld.tip}` }) : null,
       stattabellen(...ploeg.vijanden.map((V) => vergelijk(save, V, ploeg.vijanden.length > 1))), T.buffs?.length ? kaartjes(...T.buffs.map((b) => kaartje({ naam: b.naam, tekst: b.door, voet: [chip(buffTekst(b), "rood")] }))) : null, toestand());
     zet(ui.onder,
-      knop("Vechten", () => ga("gevecht", gebiedId, n), { hoofd: true, icoon: "zwaard", stapel: true, toets: "enter" }),
+      knop("Vechten", vecht, { hoofd: true, icoon: "zwaard", stapel: true, toets: "enter" }),
       val ? knop(vast ? "Geen uitweg" : `Vluchten ${Math.round(vluchtKans(save) * 100)}%`, () => vlucht(P), { icoon: "ren", stapel: true, uit: vast, titel: "Wegrennen: hoe behendiger jij bent (en hij niet), hoe vaker het lukt. Lukt het niet, dan moet je vechten.", toets: "r" })
         : knop("Weglopen", weg, { icoon: "ren", stapel: true, titel: "Je bent er nog niet klaar voor. Hij wacht wel.", toets: "r" }));
     const ren = metToets(scherm, "r");
     toonLes(val ? [vast ? null : ["hinderlaag", ren]] : [["stats", () => P.el.querySelector(".zpinhoud"), { kant: "links" }], ["weglopen", ren]]);
   }
   function weg() { gaVerder(); }
+  // Nog gewond (dus niet geslapen): eerst een waarschuwing. Niet bij een hinderlaag (je kunt niet terug) en niet midden in Overleven.
+  function vecht() {
+    const { hp, max } = levenNu(save), door = () => ga("gevecht", gebiedId, n);
+    if (hp >= max || val || !blijvend(gebiedId, n) || (n?.modus === "overleven" && save.overleven?.run)) return door();
+    menukaart(scherm, "NIET UITGERUST", uitlegregel(`Je hebt niet geslapen: je begint met ${hp} van de ${max} leven.`),
+      uitlegregel(heeftBed(save) ? "In je bed in het kamp word je weer helemaal heel." : "Koop een bed in het kamp, dan word je daar weer helemaal heel."),
+      menuknoppen(knop("Nog niet vechten", weg, { hoofd: true, icoon: "ren", toets: "enter" }), knop("Toch vechten", door, { icoon: "zwaard", toets: "v" })));
+  }
   async function vlucht(P) {
     let r; try { r = handel("vlucht"); } catch (e) { if (e instanceof Nee) return gaVerder(); throw e; }
     P.weg(); zet(ui.onder); S.speel("zwaai", { vol: 0.6 });

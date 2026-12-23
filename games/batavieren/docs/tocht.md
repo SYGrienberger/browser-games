@@ -38,7 +38,7 @@ flowchart TB
 | De kaart van een gebied | `data/plaatsen.js`, `schermen/gebied.js` |
 | Onderweg | handeling `reis`; `schermen/kaart/reis.js` laat je lopen. Kan de reis niet, dan zie je de kaart opnieuw met de reden (`opnieuw()` in `kern/tocht.js`) |
 | Iemand onderweg | handeling `weg`; `data/onderweg.js`, `spel/onderweg.js`, `schermen/kaart/onderweg.js` |
-| Oog in oog | `schermen/ontmoeting.js`, `ui/vergelijk.js` |
+| Oog in oog | `schermen/ontmoeting.js`, `ui/vergelijk.js`. Mis je leven, dan waarschuwt hij eerst dat je niet geslapen hebt (niet bij een hinderlaag of midden in Overleven) |
 | Slapen en kopen | handelingen `slaap`, `koopbed`, `koopdrank`; `schermen/kamp/rusten.js` |
 | Na een gevecht | `naGevecht`: wonden en drankjes bij, of `sterf` |
 | De stropop | `data/modi/stropop.regels.js`, `schermen/kamp/oefenpop.js`, `ui/hud/schadeteller.js` |
