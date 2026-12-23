@@ -21,7 +21,8 @@ import { ga_op_reis, gevaar, regelLeven } from "./kaart/reis.js";
 import * as S from "../kern/geluid.js";
 
 const KOP = { vrij: "⚔", overleven: "∞" };
-registreer("gebied", () => {
+// bericht: waarom je de kaart opnieuw ziet (kern/tocht.js: opnieuw)
+registreer("gebied", (bericht = null) => {
   const actief = hier(), t = save.tocht;
   if (t.val) return gaVerder();
   const G = GEBIED[t.gebied], L = KAARTEN[G.id], nu = plaatsVan(G.id, t.plek) ?? L.plaatsen.kamp;
@@ -62,7 +63,7 @@ registreer("gebied", () => {
     const naar = (id) => knop(P(id).naam, () => reis(id), { hoofd: stand(id) === "nu", icoon: id === "kamp" ? "kook" : beeld(id) ?? "voet", klas: "vol", sub: `${wat(id)} · ${gevaar({ naar: id }).toLowerCase()}`, toets: stand(id) === "nu" ? "enter" : id === "kamp" ? "h" : String(++nr) });
     const hier_ = t.plek !== "kamp" && knop(stand(t.plek) === "nu" ? "Kijk wie hier is" : soort(t.plek) === "raid" ? "Verzamel je vrienden" : "Hier vechten", () => ga("ontmoeting", G.id, nu.vecht), { hoofd: stand(t.plek) === "nu", icoon: beeld(t.plek) ?? "zwaard", klas: "vol", sub: wat(t.plek), toets: stand(t.plek) === "nu" ? "enter v" : "v" });
     const elders = bekend.filter((id) => id !== t.plek).sort((a, b) => rang(a) - rang(b)), eerst = elders.filter((id) => stand(id) === "nu"), rest = elders.filter((id) => stand(id) !== "nu");
-    paneel.vul(uitlegregel(nu.tekst), hier_ || null, hier_ ? kopje("WAAR GA JE HEEN?") : null,
+    paneel.vul(bericht && uitlegregel(bericht), uitlegregel(nu.tekst), hier_ || null, hier_ ? kopje("WAAR GA JE HEEN?") : null,
       verder ? knop("Naar het volgende gebied", () => ga("reis", verder), { hoofd: true, icoon: "kaart", klas: "vol", sub: PLEKKEN[verder].naam, toets: "enter" }) : null,
       eerst.map(naar), t.plek === "kamp" ? kampin() : null, rest.map(naar));
     const { hp, max } = levenNu(save), opzij = { kant: "links" };

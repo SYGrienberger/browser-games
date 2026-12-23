@@ -10,15 +10,16 @@
 //   K.roep("HINDERLAAG!")                             grote letters over de kaart
 import { el, tween, ease, wait, app, vulMet } from "../../kern/dom.js";
 import { podium, portret, lookSpeler, BREED, HOOG } from "../../kern/podium.js";
-import { isStaand } from "../../kern/app.js";
+import { isApp, isStaand } from "../../kern/app.js";
 import { lengte } from "../../data/paden.js";
 import { drukknop, omroep } from "../../ui/onderdelen.js";
 import { icoon } from "../../ui/pixel.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const MS_PER_PIXEL = 7;
-// liggend staat er rechts een paneel over de kaart: wat je bekijkt, komt in het midden van de rest
-const MIDDEN = { paneel: 165, vrij: BREED / 2 };
+// Op een computer staat het paneel naast de kaart: die is dan zo breed (reis.css: .kaartraam), en tijdens het lopen
+// weer het hele beeld. Op een liggende telefoon ligt het paneel eroverheen: wat je bekijkt, komt in het midden van de rest.
+const NAAST = 404, MIDDEN_TELEFOON = 165;
 
 export function kaartbeeld({ bg, breed, hoog, x, y }) {
   const P = podium(bg), { stage, wrap } = P;
@@ -28,6 +29,7 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("class", "paden"); svg.setAttribute("viewBox", `0 0 ${breed} ${hoog}`);
   vlak.append(img, svg); stage.prepend(raam);
+  P.scherm.classList.add("kaartscherm");
   const O = omroep(stage);
 
   // jij: een rond portretje
@@ -38,10 +40,11 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
   // de camera: linksboven in kaartpixels
   let cx = 0, cy = 0, vrij = false, keer = 0;
   const klem = (v, max) => Math.max(0, Math.min(max, v));
-  const camera = (nx, ny) => { cx = klem(nx, breed - BREED); cy = klem(ny, hoog - HOOG); vlak.style.transform = `translate(${-cx}px, ${-cy}px)`; };
-  const naar = (px, py) => [px - (vrij || isStaand() ? MIDDEN.vrij : MIDDEN.paneel), py - HOOG / 2];
+  const zicht = () => (isApp || vrij ? BREED : NAAST);
+  const camera = (nx, ny) => { cx = klem(nx, breed - zicht()); cy = klem(ny, hoog - HOOG); vlak.style.transform = `translate(${-cx}px, ${-cy}px)`; };
+  const naar = (px, py) => [px - (isApp && !vrij && !isStaand() ? MIDDEN_TELEFOON : zicht() / 2), py - HOOG / 2];
   async function kijk(px, py, ms = 450) {
-    const mijn = ++keer, [nx, ny] = naar(px, py).map((v, i) => klem(v, i ? hoog - HOOG : breed - BREED)), x0 = cx, y0 = cy;
+    const mijn = ++keer, [nx, ny] = naar(px, py).map((v, i) => klem(v, i ? hoog - HOOG : breed - zicht())), x0 = cx, y0 = cy;
     await tween(ms, (t) => { if (mijn === keer) camera(x0 + (nx - x0) * ease(t), y0 + (ny - y0) * ease(t)); });
   }
   camera(...naar(x, y)); zet(x, y);
@@ -51,7 +54,7 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
   raam.addEventListener("pointerdown", (e) => { sleep = { x: e.clientX, y: e.clientY, cx, cy, ver: false }; });
   raam.addEventListener("pointermove", (e) => {
     if (!sleep || !e.buttons) return;
-    const k = raam.getBoundingClientRect().width / BREED, dx = (e.clientX - sleep.x) / k, dy = (e.clientY - sleep.y) / k;
+    const k = raam.getBoundingClientRect().width / zicht(), dx = (e.clientX - sleep.x) / k, dy = (e.clientY - sleep.y) / k;
     if (Math.hypot(dx, dy) > 5) sleep.ver = true;
     if (sleep.ver) { keer++; camera(sleep.cx - dx, sleep.cy - dy); }
   });
@@ -70,7 +73,7 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
   }
   // Lopen, met de camera erachteraan. Tik op de kaart om harder te lopen.
   async function loop(punten, { tot = 1, actief = () => true } = {}) {
-    vrij = true; keer++;
+    vrij = true; keer++; P.scherm.classList.add("onderweg"); camera(cx, cy);
     const mijn = keer, eind = lengte(punten) * tot; let ver = 0, vlug = 1;
     const sneller = () => { vlug = 4; }; raam.addEventListener("pointerdown", sneller);
     for (let i = 1; i < punten.length && ver < eind; i++) {
@@ -85,7 +88,7 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
       if (!actief()) return;
       ver += stuk * deel;
     }
-    raam.removeEventListener("pointerdown", sneller); vrij = false;
+    raam.removeEventListener("pointerdown", sneller);      // (hij blijft breed: hierna komt een ander scherm of een ontmoeting)
   }
   async function roep(tekst, klein = "", ms = 1300) { ik.classList.add("schrik"); O.groot(`${tekst}${klein ? `<small>${klein}</small>` : ""}`, "18px"); await wait(ms); O.groot(""); }
   vulMet(app(), wrap);

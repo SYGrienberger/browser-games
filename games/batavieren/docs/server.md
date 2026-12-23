@@ -37,7 +37,7 @@ Elk gevecht heeft twee lagen: de **regels** (zonder beeld, ook op de server) en 
 - Afbreken telt als opgegeven. Een melding die niet aankomt, gaat mee met het volgende gevecht. Wie een tweegevecht opgeeft, krijgt geen xp.
 - Je **tocht** (`save.tocht`: waar je bent, je wonden, drankjes, bedden) staat ook in het grootboek. De server laat een gevecht alleen toe op de plek waar je bent (`plaatsBij`), en telt een niet afgemaakt gevecht als opgegeven; het spel doet bij het opstarten hetzelfde (`weggelopen` in `kern/scheidsrechter.js`).
 - **Handelingen** (`spel/handelingen.js`): reizen, kiezen bij een ontmoeting onderweg (`weg`), een kracht kiezen bij Overleven (`kracht`), vluchten, slapen, een bed of drankjes kopen, spullen kopen, verkopen, verven, aantrekken, punten verdelen (`verdeel`), een kist openen, kiezen in het verhaal. Het spel voert ze meteen uit (`kern/handel.js`), zet ze in een wachtrij (`batavieren-handelingen`) en stuurt ze naar `POST /api/handeling`; de server weigert wat niet mag (422). Uids zijn voorspelbaar (`save.teller`). Een handeling met toeval (`LOOT`) wacht op de server.
-- **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`). Offline, zonder code of in de demo speel je alleen lokaal.
+- **De server wint**: is de wachtrij leeg, dan neemt het spel het grootboek over (`neemOver`), ook als hij een handeling afkeurde. Ben je daardoor ergens anders, dan tekent `bijVerplaatst` (`main.js`) de kaart of het kamp opnieuw. Offline, zonder code of in de demo speel je alleen lokaal.
 - **Unieke items** (`uniek: true`): er bestaat er maar één; de eerste krijgt hem (tabel `uniek`).
 
 ## Ranglijst

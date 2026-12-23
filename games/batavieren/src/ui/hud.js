@@ -57,8 +57,8 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   let open = null, magKiezen = false, opties = {};
   const K = {
     ...Object.fromEntries([loop("ren rl", "renterug", false, true), loop("l", "terug", false), loop("r", "vooruit", true), loop("ren rr", "renvooruit", true, true)]),
-    overig: knop("meer", `${px("meer", 2.2, { map: hout ? {} : { W: "#c8323a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
-    schiet: knop("meer schiet", "", "schiet"),
+    overig: knop("bijknop", `${px("meer", 2.2, { map: hout ? {} : { W: "#c8323a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
+    schiet: knop("bijknop schiet", "", "schiet"),
     aanval: knop("aanval", `${px("vuist", 2.2)}<span class="o">AANVAL</span>`),
   };
   const lijst = (naam) => { const l = vlak(`lijst lijst-${naam} ${hout ? "" : "rol"}`); kl.append(l); return l; };

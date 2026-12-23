@@ -11,7 +11,8 @@ import { kaartbeeld } from "./kaart/kaartbeeld.js";
 import { ga_op_reis, gevaar, regelLeven } from "./kaart/reis.js";
 import * as S from "../kern/geluid.js";
 
-registreer("reis", (doel = null) => {
+// bericht: waarom je de kaart opnieuw ziet (kern/tocht.js: opnieuw)
+registreer("reis", (doel = null, bericht = null) => {
   const actief = hier(), t = save.tocht;
   if (t.val) return gaVerder();
   S.sfeer("bos");
@@ -33,7 +34,7 @@ registreer("reis", (doel = null) => {
     K.kijk(P.x, P.y);
     if (naam(id) === "???") return paneel.vul(uitlegregel("Niemand die je kent is daar ooit geweest. Of teruggekomen."));
     const anders = Object.keys(PLEKKEN).filter((k) => open(k) && k !== hierben);
-    paneel.vul(uitlegregel(P.tekst),
+    paneel.vul(id === hierben && bericht && uitlegregel(bericht), uitlegregel(P.tekst),
       !open(id) ? uitlegregel(`🔒 ${G?.slot ?? "Nog niet ontdekt."}`) : id === hierben ? [knop(`Terug: ${P.naam}`, gaVerder, { hoofd: !anders.length, icoon: "terug", klas: "vol", toets: "h" }), anders.length ? kopje("REIZEN NAAR") : null,
         anders.map((k, i) => knop(PLEKKEN[k].naam, () => reis(k), { icoon: "voet", hoofd: !klaar(k), klas: "vol", sub: gevaar({ gebied: k }), toets: !klaar(k) && !i ? "enter 1" : String(i + 1) }))]
         : [knop(`Reis naar ${P.naam}`, () => reis(id), { hoofd: true, icoon: "voet", klas: "vol", sub: gevaar({ gebied: id }), toets: "enter" })]);

@@ -32,9 +32,9 @@ import "./schermen/gesprek.js";
 import "./schermen/clan.js";
 import "./schermen/raid.js";
 import { start as oproepen } from "./kern/oproepen.js";
-import { neemOver } from "./kern/handel.js";
+import { neemOver, bijVerplaatst } from "./kern/handel.js";
 import { weggelopen } from "./kern/scheidsrechter.js";
-import { zetBericht, WEGGELOPEN } from "./kern/tocht.js";
+import { zetBericht, WEGGELOPEN, gaVerder, opnieuw } from "./kern/tocht.js";
 
 // de toets ?: het overzicht van de sneltoetsen (in Meer; staat Meer al open, dan daarheen scrollen)
 bijOverzicht(() => {
@@ -46,6 +46,9 @@ bijOverzicht(() => {
 
 // een nieuwere voortgang van de server (of een ingevoerde code): toon het opnieuw
 bijVervangen(() => { if (["titel", "kamp"].includes(scherm())) ga(scherm()); });
+
+// de server zegt dat je ergens anders bent: een kaart of kamp van de oude plek klopt niet meer
+bijVerplaatst(() => { if (["gebied", "reis"].includes(scherm())) opnieuw("Je was al ergens anders. De kaart is bijgewerkt."); else if (["kamp", "ontmoeting"].includes(scherm())) gaVerder(); });
 
 if (DEMO) import("./demo.js");   // ?demo: meteen ergens heen, zonder op te slaan
 else {

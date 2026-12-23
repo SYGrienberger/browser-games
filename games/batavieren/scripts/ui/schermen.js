@@ -109,7 +109,7 @@ export const SCHERMEN = {
   "schieten-woud": ["?demo&woud=1&moves=pijlenregen,handpalm&afstand=noviomagus-afstand-b", "gevecht"],
   "smid-bogen": ["?demo=2&winkel=noviomagus:smid", "4", "ArrowRight"],
   "tas-boog": [`${KAMP}&romein&kist&afstand=noviomagus-afstand-c`, "i"],
-  overig: ["?demo=2", "gevecht", "klik:.kn.meer"],
+  overig: ["?demo=2", "gevecht", "klik:.kn.bijknop"],
   woud: ["?demo&woud=1", "gevecht"],
   doorzien: ["?demo=2&pop&sterk", "gevecht", "e", "gevecht", "d", "gevecht", "2", "gevecht", "2", "gevecht", "wacht:.knop.doorzien:visible, .kn.aanval:visible"],
   groep: ["?demo&missie=rovers", "gevecht"],

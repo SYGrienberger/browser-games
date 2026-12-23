@@ -2,7 +2,7 @@
 import { ga } from "../../kern/schermen.js";
 import { save } from "../../kern/opslag.js";
 import { handel, Nee } from "../../kern/handel.js";
-import { HINDER, gaVerder, leven } from "../../kern/tocht.js";
+import { HINDER, gaVerder, opnieuw, leven } from "../../kern/tocht.js";
 import { balk, chip, chips } from "../../ui/onderdelen.js";
 import { valKans, levenNu } from "../../spel/reizen.js";
 import { toonOnderweg } from "./onderweg.js";
@@ -17,7 +17,7 @@ export const regelLeven = () => { const n = save.tocht.drank; return `leven ${le
 // doel: { naar } of { gebied }; punten: de route; aan(): je bent er.
 export async function ga_op_reis(K, doel, punten, actief, aan) {
   let r;
-  try { r = handel("reis", doel); } catch (e) { if (e instanceof Nee) return gaVerder(); throw e; }
+  try { r = handel("reis", doel); } catch (e) { if (e instanceof Nee) return opnieuw(e.message); throw e; }
   S.speel("ritsel", { vol: 0.5 });
   await K.loop(punten, { tot: r.val ? 0.55 : 1, actief });
   if (!actief()) return;

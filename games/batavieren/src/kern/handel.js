@@ -6,6 +6,7 @@
 //   await vraag(soort, args)  een handeling met toeval (een kist): de server loot
 //   await bijgewerkt()   wacht tot de server alles heeft (voor een gevecht begint)
 //   neemOver(boek)       de stand van de server overnemen (ook na een gevecht, of bij het opstarten)
+//   bijVerplaatst(f)     f() als je daardoor ineens ergens anders bent: het scherm van nu klopt dan niet meer
 //
 // Zonder code of verbinding blijven de handelingen bewaard (localStorage) en gaan ze later mee.
 import { handel as doeHandeling, Nee } from "../spel/handelingen.js";
@@ -54,18 +55,20 @@ let bezig = null;
 function stuur() {
   if (bezig) return bezig;
   bezig = (async () => {
-    let boek = null;
+    let boek = null, mis = false;
     if (localStorage.getItem(MELDING)) { await meld?.(); if (localStorage.getItem(MELDING)) return; }
     for (;;) {
       const r = rij(), h = r[0], code = wolk.code();
+      // afgekeurd: het spel deed het al wel, dus haal op hoe het echt zit (anders blijven ze uit de pas)
+      if (!h && mis) { mis = false; boek = await api("spel", { code }).then((s) => s.boek, () => null); continue; }
       if (!h || !code) break;
       try { ({ boek } = await api("handeling", { methode: "POST", code, data: h })); }
       catch (e) {
-        // de server keurt hem af (422/404): weg ermee, zijn stand klopt. Anders (geen verbinding): later.
-        if ([400, 404, 409, 422].includes(e.status)) { zetRij(rij().slice(1)); boek = null; continue; }
+        // de server keurt hem af (422/404): weg ermee, zijn stand klopt (die halen we zo op). Anders (geen verbinding): later.
+        if ([400, 404, 409, 422].includes(e.status)) { zetRij(rij().slice(1)); boek = null; mis = true; continue; }
         break;
       }
-      zetRij(rij().slice(1));
+      zetRij(rij().slice(1)); mis = false;
     }
     if (boek && !rij().length) neemOver(boek);
   })().finally(() => { bezig = null; });
@@ -74,16 +77,18 @@ function stuur() {
 export const bijgewerkt = () => (rij().length ? stuur() : Promise.resolve());
 export const openHandelingen = () => rij().length;
 
+const verplaatst = [], waar = () => { const t = save.tocht; return JSON.stringify([t?.gebied, t?.plek, t?.val ?? null]); };
+export const bijVerplaatst = (f) => verplaatst.push(f);
 // De stand van de server overnemen (alleen de velden van het grootboek; alleen als er niets meer
 // onderweg is, anders is het een oude stand).
 export function neemOver(boek) {
   if (!boek || !save || rij().length || localStorage.getItem(MELDING)) return false;
-  let anders = false;
+  const was = waar(); let anders = false;
   for (const k of GROOTBOEK) {
     if (boek[k] === undefined || JSON.stringify(boek[k]) === JSON.stringify(save[k])) continue;
     save[k] = structuredClone(boek[k]); anders = true;
   }
-  if (anders) { vulAan(save); bewaar(); }
+  if (anders) { vulAan(save); bewaar(); if (waar() !== was) for (const f of verplaatst) f(); }
   return anders;
 }
 

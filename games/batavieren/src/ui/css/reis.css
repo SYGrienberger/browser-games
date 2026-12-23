@@ -1,6 +1,12 @@
 /* De wereldkaart en de kaart van een gebied (schermen/kaart/kaartbeeld.js), in podiumpixels. */
 .kaartraam { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
 .kaartraam:active { cursor: grabbing; }
+/* computer: het paneel staat naast de kaart in plaats van eroverheen (de breedte: NAAST in kaartbeeld.js, 404 van de 640) */
+html:not(.app) .kaartscherm:not(.onderweg) .kaartraam { right: auto; width: 404px; border-right: 2px solid #2b1b17; box-sizing: content-box; }
+html:not(.app) .kaartscherm:not(.onderweg) { background: #1c1210; }
+html:not(.app) .kaartscherm > .ui { grid-template-columns: minmax(0, 1fr) calc(36.5cqw - 2 * var(--rand)); column-gap: calc(2 * var(--rand)); grid-template-areas: "links rechts" "vrij paneel" "onder paneel"; }
+html:not(.app) .kaartscherm .zijpaneel { width: 100%; }
+html:not(.app) .kaartscherm .rail { display: none; }
 .kaartvlak { position: absolute; left: 0; top: 0; will-change: transform; }
 .kaartvlak .paden { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .kaartvlak .pad { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 8; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7)); }
