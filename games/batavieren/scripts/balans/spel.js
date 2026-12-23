@@ -67,7 +67,7 @@ export function winst(a, b, n, seed) {
 
 // { items: [{ id, slot, prijs, tegen: [..], gem }], fouten: [tekst], opgelost: [sleutel] }
 // Elk item staat los van de andere en heeft vaste seeds: ze worden over de processorkernen verdeeld, met dezelfde uitkomst.
-const TEKOOP = SLOTS.flatMap((slot) => ITEMS.filter((i) => i.slot === slot && !i.buit));
+const TEKOOP = SLOTS.flatMap((slot) => ITEMS.filter((i) => i.slot === slot && (!i.buit || i.waar.length)));
 let groep = null;
 export function meetItem(i, n) {
   const it = TEKOOP[i], me = waardenMet({ ...BASIS, [it.slot]: it.id });

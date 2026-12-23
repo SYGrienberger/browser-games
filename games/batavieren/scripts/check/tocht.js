@@ -97,7 +97,7 @@ function tocht(nr, gebied, begin, klaar, vrije) {
     return vecht({ modus: "hinderlaag" });
   };
   const G = REGELS[gebied];
-  const ijzer = gebied === "castellum" ? Object.entries({ pantser: "castellum-borst-b", wapen: "castellum-zwaard-a", helm: "castellum-helm-b", schild: "castellum-schild-b" }) : [];
+  const ijzer = gebied === "castellum" ? Object.entries({ pantser: "castellum-borst-a", wapen: "castellum-zwaard-a", helm: "castellum-helm-a", schild: "castellum-schild-a" }) : [];
   for (let i = 0; i < 400 && !klaar(s); i++) {
     if (s.tocht.plek === "kamp") {
       if (ijzer.length && s.goud >= ITEM[ijzer[0][1]].prijs + 200) { const [k, id] = ijzer.shift(); s.goud -= ITEM[id].prijs; s.aan[k] = geef(s, id).uid; }

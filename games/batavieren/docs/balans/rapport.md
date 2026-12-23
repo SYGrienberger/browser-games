@@ -150,7 +150,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Spijkerknots | 245 | 72% | 62% | 60% | 51% | **61%** |
 | Werpbijl | 245 | 73% | 67% | 63% | 39% | **61%** |
 | Legioenshasta | 260 | 75% | 84% | 56% | 51% | **66%** |
-| Legioensgladius | 260 | 77% | 69% | 58% | 44% | **62%** |
+| Legioensgladius | 260 | 73% | 68% | 53% | 39% | **58%** |
 | IJzeren knots | 260 | 72% | 62% | 62% | 52% | **62%** |
 | Pioniersbijl | 260 | 72% | 66% | 63% | 35% | **59%** |
 | Hulpspeer | 300 | 76% | 83% | 62% | 53% | **68%** |
@@ -162,7 +162,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Moerasvleugel | 360 | 75% | 69% | 68% | 54% | **67%** |
 | Moerasbijltje | 360 | 75% | 73% | 69% | 47% | **66%** |
 | Veenpiek | 380 | 77% | 85% | 63% | 53% | **69%** |
-| Veenzwaard | 380 | 82% | 76% | 63% | 44% | **66%** |
+| Veenzwaard | 380 | 79% | 76% | 60% | 45% | **65%** |
 | Veenknots | 380 | 76% | 69% | 68% | 53% | **66%** |
 | Veenbijl | 380 | 75% | 72% | 67% | 48% | **65%** |
 | Moerasspriet | 435 | 80% | 86% | 69% | 56% | **72%** |
@@ -174,7 +174,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Brandknots | 525 | 78% | 74% | 74% | 61% | **71%** |
 | Smidsbijltje | 525 | 80% | 78% | 73% | 52% | **70%** |
 | Hartwigs speer | 550 | 80% | 87% | 69% | 60% | **74%** |
-| Hartwigs zwaard | 550 | 85% | 80% | 66% | 57% | **72%** |
+| Hartwigs zwaard | 550 | 85% | 79% | 66% | 55% | **71%** |
 | Hartwigs hamer | 550 | 80% | 76% | 79% | 65% | **75%** |
 | Hartwigs bijl | 550 | 80% | 76% | 72% | 53% | **70%** |
 | Rookspies | 635 | 85% | 87% | 74% | 63% | **77%** |
@@ -186,7 +186,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Kielhamer | 750 | 83% | 77% | 81% | 64% | **76%** |
 | Strandbijltje | 750 | 87% | 82% | 76% | 58% | **76%** |
 | Harpoen | 790 | 85% | 88% | 72% | 64% | **77%** |
-| Kustzwaard | 790 | 89% | 83% | 72% | 61% | **76%** |
+| Kustzwaard | 790 | 88% | 82% | 68% | 57% | **74%** |
 | Ankerknots | 790 | 86% | 79% | 83% | 64% | **78%** |
 | Enterbijl | 790 | 86% | 80% | 77% | 58% | **75%** |
 | Walvisspeer | 910 | 86% | 89% | 76% | 67% | **79%** |
@@ -198,7 +198,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Mijnwerkershamer | 1095 | 90% | 83% | 87% | 69% | **82%** |
 | IJsbijl | 1095 | 87% | 85% | 80% | 61% | **78%** |
 | Bergspeer | 1150 | 87% | 90% | 81% | 70% | **82%** |
-| Bergzwaard | 1150 | 91% | 90% | 80% | 69% | **82%** |
+| Bergzwaard | 1150 | 90% | 88% | 78% | 65% | **80%** |
 | Rotsknots | 1150 | 90% | 84% | 89% | 69% | **83%** |
 | Bergbijl | 1150 | 85% | 86% | 83% | 66% | **80%** |
 | Berenspriet | 1325 | 88% | 91% | 82% | 70% | **83%** |
@@ -210,7 +210,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Eikenknots | 1570 | 90% | 84% | 89% | 69% | **83%** |
 | Woudbijltje | 1570 | 88% | 88% | 88% | 69% | **83%** |
 | Runenframea | 1650 | 88% | 91% | 84% | 72% | **84%** |
-| Runenzwaard | 1650 | 91% | 91% | 85% | 71% | **84%** |
+| Runenzwaard | 1650 | 91% | 90% | 80% | 68% | **82%** |
 | Runenknots | 1650 | 90% | 84% | 90% | 72% | **84%** |
 | Runenbijl | 1650 | 88% | 88% | 86% | 67% | **82%** |
 | Speer van Wodan | 1895 | 91% | 91% | 89% | 79% | **87%** |
@@ -222,7 +222,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Zilveren vleugelknots | 2280 | 92% | 87% | 92% | 76% | **87%** |
 | Zilveren werpbijl | 2280 | 92% | 90% | 87% | 74% | **86%** |
 | Zilveren hasta | 2400 | 91% | 90% | 88% | 80% | **87%** |
-| Zilveren gladius | 2400 | 93% | 93% | 88% | 78% | **88%** |
+| Zilveren gladius | 2400 | 94% | 92% | 87% | 73% | **86%** |
 | Zilveren knots | 2400 | 94% | 88% | 90% | 77% | **87%** |
 | Zilveren dolabra | 2400 | 91% | 90% | 86% | 74% | **85%** |
 | Ruiterlans | 2760 | 93% | 92% | 88% | 82% | **89%** |
@@ -234,7 +234,7 @@ Elk item uit `data/items.js` op een strijder met 3 punten in elke stat in een le
 | Hamer van Vulcanus | 3325 | 95% | 92% | 92% | 80% | **90%** |
 | Keizersbijl | 3325 | 92% | 90% | 88% | 81% | **88%** |
 | Gouden hasta | 3500 | 93% | 93% | 90% | 83% | **90%** |
-| Gouden gladius | 3500 | 94% | 94% | 88% | 77% | **88%** |
+| Gouden gladius | 3500 | 94% | 94% | 91% | 76% | **89%** |
 | Gouden knots | 3500 | 95% | 92% | 92% | 80% | **90%** |
 | Bijl van de lictor | 3500 | 92% | 90% | 88% | 80% | **87%** |
 | Legaatslancea | 4025 | 93% | 92% | 91% | 83% | **90%** |
@@ -463,58 +463,75 @@ Winstkans van wie het draagt tegen een gelijke strijder met winkelspul uit hetze
 
 | Gebied | Set | Vier stukken | Alle acht |
 |---|---|---|---|
-| 1 · Woud | De Roedel | 60% | **83%** |
-| 2 · Noviomagus | Lieveling van de Arena | 57% | **70%** |
-| 3 · Castellum | Het Verloren Legioen | 64% | **81%** |
-| 4 · De Venen | Wat het Veen Bewaart | 73% | **83%** |
-| 5 · Brandend dorp | As en Aambeeld | 65% | **83%** |
-| 6 · De Kust | De Zeewolven | 66% | **80%** |
-| 7 · Het Hoogland | Kinderen van de Berg | 67% | **82%** |
-| 8 · Over de Rijn | De Runenzang | 66% | **85%** |
-| 9 · Colonia | De Stille Lijfwacht | 70% | **84%** |
-| 10 · Vetera | De Zegetocht | 68% | **83%** |
+| 1 · Woud | De Roedel | 61% | **83%** |
+| 2 · Noviomagus | Lieveling van de Arena | 65% | **77%** |
+| 3 · Castellum | Het Verloren Legioen | 70% | **86%** |
+| 4 · De Venen | Wat het Veen Bewaart | 74% | **85%** |
+| 5 · Brandend dorp | As en Aambeeld | 66% | **82%** |
+| 6 · De Kust | De Zeewolven | 70% | **82%** |
+| 7 · Het Hoogland | Kinderen van de Berg | 74% | **86%** |
+| 8 · Over de Rijn | De Runenzang | 72% | **86%** |
+| 9 · Colonia | De Stille Lijfwacht | 64% | **84%** |
+| 10 · Vetera | De Zegetocht | 69% | **81%** |
 
 | Gebied | Stuk | Rang | Winst |
 |---|---|---|---|
-| 1 · Woud | Uilenroep | episch | **53%** |
-| 1 · Woud | Donderkei | episch | **61%** |
-| 1 · Woud | Sluipschoenen | episch | **55%** |
+| 1 · Woud | Uilenroep | episch | **55%** |
+| 1 · Woud | Donderkei | episch | **64%** |
+| 1 · Woud | Sluipschoenen | episch | **57%** |
 | 1 · Woud | Fenrirs Keten | legendarisch | **66%** |
-| 2 · Noviomagus | Mes van de Marktmeester | episch | **55%** |
+| 2 · Noviomagus | Mes van de Marktmeester | episch | **56%** |
 | 2 · Noviomagus | De Volle Tribune | episch | **53%** |
-| 2 · Noviomagus | Zandlopers | episch | **55%** |
-| 2 · Noviomagus | De Duim van de Keizer | legendarisch | **59%** |
-| 3 · Castellum | Speer van de Nachtwacht | episch | **57%** |
-| 3 · Castellum | Torenboog | episch | **56%** |
-| 3 · Castellum | Stormbijl | episch | **62%** |
-| 3 · Castellum | De Adelaar van Varus | legendarisch | **63%** |
-| 4 · De Venen | Heksenkies | episch | **66%** |
-| 4 · De Venen | Fluisterriet | episch | **53%** |
-| 4 · De Venen | Kikkerleren Laarzen | episch | **54%** |
-| 4 · De Venen | Het Hart van het Veen | legendarisch | **68%** |
-| 5 · Brandend dorp | Ovenstaaf | episch | **62%** |
-| 5 · Brandend dorp | Fakkelregen | episch | **58%** |
-| 5 · Brandend dorp | Schort van de Bakker | episch | **49%** |
-| 5 · Brandend dorp | Hartwigs Belofte | legendarisch | **70%** |
-| 6 · De Kust | Meeuwenschrik | episch | **56%** |
-| 6 · De Kust | De Scheepsbel | episch | **55%** |
+| 2 · Noviomagus | Zandlopers | episch | **56%** |
+| 2 · Noviomagus | De Duim van de Keizer | legendarisch | **60%** |
+| 3 · Castellum | Speer van de Nachtwacht | episch | **56%** |
+| 3 · Castellum | Torenboog | episch | **55%** |
+| 3 · Castellum | Stormbijl | episch | **65%** |
+| 3 · Castellum | De Adelaar van Varus | legendarisch | **64%** |
+| 4 · De Venen | Heksenkies | episch | **64%** |
+| 4 · De Venen | Fluisterriet | episch | **55%** |
+| 4 · De Venen | Kikkerleren Laarzen | episch | **57%** |
+| 4 · De Venen | Het Hart van het Veen | legendarisch | **64%** |
+| 5 · Brandend dorp | Ovenstaaf | episch | **59%** |
+| 5 · Brandend dorp | Fakkelregen | episch | **61%** |
+| 5 · Brandend dorp | Schort van de Bakker | episch | **51%** |
+| 5 · Brandend dorp | Hartwigs Belofte | legendarisch | **66%** |
+| 6 · De Kust | Meeuwenschrik | episch | **53%** |
+| 6 · De Kust | De Scheepsbel | episch | **58%** |
 | 6 · De Kust | Laarzen van de Strandjutter | episch | **52%** |
-| 6 · De Kust | Schild van Nehalennia | legendarisch | **63%** |
-| 7 · Het Hoogland | Gemsoog | episch | **53%** |
-| 7 · Het Hoogland | Mijnlicht | episch | **50%** |
-| 7 · Het Hoogland | Bergkruipers | episch | **56%** |
-| 7 · Het Hoogland | Het Oog van Donar | legendarisch | **68%** |
-| 8 · Over de Rijn | Wolvenmaan | episch | **55%** |
+| 6 · De Kust | Schild van Nehalennia | legendarisch | **65%** |
+| 7 · Het Hoogland | Gemsoog | episch | **51%** |
+| 7 · Het Hoogland | Mijnlicht | episch | **56%** |
+| 7 · Het Hoogland | Bergkruipers | episch | **55%** |
+| 7 · Het Hoogland | Het Oog van Donar | legendarisch | **69%** |
+| 8 · Over de Rijn | Wolvenmaan | episch | **60%** |
 | 8 · Over de Rijn | Boog van de Oude Taxus | episch | **51%** |
-| 8 · Over de Rijn | Broek van de Boswachter | episch | **55%** |
-| 8 · Over de Rijn | Wodans Oog | legendarisch | **65%** |
-| 9 · Colonia | Drieëntwintigste Steek | episch | **54%** |
-| 9 · Colonia | Ruiterstorm | episch | **56%** |
-| 9 · Colonia | Toga van een Dode Senator | episch | **51%** |
-| 9 · Colonia | Caesars Laatste Woord | legendarisch | **69%** |
-| 10 · Vetera | Bijl uit de Bundel | episch | **58%** |
+| 8 · Over de Rijn | Broek van de Boswachter | episch | **57%** |
+| 8 · Over de Rijn | Wodans Oog | legendarisch | **68%** |
+| 9 · Colonia | Drieëntwintigste Steek | episch | **52%** |
+| 9 · Colonia | Ruiterstorm | episch | **52%** |
+| 9 · Colonia | Toga van een Dode Senator | episch | **53%** |
+| 9 · Colonia | Caesars Laatste Woord | legendarisch | **68%** |
+| 10 · Vetera | Bijl uit de Bundel | episch | **63%** |
 | 10 · Vetera | Scorpioensteek | episch | **50%** |
-| 10 · Vetera | Laarzen van de Ereronde | episch | **50%** |
-| 10 · Vetera | De Fluisteraar | legendarisch | **68%** |
+| 10 · Vetera | Laarzen van de Ereronde | episch | **53%** |
+| 10 · Vetera | De Fluisteraar | legendarisch | **69%** |
+
+## 9. Verbeteren bij de smid (echte motor)
+
+Twee gelijke strijders; de een heeft winkelspul van het gebied op +5. Winst = hoe vaak die wint. Regels: alleen het wapen verbeterd 50% tot 64%, alles verbeterd 66% tot 90%, alles verbeterd tegen een hele epische set 28% tot 62%, tegen het winkelspul van het volgende gebied 45% tot 82%. Prijs: wat acht stukken kopen en helemaal verbeteren kost.
+
+| Gebied | Wapen +5 | Alles +5 | tegen epische set | tegen volgend gebied | Kopen | Helemaal verbeteren |
+|---|---|---|---|---|---|---|
+| 1 · Woud | 60% | 71% | 29% | – | 380 | 1825 |
+| 2 · Noviomagus | 59% | 70% | 48% | – | 900 | 4055 |
+| 3 · Castellum | 61% | 78% | 39% | 65% | 1540 | 6930 |
+| 4 · De Venen | 58% | 80% | 38% | 67% | 2240 | 10090 |
+| 5 · Brandend dorp | 57% | 74% | 41% | 66% | 3245 | 14625 |
+| 6 · De Kust | 58% | 79% | 41% | 62% | 4670 | 21035 |
+| 7 · Het Hoogland | 60% | 75% | 34% | 66% | 6785 | 30555 |
+| 8 · Over de Rijn | 59% | 83% | 41% | 71% | 9735 | 43830 |
+| 9 · Colonia | 61% | 86% | 51% | 75% | 14160 | 63720 |
+| 10 · Vetera | 62% | 85% | 52% | – | 20650 | 92925 |
 
 OK: de balans klopt binnen de grenzen.

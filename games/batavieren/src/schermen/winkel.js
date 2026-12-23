@@ -2,7 +2,7 @@
 // iets (met stem). Rechts de afdelingen, links de waren als ronddraaiende tegels; tik erop om
 // het te passen en te zien wat er verandert. Wat je koopt wordt een exemplaar in je inventaris
 // (spel/inventaris.js): je kunt het verkopen (voor een derde) en hetzelfde nog eens kopen. Verven
-// (afdeling Verf) is gratis en per exemplaar.
+// (afdeling Verf) is gratis en per exemplaar. Verbeteren (niveau +1 tot +5) kost geld: winkel/smeden.js.
 // De ruimte zelf (verkoper, toonbank, stem): winkel/ruimte.js. Spreuken koop je in schermen/magie.js.
 // ga("winkel", gebiedId, "smid" | "kleermaker" | "magie")
 import { isApp } from "../kern/app.js";
@@ -11,6 +11,8 @@ import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
 import { lookSpeler, wisselLook } from "../kern/podium.js";
 import { ruimte } from "./winkel/ruimte.js";
+import { maakSmederij } from "./winkel/smeden.js";
+import { teVerbeteren, prijsVoor } from "../spel/smeden.js";
 import { PATTERNS } from "../spel/figuur.js";
 import { ITEM, TABS, VERF, inWinkel, heelAan } from "../spel/winkel.js";
 import { eisMist } from "../spel/level.js";
@@ -34,7 +36,7 @@ registreer("winkel", (gebiedId, soort) => {
 
   // De winkel volgt de vaste indeling (ui/onderdelen.js): links terug, het bord en je geld; rechts
   // de afdelingen (rail); links het paneel met de waren als tegels en daaronder wat je gekozen hebt.
-  const AFD = [...TABS[soort], { id: "verf", naam: "Verven (gratis)", kort: "Verf", icoon: "kwast" }];
+  const AFD = [...TABS[soort], { id: "beter", naam: "Verbeteren", kort: "Beter", icoon: "hamer" }, { id: "verf", naam: "Verven (gratis)", kort: "Verf", icoon: "kwast" }];
   let tab = AFD[0].id, kies = null, pas = null, blad = null, zeker = null;
   const afd = () => AFD.find((a) => a.id === tab);
   // jouw exemplaar van een item: wat je ervan draagt, anders het eerste dat je hebt
@@ -44,12 +46,13 @@ registreer("winkel", (gebiedId, soort) => {
   const herbouw = () => wisselLook(ik, lookSpeler(save, pas ? heelAan(save, { ...save.aan, [pas.slot]: refVan(pas) }) : heelAan(save)));
   const P = zijpaneel(scherm, { kant: "links" });
   const plaatje = itemPlaatje(save);
+  const beter = maakSmederij({ save, gebied: gebiedId, soort, plaatje, doe, teken: () => { herbouw(); teken(); }, klaar: () => { bezoek.kocht = true; bewaar(); S.speel("munten"); zeg("gekocht"); R.blij(); } });
   const bord = titelbord(W.titel);
   zet(ui.links, terugKnop(R.vertrek, "Terug naar het kamp"), bord, geld(save));
   ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   vulMet(app(), wrap);
   // ← → (of ↑ ↓): het vorige of volgende ding in deze afdeling
-  const blader = (d) => () => { if (tab === "verf") return; const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); const n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesItem(l[n]); } };
+  const blader = (d) => () => { if (tab === "verf") return; if (tab === "beter") { beter.blader(d); return; } const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); const n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesItem(l[n]); } };
   schermToetsen({ arrowleft: blader(-1), arrowup: blader(-1), arrowright: blader(1), arrowdown: blader(1) });
 
   function naarAfdeling(id) {
@@ -59,6 +62,7 @@ registreer("winkel", (gebiedId, soort) => {
   function teken() {
     zet(ui.rail, rail(AFD, tab, naarAfdeling));
     if (tab === "verf") { P.kop("VERVEN · GRATIS"); P.vul(verf()); return; }
+    if (tab === "beter") { beter.vul(P); return; }
     const lijst = inWinkel(save, gebiedId, soort, tab);
     kies = (kies && lijst.find((i) => i.id === kies.id)) ?? lijst.find(draagt) ?? lijst[0];
     blad ??= bladVan(lijst.indexOf(kies), PER);
@@ -89,13 +93,14 @@ registreer("winkel", (gebiedId, soort) => {
       heb && !aan && !eerst ? knop("Aantrekken", () => trekAan(it), { hoofd: true, toets: "enter" }) : null,
       !heb && !eerst ? knop(it.prijs ? `Kopen` : "Pakken", () => koop(it), { hoofd: true, icoon: it.prijs ? "munt" : null, sub: it.prijs ? `${it.prijs}` : null, klas: it.prijs > save.goud ? "teduur" : "", toets: "enter" }) : null,
       heb && it.prijs ? knop("Nog een", () => koop(it), { titel: `Nog een kopen (${it.prijs})`, sub: `${it.prijs}`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
+      teVerbeteren(x) && !x.los && prijsVoor(x) ? knop("Verbeteren", () => { naarAfdeling("beter"); beter.kies(x); }, { sub: `+${(x.niveau ?? 0) + 1}`, titel: `Een stap beter maken voor ${prijsVoor(x)} sestertii`, toets: "b" }) : null,
       vp ? knop(zeker === x.uid ? "Zeker?" : "Verkopen", () => verkoopX(x), { sub: `+${vp}`, klas: zeker === x.uid ? "teduur" : "", titel: `Verkopen voor ${vp} goud`, toets: "v" }) : null,
     ];
     const z = x ?? exemplaar(save, it.id);
     return detail({ naam: it.naam, kleur: zeldzaamVan(z).kleur, titel: soortTekst(z), knoppen, chips: [
       aan ? chip("draag je", "groen") : heb ? chip("van jou") : null,
       eisChip(it.eis, mist),
-      it.waar.includes(gebiedId) ? null : chip("niet van hier", "", "Dit verkopen ze hier niet, maar het is wel van jou")] },
+      !it.buit && it.waar.includes(gebiedId) ? null : chip("niet van hier", "", "Dit verkopen ze hier niet, maar het is wel van jou")] },
       // past je het, dan zie je wat er verandert; anders wat het is (op de computer allebei, en het
       // verschil met wat je nu draagt ook zonder te passen)
       !aan && (pas?.id === it.id || !isApp) ? verschil(save, { ...save.aan, [it.slot]: refVan(it) }) : null,

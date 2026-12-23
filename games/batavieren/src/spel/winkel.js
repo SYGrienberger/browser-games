@@ -11,8 +11,8 @@ import { exemplaar, itemVan, isWapen, waarden, pantserVanItem, heeft, vulInventa
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
 import { ITEMS, ITEM } from "../data/items.js";
-// Wat een winkel in dit gebied laat zien: wat er te koop is, plus wat je al hebt.
-export const inWinkel = (save, gebied, soort, tab) => ITEMS.filter((i) => i.winkel === soort && i.tab === tab && (i.waar.includes(gebied) || heeft(save, i.id)));
+// Wat een winkel in dit gebied laat zien: wat er te koop is (de basisspullen; buit nooit), plus wat je al hebt.
+export const inWinkel = (save, gebied, soort, tab) => ITEMS.filter((i) => i.winkel === soort && i.tab === tab && ((!i.buit && i.waar.includes(gebied)) || heeft(save, i.id)));
 
 
 // Een nieuwe opslag, en oudere opslag aanvullen met wat later is bijgekomen.

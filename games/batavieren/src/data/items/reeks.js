@@ -12,6 +12,8 @@
 //   anders { "zwaard-B": { naam, tekst, look, … } } wat je voor één stuk zelf wilt zeggen
 //          (wapen: { door } verandert alleen dat getal)
 //
+// Alleen variant A is te koop; B en C zitten in de kisten van het gebied.
+//
 // De namen komen uit data/spullen.js (een rij per gebied). De getallen zijn een beginpunt: daarna
 // `npm run balans`, zoals bij elk item. De afstandswapens (SPULLEN.afstand) staan in items/afstand.js, al voor
 // alle gebieden.
@@ -54,6 +56,7 @@ export function reeks({ gebied, T, sterk = T, stof = TRAP[T - 1]?.stof, prijs, e
     ["A", "B", "C"].forEach((v, i) => {
       const naam = namen[i], it = { id: `${gebied}-${soort}-${v.toLowerCase()}`, slot, tab, winkel: "smid", waar: [gebied], naam, prijs: Math.round((prijs * maal * PRIJS[v]) / 5) * 5, look: { id: LOOK[soort][v], ...(stof ? { stof } : {}) } };
       if (eis) it.eis = { [stat]: eis };
+      if (v !== "A") it.buit = true;               // de smid verkoopt alleen de gewone; zwaar en licht vind je in kisten
       if (slot === "wapen") {
         const W = it.wapen = wapenWaarden(soort, v, sterk, naam), maal = slag[`${soort}-${v}`] ?? 1;
         W.schade = W.schade.map((x) => Math.round(x * maal));

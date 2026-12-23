@@ -8,7 +8,7 @@ import { reeks } from "./reeks.js";
 export function proefspullen() {
   const stof = Object.keys(STOFFEN), nieuw = [];
   for (let T = 1; T <= SPULLEN.zwaard.length; T++) for (let k = 0; k < 5; k++)
-    for (const i of reeks({ gebied: "noviomagus", T, stof: stof[(T + k) % stof.length], prijs: 100 * T })) nieuw.push({ ...i, id: `proef${k}-${T}-${i.id.replace("noviomagus-", "")}`, zeldzaam: "gewoon" });
+    for (const i of reeks({ gebied: "noviomagus", T, stof: stof[(T + k) % stof.length], prijs: 100 * T })) nieuw.push({ ...i, id: `proef${k}-${T}-${i.id.replace("noviomagus-", "")}`, zeldzaam: "gewoon", buit: false });
   return nieuw;
 }
 // Hang ze in het spel. Geeft een functie terug die ze er weer uit haalt.
