@@ -53,6 +53,13 @@ export async function herstel(B, e) {
   await naarPose(f, B.rustPose(e.wie), 300);
 }
 
+// eigen leven gegeven voor een move
+export async function offer(B, e) {
+  const f = B.F[e.wie];
+  B.fx(f.x, GROND - 185, `-${e.schade} ♥`, "rood"); f.flits = 0.7;
+  await tween(260, (t) => { f.flits = 0.7 * (1 - t); });
+}
+
 export async function drink(B, e) {
   const f = B.F[e.wie];
   await naarPose(f, "borst", 220); S.speel("winst", { vol: 0.35, toon: 1.4 });

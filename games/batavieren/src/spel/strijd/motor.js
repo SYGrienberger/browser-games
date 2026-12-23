@@ -3,8 +3,7 @@ import { VAARDIGHEDEN } from "../vaardigheden.js";
 import { kostVan, kenmerkenVan } from "../kenmerken.js";
 import { klap, duw } from "./klap.js";
 import { vergiftig } from "./gif.js";
-import { overeind, strijders } from "./veld.js";
-import { schuifPubliek, vijanden, afstand } from "./veld.js";
+import { overeind, strijders, schuifPubliek, vijanden, bondgenoten, afstand, richting, ruimteVoor, ruimteAchter } from "./veld.js";
 
 export function vaardigheid(g, ik, hij, ev, id) {
   const V = VAARDIGHEDEN[id];
@@ -27,6 +26,12 @@ export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardi
       if (maat) ev.push({ type: "los", wie: maat.id, doel: doel.id });
       else if (!doel.verdoofd) { doel.verdoofd = true; ev.push({ type: "verdoofd", wie: doel.id, vast: true }); }
     },
+    raakt: (doel, wat) => { if ((doel.grootte ?? 1) === 1 && doel[wat] == null) { doel[wat] = g.log.length; ev.push({ type: wat, wie: doel.id }); } },
+    naar: (doel) => ren(ik, Math.min(ruimteVoor(g, ik), Math.max(0, afstand(ik, doel) - 1)), ev),
+    terug: (n) => (ik.hp > 0 && !g.klaar ? ren(ik, -Math.min(n, ruimteAchter(g, ik)), ev, true) : 0),
+    offer: (n) => { const voor = ik.hp; ik.hp = Math.max(1, ik.hp - Math.round(n)); ev.push({ type: "offer", wie: ik.id, schade: voor - ik.hp }); },
+    schoon: (doel) => { delete doel.gif; },
+    vrienden: (bereik = Infinity) => [ik, ...bondgenoten(g, ik).filter((v) => Math.abs(v.x - ik.x) <= bereik)],
     publiek: (n, tekst) => schuifPubliek(g, ik, n, ev, tekst),
     herstel: (doel, { hp = 0, sta = 0 } = {}) => {
       const h = Math.min(doel.maxHp - doel.hp, Math.max(0, Math.round(hp))), s = Math.min(doel.maxSta - doel.sta, Math.max(0, Math.round(sta)));
@@ -35,4 +40,11 @@ export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardi
     vijanden: (bereik = Infinity) => vijanden(g, ik).filter((v) => afstand(ik, v) <= bereik),
     afstand: (doel) => afstand(ik, doel),
   };
+}
+// Zelf een eind rennen of terugspringen (n vakken, negatief is achteruit). Geeft hoeveel vakken het waren.
+function ren(ik, n, ev, sprong = false) {
+  if (!n) return 0;
+  const van = ik.x; ik.x += n * richting(ik);
+  ev.push({ type: "lopen", wie: ik.id, van, naar: ik.x, ren: true, ...(sprong ? { sprong } : {}) });
+  return Math.abs(n);
 }

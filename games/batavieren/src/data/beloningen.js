@@ -7,8 +7,14 @@ import { missieGedaan } from "./modi/missie.regels.js";
 import { golfVan } from "./modi/overleven.regels.js";
 import { GOLF_BELONING } from "./modi/golven.js";
 import { overvaller } from "./hinderlaag.js";
+import { moveBij } from "../spel/moves.js";
+import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 
 export function beloningVan(save, gebied, n) {
+  const move = moveBij(save, gebied, n, golfVan(save));
+  return [...goudEnZo(save, gebied, n), ...(move ? [`de move ${VAARDIGHEDEN[move].naam}`] : [])];
+}
+function goudEnZo(save, gebied, n) {
   const G = REGELS[gebied];
   if (n?.modus === "missie") { const B = MISSIES[n.id].beloning ?? {}; return missieGedaan(save, n.id) ? ["Alleen ervaring"] : [`+${B.goud ?? 0}`, B.item && "een bijzonder wapen", B.kist && "een kist"].filter(Boolean); }
   if (n?.modus === "raid") { const { goud } = RAIDS[n.id].beloning; return [`+${raidZeges(save, n.id) ? Math.round(goud / 2) : goud}`, "een kist"]; }

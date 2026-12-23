@@ -29,6 +29,7 @@ export function volgVerloop(B) {
       case "verdedig": return `${A} verdedigt`;
       case "rust": return `${A} rust: +${e.erbij} uithouding`;
       case "drink": return `${A} drinkt: +${e.hp} leven`;
+      case "offer": return `${A} geeft <b>${e.schade}</b> leven`;
       case "dek": return `${A} dekt ${C}`;
       case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;
       case "help": return `<b>${A} helpt ${C} overeind</b>`;

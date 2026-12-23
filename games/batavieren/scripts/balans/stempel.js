@@ -12,12 +12,16 @@ const data = (mod) => Object.fromEntries(Object.entries(mod).filter(([, v]) => t
 const VELDEN = ["id", "slot", "prijs", "eis", "bonus", "blok", "aanpassingen", "zwaar", "look", "wapen", "pantser", "mods", "niveau"];
 
 export async function vingerafdruk() {
-  const [regels, strijd, ai, model, items, spullen, episch] = await Promise.all([
+  const [regels, strijd, ai, model, items, spullen, episch, V, moves] = await Promise.all([
     import("../../src/spel/regels.js"), import("../../src/spel/strijd.js"), import("../../src/spel/ai.js"),
     import("../../src/spel/balans.js"), import("../../src/data/items.js"), import("../../src/data/spullen.js"), import("../../src/data/items/episch.js"),
+    import("../../src/spel/vaardigheden.js"), import("../../src/data/moves.js"),
   ]);
+  // van een move telt ook wat hij doet (de getallen staan in de functie)
+  const move = (id) => { const { kost, afkoel, eis, kenmerken, bereik, ai, doe } = V.VAARDIGHEDEN[id]; return [id, kost, afkoel, eis, kenmerken, ...[bereik, ai, doe].map(String)]; };
   const invoer = {
     regels: data(regels), strijd: data(strijd), ai: data(ai), model: data(model), spullen: spullen.SPULLEN, sets: Object.values(episch.SETS).map((S) => [S.id, S.bonus]),
+    moves: Object.values(moves.MOVESETS).map((M) => [M.aanpassingen, M.moves.map(move)]),
     items: items.ITEMS.map((i) => Object.fromEntries(VELDEN.filter((k) => k in i).map((k) => [k, i[k]]))),
   };
   return crypto.createHash("sha256").update(JSON.stringify(invoer)).digest("hex").slice(0, 16);

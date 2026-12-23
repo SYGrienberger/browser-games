@@ -3,7 +3,7 @@
 // staan als record. De regels (wie, wat het oplevert) staan in overleven.regels.js; hier het beeld.
 import { overlevenRegels, overleefStand as stand, golfVan as golf } from "./overleven.regels.js";
 import { bewaar } from "../../kern/opslag.js";
-import { erbijTekst, kistKnop } from "../gebied/kistregel.js";
+import { erbijTekst, kistKnop, moveKnop } from "../gebied/kistregel.js";
 import { verder, uitslagDood } from "../gebied/afloop.js";
 import { levenNu } from "../../spel/reizen.js";
 import { ga } from "../../kern/schermen.js";
@@ -26,7 +26,7 @@ export function overleven(G) {
         return ctx.uitslag({
           titel: `GOLF ${r.golf} OVERLEEFD`, sub: `+${r.buit} sestertii · je leven: ${hp}/${max}${erbijTekst(r)}`, feest: 30,
           // weglopen is stoppen: op reis naar een andere plek begint het opnieuw (spel/reizen.js: kom)
-          knoppen: [["⚔ De volgende golf", () => ga("ontmoeting", G.id, { modus: "overleven" }), true], verder(false), kistKnop(r, G.id)],
+          knoppen: [["⚔ De volgende golf", () => ga("ontmoeting", G.id, { modus: "overleven" }), true], verder(false), kistKnop(r, G.id), moveKnop(r, G.id)],
         });
       }
       uitslagDood(ctx, `Je haalde golf ${r.golf} (record: golf ${S.beste}). `);

@@ -11,7 +11,8 @@ import { auw } from "../effecten.js";
 import * as S from "../../../kern/geluid.js";
 import { deuk } from "./toestand.js";
 
-export async function aanval(B, e) {
+// bijRaak: wat een move (move/) erbij tekent op het moment dat de klap aankomt
+export async function aanval(B, e, { bijRaak = null } = {}) {
   const f = B.F[e.wie], d = B.F[e.doel], dir = richting(B.g.s[e.wie]);
   const snel = { snel: 0.6, normaal: 1, zwaar: 1.6, vuur: 1.3 }[e.soort] ?? 1;
   if (e.soort === "vuur") return vuur(B, e);
@@ -26,6 +27,7 @@ export async function aanval(B, e) {
   f.adem = false;
   wait(uithaal * 1000).then(() => S.speel("zwaai", { vol: 0.5, toon: 1.25 / snel ** 0.4 }));
   await tween(raak * 1000, (t) => slag.zet(t * raak));
+  bijRaak?.();
   const uitslag = tween((duur - raak) * 1000, (t) => slag.zet(raak + t * (duur - raak)));
   await gevolg(B, e, { dir, zone, klank: B.g.s[e.wie].wapen === "geen" ? "vuist" : "snee" });
   B.hudBij();

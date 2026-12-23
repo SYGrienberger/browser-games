@@ -46,7 +46,8 @@
 |---|---|
 | **Stat** | Regel in `STATS` (`spel/level.js`: naam, icoon, groep, tekst, `per(n)`, `mijlpalen`). |
 | **Xp van een soort gevecht** | `xpUit` in `data/ervaring.js`. Een nieuw gebied: `nr` in zijn regels. |
-| **Move of moveset** | Vaardigheid met `set` en kenmerk `martiaal`, set in `MOVESETS` (`data/moves.js`). Geven: `leer(save, id)` in een beloning. Korte knopnaam: `kort`. |
+| ⚖ **Move** | 1. Regel in `spel/vaardigheden/` (`openhand`, `wapenkunst`, `listen` of `spreuken`): `set`, `eis` (uit `VOORWAARDEN`), `anim: "move"`, `doe(m)`, `ai`; korte knopnaam: `kort`. 2. Zijn id in `MOVESETS` en een plek in `BRONNEN` (`data/moves.js`). 3. Eigen icoon in `ui/pixel/moves.js`. 4. Eigen beeld in `schermen/gevecht/animaties/move/` (de vier momenten staan boven `move.js`; tekenen op het `effectdoek`). `node scripts/check.js moves` zegt wat er mist, `npm run balans -- --moves --snel` of hij te sterk is. |
+| **Moveset** | Regel in `MOVESETS`; het scherm Moves toont hem vanzelf. |
 | **Kenmerk of voorwaarde** | Label in `KENMERKEN`; voorwaarde is een functie in `VOORWAARDEN`. |
 
 **Een klus op het prikbord**: een regel in `KLUSSEN` (`src/data/klussen.js`). `telt(uit, n, save)` kijkt alleen naar de uitkomst en de save van vóór het gevecht, want de server rekent hem ook uit (`telKlussen` in `src/spel/prikbord.js`).

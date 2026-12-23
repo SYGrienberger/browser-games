@@ -6,7 +6,7 @@ import { LEGER, AANKOMST_LEGER, GESTOLEN, DIEF, ODO, EED, SOLDATEN } from "../ve
 import { MAKKERS, romein, germaan, dief } from "../makkers.js";
 import regels from "./castellum.regels.js";
 import { legionair } from "../missies.js";
-import { erbijTekst, kistKnop } from "./kistregel.js";
+import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
 import { verder, uitslagDood } from "./afloop.js";
 import { zegNa, maakKeuze, anderToneel, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
@@ -61,7 +61,7 @@ export default {
     if (r.baas) return eed(ctx, r);
     if (!gewonnen) return uitslagDood(ctx);
     if (r.eerste) await [() => zegNa(ctx, GESTOLEN), nachtDief, nachtOdo][n](ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 60, knoppen: [verder(), kistKnop(r, "castellum")] });
+    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 60, knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")] });
   },
 };
 
@@ -125,6 +125,6 @@ async function eed(ctx, r) {
   klaar(ctx);
   ctx.uitslag({
     titel: "SOLDAAT VAN ROME", sub: `Hoofdstuk IV: De Venen · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
-    knoppen: [verder(), kistKnop(r, "castellum")],
+    knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")],
   });
 }

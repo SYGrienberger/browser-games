@@ -1,29 +1,19 @@
-// Je moves bij de training (data/moves.js): alleen als je er een kent; tik om hem mee te nemen of thuis te
-// laten. opnieuw(): teken het paneel opnieuw.
+// Je moves bij de training: wat je meeneemt, en de knop naar het scherm waar je kiest (schermen/moves.js).
 import { save } from "../../kern/opslag.js";
-import { handel, Nee } from "../../kern/handel.js";
-import { MOVESETS, MAX_GEKOZEN } from "../../spel/moves.js";
+import { ga } from "../../kern/schermen.js";
+import { MAX_GEKOZEN, past } from "../../spel/moves.js";
 import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
-import { aanpassingTekst } from "../../spel/kenmerken.js";
-import { knop, kopje, uitlegregel, raster } from "../../ui/onderdelen.js";
-import * as S from "../../kern/geluid.js";
+import { draagtNu } from "../../spel/winkel.js";
+import { knop, kopje, uitlegregel, chip, chips } from "../../ui/onderdelen.js";
 
-export function moves(opnieuw) {
-  const { geleerd = [], gekozen = [] } = save.moves ?? {};
-  if (!geleerd.length) return [];
-  const wissel = (id) => {
-    const nu = gekozen.includes(id) ? gekozen.filter((x) => x !== id) : [...gekozen, id];
-    if (nu.length > MAX_GEKOZEN) return S.speel("blok", { vol: 0.5 });
-    try { handel("moves", { gekozen: nu }); } catch (e) { if (!(e instanceof Nee)) throw e; }
-    opnieuw();
-  };
-  const sets = [...new Set(geleerd.map((id) => VAARDIGHEDEN[id].set))];
+export function moves(gebied) {
+  const { geleerd, gekozen } = save.moves, aan = draagtNu(save, save.aan);
   return [
     kopje(`MOVES · ${gekozen.length}/${MAX_GEKOZEN} MEE`, true),
-    ...sets.map((s) => uitlegregel(`${MOVESETS[s].naam}: ${MOVESETS[s].uitleg} ${MOVESETS[s].aanpassingen.map(aanpassingTekst).join(" · ")}.`, "skilluitleg")),
-    raster({ smal: true }, ...geleerd.map((id) => {
-      const V = VAARDIGHEDEN[id], mee = gekozen.includes(id);
-      return knop(V.naam, () => wissel(id), { icoon: V.icoon, aan: mee, sub: `${mee ? "Mee · " : ""}${V.kost} uithouding`, titel: V.uitleg, klas: "move" });
-    })),
+    gekozen.length ? chips(...gekozen.map((id) => { const goed = past(id, aan); return chip(VAARDIGHEDEN[id].naam, goed ? "groen" : "rood", goed ? "Doet mee" : "Past niet bij wat je draagt"); })) : null,
+    uitlegregel(geleerd.length ? `Je kent er ${geleerd.length}. Je neemt er hoogstens ${MAX_GEKOZEN} mee.` : "Bijzondere aanvallen en spreuken, die je onderweg leert.", "skilluitleg"),
+    knop("Kies je moves", () => ga("moves", gebied), { icoon: "vuur", klas: "vol", toets: "m" }),
   ];
 }
+// Ken je een move die nog mee kan? (de tip in het kamp)
+export const moveVrij = () => save.moves.gekozen.length < Math.min(MAX_GEKOZEN, save.moves.geleerd.length);

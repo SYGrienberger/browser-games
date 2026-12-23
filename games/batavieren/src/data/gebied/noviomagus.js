@@ -3,7 +3,7 @@
 // drukke markt, vlak bij de arena. Al na Titus kun je hier eindeloos vrij spelen.
 import { STAD, STADEINDE, PUBLIEKSMAN, RONSELAAR, AANKOMST } from "../verhaal.js";
 import regels from "./noviomagus.regels.js";
-import { erbijTekst, kistKnop } from "./kistregel.js";
+import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
 import { verder, uitslagDood } from "./afloop.js";
 import { zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
@@ -57,7 +57,7 @@ export default {
     if (r.baas) return kampioen(ctx, r);
     if (gewonnen && r.eerste) await zegNa(ctx, n === 0 ? PUBLIEKSMAN : null);
     if (!gewonnen) return uitslagDood(ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}${erbijTekst(r)}`, feest: 80, knoppen: [verder(), kistKnop(r, "noviomagus")] });
+    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}${erbijTekst(r)}`, feest: 80, knoppen: [verder(), kistKnop(r, "noviomagus"), moveKnop(r, "noviomagus")] });
   },
 };
 
@@ -88,6 +88,6 @@ async function kampioen(ctx, r) {
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
     titel: "KAMPIOEN!", sub: `Het leger roept: Hoofdstuk III, Castellum · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
-    knoppen: [["Naar het legerkamp", () => ga("reis", "castellum"), true], verder(), kistKnop(r, "noviomagus")],
+    knoppen: [["Naar het legerkamp", () => ga("reis", "castellum"), true], verder(), kistKnop(r, "noviomagus"), moveKnop(r, "noviomagus")],
   });
 }

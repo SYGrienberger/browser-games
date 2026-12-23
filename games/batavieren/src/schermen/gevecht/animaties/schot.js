@@ -17,6 +17,7 @@ const MET_WAPEN = new Set(["aanval", "verdedig", "dek", "opgevangen", "vaardighe
 // Van wapen wisselen als dat moet: hij grijpt over zijn schouder en heeft het andere in zijn hand.
 export async function wisselWapen(B, e) {
   const f = B.F[e.wie], R = f?.rig, aan = !!e.schot;
+  if (B.beurt?.K && B.beurt.wie === e.wie && !e.tegen) return;             // een move pakt zelf wat hij nodig heeft (move/)
   if (!R?.schiet || R.schiet.inHand === aan || (!aan && !MET_WAPEN.has(e.type)) || B.g.s[e.wie].hp <= 0) return;
   const grijp = { ...POSES.staan, R: [-156, 24, -126, 0], lean: 0, draai: 14 };
   S.speel("ritsel", { vol: 0.35, toon: 1.5 });

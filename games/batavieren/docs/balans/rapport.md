@@ -517,4 +517,43 @@ Winstkans van wie het draagt tegen een gelijke strijder met winkelspul uit hetze
 | 10 · Vetera | Laarzen van de Ereronde | episch | **50%** |
 | 10 · Vetera | De Fluisteraar | legendarisch | **68%** |
 
+## 9. Moves (echte motor)
+
+Winstkans van wie de move meeneemt tegen precies dezelfde strijder zonder (50% = de move doet niets). Regels: één move gemiddeld 52% tot 64%, tussen de sterkste en de zwakste hoogstens 10%, drie samen 55% tot 80%.
+
+| Move | Set | Vraagt | Gebied 1 (Woud) | Gebied 5 (Brandend dorp) | Gebied 10 (Vetera) | Gemiddeld |
+|---|---|---|---|---|---|---|
+| Speerdans | Wapenkunsten | met een speer | 55% | 58% | 57% | **57%** |
+| Bloedhaal | Wapenkunsten | met een zwaard of dolk | 55% | 56% | 56% | **56%** |
+| Aardbeving | Wapenkunsten | met een knots of hamer | 59% | 58% | 59% | **58%** |
+| Bijlworp | Wapenkunsten | met een bijl | 60% | 57% | 61% | **59%** |
+| Schildstoot | Krijgslisten | met schild | 53% | 61% | 62% | **59%** |
+| Stormram | Krijgslisten | met twee zware stukken pantser | 56% | 57% | 61% | **58%** |
+| Schaduwsprong | Krijgslisten | zonder schild | 53% | 55% | 58% | **55%** |
+| Regen uit de lucht | Krijgslisten | met een afstandswapen | 57% | 57% | 56% | **57%** |
+| Berserkergang | Krijgslisten | zonder zwaar pantser | 62% | 62% | 52% | **59%** |
+| Vuurbal | Spreuken | met een sieraad om | 54% | 58% | 60% | **57%** |
+| Bliksemschicht | Spreuken | met een sieraad om | 53% | 54% | 58% | **55%** |
+| Zielendief | Spreuken | met een sieraad om | 53% | 55% | 56% | **55%** |
+| Wintergreep | Spreuken | met een mantel om | 53% | 55% | 57% | **55%** |
+| Ravenzwerm | Spreuken | met een mantel om | 56% | 55% | 60% | **57%** |
+| Levenslied | Spreuken | met een mantel om | 54% | 56% | 59% | **57%** |
+| Wortelstrik | Spreuken | zonder zwaar pantser | 52% | 54% | 56% | **54%** |
+| Handpalmstoot | De open hand | zonder zwaar pantser | 54% | 67% | 66% | **63%** |
+| Wervelschop | De open hand | zonder zwaar pantser | 53% | 63% | 69% | **62%** |
+| Drukpunt | De open hand | zonder zwaar pantser | 51% | 58% | 60% | **56%** |
+| Vuistenregen | De open hand | zonder zwaar pantser | 49% | 63% | 70% | **61%** |
+| IJzeren adem | De open hand | zonder zwaar pantser | 57% | 59% | 52% | **56%** |
+
+| Drie samen | Moves | Gebied 1 (Woud) | Gebied 5 (Brandend dorp) | Gebied 10 (Vetera) | Gemiddeld |
+|---|---|---|---|---|---|
+| Lijfwacht (speer, schild) | Speerdans, Schildstoot, Levenslied | 60% | 64% | 65% | **63%** |
+| Legionair (zwaard, zwaar pantser) | Bloedhaal, Schildstoot, Stormram | 74% | 78% | 80% | **78%** |
+| Berserker (bijl, geen schild) | Bijlworp, Berserkergang, Schaduwsprong | 70% | 69% | 69% | **69%** |
+| Reus (knots, zwaar pantser) | Aardbeving, Stormram, Wintergreep | 63% | 61% | 68% | **64%** |
+| Ziener (sieraad) | Vuurbal, Bliksemschicht, Zielendief | 55% | 62% | 68% | **62%** |
+| Druïde (mantel, licht) | Wortelstrik, Ravenzwerm, Levenslied | 63% | 67% | 71% | **67%** |
+| Jager (boog) | Regen uit de lucht, Wortelstrik, Ravenzwerm | 66% | 65% | 71% | **67%** |
+| Stille broeder (licht) | Handpalmstoot, Vuistenregen, Drukpunt | 58% | 75% | 80% | **71%** |
+
 OK: de balans klopt binnen de grenzen.

@@ -86,9 +86,23 @@ Vroeger had elke skill een eigen level. `vulLevel` (in `vulAan`, dus ook op de s
 
 ## Moves
 
-- Moves (`data/moves.js`, `spel/moves.js`) zijn vaardigheden die je leert (`set: "monnik"` in `VAARDIGHEDEN`, kenmerk `martiaal`). Je neemt er hoogstens `MAX_GEKOZEN` (3) mee, naast wat je wapen kan.
-- Zolang je een move uit een set meeneemt, gelden de aanpassingen van die set. De monnik (De open hand) vecht beter licht gekleed en met blote handen.
-- `save.moves = { geleerd, gekozen }` staat in het grootboek: alleen `leer(save, id)` in een beloning geeft een move. **Nu geeft nog niets een move** (bewaakt in `check.js`). Uitproberen: `?demo&monnik`.
+Bijzondere aanvallen en spreuken die je onderweg leert, naast de vaardigheid van je wapen. Het zijn er 21, in vier sets (`MOVESETS` in `data/moves.js`; de moves zelf in `spel/vaardigheden/`):
+
+| Set | Moves | Vraagt van je uitrusting |
+|---|---|---|
+| Wapenkunsten | Speerdans, Bloedhaal, Aardbeving, Bijlworp | elk een eigen soort wapen |
+| Krijgslisten | Schildstoot, Stormram, Schaduwsprong, Regen uit de lucht, Berserkergang | een schild, twee zware stukken, juist geen schild, een afstandswapen, licht gekleed |
+| Spreuken | Vuurbal, Bliksemschicht, Zielendief · Wintergreep, Ravenzwerm, Levenslied · Wortelstrik | een sieraad · een mantel · licht gekleed (in zwaar pantser zijn ze 30% duurder) |
+| De open hand | Handpalmstoot, Wervelschop, Drukpunt, Vuistenregen, IJzeren adem | licht gekleed, en het best met blote handen |
+
+- **Leren**: elke move heeft één plek in het spel (`BRONNEN`): een tegenstander, een missie, of een golf in Overleven. Elk gebied geeft er een tot drie. Je hoort het vóór het gevecht (bij de beloning) en erna op het eindscherm.
+- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (3) mee, en kiest altijd zelf; een nieuwe move gaat nooit vanzelf mee. Scherm Moves (`schermen/moves.js`): via Training, Uitrusting of het eindscherm. Wat je nog niet kent, staat er als schaduw, met wat hij doet en waar je hem leert.
+- **Uitrusting**: elke move heeft een `eis` (`VOORWAARDEN`). Past hij niet bij wat je draagt, dan doet hij niet mee (`vechtwaarden`), maar hij blijft gekozen. Wissel je van wapen, dan komt hij terug.
+- **Uniek en in balans**: elke move doet iets wat geen andere doet. `npm run balans -- --moves` meet elke move en acht combinaties tegen dezelfde strijder zonder moves ([rapport, hoofdstuk 9](balans/rapport.md)).
+- **Set**: zolang je een move uit een set meeneemt, gelden de `aanpassingen` van die set.
+- **Eerlijk**: `save.moves = { geleerd, gekozen }`. Wat je geleerd hebt, volgt uit je voortgang (`verdiend` in `spel/moves.js`), en die staat in het grootboek. De server rekent het dus zelf na, en een oude save krijgt meteen wat hij al verdiend had.
+
+Uitproberen: `?demo=2&pop&aan=torques&moves=vuurbal` (op de oefenpop), `?demo=2&kamp&moves&mv` (het scherm, alles geleerd).
 
 ## Het prikbord
 

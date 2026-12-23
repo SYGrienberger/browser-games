@@ -1,7 +1,7 @@
 // Wat elk verhaalgebied deelt: de regels die een tegenstander zegt nadat je hem voor het eerst verslaat, en het vrije spel.
 import { bewaar } from "../../kern/opslag.js";
 import { verder, uitslagDood } from "./afloop.js";
-import { erbijTekst, kistKnop } from "./kistregel.js";
+import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
 import { doek } from "../../ui/onderdelen.js";
 import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
@@ -66,6 +66,6 @@ export function vrijUitslag(ctx, gewonnen) {
   if (!gewonnen) return uitslagDood(ctx);
   ctx.uitslag({
     titel: "OVERWINNING!", sub: `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
-    knoppen: [["⚔ Wie is de volgende?", () => ga("ontmoeting", G.id, "vrij"), true], verder(false), kistKnop(r, G.id)],
+    knoppen: [["⚔ Wie is de volgende?", () => ga("ontmoeting", G.id, "vrij"), true], verder(false), kistKnop(r, G.id), moveKnop(r, G.id)],
   });
 }
