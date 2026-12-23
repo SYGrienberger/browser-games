@@ -26,3 +26,23 @@ export function sterretjes(ouder, x, y) {
     tween(900, (t) => { const a = t * Math.PI * 3 + (i / 5) * Math.PI * 2; zet(v, x + Math.cos(a) * 22 - 4, y + Math.sin(a) * 6, 1 - t * t); }).then(() => v.remove());
   }
 }
+// Vuur van grove pixels dat op (x, y) brandt: laait op, brandt en dooft. breed en hoog in podiumpixels.
+const VLAM = ["#8a1e24", "#c83c1c", "#f0641e", "#ff962a", "#ffc83c", "#ffe88a"], KORREL = 2;
+export function vlammen(ouder, x, y, { breed = 60, hoog = 80, ms = 1300 } = {}) {
+  const w = Math.round(breed / KORREL), h = Math.round(hoog / KORREL), c = el("canvas", { className: "vlammen", width: w, height: h }), k = c.getContext("2d");
+  Object.assign(c.style, { left: `${Math.round(x - (w * KORREL) / 2)}px`, top: `${Math.round(y - h * KORREL)}px`, width: `${w * KORREL}px`, height: `${h * KORREL}px` });
+  ouder.append(c);
+  const eigen = Math.random() * 9;
+  return tween(ms, (t) => {
+    const s = eigen + Math.floor((t * ms) / 60) * 0.06, kracht = Math.min(1, t * 7) * Math.min(1, (1 - t) * 2.5);     // 16 beelden per seconde
+    k.clearRect(0, 0, w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      // de tongen: per kolom een andere hoogte die op en neer danst, hoger in het midden; bovenin waait hij opzij
+      const op = (h - j) / h, u = i + Math.sin(op * 5 - s * 9) * op * w * 0.1, m = (2 * u + 1) / w - 1, rand = 1 - m * m;
+      if (rand <= 0) continue;
+      const tong = 0.5 + 0.3 * Math.sin(u * 0.75 + s * 5) + 0.2 * Math.sin(u * 1.45 - s * 8), top = kracht * rand ** 0.7 * (0.3 + 0.7 * tong);
+      const heet = 1 - op / Math.max(0.01, top) + 0.1 * Math.sin(u * 1.1 + (j + s * 60) * 0.55);
+      if (heet > 0) { k.fillStyle = VLAM[Math.min(5, Math.floor(heet * 6.5 * (0.45 + 0.55 * rand)))]; k.fillRect(i, j, 1, 1); }
+    }
+  }).then(() => c.remove());
+}
