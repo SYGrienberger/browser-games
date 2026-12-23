@@ -9,6 +9,7 @@ import { MISSIES } from "../data/missies.js";
 import { RAIDS } from "../data/raids.js";
 import { raidZeges } from "../data/modi/raid.regels.js";
 import { missieGedaan } from "../data/modi/missie.regels.js";
+import { weekbaas } from "../spel/prikbord.js";
 import { levenNu } from "../spel/reizen.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder } from "../kern/tocht.js";
@@ -35,7 +36,7 @@ registreer("gebied", () => {
     if (id === "kamp") return "Slapen, kopen en oefenen";
     if (stand(id) === "nu") return "Hier gaat het verhaal verder";
     if (stand(id) === "gehad") return `Verslagen: ${G.tegen(save, v).naam}`;
-    return v === "vrij" ? "Vrij spel" : v.modus === "overleven" ? `Overleven · record: golf ${save.overleven?.beste ?? 0}` : soort(id) === "raid" ? `Raid met vrienden: ${RAIDS[v.id].naam}` : `${gedaan(id) ? "Missie volbracht" : "Missie"}: ${MISSIES[v.id].naam}`;
+    return v === "vrij" ? "Vrij spel" : v.modus === "overleven" ? `Overleven · record: golf ${save.overleven?.beste ?? 0}` : soort(id) === "raid" ? `${weekbaas(Date.now()) === v.id ? "Baas van de week" : "Raid met vrienden"}: ${RAIDS[v.id].naam}` : `${gedaan(id) ? "Missie volbracht" : "Missie"}: ${MISSIES[v.id].naam}`;
   };
   const weet = new Set([...bekend, "uit", ...Object.keys(L.kruis)]);
   for (const p of padenIn(G.id)) if (weet.has(p.a) || weet.has(p.b)) K.pad(p.punten, weet.has(p.a) && weet.has(p.b) ? "pad" : "pad dicht");

@@ -4,3 +4,14 @@
 
 /* de grote aanval van een raidbaas (gevecht/animaties/baas.js): over het hele beeld, even breed als het podium op een computer */
 .baasbeeld { position: absolute; left: 50%; top: 0; width: 640px; height: 360px; translate: -50% 0; z-index: 8; image-rendering: pixelated; pointer-events: none; }
+
+/* het terrein (schermen/gevecht/terrein.js): de vakken op de grond, de mist, het bordje en een blikseminslag */
+.terrein { position: absolute; left: 0; image-rendering: pixelated; pointer-events: none; }
+.mistsluier { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.9s; background: radial-gradient(ellipse 60% 26% at 25% 74%, #e8eef0cc, #e8eef000), radial-gradient(ellipse 60% 24% at 78% 66%, #dfe8eacc, #dfe8ea00), linear-gradient(#c9d4d822, #dfe8ea99 60%, #dfe8eabb); }
+.mistsluier.dicht { opacity: 0.6; }
+.stage .terreinbord { position: absolute; z-index: 11; left: 50%; top: 58px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 2px 5px; font: 6px var(--font-pix); color: #f3e6cc; background: #2a1a15dd; border: 1px solid #6b4428; border-radius: 2px; box-shadow: none; }
+.terreinbord .px { display: block; width: auto; height: 9px; image-rendering: pixelated; }
+.terreinbord.nu { background: #5e6673; border-color: #e8eef0; }
+.stage:has(.beurtrij) .terreinbord { top: 84px; }  /* met een ploeg: onder de rij van wie aan de beurt is */
+.stage.verborgen .terreinbord { display: none; }
+.straal { position: absolute; top: 0; width: 28px; z-index: 4; pointer-events: none; background: linear-gradient(90deg, #fff0, #bfe8ff 30%, #fff 50%, #bfe8ff 70%, #fff0); clip-path: polygon(40% 0, 70% 0, 52% 22%, 80% 24%, 48% 48%, 74% 50%, 46% 74%, 62% 76%, 44% 100%, 34% 78%, 50% 72%, 24% 54%, 48% 46%, 28% 28%, 48% 22%); }

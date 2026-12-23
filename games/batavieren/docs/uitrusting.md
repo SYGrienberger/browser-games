@@ -15,6 +15,8 @@ Bij Wiske (de Venen) en Gunna (het Hoogland) betover je je eigen wapen of pantse
 
 Eén exemplaar, met eigen betoveringen, verstopt achter een missie die je pas ziet als je een andere hebt gedaan. Nu onder meer: het Zwaard van de Laatste Wacht (Castellum, missie `wacht`). De rest staat in `VERSTOPT` (`data/items/legendes.js`).
 
+Aan het einde van het verhaal krijg je een legendarisch sieraad dat bij jouw einde hoort (`EINDBUIT`, uitgedeeld door `gebied/vetera.regels.js`). Je krijgt er één; versloeg je Calvus al voordat dit bestond, dan krijg je het bij je volgende overwinning op hem.
+
 Elke raidbaas heeft een eigen legende (`RAIDBUIT`) die je nergens anders vindt: 10% kans per kist, en zeker bij de vijfde overwinning ([server.md](server.md#raids)).
 
 ## Items

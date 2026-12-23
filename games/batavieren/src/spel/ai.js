@@ -14,6 +14,7 @@ import { AANVALLEN, ZONES, heel } from "./regels.js";
 import { VAARDIGHEDEN } from "./vaardigheden.js";
 import { kiesStijl } from "./speelstijl.js";
 import { opties, afstand, vijanden, dichtste, gunst, zetPlanner, samenspel } from "./strijd.js";
+import { terreinZet, terreinZin } from "./strijd/terrein.js";
 
 // Gewichten per actie (× het standaardgewicht; 0 = nooit). vaardigheid: × alle vaardigheden.
 //   doelwit: "zwakste" (binnen bereik de zwakste, standaard) of "sterkste" (een beest op de grootste)
@@ -67,6 +68,7 @@ export function kiesZone(g, ik, hij, R = g.rndAi) {
 
 // De actie voor deze beurt: wat hij vorige keer al aankondigde, als dat nog kan; anders opnieuw kiezen.
 export function kiesActie(g, id, R = g.rndAi) {
+  if (g.terrein && !g.s[id].stijl) { const z = terreinZet(g, g.s[id], opties(g, id), R); if (z) return { type: z }; }   // het veld gaat voor zijn plan
   const p = g.s[id].plan, hij = p && g.s[p.doel];
   if (p && p.type !== "help" && p.type !== "dek" && (!p.doel || (hij && hij.hp > 0)) && opties(g, id, p.doel, p.zone)[p.type]?.mag) return { type: p.type, ...(p.doel ? { doel: p.doel } : {}), ...(p.zone ? { zone: p.zone } : {}) };
   return kiesVers(g, id, R);
@@ -118,10 +120,11 @@ function kiesVers(g, id, R) {
     for (const [a, n] of lijst) if ((t -= n) <= 0) return doe(a);
     return null;
   };
+  const zin = terreinZin(g, ik, hij);
   if (afstand(ik, hij) > ik.W.bereik) {
     if (vaard.length && R() < 0.5) return kies(vaard);
     if (ik.sta < 12) return doe(o.rust.mag ? "rust" : "verdedig");
-    if (o.schiet?.mag && R() < SCHIETLUST.ver * (B.schiet ?? 1)) return doe("schiet");
+    if (o.schiet?.mag && R() < SCHIETLUST.ver * (B.schiet ?? 1) * (zin.schiet ?? 1)) return doe("schiet");
     if (gunst(g, ik) < -0.4 && o.uitdagen.mag && (B.uitdagen ?? 1) > 0 && R() < 0.35) return doe("uitdagen");
     if (o.renvooruit.mag && ik.sta > 30 && R() < 0.6) return doe("renvooruit");
     return doe(o.vooruit.mag ? "vooruit" : "rust");
@@ -134,6 +137,6 @@ function kiesVers(g, id, R) {
     ...Object.keys(AANVALLEN).map((a) => [a, { snel: 3, normaal: 4, zwaar: hij.hp < hij.maxHp * 0.35 ? 4 : 2 }[a] ?? 2]),
     ["schiet", o.schiet?.dicht ? SCHIETLUST.dicht : SCHIETLUST.bereik],
     ["verdedig", ik.hp < ik.maxHp * 0.35 ? 2.5 : 1], ["uitdagen", gunst(g, ik) > 0.7 ? 0.2 : 0.7],
-  ].map(([a, n]) => [a, gewicht(B, a, n) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1) * (TEGEN_PLAN[hij.plan?.toon]?.[a] ?? 1) * (a === "verdedig" ? schildMaal(ik) : 1)]);
+  ].map(([a, n]) => [a, gewicht(B, a, n) * (zin[a] ?? 1) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1) * (TEGEN_PLAN[hij.plan?.toon]?.[a] ?? 1) * (a === "verdedig" ? schildMaal(ik) : 1)]);
   return kies([...basis, ...vaard]) ?? doe("verdedig");
 }

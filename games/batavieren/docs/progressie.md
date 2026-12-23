@@ -89,3 +89,13 @@ Vroeger had elke skill een eigen level. `vulLevel` (in `vulAan`, dus ook op de s
 - Moves (`data/moves.js`, `spel/moves.js`) zijn vaardigheden die je leert (`set: "monnik"` in `VAARDIGHEDEN`, kenmerk `martiaal`). Je neemt er hoogstens `MAX_GEKOZEN` (3) mee, naast wat je wapen kan.
 - Zolang je een move uit een set meeneemt, gelden de aanpassingen van die set. De monnik (De open hand) vecht beter licht gekleed en met blote handen.
 - `save.moves = { geleerd, gekozen }` staat in het grootboek: alleen `leer(save, id)` in een beloning geeft een move. **Nu geeft nog niets een move** (bewaakt in `check.js`). Uitproberen: `?demo&monnik`.
+
+## Het prikbord
+
+In elk kamp, zodra het Woud uit is (`src/spel/prikbord.js`, klussen in `src/data/klussen.js`):
+
+- **Elke dag drie klussen**, voor iedereen dezelfde: vaak winnen, op een bepaalde manier winnen, en winnen in een gebied waar je al mag komen (zo zie je de andere vechtregels ook weer). Elk is anderhalve vrije overwinning in goud waard. Ze tellen vanzelf en je hoeft niets op te halen.
+- **Alle drie af**: een kist van het gebied waar je bent. Elke zevende volle dag twee. Die dagen hoeven niet achter elkaar: een dag overslaan kost nooit iets.
+- **De baas van de week** (maandag wisselt hij): de eerste overwinning op die raidbaas geeft een tweede kist van hem.
+
+De dag begint om middernacht (wintertijd). De telling staat in het grootboek; de server gebruikt zijn eigen klok.

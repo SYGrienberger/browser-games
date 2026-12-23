@@ -8,6 +8,8 @@ import { verder, uitslagDood } from "./afloop.js";
 import { vrijIntro, vrijUitslag } from "./gemeen.js";
 import { speel } from "./scene.js";
 import { kiesTegen } from "./sjabloon.regels.js";
+import { itemVan } from "../../spel/inventaris.js";
+import { esc } from "../../kern/dom.js";
 import { bewaar } from "../../kern/opslag.js";
 import { naarPose } from "../../kern/podium.js";
 
@@ -27,14 +29,14 @@ export function maakGebied(regels, { V, bg, vrijBg = bg[0], einde, kamp, ...rest
       if (n === "vrij") return vrijUitslag(ctx, gewonnen);
       const T = kiesTegen(regels.verhaal[n], save), r = this.verwerk(save, n, ctx.uit), laatste = n === regels.verhaal.length - 1; bewaar();
       if (!gewonnen) return uitslagDood(ctx);
-      const scene = r.eerste ? [...(T.na ?? []), ...((laatste ? V.eind : V.na?.[n]) ?? [])] : [];
+      const scene = r.eerste || r.einde ? [...(T.na ?? []), ...((laatste ? V.eind : V.na?.[n]) ?? [])] : [];
       if (scene.length) {
         ctx.V.vlug = false; ctx.verberg(); F.b.adem = true; naarPose(F.a, "staan", 500);
         await speel(ctx, scene);
         ctx.V.stop(); ctx.V.weg(); ctx.overslaan.remove();
       }
-      const E = r.eerste && laatste ? einde(save) : { titel: "OVERWINNING!" };
-      ctx.uitslag({ titel: E.titel, sub: `${E.sub ? `${E.sub} · ` : ""}+${r.buit} sestertii${erbijTekst(r)}`, feest: r.baas ? 120 : 60, knoppen: [verder(), kistKnop(r, regels.id)] });
+      const E = laatste && (r.eerste || r.einde) ? einde(save) : { titel: "OVERWINNING!" };
+      ctx.uitslag({ titel: E.titel, sub: `${E.sub ? `${E.sub} · ` : ""}+${r.buit} sestertii${r.einde ? ` · LEGENDARISCH: ${esc(itemVan(r.einde).naam)}` : ""}${erbijTekst(r)}`, feest: r.baas ? 120 : 60, knoppen: [verder(), kistKnop(r, regels.id)] });
     },
   };
 }

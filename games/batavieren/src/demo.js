@@ -5,9 +5,11 @@
 // &winkel=gebied:soort (bv. woud:smid), &pantser (leer en kap aan), &kapot (en kapot),
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
 // &afstand=<item-id> (dat afstandswapen aan, bv. woud-afstand-a),
+// &paneel=prikbord (met kamp: dat paneel open; &volledig: twee klussen af),
 // &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
 // &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
 // &ver=gebied:n (gebied 4 en verder: n gevechten gewonnen, met de spullen van daar; samen met &kamp, &gebied, &winkel, &tegen of &missie),
+// &kant=germaan|romein|midden (welke kant je steeds koos: voor het einde, de meter en de hinderlagen),
 // &vergeten (de keuzes van het verhaal nog niet gemaakt: het kamp vraagt ze alsnog),
 // &veel (honderden verzonnen spullen in de winkels van Noviomagus en in je tas: data/items/proef.js)
 import { XP_VOOR } from "./spel/level.js";
@@ -19,8 +21,9 @@ import { RAIDS } from "./data/raids.js";
 import { proefspullen, hangErbij } from "./data/items/proef.js";
 import { ga } from "./kern/schermen.js";
 import { save, zetSave, migreer } from "./kern/opslag.js";
-import { alleGemist } from "./spel/keuzes.js";
+import { alleGemist, meter } from "./spel/keuzes.js";
 import { GEBIED } from "./data/gebieden.js";
+import { klussen, dagVan } from "./spel/prikbord.js";
 import { KEUZES } from "./data/keuzes.js";
 import { plaatsBij } from "./data/plaatsen.js";
 import { gaVerder, zetBericht, OPGEGEVEN } from "./kern/tocht.js";
@@ -49,10 +52,15 @@ if (verste) {
   const nr = GEBIED[verste].nr, e = 10 * nr - 4; Object.assign(save, { ervaring: XP_VOOR[e], punten: { aanval: 12, verdediging: 12, pantserdracht: 12, kracht: Math.min(25, nr * 2), gezondheid: Math.min(25, nr * 2), behendigheid: nr * 2 } });
   for (const [slot, x] of [["pantser", "borst-b"], ["helm", "helm-b"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) save.aan[slot] = geef(save, `${verste}-${x}`).uid;
 }
+if (q.has("volledig")) { const L = klussen(save, Date.now()); save.prikbord = { dag: dagVan(Date.now()), gebied: verste || "noviomagus", tel: { [L[0].id]: L[0].doel, [L[1].id]: L[1].doel }, vol: 3, week: 0 }; }
 if (q.has("lang")) save.ch.lengte = 2;
 if (q.has("naam")) save.ch.naam = q.get("naam").slice(0, 16);
 if (q.has("goud")) save.goud = +q.get("goud") || 0;
-if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of alleGemist(save)) save.keuzes[id] = Object.keys(KEUZES[id].opties)[0];
+if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of alleGemist(save)) {
+  // de kant op die je vroeg (midden: steeds terug naar nul); anders de eerste optie
+  const O = KEUZES[id].opties, k = q.get("kant"), wens = k === "germaan" ? -1 : k === "romein" ? 1 : k ? -Math.sign(meter(save)) || 1 : 0;
+  save.keuzes[id] = Object.keys(O).sort((a, b) => wens * ((O[b].schuif ?? 0) - (O[a].schuif ?? 0)))[0];
+}
 save.gezien = q.has("aankomst") ? {} : { ...Object.fromEntries(Object.keys(GEBIED).map((g) => [g, true])) };
 if (q.has("veel")) {
   const r = toeval(3), veel = proefspullen(), mods = [{ id: "scherp", kracht: 2 }, { id: "vurig" }, { id: "dorst" }]; hangErbij(veel);
@@ -86,7 +94,7 @@ else if (q.has("bos")) ga("gevecht", "woud", 0);
 else if (q.has("woud") && !q.has("kamp")) vecht("woud", woud);
 else if (q.has("kisten")) { save.kisten = ["woudkist", "woudkist", "legioenskist"]; ga("kisten", q.get("kisten") || null); }
 else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
-else if (q.has("kamp")) ga("kamp");
+else if (q.has("kamp")) ga("kamp", null, q.get("paneel"));
 else if (q.has("vrij")) vecht(q.get("vrij") || "noviomagus", "vrij");
 else if (q.has("castellum")) vecht("castellum", GEBIED.castellum.volgende(save) ?? 0);
 else if (verste) vecht(verste, GEBIED[verste].volgende(save) ?? 0);

@@ -45,6 +45,7 @@ flowchart TB
 
 - **`blijvend(gebied, n)`** zegt bij welke gevechten je leven blijft staan: verhaal, vrij spel, missies, overleven en hinderlagen. Niet: de proloog, raids, tweegevechten, clanoorlogen en de stropop.
 - Bewaard wordt je **wond** (hoeveel leven je mist), niet je leven. Een beter pantser of een level erbij telt zo vanzelf mee.
+- Sta je op de meter 40 of verder naar één kant, dan is elke derde overvaller iemand die daar boos om is: een Bataaf met een rekening, of een Romeinse patrouille (`HINDERLAAG.wraak`, teksten in `WRAAK`). Hij is even sterk als een gewone.
 - Je **allereerste reis** is veilig. Vlak na een hinderlaag is de kans half zo groot.
 - Een **plek** zie je pas als je eraan toe bent (`plaatsStand`). Vechten kan alleen waar je bent; de server controleert dat.
 - **Weglopen bij overleven** begint de golven opnieuw.

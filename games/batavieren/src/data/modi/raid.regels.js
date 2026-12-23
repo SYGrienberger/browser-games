@@ -10,6 +10,7 @@ import { levelNu } from "../../spel/level.js";
 import { sterker } from "../missies.js";
 import { metClan } from "../../spel/clan.js";
 import { verdienKist } from "../../spel/buit.js";
+import { telWeekbaas } from "../../spel/prikbord.js";
 import { geef } from "../../spel/inventaris.js";
 import { KISTEN } from "../kisten.js";
 
@@ -98,7 +99,7 @@ export function raidRegels(G, { id }) {
     // een raid begin je niet alleen: alleen via de raid-server (worker/raid.js)
     mag: () => false,
     magMee: (save) => R.gebied === G.id && R.open(save),
-    verwerk: (save, uit) => metClan(save, () => {
+    verwerk: (save, uit, nu = Date.now()) => metClan(save, () => {
       if (!uit.gewonnen) { save.verlies++; return { eerste: false, goud: 0 }; }
       const zeges = raidZeges(save, id) + 1, L = legendeVan(id);     // vóór de vlag: die telt anders mee
       const eerste = !heeftVlag(save, raidVlag(id)), goud = eerste ? R.beloning.goud : Math.round(R.beloning.goud / 2);
@@ -106,7 +107,7 @@ export function raidRegels(G, { id }) {
       save.goud += goud; save.winst++;
       save.raids = { ...save.raids, [id]: zeges };
       const item = zeges === ZEKER ? geef(save, L.basis, { zeldzaam: "legendarisch", mods: structuredClone(L.mods) }) : null;
-      return { eerste, goud, zeges, item, kist: verdienKist(save, R.beloning.kist) };
+      return { eerste, goud, zeges, item, kist: verdienKist(save, R.beloning.kist), week: telWeekbaas(save, id, R.beloning.kist, nu) };
     }),
   };
 }

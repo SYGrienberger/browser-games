@@ -51,6 +51,7 @@ De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md]
 ### Keuzes en de meter
 
 - `data/keuzes.js`: wat je na een eerste overwinning kiest, hoeveel elke optie schuift (min = Germaan, plus = Romein) en wat er dan gezegd wordt. `maakKeuze` (`gebied/gemeen.js`) speelt het af. De speler ziet bij het kiezen altijd de meter (`volksmeter`) en op elke knop welke kant die op gaat (`volkskant`), ook in de kaart WEET JE NOG?; op het eindscherm schuift de meter.
+- `data/verhaal/eindes.js`: de drie eindes van het verhaal. `eindeVan(save)` kiest op de meter; elk einde heeft een titel, een scène en een legendarisch stuk. Bekijken: `?demo&ver=vetera:4&kant=germaan` (of `romein`, `midden`) en dan winnen.
 - Een optie zonder `schuif` gaat niet over je volk: dan is er geen meter in beeld. `goud` zijn sestertii die je ervoor krijgt (Gaius Ferox).
 - Een keuze gaat via de handeling `kies` en staat in `save.keuzes`: één keer en voorgoed. De meter en je bijnaam worden daaruit uitgerekend (`spel/keuzes.js`), nooit los bewaard. Een bijnaam voor een daad (`DADEN`) gaat voor die van de meter.
 - Een gemiste keuze (een oudere save, of halverwege gestopt) vraagt het kamp alsnog (`schermen/kamp/herinnering.js`). Uitproberen: `?demo&woud=4&kamp=woud&vergeten`.

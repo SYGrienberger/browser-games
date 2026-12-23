@@ -12,3 +12,26 @@ export const INTRO = {
   colonia: [["Een man leest een lijstje, kijkt naar je gezicht, en weer naar het lijstje.", "\"Zonder baard getekend. Maar jij bent het wel.\""], ["Een draagstoel stopt naast je. Er stapt iemand uit met handschoenen.", "\"De groeten van een bewonderaar. Hij schrijft veel.\""], ["In een steeg liggen bloemen. Er zit een kaartje bij, met jouw naam en de datum van vandaag.", "\"Attent, hè?\""]],
   vetera: [["Iemand trekt laarzen uit bij een dode. Dan ziet hij de jouwe.", "\"Die zijn nog warm. Heerlijk.\""], ["Een vaandel beweegt, zonder wind. Er zit iemand onder.", "\"Ik hoor bij de winnaars. Wie wint er?\""], ["Tussen de palen kruipt een man met zes helmen aan een touw.", "\"Zeven brengt geluk.\""]],
 };
+// Overvallers die iets tegen jou hebben, omdat je te ver naar één kant leunt (wraakVan in data/hinderlaag.js).
+export const WRAAK = {
+  // je koos vaak voor Rome: je eigen volk is boos
+  romein: {
+    titel: "Bataaf met een rekening", namen: ["Wulfert", "Sidde", "Haddo", "Evert de Neef", "Liutger"],
+    kleren: { boven: { id: "lang", kleur: "#3f8f46", trim: "#d9b44a" }, onder: { id: "ruit", kleur: "#6a5a3a" } },
+    intro: [
+      ["Iemand uit je eigen streek stapt het pad op. Hij groet niet.", "\"Mijn broer deed wat jij deed. Alleen kreeg hij er geen helm voor.\""],
+      ["Op een boom hangt een tekening. Het is een hond met een helm op. Hij lijkt op jou.", "\"Zit, Romein.\""],
+      ["Je hoort je eigen taal achter je. Dat was fijn, tot je verstond wat hij zei.", "\"Rome betaalt jou. Vandaag betaal jij mij.\""],
+    ],
+  },
+  // je koos vaak voor je volk: Rome vertrouwt je niet
+  germaan: {
+    titel: "Romeinse patrouille", namen: ["Vibius", "Naso", "Crispinus", "Publius Pius", "Longus"],
+    kleren: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" } },
+    intro: [
+      ["Een soldaat houdt je tegen. Hij heeft een lijst. Je naam is drie keer onderstreept.", "\"Even een paar vragen. Ik stel ze met dit.\""],
+      ["Er staat een Romein midden op het pad. Hij kijkt naar je handen, niet naar je gezicht.", "\"Jij was bij die opstand. Niet zeggen. Ik zie het aan hoe je loopt.\""],
+      ["Twee keer heb je omgekeken. De derde keer staat hij er.", "\"Zeg eens na: leve de keizer. Met een beetje gevoel graag.\""],
+    ],
+  },
+};

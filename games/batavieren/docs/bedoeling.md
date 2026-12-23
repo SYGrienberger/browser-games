@@ -52,7 +52,7 @@ flowchart LR
 | Je ziet zijn stats vooraf | Verliezen moet voelen als je eigen keuze, niet als pech |
 | Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
 | Een drankje kost je beurt, daarna 4 beurten wachten | Het redt je één keer, maar je wint er geen gevecht mee dat je niet aankunt |
-| Je keuzes veranderen niet hoe het afloopt | Het verhaal blijft te maken en in te spreken, en je hoeft nooit bang te zijn dat je iets misliep |
+| Je keuzes veranderen niet dát je generaal wordt, wel welk van de drie eindes je krijgt | Het verhaal blijft te maken en in te spreken, en je hoeft nooit bang te zijn dat je iets misliep |
 | Missies geven meer | Ze zijn moeilijker en liggen verder weg |
 | Raids, tweegevechten en clanoorlogen met vol leven | Samen spelen mag niet afhangen van hoe jouw reis net liep |
 
@@ -70,8 +70,9 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 | Verhaal per gebied | Drie of vier uitdagers en een baas, met keuzes erna. Vanaf gebied 4 praat je 's avonds met een makker bij het kampvuur. Het allereerste gevecht, tegen Kale Hrodulf, heb je voordat je op de kaart komt |
 | Verder op elke kaart | Vrij spel, overleven en een of twee missies, elk met een eigen icoon |
 | In elk kamp | Winkels, training, bed en drankjes, stropop, kisten, vrienden en je clan |
+| Elke dag | Het prikbord: drie klussen, en elke week een baas met een extra kist |
 | Samen | Zes raids: een baas op de kaart die je alleen met vrienden aankunt, zo vaak je wilt, met een eigen legendarisch stuk. Verder tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
-| Nog niet | Het restaurant, en een bonus van een makker die je graag mag |
+| Nog niet | Het restaurant |
 
 ## Verder lezen
 
