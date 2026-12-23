@@ -8,7 +8,7 @@ const ROOD = { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, DOEK = { id: "
 
 export const LEGER = [
   {
-    naam: "Servius Bruto", titel: "Legionair die Germanen haat", stem: "Berend",
+    naam: "Servius Bruto", titel: "Legionair die Germanen haat", truc: "poortram", stem: "Berend",
     intro: ["Op het oefenveld wacht een legionair zo breed als een poort. Servius Bruto.", "\"Kijk eens aan. Ze laten de barbaar met de grote jongens spelen.\"", "\"Vannacht zijn er weer zwaarden verdwenen. En wie slaapt er sinds kort in ons kamp? Precies. Een barbaar.\""],
     na: ["\"Geluk. Barbaren hebben altijd geluk.\""],
     ch: { huid: 4, lengte: 2, buik: 2, schouders: 2 }, haar: { id: "kort", kleur: "#3a2a1a" }, baard: { id: "stoppel" },
@@ -16,7 +16,7 @@ export const LEGER = [
     stats: { hp: 118, sta: 68, kracht: 8, beh: 5, pantser: 1, charisma: 2, blok: 0.3 }, beloning: 150,
   },
   {
-    naam: "Wulfric", titel: "Bataafse hulptroeper", stem: "Olaf",
+    naam: "Wulfric", titel: "Bataafse hulptroeper", truc: "ruiterstoot", stem: "Olaf",
     intro: ["Bij de tenten van de hulptroepen telt een Bataaf zijn munten. Je kent dat gezicht.", "De man op de voorste rij, in Noviomagus. Hij juichte toen ook al niet.", "\"Wulfric. Ik dien voor het geld, niet voor de keizer. En jij? Jij poetst je helm alsof je het meent.\""],
     na: ["\"Je slaat als een van ons. Maar je staat als een van hen.\"", "\"Waar ik je van ken? Als ik het weer weet, zeg ik het je. Misschien.\""],
     ch: { huid: 1, lengte: 2, buik: 0, schouders: 2 }, haar: { id: "krijgersvlecht", kleur: "#c0581e" }, baard: { id: "hangsnor" },
@@ -24,13 +24,13 @@ export const LEGER = [
     stats: { hp: 122, sta: 74, kracht: 8, beh: 7, pantser: 1, charisma: 3, blok: 0.45 }, beloning: 180,
   },
   {
-    ...MAKKERS.decimus, titel: "Je makker, test je",
+    ...MAKKERS.decimus, titel: "Je makker, test je", truc: "veteraan",
     intro: ["Decimus wacht op het veld voor de poort. Hij leunt op zijn schild zoals een ander op een hek.", "\"Vijfentwintig jaar leger. Ik heb er honderd zien komen, en negentig zien huilen.\"", "\"Morgen doet de optio het echt. Vandaag doe ik het. Val mij aan, en hou je schild omhoog.\""],
     na: ["\"Goed. Je luistert met je voeten. Dat kan ik niemand leren.\""],
     stats: { hp: 128, sta: 76, kracht: 9, beh: 7, pantser: 1, charisma: 3, blok: 0.28 }, beloning: 210,
   },
   {
-    naam: "Optio Rufus Tertius", titel: "Drilmeester van het Tiende", baas: true, stem: "Floris",
+    naam: "Optio Rufus Tertius", titel: "Drilmeester van het Tiende", baas: true, truc: "lesgeven", stem: "Floris",
     fases: [{ onder: 0.35, naam: "DE LAATSTE LES", tekst: "Rufus gooit zijn mantel af. \"En nu echt!\"", stats: { kracht: 1, beh: 1 }, vaardigheden: ["brul"], brein: "woest" }],
     intro: ["Het hele kamp staat in rijen rond het plein. In het midden wacht optio Rufus Tertius, de drilmeester.", "\"Ik heb vierhonderd rekruten getest. Ik heb er nul gespaard.\"", "\"Blijf je staan, dan mag je zweren. Val je, dan mag je de paarden borstelen. Begin.\""],
     ch: { huid: 5, lengte: 1, buik: 0, schouders: 2, teken: "wang" }, haar: { id: "romeins", kleur: "#8a4a24" }, baard: { id: "geen" },

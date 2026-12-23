@@ -40,7 +40,7 @@ export const WAPENS = {
   seax: { naam: "Seax", cat: "zwaard", schade: [7, 12], bereik: 1, soort: "steek", delen: { snij: 1 }, door: 0.2, breek: 0.6, schild: 0, krit: 0.1, verdoof: 0.01 },
   pugio: { naam: "Pugio", cat: "zwaard", schade: [7, 11], bereik: 1, soort: "steek", delen: { doorboor: 1 }, door: 0.2, breek: 0.6, schild: 0, krit: 0.15, verdoof: 0.01 },
   gladius: { naam: "Gladius", cat: "zwaard", schade: [8, 12], bereik: 1, soort: "steek", delen: { snij: 1 }, door: 0.25, breek: 0.6, schild: 0, krit: 0.08, verdoof: 0.02 },
-  spatha: { naam: "Spatha", cat: "zwaard", schade: [9, 15], bereik: 1, soort: "slag", delen: { snij: 1 }, door: 0.3, breek: 0.8, schild: 0.05, krit: 0.08, verdoof: 0.03 },
+  spatha: { naam: "Spatha", cat: "zwaard", schade: [9, 15], bereik: 1, soort: "slag", delen: { snij: 1 }, door: 0.27, breek: 0.8, schild: 0.05, krit: 0.08, verdoof: 0.03 },
   knots: { naam: "Knots", cat: "knots", schade: [5, 10], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.1, breek: 2.2, schild: 0.35, krit: 0.04, verdoof: 0.1 },
   hamer: { naam: "Smidshamer", cat: "knots", schade: [6, 11], bereik: 1, soort: "slag", delen: { stomp: 1 }, door: 0.15, breek: 2.5, schild: 0.4, krit: 0.04, verdoof: 0.14 },
   vleugel: { naam: "Vleugelknots", cat: "knots", schade: [7, 13], bereik: 1, soort: "slag", delen: { snij: 0.1, stomp: 0.9 }, door: 0.25, breek: 2.8, schild: 0.45, krit: 0.05, verdoof: 0.14 },

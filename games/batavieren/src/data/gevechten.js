@@ -89,6 +89,7 @@ export function bouwOpzet(save, gebiedId, n, seed) {
   if (T.speler?.sta) ik.sta = ik.maxSta = Math.min(ik.maxSta, T.speler.sta);
   // op je tocht: je wonden en je drankjes gaan mee
   if (blijvend(gebiedId, n)) { ik.hp = hpVan(ik.maxHp, save.tocht?.wond); ik.drank = save.tocht?.drank ?? 0; }
+  S.versterk?.(save, ik);                                 // overleven: de krachten van deze run
   const strijders = [ik], bron = {};
   (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; bron[id] = B; strijders.push(tegenStrijder(B, { id, team: "a", x: Math.max(0, ikX - 1 - i) })); });
   ploeg.vijanden.forEach((V, i) => {

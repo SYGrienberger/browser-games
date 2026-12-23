@@ -55,6 +55,7 @@ export function luister(B) {
   });
   const opToets = (e) => {
     if (e.key.toLowerCase() === "c" && B.kreten) return B.kreten.wissel();
+    if (e.key.toLowerCase() === "v") return B.wisselTempo();
     if (e.key.toLowerCase() === "z" && B.wachten) { const z = Object.keys(ZONES); B.kies({ mik: z[(z.indexOf(B.mik) + 1) % z.length] }); return; }
     if (e.key === "Tab" && !B.g.klaar) { const v = vijanden(B.g, B.ik); if (v.length > 1) { e.preventDefault(); B.kiesDoel(v[(v.findIndex((x) => x.id === B.doel) + 1) % v.length].id); } return; }
     // 4, 5, 6 …: je vaardigheden, in de volgorde van de knoppen

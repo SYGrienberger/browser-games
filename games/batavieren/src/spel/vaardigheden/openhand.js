@@ -13,7 +13,7 @@ export const OPENHAND = van({
     kenmerken: ["aanval", "snel", "martiaal"],
     naam: "Handpalmstoot", kort: "Handpalm", icoon: "vuist", kost: 12, afkoel: 2, anim: "snel",
     uitleg: "Een stoot met de open hand: duwt een vak weg en slaat de adem uit je tegenstander.",
-    doe: (m) => { const e = m.klap(m.hij, { W: lijf(m.ik), maal: 0.95 * lenig(m.ik), kans: 0.86 }); if (e.raak && m.hij.hp > 0) { m.moe(m.hij, 8); m.duw(m.hij, 1); } },
+    doe: (m) => { const e = m.klap(m.hij, { W: lijf(m.ik), maal: 0.92 * lenig(m.ik), kans: 0.86 }); if (e.raak && m.hij.hp > 0) { m.moe(m.hij, 8); m.duw(m.hij, 1); } },
   },
   wervelschop: {
     kenmerken: ["schop", "martiaal"],

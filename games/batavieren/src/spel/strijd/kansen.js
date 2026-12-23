@@ -3,11 +3,20 @@ import { AANVALLEN, ZONES, SCHOP, MANK, SCHIET } from "../regels.js";
 import { kansErbij, kenmerkenVan } from "../kenmerken.js";
 import { terreinKans } from "./terrein.js";
 import { RITME, clamp, FOCUS, OPEN } from "./getallen.js";
+import { isGewoonte } from "./truc.js";
 
-// zone: waar je op mikt (ZONES in regels.js: het hoofd is lastiger te raken)
-export function trefkans(g, ik, hij, soort, zone = null) {
+// Steeds dezelfde aanval: hoeveel trefkans dat kost tegen deze tegenstander (0 = niets). Lopen of verdedigen
+// ertussen helpt niet, een andere aanval wel. Schieten telt niet mee: daar is je munitie de rem.
+export function voorspelbaar(ik, hij, soort) {
+  if (ik.vorige !== soort) return 0;
+  const n = Math.min(RITME.maxVoorspelbaar, RITME.voorspelbaar * Math.max(0, (ik.zelfde ?? 1) - 1));
+  return isGewoonte(hij, "geheugen") ? Math.max(RITME.geheugen, n) : n;
+}
+
+// zone: waar je op mikt (ZONES in regels.js: het hoofd is lastiger te raken); tegen: een tegenaanval (nooit voorspelbaar)
+export function trefkans(g, ik, hij, soort, zone = null, tegen = false) {
   let k = AANVALLEN[soort].kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, kenmerkenVan(soort)) + bijKans(ik, hij) + (ZONES[zone]?.mik ?? 0)
-    + (ik.vorige && ik.vorige !== soort ? RITME.wissel : 0) + terreinKans(g, ik, hij, soort);
+    + (ik.vorige && ik.vorige !== soort ? RITME.wissel : 0) + terreinKans(g, ik, hij, soort) - (tegen ? 0 : voorspelbaar(ik, hij, soort));
   if (hij.verdedigt) k -= 0.15;
   if (ik.sta < ik.maxSta * 0.2) k -= 0.1;
   return clamp(k, 0.1, 0.95);

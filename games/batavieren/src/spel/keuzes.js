@@ -1,7 +1,8 @@
 // De keuzes in het verhaal en wat eruit volgt: de meter Germaan ↔ Romein en je bijnaam. De meter
-// wordt altijd uit save.keuzes uitgerekend (nooit los bewaard), dus hij klopt vanzelf.
+// wordt altijd uit save.keuzes (en je ontmoetingen onderweg, spel/onderweg.js) uitgerekend (nooit los bewaard), dus hij klopt vanzelf.
 // Maken gaat met de handeling "kies" (spel/handelingen.js), ook op de server.
 import { KEUZES } from "../data/keuzes.js";
+import { ONDERWEG } from "../data/onderweg.js";
 
 export const METER_MAX = 100;                         // -100 = Germaan, +100 = Romein
 
@@ -23,8 +24,10 @@ export const gemist = (save, gebied) => Object.keys(KEUZES).filter((id) => KEUZE
 // alles wat je nog niet koos, ook in eerdere gebieden: het kamp vraagt die alsnog (schermen/kamp/herinnering.js)
 export const alleGemist = (save) => Object.keys(KEUZES).filter((id) => keuzeOpen(save, id) && !gekozen(save, id));
 
+// hoeveel je keuzes onderweg de meter opschuiven
+const schuifOnderweg = (save) => Object.entries(save.tocht?.ontmoet ?? {}).reduce((n, [id, o]) => n + ((Object.hasOwn(ONDERWEG, id) && ONDERWEG[id].opties[o]?.schuif) || 0), 0);
 export function meter(save) {
-  const som = Object.entries(save.keuzes ?? {}).reduce((n, [id, o]) => n + (optieVan(id, o)?.schuif ?? 0), 0);
+  const som = Object.entries(save.keuzes ?? {}).reduce((n, [id, o]) => n + (optieVan(id, o)?.schuif ?? 0), schuifOnderweg(save));
   return Math.max(-METER_MAX, Math.min(METER_MAX, som));
 }
 // "Germaan +10" / "Romein +5"

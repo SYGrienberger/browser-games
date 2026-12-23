@@ -6,7 +6,7 @@
 //   D.strooi(20, (i) => ({ x, y, vx, vy, g, leef, kleur, maat, wrijf }));   losse deeltjes (snelheid per seconde)
 //
 // P: stip, lijn, ring, bol, vlak en plaatje; achter: true tekent achter de figuren. Hij ruimt zichzelf op.
-import { el } from "./dom.js";
+import { el, tempo } from "./dom.js";
 
 const HOOG = 360, rond = Math.round;
 const willekeur = (l) => l[Math.floor(Math.random() * l.length)];
@@ -34,7 +34,7 @@ export function effectdoek(B, { achter = false } = {}) {
   Object.assign(c.style, { left: "0px", top: "0px", width: `${B.BREED}px`, height: `${HOOG}px`, zIndex: achter ? 1 : 5 });
   const lagen = new Set(); let deeltjes = [], vorige = performance.now(), loopt = false;
   const stap = (nu) => {
-    const dt = Math.min(0.05, (nu - vorige) / 1000); vorige = nu;
+    const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo(); vorige = nu;
     x.clearRect(0, 0, breed, HOOG / 2);
     for (const L of [...lagen]) { const t = Math.min(1, (nu - L.t0) / L.ms); L.f(P, Math.max(0, t)); x.globalAlpha = 1; if (t >= 1) { lagen.delete(L); L.klaar(); } }
     deeltjes = deeltjes.filter((d) => {
@@ -50,7 +50,7 @@ export function effectdoek(B, { achter = false } = {}) {
   };
   const start = () => { if (!loopt) { loopt = true; B.wereld.append(c); vorige = performance.now(); requestAnimationFrame(stap); } };
   return (B[naam] = {
-    laag: (ms, f) => new Promise((klaar) => { lagen.add({ t0: performance.now(), ms, f, klaar }); start(); }),
+    laag: (ms, f) => new Promise((klaar) => { lagen.add({ t0: performance.now(), ms: ms / tempo(), f, klaar }); start(); }),
     // kleur: één kleur of een lijst; wisselt: loopt de lijst af terwijl het deeltje ouder wordt (vuur wordt rook)
     strooi(aantal, maak) {
       for (let i = 0; i < aantal; i++) { const d = { vx: 0, vy: 0, g: 0, wrijf: 0, leef: 0.6, maat: 4, wacht: 0, kleur: "#fff", wisselt: false, ...maak(i), oud: 0 }; d.kleuren = Array.isArray(d.kleur) ? (d.wisselt ? d.kleur : [willekeur(d.kleur)]) : [d.kleur]; deeltjes.push(d); }

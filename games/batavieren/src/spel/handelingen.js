@@ -17,7 +17,8 @@
 //   kies      { keuze, optie }      een keuze in het verhaal (data/keuzes.js), één keer en voorgoed
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
 //   leer      { move }              een spreukrol kopen (BRONNEN: rol = de prijs), in een gebied waar je al bent geweest
-//   reis, vlucht, slaap, koopbed, koopdrank   je tocht over de kaart: spel/reizen.js
+//   kracht    { id }                een kracht na een gewonnen golf (overleven: data/modi/krachten.js)
+//   reis, weg, vlucht, slaap, koopbed, koopdrank   je tocht over de kaart: spel/reizen.js
 //
 //   open      { kist }              een kist openmaken (data/kisten.js); alleen de server mag loten
 //
@@ -119,6 +120,12 @@ export const HANDELINGEN = {
     if (!leer(save, move)) nee("Die ken je al.");
     save.goud -= B.rol;
     return { prijs: B.rol };
+  },
+  kracht(save, { id }) {
+    const run = save.overleven?.run;
+    if (!run?.keuze?.includes(id)) nee("Die kracht kun je nu niet kiezen.");
+    run.krachten = [...(run.krachten ?? []), id]; run.keuze = null;
+    return {};
   },
   verdeel(save, { punten }, nu) {
     if (!punten || typeof punten !== "object" || Object.keys(punten).some((id) => !Object.hasOwn(STATS, id))) nee("Die stat bestaat niet.");

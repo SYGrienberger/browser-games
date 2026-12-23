@@ -2,7 +2,9 @@
 // spel/handelingen.js en draaien dus ook op de server.
 //
 //   reis      { naar } of { gebied }  naar een plek in dit gebied, of naar het kamp van een ander gebied.
-//             Onderweg kun je in een hinderlaag lopen: dan ben je er nog niet (tocht.val).
+//             Onderweg kun je in een hinderlaag lopen: dan ben je er nog niet (tocht.val). Of je komt
+//             iemand tegen: dan ben je er al, en wacht hij op je antwoord (tocht.weg, spel/onderweg.js).
+//   weg       { optie }           wat je doet bij die ontmoeting
 //   vlucht    {}                  wegrennen uit een hinderlaag; lukt het niet, dan moet je vechten
 //   slaap     {}                  helemaal genezen, in een kamp waar je een bed hebt
 //   koopbed   {}                  een bed in dit kamp, voor altijd
@@ -13,6 +15,7 @@ import { plaatsStand, afstandIn } from "../data/plaatsen.js";
 import { HINDERLAAG, overvaller } from "../data/hinderlaag.js";
 import { vechtwaarden } from "./winkel.js";
 import { Nee } from "./nee.js";
+import { kijkOnderweg, kiesWeg } from "./onderweg.js";
 import { inKamp, worp, hpVan, MAX_DRANK } from "./tocht.js";
 
 const nee = (tekst) => { throw new Nee(tekst); };
@@ -59,9 +62,11 @@ export const REISHANDELINGEN = {
     const kans = valKans(save, { naar, gebied }), val = worp(save, "val") < kans;
     const doel = { gebied: gebied ?? t.gebied, doel: gebied ? "kamp" : naar };
     t.nr++; t.rust = false;
-    if (val) t.val = { ...doel, nr: t.nr, vast: false }; else kom(save, doel);
-    return { val, kans };
+    t.weg = null;
+    if (val) t.val = { ...doel, nr: t.nr, vast: false }; else { kom(save, doel); kijkOnderweg(save); }
+    return { val, kans, weg: t.weg?.id ?? null };
   },
+  weg(save, args) { nogVast(save); return kiesWeg(save, args); },
   vlucht(save) {
     const t = save.tocht;
     if (!t.val) nee("Er is niemand om voor te vluchten.");

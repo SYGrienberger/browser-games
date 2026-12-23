@@ -1,4 +1,5 @@
 // Wat er precies gebeurde, in woorden, voor het verloop linksonder (ui/hud/verloop.js).
+import { TRUCS } from "../../spel/vaardigheden/trucs.js";
 import { esc } from "../../kern/dom.js";
 import { maakVerloop } from "../../ui/hud/verloop.js";
 
@@ -21,7 +22,7 @@ export function volgVerloop(B) {
     const A = naamVan(e.wie), C = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
     switch (e.type) {
       case "aanval": if (e.schot) return schot(e, A, C, zone);
-        return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${C}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.samen ? " · samenspel" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${C}${e.focus ? ` · woede ${e.focus}` : ""}`;
+        return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${C}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.samen ? " · samenspel" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${C}${e.straf ? " · hij zag het aankomen" : ""}${e.focus ? ` · woede ${e.focus}` : ""}`;
       case "schop": return e.raak ? `${A} schopt ${C}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis${e.focus ? ` · woede ${e.focus}` : ""}`;
       case "tegenaanval": return `<b>${A} slaat terug!</b>`;
       case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;
@@ -44,6 +45,7 @@ export function volgVerloop(B) {
       case "stil": return `${A} kan even geen vaardigheden gebruiken`;
       case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${{ brand: "het vuur", bloed: "een diepe wond", vorst: "de kou", vloek: "de vloek" }[e.soort] ?? "het gif"}`;
       case "mod": return `${A}: <i>${esc(e.tekst)}</i>`;
+      case "truc": return { laadt: `${A} haalt uit …`, raak: `Zijn truc lukt: <i>${esc(TRUCS[e.id].naam)}</i>`, doorzien: `<b>${A} is doorzien!</b> Hij staat open` }[e.uit];
       case "terrein": return terreinRegel(e, A);
       case "los": return `<b>${A} hakt ${C} los!</b>`;
       case "suf": return `${A} slaat een beurt over`;

@@ -2,6 +2,7 @@
 import { clamp, OPEN, SAMEN, FOCUS } from "./getallen.js";
 import { richting, overeind, strijders, dichtbij, schuifPubliek, gunst, samenspel, teken, afstand } from "./veld.js";
 import { trefkans, meerFocus } from "./kansen.js";
+import { stoor, riposteert, isGewoonte } from "./truc.js";
 import { ZONES, graadVan, GRADEN, kiesZone, raaktStuk, vangtOp, ZWAK, SCHIET } from "../regels.js";
 import { schadeMaal, kenmerkenVan } from "../kenmerken.js";
 import { haak } from "../mods.js";
@@ -31,6 +32,7 @@ export function duw(g, ik, hij, n, ev) {
   if (schade) verlies(g, hij, schade, ev);
   ev.push({ type: "duw", wie: hij.id, door: ik.id, van, naar, muur, schade });
   if (muur) terreinMuur(g, hij, ev);
+  stoor(g, hij, ik, "schop", ev);
   valt(g, ik, hij, ev);
 }
 
@@ -39,7 +41,7 @@ export function duw(g, ik, hij, n, ev) {
 // zware klap), verdoof (× kans op verdoven), breek (× pantser breken), geenBlok (schild helpt niet), zone (waar),
 // schot ({ over, vakken }: een schot van ver, met zoveel munitie over; W is dan die van je afstandswapen),
 // soort/anim (voor het scherm), kenmerken (voor de aanpassingen van ik), tegen (dit is zelf een
-// tegenaanval: daar volgt er geen op). Geeft de gebeurtenis terug.
+// tegenaanval: daar volgt er geen op), straf (zoveel trefkans kostte het om steeds hetzelfde te doen). Geeft de gebeurtenis terug.
 export function klap(g, ik, hij, ev, o) {
   // staat er een bondgenoot voor hem (dek)? Dan vangt die de eerste klap van deze beurt op
   const dekker = overeind(hij) && strijders(g).find((x) => x.dekt === hij.id && x.verdedigt && overeind(x) && dichtbij(hij, x) && x.dekBeurt !== g.log.length);
@@ -48,6 +50,7 @@ export function klap(g, ik, hij, ev, o) {
   const e = { type: "aanval", wie: ik.id, doel: hij.id, soort: o.anim ?? o.soort ?? "normaal", wapen: W.soort, raak: false, graad: "mis", schade: 0, crit: false, geblokt: false };
   if (o.tegen) e.tegen = true;
   if (o.schot) e.schot = o.schot;
+  if (o.straf) e.straf = o.straf;
   if (!overeind(ik) || !overeind(hij)) return e;          // neergegaan (bv. door een tegenaanval): niets meer
   // waar je op mikt: de zone van je actie (niet bij een tegenaanval: die valt waar hij valt)
   const eigen = !o.tegen && ik.id === g.beurt, mik = o.zone ?? (eigen ? g.mik : null);
@@ -124,18 +127,25 @@ export function klap(g, ik, hij, ev, o) {
   else if (graad === "schampt") schuifPubliek(g, ik, Math.round(e.schade), ev, "Geschampt! Het publiek houdt de adem in.");
   else if (graad === "voltreffer") schuifPubliek(g, ik, Math.round(e.schade * 1.8 + (zwaar ? 8 : 0)) + 4, ev, "Voltreffer! Recht tussen de naden!");
   else schuifPubliek(g, ik, Math.round(e.schade * 1.6 + (zwaar ? 8 : 0)), ev, zwaar ? "Wat een klap! Het publiek brult!" : "Raak! Het publiek juicht.");
+  if (!e.geblokt) stoor(g, hij, ik, "raak", ev);
   valt(g, ik, hij, ev);
+  if (e.geblokt && !o.tegen && !o.schot && riposteert(g, hij, ik)) { ev.push({ type: "truc", wie: hij.id, id: hij.truc, uit: "raak" }); slaTerug(g, hij, ik, ev, 0.9); }
   return e;
 }
 
 // Wie verdedigt en de misser kan raken, slaat meteen terug: één keer per beurt, niet als hij verdoofd
-// is, en niet op een tegenaanval.
+// is, en niet op een tegenaanval. Wie je aanvallen onthoudt, slaat ook zonder schild terug op een herhaling.
 function tegenaanval(g, hij, ik, ev, o) {
-  if (o.tegen || !hij.verdedigt || hij.verdoofd || !overeind(hij) || !overeind(ik) || g.klaar) return;
+  const kent = !!o.straf && isGewoonte(hij, "geheugen");
+  if (o.tegen || !(hij.verdedigt || kent) || hij.verdoofd || !overeind(hij) || !overeind(ik) || g.klaar) return;
   if ((hij.niet ?? []).includes("normaal") || afstand(hij, ik) > hij.W.bereik || hij.tegenBeurt === g.log.length) return;
+  if (kent) ev.push({ type: "truc", wie: hij.id, id: hij.truc, uit: "raak" });
+  slaTerug(g, hij, ik, ev);
+}
+function slaTerug(g, hij, ik, ev, kans = trefkans(g, hij, ik, "normaal", null, true)) {
   hij.tegenBeurt = g.log.length;
   ev.push({ type: "tegenaanval", wie: hij.id, doel: ik.id });
-  klap(g, hij, ik, ev, { soort: "normaal", maal: OPEN.tegen, kans: trefkans(g, hij, ik, "normaal"), kenmerken: kenmerkenVan("normaal"), tegen: true });
+  klap(g, hij, ik, ev, { soort: "normaal", maal: OPEN.tegen, kans, kenmerken: kenmerkenVan("normaal"), tegen: true });
 }
 
 // Iemand gaat neer: knock-out, en als zijn hele team ligt, is het gevecht voorbij.

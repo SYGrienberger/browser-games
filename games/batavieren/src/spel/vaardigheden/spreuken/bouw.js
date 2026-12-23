@@ -50,7 +50,7 @@ function zin(m, R) {
     if (zelf.includes("lading")) return ik.lading || (R.eerst && leeg > 0.7) ? 0 : 3.5;
     if (zelf.includes("hp")) return leeg > 0.25 ? 2 + leeg * 3 : 0;
     if (zelf.includes("sta")) return moe > 0.4 ? 2 + moe * 3 : 0;
-    return zelf.includes("fris") ? (Object.keys(ik.afkoel ?? {}).length ? 2.5 : 0) : 2;
+    return zelf.includes("fris") ? (Object.values(ik.afkoel ?? {}).some((n) => n > 2) ? 2.5 : 0) : 2;
   }
   if (!R.mits || R.mits[0] === "gok") return 2.5;
   return MITS[R.mits[0]].als({ g, ik, doel: hij, stand: ik, ver: Math.abs(ik.x - hij.x) }) ? 4 : 1.2;

@@ -18,6 +18,7 @@
 //   drink { hp } (een drankje)   offer { schade } (eigen leven gegeven voor een move)
 //   vergiftigd { soort } en gif { soort, schade } (gif of brand: elke beurt leven kwijt)   los { wie, doel } (een maat bevrijdt je)
 //   zwak (in de armen geraakt)   mank (in de benen geraakt)
+//   truc { id, uit: laadt | raak | doorzien, tekst } (de truc van een verhaalvechter: strijd/truc.js)
 //   help { wie, doel, hp, van, naar } (een bondgenoot staat weer op)   dek { wie, doel }
 //   aanval met schot { over, vakken } is een schot met je afstandswapen (over: munitie die je nog hebt)
 //   terrein { soort, wie?, … } (wat het veld zelf doet: strijd/terreinwerk.js)
@@ -33,7 +34,7 @@
 // doet ook iets eigens (verdoven, zwak, mank: zie ZONES); zwak en mank duren tot na zijn volgende beurt.
 // Verdedigen geeft alleen uithouding (ADEM) als niemand je raakt voor je weer aan de beurt bent.
 // Ritme (RITME): drie treffers op rij en je volgende aanval is een combo (telt als zwaar); afwisselen
-// tussen snel, normaal en zwaar geeft wat trefkans, steeds hetzelfde verveelt het publiek.
+// tussen snel, normaal en zwaar geeft wat trefkans; steeds hetzelfde verveelt het publiek en raakt minder vaak.
 //
 // Missen is niet alleen een verloren beurt. Wie mist, bouwt focus op (strijder.focus, tot FOCUS.max):
 // elk punt geeft meer trefkans en kritiekkans, en de volgende treffer verbruikt alles. Maar wie mist
@@ -116,6 +117,7 @@ export function doe(g, actie) {
   // zwak of mank van een eerdere klap: na deze beurt is het over (wat in deze beurt gebeurde, blijft)
   for (const k of ["zwak", "mank"]) if (ik[k] != null && ik[k] < g.log.length) delete ik[k];
   if (ik.stil && --ik.stil <= 0) delete ik.stil;
+  delete ik.verstoord;
   plan(g, ik);
   if (!g.klaar) terreinNa(g, ev);
   if (!g.klaar) volgende(g, ev);

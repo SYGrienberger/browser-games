@@ -3,7 +3,8 @@ import { VAARDIGHEDEN } from "../vaardigheden.js";
 import { kostVan, kenmerkenVan } from "../kenmerken.js";
 import { klap, duw } from "./klap.js";
 import { vergiftig } from "./gif.js";
-import { FOCUS, RITME } from "./getallen.js";
+import { FOCUS, RITME, MOVERUST } from "./getallen.js";
+import { trucMotor } from "./truc.js";
 import { overeind, strijders, schuifPubliek, vijanden, bondgenoten, afstand, richting, ruimteVoor, ruimteAchter } from "./veld.js";
 
 export function vaardigheid(g, ik, hij, ev, id) {
@@ -11,6 +12,7 @@ export function vaardigheid(g, ik, hij, ev, id) {
   ik.sta -= kostVan(ik, id, V.kost); ik.afkoel ??= {}; ik.afkoel[id] = V.afkoel + 1;    // afkoel = zoveel eigen beurten moet je wachten
   ev.push({ type: "vaardigheid", wie: ik.id, id, naam: V.naam, ...(hij ? { doel: hij.id } : {}) });
   V.doe(motorVoor(g, ik, hij, ev, V.anim, kenmerkenVan(id), id));
+  if (V.set) for (const v of ik.vaardigheden) if (v !== id && VAARDIGHEDEN[v]?.set) ik.afkoel[v] = Math.max(ik.afkoel[v] ?? 0, MOVERUST + 1);
 }
 // Wat een vaardigheid mag gebruiken (zie vaardigheden.js). Alles loopt via de motor, zodat
 // gebeurtenissen, publiek, fases en knock-outs overal hetzelfde gaan.
@@ -31,8 +33,8 @@ export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardi
     suf: (doel) => { if (doel.hp > 0 && !doel.verdoofd) { doel.verdoofd = true; ev.push({ type: "verdoofd", wie: doel.id }); } },
     // stil: n beurten geen vaardigheden (opties); een groot monster is niet stil te krijgen, dat wordt er alleen moe van
     stil(doel, n) { if (doel.hp <= 0) return; if ((doel.grootte ?? 1) > 1) return this.moe(doel, 12); doel.stil = Math.max(n, doel.stil ?? 0); ev.push({ type: "stil", wie: doel.id, n }); },
-    // naar je toe trekken, tot hij naast je staat (een groot monster blijft staan)
-    trek: (doel, n) => { const stap = Math.min(n, afstand(ik, doel) - 1), van = doel.x; if (doel.hp <= 0 || stap <= 0 || (doel.grootte ?? 1) > 1) return; doel.x -= stap * richting(ik); ev.push({ type: "duw", wie: doel.id, door: ik.id, van, naar: doel.x, muur: false, schade: 0, trek: true }); },
+    // naar je toe trekken, tot hij naast jou of een maat van je staat (nooit erlangs: dan lopen ze van elkaar weg; een groot monster blijft staan)
+    trek: (doel, n) => { const stap = Math.min(n, afstand(ik, doel) - 1, ruimteVoor(g, doel)), van = doel.x; if (doel.hp <= 0 || stap <= 0 || (doel.grootte ?? 1) > 1) return; doel.x -= stap * richting(ik); ev.push({ type: "duw", wie: doel.id, door: ik.id, van, naar: doel.x, muur: false, schade: 0, trek: true }); },
     // bij jezelf: meteen in de verdediging, focus erbij, een volle reeks (combo), je andere vaardigheden sneller terug
     schild: () => { ik.verdedigt = true; ik.gestoord = false; ev.push({ type: "verdedig", wie: ik.id }); },
     focus: (n) => { ik.focus = Math.min(FOCUS.max, (ik.focus ?? 0) + n); sterk("focus"); },
@@ -52,6 +54,7 @@ export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardi
     },
     vijanden: (bereik = Infinity) => vijanden(g, ik).filter((v) => afstand(ik, v) <= bereik),
     afstand: (doel) => afstand(ik, doel),
+    ...trucMotor(g, ik, hij, ev, id),
   };
 }
 // Zelf een eind rennen of terugspringen (n vakken, negatief is achteruit). Geeft hoeveel vakken het waren.

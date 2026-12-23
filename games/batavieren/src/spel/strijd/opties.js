@@ -3,7 +3,7 @@ import { doelVan, afstand, ruimteVoor, ruimteAchter, teHelpen, teDekken } from "
 import { kostVan } from "../kenmerken.js";
 import { LOOP, RITME, SAMEN, DRANK } from "./getallen.js";
 import { REN, SCHOP, AANVALLEN, SCHIET, dekkingTegen } from "../regels.js";
-import { schopkans, trefkans, schietkans } from "./kansen.js";
+import { schopkans, trefkans, schietkans, voorspelbaar } from "./kansen.js";
 import { vastIn } from "./terrein.js";
 import { VAARDIGHEDEN, bereikVan } from "../vaardigheden.js";
 import { motorVoor } from "./motor.js";
@@ -22,7 +22,7 @@ export function opties(g, id, doel, zone = null, vriend = null) {
   o.renvooruit = { mag: !vast && voor > 1 && ik.sta >= k("renvooruit", REN.kost), kost: k("renvooruit", REN.kost), waarom: vast ? hoe : voor <= 1 ? "Te dichtbij om te rennen" : "Te moe" };
   o.renterug = { mag: !vast && achter > 1 && ik.sta >= k("renterug", REN.kost), kost: k("renterug", REN.kost), waarom: vast ? hoe : achter > 1 ? "Te moe" : "Geen ruimte" };
   o.schop = { mag: !!hij && d === 1 && ik.sta >= k("schop", SCHOP.kost), kost: k("schop", SCHOP.kost), waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
-  for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s, zone) : 0, combo: (ik.reeks ?? 0) >= RITME.combo };
+  for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s, zone) : 0, combo: (ik.reeks ?? 0) >= RITME.combo, straf: hij ? voorspelbaar(ik, hij, s) : 0 };
   // schieten: alleen met een afstandswapen, zolang je munitie hebt; een kruisboog moet je eerst weer spannen
   if (ik.schiet) {
     const S = ik.schiet, over = ik.afkoel?.schiet ?? 0, kost = k("schiet", SCHIET.kost);

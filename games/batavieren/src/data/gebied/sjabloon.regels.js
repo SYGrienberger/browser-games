@@ -12,6 +12,7 @@
 import { vrijTegen } from "../vrijspel.js";
 import { verhaalVerwerk, vrijVerwerk } from "./beloning.js";
 import { niveau } from "./niveau.js";
+import { metMoves } from "../vijandmoves.js";
 import { TRAP } from "../spullen.js";
 
 export const kiesTegen = (T, save) => { const t = T.of ? T.of[T.wie(save)] : T; return t.pas ? { ...t, ...t.pas(save, t) } : t; };
@@ -32,7 +33,7 @@ export function maakRegels({ id, nr, na, lijst, mee = {}, erbij = {}, banen = []
     },
     prijzen, vrijOpen: (save) => v(save) >= 1,
     baan: (save, n) => (n === "vrij" ? 11 : banen[n] ?? 11),
-    tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : kiesTegen(lijst[n], save); },
+    tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : metMoves(id, n, kiesTegen(lijst[n], save)); },
     ploeg(save, n) { const [B, Z] = [mee, erbij].map((x) => (Number.isInteger(n) ? x[n]?.(save) ?? [] : [])); return B.length || Z.length ? { vijanden: [this.tegen(save, n), ...Z], bondgenoten: B } : null; },
     volgende: (save) => (v(save) < lijst.length ? v(save) : null),
     verwerk(save, n, uit) { return n === "vrij" ? vrijVerwerk(this, save, uit.gewonnen) : verhaalVerwerk(this, save, n, uit.gewonnen, {}); },

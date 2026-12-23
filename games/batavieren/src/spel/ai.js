@@ -9,11 +9,12 @@
 // Voornemens: na zijn beurt kiest hij al wat hij de volgende keer doet (strijder.plan, via zetPlanner
 // in strijd.js), zodat jij het ziet aankomen (voornemenTekst) en erop kunt reageren. Kan het dan niet
 // meer (je liep weg, hij is te moe), dan kiest hij opnieuw. Een baas (met fases) doet soms alsof:
-// plan.toon is dan iets anders dan wat hij echt doet.
+// plan.toon is dan iets anders dan wat hij echt doet. Een truc (vaardigheden/trucs.js) kondigt hij altijd eerlijk aan.
 import { AANVALLEN, ZONES, heel } from "./regels.js";
 import { VAARDIGHEDEN } from "./vaardigheden.js";
+import { TRUCS } from "./vaardigheden/trucs.js";
 import { kiesStijl } from "./speelstijl.js";
-import { opties, afstand, vijanden, dichtste, gunst, zetPlanner, samenspel } from "./strijd.js";
+import { opties, afstand, doelVan, vijanden, dichtste, gunst, zetPlanner, samenspel } from "./strijd.js";
 import { terreinZet, terreinZin } from "./strijd/terrein.js";
 
 // Gewichten per actie (× het standaardgewicht; 0 = nooit). vaardigheid: × alle vaardigheden.
@@ -42,6 +43,9 @@ export const schildMaal = (ik) => ((1 - (ik.blok ?? 0.75)) / SCHILD_AI.ijk) ** S
 // gewicht tussen zijn klappen als hij wel binnen bereik is, een vak ertussen (bereik) of er pal naast (dicht).
 export const SCHIETLUST = { ver: 0.85, bereik: 2, dicht: 0.3 };
 const brein = (ik) => BREINEN[ik.brein] ?? BREINEN.standaard;
+// Hoe vaak de computer het antwoord op een aangekondigde truc weet (als hij jou speelt, of naast je vecht), en hoe
+// zwaar hij een voorspelbare aanval laat liggen.
+const DOORZIET = 0.6, HERHAAL = 2.5;
 const gewicht = (B, a, n) => n * (B[a] ?? (VAARDIGHEDEN[a] ? B.vaardigheid ?? 1 : 1));
 
 // Op wie gaat hij af? Binnen bereik de zwakste (of sterkste); anders de dichtstbijzijnde.
@@ -76,8 +80,11 @@ export function kiesActie(g, id, R = g.rndAi) {
 // Het voornemen voor de volgende beurt (strijd.js roept dit aan na zijn beurt).
 const SCHIJN = ["zwaar", "verdedig", "rust"];
 function maakPlan(g, id) {
-  const R = g.rndAi, ik = g.s[id], a = kiesVers(g, id, R);
+  const R = g.rndAi, ik = g.s[id];
+  if (ik.laadt) { const hij = kiesDoel(g, ik); return { type: ik.truc, toon: ik.truc, vol: true, ...(hij ? { doel: hij.id } : {}) }; }   // opgeladen: nu moet het eruit
+  const a = kiesVers(g, id, R);
   const p = { type: a.type, toon: a.type, ...(a.doel ? { doel: a.doel } : {}), ...(a.zone ? { zone: a.zone } : {}) };
+  if (a.type === ik.truc) { const d = doelVan(g, ik, a.doel); p.ver = d ? afstand(ik, d) : 0; return p; }   // van hoe ver hij hem aankondigde
   if (ik.fases?.length && R() < 0.25) { const n = SCHIJN.filter((t) => t !== a.type); p.toon = n[Math.floor(R() * n.length)]; }
   return p;
 }
@@ -91,8 +98,8 @@ const VOORNEMEN = {
 // opWie: de naam van zijn doelwit, als dat iemand anders is dan jij.
 export function voornemenTekst(p, wie = "", opWie = null) {
   if (!p) return null;
-  const V = VAARDIGHEDEN[p.toon];
-  const t = V ? `bereidt ${V.naam.toLowerCase()} voor` : VOORNEMEN[p.toon] ?? null;
+  const V = VAARDIGHEDEN[p.toon], T = TRUCS[p.toon];
+  const t = T ? (p.vol && T.vol) || T.ziet : V ? `bereidt ${V.naam.toLowerCase()} voor` : VOORNEMEN[p.toon] ?? null;
   return t && `${wie ? `${wie} ` : ""}${t}${opWie ? ` (op ${opWie})` : p.zone && (AANVALLEN[p.toon] || p.toon === "schiet") ? ` (op je ${ZONES[p.zone].naam.toLowerCase()})` : ""}`;
 }
 
@@ -106,13 +113,17 @@ function kiesVers(g, id, R) {
   const o = opties(g, id, hij.id), Z = kiesZone(g, ik, hij, R);
   const doe = (type) => ({ type, doel: hij.id, ...(Z && (AANVALLEN[type] || type === "schiet" || VAARDIGHEDEN[type]) ? { zone: Z } : {}) });
   if (o.drink?.mag && ik.hp < ik.maxHp * 0.4) return { type: "drink" };    // (alleen als de computer jou speelt: de tests)
+  // zijn truc zien aankomen, en er iets op weten
+  const truc = TRUCS[hij.plan?.toon];
+  if (truc?.antwoord && R() < DOORZIET) { const a = truc.antwoord.find((t) => o[t]?.mag); if (a) return doe(a); }
+  if (hij.verdedigt && o.schop.mag && TRUCS[hij.truc]?.soort === "riposte" && R() < DOORZIET) return doe("schop");
   // in een ploeg: wie neerligt overeind helpen, of voor een zwaargewonde gaan staan
   if (o.help?.mag && R() < 0.75) return { type: "help", doel: o.help.doel };
   if (o.dek?.mag && ik.hp > ik.maxHp * 0.5) { const v = g.s[o.dek.doel]; if (v.hp < v.maxHp * 0.4 && R() < 0.35) return { type: "dek", doel: v.id }; }
   // vaardigheden die nu kunnen, met hun eigen gewicht (een vaardigheid zonder doelwit of met een
   // groter bereik kan ook al van verder weg)
   const vaard = Object.entries(o).filter(([, x]) => x.vaardigheid && x.mag)
-    .map(([v]) => [v, gewicht(B, v, VAARDIGHEDEN[v].ai?.({ g, ik, hij, vijanden: (b = Infinity) => vijanden(g, ik).filter((x) => afstand(ik, x) <= b) }) ?? 2.5)])
+    .map(([v]) => [v, gewicht(B, v, VAARDIGHEDEN[v].ai?.({ g, ik, hij, afstand: (x) => afstand(ik, x), vijanden: (b = Infinity) => vijanden(g, ik).filter((x) => afstand(ik, x) <= b) }) ?? 2.5)])
     .filter(([, n]) => n > 0);
   const kies = (lijst) => {
     lijst = lijst.filter(([a, n]) => n > 0 && o[a]?.mag);
@@ -137,6 +148,6 @@ function kiesVers(g, id, R) {
     ...Object.keys(AANVALLEN).map((a) => [a, { snel: 3, normaal: 4, zwaar: hij.hp < hij.maxHp * 0.35 ? 4 : 2 }[a] ?? 2]),
     ["schiet", o.schiet?.dicht ? SCHIETLUST.dicht : SCHIETLUST.bereik],
     ["verdedig", ik.hp < ik.maxHp * 0.35 ? 2.5 : 1], ["uitdagen", gunst(g, ik) > 0.7 ? 0.2 : 0.7],
-  ].map(([a, n]) => [a, gewicht(B, a, n) * (zin[a] ?? 1) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1) * (TEGEN_PLAN[hij.plan?.toon]?.[a] ?? 1) * (a === "verdedig" ? schildMaal(ik) : 1)]);
+  ].map(([a, n]) => [a, gewicht(B, a, n) * (TRUCS[ik.truc]?.brein?.[a] ?? 1) * Math.max(0.1, 1 - HERHAAL * (o[a]?.straf ?? 0)) * (zin[a] ?? 1) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1) * (TEGEN_PLAN[hij.plan?.toon]?.[a] ?? 1) * (a === "verdedig" ? schildMaal(ik) : 1)]);
   return kies([...basis, ...vaard]) ?? doe("verdedig");
 }

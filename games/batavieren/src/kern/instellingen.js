@@ -1,7 +1,7 @@
 // Instellingen van dit apparaat (horen niet bij de voortgang en gaan niet mee met de exportcode).
 
 const SLEUTEL = "arena.instellingen";
-const STANDAARD = { geluid: true, stemmen: true, trillen: true, ranglijst: true, tips: true };
+const STANDAARD = { geluid: true, stemmen: true, trillen: true, ranglijst: true, tips: true, vlug: false };
 const waarden = (() => {
   try { return { ...STANDAARD, ...JSON.parse(localStorage.getItem(SLEUTEL)) }; } catch { return { ...STANDAARD }; }
 })();

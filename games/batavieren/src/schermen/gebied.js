@@ -16,6 +16,7 @@ import { gaVerder } from "../kern/tocht.js";
 import { zijpaneel, knop, titelbord, geld, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import { kaartbeeld } from "./kaart/kaartbeeld.js";
+import { toonOnderweg } from "./kaart/onderweg.js";
 import { ga_op_reis, gevaar, regelLeven } from "./kaart/reis.js";
 import * as S from "../kern/geluid.js";
 
@@ -77,4 +78,5 @@ registreer("gebied", () => {
     ga_op_reis(K, { naar: id }, routeIn(G.id, t.plek, id), actief, () => (id === "kamp" ? ga("kamp", G.id) : ga("ontmoeting", G.id, P(id).vecht)));
   }
   overzicht();
+  if (t.weg) toonOnderweg(K.scherm, (u) => { if (u && actief()) gaVerder(); });     // je sloot het spel terwijl er nog iemand op antwoord wachtte
 });
