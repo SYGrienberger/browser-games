@@ -28,10 +28,11 @@ export async function vlieg(B, a, b, { look, V, dir, boog = V.boog, snel = V.sne
   const P = maakPlaatje(B, look), kleuren = spoorVan(look.id, look.stof), afstand = Math.hypot(b.x - a.x, b.y - a.y), ms = Math.max(90, (afstand / snel) * 1000);
   const lijn = el("canvas", { className: "vlucht", width: Math.ceil(B.BREED / 2), height: 180 }), x = lijn.getContext("2d");
   Object.assign(lijn.style, { left: "0px", top: "0px", width: `${B.BREED}px`, height: "360px", zIndex: 3 }); B.wereld.append(lijn);
-  // de baan: een parabool, of een kromme die langs via gaat
-  const k = via ? Math.max(0.2, Math.min(0.8, (via.x - a.x) / (b.x - a.x))) : 0.5, recht = (t) => a.y + (b.y - a.y) * t;
-  const top = via ? (via.y - recht(k)) / (4 * k * (1 - k)) : -boog * Math.min(1, afstand / 260);
-  const plek = (t) => ({ x: a.x + (b.x - a.x) * t, y: recht(t) + top * 4 * t * (1 - t) });
+  // de baan: een parabool, of (via) vlak worden boven dat punt en erachter vallen
+  const k = via ? Math.max(0.2, Math.min(0.8, (via.x - a.x) / (b.x - a.x))) : 0.5, y = via
+    ? (t) => (t < k ? via.y + (a.y - via.y) * (1 - t / k) ** 2 : via.y + (b.y - via.y) * ((t - k) / (1 - k)) ** 2)
+    : (t) => a.y + (b.y - a.y) * t - boog * Math.min(1, afstand / 260) * 4 * t * (1 - t);
+  const plek = (t) => ({ x: a.x + (b.x - a.x) * t, y: y(t) });
   const punten = [];
   const teek = (s) => {
     const p = plek(s), q = plek(Math.min(1, s + 0.02)), v = plek(Math.max(0, s - 0.02)), hoek = tol ? dir * tol * 360 * s + (dir < 0 ? 180 : 0) : (Math.atan2(q.y - v.y, q.x - v.x) * 180) / Math.PI;

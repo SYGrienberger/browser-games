@@ -5,7 +5,7 @@
 //   besturing   doel, gekozen, vriend, mik, wachten, kiesDoel(id), kiesSpeler(), doelBij(a), zoneBij(a)
 //   lessen      lessen (tips: beurt, gekozen)
 //   camera      camera(), toonPlannen          hud        H, ploeg, hudBij(), zetBanner(t), roep(t)
-//   effecten    fx, vonken, confetti, schud, sterretjes, rustPose(id), benIk(id)
+//   effecten    fx, vonken, vlammen, confetti, schud, sterretjes, rustPose(id), benIk(id)
 //   raid        kreten, raidZet(x)             verloop    schrijf(e)
 //   verhaal     ctx (voor het gebied), toonXp  animaties  speel(B, ev)
 import { save } from "../../kern/opslag.js";

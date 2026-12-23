@@ -67,8 +67,8 @@ async function vluchtEnInslag(B, e, { f, d, dir, zone, look, V, begin }) {
   const hard = e.crit || e.graad === "voltreffer", o = { look, V, dir, hand: V.touw ? () => plekOp(f, f.rig.R.hand) : null };
   S.speel("zoef", { vol: 0.55, toon: V.snel > 1000 ? 1.25 : V.snel < 600 ? 0.75 : 1 });
   if (!raak) {
-    // hij duikt weg; het projectiel gaat over hem heen en komt achter hem neer
-    B.hudBij(); const mis = gevolg(B, e, { dir, zone, ontwijk: "duik", stap: 6 });
+    // hij duikt net op tijd weg; het projectiel gaat over hem heen en komt achter hem neer
+    const mis = wait((Math.abs(doel.x - begin.x) / V.snel) * 1000 - 240).then(() => { if (!B.actief()) return; B.hudBij(); return gevolg(B, e, { dir, zone, ontwijk: "duik", stap: 6 }); });
     const eind = { x: Math.max(20, Math.min(B.BREED - 20, d.x + dir * (90 + Math.random() * 60))), y: GROND - 2 };
     await vlieg(B, begin, eind, { ...o, via: doel });
     neer(B, eind, o); await mis; return;
@@ -100,10 +100,11 @@ function afketsen(B, p, o) {
   const eind = { x: p.x - o.dir * (26 + Math.random() * 20), y: GROND - 3 };
   return vlieg(B, p, eind, { ...o, boog: 34, snel: 210, tol: 2, spoor: false }).then(() => { S.speel("klik", { vol: 0.5, toon: 0.6 }); blijfLiggen(B, eind, { ...o, hoek: 4 }); });
 }
-// De pot breekt: scherven, een steekvlam, en het blijft nog even branden.
+// De pot breekt: scherven, een steekvlam, en het blijft nog even branden (om hem heen, of op de grond).
 async function brand(B, d, p) {
   S.speel("vlam", { vol: 0.9 }); B.schud();
   B.vonken(p.x, p.y, ["#a8562e", "#8a4423", "#e0b060"], 10, 1.1); B.vonken(p.x, p.y, VUUR, 26, 1.5);
+  B.vlammen(p.x, Math.min(p.y + 62, GROND + 4), { breed: 64, hoog: 130, ms: 480 }); B.vlammen(d?.x ?? p.x, GROND + 4, { breed: 92, hoog: d ? 130 : 90, ms: 1400 });
   for (let i = 0; i < 12 && B.actief(); i++) {
     const x = (d?.x ?? p.x) + (Math.random() - 0.5) * 44, y = GROND - 4 - (d ? Math.random() * 90 * (1 - i / 12) : 0);
     B.vonken(x, y - 12, i % 3 === 2 ? ["#6a6468", "#8a8488"] : VUUR, 4, 0.55); await wait(85);
