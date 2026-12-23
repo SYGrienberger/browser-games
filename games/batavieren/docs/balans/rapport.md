@@ -572,7 +572,7 @@ Winstkans van wie de move meeneemt tegen precies dezelfde strijder zonder (50% =
 | Asregen | Spreuken | met een mantel om | 58% | 57% | 60% | **59%** |
 | Vuurwals | Spreuken | met twee zware stukken pantser | 54% | 52% | 59% | **55%** |
 | Aanwakkeren | Spreuken | met een sieraad om | 53% | 55% | 61% | **56%** |
-| Drakenhart | Spreuken | zonder zwaar pantser | 55% | 60% | 56% | **57%** |
+| Drakenhart | Spreuken | zonder zwaar pantser | 56% | 60% | 56% | **57%** |
 | Vallende ster | Spreuken | zonder helm | 55% | 61% | 63% | **60%** |
 | Offervuur | Spreuken | met een sieraad om | 60% | 61% | 60% | **60%** |
 | Magneetsteen | Spreuken | met twee zware stukken pantser | 57% | 58% | 59% | **58%** |
@@ -678,15 +678,15 @@ De computer zoekt per uitrusting de drie moves waarmee een speler halverwege een
 
 | Gebied | Uitrusting | Zonder moves | Beste drietal | Wint | Daarna |
 |---|---|---|---|---|---|
-| 5 · dorp | Zwaard en schild | 36% | Bronzen klok, Heksensoep, Grafkou | **71%** | Heksensoep, Bronzen klok, Zwaardendans (68%) |
-| 5 · dorp | Speer en schild | 72% | Bloedpact, Voorouders, Handpalmstoot | **85%** | Bloedpact, Eikenhuid, Handpalmstoot (84%) |
-| 5 · dorp | Knots en schild | 44% | Bloedzuigers, Heksensoep, Spinnenweb | **82%** | Bloedzuigers, Heksensoep, Berserkergang (80%) |
-| 5 · dorp | Bijl, geen schild of helm, wel een boog | 39% | Eikenhuid, Wervelschop, Heksensoep | **58%** | Berserkergang, Uilenblik, Heksensoep (56%) |
-| 5 · dorp | Hele epische set | 75% | Bloedzuigers, Aanwakkeren, Drakenhart | **96%** | Aanwakkeren, Asregen, Drakenhart (94%) |
-| 10 · vetera | Zwaard en schild | 46% | Springvloed, Adem van Nidhögg, Vuurregen | **78%** | Springvloed, Adem van Nidhögg, Vlammentong (77%) |
-| 10 · vetera | Speer en schild | 46% | Speerregen, Noordenwind, Adem van Nidhögg | **67%** | Moerasdamp, Zout in de wonden, Adem van Nidhögg (65%) |
-| 10 · vetera | Knots en schild | 48% | Aardbeving, Bronzen klok, Oog van de storm | **82%** | Aardbeving, Noordenwind, Bronzen klok (80%) |
-| 10 · vetera | Bijl, geen schild of helm, wel een boog | 43% | Zwart gat, Noordenwind, Klaagzang | **73%** | Zwart gat, Dodendans, Sneeuwstorm (71%) |
-| 10 · vetera | Hele epische set | 61% | Vuurregen, Vlammentong, Asregen | **93%** | Sterrenregen, Noordenwind, Sneeuwstorm (90%) |
+| 5 · dorp | Zwaard en schild | 35% | Voorouders, Roestvloek, Paddenkus | **74%** | Voorouders, Roestvloek, Berserkergang (73%) |
+| 5 · dorp | Speer en schild | 69% | Voorouders, Drakenhart, Handpalmstoot | **85%** | Heksensoep, Drakenhart, Handpalmstoot (84%) |
+| 5 · dorp | Knots en schild | 50% | Bijenzwerm, Drakenhart, Vuurbal | **80%** | Bloedpact, Doornhaag, Vuurbal (79%) |
+| 5 · dorp | Bijl, geen schild of helm, wel een boog | 40% | Bijenzwerm, Uilenblik, Eikenhuid | **55%** | Bloedzuigers, Uilenblik, Bijlworp (51%) |
+| 5 · dorp | Hele epische set | 75% | Bijenzwerm, Bronzen klok, Drakenhart | **98%** | Doornhaag, Drakenhart, Bijenzwerm (96%) |
+| 10 · vetera | Zwaard en schild | 45% | Asregen, Bronzen klok, Springvloed | **79%** | Vlammentong, Zout in de wonden, Berserkergang (71%) |
+| 10 · vetera | Speer en schild | 44% | Noordenwind, Moerasdamp, Wervelschop | **69%** | Speerdans, Noordenwind, Wortelstrik (64%) |
+| 10 · vetera | Knots en schild | 49% | Aardbeving, Bronzen klok, Bloedpact | **77%** | Aardbeving, Schimmenhand, Bronzen klok (77%) |
+| 10 · vetera | Bijl, geen schild of helm, wel een boog | 41% | Klaagzang, Zwart gat, Vuurregen | **74%** | Klaagzang, Zwart gat, Sneeuwstorm (72%) |
+| 10 · vetera | Hele epische set | 60% | Vlammentong, Zout in de wonden, Adem van Nidhögg | **91%** | Vlammentong, Noordenwind, Asregen (90%) |
 
 OK: de balans klopt binnen de grenzen.

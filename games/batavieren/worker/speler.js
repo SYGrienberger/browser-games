@@ -6,7 +6,7 @@ import { handel, Nee } from "../src/spel/handelingen.js";
 import { neem } from "../src/spel/inventaris.js";
 import { voegBij } from "../src/spel/speelstijl.js";
 import { geefXp } from "../src/spel/level.js";
-import { telKlussen } from "../src/spel/prikbord.js";
+import { telGevecht } from "../src/spel/tellers.js";
 import { RAIDS } from "../src/data/raids.js";
 import { xpUit } from "../src/data/ervaring.js";
 import { geefKist, kistVan, MAX_KISTEN } from "../src/spel/buit.js";
@@ -139,7 +139,7 @@ export class Speler extends DurableObject {
     const pid = await pidVan(id), clan = await clanVan(this.env, pid); if (clan !== undefined) boek.clan = clan;
     const save = metGrootboek(data, boek);
     geefXp(save, xpUit(save, null, { modus: "raid", id: raid }, uit));
-    telKlussen(save, RAIDS[raid]?.gebied, { modus: "raid", id: raid }, uit, Date.now());
+    telGevecht(save, RAIDS[raid]?.gebied, { modus: "raid", id: raid }, uit, Date.now());
     tafelRegels(raid).verwerk(save, uit);
     const nieuw = grootboekVan(save), meta = await this.ctx.storage.get("meta");
     await this.ctx.storage.put("boek", nieuw);

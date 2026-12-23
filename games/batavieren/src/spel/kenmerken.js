@@ -28,7 +28,7 @@ export const ACTIE_KENMERKEN = {
   vooruit: ["lopen"], terug: ["lopen"], renvooruit: ["ren"], renterug: ["ren"],
   verdedig: ["verdedig"], rust: ["rust"], uitdagen: ["publiek"],
 };
-export const kenmerkenVan = (type) => ACTIE_KENMERKEN[type] ?? (VAARDIGHEDEN[type] ? ["vaardigheid", ...(VAARDIGHEDEN[type].kenmerken ?? [])] : []);
+export const kenmerkenVan = (type) => ACTIE_KENMERKEN[type] ?? (VAARDIGHEDEN[type] ? ["vaardigheid", type, ...(VAARDIGHEDEN[type].kenmerken ?? [])] : []);
 
 // Voorwaarden: kijken naar wat je draagt (c = { aan: per slot het item-id, zwaar: hoeveel zware stukken }).
 // Moves gebruiken ze ook: hun eis (spel/vaardigheden/). Ze gelden voor het hele gevecht, zodat de opzet gewone JSON blijft.

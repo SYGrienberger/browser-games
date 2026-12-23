@@ -4,14 +4,15 @@
 //   MOVESETS[id] = { naam, icoon, kleur, uitleg, moves: [vaardigheid-ids], aanpassingen: [...] }
 //     de moves zelf staan in spel/vaardigheden/ (met set: id). De aanpassingen (spel/kenmerken.js) gelden zolang je
 //     een move uit de set meeneemt die bij je uitrusting past. Geen klassen: combineer wat je wilt.
-//   BRONNEN[move] = { gebied, n | missie, waar, les }  of  { golf, waar, les }
-//     waar je hem leert: van tegenstander n in het verhaal van een gebied, van een missie, of van een golf in
-//     Overleven. Spreuken ook van { gebied, vrij } (zoveel vrije gevechten gewonnen), { gebied, raid } of { gebied, rol }
-//     (een rol kopen, voor zoveel sestertii: de handeling leer). waar: in woorden (het scherm Moves); les: wat je erbij hoort als je hem leert.
+//   BRONNEN[move] = { gebied, n?, les }
+//     gebied: waar de move thuishoort. n: van tegenstander n uit het verhaal van dat gebied leer je hem (moves/leermeesters.js);
+//     zonder n verkoopt een reiziger hem, soms, in een willekeurig kamp (spel/reiziger.js). les: wat je erbij hoort.
 //
-// Wat je geleerd hebt, volgt uit je voortgang (spel/moves.js: verdiend): een nieuwe bron geldt dus ook voor wie er al
-// langs is geweest, en de server rekent het zelf na. De spreuken en hun scholen: moves/spreuken.js. Een nieuwe move: docs/toevoegen.md.
-import { SPREUKBRONNEN, SCHOLEN } from "./moves/spreuken.js";
+// Een move is zeldzaam: je leert er een of twee per gebied. Wat je kent en hoe goed (elke move heeft een eigen level, dat stijgt als je
+// hem gebruikt), staat in save.moves (spel/moves.js). De scholen van de spreuken: moves/spreuken.js. Een nieuwe move: docs/toevoegen.md.
+import { SCHOLEN } from "./moves/spreuken.js";
+import { LEERMEESTERS } from "./moves/leermeesters.js";
+import { RECEPTEN } from "../spel/vaardigheden/spreuken/scholen.js";
 
 export { SCHOLEN };
 export const MOVESETS = {
@@ -28,7 +29,7 @@ export const MOVESETS = {
   spreuk: {
     naam: "Spreuken", icoon: "vuur", kleur: "#b86ae8",
     uitleg: "Oude krachten, tien scholen. Charisma maakt ze wat sterker, zwaar pantser maakt ze duurder.",
-    moves: ["vuurbal", "bliksemschicht", "zielendief", "wintergreep", "ravenzwerm", "levenslied", "wortelstrik", ...Object.keys(SPREUKBRONNEN)],
+    moves: ["vuurbal", "bliksemschicht", "zielendief", "wintergreep", "ravenzwerm", "levenslied", "wortelstrik", ...Object.values(RECEPTEN).flatMap((L) => Object.keys(L))],
     aanpassingen: [{ kenmerk: "spreuk", kost: 1.3, als: "zwaarGepantserd" }],
   },
   monnik: {
@@ -44,36 +45,35 @@ export const MOVESETS = {
   },
 };
 
-export const BRONNEN = {
-  // het Woud
-  speerdans: { gebied: "woud", n: 2, waar: "Het Woud: Lucius de deserteur", les: "Zo hield Lucius drie wolven tegelijk van zijn lijf." },
-  bijlworp: { gebied: "woud", missie: "rovers", waar: "Het Woud, missie Rovers in de nacht", les: "Je raapt de bijl op die net langs je oor vloog. Hij ligt goed in de hand." },
-  berserkergang: { gebied: "woud", n: 3, waar: "Het Woud: de baas, Gerulf Wolfshoofd", les: "Gerulf lacht met bloed op zijn tanden. Nu weet je hoe dat voelt." },
-  // Noviomagus
-  handpalm: { gebied: "noviomagus", missie: "gokschuld", waar: "Noviomagus, missie De gokschuld van Gaius", les: "Een stille broeder keek toe. Hij laat je zien wat een open hand kan." },
-  vuurbal: { gebied: "noviomagus", missie: "draak", waar: "Noviomagus, missie De draak van de Veluwe", les: "In de as ligt een kooltje dat niet uitgaat. Het luistert naar je." },
-  aardbeving: { gebied: "noviomagus", n: 3, waar: "Noviomagus: de baas, Ursus", les: "Zelfs de tribune schudde als Ursus sloeg. Nu bij jou ook." },
-  // Castellum
-  schildstoot: { gebied: "castellum", n: 0, waar: "Castellum: Servius", les: "Een schild is ook een wapen, zegt Servius, en spuugt een tand uit." },
-  bloedhaal: { gebied: "castellum", n: 1, waar: "Castellum: Wulfric", les: "Wulfric doet het nog één keer voor, heel langzaam, met zijn lange zwaard." },
-  stormram: { gebied: "castellum", n: 3, waar: "Castellum: de baas, Rufus", les: "Wie zo zwaar is, hoeft alleen maar te rennen." },
-  // de Venen
-  pijlenregen: { gebied: "venen", n: 1, waar: "De Venen: Pullo", les: "Pullo wijst omhoog. Daar kijkt nooit iemand." },
-  levenslied: { gebied: "venen", missie: "lichtje", waar: "De Venen, missie Het laatste lichtje", les: "Het lichtje dooft, maar het lied blijft in je hoofd zitten." },
-  wortelstrik: { gebied: "venen", n: 3, waar: "De Venen: Moeder Wiske", les: "Moeder Wiske stopt een zwarte wortel in je hand. Hij beweegt." },
-  // het Dorp
-  zielendief: { gebied: "dorp", missie: "put", waar: "Het Dorp, missie Wat er in de put ligt", les: "Wat in de put lag, had honger. Nu weet je hoe het at." },
-  wervelschop: { gebied: "dorp", n: 2, waar: "Het Dorp: de derde tegenstander", les: "Een draai te veel, dacht hij. Een draai precies genoeg, weet jij nu." },
-  // de rest
-  bliksemschicht: { gebied: "kust", n: 3, waar: "De Kust: Okke", les: "Okke riep de storm. De storm luistert nu ook naar jou." },
-  wintergreep: { gebied: "hoogland", n: 1, waar: "Het Hoogland: Oude Gunna", les: "Gunna blaast in je handen. Ze worden nooit meer helemaal warm." },
-  ravenzwerm: { gebied: "rijn", missie: "wolf", waar: "Over de Rijn, missie De held op de heuvel", les: "Drie raven volgen je de heuvel af. Ze wachten op je teken." },
-  schaduwsprong: { gebied: "colonia", n: 1, waar: "Colonia: de tweede tegenstander", les: "Je zag hem pas toen hij alweer weg was. Dat kun jij nu ook." },
-  drukpunt: { gebied: "vetera", n: 0, waar: "Vetera: de eerste tegenstander", les: "Twee vingers, onder het oor. Meer hoeft niet." },
-  ...SPREUKBRONNEN,
-  ijzerenadem: { golf: 5, waar: "Overleven: versla golf 5", les: "Vijf golven. Je leert ademen terwijl je vecht." },
-  vuistenregen: { golf: 10, waar: "Overleven: versla golf 10", les: "Tien golven, en je vuisten vragen niet meer om toestemming." },
+// Waar de oudste moves thuishoren, en wat je hoort als je hem leert. De spreuken met een recept: hun school, en hun eigen tekst.
+const THUIS = {
+  speerdans: ["woud", "Zo hield Lucius drie wolven tegelijk van zijn lijf."],
+  bijlworp: ["woud", "Je raapt de bijl op die net langs je oor vloog. Hij ligt goed in de hand."],
+  berserkergang: ["woud", "Gerulf lacht met bloed op zijn tanden. Nu weet je hoe dat voelt."],
+  handpalm: ["noviomagus", "Een stille broeder keek toe. Hij laat je zien wat een open hand kan."],
+  vuurbal: ["noviomagus", "In de as ligt een kooltje dat niet uitgaat. Het luistert naar je."],
+  aardbeving: ["noviomagus", "Zelfs de tribune schudde als Ursus sloeg. Nu bij jou ook."],
+  schildstoot: ["castellum", "Een schild is ook een wapen, zegt Servius, en spuugt een tand uit."],
+  bloedhaal: ["castellum", "Wulfric doet het nog één keer voor, heel langzaam, met zijn lange zwaard."],
+  stormram: ["castellum", "Wie zo zwaar is, hoeft alleen maar te rennen."],
+  pijlenregen: ["venen", "Pullo wijst omhoog. Daar kijkt nooit iemand."],
+  levenslied: ["venen", "Het lichtje dooft, maar het lied blijft in je hoofd zitten."],
+  wortelstrik: ["venen", "Moeder Wiske stopt een zwarte wortel in je hand. Hij beweegt."],
+  zielendief: ["dorp", "Wat in de put lag, had honger. Nu weet je hoe het at."],
+  wervelschop: ["dorp", "Een draai te veel, dacht hij. Een draai precies genoeg, weet jij nu."],
+  bliksemschicht: ["kust", "Okke riep de storm. De storm luistert nu ook naar jou."],
+  wintergreep: ["hoogland", "Gunna blaast in je handen. Ze worden nooit meer helemaal warm."],
+  ravenzwerm: ["rijn", "Drie raven volgen je de heuvel af. Ze wachten op je teken."],
+  schaduwsprong: ["colonia", "Je zag hem pas toen hij alweer weg was. Dat kun jij nu ook."],
+  drukpunt: ["vetera", "Twee vingers, onder het oor. Meer hoeft niet."],
+  ijzerenadem: ["kust", "Vijf golven. Je leert ademen terwijl je vecht."],
+  vuistenregen: ["colonia", "Tien golven, en je vuisten vragen niet meer om toestemming."],
 };
+const van = Object.fromEntries(Object.entries(LEERMEESTERS).flatMap(([gebied, L]) => Object.entries(L).map(([n, id]) => [id, { gebied, n: +n }])));
+export const BRONNEN = Object.fromEntries([
+  ...Object.entries(THUIS).map(([id, [gebied, les]]) => [id, { gebied, les, ...van[id] }]),
+  ...Object.entries(RECEPTEN).flatMap(([gebied, L]) => Object.entries(L).map(([id, R]) => [id, { gebied, les: R.tekst, ...van[id] }])),
+]);
 
 // Zoveel moves neem je mee een gevecht in (naast wat je wapen kan).
 export const MAX_GEKOZEN = 3;

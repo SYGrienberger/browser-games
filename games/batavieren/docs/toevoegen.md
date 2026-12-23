@@ -30,7 +30,7 @@
 | ⚖ **Actie** | Wanneer het mag in `opties()`, wat het doet in `ACTIES` (`spel/strijd/acties.js`), AI-keuze in `spel/ai.js`, animatie in `ANIMATIES` (`schermen/gevecht/animaties/`), regel in `LOPEN`/`OVERIG`/`AANVALLEN` (pult) en knop in `ui/hud.js`. |
 | ⚖ **Vaardigheid** | Regel in `VAARDIGHEDEN` (naam, icoon, kost, afkoel, bereik, `doe(m)`, `ai`); in `WAPENSOORTEN` of op een strijder. Eigen beweging: zijn id in `PER_WAPEN` (`spel/aanvallen.js`), anders volgt hij `anim`. |
 | ⚖ **Truc van een verhaalvechter** | Regel in `LIJST` (`spel/vaardigheden/trucs.js`) met een `SOORT`, en `truc: "<id>"` op de persoon (`data/verhaal.js`, `data/verhaal/`, of `TRUC` in `data/mensen.js`). `node scripts/check.js trucs` zegt wie er geen heeft. |
-| ⚖ **Spreuken van een tegenstander** | Zijn plek in `VERHAAL` (`data/vijandmoves.js`), vanaf gebied 4: alleen moves die passen bij wat hij draagt. `node scripts/check.js vijandmoves` zegt wat er niet klopt; daarna `node scripts/afstellen.js <gebied>`. |
+| ⚖ **Spreuken van een tegenstander** | Zijn plek in `VERHAAL` (`data/vijandmoves.js`), vanaf gebied 4 (eerder alleen wie je iets leert): alleen moves die passen bij wat hij draagt. `node scripts/check.js vijandmoves` zegt wat er niet klopt; daarna `node scripts/afstellen.js <gebied>`. |
 | ⚖ **Stat** | In `WAPENS`/`PANTSER` en één regel in `ui/stats.js`. |
 | ⚖ **Item dat een actie beter maakt** | `aanpassingen: [{ kenmerk: "ren", kost: 0.85 }]`, eventueel met `voorwaarde`. |
 | ⚖ **Eis op uitrusting** | `eis: { stat: punten }` op het item, bv. `{ pantserdracht: 3 }`. |
@@ -48,10 +48,14 @@
 |---|---|
 | **Stat** | Regel in `STATS` (`spel/level.js`: naam, icoon, groep, tekst, `per(n)`, `mijlpalen`). |
 | **Xp van een soort gevecht** | `xpUit` in `data/ervaring.js`. Een nieuw gebied: `nr` in zijn regels. |
-| ⚖ **Move** | 1. Regel in `spel/vaardigheden/` (`openhand`, `wapenkunst`, `listen` of `spreuken`): `set`, `eis` (uit `VOORWAARDEN`), `anim: "move"`, `doe(m)`, `ai`; korte knopnaam: `kort`. 2. Zijn id in `MOVESETS` en een plek in `BRONNEN` (`data/moves.js`). 3. Eigen icoon in `ui/pixel/moves.js`. 4. Eigen beeld in `schermen/gevecht/animaties/move/` (de vier momenten staan boven `move.js`; tekenen op het `effectdoek`). `node scripts/check.js moves` zegt wat er mist, `npm run balans -- --moves --snel` of hij te sterk is. |
-| ⚖ **Spreuk** | 1. Regel in de school van het gebied (`spel/vaardigheden/spreuken/`; de velden staan boven `bouw.js`), ook waar je hem leert (`leer`) en het beeld ("vorm kleuren gebaar": `animaties/move/recepten.js`). 2. Icoon met zijn id in `ui/pixel/spreuken/`. 3. `node scripts/balans/stel.js <id>` meet hoe hard hij moet zijn. 4. `node scripts/check.js spreuken` (is hij echt anders?) en `npm run balans`. Iets wat nog geen spreuk doet: een effect of voorwaarde in `effecten.js`; een nieuwe vorm in `animaties/move/vormen/`. |
+| ⚖ **Move** | 1. Regel in `spel/vaardigheden/` (`openhand`, `wapenkunst`, `listen` of `spreuken`): `set`, `eis` (uit `VOORWAARDEN`), `anim: "move"`, `doe(m)`, `ai`; korte knopnaam: `kort`. 2. Zijn id in `MOVESETS` en een gebied in `BRONNEN` (`data/moves.js`): een reiziger verkoopt hem dan vanzelf. Moet iemand uit het verhaal hem leren: een regel in `data/moves/leermeesters.js`, en geef hem die move in `VERHAAL` (`data/vijandmoves.js`). 3. Eigen icoon in `ui/pixel/moves.js`. 4. Eigen beeld in `schermen/gevecht/animaties/move/` (de vier momenten staan boven `move.js`; tekenen op het `effectdoek`). `node scripts/check.js moves` zegt wat er mist, `npm run balans -- --moves --snel` of hij te sterk is. |
+| ⚖ **Spreuk** | 1. Regel in de school van het gebied (`spel/vaardigheden/spreuken/`; de velden staan boven `bouw.js`), ook wat je erbij hoort als je hem leert, en het beeld ("vorm kleuren gebaar": `animaties/move/recepten.js`). 2. Icoon met zijn id in `ui/pixel/spreuken/`. 3. `node scripts/balans/stel.js <id>` meet hoe hard hij moet zijn. 4. `node scripts/check.js spreuken` (is hij echt anders?) en `npm run balans`. Iets wat nog geen spreuk doet: een effect of voorwaarde in `effecten.js`; een nieuwe vorm in `animaties/move/vormen/`. |
 | **Moveset** | Regel in `MOVESETS`; het scherm Moves toont hem vanzelf. |
 | **Kenmerk of voorwaarde** | Label in `KENMERKEN`; voorwaarde is een functie in `VOORWAARDEN`. |
+
+**Een prestatie**: een regel in `PRESTATIES` (`src/data/prestaties.js`); is de stand niet uit de save te halen, dan ook een teller in `TELLERS`.
+
+**Een reiziger**: een regel in `REIZIGERS` (`src/data/moves/reizigers.js`).
 
 **Een klus op het prikbord**: een regel in `KLUSSEN` (`src/data/klussen.js`). `telt(uit, n, save)` kijkt alleen naar de uitkomst en de save van vóór het gevecht, want de server rekent hem ook uit (`telKlussen` in `src/spel/prikbord.js`).
 
@@ -67,6 +71,7 @@
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json` (`node scripts/stemmen.js` schrijft die). |
 | **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud of de arena speelt `zegNa` hem vanzelf af; in een eigen eindscène: `await maakKeuze(ctx, id)`. |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); een eigen icoon in `ui/pixel/missies.js`, en een plek ervoor in `data/plaatsen.js`; hij verschijnt op de kaart zodra `open(save)` waar is. |
+| **Gesprek, missie of kreet van een makker** | [Stappen](makkers.md#iets-erbij) in makkers.md. |
 | **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |
 | **Clan van het spel zelf** | Regel in `NEPCLANS` (`data/nepclans.js`): level, naam, schild en minstens 15 namen. |
 | **Situatie voor de ghost** | Regel in `SITUATIES` (`spel/speelstijl.js`); de eerste die klopt, telt. |

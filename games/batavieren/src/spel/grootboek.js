@@ -9,18 +9,22 @@
 // van de server over (kern/handel.js: neemOver). Wat je offline of met de hand verandert, telt
 // dus niet: de server wint.
 import { vulAan } from "./winkel.js";
-import { leeg } from "./moves.js";
+import { beginMoves } from "./moves.js";
 import { beginXp, beginSoul } from "./level.js";
 import { beginTocht } from "./tocht.js";
 import { leegPrikbord } from "./prikbord.js";
+import { legeBand } from "./band.js";
+import { legePrestaties } from "./prestaties.js";
 
 export const GROOTBOEK = [
   "winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij", "duel", "raids",   // gevechten (raids: hoe vaak je elke raidbaas versloeg)
   "goud", "inventaris", "aan", "teller", "moves", "kisten", "pech", "gevonden",                                    // spullen en moves
   "ervaring", "punten", "soul",                                                         // je level (spel/level.js)
   "keuzes",                                                                             // het verhaal (data/keuzes.js)
+  "band",                                                                               // je makkers: wat je zei, wie er meeloopt, je aandenkens (spel/makkers.js)
   "tocht",                                                                              // waar je bent, je wonden, je bed en drankjes (spel/tocht.js)
   "prikbord",                                                                           // de klussen van vandaag en de baas van de week (spel/prikbord.js)
+  "vete", "prestaties", "ronde",                                                        // wie je zoekt (spel/vete.js), je prestaties en je titel, nieuw spel+ (data/ronde.js)
   "clan",                                                                               // wat je clan je geeft (spel/clan.js)
 ];
 
@@ -35,7 +39,7 @@ export function metGrootboek(data, boek) {
 }
 // Velden die nooit uit de save komen, ook niet de eerste keer: die geeft alleen de server. Je level
 // begint op wat het grootboek zelf aan verhaal heeft gezien.
-const VAN_SERVER = { moves: leeg, raids: () => ({}), kisten: () => [], pech: () => ({}), gevonden: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul(), clan: () => null, prikbord: leegPrikbord, keuzes: () => ({}), tocht: (boek) => beginTocht(boek.voortgang) };
+const VAN_SERVER = { moves: (boek) => beginMoves(boek.voortgang), raids: () => ({}), kisten: () => [], pech: () => ({}), gevonden: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul(), vete: () => null, prestaties: () => legePrestaties(), ronde: () => 0, clan: () => null, prikbord: leegPrikbord, keuzes: () => ({}), band: legeBand, tocht: (boek) => beginTocht(boek.voortgang) };
 // Het allereerste grootboek van een speler: de save als beginstand, behalve wat alleen de server geeft.
 export function eersteBoek(data) {
   const boek = grootboekVan(metGrootboek(data, {}));

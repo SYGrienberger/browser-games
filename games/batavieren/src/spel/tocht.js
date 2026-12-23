@@ -9,7 +9,7 @@
 //     bed             { gebied: true }: in welke kampen je een bed hebt
 //     nr              de hoeveelste reis dit is (bepaalt het toeval)
 //     rust            net een hinderlaag gehad: de volgende reis is veiliger
-//     val             een hinderlaag waar je nu in zit: { gebied, doel, nr, vast } (vast: vluchten mislukte)
+//     val             een hinderlaag waar je nu in zit: { gebied, doel, nr, vast, vete } (vast: vluchten mislukte; vete: spel/vete.js)
 //     weg, ontmoet    ontmoetingen onderweg: wie er op je antwoord wacht, en wat je eerder koos (spel/onderweg.js)
 //   }
 // De reis zelf, slapen en kopen zijn handelingen (spel/reizen.js). Elke worp volgt uit wat er al in het
@@ -26,7 +26,7 @@ export const inKamp = (save) => save.tocht.plek === "kamp" && !save.tocht.val;
 
 // Bij welke gevechten blijft je leven staan (en kun je drinken en doodgaan)? Alles in het verhaal, behalve
 // de proloog. Niet: een raid, een tweegevecht en de stropop.
-export const blijvend = (gebied, n) => (n && typeof n === "object" ? ["missie", "overleven", "hinderlaag"].includes(n.modus) : n === "vrij" || !(gebied === "woud" && n === 0));
+export const blijvend = (gebied, n) => (n && typeof n === "object" ? ["missie", "makker", "overleven", "hinderlaag"].includes(n.modus) : n === "vrij" || !(gebied === "woud" && n === 0));
 
 export const hpVan = (max, wond = 0) => Math.max(1, Math.min(max, max - wond));
 

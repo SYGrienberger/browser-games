@@ -46,13 +46,15 @@ export const RAIDS = {
   },
   ...BAASRAIDS,
 };
+// wie het verhaal al eens uitspeelde (data/ronde.js), houdt alle raids open
+for (const R of Object.values(RAIDS)) { const { open } = R; R.open = (save) => (save.ronde ?? 0) > 0 || open(save); }
 
 // Het tweegevecht: twee spelers tegen elkaar, live. Je daagt iemand uit vanaf de ranglijst
 // (worker/api.js: /api/uitdaging); daarna loopt het als een raid met twee teams van één.
 export const DUEL = {
   naam: "Tweegevecht", gebied: "noviomagus", min: 2, max: 2, baan: 9, duel: true,
   tekst: "Batavier tegen Batavier, live. Telt niet voor je overwinningen in het verhaal, wel voor je tweegevechten.",
-  open: (save) => (save.voortgang.noviomagus ?? 0) >= 4,    // zoals de ranglijst: Noviomagus uitgespeeld
+  open: (save) => (save.ronde ?? 0) > 0 || (save.voortgang.noviomagus ?? 0) >= 4,    // zoals de ranglijst: Noviomagus uitgespeeld
   intro: ["Twee Bataven, één arena. Het publiek kiest geen kant."],
   beloning: { goud: 25 },
 };

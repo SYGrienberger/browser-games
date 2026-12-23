@@ -174,14 +174,26 @@ Vanaf Castellum (gebied 3) heb je drie vaste makkers. Zij vechten met je mee teg
 
 **Kampvuurgesprekken**
 
-- ’s Avonds, tussen de gebieden, praat je met een van je makkers. Per gebied is er één gesprek, en jij kiest met wie.
-- Elke makker heeft een mening over jou van -3 tot +3, die verschuift met je keuzes.
+- ’s Avonds praat je met je makkers. Per gebied stelt elk van hen je één vraag, en later komt hij op je antwoord terug. Soms praten er twee met elkaar, en kies jij wie gelijk heeft.
+- Elke makker heeft een mening over jou van -3 tot +3, die verschuift met je keuzes. Daar komt bij wat jullie samen meemaken: samen is dat jullie band.
 
 **Wat een mening doet**
 
-- **Op +3** krijgt een makker een kleine bonus in gevechten: Titus beschermt je met zijn schild, Decimus geeft raad, je Germaanse makker raakt in woede.
+- **Vanaf 0** kan hij met je meelopen. Dan helpt hij je één keer per gevecht: Titus gooit brood, Felix leidt af, Decimus houdt zijn schild voor je, Gerulf rolt zakken, Tammo laat struikelen, Ebbo gooit zijn bijl.
+- **Op +3, +6 en +9** vraagt hij je mee voor zijn eigen verhaal.
 - **Op -3** zegt hij niets meer bij het kampvuur.
-- **In Vetera** vechten Felix, Decimus en je Germaanse makker alleen mee tegen Calvus als hun mening 0 of hoger is. Titus vecht uit dankbaarheid altijd mee.
+- **In Vetera** vechten Felix, Decimus en je Germaanse makker alleen mee tegen Calvus als jullie band 0 of hoger is. Titus vecht uit dankbaarheid altijd mee.
+
+**Hun eigen verhaal** (drie missies elk, daarna een aandenken)
+
+| Wie | Waar het over gaat | Aandenken |
+| --- | --- | --- |
+| Titus | Zijn moeder schrijft niet meer. Ze blijkt onderweg te zijn, met een kar vol meel, en wil één keer de zee zien | Een potje zee |
+| Felix | Zijn ouders zouden hem hebben verkocht voor een ezel. De werver loog, en dertig brieven bleven liggen | De eenendertigste brief |
+| Decimus | Cassius stal ooit een beurs, en Decimus kreeg de slagen. Na dertig jaar vindt hij hem, tussen elf weeskinderen | Een stukje zweep |
+| Gerulf | Hij brengt de gestolen bel terug naar een dorp dat hem haat | De beste hoed |
+| Tammo | Een smokkelaar wil zwaarden, en zijn zusje Femke is meegenomen. Ze bijt | Het belletje van de geit |
+| Ebbo | Vroeger was hij de Zanger. Toen hij zong, keek niemand naar zee | Een snaar |
 
 ## 6. De tien gebieden
 
@@ -539,7 +551,7 @@ Kort en grappig, met personages die je al kent. Eén of twee missies per gebied,
 
 ## 9. Gevolgen voor de code
 
-**Gebouwd:** alle tien gebieden met hun vechters, bazen, keuzes en gevolgen (`src/data/verhaal/`, `src/data/gebied/`), de makkers en hun mening (`makkers.js`, `mening.js`), het kampvuur vanaf gebied 4 (`kampvuur.js`), de bijnamen voor een daad (`src/spel/keuzes.js`), wat Calvus van je weet (`calvus.js`), de vier raids, de zijmissies en de legendarische wapens, uitrusting voor elk gebied, en de magiewinkels van Wiske en Gunna.
+**Gebouwd:** alle tien gebieden met hun vechters, bazen, keuzes en gevolgen (`src/data/verhaal/`, `src/data/gebied/`), de makkers en hun mening (`makkers.js`, `mening.js`), het kampvuur vanaf gebied 4 (`kampvuur.js`), hun vragen en eigen verhalen ([makkers](docs/makkers.md)), de bijnamen voor een daad (`src/spel/keuzes.js`), wat Calvus van je weet (`calvus.js`), de vier raids, de zijmissies en de legendarische wapens, uitrusting voor elk gebied, en de magiewinkels van Wiske en Gunna.
 
 **Anders dan hierboven, en waarom**
 
@@ -547,8 +559,6 @@ Kort en grappig, met personages die je al kent. Eén of twee missies per gebied,
 - Rebilus woont in een eigen tent, niet in de grote hal: daar vindt het drinkgelag plaats.
 - Het kampvuur begint in gebied 4: in Castellum leer je je makkers net kennen.
 - Een gebied heeft vier of vijf verhaalgevechten, niet altijd vier.
-
-**Nog niet:** de makkerbonus op mening +3 (het schild van Titus, de raad van Decimus, de woede van de Germaan).
 
 **Hoe je door het verhaal reist.** Elk gebied heeft een eigen kaart; je loopt van plek naar plek en leest daar het verhaal voordat je kiest: vechten of weglopen. Een nieuw verhaalgevecht heeft dus ook een plek nodig (`src/data/plaatsen.js`). Zie [de tocht](docs/tocht.md).
 

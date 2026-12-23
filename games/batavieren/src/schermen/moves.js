@@ -1,6 +1,6 @@
-// Je moves (data/moves.js): bovenaan de drie die je meeneemt, daaronder alles in bladzijden: eerst de vechtkunsten, dan
-// elke spreukenschool. Wat je nog niet kent, is een schaduw; daarvan zie je wel wat hij doet en waar je hem leert. Een
-// spreukrol koop je hier ook, als je in het kamp bent dat hem verkoopt.
+// Je moves (data/moves.js): bovenaan alles wat je kent, in één keer en met zijn level (met "mee" wat je meeneemt), dan de reiziger als hij
+// hier zit (spel/reiziger.js), en daaronder alles wat er bestaat in bladzijden: eerst de vechtkunsten, dan elke
+// spreukenschool. Wat je nog niet kent, is een schaduw; daarvan zie je wel wat hij doet en van wie je hem leert.
 // ga("moves", gebiedId, moveId, vanaf)   moveId: meteen openslaan; vanaf: waar je terugkomt ("kamp" of "uitrusting")
 import { app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
@@ -8,11 +8,12 @@ import { save } from "../kern/opslag.js";
 import { handel, Nee } from "../kern/handel.js";
 import { podium, figuur, startLoop, lookSpeler, naarPose } from "../kern/podium.js";
 import { GEBIED, kampVan } from "../data/gebieden.js";
-import { MOVESETS, SCHOLEN, BRONNEN, MAX_GEKOZEN, rollenBij, ALLE_MOVES, past, eisTekst } from "../spel/moves.js";
+import { MOVESETS, SCHOLEN, BRONNEN, MAX_GEKOZEN, PER_GEVECHT, moveLevel, moveStand, levelTekst, past, eisTekst } from "../spel/moves.js";
+import { reizigerNu } from "../spel/reiziger.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { aanpassingTekst } from "../spel/kenmerken.js";
 import { draagtNu } from "../spel/winkel.js";
-import { zijpaneel, zet, terugKnop, titelbord, chip, vak, vakken, vakwaarde, detail, detailtekst, uitlegregel, kopje, knop, icoon, bladzijden } from "../ui/onderdelen.js";
+import { zijpaneel, zet, terugKnop, titelbord, chip, vak, vakken, vakwaarde, detail, detailtekst, uitlegregel, kopje, knop, icoon, bladzijden, balk, kaartje } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 
 // De bladzijden: { naam, moves, uitleg, kleur } per kopje.
@@ -46,32 +47,37 @@ registreer("moves", (id = null, moveId = null, vanaf = "kamp") => {
   }
   const cel = (m) => {
     const V = VAARDIGHEDEN[m];
-    return vak({ beeld: icoon(V.icoon, 3), kleur: kleurVan(V), schaduw: !kent(m), gekozen: kies === m, hoek: mee(m) ? vakwaarde("duim", "mee") : null,
-      titel: `${V.naam} (${mee(m) ? "neem je mee" : kent(m) ? "ken je" : "nog niet geleerd"})`, onclick: () => open(m) });
+    return vak({ beeld: icoon(V.icoon, 3), kleur: kleurVan(V), schaduw: !kent(m), gekozen: kies === m, past: mee(m), hoek: mee(m) ? vakwaarde("duim", "mee") : null, niveau: kent(m) ? `${moveLevel(save, m)}` : null,
+      titel: `${V.naam} (${kent(m) ? `level ${moveLevel(save, m)}${mee(m) ? ", neem je mee" : ""}` : "nog niet geleerd"})`, onclick: () => open(m) });
   };
-  const plek = (_, i) => { const m = save.moves.gekozen[i]; return m ? cel(m) : vak({ leeg: true, titel: `Plek ${i + 1}: nog leeg` }); };
+  const waar = (m) => { const { gebied, n } = BRONNEN[m]; return n === undefined ? "Soms verkoopt een reiziger hem, in een kamp dat je niet kunt raden." : `Van ${GEBIED[gebied].tegen(save, n).naam} (${SCHOLEN[gebied].plaats}), als hij hem tegen je gebruikt en jij wint.`; };
+  const R = () => reizigerNu(save, G.id);
 
   function uitgelicht(m) {
-    const V = VAARDIGHEDEN[m], B = BRONNEN[m], M = SCHOLEN[V.school] ?? MOVESETS[V.set], goed = past(m, aan), vol = save.moves.gekozen.length >= MAX_GEKOZEN, nu = save.moves.gekozen;
+    const V = VAARDIGHEDEN[m], M = SCHOLEN[V.school] ?? MOVESETS[V.set], goed = past(m, aan), vol = save.moves.gekozen.length >= MAX_GEKOZEN, nu = save.moves.gekozen, koop = !kent(m) && R()?.move === m ? R() : null;
     const chips = [V.kost ? chip(`${V.kost} uithouding`, "goud") : chip("kost niets", "goud"), chip(`elke ${V.afkoel} beurten`), chip(`vraagt: ${eisTekst(m)}`, goed ? "groen" : "rood")];
-    const hier = !kent(m) && B.rol && B.gebied === G.id;
-    if (hier) chips.push(chip(`rol: ${B.rol} sestertii`, save.goud >= B.rol ? "goud" : "rood"));
-    const knoppen = hier ? [knop(save.goud >= B.rol ? "Koop de spreukrol" : "Te duur", () => doe("leer", { move: m }), { hoofd: save.goud >= B.rol, toets: "enter" })] : !kent(m) ? [] : mee(m) ? [knop("Thuislaten", () => neem(nu.filter((x) => x !== m)), { toets: "u" })]
+    const knoppen = koop ? [knop(save.goud >= koop.prijs ? `Koop hem voor ${koop.prijs}` : `Te duur (${koop.prijs})`, () => doe("leer", { move: m }), { hoofd: save.goud >= koop.prijs, toets: "enter" })] : !kent(m) ? [] : mee(m) ? [knop("Thuislaten", () => neem(nu.filter((x) => x !== m)), { toets: "u" })]
       : vol ? nu.map((x, i) => knop(`Ruil met ${VAARDIGHEDEN[x].naam}`, () => neem(nu.map((y) => (y === x ? m : y))), { icoon: VAARDIGHEDEN[x].icoon, toets: String(i + 1) }))
       : [knop("Meenemen", () => neem([...nu, m]), { hoofd: true, toets: "enter" })];
-    return detail({ naam: V.naam, kleur: kleurVan(V), sub: `${M.naam}${kent(m) ? "" : " · nog niet geleerd"}`, beeld: icoon(V.icoon, 4), chips, knoppen }, detailtekst(V.uitleg),
-      uitlegregel(kent(m) ? (V.recept ? `Geleerd: ${B.waar}.` : B.les) : `Te leren: ${B.waar}.`),
+    const S = moveStand(save, m);
+    return detail({ naam: V.naam, kleur: kleurVan(V), sub: `${M.naam}${kent(m) ? ` · level ${S.level}` : " · nog niet geleerd"}`, beeld: icoon(V.icoon, 4), chips, knoppen },
+      kent(m) ? balk(`Level ${S.level}`, S.van ? S.nu / S.van : 1, S.van ? `${S.nu}/${S.van}` : "hoogste", `Hoe vaker je hem gebruikt, hoe sterker. Hoogstens ${PER_GEVECHT} keer per gevecht telt mee. Nu: ${levelTekst(S.level)}.`) : null, detailtekst(V.uitleg),
+      uitlegregel(kent(m) ? `Level ${S.level}: ${levelTekst(S.level)}.` : koop ? `${koop.naam}: ${koop.tekst}` : waar(m)),
       goed || !kent(m) ? null : uitlegregel("Met wat je nu draagt, doet hij niet mee in een gevecht."));
   }
   function teken() {
-    const { geleerd, gekozen } = save.moves, stil = gekozen.filter((m) => !past(m, aan)), { deel, balk } = bladzijden(BLADEN, 1, blad, (n) => { blad = n; teken(); });
-    bord.bij("MOVES", `${geleerd.length} van ${ALLE_MOVES.length} geleerd${rollenBij(save, G.id).length ? ` · ${save.goud} sestertii` : ""}`);
-    P.kop(`JE NEEMT MEE · ${gekozen.length}/${MAX_GEKOZEN}`);
-    P.vul(vakken(...Array.from({ length: MAX_GEKOZEN }, plek)),
+    const { geleerd, gekozen } = save.moves, stil = gekozen.filter((m) => !past(m, aan)), r = reizigerNu(save), hier = R(), { deel, balk: blader } = bladzijden(BLADEN, 1, blad, (n) => { blad = n; teken(); });
+    // alles wat je kent, in één keer: eerst wat je meeneemt, dan de sterkste
+    const rij = [...gekozen, ...geleerd.filter((m) => !mee(m)).sort((a, b) => moveLevel(save, b) - moveLevel(save, a))];
+    bord.bij("MOVES", `je kent er ${geleerd.length}${hier ? ` · ${save.goud} sestertii` : ""}`);
+    P.kop(`JOUW MOVES · ${gekozen.length}/${MAX_GEKOZEN} MEE`);
+    P.vul(rij.length ? vakken(...rij.map(cel)) : null,
       stil.length ? uitlegregel(`${stil.map((m) => VAARDIGHEDEN[m].naam).join(" en ")} ${stil.length > 1 ? "doen" : "doet"} nu niet mee: dat past niet bij wat je draagt.`)
-        : uitlegregel(geleerd.length ? `Kies er hoogstens ${MAX_GEKOZEN}. Ze komen naast de aanvallen van je wapen, en elke move vraagt iets van je uitrusting.` : "Moves leer je onderweg: van een tegenstander die je verslaat, een missie, een raid, een golf in Overleven, of uit een spreukrol die je koopt. Tik er een aan en je ziet waar."),
+        : uitlegregel(geleerd.length ? `Je neemt er hoogstens ${MAX_GEKOZEN} mee. Het getal is zijn level: hoe vaker je hem gebruikt, hoe sterker hij wordt.` : "Moves zijn zeldzaam. Een paar mensen in het verhaal kunnen er een: gebruikt hij hem tegen je en win je toch, dan ken jij hem ook. En soms zit er een reiziger in een kamp die er een verkoopt."),
       kies ? uitgelicht(kies) : null,
-      balk, ...deel[0].flatMap((M) => [kopje(`${M.naam} · ${M.moves.filter(kent).length}/${M.moves.length}`), vakken(...M.moves.map(cel)),
+      hier ? kaartje({ naam: hier.naam, tekst: `${hier.titel}. Verkoopt ${VAARDIGHEDEN[hier.move].naam} voor ${hier.prijs} sestertii.`, voet: [knop("Bekijk wat hij kan", () => open(hier.move), { hoofd: true, toets: "k" })] })
+        : r ? uitlegregel(`Ze zeggen dat er een vreemde zit in ${SCHOLEN[r.gebied].plaats} die iets bijzonders kan. Lang blijft hij niet.`) : null,
+      kopje("Alles wat er bestaat", true), blader, ...deel[0].flatMap((M) => [kopje(`${M.naam} · ${M.moves.filter(kent).length}/${M.moves.length}`), vakken(...M.moves.map(cel)),
         uitlegregel(M.uitleg)]));
   }
   teken();

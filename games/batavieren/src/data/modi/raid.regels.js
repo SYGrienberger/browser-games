@@ -8,7 +8,7 @@ import { vechtwaarden, heelAan, lookUitrusting } from "../../spel/winkel.js";
 import { HAIRCOLORS } from "../../spel/kleuren.js";
 import { levelNu } from "../../spel/level.js";
 import { sterker } from "../missies.js";
-import { metBeloning } from "../../spel/moves.js";
+import { metClan } from "../../spel/clan.js";
 import { verdienKist } from "../../spel/buit.js";
 import { telWeekbaas } from "../../spel/prikbord.js";
 import { geef } from "../../spel/inventaris.js";
@@ -99,7 +99,7 @@ export function raidRegels(G, { id }) {
     // een raid begin je niet alleen: alleen via de raid-server (worker/raid.js)
     mag: () => false,
     magMee: (save) => R.gebied === G.id && R.open(save),
-    verwerk: (save, uit, nu = Date.now()) => metBeloning(save, () => {
+    verwerk: (save, uit, nu = Date.now()) => metClan(save, () => {
       if (!uit.gewonnen) { save.verlies++; return { eerste: false, goud: 0 }; }
       const zeges = raidZeges(save, id) + 1, L = legendeVan(id);     // vóór de vlag: die telt anders mee
       const eerste = !heeftVlag(save, raidVlag(id)), goud = eerste ? R.beloning.goud : Math.round(R.beloning.goud / 2);

@@ -48,6 +48,7 @@ flowchart TB
 - **`blijvend(gebied, n)`** zegt bij welke gevechten je leven blijft staan: verhaal, vrij spel, missies, overleven en hinderlagen. Niet: de proloog, raids, tweegevechten, clanoorlogen en de stropop.
 - Bewaard wordt je **wond** (hoeveel leven je mist), niet je leven. Een beter pantser of een level erbij telt zo vanzelf mee.
 - Sta je op de meter 40 of verder naar één kant, dan is elke derde overvaller iemand die daar boos om is: een Bataaf met een rekening, of een Romeinse patrouille (`HINDERLAAG.wraak`, teksten in `WRAAK`). Hij is even sterk als een gewone.
+- **De vete** (`spel/vete.js`): wie je in vrij spel of een hinderlaag neerslaat, onthoudt je. Na drie reizen (`RUST`) kan een hinderlaag hij zijn, met hetzelfde gezicht, en elke keer dat hij wint sterker (`HINDERLAAG.vete`, hoogstens drie keer). Win je, dan is het voorbij: een kist en veel meer geld. Er is er één tegelijk (`save.vete`).
 - Je **allereerste reis** is veilig. Vlak na een hinderlaag is de kans half zo groot.
 - **Iemand onderweg** (`tocht.weg`) houdt je nooit tegen: je bent al aangekomen, en reis je door zonder te kiezen, dan is hij weg. Wat je koos staat in `tocht.ontmoet`: eenmalige ontmoetingen schuiven de meter een klein beetje op en kunnen later terugkomen (`als`). Wat vaker kan (`vaker`), raakt de meter niet.
 - Een **plek** zie je pas als je eraan toe bent (`plaatsStand`). Vechten kan alleen waar je bent; de server controleert dat.
@@ -79,6 +80,7 @@ flowchart TB
 | `?demo=4&castellum=2&missie=zwaard&level=20` | Een missie, meteen in het gevecht |
 | `?demo&woud=2&tegen=2&wond=15` | Een ontmoeting, gewond |
 | `?demo&woud=2&gebied=woud&hinderlaag` | Een hinderlaag |
+| `?demo&woud=2&gebied=woud&hinderlaag&vete=2` | Iemand die je al twee keer versloeg |
 | `?demo&woud=3&gebied=woud&weg=gewonde&wond=20` | Iemand onderweg |
 | `?demo=2&pop=lorica` | De stropop met pantser |
 | `?demo&woud=2&kamp=woud&wond=40` | Gewond in het kamp (met `&bed`: je hebt een bed) |

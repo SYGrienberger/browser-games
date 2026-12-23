@@ -8,6 +8,7 @@ import { clamp, RITME, SAMEN, LOOP, DRANK } from "./getallen.js";
 import { verlies, valt, klap } from "./klap.js";
 import { renNaar } from "./terrein.js";
 import { terreinMuur } from "./terreinwerk.js";
+import { hulp } from "./hulp.js";
 
 // Per actie: (g, ik, hij, ev, type) → schrijft gebeurtenissen in ev.
 export const ACTIES = {
@@ -86,6 +87,7 @@ export const ACTIES = {
     ik.hp += hp; ik.drank--; (ik.afkoel ??= {}).drink = DRANK.afkoel;
     ev.push({ type: "drink", wie: ik.id, hp });
   },
+  hulp,
   // de stropop: niks (met een schild houdt hij dat wel altijd voor zich)
   niks(g, ik) { if (ik.blok < 0.75) ik.verdedigt = true; },
   rust(g, ik, hij, ev) {

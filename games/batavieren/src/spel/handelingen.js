@@ -16,9 +16,15 @@
 //             Alleen erbij is gratis; ergens minder is een respec en kost Soulpoints.
 //   kies      { keuze, optie }      een keuze in het verhaal (data/keuzes.js), één keer en voorgoed
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
-//   leer      { move }              een spreukrol kopen (BRONNEN: rol = de prijs), in een gebied waar je al bent geweest
+//   leer      { move }              een move kopen van de reiziger in dit kamp (spel/reiziger.js)
 //   kracht    { id }                een kracht na een gewonnen golf (overleven: data/modi/krachten.js)
 //   reis, weg, vlucht, slaap, koopbed, koopdrank   je tocht over de kaart: spel/reizen.js
+//
+//   praat, samen, mee, aandenken   je makkers in het kamp: spel/makkers.js
+//   arm, dobbel                    spelletjes in het kamp: spel/kampspel.js
+//
+//   opnieuw   {}                  het verhaal nog een keer, een ronde zwaarder: spel/opnieuw.js
+//   prestatie { id }, titel { id }  een beloning ophalen, en hoe je genoemd wilt worden: spel/prestaties.js
 //
 //   open      { kist }              een kist openmaken (data/kisten.js); alleen de server mag loten
 //
@@ -34,9 +40,14 @@ import { MAX_TAS, geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STAN
 import { PATTERNS } from "./kleuren.js";
 import { Nee } from "./nee.js";
 import { REISHANDELINGEN } from "./reizen.js";
+import { MAKKERHANDELINGEN } from "./makkers.js";
+import { KAMPSPEL } from "./kampspel.js";
 import { TOVERHANDELINGEN } from "./betoveren.js";
 import { smeedHandelingen } from "./smeden.js";
-import { vulMoves, leer, BRONNEN, MAX_GEKOZEN } from "./moves.js";
+import { REIZIGERHANDELING } from "./reiziger.js";
+import { OPNIEUW } from "./opnieuw.js";
+import { PRESTATIEHANDELINGEN } from "./prestaties.js";
+import { vulMoves, MAX_GEKOZEN } from "./moves.js";
 import { keuzeOpen, bestaatOptie, goudVoor } from "./keuzes.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
 
@@ -59,7 +70,7 @@ function trekUit(save) {
 }
 
 export const HANDELINGEN = {
-  ...REISHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
+  ...REISHANDELINGEN, ...MAKKERHANDELINGEN, ...KAMPSPEL, ...REIZIGERHANDELING, ...OPNIEUW, ...PRESTATIEHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
   koop(save, { basis, gebied }) {
     const it = ITEM[basis];
     if (!it?.winkel || it.buit || !(it.prijs > 0)) nee("Dat is niet te koop.");
@@ -111,15 +122,6 @@ export const HANDELINGEN = {
     if (!gekozen.every((id) => save.moves.geleerd.includes(id))) nee("Die move ken je nog niet.");
     save.moves.gekozen = [...gekozen];
     return {};
-  },
-  leer(save, { move }) {
-    const B = Object.hasOwn(BRONNEN, move) ? BRONNEN[move] : null;
-    if (!B?.rol) nee("Die rol verkoopt niemand.");
-    if (!isOpen(save, B.gebied)) nee("Daar kun je nog niet komen.");
-    if (save.goud < B.rol) nee("Te duur.");
-    if (!leer(save, move)) nee("Die ken je al.");
-    save.goud -= B.rol;
-    return { prijs: B.rol };
   },
   kracht(save, { id }) {
     const run = save.overleven?.run;

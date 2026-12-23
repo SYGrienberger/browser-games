@@ -6,11 +6,10 @@ import { levenNu, heeftBed, prijsBed, prijsDrank } from "../../spel/reizen.js";
 import { MAX_DRANK } from "../../spel/tocht.js";
 import { DRANK } from "../../spel/strijd/getallen.js";
 import { kaartje, kaartjes, knop, chip, uitlegregel } from "../../ui/onderdelen.js";
-import { vuurkaartje } from "./vuur.js";
 import { toestand } from "../kaart/reis.js";
 import * as S from "../../kern/geluid.js";
 
-export function rusten(P, klaar, scherm) {
+export function rusten(P, klaar) {
   const doe = (soort, geluid) => () => {
     try { handel(soort); S.speel(geluid, { vol: 0.5 }); } catch (e) { if (!(e instanceof Nee)) throw e; }
     klaar();
@@ -23,7 +22,6 @@ export function rusten(P, klaar, scherm) {
       : kaartje({ naam: "Een bed", tekst: "Zonder bed slaap je op de grond, en daar geneest niemand van. Eén keer kopen, daarna slaap je hier altijd gratis.", voet: [
         chip(`${pb} sestertii`, save.goud >= pb ? "goud" : "rood"), knop("Koop het bed", doe("koopbed", "winst"), { hoofd: hp < max, uit: save.goud < pb, icoon: "bed", titel: save.goud < pb ? "Te duur" : "Een bed in dit kamp", toets: "enter" })] }),
     kaartje({ naam: `Drankjes · ${n}/${MAX_DRANK}`, tekst: `Bitter spul van kruiden en honing. Drink het in een gevecht: +${Math.round(DRANK.deel * 100)}% leven, maar het kost je beurt en daarna moet je ${DRANK.afkoel} beurten wachten.`, voet: [
-      chip(`${pd} sestertii`, save.goud >= pd ? "goud" : "rood"), knop(n >= MAX_DRANK ? "Je tas is vol" : "Koop een drankje", doe("koopdrank", "klik"), { uit: n >= MAX_DRANK || save.goud < pd, icoon: "fles", toets: "2" })] }),
-    vuurkaartje(scherm, g, klaar)),
+      chip(`${pd} sestertii`, save.goud >= pd ? "goud" : "rood"), knop(n >= MAX_DRANK ? "Je tas is vol" : "Koop een drankje", doe("koopdrank", "klik"), { uit: n >= MAX_DRANK || save.goud < pd, icoon: "fles", toets: "2" })] })),
     uitlegregel("Ga je dood, dan kost dat een Soulpoint (of een kwart van je geld als je er geen hebt) en word je hier wakker."));
 }

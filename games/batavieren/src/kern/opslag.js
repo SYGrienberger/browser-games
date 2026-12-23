@@ -13,6 +13,9 @@
 //   vlaggen             wat er eenmalig gebeurd is: { "missie:draak": tijdstip, … } (spel/vlaggen.js)
 //   keuzes              keuzes in het verhaal: { ansgar: "laten", … } (data/keuzes.js); de meter volgt eruit
 //   overleven           de spelmodus overleven: { beste: golf, run: { golf, hp, krachten, keuze, … } | null } (data/modi/overleven.js)
+//   moves, band         je moves met hun levels (spel/moves.js); je makkers (spel/band.js)
+//   vete, prestaties    wie je zoekt (spel/vete.js); wat je haalde en je titel (spel/prestaties.js)
+//   ronde               hoe vaak je het verhaal opnieuw begon (data/ronde.js)
 //   t                   tijdstip van de laatste wijziging (voor het samenvoegen met de server)
 import { REGELS } from "../data/gevechten.js";
 import { vulAan } from "../spel/winkel.js";

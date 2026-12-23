@@ -7,13 +7,16 @@ import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen, wisselLook, GROND } from "../kern/podium.js";
 import { levelNu, vrijePunten } from "../spel/level.js";
-import { GEBIED, ranglijstOpen } from "../data/gebieden.js";
+import { GEBIED } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { MAGIE } from "../data/betovering.js";
-import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, menukaart, menuknoppen, alleenStaand, plekken } from "../ui/onderdelen.js";
-import { toonStrijder } from "../ui/strijder.js";
+import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, menukaart, menuknoppen, plekken } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
-import { wachtend, clanWacht, bijWachtend } from "../kern/oproepen.js";
+import { clanWacht, bijWachtend } from "../kern/oproepen.js";
+import { overMij } from "./kamp/overmij.js";
+import { makkers, makkerTip } from "./kamp/makkers.js";
+import { makkersOpen } from "../spel/makkers.js";
+import { maatInKamp } from "./kamp/maat.js";
 import { maakTraining } from "../ui/training.js";
 import { prikbord, nieuweKlussen } from "./kamp/prikbord.js";
 import { prikbordOpen } from "../spel/prikbord.js";
@@ -28,7 +31,8 @@ import { doodTekst } from "../data/gebied/afloop.js";
 import { moves, moveVrij } from "./kamp/moves.js";
 import { aankomst } from "./kamp/aankomst.js";
 import { herinner } from "./kamp/herinnering.js";
-import { bijnaam } from "../spel/keuzes.js";
+import { rondeVan } from "../data/ronde.js";
+import { titelVan } from "../spel/prestaties.js";
 
 // Alles staat in beeld (ook op een telefoon): de vaste indeling van ui/onderdelen.js, met
 // training en restaurant als paneel aan de kant waar je strijder niet staat.
@@ -38,7 +42,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   const G = GEBIED[save.tocht.gebied], K = G.kamp, actief = hier();
   const { wrap, stage, scherm, ui } = podium(K.bg);
   S.sfeer(K.sfeer);
-  const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop];
+  const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop], maat = maatInKamp(stage, K, figs);
   startLoop(() => figs);
   const WK = WINKELS[G.id] ?? {};
   const kant = K.x < 320 ? "rechts" : "links";
@@ -77,16 +81,9 @@ registreer("kamp", (_gebied = null, deel = null) => {
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
   // en het menu, onderin wat je hier kunt doen
-  const tekenKop = () => zet(ui.links, titelbord(K.naam(save), `${bijnaam(save)} · Level ${levelNu(save)} · leven ${leven()}`), geld(save));
+  const tekenKop = () => zet(ui.links, titelbord(`${K.naam(save)}${rondeVan(save) ? ` · RONDE ${rondeVan(save) + 1}` : ""}`, `${titelVan(save)} · Level ${levelNu(save)} · leven ${leven()}`), geld(save));
   tekenKop();
-  // de knoppen over jezelf: liggend rechtsboven, staand onderin (daar is de balk bovenin te smal)
-  const overMij = (staand) => [
-    ranglijstOpen(save) ? knop("Ranglijst", () => ga("ranglijst", "kamp"), { icoon: "lauwer", stapel: true, titel: "Ranglijst: de andere Batavieren", toets: staand ? null : "l" }) : null,
-    knop("Vrienden", () => ga("vrienden", "kamp"), { icoon: "vrienden", stapel: true, klas: `vriendknop${wachtend() ? " tip" : ""}`, titel: "Vrienden: wie is er online, berichten, en samen vechten", toets: staand ? null : "f" }),
-    knop("Clan", () => ga("clan", "kamp"), { icoon: "vaandel", stapel: true, klas: `clanknop${clanWacht() ? " tip" : ""}`, titel: "Je clan: samen een dorp bouwen", toets: staand ? null : "g" }),
-    knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen en je uitrusting", toets: staand ? null : "j" }),
-  ].filter(Boolean).map((k) => (staand ? alleenStaand(k) : (k.classList.add("liggend"), k)));
-  ui.rechts.prepend(...overMij(false));
+  ui.rechts.prepend(...overMij(scherm, false));
   bijVertrek(bijWachtend((n) => { for (const k of scherm.querySelectorAll(".vriendknop")) k.classList.toggle("tip", !!n); for (const k of scherm.querySelectorAll(".clanknop")) k.classList.toggle("tip", !!clanWacht()); }));
   vulMet(app(), wrap);
 
@@ -100,14 +97,17 @@ registreer("kamp", (_gebied = null, deel = null) => {
     zet(ui.onder,
       knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, titel: "Op pad: de kaart van het gebied", toets: "enter k" }),
       prikbordOpen(save) ? knop("Prikbord", () => kies("prikbord"), { icoon: "prikbord", stapel: true, aan: open === "prikbord", klas: `liggend${nieuweKlussen() ? " tip" : ""}`, titel: "Prikbord: de klussen van vandaag en de baas van de week", toets: "p" }) : null,
+      makkersOpen(save) ? knop("Makkers", () => kies("makkers"), { icoon: "vuur", stapel: true, aan: open === "makkers", klas: makkerTip(G) ? "tip" : "", titel: "Makkers: praten, spelen, en samen op pad", toets: "m" }) : null,
       knop("Rusten", () => kies("rusten"), { icoon: "bed", stapel: true, aan: open === "rusten", klas: gewond ? "tip" : "", titel: `Rusten: leven ${hp}/${max}, je bed en drankjes`, toets: "r" }),
       knop("Oefenpop", () => kies("oefenpop"), { icoon: "pop", stapel: true, aan: open === "oefenpop", titel: "Oefenpop: test je wapens op een man van stro", toets: "o" }),
       knop("Training", () => kies("training"), { icoon: "vuist", stapel: true, aan: open === "training", klas: `liggend${vrijePunten(save) ? " tip" : ""}`, titel: `Training: level ${levelNu(save)}${puntTekst()}`, toets: "t" }),
       bord.open() ? knop("Raids", () => kies("missies"), { icoon: "rol", stapel: true, aan: open === "missies", klas: "liggend", titel: "Raids: samen met andere spelers", toets: "b" }) : null,
       knop("Uitrusting", () => ga("uitrusting", G.id), { icoon: "helm", stapel: true, titel: "Uitrusting: al je spullen", toets: "i" }),
-      knop("Kisten", () => ga("kisten", G.id), { icoon: "kist", stapel: true, klas: save.kisten.length ? "tip" : "", titel: save.kisten.length ? `Kisten: ${save.kisten.length} om te openen` : "Kisten: hoe je ze verdient", toets: "c" }),
-      knop("Uiterlijk", () => ga("maker"), { icoon: "schaar", stapel: true, titel: "Uiterlijk: je haar, je lijf en je naam", toets: "u" }),
-      ...overMij(true));
+      knop("Kisten", () => ga("kisten", G.id), { icoon: "kist", stapel: true, klas: `${open ? "liggend" : ""}${save.kisten.length ? " tip" : ""}`, titel: save.kisten.length ? `Kisten: ${save.kisten.length} om te openen` : "Kisten: hoe je ze verdient", toets: "c" }),
+      // staand passen er tien: met Makkers erbij staat Uiterlijk alleen in het menu. Een open paneel krijgt de tweede rij
+      knop("Uiterlijk", () => ga("maker"), { icoon: "schaar", stapel: true, klas: open || makkersOpen(save) ? "liggend" : "", titel: "Uiterlijk: je haar, je lijf en je naam", toets: "u" }),
+      // is er een paneel open, dan heeft dat de ruimte nodig
+      ...(open ? [] : overMij(scherm, true)));
   }
   function teken() {
     for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", k === open);
@@ -116,9 +116,10 @@ registreer("kamp", (_gebied = null, deel = null) => {
     if (!open) return;
     P ??= Object.assign(zijpaneel(scherm, { kant, sluit: () => { open = null; teken(); } }), { voor: open });
     if (open === "training") return tekenTraining();
-    if (open === "prikbord") return prikbord(P, G.id);
+    if (open === "prikbord") return prikbord(P, G.id, scherm, () => { tekenKop(); tekenBalk(); });
     if (open === "missies") return bord.teken(P);
-    if (open === "rusten") return rusten(P, () => { tekenKop(); teken(); }, scherm);
+    if (open === "rusten") return rusten(P, () => { tekenKop(); teken(); });
+    if (open === "makkers") return makkers(P, G, scherm, () => { tekenKop(); teken(); maat.bij(); });
     if (open === "oefenpop") return oefenpop(P, G, () => wisselLook(pop, lookTegen(popNu(G))));
     if (open === "restaurant") {
       P.kop(`${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN`);
@@ -138,6 +139,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   if (G.aankomst && !save.gezien[G.id]) herinner(scherm, tekenKop, () => actief() && aankomst({ G, stage, scherm, ui, f, figs, borden }));   // eerst wat hij nog van je moet weten
   else if (bericht) { const L = menukaart(scherm, "WAKKER", uitlegregel(bericht.tekst), uitlegregel(doodTekst(bericht.dood)), menuknoppen(knop("Sta op", () => L.sluit(), { hoofd: true, toets: "enter" }))); }
   else herinner(scherm, tekenKop);
+  if (!G.aankomst || save.gezien[G.id]) maat.zeg(!!bericht);
   // de tips van het kamp (data/lessen.js), wat nu het meest helpt eerst
   const { hp, max } = levenNu(save), wond = hp < max, bed = heeftBed(save), knopje = (t) => metToets(scherm, t);
   if (G.aankomst && !save.gezien[G.id]) return;

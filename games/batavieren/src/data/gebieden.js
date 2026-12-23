@@ -36,6 +36,7 @@
 //   intro(ctx)                     (optioneel) eigen opening; anders ctx.standaardIntro() (zie schermen/gevecht.js)
 //   verwerk(save, n, uit)          (in <id>.regels.js) de beloning en voortgang; dezelfde functie op de server
 //   uitslag(ctx, gewonnen)         wat er daarna in beeld gebeurt (roept verwerk aan met ctx.uit)
+import { rondeVan } from "./ronde.js";
 import woud from "./gebied/woud.js";
 import noviomagus from "./gebied/noviomagus.js";
 import castellum from "./gebied/castellum.js";
@@ -52,7 +53,7 @@ export const GEBIEDEN = [woud, noviomagus, castellum, venen, dorp, kust, hooglan
 export const GEBIED = Object.fromEntries(GEBIEDEN.map((g) => [g.id, g]));
 // De ranglijst (en de tweegevechten) krijg je pas als je Noviomagus hebt uitgespeeld: de kampioen
 // verslagen. De server houdt dezelfde grens aan (worker/ranglijst.js).
-export const ranglijstOpen = (save) => !!save?.voortgang && GEBIED.noviomagus.klaar(save);
+export const ranglijstOpen = (save) => !!save?.voortgang && (rondeVan(save) > 0 || GEBIED.noviomagus.klaar(save));
 
 // Het kamp van het gebied waar je bent (je tocht: spel/tocht.js), anders dat van het verhaal.
 export const kampVan = (save) => { const G = GEBIED[save.tocht?.gebied]; return G?.kamp && G.open(save) ? G.id : huidigGebied(save).id; };

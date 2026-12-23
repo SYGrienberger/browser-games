@@ -44,7 +44,7 @@ De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md]
 ## Verhaal
 
 - Elk gebied heeft vier mensen: drie of vier uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`; vanaf gebied 3 `data/verhaal/<gebied>.js`), elk met een eigen `stem`, een `intro` en `na`.
-- **Kampvuur** (`data/kampvuur.js`): vanaf gebied 4, na twee gevechten, één gesprek per gebied; in het kamp bij Rusten (`schermen/kamp/vuur.js`).
+- **Kampvuur** (`data/kampvuur.js`): vanaf gebied 4, na twee gevechten, per gebied met elke makker één gesprek, met een vraag aan jou. Alles over je makkers: [makkers.md](makkers.md).
 - Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. Nieuwe tekst die nog nagelezen moet worden, staat in `scripts/nog-inspreken.json` (`{ stem, tekst }`). `check.js verhaal` controleert dat elke regel een opname heeft of daarin staat.
 - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug. `monsters.js`: monsters en bazen die geen mens zijn (Smeul, de draak van de Veluwe, en in `monsters/` de vier raidbazen).
 
@@ -69,6 +69,7 @@ Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je
 | Modus | Waar |
 |---|---|
 | Missies | `data/missies/<gebied>.js`: eenmalig, op een plek op de kaart; met `open` kun je er een verstoppen achter een andere |
+| Makker | `modi/makker`: de missies uit het verhaal van een makker, vanuit het kamp ([makkers.md](makkers.md)) |
 | Hinderlaag, stropop | `modi/hinderlaag`, `modi/stropop`: onderweg en in het kamp |
 | Overleven | `modi/golven.js` maakt de golven (licht begin, ze groeien steeds harder); na elke golf kies je een kracht uit `modi/krachten.js` (handeling `kracht`), alleen voor deze run. Controle: `node scripts/check.js overleven` |
 | Raids en tweegevechten | `data/raids.js`; een raidbaas staat op de kaart, met vrienden en zo vaak je wilt; zie [server.md](server.md#raids) |

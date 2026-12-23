@@ -18,12 +18,13 @@ export function vaardigheid(g, ik, hij, ev, id) {
 // gebeurtenissen, publiek, fases en knock-outs overal hetzelfde gaan.
 export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardigheid"], id = null) {
   const sterk = (wat) => ev.push({ type: "versterkt", wie: ik.id, wat });
+  const L = ik.aanp?.schade?.[id] ?? 1;                    // het level van je move (spel/moves.js): ook gif en genezen gaan mee
   return {
     g, ik, hij, R: g.rnd,
     klap: (doel, o = {}) => klap(g, ik, doel, ev, { anim, kenmerken, ...o }),
     duw: (doel, n) => duw(g, ik, doel, n, ev),
     moe: (doel, n) => { const voor = doel.sta; doel.sta = Math.max(0, doel.sta - n); ev.push({ type: "moe", wie: doel.id, door: ik.id, schade: voor - doel.sta }); },
-    gif: (doel, n, schade, soort = "gif") => vergiftig(doel, ik, n, schade, soort, ev),
+    gif: (doel, n, schade, soort = "gif") => vergiftig(doel, ik, n, schade * L, soort, ev),
     vast: (doel, cat) => {
       if (doel.hp <= 0) return;
       const maat = strijders(g).find((x) => x.team === doel.team && x !== doel && overeind(x) && !x.verdoofd && x.W.cat === cat);
@@ -49,7 +50,7 @@ export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardi
     vrienden: (bereik = Infinity) => [ik, ...bondgenoten(g, ik).filter((v) => Math.abs(v.x - ik.x) <= bereik)],
     publiek: (n, tekst) => schuifPubliek(g, ik, n, ev, tekst),
     herstel: (doel, { hp = 0, sta = 0 } = {}) => {
-      const h = Math.min(doel.maxHp - doel.hp, Math.max(0, Math.round(hp))), s = Math.min(doel.maxSta - doel.sta, Math.max(0, Math.round(sta)));
+      const h = Math.min(doel.maxHp - doel.hp, Math.max(0, Math.round(hp * L))), s = Math.min(doel.maxSta - doel.sta, Math.max(0, Math.round(sta)));
       doel.hp += h; doel.sta += s; ev.push({ type: "herstel", wie: doel.id, hp: h, sta: s });
     },
     vijanden: (bereik = Infinity) => vijanden(g, ik).filter((v) => afstand(ik, v) <= bereik),

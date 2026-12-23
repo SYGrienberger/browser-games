@@ -5,5 +5,6 @@ import { raidRegels } from "./raid.regels.js";
 import { hinderlaagRegels } from "./hinderlaag.regels.js";
 import { oorlogRegels } from "./oorlog.regels.js";
 import { stropopRegels } from "./stropop.regels.js";
+import { makkerRegels } from "./makker.regels.js";
 
-export const MODUS_REGELS = { missie: missieRegels, overleven: overlevenRegels, raid: raidRegels, oorlog: oorlogRegels, hinderlaag: hinderlaagRegels, stropop: stropopRegels };
+export const MODUS_REGELS = { missie: missieRegels, overleven: overlevenRegels, raid: raidRegels, oorlog: oorlogRegels, hinderlaag: hinderlaagRegels, stropop: stropopRegels, makker: makkerRegels };

@@ -2,10 +2,13 @@
 // vechtkracht bepalen. Geen graphics hier, zodat scripts/check.js het kan testen.
 import { START } from "../data/tegenstanders.js";
 import { WAPENS, stuk, vaardighedenVan } from "./regels.js";
-import { vulMoves, gekozenMoves, setAanpassingen, past } from "./moves.js";
+import { vulMoves, gekozenMoves, setAanpassingen, levelAanpassingen, past } from "./moves.js";
 import { bouwAanpassingen } from "./kenmerken.js";
 import { puntAanpassingen, vulLevel } from "./level.js";
 import { vulTocht } from "./tocht.js";
+import { legePrestaties } from "./prestaties.js";
+import { legeBand } from "./band.js";
+import { LIJNEN } from "../data/verhaallijnen.js";
 import { setBonus } from "./sets.js";
 import { exemplaar, itemVan, isWapen, waarden, pantserVanItem, heeft, vulInventaris, verfVan } from "./inventaris.js";
 
@@ -27,6 +30,10 @@ export function vulAan(save) {
   save.prikbord ??= { dag: 0, gebied: null, tel: {}, vol: 0, week: 0 };   // de klussen van vandaag (spel/prikbord.js)
   save.clan ??= null;         // wat je clan je geeft (spel/clan.js)
   vulTocht(save);             // waar je bent en hoe gewond je bent (spel/tocht.js)
+  save.band = { ...legeBand(), ...save.band };   // je makkers (spel/makkers.js)
+  save.vete ??= null;         // wie je nog zoekt (spel/vete.js)
+  save.prestaties = { ...legePrestaties(), ...save.prestaties };   // en je titel (spel/prestaties.js)
+  save.ronde ??= 0;           // nieuw spel+ (data/ronde.js)
   save.keuzes ??= {};         // keuzes in het verhaal (data/keuzes.js)
   save.gezien ??= {};         // gebied → of je de aankomst al hebt gezien
   save.winkels ??= {};        // verkoper → { kocht: of je de vorige keer iets kocht }
@@ -90,7 +97,7 @@ export function draagtNu(save, aan = save.aan) {
 export function vechtwaarden(save, aan = save.aan) {
   const s = { ...START.stats, blok: 0, slijt: 1 }, stukken = [], mods = [], c = draagtNu(save, aan);
   // vaardigheden: die van je wapen, plus de moves die je meeneemt en die bij je uitrusting passen
-  const moves = gekozenMoves(save).filter((id) => past(id, c)), lijst = [...puntAanpassingen(save), ...setAanpassingen(moves)];
+  const moves = gekozenMoves(save).filter((id) => past(id, c)), lijst = [...puntAanpassingen(save), ...setAanpassingen(moves), ...levelAanpassingen(save, moves), ...(LIJNEN[save.band?.draagt]?.aandenken.aanpassingen ?? [])];
   let W = null, schiet = null, blok = null;
   for (const [slot, ref] of Object.entries(aan)) {
     const x = exemplaar(save, ref), w = waarden(x); if (!w) continue;

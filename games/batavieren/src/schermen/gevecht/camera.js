@@ -36,7 +36,7 @@ export function maakCamera(B) {
     B.wereld.style.transform = `translate(${Z / 2 - x_ * cam.s}px, ${GROND - GROND * cam.s}px) scale(${cam.s})`;
     B.terrein?.frame();
     B.ploeg?.frame(cam.s, Z < 640 ? 60 : 104);
-    B.kreten?.frame(x_ - half, x_ + half);
+    B.kreten?.frame(x_ - half, x_ + half); B.makkerroep?.(x_ - half, x_ + half);
     // de pijl boven je doelwit (alleen als er iets te kiezen is)
     const d = B.F[B.doel], toon = !!d && vijanden(B.g, B.ik).length > 1;
     pijl.style.display = toon ? "" : "none";

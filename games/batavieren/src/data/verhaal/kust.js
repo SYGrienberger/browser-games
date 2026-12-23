@@ -30,7 +30,7 @@ export const KUST = {
       na: ["\"Ha! Verslagen op mijn eigen dek. Daar maken ze een lied van. Een kort lied.\""],
     },
     {
-      ...MONSTERS.wadworm, stem: null, ...vechter(6, 3.3, { kracht: 11, beh: 1, loon: 2 }),
+      ...MONSTERS.wadworm, stem: null, ...vechter(6, 3.6, { kracht: 11, beh: 1, loon: 2 }),
       intro: ["Het is eb. Het wad ligt open tot aan de horizon. En dan begint het zand te ademen.", "De Wadworm. De zeerovers gooien al honderd jaar buit in zijn bek, zodat hij niet hoger komt kijken.", "Vandaag was er geen buit. Nu komt hij hoger kijken."],
     },
   ],

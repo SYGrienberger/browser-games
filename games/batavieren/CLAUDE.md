@@ -20,10 +20,11 @@ Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedo
 | Hoe iets eruitziet (3D) | `src/spel/figuur/`, `src/spel/modellen/` |
 | Betoveringen, vaardigheden, gevecht | `src/spel/mods.js`, `vaardigheden.js`, `strijd.js` · [gevecht.md](docs/gevecht.md) |
 | Verhaal, keuzes, kampvuur, stemmen | `src/data/verhaal/`, `keuzes/`, `kampvuur/`, `node scripts/stemmen.js` · [wereld.md](docs/wereld.md) |
+| Je makkers: gesprekken, band, missies, hulp | `src/data/gesprekken/`, `verhaallijnen/`, `mening.js`, `src/spel/makkers.js` · [makkers.md](docs/makkers.md) |
 | Gebieden, bazen, missies, raids | `src/data/` · [wereld.md](docs/wereld.md) |
 | De kaart, reizen, hinderlagen, je leven, bed en drankjes | `src/data/plaatsen.js`, `kaart.js`, `hinderlaag.js`, `src/spel/tocht.js`, `reizen.js` · [tocht.md](docs/tocht.md) |
 | De tips voor een nieuwe speler | `src/data/lessen.js`, `src/kern/les.js` · [tutorial.md](docs/tutorial.md) |
-| Level en punten | `src/spel/level.js` · [progressie.md](docs/progressie.md) |
+| Level, moves, prestaties, nieuw spel+ | `src/spel/level.js`, `moves.js`, `prestaties.js`, `data/ronde.js` · [progressie.md](docs/progressie.md) |
 | Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |
 | Vrienden, berichten, clanchat, online, uitdagen | `worker/sociaal/`, `src/kern/oproepen.js` · [server.md](docs/server.md) |

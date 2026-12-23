@@ -2,7 +2,7 @@
 // save.overleven = { beste, run: { golf, wond, krachten, keuze } | null }. krachten: wat je na de golven koos (krachten.js); keuze: de drie
 // waar je nu uit mag kiezen (kies je niet, dan vervalt dat na de volgende golf). wond: hoe gewond je aan de run begon; je leven zelf
 // staat in save.tocht (spel/tocht.js). Weglopen stopt de run (kom in spel/reizen.js).
-import { metBeloning } from "../../spel/moves.js";
+import { metClan } from "../../spel/clan.js";
 import { verdienKist, kistVan, KIST_PER } from "../../spel/buit.js";
 import { kansenNa, geefKrachten } from "./krachten.js";
 import { golfVijanden, GOLF_BELONING, HERSTEL } from "./golven.js";
@@ -18,7 +18,7 @@ export function overlevenRegels(G) {
     versterk: (save, ik) => geefKrachten(ik, overleefStand(save).run?.krachten),
     mag: (save) => G.open(save) && G.vrijOpen(save),
     // je wonden zijn al bijgewerkt (naGevecht); hier krijg je een deel terug
-    verwerk: (save, uit) => metBeloning(save, () => {
+    verwerk: (save, uit) => metClan(save, () => {
       const S = overleefStand(save), k = golfVan(save);
       if (uit.gewonnen) {
         save.winst++; save.goud += GOLF_BELONING * k;

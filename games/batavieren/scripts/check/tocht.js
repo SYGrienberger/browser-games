@@ -6,7 +6,7 @@ import { maakGevecht, doe, opties } from "../../src/spel/strijd.js";
 import { DRANK } from "../../src/spel/strijd/getallen.js";
 import { kiesActie } from "../../src/spel/ai.js";
 import { soulStand, geefXp, vrijePunten } from "../../src/spel/level.js";
-import { telKlussen } from "../../src/spel/prikbord.js";
+import { telGevecht } from "../../src/spel/tellers.js";
 import { xpUit } from "../../src/data/ervaring.js";
 import { REGELS, bouwOpzet, soortVan, uitkomstVan } from "../../src/data/gevechten.js";
 import { KAARTEN, plaatsBij, plaatsStand, routeIn } from "../../src/data/plaatsen.js";
@@ -83,7 +83,7 @@ function tocht(nr, gebied, begin, klaar, vrije) {
   const vecht = (n) => {
     const g = maakGevecht(bouwOpzet(s, gebied, n, nr * 9973 + T.gevechten * 31).opzet); T.gevechten++;
     while (!g.klaar && g.log.length < 1500) doe(g, kiesActie(g, g.beurt));
-    const uit = uitkomstVan(g); geefXp(s, xpUit(s, gebied, n, uit)); telKlussen(s, gebied, n, uit, Date.now()); naGevecht(s, gebied, n, uit); soortVan(gebied, n).verwerk(s, uit);
+    const uit = uitkomstVan(g); geefXp(s, xpUit(s, gebied, n, uit)); telGevecht(s, gebied, n, uit, Date.now()); naGevecht(s, gebied, n, uit); soortVan(gebied, n).verwerk(s, uit);
     while (vrijePunten(s) > 0) { const k = ["kracht", "gezondheid", "behendigheid"][(s.punten.kracht ?? 0) > (s.punten.gezondheid ?? 0) ? 1 : 0]; s.punten[k] = (s.punten[k] ?? 0) + 1; }
     if (!uit.gewonnen) T.dood++;
     return uit.gewonnen;

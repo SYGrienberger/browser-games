@@ -56,6 +56,9 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `inventaris.js`, `winkel.js`, `mods.js`, `buit.js`, `handelingen.js` | Spullen (zie uitrusting.md) |
 | `tocht.js`, `reizen.js`, `inschatting.js` | Je tocht: de stand, de handelingen (reizen, slapen, kopen), en hoe groot je kans is (zie tocht.md) |
 | `level.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
+| `tellers.js` | Alles wat meetelt na een gevecht: prikbord, moves, vete, prestaties, ronde |
+| `makkers.js`, `band.js`, `kampspel.js` | Je makkers in het kamp (zie makkers.md) |
+| `reiziger.js`, `vete.js`, `prestaties.js`, `opnieuw.js` | De verkoper van moves, de vijand die terugkomt, titels, nieuw spel+ |
 | `raidtafel.js` | Het verloop van een raid of tweegevecht, zonder netwerk (zie server.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
 | `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). Per soort: `kleding`, `pantser`, `kapsels`, `baarden`, `gezicht`, `wapens`, `afstand` (bogen en slingers, met `projectielen`); op `bouw` (vormen, kleuren, stoffen), `texturen`, `vormen`, `passen` (om het lijf), `maten` (`STIJL` en keuzes), `lichaam` en `houding` (`POSES`) |
@@ -77,7 +80,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `lessen` (de tips), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
 | `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn) |
-| `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `aankomst`, `herinnering` (gemiste keuzes) |
+| `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `makkers`, `vuur`, `armpje`, `dobbel`, `prikbord`, `roem`, `aankomst`, `herinnering` (gemiste keuzes) |
 | `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `chat`, `oorlog`, `kas`, `leden`, `logboek`, `instellen` (met `schildkeuze`), `zoeken`, `oprichten` |
 | `spelers/` | Andere spelers en praten: `rij`, `bord`, `look`, `praatvak`; voor ranglijst, vrienden en clan |
 | `vrienden/`, `raid/`, `kisten/` | `berichten`, `meldingen`, `toevoegen`; `meevragen`; `openen` |
@@ -96,6 +99,8 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | `items.js`, `items/`, `spullen.js`, `stoffen.js`, `kisten.js`, `geschiedenis.js`, `winkels.js` | Spullen, buit en winkels (zie uitrusting.md) |
 | `missies.js`, `raids.js`, `vrijspel.js`, `modi/` | Spelmodi (zie wereld.md) |
 | `ervaring.js`, `moves.js` | Hoeveel xp een gevecht geeft; de moves en waar je ze leert, met de spreukenscholen in `moves/` (zie progressie.md) |
+| `makkers.js`, `mening.js`, `gesprekken/`, `verhaallijnen/`, `kreten.js` | Je makkers (zie makkers.md) |
+| `prestaties.js`, `ronde.js` | Prestaties met hun titel; hoe zwaar een volgende ronde is |
 | `beloningen.js` | Wat een gevecht oplevert, in woorden (voor de ontmoeting) |
 | `clandorp.js`, `clanoorlog.js`, `nepclans.js` | De clans (zie server.md) |
 | `gevechten.js` | De regels van een gevecht voor spel én server (zie server.md) |

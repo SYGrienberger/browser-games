@@ -1,18 +1,23 @@
-// De moves en spreuken van je tegenstanders vanaf gebied 4 (eerder leer je zelf nog hoe het werkt). Alleen tegen je: wie met
+// De moves en spreuken van je tegenstanders. In de eerste drie gebieden heeft alleen wie je er een leert (moves/leermeesters.js) er
+// een; vanaf gebied 4 iedereen. Alleen tegen je: wie met
 // je meevecht, heeft ze niet. Monsters hebben hun eigen vaardigheden. Je ziet hem vooraf bij "Kan" en "Spreuken" (ui/vergelijk.js), en
 // in het gevecht kondigt hij hem aan, net als elke vaardigheid. Puur.
 //
-//   VERHAAL[gebied][n]   wat iemand in het verhaal kent. Vaak is het de move die je
-//                        van hem leert (BRONNEN in data/moves.js). Een uitdager heeft er een of twee, een baas twee of drie.
+//   VERHAAL[gebied][n]   wat iemand in het verhaal kent. De move die je van hem
+//                        leert, hoort erbij: hij moet hem laten zien (les: hij doet hem extra graag). Een uitdager heeft er een of twee, een baas twee of drie.
 //   metSpreuk(G, T, p)   een vreemde (vrij spel, Overleven): soms een spreuk uit de school van dat gebied
 //
 // Net als bij jou moet hij dragen wat de move vraagt (scripts/check/vijandmoves.js).
+import { LEERMEESTERS } from "./moves/leermeesters.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { VOORWAARDEN } from "../spel/kenmerken.js";
 import { WAPENS } from "../spel/regels.js";
 import { toeval, hash } from "../spel/toeval.js";
 
 export const VERHAAL = {
+  woud: [[], [], [], ["berserkergang"]],
+  noviomagus: [[], [], [], ["aardbeving"]],
+  castellum: [[], ["bloedhaal"], [], ["stormram"]],
   venen: [["dwaallicht"], ["stormram"], ["gifkus"], ["wortelstrik", "kikkerbad"], []],
   dorp: [["schim"], ["huilebalk"], ["klok"], ["magneet", "klok"]],
   kust: [["vloed"], ["harpoen"], ["vloed"], ["bliksemschicht", "vloed"], []],
@@ -21,7 +26,7 @@ export const VERHAAL = {
   colonia: [["gifkus", "zielendief"], ["jupiter"], ["jupiter", "magneet"], ["vlammentong", "slangenbeet"]],
   vetera: [["bloedhaal"], ["wolvenbeet", "tempelvloek"], ["runeketen"], ["gifkus", "tempelvloek"], ["tempelvloek", "jupiter", "magneet"]],
 };
-export const metMoves = (gebied, n, T) => { const moves = VERHAAL[gebied]?.[n]; return moves?.length && !T.monster ? { ...T, moves } : T; };
+export const metMoves = (gebied, n, T) => { const moves = VERHAAL[gebied]?.[n]; return moves?.length && !T.monster ? { ...T, moves, les: LEERMEESTERS[gebied]?.[n] ?? null } : T; };
 
 // Wat een tegenstander draagt, zoals VOORWAARDEN het wil weten.
 const ZWAAR = ["malien", "schubben", "lorica", "brons", "galea", "manica", "ocreae"];

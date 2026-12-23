@@ -1,6 +1,7 @@
 // Gebied 3, Castellum: wie je tegenkomt in het legerkamp en wat het oplevert (zonder beeld; zie
 // castellum.js). Ook gebruikt door de server (worker/scheidsrechter.js).
 import { LEGER } from "../verhaal/castellum.js";
+import { metMoves } from "../vijandmoves.js";
 import { vrijTegen } from "../vrijspel.js";
 import { verhaalVerwerk, vrijVerwerk } from "./beloning.js";
 
@@ -25,7 +26,7 @@ export default {
   prijzen: { bed: 300, drank: 30 },
   vrijOpen: (save) => v(save) >= 1,
   baan: (save, n) => (n === "vrij" ? 11 : [11, 11, 11, 13][n] ?? 11),
-  tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : LEGER[n]; },
+  tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : metMoves("castellum", n, LEGER[n]); },
   volgende: (save) => (v(save) < LEGER.length ? v(save) : null),
-  verwerk(save, n, uit) { return n === "vrij" ? vrijVerwerk(this, save, uit.gewonnen) : verhaalVerwerk(this, save, n, uit.gewonnen, {}); },
+  verwerk(save, n, uit) { return n === "vrij" ? vrijVerwerk(this, save, uit.gewonnen) : verhaalVerwerk(this, save, n, uit.gewonnen, { uit }); },
 };
