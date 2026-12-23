@@ -1,7 +1,10 @@
 // Kisten verdienen: precies bij de gevechten die in docs/uitrusting.md staan, en nooit meer dan je mag bewaren.
 import { vulAan } from "../../src/spel/winkel.js";
 import { soortVan } from "../../src/data/gevechten.js";
-import { tafelRegels } from "../../src/data/modi/raid.regels.js";
+import { tafelRegels, legendeVan, raidZeges, ZEKER } from "../../src/data/modi/raid.regels.js";
+import { RAIDS } from "../../src/data/raids.js";
+import { GROOTBOEK } from "../../src/spel/grootboek.js";
+import { plaatsStand } from "../../src/data/plaatsen.js";
 import { MAX_KISTEN, KIST_PER } from "../../src/spel/buit.js";
 import { verkoopPrijs } from "../../src/spel/inventaris.js";
 import { faal } from "./hulp.js";
@@ -37,6 +40,20 @@ for (const n of ["vrij", { modus: "overleven" }]) {
   const s = speler(); s.kisten = Array(MAX_KISTEN).fill("woudkist");
   const { n, r } = erbij(s, tafelRegels("cohort"));
   wil(n === 0 && r.kist?.vol, "je kunt meer kisten krijgen dan je mag bewaren");
+}
+for (const id of Object.keys(RAIDS)) {   // de legende van een raidbaas: zeker bij de ZEKER-ste overwinning, en maar één keer
+  const s = speler(), T = tafelRegels(id), heeft = () => s.inventaris.filter((x) => x.basis === legendeVan(id).basis).length, na = [];
+  erbij(s, T, MIS);
+  for (let i = 1; i <= ZEKER * 2; i++) { erbij(s, T); na.push(heeft()); }
+  wil(na[ZEKER - 2] === 0 && na[ZEKER - 1] === 1 && na.at(-1) === 1, `raid ${id} geeft zijn legende na ${na.join()} zeges`);
+  wil(raidZeges(s, id) === ZEKER * 2, `raid ${id} telt een verloren raid mee`);
+}
+wil(GROOTBOEK.includes("raids"), "de server houdt niet bij hoe vaak je een raid won");
+{ // een raidbaas staat pas op de kaart als hij open is, en je begint er nooit alleen aan
+  const s = speler(4, 0), n = { modus: "raid", id: "cohort" };
+  wil(plaatsStand(s, "noviomagus", "poort") === null && plaatsStand(speler(), "noviomagus", "poort") === "open", "de raid staat op het verkeerde moment op de kaart");
+  const t = speler(); Object.assign(t.tocht, { gebied: "noviomagus", plek: "poort" });
+  wil(!soortVan("noviomagus", n).mag(t), "je kunt alleen aan een raid beginnen");
 }
 // iets bijzonders brengt bij verkoop meer op
 const prijs = ["gewoon", "goed", "zeldzaam", "legendarisch"].map((zeldzaam) => verkoopPrijs({ uid: "gladius", basis: "gladius", zeldzaam }));

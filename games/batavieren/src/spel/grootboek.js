@@ -14,7 +14,7 @@ import { beginXp, beginSoul } from "./level.js";
 import { beginTocht } from "./tocht.js";
 
 export const GROOTBOEK = [
-  "winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij", "duel",   // gevechten
+  "winst", "verlies", "voortgang", "verhaal", "vlaggen", "overleven", "vrij", "duel", "raids",   // gevechten (raids: hoe vaak je elke raidbaas versloeg)
   "goud", "inventaris", "aan", "teller", "moves", "kisten",                                    // spullen en moves
   "ervaring", "punten", "soul",                                                         // je level (spel/level.js)
   "keuzes",                                                                             // het verhaal (data/keuzes.js)
@@ -33,7 +33,7 @@ export function metGrootboek(data, boek) {
 }
 // Velden die nooit uit de save komen, ook niet de eerste keer: die geeft alleen de server. Je level
 // begint op wat het grootboek zelf aan verhaal heeft gezien.
-const VAN_SERVER = { moves: leeg, kisten: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul(), clan: () => null, keuzes: () => ({}), tocht: (boek) => beginTocht(boek.voortgang) };
+const VAN_SERVER = { moves: leeg, raids: () => ({}), kisten: () => [], ervaring: (boek) => beginXp(boek.voortgang, boek.verhaal), punten: () => ({}), soul: () => beginSoul(), clan: () => null, keuzes: () => ({}), tocht: (boek) => beginTocht(boek.voortgang) };
 // Het allereerste grootboek van een speler: de save als beginstand, behalve wat alleen de server geeft.
 export function eersteBoek(data) {
   const boek = grootboekVan(metGrootboek(data, {}));

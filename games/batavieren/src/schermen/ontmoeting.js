@@ -18,16 +18,17 @@ import { winkans, inWoorden } from "../spel/inschatting.js";
 import { zijpaneel, knop, titelbord, uitlegregel, chip, chips, kaartje, kaartjes, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
 import { vergelijk } from "../ui/vergelijk.js";
 import { toestand, regelLeven } from "./kaart/reis.js";
+import { vulOproep, verzamel } from "./raid/oproep.js";
 import * as S from "../kern/geluid.js";
 
 registreer("ontmoeting", async (gebiedId, n) => {
   const actief = hier(), val = n?.modus === "hinderlaag";
   if (save.tocht.val && !val) return ga("ontmoeting", save.tocht.gebied, HINDER);
-  const G = modusVan(GEBIED[gebiedId], n), ploeg = G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] }, T = ploeg.vijanden[0], naam = ploeg.vijanden.length > 2 ? `${T.naam} en ${ploeg.vijanden.length - 1} man` : ploeg.vijanden.map((v) => v.naam).join(" en ");
+  const G = modusVan(GEBIED[gebiedId], n), ploeg = G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] }, T = ploeg.vijanden[0], naam = n?.modus === "raid" ? G.R.naam : ploeg.vijanden.length > 2 ? `${T.naam} en ${ploeg.vijanden.length - 1} man` : ploeg.vijanden.map((v) => v.naam).join(" en ");
   const { wrap, stage, scherm, ui } = podium(G.bg(n, save));
   S.sfeer(G.sfeer);
   // liggend staat rechts het paneel: dan staan ze samen links
-  const [ikX, hijX, stap] = isStaand() ? [160, 440, 74] : [70, 220, 62];
+  const [ikX, hijX, stap] = isStaand() ? [160, 440, 74] : (T.grootte ?? 1) > 1 ? [38, 236, 62] : [70, 220, 62];     // een reus neemt meer plek
   const ik = figuur(stage, lookSpeler(), -60, 62), figs = [ik];
   const wij = (ploeg.bondgenoten ?? []).map((B, i) => { const f = figuur(stage, lookTegen(B), -140 - i * 60, 62); figs.push(f); return [f, ikX - 44 * (i + 1)]; });
   const zij = ploeg.vijanden.map((V, i) => { const x = hijX + i * stap, f = figuur(stage, lookTegen(V), val ? 700 + i * 60 : x, -40); figs.push(f); return [f, x]; });
@@ -36,7 +37,7 @@ registreer("ontmoeting", async (gebiedId, n) => {
   vulMet(app(), wrap);
   const binnen = Promise.all([loop_(ik, ikX, 1100), ...wij.map(([f, x]) => loop_(f, x, 1300)), ...(val ? zij.map(([f, x]) => loop_(f, x, 900)) : [])]).then(() => { ik.yaw = 40; });
 
-  if (val ? !save.tocht.val?.vast : !alVerteld(gebiedId, n) && T.intro?.length) {
+  if (val ? !save.tocht.val?.vast : n?.modus !== "raid" && !alVerteld(gebiedId, n) && T.intro?.length) {
     scherm.classList.add("verhaalt");
     const V = verteller(stage, scherm), over = overslaanKnop(() => V.slaOver()); ui.rechts.prepend(over);
     for (const r of T.intro ?? []) { if (!actief()) return; await V.zeg(r); }
@@ -45,8 +46,17 @@ registreer("ontmoeting", async (gebiedId, n) => {
     if (!val) verteld(gebiedId, n);
   }
   await binnen; if (!actief()) return;
-  toon();
+  if (n?.modus === "raid") roepOp(); else toon();
 
+  // een raidbaas: eerst je vrienden erbij
+  function roepOp() {
+    const P = zijpaneel(scherm, { kant: "rechts", titel: `RAID · ${G.R.naam.toUpperCase()}` });
+    const vul = (bericht) => vulOproep(P, n.id, stattabellen(...ploeg.vijanden.slice(0, 1).map((V) => vergelijk(save, V))), bericht);
+    vul();
+    zet(ui.onder,
+      knop("Verzamel vrienden", () => verzamel(n.id, (t) => actief() && vul(t)), { hoofd: true, icoon: G.R.icoon, stapel: true, titel: "Maak een raid en vraag je vrienden mee", toets: "enter" }),
+      knop("Weglopen", weg, { icoon: "ren", stapel: true, titel: "Kom terug met vrienden.", toets: "r" }));
+  }
   function toon(bericht = null) {
     const vast = val && save.tocht.val?.vast, { tekst, kleur } = inWoorden(winkans(save, gebiedId, n));
     const P = zijpaneel(scherm, { kant: "rechts", titel: `${naam.toUpperCase()}${ploeg.vijanden.length > 1 ? "" : ` · ${T.titel.toUpperCase()}`}` });

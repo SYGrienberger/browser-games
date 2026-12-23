@@ -1,9 +1,11 @@
 // Pixel-iconen voor het hele spel: elk icoon is een lijstje regels met één letter per pixel
 // (een punt is doorzichtig). Een nieuw icoon toevoegen = hieronder een regel bij ICON zetten;
-// daarna werkt icoon("naam") overal (knoppen, rail, geld, HUD).
+// daarna werkt icoon("naam") overal (knoppen, rail, geld, HUD). Die van missies en raids: pixel/missies.js.
 //   px("munt", 2)     → HTML-tekst <img> (voor innerHTML, zoals de gevechts-HUD)
 //   icoon("munt", 2)  → een <img>-element
 // k is de schaal: 1 = één schermpixel per icoonpixel. In knoppen schaalt CSS ze mee (.px).
+
+import { MISSIE_ICON } from "./pixel/missies.js";
 
 export const PAL = {
   K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc", E: "#4a2e28", e: "#2f1e1a", Y: "#f2c84a", S: "#e9b48a", s: "#b8805a", G: "#e8b830", N: "#5fbf5a",
@@ -76,6 +78,7 @@ export const ICON = {
   // ---- de meter Germaan ↔ Romein (onderdelen/volksmeter)
   wolf: ["K.......K", "KmK...KmK", "KmmKKKmmK", "KmmmmmmmK", "KmYmmmYmK", "KmmmMmmmK", ".KmMMMmK.", "..KMKMK..", "...KKK..."],
   adelaar: ["KKK.KKK.KKK", "KGGKGGYKGGK", "KGGGKGKGGGK", "KGOGGGGGOGK", ".KGOGGGOGK.", "..KKGGGKK..", "...KGOGK...", "..KOKGKOK..", "..KK.K.KK.."],
+  ...MISSIE_ICON,
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

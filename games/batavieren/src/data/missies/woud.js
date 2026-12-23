@@ -18,7 +18,7 @@ const wraak = (save) => gekozen(save, "hrodulf") === "naakt";
 
 export const WOUDMISSIES = {
   tuniek: {
-    naam: "De tuniek van Hrodulf", gebied: "woud", baan: 9,
+    naam: "De tuniek van Hrodulf", gebied: "woud", icoon: "boven", baan: 9,
     tekst: "Bij de omgevallen eik klappertandt iemand. Je kent dat kale hoofd.",
     open: (save) => (save.voortgang.woud ?? 0) >= 2 && !!gekozen(save, "hrodulf"),
     ploeg: (save) => (wraak(save) ? { vijanden: wrok } : { bondgenoten: [lompen], vijanden: baders }),

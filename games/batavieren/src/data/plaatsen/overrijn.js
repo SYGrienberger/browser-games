@@ -1,5 +1,5 @@
 // De kaarten van het Hoogland, over de Rijn, Colonia en Vetera (gebied 7 tot en met 10). Velden: data/plaatsen.js.
-const missie = (id) => ({ modus: "missie", id }), OVERLEVEN = { modus: "overleven" };
+const missie = (id) => ({ modus: "missie", id }), raid = (id) => ({ modus: "raid", id }), OVERLEVEN = { modus: "overleven" };
 
 export const OVERRIJN = {
   hoogland: {
@@ -34,12 +34,13 @@ export const OVERRIJN = {
       meer: { x: 488, y: 112, naam: "Het heilige meer", tekst: "Blauwe bomen op een eiland. De geesten testen je: golf na golf.", vecht: OVERLEVEN },
       dorp: { x: 540, y: 432, naam: "Het gastenhuis", tekst: "Er staan acht bekers op tafel. Zeven mensen liggen eronder.", vecht: missie("drinkgelag") },
       ruine: { x: 104, y: 46, naam: "De stenen op de heuvel", tekst: "Hier begroeven ze ooit een held. Hij wilde niet alleen.", vecht: missie("wolf") },
+      knekels: { x: 866, y: 184, naam: "Het knekelveld", tekst: "Botten van alles wat hier alleen kwam. Er is nog plek.", vecht: raid("nidhogg"), label: "l" },
     },
     kruis: { k1: { x: 250, y: 290 }, k2: { x: 380, y: 352 }, noord: { x: 212, y: 150 }, k3: { x: 662, y: 330 } }, uit: { x: 16, y: 312 },
     paden: [
       ["uit", "kamp", [[90, 316], [150, 312], [172, 262]]], ["kamp", "k1", [[180, 262], [215, 285]]], ["kamp", "noord", []], ["noord", "ruine", [[180, 112], [128, 84]]], ["k1", "k2", [[300, 312], [340, 344]]],
       ["k2", "woud", [[440, 334], [488, 312], [494, 278]]], ["woud", "meer", [[486, 180]]], ["k2", "hal", [[388, 380]]], ["hal", "dorp", [[470, 440]]], ["dorp", "k3", [[596, 415], [624, 365]]], ["k3", "voorde", [[690, 292]]],
-      ["voorde", "toren", [[706, 222], [648, 186], [652, 142], [700, 122], [764, 100]]], ["voorde", "heirkamp", [[830, 268], [872, 300], [882, 350]]],
+      ["voorde", "toren", [[706, 222], [648, 186], [652, 142], [700, 122], [764, 100]]], ["toren", "knekels", [[832, 130], [846, 160]]], ["voorde", "heirkamp", [[830, 268], [872, 300], [882, 350]]],
     ],
   },
   colonia: {
@@ -73,12 +74,13 @@ export const OVERRIJN = {
       stammen: { x: 836, y: 226, naam: "Het kamp van de stammen", tekst: "Zes stammen, zes meningen. Ze oefenen graag op bezoek.", vecht: "vrij", label: "l" },
       stormveld: { x: 902, y: 442, naam: "De belegeringstorens", tekst: "Ze blijven komen, ladder na ladder: golf na golf.", vecht: OVERLEVEN, label: "l" },
       tempel: { x: 118, y: 92, naam: "De tempel van Magusanus", tekst: "Voor de god met de knots. Er brandt vuur, en er ligt een leeuw. Bijna zeker van steen.", vecht: missie("tempel") },
+      stappen: { x: 284, y: 128, naam: "De grote voetstappen", tekst: "Twee afdrukken in het gras, zo groot als een kar. De lucht erboven gromt.", vecht: raid("magusanus") },
     },
-    kruis: { k1: { x: 206, y: 366 }, k2: { x: 566, y: 296 }, k3: { x: 668, y: 238 }, west: { x: 318, y: 326 }, k4: { x: 752, y: 292 } }, uit: { x: 14, y: 446 },
+    kruis: { k1: { x: 206, y: 366 }, k2: { x: 566, y: 296 }, k3: { x: 668, y: 238 }, west: { x: 318, y: 326 }, k4: { x: 752, y: 292 }, noord: { x: 250, y: 172 } }, uit: { x: 14, y: 446 },
     paden: [
       ["uit", "k1", [[110, 402]]], ["kamp", "k1", [[180, 322], [186, 350]]], ["tent", "k1", [[150, 322], [184, 354]]], ["k1", "west", [[262, 346]]], ["west", "k2", [[400, 326], [490, 316]]], ["k2", "ruine", [[552, 266], [520, 252]]],
       ["k2", "k3", [[620, 268]]], ["k3", "rivier", [[690, 200]]], ["k3", "k4", [[700, 270]]], ["k2", "k4", [[660, 292]]], ["k4", "stammen", [[790, 270]]], ["k4", "slagveld", [[790, 330]]], ["slagveld", "stormveld", [[840, 420]]],
-      ["k1", "heuvel", [[290, 386], [370, 428], [440, 420]]], ["west", "tempel", [[326, 250], [316, 196], [250, 172], [180, 152], [134, 120]]],
+      ["k1", "heuvel", [[290, 386], [370, 428], [440, 420]]], ["west", "noord", [[326, 250], [316, 196]]], ["noord", "tempel", [[180, 152], [134, 120]]], ["noord", "stappen", []],
     ],
   },
 };

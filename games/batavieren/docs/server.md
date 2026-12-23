@@ -58,13 +58,16 @@ Een nieuwe lijst: een `soort` in `Ranglijst.lijst()` (met de juiste `ORDER BY`) 
 
 ## Raids
 
-Twee tot vier spelers samen tegen een sterke vijand, om de beurt. In het kamp, bij Raids, maak je een raid (code van 5 tekens) of doe je mee; wie hem maakte, begint.
+Twee tot vier spelers samen tegen een sterke vijand, om de beurt. Een raidbaas staat als paarse speld op de kaart van zijn gebied zodra hij `open` is; daar, of in het kamp bij Raids, maak je een raid (code van 5 tekens) of doe je mee. Wie hem maakte, begint, en nooit alleen. Je mag een raid zo vaak doen als je wilt.
+
+Elke overwinning geeft een kist met 10% kans op de legende van die baas. Bij de vijfde overwinning krijg je hem zeker (`ZEKER` in `raid.regels.js`; de telling staat in `save.raids`, in het grootboek).
 
 | Bestand | Rol |
 |---|---|
 | `data/raids.js` | De raids; de vijand groeit mee met het aantal spelers |
 | `data/modi/raid.regels.js` | Opzet uit alle saves, beloning (`verwerk`) |
 | `spel/raidtafel.js` | Verloop zonder netwerk: lobby, beurt, klok (30 s per zet plus kijktijd voor wat er net gebeurde, daarna verdedig je) |
+| `schermen/raid/oproep.js` | De raidbaas op de kaart: zijn buit, en je vrienden verzamelen |
 | `worker/raid.js` | Durable Object `Raid` per code, WebSocket per speler (hibernation) |
 | `kern/raid.js`, `schermen/raid.js` | Verbinding en lobby; andere spelers hebben besturing `"afstand"` |
 

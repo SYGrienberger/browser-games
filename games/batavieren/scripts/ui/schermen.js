@@ -46,6 +46,8 @@ export const SCHERMEN = {
   "kamp-venen": ["?demo&ver=venen:5&kamp=venen"],
   "kamp-vuur": ["?demo&ver=venen:5&kamp=venen", "r", "3", "wacht:.pauzekaart"],
   "gebied-rijn": ["?demo&ver=rijn:4&gebied=rijn"],
+  "gebied-venen": ["?demo&ver=venen:5&gebied=venen"],
+  "ontmoeting-raid": ["?demo&ver=venen:5&tegen=raid:moerwortel", "wacht:.zijpaneel"],
   "smid-vetera": ["?demo&ver=vetera:2&winkel=vetera:smid&goud=123456"],
   magie: ["?demo&ver=venen:5&winkel=venen:magie"],
   "ontmoeting-buffs": ["?demo&ver=colonia:3&tegen=3", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
