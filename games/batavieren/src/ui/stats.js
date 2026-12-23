@@ -9,10 +9,11 @@ import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
 import { icoon } from "./pixel.js";
 import { setBlok, gedragenSets } from "./stats/sets.js";
+import { STATNAAM } from "./stats/beter.js";
 import { pct, CAT, delenTekst, zonesTekst, wapenRijen, schietRijen, pantserRijen } from "./stats/rijen.js";
 import { balk, chip, bonusregel, stattabel, stattabellen } from "./onderdelen.js";
 
-export const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma" };
+export { STATNAAM };
 export const bonusTekst = (b = {}) => Object.entries(b).map(([k, v]) => `${v > 0 ? "+" : "−"}${Math.abs(v)} ${STATNAAM[k]}`).join(" · ");
 
 // Alle getallen van een exemplaar (of een item uit de catalogus): wapen, schild, pantser of kleding.

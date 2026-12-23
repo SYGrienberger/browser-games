@@ -4,7 +4,7 @@ import { vondst, stat, doet } from "./bouw.js";
 export const OOST = [
   vondst("hoogland", 7, {
     set: { id: "berghart", naam: "Kinderen van de Berg", stof: "berghart", verf: ["#7a94b0", "#f0f4f8", "kruis"], tekst: "Ze zeggen dat de berg ooit mensen wilde maken. Deze heeft hij eerst aangekleed.", bonus: {
-      2: { aanpassingen: [stat("hp", 10)] }, 4: { aanpassingen: [{ stat: "slijt", maal: 0.75 }, stat("kracht", 1)] }, 6: { mods: "steenhuid" }, 8: { mods: "vrieskou onderstroom" } } },
+      2: { aanpassingen: [stat("hp", 6)] }, 4: { aanpassingen: [{ stat: "slijt", maal: 0.75 }, stat("kracht", 1)] }, 6: { mods: "steenhuid" }, 8: { mods: "vrieskou onderstroom" } } },
     stukken: {
       wapen: ["knots-B", "Lawine", "Je begint rustig. Daarna is er geen houden meer aan.", "scherp vrieskou"],
       schild: ["schild-B", "Plaat van de Gletsjer", "Hij smelt nooit. In de zomer lenen ze hem voor de melk.", "taai doornen"],
@@ -24,14 +24,14 @@ export const OOST = [
   }),
   vondst("rijn", 8, {
     set: { id: "runenzang", naam: "De Runenzang", stof: "nacht", verf: ["#34305e", "#a88aff", "ring"], tekst: "Acht runen, acht stukken. Leg ze bij elkaar en je hoort iemand neuriën.", bonus: {
-      2: { aanpassingen: [stat("beh", 1)] }, 4: { aanpassingen: [doet("vaardigheid", { schade: 1.12 }), doet("snel", { kans: 0.03 })] }, 6: { mods: "bliksem=30" }, 8: { mods: "levensdief" } } },
+      2: { aanpassingen: [stat("beh", 1)] }, 4: { aanpassingen: [doet("vaardigheid", { schade: 1.06 }), doet("snel", { kans: 0.03 })] }, 6: { mods: "bliksem=15" }, 8: { mods: "levensdief=2" } } },
     stukken: {
       wapen: ["speer-A", "Eerste Rune: Speer", "Eén kras, en hij weet waar hij heen moet.", "scherp vlug"],
       schild: ["schild-C", "Tweede Rune: Schild", "Klein, maar de rune erop is groot.", "taai vlug"],
       helm: ["helm-A", "Derde Rune: Helm", "Je hoort dingen net voordat ze gebeuren. Vooral takken.", "taai ontzag"],
       pantser: ["borst-A", "Vierde Rune: Borst", "Hij slaat mee met je hart, een halve tel later.", "gehard taai"],
       armen: ["armen-A", "Vijfde Rune: Hand", "Je kunt opeens mooi schrijven. Alleen niet lezen wat er staat.", "woest gehard"],
-      benen: ["benen-A", "Zesde Rune: Voet", "Je laat geen sporen achter. Je moeder zou trots zijn.", "vlug adem"],
+      benen: ["benen-A", "Zesde Rune: Voet", "Je laat geen sporen achter. Je moeder zou trots zijn.", "taai adem"],
       mantel: ["", "Zevende Rune: Nacht", "Er zitten sterren in. Tel ze niet, het worden er meer.", "adem vlug", { kleur: "#26264a" }],
       sieraad: ["", "Achtste Rune: Stem", "Niemand weet hoe je hem uitspreekt. Dat is maar goed ook.", "ontzag taai", { id: "torques" }],
     },

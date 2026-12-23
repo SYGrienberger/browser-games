@@ -52,14 +52,14 @@ import { basisVan, heeft, geef } from "../../src/spel/inventaris.js";
   nee(() => handel(p, "verdeel", { punten: { kracht: 11 } }, NU), "meer punten verdelen dan je hebt lukt");
   for (const fout of [{ kracht: -1 }, { kracht: 1.5 }, { onzin: 1 }, { __proto__: null, constructor: 1 }, { kracht: "3" }, null]) nee(() => handel(p, "verdeel", { punten: fout }, NU), `een rare verdeling lukt: ${JSON.stringify(fout)}`);
   nee(() => handel(mens({ ervaring: XP_VOOR[60] }), "verdeel", { punten: { kracht: MAX_PUNTEN + 1 } }, NU), "meer dan het maximum in een stat lukt");
-  handel(p, "koop", { basis: "lorica", gebied: "noviomagus" }, NU);
-  if (basisVan(p.aan.pantser) !== "lorica") faal("eisen: een lorica kopen met genoeg pantserdracht lukt niet");
+  handel(p, "koop", { basis: "malien", gebied: "noviomagus" }, NU);
+  if (basisVan(p.aan.pantser) !== "malien") faal("eisen: een malien kopen met genoeg pantserdracht lukt niet");
   const r = handel(p, "verdeel", { punten: { kracht: 10 } }, NU);
-  if (!r.respec || p.soul.n !== 3 - RESPEC || r.uit.join() !== "lorica" || p.aan.pantser !== "geen-pantser" || !heeft(p, "lorica")) faal(`respec klopt niet: ${JSON.stringify(r)}`);
+  if (!r.respec || p.soul.n !== 3 - RESPEC || r.uit.join() !== "malien" || p.aan.pantser !== "geen-pantser" || !heeft(p, "malien")) faal(`respec klopt niet: ${JSON.stringify(r)}`);
   nee(() => handel(p, "verdeel", { punten: { gezondheid: 10 } }, NU), "een respec zonder Soulpoints lukt");
   if (p.punten.kracht !== 10) faal("een geweigerde respec verandert toch je punten");
-  nee(() => handel(p, "draag", { slot: "pantser", ref: p.inventaris.find((x) => x.basis === "lorica").uid }, NU), "eisen: een lorica aantrekken zonder pantserdracht lukt");
-  nee(() => handel(p, "koop", { basis: "lorica", gebied: "noviomagus" }, NU), "eisen: een lorica kopen zonder pantserdracht lukt");
+  nee(() => handel(p, "draag", { slot: "pantser", ref: p.inventaris.find((x) => x.basis === "malien").uid }, NU), "eisen: een malien aantrekken zonder pantserdracht lukt");
+  nee(() => handel(p, "koop", { basis: "malien", gebied: "noviomagus" }, NU), "eisen: een malien kopen zonder pantserdracht lukt");
   for (const i of ITEMS) for (const [id, n] of Object.entries(i.eis ?? {})) if (!STATS[id] || !(n >= 1 && n <= MAX_PUNTEN)) faal(`item ${i.id} heeft een rare eis: ${id} ${n}`);
 
   // Soulpoints: elke twee uur een, tot tien; uitgeven gooit de wachttijd niet weg
