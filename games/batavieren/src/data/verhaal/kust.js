@@ -14,7 +14,7 @@ export const KUST = {
       na: ["\"Goed, het is graan. MIJN graan. Rome heeft er zoveel van.\""],
     },
     {
-      ...ewout, titel: "Strandjutter", ...vechter(6, 0.88, { beh: 1, schild: "rond" }),
+      ...ewout, titel: "Strandjutter", ...vechter(6, 0.88, { beh: 1, schild: "rond" }), uitrusting: { ...ewout.uitrusting, afstand: { id: "harpoen", munitie: 2 } },
       intro: ["Op het strand ligt een wrak op zijn kant. Er klimt een man uit, met drie helmen op en een vierde in zijn hand.", "\"Wat de zee brengt, is van Ewout. Ze bracht nu ook jou.\""],
       na: ["\"Mag ik één helm houden? Deze zit zo lekker.\""],
     },

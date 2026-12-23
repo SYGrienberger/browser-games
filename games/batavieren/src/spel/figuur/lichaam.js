@@ -69,5 +69,6 @@ export function buildBody(P) {
 
   rig.weapon = new THREE.Group(); rig.weapon.scale.set(STIJL.wapenD, STIJL.wapen, STIJL.wapenD); rig.R.hand.add(rig.weapon);
   rig.shield = new THREE.Group(); rig.L.hand.add(rig.shield);
+  rig.ver = new THREE.Group(); torso.add(rig.ver); rig.koker = new THREE.Group(); torso.add(rig.koker);   // afstandswapen (afstand.js)
   return rig;
 }

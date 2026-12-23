@@ -1,17 +1,17 @@
-// Rekent de items van hoofdstuk 6 op alle processorkernen tegelijk. De volgorde en de uitkomst blijven gelijk.
+// Rekent hoofdstuk 6 (wat: "item") en 7 ("afstand") op alle processorkernen tegelijk. De volgorde en de uitkomst blijven gelijk.
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { availableParallelism } from "node:os";
 
-export async function verdeel(aantal, n) {
+export async function verdeel(aantal, n, wat = "item") {
   const uit = new Array(aantal); let volgende = 0;
   await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, () => new Promise((klaar, stuk) => {
-    const w = new Worker(new URL(import.meta.url), { workerData: { n } });
+    const w = new Worker(new URL(import.meta.url), { workerData: { n, wat } });
     const geef = () => { if (volgende < aantal) w.postMessage(volgende++); else { w.terminate(); klaar(); } };
     w.on("message", ({ i, r }) => { uit[i] = r; geef(); }); w.on("error", stuk); geef();
   })));
   return uit;
 }
 if (!isMainThread) {
-  const klaar = import("./spel.js");
-  parentPort.on("message", async (i) => parentPort.postMessage({ i, r: (await klaar).meetItem(i, workerData.n) }));
+  const klaar = workerData.wat === "afstand" ? import("./afstand.js").then((m) => m.meetAfstand) : import("./spel.js").then((m) => m.meetItem);
+  parentPort.on("message", async (i) => parentPort.postMessage({ i, r: (await klaar)(i, workerData.n) }));
 }

@@ -18,13 +18,13 @@ import { VAARDIGHEDEN } from "./vaardigheden.js";
 import { SOORTEN } from "./regels.js";
 
 export const KENMERKEN = {
-  aanval: "aanvallen", snel: "snelle aanvallen", zwaar: "zware aanvallen", schop: "schoppen",
+  aanval: "aanvallen", snel: "snelle aanvallen", zwaar: "zware aanvallen", schiet: "schieten", schop: "schoppen",
   lopen: "lopen", ren: "rennen", verdedig: "verdedigen", rust: "rusten", publiek: "het publiek opzwepen",
   vaardigheid: "vaardigheden", martiaal: "vechtkunst",
   ...Object.fromEntries(Object.entries(SOORTEN).map(([k, S]) => [k, `${S.naam.toLowerCase()}`])),
 };
 export const ACTIE_KENMERKEN = {
-  snel: ["aanval", "snel"], normaal: ["aanval"], zwaar: ["aanval", "zwaar"], schop: ["schop"],
+  snel: ["aanval", "snel"], normaal: ["aanval"], zwaar: ["aanval", "zwaar"], schop: ["schop"], schiet: ["aanval", "schiet"],
   vooruit: ["lopen"], terug: ["lopen"], renvooruit: ["ren"], renterug: ["ren"],
   verdedig: ["verdedig"], rust: ["rust"], uitdagen: ["publiek"],
 };

@@ -44,6 +44,8 @@ export const ICON = {
   // ---- uitrusting (winkeltabs)
   speer: ["........MM", ".......MMM", "......MMK.", ".....BK...", "....BK....", "...BK.....", "..BK......", ".BK.......", "BK........", "K........."],
   zwaard: ["........KK", ".......KMK", "......KMK.", ".....KMK..", "....KMK...", ".KGKMK....", "..KGK.....", ".KBKGK....", "KBK..K....", "KK........"],
+  afstand: ["..KKK.....", ".KBBwK....", "KBK.w.K...", "...KKw.K..", "....KBKw..", "....KBBKwK", ".....KBKwK", "KKKKKKKBMM", ".....KBKwK", "....KBBKwK", "....KBKw..", "...KBKw...", ".KBBKw....", "..KKK....."],
+  slinger: ["KK........", "KwK....KK.", ".KwK..KmMK", "..KwKKmMMK", "...KwKMMMK", "..KwKKKMK.", ".KwK...K..", "KwK.......", "KK........"],
   knots: ["...KKKK...", "..KMMMMK..", ".KMMMMBBK.", ".KMWMKBK..", "..KKK.BK..", "......BK..", "......BK..", "......BK..", "......BK..", "......KK.."],
   pantser: ["..KK..KK..", ".KMMKKMMK.", "KMMMMMMMMK", "KMWMMMMMmK", "KMMMKKMMmK", "KMMMMMMMmK", ".KMMMMMmK.", ".KmKKKKmK.", ".KMMMMMmK.", "..KKKKKK.."],
   helm: ["...RRRR...", "..RRrrRR..", "..KKKKKK..", ".KMMMMMMK.", "KMWMMMMMmK", "KMMMMMMMmK", "KMMKKKKmmK", "KMK....KmK", "KMK....KmK", ".K......K."],

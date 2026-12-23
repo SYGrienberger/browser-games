@@ -13,8 +13,8 @@
 //          (wapen: { door } verandert alleen dat getal)
 //
 // De namen komen uit data/spullen.js (een rij per gebied). De getallen zijn een beginpunt: daarna
-// `npm run balans`, zoals bij elk item. Afstandswapens (SPULLEN.afstand) doen nog niet mee: het
-// gevecht kan nog niet schieten.
+// `npm run balans`, zoals bij elk item. De afstandswapens (SPULLEN.afstand) staan in items/afstand.js, al voor
+// alle gebieden.
 import { SPULLEN, TRAP } from "../spullen.js";
 import { wapenVan, pantserVan, schildVan } from "../../spel/balans.js";
 

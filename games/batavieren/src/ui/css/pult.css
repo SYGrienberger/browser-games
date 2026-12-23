@@ -105,6 +105,11 @@ html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h);
 .pvaardig:has(> :nth-child(3)) .knop.pil { min-height: calc(var(--knop) * 0.72); padding: 3px 2px; }
 .pvaardig:has(> :nth-child(3)) .knop.pil > .px { display: none; }
 .pult .knop.pil.vaardig { box-shadow: inset 0 0 0 2px #e8b830, 0 3px #0008; }
+.pult .knop.pil.schiet { --kb: linear-gradient(#4f7f56, #2f5a36); box-shadow: inset 0 0 0 2px #9ccf8a, 0 3px #0008; }
+/* vijf of meer: schieten krijgt een eigen regel, anders passen de namen niet */
+.pvaardig:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pult .pvaardig:has(> :nth-child(5)) .knop.pil.schiet { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; min-height: calc(var(--knop) * 0.62); }
+.pult .pvaardig:has(> :nth-child(5)) .knop.pil.schiet > span { flex-direction: row; gap: 10px; font-size: calc(var(--pix) * 0.72); letter-spacing: 0; }
 .pult .knop.pil { flex-direction: column; gap: 3px; padding: 5px 2px; border-radius: 14px; min-width: 0; min-height: var(--knop); }
 .pult .knop.pil > .px { height: calc(var(--knop) * 0.32); }
 .pult .knop.pil > span { align-items: center; font-size: calc(var(--pix) * 0.72); }

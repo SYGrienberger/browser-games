@@ -15,6 +15,9 @@
 .spelhud .dubbel { display: flex; } .spelhud .dubbel .px + .px { margin-left: -12px; }
 .spelhud .aanval { right: 10px; bottom: 10px; width: 112px; height: 42px; font-size: 8px; }
 .spelhud .meer { right: 128px; bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 5px; }
+/* je afstandswapen: naast OVERIG, met zijn munitie in de hoek */
+.spelhud .schiet { right: 182px; gap: 3px; } .spelhud .schiet[hidden] { display: none; }
+.spelhud .schiet .munitie { font: 600 7px/1 var(--font-tekst); } .spelhud .schiet .munitie.laag { color: #ff8a5a; } .t-vaandel .schiet .munitie.laag { color: #b8323a; }
 .spelhud .lijst { bottom: 58px; width: 124px; display: none; flex-direction: column; gap: 4px; }
 .spelhud .lijst.open { display: flex; }
 .spelhud .lijst-aanval { right: 10px; width: 156px; } .spelhud .lijst-overig { right: 128px; width: 196px; }

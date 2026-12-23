@@ -37,6 +37,9 @@ const TEGEN_PLAN = {
 // ×0,4, rond schild ×1,9, parma ×2,4, scutum ×3,2. blok = het deel van de klap dat doorkomt.
 export const SCHILD_AI = { ijk: 0.4, macht: 2 };
 export const schildMaal = (ik) => ((1 - (ik.blok ?? 0.75)) / SCHILD_AI.ijk) ** SCHILD_AI.macht;
+// Hoe graag hij schiet: de kans als de ander buiten bereik van zijn wapen staat (anders loopt hij door), en het
+// gewicht tussen zijn klappen als hij wel binnen bereik is, een vak ertussen (bereik) of er pal naast (dicht).
+export const SCHIETLUST = { ver: 0.85, bereik: 2, dicht: 0.3 };
 const brein = (ik) => BREINEN[ik.brein] ?? BREINEN.standaard;
 const gewicht = (B, a, n) => n * (B[a] ?? (VAARDIGHEDEN[a] ? B.vaardigheid ?? 1 : 1));
 
@@ -81,14 +84,14 @@ zetPlanner(maakPlan);
 const VOORNEMEN = {
   zwaar: "haalt uit voor een zware klap…", normaal: "maakt zich klaar om toe te slaan", snel: "loert op een snelle uitval",
   schop: "wil je wegtrappen", verdedig: "zet zijn schild schrap", rust: "hijgt en wil op adem komen", uitdagen: "kijkt naar het publiek",
-  vooruit: "komt op je af", renvooruit: "neemt een aanloop", terug: "zoekt ruimte", renterug: "wil weg",
+  schiet: "legt op je aan…", vooruit: "komt op je af", renvooruit: "neemt een aanloop", terug: "zoekt ruimte", renterug: "wil weg",
 };
 // opWie: de naam van zijn doelwit, als dat iemand anders is dan jij.
 export function voornemenTekst(p, wie = "", opWie = null) {
   if (!p) return null;
   const V = VAARDIGHEDEN[p.toon];
   const t = V ? `bereidt ${V.naam.toLowerCase()} voor` : VOORNEMEN[p.toon] ?? null;
-  return t && `${wie ? `${wie} ` : ""}${t}${opWie ? ` (op ${opWie})` : p.zone && AANVALLEN[p.toon] ? ` (op je ${ZONES[p.zone].naam.toLowerCase()})` : ""}`;
+  return t && `${wie ? `${wie} ` : ""}${t}${opWie ? ` (op ${opWie})` : p.zone && (AANVALLEN[p.toon] || p.toon === "schiet") ? ` (op je ${ZONES[p.zone].naam.toLowerCase()})` : ""}`;
 }
 
 function kiesVers(g, id, R) {
@@ -99,7 +102,7 @@ function kiesVers(g, id, R) {
   const ghost = ik.stijl && kiesStijl(g, ik, hij, R);
   if (ghost) return { ...ghost, doel: hij.id };
   const o = opties(g, id, hij.id), Z = kiesZone(g, ik, hij, R);
-  const doe = (type) => ({ type, doel: hij.id, ...(Z && (AANVALLEN[type] || VAARDIGHEDEN[type]) ? { zone: Z } : {}) });
+  const doe = (type) => ({ type, doel: hij.id, ...(Z && (AANVALLEN[type] || type === "schiet" || VAARDIGHEDEN[type]) ? { zone: Z } : {}) });
   if (o.drink?.mag && ik.hp < ik.maxHp * 0.4) return { type: "drink" };    // (alleen als de computer jou speelt: de tests)
   // in een ploeg: wie neerligt overeind helpen, of voor een zwaargewonde gaan staan
   if (o.help?.mag && R() < 0.75) return { type: "help", doel: o.help.doel };
@@ -118,6 +121,7 @@ function kiesVers(g, id, R) {
   if (afstand(ik, hij) > ik.W.bereik) {
     if (vaard.length && R() < 0.5) return kies(vaard);
     if (ik.sta < 12) return doe(o.rust.mag ? "rust" : "verdedig");
+    if (o.schiet?.mag && R() < SCHIETLUST.ver * (B.schiet ?? 1)) return doe("schiet");
     if (gunst(g, ik) < -0.4 && o.uitdagen.mag && (B.uitdagen ?? 1) > 0 && R() < 0.35) return doe("uitdagen");
     if (o.renvooruit.mag && ik.sta > 30 && R() < 0.6) return doe("renvooruit");
     return doe(o.vooruit.mag ? "vooruit" : "rust");
@@ -128,6 +132,7 @@ function kiesVers(g, id, R) {
   const basis = [
     ["schop", hij.verdedigt ? 2 : 0.6],
     ...Object.keys(AANVALLEN).map((a) => [a, { snel: 3, normaal: 4, zwaar: hij.hp < hij.maxHp * 0.35 ? 4 : 2 }[a] ?? 2]),
+    ["schiet", o.schiet?.dicht ? SCHIETLUST.dicht : SCHIETLUST.bereik],
     ["verdedig", ik.hp < ik.maxHp * 0.35 ? 2.5 : 1], ["uitdagen", gunst(g, ik) > 0.7 ? 0.2 : 0.7],
   ].map(([a, n]) => [a, gewicht(B, a, n) * (hij.open ? OPEN_ERBIJ[a] ?? 1 : 1) * (TEGEN_PLAN[hij.plan?.toon]?.[a] ?? 1) * (a === "verdedig" ? schildMaal(ik) : 1)]);
   return kies([...basis, ...vaard]) ?? doe("verdedig");

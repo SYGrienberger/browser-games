@@ -2,8 +2,8 @@
 import { doelVan, afstand, ruimteVoor, ruimteAchter, teHelpen, teDekken } from "./veld.js";
 import { kostVan } from "../kenmerken.js";
 import { LOOP, RITME, SAMEN, DRANK } from "./getallen.js";
-import { REN, SCHOP, AANVALLEN, dekkingTegen } from "../regels.js";
-import { schopkans, trefkans } from "./kansen.js";
+import { REN, SCHOP, AANVALLEN, SCHIET, dekkingTegen } from "../regels.js";
+import { schopkans, trefkans, schietkans } from "./kansen.js";
 import { VAARDIGHEDEN, bereikVan } from "../vaardigheden.js";
 import { motorVoor } from "./motor.js";
 
@@ -21,6 +21,12 @@ export function opties(g, id, doel, zone = null, vriend = null) {
   o.renterug = { mag: !ik.mank && achter > 1 && ik.sta >= k("renterug", REN.kost), kost: k("renterug", REN.kost), waarom: ik.mank ? "Mank" : achter > 1 ? "Te moe" : "Geen ruimte" };
   o.schop = { mag: !!hij && d === 1 && ik.sta >= k("schop", SCHOP.kost), kost: k("schop", SCHOP.kost), waarom: d > 1 ? "Te ver weg" : "Te moe", kans: hij ? schopkans(g, ik, hij) : 0 };
   for (const s of Object.keys(AANVALLEN)) o[s] = { mag: !!hij && bereik && ik.sta >= k(s, AANVALLEN[s].kost), kost: k(s, AANVALLEN[s].kost), waarom: !bereik ? "Te ver weg" : "Te moe", kans: hij ? trefkans(g, ik, hij, s, zone) : 0, combo: (ik.reeks ?? 0) >= RITME.combo };
+  // schieten: alleen met een afstandswapen, zolang je munitie hebt; een kruisboog moet je eerst weer spannen
+  if (ik.schiet) {
+    const S = ik.schiet, over = ik.afkoel?.schiet ?? 0, kost = k("schiet", SCHIET.kost);
+    o.schiet = { naam: S.naam, cat: S.cat, mag: !!hij && d <= S.bereik && ik.munitie > 0 && !over && ik.sta >= kost, kost, over, heeft: ik.munitie, max: S.munitie, dicht: d <= 1, kans: hij ? schietkans(g, ik, hij, d, zone) : 0,
+      waarom: ik.munitie <= 0 ? `Je ${S.pijl[1]} zijn op` : over ? "Eerst spannen" : d > S.bereik ? "Te ver weg" : "Te moe" };
+  }
   o.verdedig = { mag: true }; o.uitdagen = { mag: true }; o.rust = { mag: true };
   if (ik.brein === "pop") o.niks = { mag: true };           // de stropop staat alleen maar
   // een drankje (alleen op je tocht: spel/tocht.js); daarna even wachten
@@ -35,6 +41,7 @@ export function opties(g, id, doel, zone = null, vriend = null) {
   }
   // hoeveel zijn pantser per zone tegenhoudt van jouw wapen (de mikrij laat het zien)
   o.dekking = hij ? dekkingTegen(hij.stukken, ik.W) : null;
+  if (hij && ik.schiet) o.dekkingVer = dekkingTegen(hij.stukken, ik.schiet);
   for (const n of ik.niet ?? []) if (o[n]) o[n] = { mag: false, waarom: "Kan dit niet" };
   // vaardigheden: genoeg uithouding, niet aan het afkoelen, en het doelwit dichtbij genoeg
   for (const v of ik.vaardigheden ?? []) {

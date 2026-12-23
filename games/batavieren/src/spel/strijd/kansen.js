@@ -1,5 +1,5 @@
 // Hoe vaak een aanval of schop raakt, en wat missers daaraan veranderen (focus, openstaan).
-import { AANVALLEN, ZONES, SCHOP, MANK } from "../regels.js";
+import { AANVALLEN, ZONES, SCHOP, MANK, SCHIET } from "../regels.js";
 import { kansErbij, kenmerkenVan } from "../kenmerken.js";
 import { RITME, clamp, FOCUS, OPEN } from "./getallen.js";
 
@@ -7,6 +7,14 @@ import { RITME, clamp, FOCUS, OPEN } from "./getallen.js";
 export function trefkans(g, ik, hij, soort, zone = null) {
   let k = AANVALLEN[soort].kans + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, kenmerkenVan(soort)) + bijKans(ik, hij) + (ZONES[zone]?.mik ?? 0)
     + (ik.vorige && ik.vorige !== soort ? RITME.wissel : 0);
+  if (hij.verdedigt) k -= 0.15;
+  if (ik.sta < ik.maxSta * 0.2) k -= 0.1;
+  return clamp(k, 0.1, 0.95);
+}
+// schieten: van te dichtbij en van heel ver raak je minder vaak; d = de afstand in vakken
+export function schietkans(g, ik, hij, d, zone = null) {
+  let k = SCHIET.kans + (ik.schiet.kans ?? 0) + (ik.beh - hij.beh) * 0.02 + kansErbij(ik, kenmerkenVan("schiet")) + bijKans(ik, hij) + (ZONES[zone]?.mik ?? 0)
+    + (ik.vorige && ik.vorige !== "schiet" ? RITME.wissel : 0) + (d <= 1 ? SCHIET.dicht : Math.max(0, d - 2) * SCHIET.ver);
   if (hij.verdedigt) k -= 0.15;
   if (ik.sta < ik.maxSta * 0.2) k -= 0.1;
   return clamp(k, 0.1, 0.95);

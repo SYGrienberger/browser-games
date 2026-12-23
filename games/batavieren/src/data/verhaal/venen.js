@@ -14,7 +14,7 @@ export const VENEN = {
       na: ["\"Goed. Kijk maar binnen. Je vindt twee bedden, een geit en een heleboel niks.\""],
     },
     {
-      ...pullo, titel: "Verkenner, al elf dagen verdwaald", ...vechter(4, 1.06, { schild: "scutum" }),
+      ...pullo, titel: "Verkenner, al elf dagen verdwaald", ...vechter(4, 1.06, { schild: "scutum" }), uitrusting: { ...pullo.uitrusting, afstand: { id: "kruisboog", stof: "veen", munitie: 3 } },
       intro: ["Naast het vlonderpad staat een Romein tot zijn knieën in het water. Hij praat tegen een lampje. Er is geen lampje.", "\"Terug! Jij bent ook een licht! Jullie zijn allemaal lichten!\""],
       na: ["\"Jij bloedt. Lichten bloeden niet. Dan ben jij echt. Dat is het beste nieuws van de week.\""],
     },

@@ -26,7 +26,10 @@ export const MODS = {
   },
   // ---- betoveringen (te vinden in kisten: data/kisten.js)
   scherp: { naam: "Scherp", op: ["wapen"], rol: tussen(1, 2), tekst: (m) => `+${m.kracht} schade`, pas: (w, m) => { w.wapen.schade = w.wapen.schade.map((v) => v + m.kracht); } },
-  vurig: { naam: "Vurig", op: ["wapen"], gewicht: 0.4, tekst: () => "een vijfde van de klap is vuur", pas: (w) => { w.wapen.delen = meng(w.wapen.delen, "vuur", 0.2); } },
+  vurig: { naam: "Vurig", op: ["wapen", "afstand"], gewicht: 0.4, tekst: () => "een vijfde van de klap is vuur", pas: (w) => { w.wapen.delen = meng(w.wapen.delen, "vuur", 0.2); } },
+  // ---- alleen op afstandswapens
+  koker: { naam: "Volle koker", op: ["afstand"], rol: tussen(1, 2), tekst: (m) => `+${m.kracht} ${m.kracht === 1 ? "schot" : "schoten"} per gevecht`, pas: (w, m) => { w.wapen.munitie += m.kracht; } },
+  zuiver: { naam: "Zuiver", op: ["afstand"], rol: tussen(2, 5), tekst: (m) => `schieten: +${m.kracht}% raak`, pas: (w, m) => { w.wapen.kans = (w.wapen.kans ?? 0) + m.kracht / 100; } },
   // het gif van Moerwortel (Wiske smeert het op je wapen: data/betovering.js; niet te vinden in kisten)
   gif: { naam: "Veengif", tekst: (m) => `een treffer vergiftigt soms: ${m.kracht * 2 + 2} leven per beurt, 2 beurten lang`,
     bijRaak: ({ g, ik, doel, ev, m }) => { if (!doel.gif && g.rnd() < 0.3) vergiftig(doel, ik, 2, m.kracht * 2 + 2, "gif", ev); } },
@@ -53,5 +56,6 @@ export const meng = (delen, soort, deel) => {
 // De haken van alle mods van strijder ik uitvoeren (strijd.js). Een haak mag alleen g.rnd gebruiken
 // voor toeval (nooit Math.random), anders loopt het naspelen van een gevecht uiteen.
 export function haak(g, ik, naam, info) {
-  for (const m of ik.mods ?? []) MODS[m.id]?.[naam]?.({ g, ik, wie: ik.id, m, ...info });
+  // een betovering op je afstandswapen (van: "afstand") werkt alleen als je schiet, die op je wapen alleen als je slaat
+  for (const m of ik.mods ?? []) if (!info.met || !m.van || m.van === info.met) MODS[m.id]?.[naam]?.({ g, ik, wie: ik.id, m, ...info });
 }

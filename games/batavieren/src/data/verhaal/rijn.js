@@ -15,7 +15,7 @@ export const RIJN = {
       na: ["\"Ha! Dat voelde ik bijna! Kom terug! Kom TERUG, we waren net begonnen!\""],
     },
     {
-      ...sigrun, titel: "Schildmaagd van Veleda", ...vechter(8, 0.9, { beh: 2, schild: "rond", charisma: 5 }),
+      ...sigrun, titel: "Schildmaagd van Veleda", ...vechter(8, 0.9, { beh: 2, schild: "rond", charisma: 5 }), uitrusting: { ...sigrun.uitrusting, afstand: { id: "werpspies", munitie: 3 } },
       intro: ["Midden in de voorde staat een vrouw met een wit schild. Het water breekt op haar benen.", "\"Tot hier. Achter mij begint het land waar niemand een belastingformulier heeft.\"", "\"Je zoekt de zieneres. Zij heeft jou allang gevonden. Draai om.\""],
       na: ["\"Je slaat niet als een Romein. Je slaat als iemand die iets kwijt is.\""],
     },

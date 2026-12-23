@@ -29,6 +29,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
+| `vlucht.js` | Wat er door de lucht vliegt: de baan, het spoor, en hoe het blijft liggen of steken |
 | `baastoneel.js`, `baasbeweging.js`, `baasdecor.js`, `baaseffecten.js` | Het toneel, de achtergronden en de effecten voor de raidbazen; nog niet aangesloten (zie raidbazen.md) |
 | `menu.js` | Menuknop ☰ op elk podium (geluid, stemmen, Meer, per scherm extra). Ook met Esc |
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
@@ -56,13 +57,13 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `level.js`, `kenmerken.js`, `moves.js` | Progressie (zie progressie.md) |
 | `raidtafel.js` | Het verloop van een raid of tweegevecht, zonder netwerk (zie server.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
-| `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). Per soort: `kleding`, `pantser`, `kapsels`, `baarden`, `gezicht`, `wapens`; op `bouw` (vormen, kleuren, stoffen), `texturen`, `vormen`, `passen` (om het lijf), `maten` (`STIJL` en keuzes), `lichaam` en `houding` (`POSES`) |
+| `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). Per soort: `kleding`, `pantser`, `kapsels`, `baarden`, `gezicht`, `wapens`, `afstand` (bogen en slingers, met `projectielen`); op `bouw` (vormen, kleuren, stoffen), `texturen`, `vormen`, `passen` (om het lijf), `maten` (`STIJL` en keuzes), `lichaam` en `houding` (`POSES`) |
 | `clan.js`, `wapenschild.js` | Wat je clan je geeft in een gevecht, en de keuzes voor zijn schild |
 | `dorp.js`, `dorp/` | Het clandorp in 3D, een bestand per gebouw |
 | `modellen.js`, `modellen/` | Andere lijven, een bestand per monster |
 | `uiterlijk.js`, `kleuren.js` | Alles wat een speler aan zijn uiterlijk kan kiezen (maker, dobbelsteen, ranglijst) |
 | `pixel.js` | Hun materialen en renderer: vaste tinten, omtrek en binnenlijnen |
-| `aanvallen.js`, `aanvallen/` | Hoe een aanval eruitziet: bewegingen (`SLAGEN`) per wapen, aanval en zone (`PER_WAPEN`) |
+| `aanvallen.js`, `aanvallen/` | Hoe een aanval eruitziet: bewegingen (`SLAGEN`) per wapen, aanval en zone (`PER_WAPEN`); schieten en gooien in `aanvallen/schieten.js` |
 | `raidbazen.js`, `baasaanvallen.js` (elk een map met een bestand per baas) | De vier raidbazen en hun zestien aanvallen; nog niet aangesloten (zie raidbazen.md) |
 | `keuzes.js` | Keuzes in het verhaal, de meter Germaan ↔ Romein en je bijnaam |
 | `vlaggen.js` | `heeftVlag`/`zetVlag` voor dingen die maar één keer mogen |

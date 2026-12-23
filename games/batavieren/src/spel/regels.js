@@ -8,8 +8,10 @@
 //   toeval.js    voorspelbaar toeval (seed)     mods.js     eigenschappen van uitrusting (haken)
 //   inventaris.js / winkel.js                   wat je hebt, en wat dat in een gevecht betekent
 //
-// De delen staan in regels/: wapens (met de schadesoorten), pantser, aanvallen, strijder (maakStrijder).
+// De delen staan in regels/: wapens (met de schadesoorten), pantser, aanvallen, schieten
+// (afstandswapens), strijder (maakStrijder).
 export { SOORTEN, WAPENS, WAPENSOORTEN, vaardighedenVan } from "./regels/wapens.js";
 export { ZONES, ZWAK, MANK, MAX_WEER, PANTSER, stuk, heel, tegenhoudt, vangtOp, raaktStuk, kiesZone, dekkingTegen, beschermingPerZone, bescherming } from "./regels/pantser.js";
 export { BAAN, AANVALLEN, GRADEN, graadVan, REN, SCHOP } from "./regels/aanvallen.js";
+export { SCHIET, AFSTANDSWAPENS, schietWaarden, munitieTekst } from "./regels/schieten.js";
 export { maakStrijder, tegenStrijder } from "./regels/strijder.js";

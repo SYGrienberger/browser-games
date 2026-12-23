@@ -5,10 +5,17 @@ import { maakVerloop } from "../../ui/hud/verloop.js";
 export function volgVerloop(B) {
   const lijst = maakVerloop(B.stage);
   const naamVan = (id) => esc(B.g.s[id]?.naam ?? "?");   // namen van andere spelers: altijd escapen (opmaak)
+  // een schot: wat er vloog, en hoeveel hij er nog heeft
+  function schot(e, A, C, zone) {
+    const wat = B.g.s[e.wie]?.schiet?.pijl[0] ?? "schot";
+    if (!e.raak) return `${A} schiet mis${e.focus ? ` · woede ${e.focus}` : ""} · nog ${e.schot.over}`;
+    return `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${C}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.geblokt ? " · geblokt" : ""}${e.open ? " · open" : ""} · ${wat}, nog ${e.schot.over}`;
+  }
   function regelVan(e) {
     const A = naamVan(e.wie), C = naamVan(e.doel), zone = e.zone ? ` (${e.zone})` : "";
     switch (e.type) {
-      case "aanval": return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${C}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.samen ? " · samenspel" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${C}${e.focus ? ` · woede ${e.focus}` : ""}`;
+      case "aanval": if (e.schot) return schot(e, A, C, zone);
+        return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${C}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.samen ? " · samenspel" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${C}${e.focus ? ` · woede ${e.focus}` : ""}`;
       case "schop": return e.raak ? `${A} schopt ${C}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis${e.focus ? ` · woede ${e.focus}` : ""}`;
       case "tegenaanval": return `<b>${A} slaat terug!</b>`;
       case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;

@@ -17,6 +17,7 @@ export const POSES = {
   raak:     { lean: -16, R: [-5, 28, -40, 0], L: [-15, 25, -35, 0], Rl: [-4, 22], Ll: [18, 6], w: -15, s: 45 },
   uitpuffen: { lean: 14, R: [-12, 10, -25, 0], L: [-12, 10, -25, 0], Rl: [-8, 10], Ll: [8, 10], w: 6, s: 70 },
   schop:    { lean: -18, R: [-40, 30, -60, 0], L: [-50, 30, -50, 0], Rl: [-95, 12], Ll: [16, 14], w: 30, s: 30 },
+  duik:     { lean: 34, R: [-50, 14, -96, 0], L: [-58, 14, -92, 0], Rl: [-62, 88], Ll: [6, 78], w: 40, s: 20 },
   borst:    { lean: -10, R: [-70, 30, -130, 0], L: [-75, 30, -125, 0], Rl: [-14, 6], Ll: [14, 6], w: 60, s: 60 },
 };
 // Mengt twee poses (t = 0..1) voor vloeiende overgangen.
@@ -44,18 +45,31 @@ export function pose(rig, name) {
   rig.root.rotation.set(0, 0, 0);
   applyPose(rig, POSES[name] ?? POSES.staan);
 }
-// Linkerhand naar de steel van het wapen: schouder en elleboog buigen zo dat de hand op die hoogte
+// Een hand (kant R of L) naar een punt van een wapen (obj): schouder en elleboog buigen zo dat de hand op die hoogte
 // uitkomt. k (0..1) mengt met de gewone houding, zodat de hand er rustig naartoe gaat.
-const doelP = new THREE.Vector3(), armR = new THREE.Vector3(), doelQ = new THREE.Quaternion();
-function tweedeHand(rig, hoogte, k) {
-  const boven = rig.M.upper, onder = rig.M.fore + 0.03, { sh, el } = rig.L;
+// zwenk draait de elleboog om de lijn van schouder naar hand (graden): zo komt hij omhoog als je een boog spant.
+const doelP = new THREE.Vector3(), armR = new THREE.Vector3(), doelQ = new THREE.Quaternion(), zwenkQ = new THREE.Quaternion();
+function handNaar(rig, kant, obj, punt, k, zwenk = 0) {
+  const boven = rig.M.upper, onder = rig.M.fore + 0.03, { sh, el } = rig[kant];
   rig.root.updateMatrixWorld(true);
-  rig.torso.worldToLocal(rig.weapon.localToWorld(doelP.set(0, hoogte, 0))).sub(sh.parent.position);
+  rig.torso.worldToLocal(obj.localToWorld(doelP.set(...punt))).sub(sh.parent.position);
   const ver = Math.min(boven + onder - 0.004, Math.max(Math.abs(boven - onder) + 0.02, doelP.length()));
   const e = Math.acos(Math.max(-1, Math.min(1, (ver * ver - boven * boven - onder * onder) / (2 * boven * onder))));
   armR.set(0, -boven - onder * Math.cos(e), onder * Math.sin(e)).normalize();
-  sh.quaternion.slerp(doelQ.setFromUnitVectors(armR, doelP.normalize()), k);
+  doelQ.setFromUnitVectors(armR, doelP.normalize());
+  if (zwenk) doelQ.premultiply(zwenkQ.setFromAxisAngle(doelP, zwenk * D));
+  sh.quaternion.slerp(doelQ, k);
   el.rotation.x += (-e - el.rotation.x) * k;
+}
+// Met het afstandswapen in de hand (figuur/afstand.js). Extra in de houding: v en vy (het wapen op en neer, en om),
+// kv (het koord van een stokslinger), steun (0..1: de andere hand aan het wapen), pees (die hand aan de pees),
+// trek (hoe ver gespannen), los (een slinger die openklapt), zwenk (de elleboog van die hand).
+function metAfstand(rig, p) {
+  const S = rig.schiet;
+  aim(rig.ver, new THREE.Euler((p.v ?? 0) * D, (p.vy ?? 0) * D, (p.vz ?? 0) * D, "YXZ"), rig.root);
+  S.zet(p);
+  if (S.sch) { rig.root.updateMatrixWorld(true); aim(S.sch, new THREE.Euler((p.kv ?? 0) * D, 0, 0), rig.root); }
+  if (p.steun > 0) handNaar(rig, S.hand === "R" ? "L" : "R", rig.ver, S.greep(p), p.steun, p.zwenk ?? 0);
 }
 // Zet een pose-object (zie POSES) op het model; dy tilt het hele figuur op (lopen, springen).
 export function applyPose(rig, p, dy = 0) {
@@ -85,7 +99,8 @@ export function applyPose(rig, p, dy = 0) {
   if (rig.benen !== benen) { rig.benen = benen; for (const o of rig.rokken) meebewegen(rig, o); }
   rig.root.position.y = dy + (p.hop ?? 0) + (laag - vol) * rig.root.scale.y;
   rig.root.updateMatrixWorld(true);
+  if (rig.schiet?.inHand) return metAfstand(rig, p);
   aim(rig.weapon, new THREE.Euler(p.w * D, (p.wy ?? 0) * D, 0, "YXZ"), rig.root);
-  if (p.twee > 0) tweedeHand(rig, p.greep ?? 0, p.twee);
+  if (p.twee > 0) handNaar(rig, "L", rig.weapon, [0, p.greep ?? 0, 0], p.twee);
   aim(rig.shield, new THREE.Euler(0, -p.s * D, 0), rig.root);
 }

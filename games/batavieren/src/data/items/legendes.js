@@ -3,7 +3,7 @@
 // (reeks, een trap boven het gebied); wat ze bijzonder maakt, is hun mod.
 import { wapenWaarden, pantserWaarden } from "./reeks.js";
 import { schildVan } from "../../spel/balans.js";
-import { TRAPPEN } from "./gebied/bouw.js";
+import { TRAPPEN } from "./gebied/trappen.js";
 
 const EIS = { wapen: "aanval", schild: "verdediging", helm: "pantserdracht" };
 const TRAP = { 2: { prijs: 200, eis: 3 }, ...TRAPPEN };

@@ -25,7 +25,7 @@ registreer("maker", (opts = {}) => {
   const standaard = vulAan({});
   const bouw = () => {
     const uit = kleding ? { ...lookUitrusting(save ?? standaard) } : {}, kop = tab !== "lichaam";
-    if (kop) for (const slot of ["helm", "wapen", "schild"]) delete uit[slot];   // anders zie je niet wat je kiest
+    if (kop) for (const slot of ["helm", "wapen", "schild", "afstand"]) delete uit[slot];   // anders zie je niet wat je kiest
     preview.classList.toggle("dichtbij", kop);
     rig = buildFigure(lookVan(ch, uit)); rig.hoog = kop ? 1.58 * (1 - LENGTE[ch.lengte ?? 1].height) : 0;
     applyPose(rig, kop ? { ...POSES.staan, R: [-6, 10, -14, 0], L: [-4, 10, -18, 0] } : POSES.staan); bord.textContent = (ch.naam || "?").toUpperCase();

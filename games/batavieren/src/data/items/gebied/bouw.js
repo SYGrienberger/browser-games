@@ -2,10 +2,10 @@
 // kleermaakster. Een gebied is dan alleen nog tekst en een paar uitzonderingen (data/items/gebied/<id>.js):
 //   spullen("venen", 4, { smid: { speer: [A, B, C], … }, anders: { "zwaard-C": { look } }, kleren: [boven, onder, schoenen, mantel, sieraad] })
 //   kleren: [id, naam, look, tekst, { bonus?, aanpassingen?, slot? }]
-// Prijs en eis volgen het gebied (TRAPPEN); de bonussen van kleren groeien mee, een kleren-bonus hier komt erbij.
+// Prijs en eis volgen het gebied (TRAPPEN in trappen.js); de bonussen van kleren groeien mee, een kleren-bonus hier komt erbij.
 import { reeks } from "../reeks.js";
+import { TRAPPEN } from "./trappen.js";
 
-export const TRAPPEN = { 4: { prijs: 380, eis: 6 }, 5: { prijs: 550, eis: 7 }, 6: { prijs: 790, eis: 8 }, 7: { prijs: 1150, eis: 9 }, 8: { prijs: 1650, eis: 10 }, 9: { prijs: 2400, eis: 11 }, 10: { prijs: 3500, eis: 12 } };
 const LETTER = ["A", "B", "C"];
 // slot → [prijs ten opzichte van de smid, te verven als, bonus in gebied T]
 const KLEREN = {

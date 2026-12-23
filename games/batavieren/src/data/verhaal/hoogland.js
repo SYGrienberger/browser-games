@@ -27,7 +27,7 @@ export const HOOGLAND = {
       wie: eersteMan,
       of: {
         ruthard: {
-          ...ruthard, titel: "Mijnwerker", ...vechter(7, 1.08, { kracht: 1, beh: -1 }),
+          ...ruthard, titel: "Mijnwerker", ...vechter(7, 1.08, { kracht: 1, beh: -1 }), uitrusting: { ...ruthard.uitrusting, afstand: { id: "werpsteen", munitie: 3 } },
           intro: ["In de mijn is het donkerder dan de nacht. Je hoort een houweel. Tik. Tik. Dan niet meer.", "\"Soldaten. Ik ruik het aan het vet op je riem. Hier beneden ben ik de baas.\""],
           na: ["\"Je vecht goed voor iemand die niks ziet. Ga maar naar boven. De zieneres verwacht je. Al een week.\""],
         },

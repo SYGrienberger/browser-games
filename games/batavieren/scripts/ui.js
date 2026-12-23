@@ -35,9 +35,9 @@ const server = await preview({ ...bouw, preview: { port: 0 } });
 const basis = `http://localhost:${server.httpServer.address().port}/`;
 const browser = await pw.chromium.launch();
 // gevechten duren het langst: die eerst, dan staan er aan het eind geen werkers te wachten
-const werk = formaten.flatMap((f) => schermen.map((s) => [s, f])).sort((a, b) => SCHERMEN[b[0]].includes("gevecht") - SCHERMEN[a[0]].includes("gevecht")), fouten = [];
+const werk = formaten.flatMap((f) => schermen.map((s) => [s, f])).sort((a, b) => SCHERMEN[b[0]].includes("gevecht") - SCHERMEN[a[0]].includes("gevecht")), fouten = [], traag = [];
 
-async function bekijk(naam, f) {
+async function bekijk(naam, f, nogEens = false) {
   const c = await browser.newContext({ ...FORMATEN[f], deviceScaleFactor: 1 }), p = await c.newPage(), mis = [];
   try {
     p.on("pageerror", (e) => mis.push(`fout in de code: ${e.message}`));
@@ -62,11 +62,16 @@ async function bekijk(naam, f) {
     }
     mis.push(...await p.evaluate(keur));
     await p.screenshot({ path: path.join(UIT, `${naam}-${f}.png`) });
-  } catch (e) { mis.push(`scherm niet te openen: ${e.message.split("\n")[0]}`); }
+  } catch (e) {
+    if (!nogEens && !mis.length && e.name === "TimeoutError") { await c.close(); traag.push([naam, f]); return; }
+    mis.push(`scherm niet te openen: ${e.message.split("\n")[0]}`);
+  }
   await c.close();
   if (mis.length) fouten.push([naam, f, [...new Set(mis)]]);
 }
 await Promise.all(Array.from({ length: 10 }, async () => { while (werk.length) await bekijk(...werk.shift()); }));
+// niet op tijd open: dat kan de drukte zijn. Nog één keer, nu een voor een; lukt het weer niet, dan is het stuk.
+for (const w of traag) { console.log(`  ${w.join(" (")}) was te traag: nog een keer, alleen`); await bekijk(...w, true); }
 await browser.close(); await new Promise((r) => server.httpServer.close(r));
 
 for (const r of vast) console.error(`✗ ${r}`);

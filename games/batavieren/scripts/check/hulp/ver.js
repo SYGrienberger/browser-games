@@ -7,7 +7,7 @@ import { geef } from "../../../src/spel/inventaris.js";
 import { maakGevecht, doe } from "../../../src/spel/strijd.js";
 import { kiesActie } from "../../../src/spel/ai.js";
 import { REGELS, bouwOpzet } from "../../../src/data/gevechten.js";
-import { TRAPPEN } from "../../../src/data/items/gebied/bouw.js";
+import { TRAPPEN } from "../../../src/data/items/gebied/trappen.js";
 import { train, faal } from "../hulp.js";
 
 const EIS = { 3: 5, ...Object.fromEntries(Object.entries(TRAPPEN).map(([t, x]) => [t, x.eis])) };

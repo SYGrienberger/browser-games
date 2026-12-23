@@ -9,7 +9,7 @@
 // tab: onder welk tabblad het in de winkel staat
 // look: { id, stof? }: id = een model (spel/figuur/), stof = waar het van gemaakt is (data/stoffen.js)
 // wapen / pantser: de vechtwaarden van dit item (velden: WAPENS en PANTSER in spel/regels.js). Weggelaten:
-//               die van zijn model. Zo kunnen honderd zwaarden hetzelfde model delen.
+//               die van zijn model. Een afstandswapen (slot afstand): AFSTANDSWAPENS. Zo kunnen honderd zwaarden hetzelfde model delen.
 // eis: hoeveel punten je in een stat nodig hebt om het te kopen of aan te trekken (spel/level.js), bv. { verdediging: 3 }
 // zeldzaam: hoe bijzonder (ZELDZAAM in spel/inventaris.js); standaard volgt het uit de prijs.
 // geschiedenis: een stukje echte geschiedenis (data/geschiedenis.js).
@@ -17,6 +17,7 @@
 // De items zelf staan per soort in data/items/; een heel gebied tegelijk: reeks() (data/items/reeks.js).
 import { GESCHIEDENIS } from "./geschiedenis.js";
 import { SMID } from "./items/smid.js";
+import { AFSTAND } from "./items/afstand.js";
 import { KLEERMAKER } from "./items/kleermaker.js";
 import { CASTELLUM } from "./items/castellum.js";
 import { VENEN } from "./items/gebied/venen.js";
@@ -28,7 +29,7 @@ import { COLONIA } from "./items/gebied/colonia.js";
 import { VETERA } from "./items/gebied/vetera.js";
 import { BUIT } from "./items/buit.js";
 
-export const ITEMS = [...SMID, ...KLEERMAKER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT];
+export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT];
 for (const i of ITEMS) {
   i.tab ??= i.slot;
   i.zeldzaam ??= i.prijs > 150 ? "zeldzaam" : i.prijs > 60 ? "goed" : "gewoon";
@@ -39,7 +40,7 @@ export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 // Een nieuwe afdeling = een regel hier en items met die tab.
 const afd = (id, naam, kort, icoon = id) => ({ id, naam, kort, icoon });
 export const TABS = {
-  smid: [afd("speer", "Speren", "Speer"), afd("zwaard", "Zwaarden en messen", "Zwaard"), afd("knots", "Knotsen en bijlen", "Bijl"), afd("schild", "Schilden", "Schild"),
+  smid: [afd("speer", "Speren", "Speer"), afd("zwaard", "Zwaarden en messen", "Zwaard"), afd("knots", "Knotsen en bijlen", "Bijl"), afd("afstand", "Bogen en slingers", "Boog"), afd("schild", "Schilden", "Schild"),
     afd("pantser", "Pantser", "Borst"), afd("helm", "Helmen", "Helm"), afd("leden", "Armen en benen", "Leden")],
   kleermaker: [afd("boven", "Bovenkleding", "Boven"), afd("onder", "Broek of rok", "Broek"), afd("schoenen", "Schoenen", "Schoen"), afd("mantel", "Mantels", "Mantel"), afd("sieraad", "Sieraden", "Sieraad")],
 };

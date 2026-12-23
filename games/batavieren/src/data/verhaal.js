@@ -50,7 +50,7 @@ export const WOUD = [
     naam: "Ansgar de Stroper", titel: "Jaagt op alles wat beweegt", stem: "Daan",
     intro: ["Op een open plek staat een stroper bij een strik. Er zit een haas in. Jouw haas, vindt hij.", "\"Wegwezen, Batavier. Dit is mijn stuk bos.\""],
     ch: { huid: 1, lengte: 0, buik: 0, schouders: 1 }, haar: { id: "lang", kleur: "#6a4a2a" }, baard: { id: "kort" },
-    uitrusting: { boven: { id: "mouwloos", kleur: "#6a5a3a", trim: "#3a2a1a" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "windsels" }, mantel: { id: "vel" }, wapen: { id: "steenknots" } },
+    uitrusting: { boven: { id: "mouwloos", kleur: "#6a5a3a", trim: "#3a2a1a" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "windsels" }, mantel: { id: "vel" }, wapen: { id: "steenknots" }, afstand: { id: "boog", munitie: 3 } },
     stats: { hp: 52, sta: 55, kracht: 4, beh: 4, pantser: 0, charisma: 2, blok: 0.75 }, beloning: 20,
     na: ["\"Goed, goed! Het is maar een haas. Rome mist hem heus niet.\""],
   },
@@ -134,7 +134,7 @@ export const STAD = [
     intro: ["Centurio Marcus Varro vocht in de opstand tegen de Bataven. Hij is het niet vergeten.", "\"Ik heb jouw volk bij de Rijn verslagen. Vandaag doe ik het nog een keer.\""],
     na: ["Varro ligt in het zand. Hij spuugt op de grond, precies tussen jouw voeten.", "\"Van jouw volk verlies ik niet. Vandaag struikelde ik.\""],
     ch: { huid: 4, lengte: 1, buik: 0, schouders: 1 }, haar: { id: "kort", kleur: "#b8b4ae" }, baard: { id: "geen" },
-    uitrusting: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, pantser: { id: "lorica" }, helm: { id: "galea" }, wapen: { id: "gladius" }, schild: { id: "scutum", kleur: "#c8323c", kleur2: "#e8b830" } },
+    uitrusting: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, pantser: { id: "lorica" }, helm: { id: "galea" }, wapen: { id: "gladius" }, afstand: { id: "plumbata", munitie: 3 }, schild: { id: "scutum", kleur: "#c8323c", kleur2: "#e8b830" } },
     stats: { hp: 74, sta: 65, kracht: 5, beh: 6, pantser: 2, charisma: 3, blok: 0.3 }, beloning: 65,
   },
   {

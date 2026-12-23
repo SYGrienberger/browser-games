@@ -420,4 +420,41 @@ Een strijder met hasta en een volle pantserset tegen een tegenstander zonder pan
 | Schubben | schubben, brons, manica, ocreae | +24% | +5% | **+14%** | +19% |
 | Lorica | lorica, galea, manica, ocreae | +30% | +8% | **+19%** | +22% |
 
+## 7. Afstandswapens in elk gebied (echte motor)
+
+Twee gelijke strijders met het level en de spullen van het gebied; de een heeft er een afstandswapen bij, de ander niet. Winst = hoe vaak de schutter wint (50% = je hebt er niets aan). Regels: tussen 55% en 68%, en de drie van een gebied hoogstens 10% uit elkaar. Laatste kolom: een speler die alleen maar wegloopt en schiet; dat wint hoogstens 74%.
+
+| Gebied | Wapen | Schade | Schoten | Winst | Geschoten per gevecht | Deel van de schade | Beurten | Weglopen en schieten |
+|---|---|---|---|---|---|---|---|---|
+| 1 · Woud | Korte boog | 4–6 | 10 | **58%** | 4,2 | 24% | 15,9 | 31% (9,8 schoten) |
+| 1 · Woud | Stokslinger | 4–9 | 6 | **65%** | 3,9 | 25% | 15,3 | 50% (6 schoten) |
+| 1 · Woud | Slinger | 4–7 | 8 | **57%** | 3,5 | 22% | 15,6 | 39% (7,9 schoten) |
+| 2 · Noviomagus | Hoornboog | 4–7 | 10 | **55%** | 4,1 | 23% | 15,7 | 30% (9,8 schoten) |
+| 2 · Noviomagus | Manuballista | 8–11 | 6 | **62%** | 2,1 | 20% | 15,2 | 59% (5,7 schoten) |
+| 2 · Noviomagus | Plumbatae | 6–10 | 5 | **59%** | 2,8 | 23% | 15,1 | 49% (5 schoten) |
+| 3 · Castellum | Composietboog | 6–8 | 10 | **62%** | 4 | 23% | 15,5 | 28% (9,7 schoten) |
+| 3 · Castellum | Arcuballista | 10–14 | 6 | **66%** | 2,1 | 20% | 14,9 | 58% (5,7 schoten) |
+| 3 · Castellum | Balearische slinger | 6–10 | 8 | **60%** | 3,4 | 23% | 15,5 | 38% (7,9 schoten) |
+| 4 · De Venen | Rietboog | 6–9 | 10 | **59%** | 4 | 24% | 15,2 | 28% (9,6 schoten) |
+| 4 · De Venen | Veenkruisboog | 11–16 | 6 | **62%** | 2,1 | 21% | 14,7 | 70% (5,6 schoten) |
+| 4 · De Venen | Werpspiesen | 8–14 | 5 | **59%** | 2,9 | 24% | 15 | 55% (5 schoten) |
+| 5 · Brandend dorp | Jachtboog | 7–11 | 10 | **58%** | 4,2 | 22% | 17 | 31% (9,6 schoten) |
+| 5 · Brandend dorp | Smidskruisboog | 12–18 | 6 | **66%** | 2,4 | 21% | 16,2 | 60% (5,8 schoten) |
+| 5 · Brandend dorp | Brandpotten | 9–16 | 5 | **64%** | 3 | 26% | 16,1 | 59% (5 schoten) |
+| 6 · De Kust | Zeeboog | 8–12 | 10 | **61%** | 4,2 | 22% | 16,7 | 25% (9,6 schoten) |
+| 6 · De Kust | Scheepskruisboog | 14–20 | 6 | **64%** | 2,3 | 21% | 16,1 | 63% (5,7 schoten) |
+| 6 · De Kust | Harpoenwerper | 12–20 | 4 | **64%** | 2,7 | 23% | 16,1 | 62% (4 schoten) |
+| 7 · Het Hoogland | Bergboog | 9–13 | 10 | **58%** | 4,2 | 23% | 16,5 | 32% (9,6 schoten) |
+| 7 · Het Hoogland | Gemskruisboog | 15–22 | 6 | **65%** | 2,3 | 20% | 15,9 | 60% (5,6 schoten) |
+| 7 · Het Hoogland | Werpstenen | 11–20 | 5 | **63%** | 2,9 | 23% | 15,6 | 53% (5 schoten) |
+| 8 · Over de Rijn | Taxusboog | 10–15 | 10 | **61%** | 4,2 | 24% | 15,8 | 30% (9,6 schoten) |
+| 8 · Over de Rijn | Runenkruisboog | 17–25 | 6 | **63%** | 2,2 | 22% | 15,6 | 62% (5,7 schoten) |
+| 8 · Over de Rijn | Woudspiesen | 12–22 | 5 | **60%** | 2,8 | 22% | 15,5 | 54% (5 schoten) |
+| 9 · Colonia | Syrische boog | 11–17 | 10 | **61%** | 4,1 | 24% | 15,5 | 31% (9,5 schoten) |
+| 9 · Colonia | Gastraphetes | 19–28 | 6 | **64%** | 2,2 | 22% | 15 | 60% (5,6 schoten) |
+| 9 · Colonia | Loden kogels | 11–19 | 8 | **62%** | 3,4 | 23% | 15,2 | 35% (7,8 schoten) |
+| 10 · Vetera | Parthische boog | 12–19 | 10 | **60%** | 4 | 23% | 15,9 | 31% (9,5 schoten) |
+| 10 · Vetera | Handscorpio | 22–31 | 6 | **66%** | 2,2 | 21% | 15,3 | 70% (5,5 schoten) |
+| 10 · Vetera | Gouden slinger | 12–22 | 8 | **58%** | 3,4 | 23% | 15,9 | 39% (7,8 schoten) |
+
 OK: de balans klopt binnen de grenzen.

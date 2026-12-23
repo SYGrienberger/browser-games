@@ -1,8 +1,8 @@
 // Wat elke actie doet. Een nieuwe actie: hier een tak in ACTIES, en in opties.js wanneer het mag.
 import { kostVan, schadeMaal, kenmerkenVan } from "../kenmerken.js";
-import { SCHOP, AANVALLEN, REN } from "../regels.js";
-import { richting, schuifPubliek, ruimteVoor, ruimteAchter } from "./veld.js";
-import { schopkans, meerFocus, trefkans } from "./kansen.js";
+import { SCHOP, AANVALLEN, REN, SCHIET } from "../regels.js";
+import { richting, schuifPubliek, ruimteVoor, ruimteAchter, afstand } from "./veld.js";
+import { schopkans, meerFocus, trefkans, schietkans } from "./kansen.js";
 import { clamp, RITME, SAMEN, LOOP, DRANK } from "./getallen.js";
 import { verlies, valt, klap } from "./klap.js";
 
@@ -41,6 +41,14 @@ export const ACTIES = {
     const e = klap(g, ik, hij, ev, { soort, maal: combo ? Math.max(A.maal, Z.maal) : A.maal, kans, zwaar: combo || soort === "zwaar", kenmerken: kenmerkenVan(soort) });
     if (combo) { e.combo = true; if (e.raak) schuifPubliek(g, ik, 12, ev, "Combo! Het publiek gaat los!"); }
     if (ik.zelfde >= RITME.saai) schuifPubliek(g, ik, -4, ev, "Steeds hetzelfde… het publiek gaapt.");
+  },
+  // schieten met je afstandswapen: kost een schot uit je munitie, raak of mis
+  schiet(g, ik, hij, ev) {
+    const S = ik.schiet, d = afstand(ik, hij), kans = schietkans(g, ik, hij, d);
+    ik.sta -= kostVan(ik, "schiet", SCHIET.kost); ik.munitie--;
+    if (S.herladen) (ik.afkoel ??= {}).schiet = S.herladen + 1;
+    ik.zelfde = ik.vorige === "schiet" ? (ik.zelfde ?? 1) + 1 : 1; ik.vorige = "schiet";
+    klap(g, ik, hij, ev, { soort: "schiet", W: S, kans, kenmerken: kenmerkenVan("schiet"), schot: { over: ik.munitie, vakken: d } });
   },
   // verdedigen: je schild omhoog; raakt niemand je voor je weer aan de beurt bent, dan kom je op adem (doe)
   verdedig(g, ik, hij, ev) {

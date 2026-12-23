@@ -12,7 +12,7 @@ import { vlak, kosten, harten, amfora, bliksems, zetGetal, staat } from "./hud/t
 import { vulMet, opmaak, el } from "../kern/dom.js";
 import { px } from "./pixel.js";
 import { drukknop, weegmeter } from "./onderdelen.js";
-import { TOETS, SNELHEID, vaardigheden, samenDoen, samenTekst, overigIn, loopZet, LOOPTITEL } from "./hud/keuzes.js";
+import { TOETS, SNELHEID, vaardigheden, samenDoen, samenTekst, overigIn, loopZet, LOOPTITEL, schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
 import { mikRij } from "./hud/mikken.js";
 import { doelRij } from "./hud/doelrij.js";
 import { AANVALLEN } from "../spel/regels.js";
@@ -58,12 +58,22 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   const K = {
     ...Object.fromEntries([loop("ren rl", "renterug", false, true), loop("l", "terug", false), loop("r", "vooruit", true), loop("ren rr", "renvooruit", true, true)]),
     overig: knop("meer", `${px("meer", 2.2, { map: hout ? {} : { W: "#c8323a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
+    schiet: knop("meer schiet", "", "schiet"),
     aanval: knop("aanval", `${px("vuist", 2.2)}<span class="o">AANVAL</span>`),
   };
   const lijst = (naam) => { const l = vlak(`lijst lijst-${naam} ${hout ? "" : "rol"}`); kl.append(l); return l; };
   const L = { aanval: lijst("aanval"), overig: lijst("overig") };
   const toon = (m) => { open = open === m ? null : m; for (const k of ["aanval", "overig"]) { L[k].classList.toggle("open", open === k); K[k].classList.toggle("on", open === k); } };
   K.aanval.onclick = () => magKiezen && toon("aanval");
+  K.schiet.onclick = () => magKiezen && opties.schiet?.mag && kies("schiet");
+  K.schiet.hidden = true;
+  // schieten staat los van de aanvallen: je tweede wapen, met wat je nog aan munitie hebt
+  function vulSchiet() {
+    const o = opties.schiet; K.schiet.hidden = !o; if (!o) return;
+    const toets = K.schiet.querySelector("kbd");
+    vulMet(K.schiet, opmaak(px(schietIcoon(o), 1.6)), el("span", hout ? { className: "o" } : {}, schietKans(o)), el("b", { className: `munitie${o.heeft <= 2 ? " laag" : ""}` }, `${o.heeft}/${o.max}`), toets);
+    K.schiet.title = schietTitel(o);
+  }
   K.overig.onclick = () => magKiezen && toon("overig");
 
   // naam is gewone tekst (er kan een naam van een speler in staan); icoon en rechts zijn opmaak (px)
@@ -76,7 +86,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   }
   const M = mikRij(kies), D = doelRij(kies);
   function vulLijsten() {
-    M.zet(opties.mik, opties.dekking); D.zet(opties.doelen);
+    M.zet(opties.mik, opties.dekking, opties.dekkingVer); D.zet(opties.doelen);
     vulMet(L.aanval, D.rij, M.rij, Object.entries(AANVALLEN).map(([id, A]) =>
       regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id])),
       vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })));
@@ -121,8 +131,9 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       magKiezen = aan; opties = o ?? opties;
       laag.classList.toggle("wacht", !aan); kl.classList.toggle("wacht", !aan);
       if (!aan) toon(null);
-      if (o) vulLijsten();
+      if (o) { vulLijsten(); vulSchiet(); }
       for (const k of ["terug", "vooruit", "renterug", "renvooruit"]) K[k].disabled = !aan || !o?.[k]?.mag;
+      K.schiet.disabled = !aan || !o?.schiet?.mag;
       K.aanval.disabled = K.overig.disabled = !aan;
       // er ligt iemand neer die je kunt helpen, of je kunt wel een drankje gebruiken: laat zien waar dat zit
       K.overig.classList.toggle("roept", !!aan && (!!o?.help?.mag || (!!o?.drink?.mag && laag_())));
