@@ -38,8 +38,9 @@ export function volgVerloop(B) {
       case "verdoofd": return e.vast ? `${A} zit vast` : `${A} is verdoofd`;
       case "zwak": return `${A} is in de arm geraakt: zijn volgende klap is slapper`;
       case "mank": return `${A} is in het been geraakt: kan niet rennen`;
-      case "vergiftigd": return e.soort === "brand" ? `${A} staat in brand` : `${A} is vergiftigd`;
-      case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${e.soort === "brand" ? "het vuur" : "het gif"}`;
+      case "vergiftigd": return e.soort === "brand" ? `${A} staat in brand` : e.soort === "bloed" ? `${A} bloedt` : `${A} is vergiftigd`;
+      case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${{ brand: "het vuur", bloed: "een diepe wond" }[e.soort] ?? "het gif"}`;
+      case "mod": return `${A}: <i>${esc(e.tekst)}</i>`;
       case "terrein": return terreinRegel(e, A);
       case "los": return `<b>${A} hakt ${C} los!</b>`;
       case "suf": return `${A} slaat een beurt over`;

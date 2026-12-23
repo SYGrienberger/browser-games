@@ -52,10 +52,11 @@ export async function baasklap(B, e) {
   if (B.g.s[e.doel].hp > 0) await naarPose(d, B.rustPose(e.doel), 220);
 }
 
-const KLEUR = { gif: ["#7ac943", "#3f7a2a", "#c8f08a"], brand: ["#ff8a2a", "#ffd84a", "#c8323c"] };
+const KLEUR = { gif: ["#7ac943", "#3f7a2a", "#c8f08a"], brand: ["#ff8a2a", "#ffd84a", "#c8323c"], bloed: ["#c8323c", "#7a1e24", "#f07a6a"] };
+const ROEP = { gif: ["VERGIFTIGD!", "groen"], brand: ["IN BRAND!", "geel"], bloed: ["BLOEDT!", "rood"] };
 export async function vergiftigd(B, e) {
   const f = B.F[e.wie];
-  B.fx(f.x, GROND - 215, e.soort === "brand" ? "IN BRAND!" : "VERGIFTIGD!", e.soort === "brand" ? "geel" : "groen");
+  B.fx(f.x, GROND - 215, ...ROEP[e.soort]);
   B.vonken(f.x, GROND - 100, KLEUR[e.soort], 16, 0.8); await wait(300);
 }
 export async function gif(B, e) {

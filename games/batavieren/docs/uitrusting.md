@@ -19,6 +19,18 @@ Aan het einde van het verhaal krijg je een legendarisch sieraad dat bij jouw ein
 
 Elke raidbaas heeft een eigen legende (`RAIDBUIT`) die je nergens anders vindt: 10% kans per kist, en zeker bij de vijfde overwinning ([server.md](server.md#raids)).
 
+## Epische stukken en sets
+
+120 stukken met een eigen naam, die je alleen in kisten vindt: per gebied een set van acht, drie losse epische stukken en één legendarisch stuk (`data/items/episch/`, gebouwd door `bouw.js` daar).
+
+- **Setbonus**: bij 2, 4, 6 en 8 gedragen stukken (`SETS`, `spel/sets.js`). 2 is een beetje stat, 4 een speelstijl, 6 en 8 een bijzondere eigenschap uit `spel/mods/bijzonder.js`. Die eigenschappen loot je nooit als betovering.
+- **Epische kans**: ongeveer 10% per kist van een gebied, 11% van een raidbaas en 30% uit de kist van een grote raid. Heb je pech, dan zit er in elke 8e kist (raid: elke 3e) zeker iets episch: `zeker`, geteld in `save.pech` per soort kist. Je krijgt eerst wat je nog niet hebt.
+- **Legendarische kans**: 1 op 200 per kist van dat gebied, 1 op 50 uit een raidkist (`VONDSTKANS` in `data/kisten/gebieden.js`). Zonder grens: dit moet zeldzaam blijven.
+- **Verzameling** (`schermen/verzameling.js`, knop bij Kisten en Uitrusting): `save.gevonden` onthoudt wat je ooit had, ook als je het verkoopt. Een legendarisch stuk is geheim tot je het vindt. Waar iets te vinden is, volgt uit de data (`data/vondsten.js`).
+- `pech` en `gevonden` komen van de server (`VAN_SERVER`).
+
+Bekijken: `?demo&ver=rijn:4&kamp&set=runenzang` (elk gebied vanaf Castellum) en `?demo=4&kamp=noviomagus&verzameling`.
+
 ## Items
 
 `data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`. De items staan per soort in `data/items/`.
@@ -33,7 +45,7 @@ Elke raidbaas heeft een eigen legende (`RAIDBUIT`) die je nergens anders vindt: 
 | goed | tot 150 |
 | zeldzaam | daarboven |
 
-Een item kan `zeldzaam` zelf zetten; een exemplaar kan het overschrijven. `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
+Daarboven staan `episch` en `legendarisch`: dat zijn alleen stukken met een eigen naam. Een item kan `zeldzaam` zelf zetten; een exemplaar kan het overschrijven. `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
 
 ### De trap: waar spullen van gemaakt zijn
 
@@ -57,7 +69,7 @@ Elk gebied heeft een eigen materiaal, dat bij je rang in het verhaal past: `TRAP
 
 `spel/mods.js`: eigenschappen van uitrusting (betoveringen, elementen). `pas` past de waarden aan; `beurt`, `bijRaak` en `bijGeraakt` worden aangeroepen vanuit `strijd.js` (alleen `g.rnd` voor toeval). Een element is een regel in `SOORTEN`, weerstanden in `PANTSER` en een mod die een deel van de klap omzet (`meng`). Voorbeeld: `drakenvuur` op de drakentand.
 
-Met `op`, `gewicht` en `rol` is een mod ook als betovering te vinden. `ZELDZAAM` (`spel/inventaris.js`) zegt hoeveel er op een exemplaar passen: goed 1, zeldzaam 2, legendarisch 3.
+Met `op`, `gewicht` en `rol` is een mod ook als betovering te vinden. `ZELDZAAM` (`spel/inventaris.js`) zegt hoeveel er op een exemplaar passen: goed 1, zeldzaam 2. Epische en legendarische stukken hebben hun eigen, vaste mods (`mods` op het item).
 
 ## Buit
 
@@ -77,7 +89,7 @@ Welk gevecht een kist geeft, staat dus vast: `verdienKist` in de `verwerk`-funct
 
 - Openen: het scherm Kisten (`schermen/kisten.js`, toets C in het kamp), met de kansen erbij. De kaart met wat erin zat: `schermen/kisten/openen.js`.
 - Iets bijzonders brengt bij verkoop meer op (`waard` in `ZELDZAAM`).
-- `spel/buit.js` loot: eerst `vast`, dan de zeldzaamheid, dan het ding, dan de betoveringen.
+- `spel/buit.js` loot: eerst `vast` (legendes), dan de zeldzaamheid (of zeker episch, bij pech), dan het ding, dan de betoveringen.
 - **Alleen de server loot**, met toeval dat niemand kent, bij de handeling `open`. Gebruik nooit de seed van het gevecht: die kent de speler al. Het spel wacht op het antwoord (`vraag` in `kern/handel.js`).
 - Kisten komen nooit uit de save van de speler (`VAN_SERVER` in `spel/grootboek.js`).
 

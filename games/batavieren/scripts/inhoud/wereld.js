@@ -90,7 +90,7 @@ export function keurMissies(fout) {
   // elke raidbaas heeft een eigen legende, die nergens anders uit een kist komt
   for (const [id, R] of Object.entries(RAIDS)) {
     const vast = KISTEN[R.beloning?.kist]?.vast ?? [], L = vast[0]?.basis;
-    if (vast.length !== 1 || ITEM[L]?.zeldzaam !== "legendarisch") fout(`raid ${id}: zijn kist hoort precies één vast, legendarisch stuk te hebben (data/kisten/gebieden.js)`);
+    if (vast.length !== 2 || ITEM[L]?.zeldzaam !== "legendarisch") fout(`raid ${id}: zijn kist hoort zijn eigen legende te hebben, en daarna die van het gebied (data/kisten/gebieden.js)`);
     if (legendes.has(L)) fout(`raid ${id} en ${legendes.get(L)} laten hetzelfde stuk vallen`); legendes.set(L, id);
     if (R.bg && !bestaat(`../../public${R.bg}`)) fout(`raid ${id}: ${R.bg} ontbreekt in public/`);
   }

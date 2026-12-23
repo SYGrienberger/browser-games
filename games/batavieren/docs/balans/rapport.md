@@ -457,4 +457,64 @@ Twee gelijke strijders met het level en de spullen van het gebied; de een heeft 
 | 10 · Vetera | Handscorpio | 22–31 | 6 | **66%** | 2,2 | 21% | 15,3 | 70% (5,5 schoten) |
 | 10 · Vetera | Gouden slinger | 12–22 | 8 | **58%** | 3,4 | 23% | 15,9 | 39% (7,8 schoten) |
 
+## 8. Epische sets en legendarische stukken (echte motor)
+
+Winstkans van wie het draagt tegen een gelijke strijder met winkelspul uit hetzelfde gebied (50% = even goed). Regels: vier stukken van een set 53% tot 74%, de hele set 62% tot 86%, een los episch stuk 47% tot 66%, een legendarisch stuk 52% tot 72%.
+
+| Gebied | Set | Vier stukken | Alle acht |
+|---|---|---|---|
+| 1 · Woud | De Roedel | 60% | **83%** |
+| 2 · Noviomagus | Lieveling van de Arena | 57% | **70%** |
+| 3 · Castellum | Het Verloren Legioen | 64% | **81%** |
+| 4 · De Venen | Wat het Veen Bewaart | 73% | **83%** |
+| 5 · Brandend dorp | As en Aambeeld | 65% | **83%** |
+| 6 · De Kust | De Zeewolven | 66% | **80%** |
+| 7 · Het Hoogland | Kinderen van de Berg | 67% | **82%** |
+| 8 · Over de Rijn | De Runenzang | 66% | **85%** |
+| 9 · Colonia | De Stille Lijfwacht | 70% | **84%** |
+| 10 · Vetera | De Zegetocht | 68% | **83%** |
+
+| Gebied | Stuk | Rang | Winst |
+|---|---|---|---|
+| 1 · Woud | Uilenroep | episch | **53%** |
+| 1 · Woud | Donderkei | episch | **61%** |
+| 1 · Woud | Sluipschoenen | episch | **55%** |
+| 1 · Woud | Fenrirs Keten | legendarisch | **66%** |
+| 2 · Noviomagus | Mes van de Marktmeester | episch | **55%** |
+| 2 · Noviomagus | De Volle Tribune | episch | **53%** |
+| 2 · Noviomagus | Zandlopers | episch | **55%** |
+| 2 · Noviomagus | De Duim van de Keizer | legendarisch | **59%** |
+| 3 · Castellum | Speer van de Nachtwacht | episch | **57%** |
+| 3 · Castellum | Torenboog | episch | **56%** |
+| 3 · Castellum | Stormbijl | episch | **62%** |
+| 3 · Castellum | De Adelaar van Varus | legendarisch | **63%** |
+| 4 · De Venen | Heksenkies | episch | **66%** |
+| 4 · De Venen | Fluisterriet | episch | **53%** |
+| 4 · De Venen | Kikkerleren Laarzen | episch | **54%** |
+| 4 · De Venen | Het Hart van het Veen | legendarisch | **68%** |
+| 5 · Brandend dorp | Ovenstaaf | episch | **62%** |
+| 5 · Brandend dorp | Fakkelregen | episch | **58%** |
+| 5 · Brandend dorp | Schort van de Bakker | episch | **49%** |
+| 5 · Brandend dorp | Hartwigs Belofte | legendarisch | **70%** |
+| 6 · De Kust | Meeuwenschrik | episch | **56%** |
+| 6 · De Kust | De Scheepsbel | episch | **55%** |
+| 6 · De Kust | Laarzen van de Strandjutter | episch | **52%** |
+| 6 · De Kust | Schild van Nehalennia | legendarisch | **63%** |
+| 7 · Het Hoogland | Gemsoog | episch | **53%** |
+| 7 · Het Hoogland | Mijnlicht | episch | **50%** |
+| 7 · Het Hoogland | Bergkruipers | episch | **56%** |
+| 7 · Het Hoogland | Het Oog van Donar | legendarisch | **68%** |
+| 8 · Over de Rijn | Wolvenmaan | episch | **55%** |
+| 8 · Over de Rijn | Boog van de Oude Taxus | episch | **51%** |
+| 8 · Over de Rijn | Broek van de Boswachter | episch | **55%** |
+| 8 · Over de Rijn | Wodans Oog | legendarisch | **65%** |
+| 9 · Colonia | Drieëntwintigste Steek | episch | **54%** |
+| 9 · Colonia | Ruiterstorm | episch | **56%** |
+| 9 · Colonia | Toga van een Dode Senator | episch | **51%** |
+| 9 · Colonia | Caesars Laatste Woord | legendarisch | **69%** |
+| 10 · Vetera | Bijl uit de Bundel | episch | **58%** |
+| 10 · Vetera | Scorpioensteek | episch | **50%** |
+| 10 · Vetera | Laarzen van de Ereronde | episch | **50%** |
+| 10 · Vetera | De Fluisteraar | legendarisch | **68%** |
+
 OK: de balans klopt binnen de grenzen.

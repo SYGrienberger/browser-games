@@ -63,6 +63,8 @@ registreer("uitrusting", (id = null) => {
   const herbouw = () => wisselLook(ik, lookSpeler(save, heelAan(save, pas ? { ...save.aan, [itemVan(pas).slot]: pas.uid } : save.aan)));
   const bord = titelbord("UITRUSTING", "");
   zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug"), bord, geld(save));
+  // staand is er in de balk geen plek voor: daar ga je via Kisten
+  if (!staand) ui.rechts.prepend(knop("Verzameling", () => ga("verzameling", G.id, "uitrusting"), { icoon: "ster", stapel: true, titel: "Alle epische en legendarische stukken", toets: "v" }));
   ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   // liggend: de gedragen vakken naast je strijder, over het beeld heen
   const pop = el("div", { className: "pop" });

@@ -6,6 +6,7 @@ import { vulMoves, gekozenMoves, setAanpassingen } from "./moves.js";
 import { bouwAanpassingen } from "./kenmerken.js";
 import { puntAanpassingen, vulLevel } from "./level.js";
 import { vulTocht } from "./tocht.js";
+import { setBonus } from "./sets.js";
 import { exemplaar, itemVan, isWapen, waarden, pantserVanItem, heeft, vulInventaris, verfVan } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
@@ -20,6 +21,7 @@ export function vulAan(save) {
   vulInventaris(save);        // inventaris en aan: zie spel/inventaris.js
   vulLevel(save);             // ervaring, punten en Soulpoints (spel/level.js); de oude skills vervallen
   vulMoves(save);             // geleerde en gekozen moves (spel/moves.js)
+  save.pech ??= {};           // kist → hoeveel je er opende sinds het laatste epische stuk (spel/buit.js)
   save.kisten ??= [];         // dichte kisten (data/kisten.js)
   save.raids ??= {};          // raid → hoe vaak je hem won (data/modi/raid.regels.js)
   save.prikbord ??= { dag: 0, gebied: null, tel: {}, vol: 0, week: 0 };   // de klussen van vandaag (spel/prikbord.js)
@@ -92,6 +94,8 @@ export function vechtwaarden(save, aan = save.aan) {
     // van een wapen: de betovering werkt alleen met dat wapen (haak in mods.js)
     mods.push(...(isWapen(it) ? w.mods.map((m) => ({ ...m, van: slot })) : w.mods));
   }
+  const set = setBonus(aan);            // wat de sets die je draagt erbij geven (spel/sets.js)
+  lijst.push(...set.aanpassingen); mods.push(...set.mods);
   const aanp = bouwAanpassingen(s, lijst, c);
   s.beh = Math.max(1, s.beh);
   const wapen = itemVan(exemplaar(save, aan.wapen))?.look.id ?? "geen";

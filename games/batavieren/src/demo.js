@@ -6,6 +6,7 @@
 // &missie=id (een missie uit data/missies.js), &overleven[=golf] (spelmodus overleven),
 // &afstand=<item-id> (dat afstandswapen aan, bv. woud-afstand-a),
 // &paneel=prikbord (met kamp: dat paneel open; &volledig: twee klussen af),
+// &set=id (alle acht stukken van die set aan, bv. zegetocht), &verzameling[=gebied] (het scherm Verzameling, met een deel gevonden),
 // &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
 // &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
 // &ver=gebied:n (gebied 4 en verder: n gevechten gewonnen, met de spullen van daar; samen met &kamp, &gebied, &winkel, &tegen of &missie),
@@ -16,6 +17,7 @@ import { XP_VOOR } from "./spel/level.js";
 import { MOVESETS, leer } from "./spel/moves.js";
 import { MAX_TAS, geef } from "./spel/inventaris.js";
 import { toeval } from "./spel/toeval.js";
+import { ITEMS } from "./data/items.js";
 import { MISSIES } from "./data/missies.js";
 import { RAIDS } from "./data/raids.js";
 import { proefspullen, hangErbij } from "./data/items/proef.js";
@@ -52,6 +54,8 @@ if (verste) {
   const nr = GEBIED[verste].nr, e = 10 * nr - 4; Object.assign(save, { ervaring: XP_VOOR[e], punten: { aanval: 12, verdediging: 12, pantserdracht: 12, kracht: Math.min(25, nr * 2), gezondheid: Math.min(25, nr * 2), behendigheid: nr * 2 } });
   for (const [slot, x] of [["pantser", "borst-b"], ["helm", "helm-b"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) save.aan[slot] = geef(save, `${verste}-${x}`).uid;
 }
+if (q.has("set")) for (const it of ITEMS.filter((i) => i.set === q.get("set"))) save.aan[it.slot] = geef(save, it.id, { zeldzaam: it.zeldzaam, mods: it.mods }).uid;
+if (q.has("verzameling")) save.gevonden = ITEMS.filter((it, i) => it.zeldzaam === "episch" && i % 3).map((it) => it.id);
 if (q.has("volledig")) { const L = klussen(save, Date.now()); save.prikbord = { dag: dagVan(Date.now()), gebied: verste || "noviomagus", tel: { [L[0].id]: L[0].doel, [L[1].id]: L[1].doel }, vol: 3, week: 0 }; }
 if (q.has("lang")) save.ch.lengte = 2;
 if (q.has("naam")) save.ch.naam = q.get("naam").slice(0, 16);
@@ -73,7 +77,7 @@ if (q.has("veel")) {
 const id = (v) => (v === "vrij" ? "vrij" : v === "overleven" ? { modus: "overleven" } : v.startsWith("raid:") && RAIDS[v.slice(5)] ? { modus: "raid", id: v.slice(5) } : MISSIES[v] ? { modus: "missie", id: v } : +v || 0);
 const daar = (gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", nr: 3 }); return [gebied, n]; };
 const vecht = (gebied, n) => ga("gevecht", ...daar(gebied, n));
-const gebied = [verste, q.get("kamp"), q.get("kisten"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : q.has("castellum") ? "castellum" : "noviomagus");
+const gebied = [verste, q.get("kamp"), q.get("kisten"), q.get("verzameling"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : q.has("castellum") ? "castellum" : "noviomagus");
 Object.assign(save.tocht, { gebied, wond: +q.get("wond") || 0, drank: 2, nr: 3, bed: q.has("bed") ? { [gebied]: true } : {} });
 if (q.has("gevallen")) zetBericht(OPGEGEVEN, { soul: 1 });
 if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
@@ -93,6 +97,7 @@ else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run =
 else if (q.has("bos")) ga("gevecht", "woud", 0);
 else if (q.has("woud") && !q.has("kamp")) vecht("woud", woud);
 else if (q.has("kisten")) { save.kisten = ["woudkist", "woudkist", "legioenskist"]; ga("kisten", q.get("kisten") || null); }
+else if (q.has("verzameling")) ga("verzameling", q.get("verzameling") || null);
 else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
 else if (q.has("kamp")) ga("kamp", null, q.get("paneel"));
 else if (q.has("vrij")) vecht(q.get("vrij") || "noviomagus", "vrij");

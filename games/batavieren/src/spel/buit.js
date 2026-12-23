@@ -27,14 +27,23 @@ export function lootMods(slot, n, rnd) {
 // Waar een kist uit put. Unieke items horen er niet in: daarvan is er één in de wereld (worker: claim).
 export const inKist = (K) => ITEMS.filter((it) => !isLeeg(it.id) && !it.uniek && it.prijs > 0 && K.uit(it));
 
-// Wat er in een kist zit: { basis, zeldzaam, mods }.
-export function loot(kist, rnd) {
+// De epische stukken die in een kist kunnen zitten: die van zijn gebied.
+export const epischIn = (K) => ITEMS.filter((it) => it.zeldzaam === "episch" && it.vondst === K.streek);
+
+// Wat er in een kist zit: { basis, zeldzaam, mods }. heb(basis): heb je dat al? Dan geen tweede, zolang er nog iets
+// nieuws is. pech: hoeveel van deze kisten je al opende zonder iets episch; na K.zeker keer is het raak.
+export function loot(kist, rnd, heb = () => false, pech = 0) {
   const K = KISTEN[kist];
-  for (const V of K.vast ?? []) if (rnd() < V.kans) {
+  for (const V of K.vast ?? []) if (rnd() < V.kans && !heb(V.basis)) {
     const z = ITEM[V.basis].zeldzaam;
-    return { basis: V.basis, zeldzaam: z, mods: structuredClone(V.mods) ?? lootMods(ITEM[V.basis].slot, ZELDZAAM[z].mods, rnd) };
+    return { basis: V.basis, zeldzaam: z, mods: structuredClone(V.mods ?? ITEM[V.basis].mods) ?? lootMods(ITEM[V.basis].slot, ZELDZAAM[z].mods, rnd) };
   }
-  const zeldzaam = kies(Object.keys(K.kans), (z) => K.kans[z], rnd), it = kies(inKist(K), () => 1, rnd);
+  const zeldzaam = pech >= K.zeker - 1 ? "episch" : kies(Object.keys(K.kans), (z) => K.kans[z], rnd);
+  if (zeldzaam === "episch") {
+    const alle = epischIn(K), nieuw = alle.filter((it) => !heb(it.id)), it = kies(nieuw.length ? nieuw : alle, () => 1, rnd);
+    return { basis: it.id, zeldzaam, mods: structuredClone(it.mods) };
+  }
+  const it = kies(inKist(K), () => 1, rnd);
   return { basis: it.id, zeldzaam, mods: lootMods(it.slot, ZELDZAAM[zeldzaam].mods, rnd) };
 }
 
@@ -53,6 +62,8 @@ export const verdienKist = (save, id) => (KISTEN[id] ? { id, vol: !geefKist(save
 // De kist gaat open: hij verdwijnt en het ding zit in je tas. Geeft het exemplaar.
 export function openKist(save, id, rnd) {
   save.kisten.splice(save.kisten.indexOf(id), 1);
-  const { basis, zeldzaam, mods } = loot(id, rnd);
+  save.pech ??= {};
+  const { basis, zeldzaam, mods } = loot(id, rnd, (b) => save.inventaris.some((x) => x.basis === b), save.pech[id] ?? 0);
+  save.pech[id] = zeldzaam === "episch" ? 0 : (save.pech[id] ?? 0) + 1;
   return geef(save, basis, { zeldzaam, ...(mods.length ? { mods } : {}) });
 }
