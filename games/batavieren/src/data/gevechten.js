@@ -26,6 +26,7 @@ import { maakStrijder, tegenStrijder, BAAN } from "../spel/regels.js";
 import { vechtwaarden, heelAan } from "../spel/winkel.js";
 import { blijvend, hpVan, sterf } from "../spel/tocht.js";
 import { plaatsBij } from "./plaatsen.js";
+import { terreinBij } from "./terrein.js";
 
 export const REGELS = { woud, noviomagus, castellum, venen, dorp, kust, hoogland, rijn, colonia, vetera };
 
@@ -95,7 +96,8 @@ export function bouwOpzet(save, gebiedId, n, seed) {
     strijders.push(tegenStrijder(V, { id, x: Math.min(vak.b + i, baan - grootte - (grootte > 1 ? 1 : 0)) }));
   });
   if (nB) for (const x of strijders) if (x.team === "a") x.ploeg = true;      // samen vechten (SAMEN in spel/strijd.js)
-  return { opzet: { baan, strijders, ...(seed != null ? { seed } : {}) }, bron, T, ploeg, aan };
+  const terrein = terreinBij(gebiedId, n);
+  return { opzet: { baan, strijders, ...(terrein ? { terrein } : {}), ...(seed != null ? { seed } : {}) }, bron, T, ploeg, aan };
 }
 
 export function deelVan(g, team) {
@@ -106,5 +108,5 @@ export function deelVan(g, team) {
 // deel (0..1) = hoeveel van het leven van de vijanden eraf is.
 export function uitkomstVan(g, id = "a") {
   const ik = g.s[id];   // g.klaar: het team dat won (of nog niets); id: wie jij bent (in een tweegevecht ook "b")
-  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, hp: ik.hp, maxHp: ik.maxHp, ...(ik.drank != null ? { drank: ik.drank } : {}), deel: deelVan(g, ik.team) };
+  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, ronde: g.ronde, hp: ik.hp, maxHp: ik.maxHp, ...(ik.drank != null ? { drank: ik.drank } : {}), deel: deelVan(g, ik.team) };
 }

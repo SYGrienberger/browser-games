@@ -3,6 +3,7 @@ import { MOVESETS, leer, MAX_GEKOZEN, gekozenMoves } from "../../src/spel/moves.
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
 import { faal, train, winkans, opWeg } from "./hulp.js";
 import { naGevecht } from "../../src/spel/tocht.js";
+import { telKlussen } from "../../src/spel/prikbord.js";
 import { vulAan, vechtwaarden, ITEM } from "../../src/spel/winkel.js";
 import fs from "node:fs";
 import { Nee, handel } from "../../src/spel/handelingen.js";
@@ -58,7 +59,7 @@ import { xpUit } from "../../src/data/ervaring.js";
     while (!g.klaar && g.log.length < 1500) { const x = g.s[g.beurt]; doe(g, x.besturing === "speler" ? kiesActie({ ...g, rndAi: r }, x.id) : kiesActie(g, x.id)); }
     gebruikt += g.log.filter((a) => a.wie === "a" && VAARDIGHEDEN[a.type]?.set).length;
     const eigen = mg(data, bk);
-    const uit = uitkomstVan(g); geefXp(eigen, xpUit(eigen, "noviomagus", 1, uit)); naGevecht(eigen, "noviomagus", 1, uit); soortVan("noviomagus", 1).verwerk(eigen, uit);
+    const uit = uitkomstVan(g); geefXp(eigen, xpUit(eigen, "noviomagus", 1, uit)); telKlussen(eigen, "noviomagus", 1, uit, Date.now()); naGevecht(eigen, "noviomagus", 1, uit); soortVan("noviomagus", 1).verwerk(eigen, uit);
     const norm = (b) => JSON.stringify({ ...b, soul: null, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
     if (norm(beoordeel(lopend, bk, g.log).boek) === norm(gv(eigen))) gelijk++;
   }

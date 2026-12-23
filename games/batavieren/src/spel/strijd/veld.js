@@ -2,12 +2,13 @@
 import { BAAN } from "../regels.js";
 import { nieuwSeed, toeval, afgeleid } from "../toeval.js";
 import { SAMEN, clamp } from "./getallen.js";
+import { maakTerrein } from "./terrein.js";
 
 // ---- een gevecht beginnen
-// opzet: { strijders: [maakStrijder …], baan?, seed? }. De opzet wordt bewaard (g.opzet) om het
+// opzet: { strijders: [maakStrijder …], baan?, seed?, terrein? (een id: terrein.js) }. De opzet wordt bewaard (g.opzet) om het
 // gevecht later na te spelen; de strijders in het gevecht zijn kopieën.
-export function maakGevecht({ strijders, baan = BAAN, seed = nieuwSeed() }) {
-  const opzet = structuredClone({ strijders, baan, seed });
+export function maakGevecht({ strijders, baan = BAAN, seed = nieuwSeed(), terrein = null }) {
+  const opzet = structuredClone({ strijders, baan, seed, ...(terrein ? { terrein } : {}) });
   const lijst = structuredClone(strijders), s = {};
   for (const x of lijst) { if (s[x.id]) throw new Error(`dubbel id in gevecht: ${x.id}`); s[x.id] = x; }
   const volgorde = rits(lijst);
@@ -17,6 +18,7 @@ export function maakGevecht({ strijders, baan = BAAN, seed = nieuwSeed() }) {
     publiek: 0, beurt: volgorde[0], ronde: 1, klaar: null,
     rnd: toeval(seed),          // de worpen van het gevecht
     rndAi: afgeleid(seed, 1),   // de keuzes van computerstrijders (ai.js), apart van de worpen
+    ...(terrein ? maakTerrein(terrein, baan, seed) : {}),
   };
 }
 // Beurtvolgorde: de teams om en om (a1, b1, a2, b2 …); een groter team gaat aan het eind verder.
@@ -66,6 +68,6 @@ export const teken = (ik) => (ik.team === "a" ? 1 : -1);
 
 export function schuifPubliek(g, ik, n, ev, tekst) {
   const voor = g.publiek;
-  g.publiek = clamp(g.publiek + teken(ik) * n, -100, 100);
+  g.publiek = clamp(g.publiek + Math.round(teken(ik) * n * (g.terrein?.publiek ?? 1)), -100, 100);
   if (g.publiek !== voor) ev.push({ type: "publiek", publiek: g.publiek, delta: g.publiek - voor, tekst });
 }

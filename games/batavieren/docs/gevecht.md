@@ -8,6 +8,24 @@ De motor staat in `src/spel/strijd.js` (stukken in `strijd/`): puur, voorspelbaa
 - De teams wisselen om de beurt; binnen een team is steeds de volgende aan de beurt, wie knock-out is slaat over.
 - Een strijder is gewone data (JSON): `id`, `team`, vak `x`, `grootte` (een groot monster neemt meer vakken in) en `besturing` (`"speler"`, `"ai"` of `"afstand"`).
 
+## Het terrein
+
+Elk gebied na het Woud heeft één eigen regel, die voor iedereen in het gevecht hetzelfde werkt: `opzet.terrein` (een id). In het Woud leer je vechten, dus daar is er geen. Ook geen bij raids, overleven, hinderlagen, tweegevechten en waar het niet past (de tent van Calvus, de meeste missies binnen).
+
+| Gebied | Regel |
+| --- | --- |
+| Noviomagus | arena: het publiek schuift 1,5 keer zo ver |
+| Castellum | palissade: tegen de rand gaat er 6% van je leven af en loop je mank |
+| Venen | modder: drie vakken waar je niet kunt rennen en 10% makkelijker te raken bent |
+| Dorp | vuur: twee vakken; wie er aan de beurt komt, verliest 6% |
+| Kust | vloed: vanaf ronde 4 komt het water op, 7 vakken blijven droog; erin kost 6 uithouding per beurt |
+| Hoogland | rots: op het middelste vak 10% vaker raak en 15% harder |
+| Rijn | mist: twee van de vier ronden; een schot raakt 25% minder, zwaar 20%, normaal 10%, en je ziet geen plannen |
+| Colonia | gunst: elke 3 ronden brood in de ring: 10% leven en 20 uithouding |
+| Vetera | onweer: elke 2 ronden licht het vak van iemand op, een ronde later kost dat 10% en 10 uithouding |
+
+De getallen staan in `TERREIN` (`src/spel/strijd/terrein.js`), wat het per beurt en ronde doet in `terreinwerk.js`, waar het geldt en de uitleg in `src/data/terrein.js`, het beeld in `src/schermen/gevecht/terrein.js`. Het terrein slaat nooit iemand neer (er blijft 1 leven over), en zijn toeval komt uit `g.rndVeld`. De computer stapt uit het gevaar, wil de rots en het brood, trapt je de palen in en slaat in de mist snel.
+
 ## Acties
 
 | Actie | Wat |

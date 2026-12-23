@@ -6,6 +6,7 @@ import { kiesActie } from "../../src/spel/ai.js";
 import { geefXp } from "../../src/spel/level.js";
 import { xpUit } from "../../src/data/ervaring.js";
 import { naGevecht } from "../../src/spel/tocht.js";
+import { telKlussen } from "../../src/spel/prikbord.js";
 import { faal, opWeg } from "./hulp.js";
 
 // ---- de server als scheidsrechter (worker/scheidsrechter.js): dezelfde opzet en beloning als het spel
@@ -34,6 +35,7 @@ import { faal, opWeg } from "./hulp.js";
       const eigen = metGrootboek(data, boek);
       const uit = uitkomstVan(g);
       geefXp(eigen, xpUit(eigen, gebied, n, uit));
+      telKlussen(eigen, gebied, n, uit, Date.now());
       naGevecht(eigen, gebied, n, uit);
       soortVan(gebied, n).verwerk(eigen, uit);
       // de server speelt na

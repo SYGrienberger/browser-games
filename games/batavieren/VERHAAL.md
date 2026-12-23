@@ -97,7 +97,7 @@ Na het verhaal volgt [raid 4](#raid-4-magusanus): de Bataafse god Magusanus, all
 
 **Verhaal**
 
-- **Het einde ligt vast.** Je wordt hoe dan ook generaal van Rome. Je keuzes veranderen alleen hoe dat voelt: wie naast je staat, wie je vervloekt en hoe je volk je noemt.
+- **Het einde ligt vast.** Je wordt hoe dan ook generaal van Rome. Je keuzes veranderen hoe dat voelt: waar je het viert, wie naast je staat, wie je vervloekt en hoe je volk je noemt. Drie eindes, elk met een eigen scène (gebied 10).
 - **Geheugenverlies, zonder droomflitsen.** Je weet aan het begin niet wie je bent. Precies halverwege, in gebied 5, komt je geheugen terug doordat Brinno je naam roept.
 - **Je “echte naam” is “Zoon van Hartwig”.** De naam die de speler kiest, kan niet ingesproken worden. Je vader, Hartwig, was de smid van het dorp, geen bekende aanvoerder.
 - **Brinno is een oude strijdmakker, geen familie.** Hij stond in de opstand naast je. Vanaf de Venen (gebied 4) komt hij in elk gebied één keer subtiel terug, niet vaker. In gebied 1 tot en met 3 komt hij niet voor.
@@ -124,7 +124,7 @@ Keuzes veranderen het pad niet, wel wie je later tegenkomt en hoe mensen je noem
 ### De meter Germaan ↔ Romein
 
 - Elke keuze schuift de meter, van -100 (Germaan) tot +100 (Romein).
-- Hij bepaalt stemregels, prijzen per plek, welke wapens je vrijspeelt, je bijnaam en hoe het einde voelt.
+- Hij bepaalt stemregels, prijzen per plek, welke wapens je vrijspeelt, je bijnaam, wie je onderweg overvalt en welk van de drie eindes je krijgt.
 - In beeld is het een balk op je bord, met een wolfskop (Germaan) links en een adelaar (Romein) rechts.
 
 ### Keuzes die het spel apart onthoudt
@@ -473,10 +473,13 @@ Elk gebied heeft dezelfde opbouw: verhaal, vechters, keuzes, en wat er terugkomt
   - Brinno als je hem in de Venen liet gaan;
   - vecht niemand van hen mee, dan springen twee van je Bataafse ruiters bij. Calvus wil ook hen laten decimeren. Ze zijn zwakker dan je makkers, zodat je het gemis voelt.
 
-**Einde van het verhaal.** Je verslaat Calvus, en stadhouder Cerialis, die je in Colonia zag vechten, benoemt jou tot generaal. Je meter bepaalt hoe dat voelt, wie er naast je staat en hoe je volk je noemt:
+**Einde van het verhaal.** Je verslaat Calvus, en stadhouder Cerialis, die je in Colonia zag vechten, benoemt jou tot generaal. Je meter bepaalt waar je dat viert, wie er naast je staat en wat je meekrijgt (`src/data/verhaal/eindes.js`):
 
-- **Romeins:** het is een eer, met een triomftocht.
-- **Germaans:** Rome benoemt je omdat alleen jij de Bataven rustig kunt houden, net als Julius Civilis.
+| Meter | Einde | Waar | Legendarisch sieraad |
+|---|---|---|---|
+| Germaan 20 of meer | **Op het schild getild** | Het herbouwde dorp aan de rivier. Je slaat de optocht over; Cerialis komt het je thuis vertellen. Rome benoemt je omdat alleen jij de Bataven rustig kunt houden, net als Julius Civilis. | De Ring van Hartwig, die je vader voor je smeedde |
+| Er tussenin | **Generaal van de Bataven** | De ereplaats bij Vetera, met links de adelaars en rechts het witte paard | Ring en Banden, van allebei één |
+| Meer dan Romein 20 | **Held van Rome** | De optocht in Rome zelf. De rij die voor jouw volk is vrijgehouden, blijft leeg. | De Banden van de Keizer |
 
 Liet je Brinno gaan, dan staat ook hij bij je benoeming aan je zijde.
 

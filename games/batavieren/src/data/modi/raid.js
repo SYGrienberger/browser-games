@@ -32,7 +32,7 @@ export function raid(G, n) {
       }
       ctx.uitslag({
         titel: gewonnen ? "RAID GEWONNEN!" : "DE RAID IS MISLUKT",
-        sub: gewonnen ? `${R.R.naam} · +${r.goud} sestertii${r.eerste ? "" : " (al eerder gewonnen: de helft)"}${r.item ? ` · LEGENDARISCH: ${esc(itemVan(r.item).naam)}!` : ""}${erbijTekst(r)}` : "Samen kom je terug, sterker.",
+        sub: gewonnen ? `${R.R.naam} · +${r.goud} sestertii${r.eerste ? "" : " (al eerder gewonnen: de helft)"}${r.item ? ` · LEGENDARISCH: ${esc(itemVan(r.item).naam)}!` : ""}${erbijTekst(r)}${r.week ? " · Baas van de week: nog een kist!" : ""}` : "Samen kom je terug, sterker.",
         feest: gewonnen ? 120 : 0,
         knoppen: [...terug, r.item ? ["🎒 Bekijk je buit", () => ga("uitrusting", G.id)] : null, kistKnop(r, G.id)],
       });

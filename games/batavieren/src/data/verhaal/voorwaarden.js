@@ -3,6 +3,7 @@
 import { KEUZES } from "../keuzes.js";
 import { romein, dief, germaan } from "../makkers.js";
 import { meter } from "../../spel/keuzes.js";
+import { eindeVan } from "./eindes.js";
 
 // De meter over de keuzes tot en met gebied nr: zo verandert wie de baas is niet meer als je later anders kiest.
 const VOLGORDE = ["woud", "noviomagus", "castellum", "venen", "dorp", "kust", "hoogland", "rijn", "colonia", "vetera"];
@@ -11,6 +12,7 @@ const koos = (id, optie) => (save) => save.keuzes?.[id] === optie;
 
 export const VOORWAARDEN = {
   germaans: (save) => meter(save) < 0,
+  eindeGermaan: (save) => eindeVan(save) === "germaan", eindeRomein: (save) => eindeVan(save) === "romein", eindeMidden: (save) => eindeVan(save) === "midden",
   // wie er in je tent slaapt
   titus: (save) => romein(save) === "titus", felix: (save) => romein(save) === "felix",
   metGerulf: (save) => germaan(save) === "gerulf", metTammo: (save) => germaan(save) === "tammo", metEbbo: (save) => germaan(save) === "ebbo",

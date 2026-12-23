@@ -30,6 +30,7 @@ export function maakCamera(B) {
     cam.x += (Math.max(half, Math.min(B.BREED - half, (xa + xb) / 2)) - cam.x) * 0.08;
     const x_ = Math.max(half, Math.min(B.BREED - half, cam.x));
     B.wereld.style.transform = `translate(${Z / 2 - x_ * cam.s}px, ${GROND - GROND * cam.s}px) scale(${cam.s})`;
+    B.terrein?.frame();
     B.ploeg?.frame(cam.s, Z < 640 ? 60 : 104);
     B.kreten?.frame(x_ - half, x_ + half);
     // de pijl boven je doelwit (alleen als er iets te kiezen is)
@@ -39,7 +40,7 @@ export function maakCamera(B) {
     for (const [id, v] of Object.entries(voornemens)) {
       // alleen wat je moet zien aankomen: een zware klap, een trap of een vaardigheid
       const x = B.g.s[id], dreigt = ["zwaar", "schop", "schiet"].includes(x.plan?.toon) || !!VAARDIGHEDEN[x.plan?.toon];
-      const t = B.toonPlannen && x.hp > 0 && dreigt ? voornemenTekst(x.plan, "", x.plan.doel && x.plan.doel !== B.IK ? B.g.s[x.plan.doel]?.naam : null) : null;
+      const t = B.toonPlannen && x.hp > 0 && dreigt && !B.g.terrein?.mist ? voornemenTekst(x.plan, "", x.plan.doel && x.plan.doel !== B.IK ? B.g.s[x.plan.doel]?.naam : null) : null;
       v.zeg(t);
       if (t) v.op(B.F[id].x, B.ploeg ? B.ploeg.boven(id) - 24 - (id === B.doel ? 12 : 0) : GROND - (x.grootte > 1 ? 300 : 222), [x_ - half, x_ + half]);
     }

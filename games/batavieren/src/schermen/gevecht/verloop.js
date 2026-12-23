@@ -2,6 +2,12 @@
 import { esc } from "../../kern/dom.js";
 import { maakVerloop } from "../../ui/hud/verloop.js";
 
+const DOOR = { vuur: "het vuur", water: "het water", palissade: "de palen", bliksem: "de bliksem" };
+function terreinRegel(e, A) {
+  if (e.soort === "gunst") return `${A} pakt het brood: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ") || "al vol"}`;
+  return DOOR[e.soort] ? `${A} verliest <b>${[e.schade && `${e.schade} leven`, e.moe && `${e.moe} uithouding`].filter(Boolean).join(" en ")}</b> door ${DOOR[e.soort]}` : null;
+}
+
 export function volgVerloop(B) {
   const lijst = maakVerloop(B.stage);
   const naamVan = (id) => esc(B.g.s[id]?.naam ?? "?");   // namen van andere spelers: altijd escapen (opmaak)
@@ -34,6 +40,7 @@ export function volgVerloop(B) {
       case "mank": return `${A} is in het been geraakt: kan niet rennen`;
       case "vergiftigd": return e.soort === "brand" ? `${A} staat in brand` : `${A} is vergiftigd`;
       case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${e.soort === "brand" ? "het vuur" : "het gif"}`;
+      case "terrein": return terreinRegel(e, A);
       case "los": return `<b>${A} hakt ${C} los!</b>`;
       case "suf": return `${A} slaat een beurt over`;
       case "pantserweg": return `${A}: ${esc(e.naam)} is kapot`;

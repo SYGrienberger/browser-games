@@ -36,6 +36,8 @@
 | **Aanvalsanimatie** | Beweging in het bestand van zijn wapensoort (`spel/aanvallen/`), en in `PER_WAPEN` bij welk wapen en welke aanval (`spel/aanvallen.js`). Speren steken alleen, knotsen en bijlen slaan alleen. |
 | **Aanval van een raidbaas** | Zie [raidbazen.md](raidbazen.md). |
 
+**Een terrein** (een eigen regel voor een gebied): getallen in `TERREIN` (`src/spel/strijd/terrein.js`), wat het doet in `terreinwerk.js`, naam, uitleg en gebied in `src/data/terrein.js`, een icoon in `src/ui/pixel/terrein.js`, een vak in `TEKEN` (`src/schermen/gevecht/terrein.js`) en een regel in `scripts/check/terrein.js`. Meet daarna met `node scripts/afstellen.js <gebied>`.
+
 ## Progressie
 
 | Wat | Recept |
@@ -44,6 +46,8 @@
 | **Xp van een soort gevecht** | `xpUit` in `data/ervaring.js`. Een nieuw gebied: `nr` in zijn regels. |
 | **Move of moveset** | Vaardigheid met `set` en kenmerk `martiaal`, set in `MOVESETS` (`data/moves.js`). Geven: `leer(save, id)` in een beloning. Korte knopnaam: `kort`. |
 | **Kenmerk of voorwaarde** | Label in `KENMERKEN`; voorwaarde is een functie in `VOORWAARDEN`. |
+
+**Een klus op het prikbord**: een regel in `KLUSSEN` (`src/data/klussen.js`). `telt(uit, n, save)` kijkt alleen naar de uitkomst en de save van vóór het gevecht, want de server rekent hem ook uit (`telKlussen` in `src/spel/prikbord.js`).
 
 ## Wereld
 

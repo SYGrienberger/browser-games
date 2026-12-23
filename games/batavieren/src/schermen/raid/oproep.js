@@ -8,6 +8,7 @@ import { ITEM } from "../../data/items.js";
 import { ZELDZAAM } from "../../spel/inventaris.js";
 import { MODS } from "../../spel/mods.js";
 import { legendeVan, raidZeges, ZEKER } from "../../data/modi/raid.regels.js";
+import { weekbaas, weekbaasGehad } from "../../spel/prikbord.js";
 import { beloningVan } from "../../data/beloningen.js";
 import { knop, chip, chips, kaartje, kaartjes, uitlegregel, invoer, itemplaatje, detail, detailtekst, balk } from "../../ui/onderdelen.js";
 
@@ -34,7 +35,7 @@ export async function verzamel(id, fout) {
 // Vult het paneel van de ontmoeting; extra: wat eronder komt (de getallen van de baas).
 export function vulOproep(P, id, extra, bericht = null) {
   const R = RAIDS[id];
-  P.vul(bericht ? uitlegregel(bericht) : null, chips(chip(`${R.min} tot ${R.max} spelers`, "rood"), ...beloningVan(save, R.gebied, { modus: "raid", id }).map((b) => chip(b, "goud"))),
+  P.vul(bericht ? uitlegregel(bericht) : null, chips(chip(`${R.min} tot ${R.max} spelers`, "rood"), ...beloningVan(save, R.gebied, { modus: "raid", id }).map((b) => chip(b, "goud")), weekbaas(Date.now()) === id && !weekbaasGehad(save, Date.now()) ? chip("Baas van de week: twee kisten", "groen") : null),
     uitlegregel(R.tekst), kaartjes(kaartje({ naam: "Dit laat hij vallen", inhoud: legendeRij(id) })),
     uitlegregel("Je begint met al je leven, en verliezen kost je niets."), extra, kaartjes(meedoen(R.gebied)));
 }

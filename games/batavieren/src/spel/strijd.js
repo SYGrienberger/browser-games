@@ -20,6 +20,7 @@
 //   zwak (in de armen geraakt)   mank (in de benen geraakt)
 //   help { wie, doel, hp, van, naar } (een bondgenoot staat weer op)   dek { wie, doel }
 //   aanval met schot { over, vakken } is een schot met je afstandswapen (over: munitie die je nog hebt)
+//   terrein { soort, wie?, … } (wat het veld zelf doet: strijd/terreinwerk.js)
 //   opgevangen { wie, doel } (wie dekt, vangt de klap die voor doel was; daarna die klap)
 //
 // Samen (SAMEN): wie met bondgenoten vecht (strijder.ploeg, gezet in de opzet: spelers en hun helpers,
@@ -59,6 +60,7 @@ import { VAARDIGHEDEN } from "./vaardigheden.js";
 import { vaardigheid } from "./strijd/motor.js";
 import { ACTIES } from "./strijd/acties.js";
 import { gifWerkt } from "./strijd/gif.js";
+import { terreinBeurt, terreinNa, terreinRonde } from "./strijd/terreinwerk.js";
 export { FOCUS, OPEN, RITME, ADEM, SAMEN } from "./strijd/getallen.js";
 export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst } from "./strijd/veld.js";
 export { trefkans, schopkans, schietkans } from "./strijd/kansen.js";
@@ -89,13 +91,14 @@ export function doe(g, actie) {
     if (ik.sta > voor) ev.push({ type: "herstel", wie: ik.id, hp: 0, sta: ik.sta - voor, adem: true });
   }
   ik.verdedigt = false; ik.gestoord = false; delete ik.dekt;
-  if (gifWerkt(g, ik, ev)) { if (!g.klaar) volgende(g); return ev; }
+  if (gifWerkt(g, ik, ev)) { if (!g.klaar) volgende(g, ev); return ev; }
+  terreinBeurt(g, ik, ev);
   if (ik.verdoofd) {
     // verdoofd: deze beurt sla je over (wel wat op adem komen)
     ik.verdoofd = false; ik.sta = Math.min(ik.maxSta, ik.sta + 5);
     ev.push({ type: "suf", wie: ik.id });
     plan(g, ik);
-    volgende(g);
+    volgende(g, ev);
     return ev;
   }
   // elke beurt een beetje op adem komen; het publiek mee hebben geeft vleugels
@@ -113,12 +116,14 @@ export function doe(g, actie) {
   // zwak of mank van een eerdere klap: na deze beurt is het over (wat in deze beurt gebeurde, blijft)
   for (const k of ["zwak", "mank"]) if (ik[k] != null && ik[k] < g.log.length) delete ik[k];
   plan(g, ik);
-  if (!g.klaar) volgende(g);
+  if (!g.klaar) terreinNa(g, ev);
+  if (!g.klaar) volgende(g, ev);
   return ev;
 }
 
 // De volgende in de beurtvolgorde die nog overeind staat; na de laatste begint een nieuwe ronde.
-function volgende(g) {
+function volgende(g, ev) {
+  const ronde = g.ronde;
   let i = g.volgorde.indexOf(g.beurt);
   for (let n = 0; n < g.volgorde.length; n++) {
     if (++i >= g.volgorde.length) { i = 0; g.ronde++; }
@@ -130,6 +135,7 @@ function volgende(g) {
     if (x.ploeg) for (const y of strijders(g)) if (y.geraakt === x.id) delete y.geraakt;
     // afkoelen: als je aan de beurt komt een tel minder (zodat de knoppen meteen kloppen)
     for (const v of Object.keys(x.afkoel ?? {})) if (--x.afkoel[v] <= 0) delete x.afkoel[v];
+    if (g.ronde !== ronde) terreinRonde(g, ev);
     return;
   }
 }
