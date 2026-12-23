@@ -1,6 +1,6 @@
 // Strijders die al ver in het verhaal zijn (gebied 4 en verder), en hoe vaak de computer met hen wint.
-//   aangekomen(nr)  net binnen in gebied nr: level 10 × nr − 7, met het beste spul van het vorige gebied
-//   halverwege(nr)  level 10 × nr − 4, met spul van gebied nr zelf
+//   aangekomen(nr)  net binnen in gebied nr: level 10 × nr − 7, met winkelspul van het vorige gebied, drie stappen verbeterd
+//   halverwege(nr)  level 10 × nr − 4, met winkelspul van gebied nr zelf, ook +3
 //   kansVan(save, gebied, n, N)  het percentage gewonnen, met makkers en al (data/gevechten.js: bouwOpzet)
 import { vulAan } from "../../../src/spel/winkel.js";
 import { geef } from "../../../src/spel/inventaris.js";
@@ -18,7 +18,7 @@ export function strijderVer(nr, level, trap) {
   let over = level - 1 - 3 * e; for (let i = 0; over > 0; i++) { const k = ["kracht", "hp", "beh"][i % 3]; if (punten[k] < 25) { punten[k]++; over--; } }
   train(s, punten);
   const g = Object.values(REGELS).find((G) => G.nr === trap).id;
-  for (const [slot, id] of [["pantser", "borst-b"], ["helm", "helm-b"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) s.aan[slot] = geef(s, `${g}-${id}`).uid;
+  for (const [slot, id] of [["pantser", "borst-a"], ["helm", "helm-a"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) s.aan[slot] = geef(s, `${g}-${id}`, { niveau: 3 }).uid;
   Object.assign(s.tocht, { gebied: Object.values(REGELS).find((G) => G.nr === nr).id, plek: "kamp", wond: 0 });
   return s;
 }

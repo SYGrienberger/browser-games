@@ -33,19 +33,27 @@ Bekijken: `?demo&ver=rijn:4&kamp&set=runenzang` (elk gebied vanaf Castellum) en 
 
 ## Items
 
-`data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`. De items staan per soort in `data/items/`.
+`data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop, of bij `buit` te vinden), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`. De items staan per soort in `data/items/`.
 
 - **Uiterlijk en waarden zijn los.** `look: { id, stof }` kiest een model en een stof (`data/stoffen.js`); `wapen` of `pantser` op het item zijn de waarden. Weggelaten: die van het model (`WAPENS`, `PANTSER`). Lees ze altijd met `wapenVanItem(it)` / `pantserVanItem(it)` of `waarden(x)`, nooit rechtstreeks op de look.
-- **Een heel gebied tegelijk**: `reeks()` (`data/items/reeks.js`) maakt 27 items met waarden uit het balansmodel.
+- **Een heel gebied tegelijk**: `reeks()` (`data/items/reeks.js`) maakt 27 items met waarden uit het balansmodel. Alleen de negen gewone (A) zijn te koop.
 - **Afstandswapens** (`data/items/afstand.js`): drie per gebied, uit één tabel. De waarden komen van het model (`AFSTANDSWAPENS`) maal dezelfde groei per gebied als gewone wapens, prijs en eis uit `gebied/trappen.js`; alleen de schade groeit, nooit de munitie.
 
-| Zeldzaamheid | Volgt uit de prijs |
-|---|---|
-| gewoon | tot 60 |
-| goed | tot 150 |
-| zeldzaam | daarboven |
+### Winkel of kist
 
-Daarboven staan `episch` en `legendarisch`: dat zijn alleen stukken met een eigen naam. Een item kan `zeldzaam` zelf zetten; een exemplaar kan het overschrijven. `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
+- **De winkels verkopen de basis**: vanaf gebied 3 van elke soort wapen en pantser één gewone, zonder extra's behalve leven, plus drie afstandswapens en vijf kledingstukken. In het Woud en Noviomagus zijn het er een paar meer (twee speren, twee zwaarden).
+- **De kisten hebben de rest**: de zware (B) en lichte (C) varianten, en wat bijzonders. Die hebben `buit: true`; `waar` zegt dan in de kisten van welk gebied ze zitten. Wat een speler al had, houdt hij.
+
+Alles uit de winkel is `gewoon`. Uit een kist krijgt een exemplaar zijn eigen zeldzaamheid (`goed`, `zeldzaam`), met betoveringen. `episch` en `legendarisch` zijn alleen stukken met een eigen naam.
+
+### Verbeteren (+1 tot +5)
+
+De smid verbetert wapens, schilden en pantser, de kleermaakster kleren en sieraden: de afdeling Verbeteren (`schermen/winkel/smeden.js`), handeling `verbeter` (`spel/smeden.js`), getallen in `spel/niveau.js`.
+
+- Het lukt altijd. De stappen kosten 30, 50, 80, 120 en 170% van de prijs van het ding: samen vier en een half keer de prijs.
+- Een basiswapen op +5 is ongeveer zo goed als een los episch wapen. Epische stukken en legendes kunnen ook beter, maar zijn duurder. Een hele set wint daarna nog van basisspul op +5.
+- Bij verkoop krijg je er weinig van terug: je geld zit erin.
+- Het balansmodel speelt dit na in hoofdstuk 9 ([balans/README.md](balans/README.md)).  `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
 
 ### De trap: waar spullen van gemaakt zijn
 

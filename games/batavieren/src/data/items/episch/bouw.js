@@ -17,9 +17,9 @@ import { schildVan, tierMaal } from "../../../spel/balans.js";
 const r = Math.round;
 // hoe sterk een mod is in gebied T
 const KRACHT = {
-  scherp: (T) => 1 + r(T / 6), taai: (T) => 1 + r(T * 0.5), adem: (T) => 3 + r(T / 2), gehard: () => 1, ontzag: (T) => 1 + r(T / 5), woest: (T) => 1 + (T > 6), vlug: () => 1,
+  scherp: () => 1, taai: (T) => 1 + r(T * 0.35), adem: (T) => 3 + r(T / 2), gehard: () => 1, ontzag: () => 1, woest: (T) => 1 + (T > 6), vlug: () => 1,
   koker: () => 2, zuiver: () => 4, gif: (T) => 1 + r(T / 3), bloed: (T) => 1 + r(T * 0.8), brandwond: (T) => 2 + T, beul: () => 15, eersteslag: () => 40, wrok: () => 6, ritme: () => 10, triomf: () => 2,
-  scherprechter: () => 20, bliksem: () => 40, onderstroom: () => 2, levensdief: () => 5, levensbron: (T) => 1 + r(T / 3), applaus: (T) => 2 + T, tweedeadem: () => 40, steenhuid: (T) => 1 + r(T / 8), kaatser: (T) => 1 + T,
+  scherprechter: () => 15, bliksem: () => 40, onderstroom: () => 2, levensdief: () => 4, levensbron: (T) => 1 + r(T / 3), applaus: (T) => 2 + T, tweedeadem: () => 30, steenhuid: () => 1, kaatser: (T) => 1 + T,
 };
 const mods = (tekst, T) => tekst.split(" ").filter(Boolean).map((m) => { const [id, k] = m.split("="), kracht = k ? +k : KRACHT[id]?.(T); return { id, ...(kracht ? { kracht } : {}) }; });
 

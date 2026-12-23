@@ -13,6 +13,7 @@ export function geld(save) {
     const d = s.goud - nu; nu = s.goud; n.textContent = nu;
     e.classList.remove("op", "af"); void e.offsetWidth; e.classList.add(d > 0 ? "op" : "af");
     const z = el("i", { className: "delta", textContent: `${d > 0 ? "+" : "−"}${Math.abs(d)}` });
+    e.querySelector(".delta")?.remove();             // twee keer snel na elkaar: alleen de laatste
     e.append(z); setTimeout(() => z.remove(), 1200);
   });
   bijVertrek(stop);

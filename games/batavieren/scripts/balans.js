@@ -10,9 +10,9 @@
 // Stopt met code 1 als iets buiten de grenzen valt. Uitkomsten zijn vast (vaste seeds).
 //
 // De hoofdstukken staan in scripts/balans/: uitrusting (1, 2), gedrag (3, 4, 5), items (6),
-// afstand (7), sets (8) en spullen.
+// afstand (7), sets (8), verbeteren (9) en spullen.
 //
-//   node scripts/balans.js --sets      alleen hoofdstuk 8, snel, schrijft niets
+//   node scripts/balans.js --sets      alleen hoofdstuk 8 en 9, schrijft niets
 import fs from "node:fs";
 import { SNEL, TIER, p, neemTekst, aantalFouten } from "./balans/schrijf.js";
 import { spullen } from "./balans/spullen.js";
@@ -21,13 +21,14 @@ import { gedrag } from "./balans/gedrag.js";
 import { items } from "./balans/items.js";
 import { afstand } from "./balans/afstand.js";
 import { sets } from "./balans/sets.js";
+import { smeden } from "./balans/smeden.js";
 import { vingerafdruk, zetStempel } from "./balans/stempel.js";
 
 if (process.argv.includes("--spullen")) { spullen(); process.exit(0); }
 
-if (process.argv.includes("--sets")) { await sets(); process.exit(aantalFouten() ? 1 : 0); }
+if (process.argv.includes("--sets")) { await sets(); await smeden(); process.exit(aantalFouten() ? 1 : 0); }
 
-klappen(); iedereen(); gedrag(); await items(); await afstand(); await sets();
+klappen(); iedereen(); gedrag(); await items(); await afstand(); await sets(); await smeden();
 const fouten = aantalFouten();
 p(fouten ? `✗ ${fouten} controle(s) mislukt` : "OK: de balans klopt binnen de grenzen.");
 

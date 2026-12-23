@@ -6,7 +6,7 @@
 //               ("leer"), een volgend krijgt een volgnummer ("leer~3"): basisVan(uid) werkt altijd.
 //     basis     het item-id uit de catalogus
 //     verf      eigen kleuren (alleen wat je kunt verven), zie STANDAARD_VERF
-//     niveau    0..MAX_NIVEAU: opgewaardeerd bij de smid (later), maakt het sterker (zie waarden)
+//     niveau    0..MAX_NIVEAU: verbeterd bij de smid of kleermaakster (niveau.js, smeden.js)
 //     zeldzaam  zie ZELDZAAM; episch en legendarisch zijn vaste stukken met een eigen naam (data/items/episch/)
 //     mods      [{ id, ... }] eigenschappen uit spel/mods.js (betoverd, elementen …)
 //
@@ -17,6 +17,7 @@
 import { ITEMS, ITEM } from "../data/items.js";
 import { WAPENS, PANTSER, schietWaarden } from "./regels.js";
 import { MODS } from "./mods.js";
+import { MAX_NIVEAU, maakSterker } from "./niveau.js";
 
 // Hoe bijzonder een exemplaar is: de kleur van de naam, hoeveel mods erop passen (spel/buit.js loot ze) en
 // hoeveel keer zoveel het bij verkoop waard is.
@@ -28,7 +29,7 @@ export const ZELDZAAM = {
   legendarisch: { naam: "Legendarisch", kleur: "#e0a33a", mods: 3, waard: 3 },
   uniek: { naam: "Uniek", kleur: "#e8604f", mods: 3, waard: 3 },
 };
-export const MAX_NIVEAU = 5;
+export { MAX_NIVEAU };
 export const MAX_TAS = 400;            // zoveel spullen passen er in je tas (de save blijft klein)
 
 // Per slot het "niks": geen exemplaar, altijd beschikbaar.
@@ -128,10 +129,7 @@ export function waarden(x) {
   const P = pantserVanItem(it);
   if (P) w.pantser = { ...P, weer: { ...P.weer }, dekt: { ...P.dekt } };
   const n = Math.min(MAX_NIVEAU, x.niveau ?? 0);
-  if (n) {
-    if (w.wapen) w.wapen.schade = w.wapen.schade.map((v) => Math.round(v * (1 + 0.08 * n)));
-    if (w.pantser) { for (const k in w.pantser.weer) w.pantser.weer[k] = Math.round(w.pantser.weer[k] * (1 + 0.08 * n) * 100) / 100; if (w.pantser.houdt) w.pantser.houdt = Math.round(w.pantser.houdt * (1 + 0.08 * n)); }
-  }
+  if (n && !isLeeg(it.id)) maakSterker(w, n);
   for (const m of w.mods) MODS[m.id]?.pas?.(w, m);
   return w;
 }

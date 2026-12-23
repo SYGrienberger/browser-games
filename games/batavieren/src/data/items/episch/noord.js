@@ -4,7 +4,7 @@ import { vondst, stat, doet } from "./bouw.js";
 export const NOORD = [
   vondst("venen", 4, {
     set: { id: "veenlijk", naam: "Wat het Veen Bewaart", stof: "veenlijk", verf: ["#3f5a2a", "#b8ff5a", "ring"], tekst: "Het veen geeft niets terug. Behalve dit. Er zat soms nog iemand in.", bonus: {
-      2: { aanpassingen: [stat("sta", 8)] }, 4: { aanpassingen: [doet("lopen", { kost: 0.6 }), doet("aanval", { kost: 0.92 })] }, 6: { mods: "gif" }, 8: { mods: "levensbron" } } },
+      2: { aanpassingen: [stat("sta", 5)] }, 4: { aanpassingen: [doet("lopen", { kost: 0.6 }), doet("aanval", { kost: 0.97 })] }, 6: { mods: "gif" }, 8: { mods: "levensbron=1" } } },
     stukken: {
       wapen: ["speer-C", "Prikkeldoorn", "Er drupt iets af. Niet aan ruiken.", "scherp gif"],
       schild: ["schild-C", "Deksel van de Poel", "Hij lag op iets. Dat iets is nu weg.", "taai adem"],
@@ -20,7 +20,7 @@ export const NOORD = [
       ["fluisterriet", "afstand", "werpspies", "Fluisterriet", "Je hoort alleen een zucht. Daarna hoor je iemand anders.", "koker zuiver"],
       ["kikkerleer", "schoenen", "", "Kikkerleren Laarzen", "Zeventig kikkers. Ze springen nog een beetje mee.", "vlug adem"],
     ],
-    legende: ["hartvanhetveen", "sieraad", "", "Het Hart van het Veen", "Een brok barnsteen met een druppel bloed erin. De druppel beweegt.", "levensbron=3 taai=12 adem", { id: "torques", stof: "goud" }],
+    legende: ["hartvanhetveen", "sieraad", "", "Het Hart van het Veen", "Een brok barnsteen met een druppel bloed erin. De druppel beweegt.", "levensbron=2 taai=12 adem", { id: "torques", stof: "goud" }],
   }),
   vondst("dorp", 5, {
     set: { id: "aambeeld", naam: "As en Aambeeld", stof: "as", verf: ["#3a2e2a", "#ff6a2a", "kruis"], tekst: "Gesmeed in de nacht van de brand, met het vuur dat er toch al was.", bonus: {
@@ -36,11 +36,11 @@ export const NOORD = [
       sieraad: ["", "Ringen van Buren", "Elke familie gaf er een. Samen zijn ze zwaarder dan je denkt.", "taai ontzag", { id: "armbanden" }],
     },
     los: [
-      ["ovenstaaf", "wapen", "speer-B", "Ovenstaaf", "Om het vuur op te poken. Het vuur in anderen ook.", "scherp vurig"],
+      ["ovenstaaf", "wapen", "speer-A", "Ovenstaaf", "Om het vuur op te poken. Het vuur in anderen ook.", "vlug vurig", { id: "ever" }],
       ["fakkelregen", "afstand", "brandpot", "Fakkelregen", "Zes potten pek. Niet schudden.", "koker brandwond"],
       ["bakkersschort", "boven", "", "Schort van de Bakker", "Vol bloem en schroeiplekken. Het ruikt naar brood, en dat maakt mensen rustig. Even.", "adem=6 taai"],
     ],
-    legende: ["hartwigsbelofte", "wapen", "zwaard-B", "Hartwigs Belofte", "Half af toen de brand kwam. Iemand heeft hem afgemaakt. In het heft staat jouw duimafdruk, van toen je vier was.", "brandwond=5 scherp", { stof: "brand" }],
+    legende: ["hartwigsbelofte", "wapen", "zwaard-A", "Hartwigs Belofte", "Half af toen de brand kwam. Iemand heeft hem afgemaakt. In het heft staat jouw duimafdruk, van toen je vier was.", "brandwond=3 scherp", { id: "spatha", stof: "brand" }],
   }),
   vondst("kust", 6, {
     set: { id: "zeewolf", naam: "De Zeewolven", stof: "zeewolf", verf: ["#245868", "#e8f4ff", "half"], tekst: "Zeven schepen, geen haven. Ze betaalden overal met iets van een ander.", bonus: {

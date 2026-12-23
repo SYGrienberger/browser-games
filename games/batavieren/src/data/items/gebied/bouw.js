@@ -1,4 +1,4 @@
-// Alles wat er in één gebied te koop is, vanaf gebied 4: de reeks van de smid (27 stuks) en vijf dingen van de
+// Alles wat er in één gebied is, vanaf gebied 4: de reeks van de smid (27 stuks, waarvan 9 te koop en de rest in kisten) en vijf dingen van de
 // kleermaakster. Een gebied is dan alleen nog tekst en een paar uitzonderingen (data/items/gebied/<id>.js):
 //   spullen("venen", 4, { smid: { speer: [A, B, C], … }, anders: { "zwaard-C": { look } }, kleren: [boven, onder, schoenen, mantel, sieraad] })
 //   kleren: [id, naam, look, tekst, { bonus?, aanpassingen?, slot? }]
@@ -14,9 +14,9 @@ const KLEREN = {
 };
 // wat een stuk van de smid er nog bij geeft (in gebied T): dezelfde stukken als het ijzer van Castellum, en het groeit mee
 const hp = (n, rest = {}) => (T) => ({ hp: n + 3 * (T - 3), ...rest });
-const SMID = { "zwaard-A": () => ({ beh: 1 }), "helm-A": hp(9), "helm-B": hp(11, { charisma: 1 }), "helm-C": hp(9), "borst-A": hp(9), "borst-B": hp(11), "borst-C": hp(9, { sta: 4 }), "schild-A": hp(15), "schild-B": hp(12), "schild-C": hp(9, { beh: 1 }) };
+const SMID = { "helm-A": hp(9), "helm-B": hp(11, { charisma: 1 }), "helm-C": hp(9), "borst-A": hp(9), "borst-B": hp(11), "borst-C": hp(9, { sta: 4 }), "schild-A": hp(15), "schild-B": hp(12), "schild-C": hp(9, { beh: 1 }) };
 // het model rekent zwaarden en kleine bijlen te licht voor het echte gevecht: die slaan zoveel harder
-export const SLAG = { "zwaard-A": 1.07, "zwaard-B": 1.19, "zwaard-C": 1.09, "knots-B": 0.97, "bijl-A": 1.07, "bijl-C": 1.17 };
+export const SLAG = { "zwaard-A": 1.16, "zwaard-B": 1.19, "zwaard-C": 1.09, "knots-B": 0.97, "bijl-A": 1.07, "bijl-C": 1.17 };
 export const bonusVan = (soort, T) => SMID[soort]?.(T) ?? {};
 const rond = (x) => Math.round(x / 5) * 5;
 const tel = (a, b = {}) => { const uit = { ...a }; for (const [k, v] of Object.entries(b)) uit[k] = (uit[k] ?? 0) + v; return uit; };

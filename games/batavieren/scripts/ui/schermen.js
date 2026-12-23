@@ -27,6 +27,8 @@ export const SCHERMEN = {
   tas: [`${KAMP}&romein&kist${LANG}`, "i"],
   "tas-gekozen": [`${KAMP}&romein&kist`, "i", "ArrowRight"],
   kisten: [`${KAMP}&kisten`],
+  "winkel-beter": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "Enter"],
+  "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],
   verzameling: [`${KAMP}&verzameling`],
   "verzameling-stuk": [`${KAMP}&verzameling`, "klik:.tas .cel:nth-child(2)"],
   "verzameling-geheim": [`?demo&ver=dorp:4&kamp&verzameling=dorp`, "klik:.tas .cel:last-child"],
