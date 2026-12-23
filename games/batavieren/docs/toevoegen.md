@@ -47,6 +47,7 @@
 | **Stat** | Regel in `STATS` (`spel/level.js`: naam, icoon, groep, tekst, `per(n)`, `mijlpalen`). |
 | **Xp van een soort gevecht** | `xpUit` in `data/ervaring.js`. Een nieuw gebied: `nr` in zijn regels. |
 | ⚖ **Move** | 1. Regel in `spel/vaardigheden/` (`openhand`, `wapenkunst`, `listen` of `spreuken`): `set`, `eis` (uit `VOORWAARDEN`), `anim: "move"`, `doe(m)`, `ai`; korte knopnaam: `kort`. 2. Zijn id in `MOVESETS` en een plek in `BRONNEN` (`data/moves.js`). 3. Eigen icoon in `ui/pixel/moves.js`. 4. Eigen beeld in `schermen/gevecht/animaties/move/` (de vier momenten staan boven `move.js`; tekenen op het `effectdoek`). `node scripts/check.js moves` zegt wat er mist, `npm run balans -- --moves --snel` of hij te sterk is. |
+| ⚖ **Spreuk** | 1. Regel in de school van het gebied (`spel/vaardigheden/spreuken/`; de velden staan boven `bouw.js`), ook waar je hem leert (`leer`) en het beeld ("vorm kleuren gebaar": `animaties/move/recepten.js`). 2. Icoon met zijn id in `ui/pixel/spreuken/`. 3. `node scripts/balans/stel.js <id>` meet hoe hard hij moet zijn. 4. `node scripts/check.js spreuken` (is hij echt anders?) en `npm run balans`. Iets wat nog geen spreuk doet: een effect of voorwaarde in `effecten.js`; een nieuwe vorm in `animaties/move/vormen/`. |
 | **Moveset** | Regel in `MOVESETS`; het scherm Moves toont hem vanzelf. |
 | **Kenmerk of voorwaarde** | Label in `KENMERKEN`; voorwaarde is een functie in `VOORWAARDEN`. |
 

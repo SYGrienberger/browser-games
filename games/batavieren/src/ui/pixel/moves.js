@@ -1,5 +1,10 @@
 // De iconen van de moves (data/moves.js): elke move heeft er een voor zichzelf. Letters en vorm: ui/pixel.js.
+import { EEN } from "./spreuken/een.js";
+import { TWEE } from "./spreuken/twee.js";
+import { DRIE } from "./spreuken/drie.js";
+
 export const MOVE_ICON = {
+  ...EEN, ...TWEE, ...DRIE,                  // de spreuken uit een recept (spreuken/)
   // ---- wapenkunsten
   speerdans: ["..KKKKK....", ".KVVVVVK.KK", "KVK...KKKMK", "KVK....KMKK", "KK....KBK..", ".....KBK...", "....KBK....", "..KKBK...KK", ".KMKK...KVK", "KMK.KKKKKVK", "KK..KVVVVK.", ".....KKKK.."],
   bloedhaal: ["KKK......KK", "KRRKK...KMK", ".KRRRK.KMK.", "..KKRRKMK..", "....KRMKK..", "...KKMKRRK.", "..KGMKKRRRK", ".KBKGK.KKRK", "KBK.K.KRKRK", "KK...KRRRKK", ".....KKKKK."],

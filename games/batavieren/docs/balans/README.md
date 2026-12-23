@@ -57,6 +57,7 @@ Een afwijking in hoofdstuk 6 die je (nog) niet oplost, zet je met een reden in `
 | Commando | Doet |
 |---|---|
 | `npm run balans` | Alles, schrijft rapporten en stempel |
+| `node scripts/balans/stel.js <id>,<id>` | Zoekt hoe hard een spreuk moet zijn (zonder ids: alle spreuken, een paar minuten) en schrijft `spreuken/kracht.js`; daarna `npm run balans` |
 | `… balans.js --snel` | Minder duels, schrijft niets |
 | `… balans.js --tier 7` | Het rapport voor een ander gebied, schrijft niets |
 | `… balans.js --spullen` | Alleen de tabel met alle spullen per gebied |

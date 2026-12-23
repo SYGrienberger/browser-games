@@ -105,7 +105,7 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
 
 De echte getallen per wapen staan in het [rapport](balans/rapport.md). Waar een wapen van gemaakt is, hoort bij het gebied: [de trap](uitrusting.md#de-trap-waar-spullen-van-gemaakt-zijn).
 
-Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt. Daarnaast neem je hoogstens drie moves mee ([progressie](progressie.md#moves)).
+Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt. Daarnaast neem je hoogstens drie moves mee ([progressie](progressie.md#moves)). Een spreuk kan je ook stil maken (even geen vaardigheden), bevriezen of vervloeken (werkt als gif), naar zich toe trekken, of zichzelf opladen (`lading`: de volgende rake klap is harder).
 
 ## Afstandswapens
 

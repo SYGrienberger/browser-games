@@ -4,6 +4,7 @@
 //   klap(K, e)      per treffer; zonder: een gewone slag (klap.js), met raak(K, e) op het moment dat hij aankomt
 //   einde(K)        als alles gebeurd is (de bijl terug in de hand, de boog weer op de rug)
 // K: { B, D (het effectdoek), f, wie, dir, x (waar hij stond), keer } en per klap ook d (wie hij raakt).
+// De meeste spreuken hebben geen eigen functie: hun recept noemt een vorm, kleuren en een gebaar (recepten.js, vormen/).
 // Een nieuwe move: een regel in een van de bestanden hiernaast; scripts/check/moves.js controleert dat niemand mist.
 import { naarPose, GROND } from "../../../../kern/podium.js";
 import { effectdoek } from "../../../../kern/effectdoek.js";
@@ -14,9 +15,10 @@ import { WAPENKUNST } from "./wapenkunst.js";
 import { LISTEN } from "./listen.js";
 import { SPREUKEN } from "./spreuken.js";
 import { NATUUR } from "./natuur.js";
+import { RECEPTBEELD } from "./recepten.js";
 import { OPENHAND } from "./openhand.js";
 
-export const MOVEBEELD = { ...WAPENKUNST, ...LISTEN, ...SPREUKEN, ...NATUUR, ...OPENHAND };
+export const MOVEBEELD = { ...WAPENKUNST, ...LISTEN, ...SPREUKEN, ...NATUUR, ...OPENHAND, ...RECEPTBEELD };
 const doek = (K) => Object.defineProperty(K, "D", { get: () => effectdoek(K.B) });
 
 export async function beginMove(B, e) {

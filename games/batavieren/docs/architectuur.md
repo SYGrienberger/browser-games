@@ -95,7 +95,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | `tegenstanders.js`, `monsters.js` | Wie je tegenkomt |
 | `items.js`, `items/`, `spullen.js`, `stoffen.js`, `kisten.js`, `geschiedenis.js`, `winkels.js` | Spullen, buit en winkels (zie uitrusting.md) |
 | `missies.js`, `raids.js`, `vrijspel.js`, `modi/` | Spelmodi (zie wereld.md) |
-| `ervaring.js`, `moves.js` | Hoeveel xp een gevecht geeft; de moves en waar je ze leert (zie progressie.md) |
+| `ervaring.js`, `moves.js` | Hoeveel xp een gevecht geeft; de moves en waar je ze leert, met de spreukenscholen in `moves/` (zie progressie.md) |
 | `beloningen.js` | Wat een gevecht oplevert, in woorden (voor de ontmoeting) |
 | `clandorp.js`, `clanoorlog.js`, `nepclans.js` | De clans (zie server.md) |
 | `gevechten.js` | De regels van een gevecht voor spel én server (zie server.md) |

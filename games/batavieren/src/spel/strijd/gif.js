@@ -1,5 +1,5 @@
 // Gif en brand: een paar beurten lang kost het je leven, aan het begin van je eigen beurt. Een nieuwe dosis telt
-// niet op: de zwaarste blijft. strijder.gif = { n: beurten, schade, soort: "gif" | "brand", door: id }.
+// niet op: de zwaarste blijft. strijder.gif = { n: beurten, schade, soort: "gif" | "brand" | "bloed" | "vorst" | "vloek", door: id }.
 import { verlies, valt } from "./klap.js";
 
 export function vergiftig(doel, door, n, schade, soort, ev) {

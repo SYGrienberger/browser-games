@@ -14,11 +14,14 @@
 //   m.herstel(doel, { hp, sta })  op adem komen (niet boven het maximum)
 //   m.vijanden(bereik?)            vijanden overeind (binnen bereik vakken)
 //   m.afstand(doel)
-//   m.gif(doel, beurten, schade, soort)   gif of brand (strijd/gif.js)
+//   m.gif(doel, beurten, schade, soort)   gif, brand, bloed, vorst of vloek (strijd/gif.js)
 //   m.raakt(doel, "mank" of "zwak")   geraakt in benen of armen (een groot monster merkt daar niets van)
 //   m.naar(doel), m.terug(n)       zelf rennen: tot naast hem (geeft hoeveel vakken), of n vakken achteruit
 //   m.offer(n), m.schoon(doel)     eigen leven geven (nooit het laatste); gif, bloed en brand weg
 //   m.vrienden(bereik)             jijzelf en je bondgenoten overeind
+//   m.suf(doel), m.stil(doel, n)   verdoofd; n beurten geen vaardigheden
+//   m.trek(doel, n)                n vakken naar je toe
+//   m.schild(), m.focus(n), m.combo(), m.lading(n), m.fris(n)   bij jezelf: verdedigen, focus, een volle reeks, je volgende rake klap × (1 + n), sneller afgekoeld
 //   m.vast(doel, cat)              zijn volgende beurt kwijt, tenzij een maat met wapensoort cat hem losmaakt
 //
 // Velden:

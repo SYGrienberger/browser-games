@@ -95,7 +95,7 @@ export async function dek(B, e) {
 
 export async function verzwakt(B, e) {
   const f = B.F[e.wie];
-  B.fx(f.x, GROND - 205, e.type === "zwak" ? "ZWAK!" : "MANK!", "grijs");
+  B.fx(f.x, GROND - 205, { zwak: "ZWAK!", mank: "MANK!", stil: "STIL!", versterkt: { focus: "FOCUS!", combo: "COMBO!", lading: "KRACHT!" }[e.wat] }[e.type], e.type === "versterkt" ? "geel" : "grijs");
   await wait(200);
 }
 

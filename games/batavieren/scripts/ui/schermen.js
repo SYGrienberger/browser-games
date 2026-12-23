@@ -29,6 +29,8 @@ export const SCHERMEN = {
   kisten: [`${KAMP}&kisten`],
   moves: [`${KAMP}&romein&moves&mv=vuurbal`],
   "moves-ruil": [`${KAMP}&moves=speerdans,berserkergang,wintergreep&mv=bliksemschicht`],
+  "moves-rol": [`${KAMP}&mv=ijspegel`],
+  "moves-kopen": [`${KAMP}&mv=meteoor`],
   "moves-gekozen": [`${KAMP}&moves=speerdans,schildstoot&mv`, "u"],
   "training-moves": [`${KAMP}&moves=speerdans,vuurbal,bijlworp`, "t"],
   "move-vuurbal": ["?demo=2&pop&aan=torques&moves=vuurbal", "gevecht"],

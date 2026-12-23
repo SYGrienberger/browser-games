@@ -28,6 +28,12 @@ const DRIETALLEN = [
   { naam: "Ziener (sieraad)", moves: ["vuurbal", "bliksemschicht", "zielendief"], eis: "metSieraad" },
   { naam: "Druïde (mantel, licht)", moves: ["wortelstrik", "ravenzwerm", "levenslied"], eis: "lichtGekleed" },
   { naam: "Jager (boog)", moves: ["pijlenregen", "wortelstrik", "ravenzwerm"], eis: "metAfstand" },
+  { naam: "Vuurtovenaar (sieraad)", moves: ["offervuur", "aanwakkeren", "vuurbal"], eis: "metSieraad" },
+  { naam: "IJsheks (bijl, mantel)", moves: ["ijspegel", "glasijs", "sneeuwstorm"], eis: "metSieraad", wapen: "bijl" },
+  { naam: "Gifmenger (sieraad, mantel)", moves: ["gifkus", "moerasdamp", "kikkerbad"], eis: "metSieraad" },
+  { naam: "Bergreus (zwaar pantser)", moves: ["lawine", "wadworm", "vuurwals"], eis: "zwaarGepantserd", wapen: "knots" },
+  { naam: "Schaduw (zwaard, geen schild)", moves: ["nachtmes", "tempelvloek", "laatstewoord"], eis: "zonderSchild", wapen: "zwaard" },
+  { naam: "Runenspeer (speer, licht)", moves: ["runekracht", "wodansspeer", "galgenstrop"], eis: "speer" },
   { naam: "Stille broeder (licht)", moves: ["handpalm", "vuistenregen", "drukpunt"], eis: "lichtGekleed", wapen: "zwaard" },
 ];
 const WAPENEIS = ["speer", "zwaard", "bijl", "knots"];
@@ -36,7 +42,7 @@ const WAPENEIS = ["speer", "zwaard", "bijl", "knots"];
 function kitVoor(T, eis, cat = WAPENEIS.includes(eis) ? eis : "speer") {
   const gebied = TRAP[T - 1].id, zwaar = eis === "zwaarGepantserd", kit = {};
   for (const slot of ["wapen", "schild", "helm", "pantser", "armen", "benen", "mantel", "sieraad", "afstand"]) {
-    if ((slot === "schild" && eis === "zonderSchild") || (slot === "afstand" && eis !== "metAfstand")) { kit[slot] = LEEG[slot]; continue; }
+    if ((slot === "schild" && eis === "zonderSchild") || (slot === "helm" && eis === "zonderHelm") || (slot === "afstand" && eis !== "metAfstand")) { kit[slot] = LEEG[slot]; continue; }
     const van = (g) => ITEMS.filter((i) => i.slot === slot && !i.buit && i.prijs > 0 && i.waar.includes(g)).sort((a, b) => a.prijs - b.prijs);
     // wat dit gebied niet verkoopt, neem je mee uit een ander
     const alle = [gebied, ...TRAP.map((t) => t.id)].map(van), goed = alle.map((l) => l.filter((i) => (slot === "wapen" ? wapenVanItem(i).cat === cat : !!i.zwaar === zwaar)));
@@ -60,10 +66,13 @@ const METINGEN = [
   // met een speer trapt hij eerst, en dan is de woede op
   ...ALLE_MOVES.map((id) => ({ moves: [id], eis: VAARDIGHEDEN[id].eis, wapen: id === "berserkergang" || VAARDIGHEDEN[id].bereik?.({ schiet: null }) === 1 ? "zwaard" : undefined })), ...DRIETALLEN,
 ].flatMap((m) => TIERS.map((T) => ({ ...m, T })));
+// De spreuken uit een recept zijn al op maat gemaakt (stel.js, met veel meer gevechten): die meten we hier met minder.
 export function meetMove(i, n) {
   const m = METINGEN[i], kit = kitVoor(m.T, m.eis, m.wapen);
-  return winst(waardenMet(m.T, kit, m.moves), waardenMet(m.T, kit), n, 91 + i);
+  return winst(waardenMet(m.T, kit, m.moves), waardenMet(m.T, kit), m.moves.length === 1 && VAARDIGHEDEN[m.moves[0]].recept ? Math.min(n, 600) : n, 91 + i);
 }
+// Eén move over alle gebieden, met een ander toeval dan het rapport (voor stel.js).
+export const meetEen = (id, n) => METINGEN.filter((m) => m.moves.length === 1 && m.moves[0] === id).reduce((t, m, k) => { const kit = kitVoor(m.T, m.eis, m.wapen); return t + winst(waardenMet(m.T, kit, m.moves), waardenMet(m.T, kit), n, 5000 + k) / TIERS.length; }, 0);
 export async function moves() {
   p("## 9. Moves (echte motor)");
   p();

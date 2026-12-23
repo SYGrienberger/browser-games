@@ -43,6 +43,8 @@ export const VOORWAARDEN = {
   metAfstand: { tekst: "met een afstandswapen", als: (c) => draagt(c, "afstand") },
   metSieraad: { tekst: "met een sieraad om", als: (c) => draagt(c, "sieraad") },
   metMantel: { tekst: "met een mantel om", als: (c) => draagt(c, "mantel") },
+  metHelm: { tekst: "met een helm op", als: (c) => draagt(c, "helm") },
+  zonderHelm: { tekst: "zonder helm", als: (c) => !draagt(c, "helm") },
   speer: { tekst: "met een speer", als: (c) => c.wapenCat === "speer" },
   knots: { tekst: "met een knots of hamer", als: (c) => c.wapenCat === "knots" },
   zonderWapen: { tekst: "met blote handen", als: (c) => c.wapenCat === "vuist" },

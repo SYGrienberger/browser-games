@@ -115,6 +115,7 @@ export function doe(g, actie) {
   delete g.mik; delete g.treffers; delete g.missers;
   // zwak of mank van een eerdere klap: na deze beurt is het over (wat in deze beurt gebeurde, blijft)
   for (const k of ["zwak", "mank"]) if (ik[k] != null && ik[k] < g.log.length) delete ik[k];
+  if (ik.stil && --ik.stil <= 0) delete ik.stil;
   plan(g, ik);
   if (!g.klaar) terreinNa(g, ev);
   if (!g.klaar) volgende(g, ev);

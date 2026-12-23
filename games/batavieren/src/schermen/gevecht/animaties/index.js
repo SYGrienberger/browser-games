@@ -13,7 +13,7 @@ import { verdedig, uitdagen, rust, publiek, vaardigheid, herstel, offer, drink, 
 
 const ANIMATIES = {
   aanval: (B, e) => (e.soort === "baas" ? baasklap(B, e) : isMoveKlap(B, e) ? moveKlap(B, e) : aanval(B, e)), lopen: moveLopen, schop, duw, opgevangen, help, fase, pantserweg: pantserWeg, ko,
-  verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : MOVEBEELD[e.id] ? beginMove(B, e) : vaardigheid(B, e)), herstel, offer, drink, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt, mod,
+  verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : MOVEBEELD[e.id] ? beginMove(B, e) : vaardigheid(B, e)), herstel, offer, drink, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt, stil: verzwakt, versterkt: verzwakt, mod,
 };
 
 export async function speel(B, ev) {

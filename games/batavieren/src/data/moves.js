@@ -6,10 +6,14 @@
 //     een move uit de set meeneemt die bij je uitrusting past. Geen klassen: combineer wat je wilt.
 //   BRONNEN[move] = { gebied, n | missie, waar, les }  of  { golf, waar, les }
 //     waar je hem leert: van tegenstander n in het verhaal van een gebied, van een missie, of van een golf in
-//     Overleven. waar: in woorden (het scherm Moves); les: wat je erbij hoort als je hem leert.
+//     Overleven. Spreuken ook van { gebied, vrij } (zoveel vrije gevechten gewonnen), { gebied, raid } of { gebied, rol }
+//     (een rol kopen, voor zoveel sestertii: de handeling leer). waar: in woorden (het scherm Moves); les: wat je erbij hoort als je hem leert.
 //
 // Wat je geleerd hebt, volgt uit je voortgang (spel/moves.js: verdiend): een nieuwe bron geldt dus ook voor wie er al
-// langs is geweest, en de server rekent het zelf na. Een nieuwe move: docs/toevoegen.md.
+// langs is geweest, en de server rekent het zelf na. De spreuken en hun scholen: moves/spreuken.js. Een nieuwe move: docs/toevoegen.md.
+import { SPREUKBRONNEN, SCHOLEN } from "./moves/spreuken.js";
+
+export { SCHOLEN };
 export const MOVESETS = {
   wapenkunst: {
     naam: "Wapenkunsten", icoon: "zwaard", kleur: "#c3cbd4",
@@ -23,8 +27,8 @@ export const MOVESETS = {
   },
   spreuk: {
     naam: "Spreuken", icoon: "vuur", kleur: "#b86ae8",
-    uitleg: "Oude krachten, door je sieraad of je mantel geroepen. Charisma maakt ze wat sterker, zwaar pantser maakt ze duurder.",
-    moves: ["vuurbal", "bliksemschicht", "zielendief", "wintergreep", "ravenzwerm", "levenslied", "wortelstrik"],
+    uitleg: "Oude krachten, tien scholen. Charisma maakt ze wat sterker, zwaar pantser maakt ze duurder.",
+    moves: ["vuurbal", "bliksemschicht", "zielendief", "wintergreep", "ravenzwerm", "levenslied", "wortelstrik", ...Object.keys(SPREUKBRONNEN)],
     aanpassingen: [{ kenmerk: "spreuk", kost: 1.3, als: "zwaarGepantserd" }],
   },
   monnik: {
@@ -66,6 +70,7 @@ export const BRONNEN = {
   ravenzwerm: { gebied: "rijn", missie: "wolf", waar: "Over de Rijn, missie De held op de heuvel", les: "Drie raven volgen je de heuvel af. Ze wachten op je teken." },
   schaduwsprong: { gebied: "colonia", n: 1, waar: "Colonia: de tweede tegenstander", les: "Je zag hem pas toen hij alweer weg was. Dat kun jij nu ook." },
   drukpunt: { gebied: "vetera", n: 0, waar: "Vetera: de eerste tegenstander", les: "Twee vingers, onder het oor. Meer hoeft niet." },
+  ...SPREUKBRONNEN,
   ijzerenadem: { golf: 5, waar: "Overleven: versla golf 5", les: "Vijf golven. Je leert ademen terwijl je vecht." },
   vuistenregen: { golf: 10, waar: "Overleven: versla golf 10", les: "Tien golven, en je vuisten vragen niet meer om toestemming." },
 };

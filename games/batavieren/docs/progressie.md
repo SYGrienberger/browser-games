@@ -86,21 +86,32 @@ Vroeger had elke skill een eigen level. `vulLevel` (in `vulAan`, dus ook op de s
 
 ## Moves
 
-Bijzondere aanvallen en spreuken die je onderweg leert, naast de vaardigheid van je wapen. Het zijn er 21, in vier sets (`MOVESETS` in `data/moves.js`; de moves zelf in `spel/vaardigheden/`):
+Bijzondere aanvallen en spreuken die je onderweg leert, naast de vaardigheid van je wapen. Het zijn er 114, waarvan honderd spreuken, in vier sets (`MOVESETS` in `data/moves.js`; de moves zelf in `spel/vaardigheden/`):
 
 | Set | Moves | Vraagt van je uitrusting |
 |---|---|---|
 | Wapenkunsten | Speerdans, Bloedhaal, Aardbeving, Bijlworp | elk een eigen soort wapen |
 | Krijgslisten | Schildstoot, Stormram, Schaduwsprong, Regen uit de lucht, Berserkergang | een schild, twee zware stukken, juist geen schild, een afstandswapen, licht gekleed |
-| Spreuken | Vuurbal, Bliksemschicht, Zielendief · Wintergreep, Ravenzwerm, Levenslied · Wortelstrik | een sieraad · een mantel · licht gekleed (in zwaar pantser zijn ze 30% duurder) |
+| Spreuken | honderd, in tien scholen (hieronder) | elk iets anders: een sieraad, een mantel, een helm of juist niet, een soort wapen, licht of zwaar pantser (in zwaar pantser zijn ze 30% duurder) |
 | De open hand | Handpalmstoot, Wervelschop, Drukpunt, Vuistenregen, IJzeren adem | licht gekleed, en het best met blote handen |
 
-- **Leren**: elke move heeft één plek in het spel (`BRONNEN`): een tegenstander, een missie, of een golf in Overleven. Elk gebied geeft er een tot drie. Je hoort het vóór het gevecht (bij de beloning) en erna op het eindscherm.
-- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (3) mee, en kiest altijd zelf; een nieuwe move gaat nooit vanzelf mee. Scherm Moves (`schermen/moves.js`): via Training, Uitrusting of het eindscherm. Wat je nog niet kent, staat er als schaduw, met wat hij doet en waar je hem leert.
+### De tien spreukenscholen
+
+Elk gebied heeft zijn eigen school (`SCHOLEN` in `data/moves/spreuken.js`): het Woud (beesten), Noviomagus (vuur), Castellum (ijzer), de Venen (gif), het Dorp (geesten), de Kust (storm), het Hoogland (winter), over de Rijn (runen), Colonia (zon) en Vetera (schaduw).
+
+- **Een spreuk is een recept**: een regel data in `spel/vaardigheden/spreuken/` met wie hij raakt, wat er dan gebeurt, wanneer hij harder slaat en welk beeld erbij hoort. `bouw.js` maakt er een vaardigheid van en schrijft zelf op wat hij doet. De zeven oudste zijn met de hand gemaakt (`spreuken.js`).
+- **Honderd keer anders**: `node scripts/check.js spreuken` weigert twee spreuken met dezelfde werking (los van de getallen), hetzelfde icoon of hetzelfde beeld.
+- **Even sterk**: hoe hard een spreuk is, staat in `kracht.js`, en dat vult `node scripts/balans/stel.js` in door te meten.
+- **Nieuwe gevolgen**: bevroren en vervloekt (zoals gif), stil (een paar beurten geen vaardigheden), naar je toe trekken, en kracht (je volgende rake klap is veel harder).
+
+### Hoe het werkt
+
+- **Leren**: elke move heeft één plek in het spel (`BRONNEN`): een tegenstander, een missie, een raid, een aantal gewonnen vrije gevechten, een golf in Overleven, of een spreukrol die je in het kamp koopt (handeling `leer`). Elk gebied geeft er negen tot veertien. Je hoort het vóór het gevecht (bij de beloning) en erna op het eindscherm.
+- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (3) mee, en kiest altijd zelf; een nieuwe move gaat nooit vanzelf mee. Scherm Moves (`schermen/moves.js`): via Training, Uitrusting of het eindscherm. Elke school heeft een bladzijde. Wat je nog niet kent, staat er als schaduw, met wat hij doet en waar je hem leert.
 - **Uitrusting**: elke move heeft een `eis` (`VOORWAARDEN`). Past hij niet bij wat je draagt, dan doet hij niet mee (`vechtwaarden`), maar hij blijft gekozen. Wissel je van wapen, dan komt hij terug.
-- **Uniek en in balans**: elke move doet iets wat geen andere doet. `npm run balans -- --moves` meet elke move en acht combinaties tegen dezelfde strijder zonder moves ([rapport, hoofdstuk 9](balans/rapport.md)).
+- **Uniek en in balans**: elke move doet iets wat geen andere doet. `npm run balans -- --moves` meet elke move en veertien combinaties tegen dezelfde strijder zonder moves ([rapport, hoofdstuk 9](balans/rapport.md)).
 - **Set**: zolang je een move uit een set meeneemt, gelden de `aanpassingen` van die set.
-- **Eerlijk**: `save.moves = { geleerd, gekozen }`. Wat je geleerd hebt, volgt uit je voortgang (`verdiend` in `spel/moves.js`), en die staat in het grootboek. De server rekent het dus zelf na, en een oude save krijgt meteen wat hij al verdiend had.
+- **Eerlijk**: `save.moves = { geleerd, gekozen }`. Wat je geleerd hebt, volgt uit je voortgang (`verdiend` in `spel/moves.js`) en uit de rollen die je kocht, en dat staat allebei in het grootboek. De server rekent het dus zelf na, en een oude save krijgt meteen wat hij al verdiend had.
 
 Uitproberen: `?demo=2&pop&aan=torques&moves=vuurbal` (op de oefenpop), `?demo=2&kamp&moves&mv` (het scherm, alles geleerd).
 

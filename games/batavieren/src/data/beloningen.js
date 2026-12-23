@@ -12,7 +12,7 @@ import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 
 export function beloningVan(save, gebied, n) {
   const move = moveBij(save, gebied, n, golfVan(save));
-  return [...goudEnZo(save, gebied, n), ...(move ? [`de move ${VAARDIGHEDEN[move].naam}`] : [])];
+  return [...goudEnZo(save, gebied, n), ...(move ? [`de ${VAARDIGHEDEN[move].school ? "spreuk" : "move"} ${VAARDIGHEDEN[move].naam}`] : [])];
 }
 function goudEnZo(save, gebied, n) {
   const G = REGELS[gebied];

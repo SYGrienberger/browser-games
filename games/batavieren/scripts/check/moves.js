@@ -1,5 +1,5 @@
 // Moves (data/moves.js): waar je ze leert, wat ze van je uitrusting vragen, kiezen, en of de server het eens is.
-import { MOVESETS, BRONNEN, ALLE_MOVES, MAX_GEKOZEN, leer, metBeloning, moveBij, past, eisTekst, vulMoves } from "../../src/spel/moves.js";
+import { MOVESETS, SCHOLEN, rollenBij, BRONNEN, ALLE_MOVES, MAX_GEKOZEN, leer, metBeloning, moveBij, past, eisTekst, vulMoves } from "../../src/spel/moves.js";
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
 import { faal, train, winkans, opWeg } from "./hulp.js";
 import { naGevecht } from "../../src/spel/tocht.js";
@@ -23,7 +23,7 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
 
 { // ---- elke move is af: bron, eis, een eigen icoon en een eigen animatie (die laatste als tekst: daar hoort een scherm bij)
   const map = new URL("../../src/schermen/gevecht/animaties/move/", import.meta.url);
-  const beeld = fs.readdirSync(map).map((f) => fs.readFileSync(new URL(f, map), "utf8")).join("\n");
+  const beeld = fs.readdirSync(map).filter((f) => f.endsWith(".js")).map((f) => fs.readFileSync(new URL(f, map), "utf8")).join("\n");
   for (const [sid, M] of Object.entries(MOVESETS)) for (const id of M.moves) {
     const V = VAARDIGHEDEN[id], B = BRONNEN[id];
     if (V?.set !== sid) { faal(`move ${id} staat niet (goed) in VAARDIGHEDEN`); continue; }
@@ -31,15 +31,29 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
     wil(!B?.missie || MISSIES[B.missie]?.gebied === B.gebied, `move ${id}: missie ${B?.missie} bestaat niet in ${B?.gebied}`);
     wil(V.eis && eisTekst(id), `move ${id} vraagt niets van je uitrusting`);
     wil(ICON[V.icoon], `move ${id}: icoon ${V.icoon} bestaat niet`);
-    wil(new RegExp(`^  ${id}: \\{`, "m").test(beeld), `move ${id} heeft geen eigen animatie (animaties/move/)`);
+    wil(V.recept || new RegExp(`^  ${id}: \\{`, "m").test(beeld), `move ${id} heeft geen eigen animatie (animaties/move/)`);
   }
   const iconen = ALLE_MOVES.map((id) => VAARDIGHEDEN[id].icoon);
   wil(new Set(iconen).size === iconen.length, "twee moves hebben hetzelfde icoon");
   for (const id of Object.keys(BRONNEN)) wil(ALLE_MOVES.includes(id), `BRONNEN.${id}: die move bestaat niet`);
-  // verspreid over het spel: elk gebied geeft er een, en nergens meer dan drie
-  for (const g of Object.keys(REGELS)) { const n = Object.values(BRONNEN).filter((B) => B.gebied === g).length; wil(n >= 1 && n <= 3, `${g} leert je ${n} moves (1 tot 3)`); }
-  const plekken = Object.values(BRONNEN).map((B) => `${B.gebied}:${B.missie ?? B.n ?? B.golf}`);
+  // verspreid over het spel: elk gebied geeft er ongeveer evenveel, en nergens leer je er twee tegelijk
+  for (const g of Object.keys(REGELS)) { const n = Object.values(BRONNEN).filter((B) => B.gebied === g).length; wil(n >= 9 && n <= 14, `${g} leert je ${n} moves (9 tot 14)`); }
+  const plekken = Object.values(BRONNEN).map((B) => `${B.gebied}:${["missie", "n", "golf", "vrij", "raid", "rol"].filter((k) => B[k] !== undefined).map((k) => k + B[k])}`);
   wil(new Set(plekken).size === plekken.length, "twee moves zijn op dezelfde plek te leren");
+}
+{ // ---- een spreukrol: alleen waar je al bent, één keer, en je betaalt hem
+  const s = vulAan({ goud: 100 }), rol = rollenBij(s, "woud")[0], prijs = BRONNEN[rol].rol;
+  handel(s, "leer", { move: rol });
+  wil(s.goud === 100 - prijs && s.moves.geleerd.join() === rol && !rollenBij(s, "woud").includes(rol), "een spreukrol kopen klopt niet");
+  nee(() => handel(s, "leer", { move: rol }), "leer: dezelfde rol twee keer kopen lukt"); wil(s.goud === 100 - prijs, "een rol die je al kent kost toch geld");
+  nee(() => handel(s, "leer", { move: "wolvenbeet" }), "leer: een spreuk kopen die geen rol is lukt");
+  nee(() => handel(s, "leer", { move: "constructor" }), "leer: een onbekende move kopen lukt");
+  s.goud = 1e6; nee(() => handel(s, "leer", { move: rollenBij(s, "vetera")[0] }), "leer: een rol kopen in een gebied waar je nog niet bent lukt");
+  s.goud = prijs - 1; nee(() => handel(s, "leer", { move: rollenBij(s, "woud")[0] }), "leer: te duur lukt toch");
+  // vrije gevechten en raids tellen ook, en je hoort het vooraf
+  const v = vulAan({ voortgang: { woud: 4 }, vrij: { woud: { w: 2, p: 2 } }, raids: { draak: 1 } });
+  wil(v.moves.geleerd.includes("hertensprong") && v.moves.geleerd.includes("drakenhart") && !v.moves.geleerd.includes("zwijnenstorm"), "spreuken uit vrije gevechten of raids kloppen niet");
+  wil(moveBij(v, "woud", "vrij") === "zwijnenstorm" && moveBij(v, "venen", { modus: "raid", id: "moerwortel" }) === "moerreus", "moveBij kent vrije gevechten of raids niet");
 }
 { // ---- leren: uit je voortgang (ook met terugwerkende kracht), nooit vanzelf mee, en maar één keer nieuw
   wil(!vulAan({}).moves.geleerd.length, "een nieuwe strijder kent al moves");
