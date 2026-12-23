@@ -35,6 +35,15 @@ export function begin(data, boek, gebied, n, seed, nu = Date.now()) {
   return { lopend: { gebied, n, opzet, save, aan, naakt: !!T?.naakt, t: nu }, antwoord: { opzet, bron } };
 }
 
+// Er stond nog een gevecht open (het antwoord kwam nooit aan, of hij brak het af): dat telt als opgegeven. Maar hij
+// is intussen verder gereisd, dus waar hij nu staat blijft staan. Anders is hij in het kamp en mag zijn nieuwe gevecht nooit.
+export function sluitOud(lopend, boek, nu = Date.now()) {
+  const { gebied, plek, val } = boek.tocht ?? {};
+  const na = beoordeel(lopend, boek, null, { opgegeven: true, nu }).boek;
+  if (boek.tocht) Object.assign(na.tocht, { gebied, plek, val });
+  return na;
+}
+
 // Het gevecht is klaar (of opgegeven): naspelen en het grootboek bijwerken.
 // Geeft { boek, uitkomst, nieuw, stijl } met nieuw: de exemplaren die de speler erbij kreeg, en stijl: hoe hij in
 // dit gevecht speelde (voor zijn ghost: spel/speelstijl.js).

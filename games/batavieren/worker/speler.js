@@ -1,6 +1,6 @@
 // Eén speler: een Durable Object per code (op id). Bewaart de save, het grootboek en het gevecht dat loopt.
 import { DurableObject } from "cloudflare:workers";
-import { begin, beoordeel, grootboekVan, metGrootboek, uniekeIn, Ongeldig } from "./scheidsrechter.js";
+import { begin, beoordeel, sluitOud, grootboekVan, metGrootboek, uniekeIn, Ongeldig } from "./scheidsrechter.js";
 import { aangevuld, eersteBoek } from "../src/spel/grootboek.js";
 import { handel, Nee } from "../src/spel/handelingen.js";
 import { neem } from "../src/spel/inventaris.js";
@@ -116,7 +116,8 @@ export class Speler extends DurableObject {
     if (!data?.ch) throw new Fout(400, "Geen strijder in de data.");
     let boek = await this.boek(data);
     const oud = await this.ctx.storage.get("lopend");
-    if (oud) boek = beoordeel(oud, boek, null, { opgegeven: true }).boek;
+    // meteen bewaren: ook als het nieuwe gevecht niet mag, is het oude afgehandeld
+    if (oud) { boek = sluitOud(oud, boek); await Promise.all([this.ctx.storage.put("boek", boek), this.ctx.storage.delete("lopend")]); }
     if (clan !== undefined) boek.clan = clan;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     const { lopend, antwoord } = begin(data, boek, gebied, n, seed);

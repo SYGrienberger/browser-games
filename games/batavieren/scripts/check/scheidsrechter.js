@@ -12,7 +12,7 @@ import { faal, opWeg } from "./hulp.js";
 // ---- de server als scheidsrechter (worker/scheidsrechter.js): dezelfde opzet en beloning als het spel
 {
   const { bouwOpzet: _b, soortVan, uitkomstVan } = await import("../../src/data/gevechten.js");
-  const { begin, beoordeel, grootboekVan, metGrootboek, Ongeldig } = await import("../../worker/scheidsrechter.js");
+  const { begin, beoordeel, sluitOud, grootboekVan, metGrootboek, Ongeldig } = await import("../../worker/scheidsrechter.js");
   const nieuw = () => vulAan({ v: 5, ch: { naam: "Test" }, verhaal: "klaar", voortgang: { woud: 4, noviomagus: 2 }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } });
   // speel een gevecht zoals in het spel: de speler kiest met zijn eigen toeval, de AI met kiesActie
   const speel = (opzet, seed) => {
@@ -23,6 +23,13 @@ import { faal, opWeg } from "./hulp.js";
     }
     return g;
   };
+  // een gevecht dat open bleef staan: telt als verlies, maar houdt het volgende gevecht niet tegen
+  {
+    const data = opWeg(nieuw(), "noviomagus", 1), boek = grootboekVan(data), { lopend } = begin(data, boek, "noviomagus", 1, 1);
+    const na = sluitOud(lopend, boek);
+    if (na.verlies !== boek.verlies + 1) faal("een gevecht dat open bleef staan telt niet als verlies");
+    try { begin(data, na, "noviomagus", 1, 2); } catch (e) { faal(`na een gevecht dat open bleef staan mag je niet meer vechten: ${e.message}`); }
+  }
   let gelijk = 0, winsten = 0;
   for (const [gebied, n] of [["noviomagus", 1], ["noviomagus", "vrij"], ["woud", "vrij"], ["noviomagus", { modus: "overleven" }], ["noviomagus", { modus: "missie", id: "gokschuld" }], ["noviomagus", { modus: "hinderlaag" }]]) {
     for (let i = 0; i < 6; i++) {
