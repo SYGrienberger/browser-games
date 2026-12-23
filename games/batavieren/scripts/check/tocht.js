@@ -1,6 +1,6 @@
 // Je tocht over de kaart: reizen, hinderlagen, wonden, bed, drankjes en doodgaan. En een hele reis door het
 // woud met de computer als speler: is het te doen, en hoe vaak ga je dood?
-import { vulAan } from "../../src/spel/winkel.js";
+import { ITEM, vulAan } from "../../src/spel/winkel.js";
 import { handel } from "../../src/spel/handelingen.js";
 import { maakGevecht, doe, opties } from "../../src/spel/strijd.js";
 import { DRANK } from "../../src/spel/strijd/getallen.js";
@@ -12,7 +12,8 @@ import { KAARTEN, plaatsBij, plaatsStand, routeIn } from "../../src/data/plaatse
 import { PLEKKEN, route } from "../../src/data/kaart.js";
 import { naGevecht, sterf, MAX_DRANK } from "../../src/spel/tocht.js";
 import { levenNu, valKans, vluchtKans, heeftBed, prijsBed, prijsDrank } from "../../src/spel/reizen.js";
-import { faal } from "./hulp.js";
+import { geef } from "../../src/spel/inventaris.js";
+import { faal, train } from "./hulp.js";
 
 const speler = (woud = 1, noviomagus = 0) => vulAan({ v: 5, ch: { naam: "Test" }, verhaal: "klaar", voortgang: { woud, noviomagus }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } });
 const nee = (f, m) => { try { f(); } catch (e) { if (e.constructor.name === "Nee") return; throw e; } faal(m); };
@@ -95,8 +96,10 @@ function tocht(nr, gebied, begin, klaar, vrije) {
     return vecht({ modus: "hinderlaag" });
   };
   const G = REGELS[gebied];
+  const ijzer = gebied === "castellum" ? Object.entries({ pantser: "castellum-borst-b", wapen: "castellum-zwaard-a", helm: "castellum-helm-b", schild: "castellum-schild-b" }) : [];
   for (let i = 0; i < 400 && !klaar(s); i++) {
     if (s.tocht.plek === "kamp") {
+      if (ijzer.length && s.goud >= ITEM[ijzer[0][1]].prijs + 200) { const [k, id] = ijzer.shift(); s.goud -= ITEM[id].prijs; s.aan[k] = geef(s, id).uid; }
       if (!heeftBed(s) && s.goud >= prijsBed(gebied)) handel(s, "koopbed");
       if (heeftBed(s)) handel(s, "slaap");
       while (heeftBed(s) && s.tocht.drank < 2 && s.goud >= prijsDrank(gebied)) handel(s, "koopdrank");
@@ -115,4 +118,18 @@ function tocht(nr, gebied, begin, klaar, vrije) {
   if (af < N) faal(`${N - af} van de ${N} spelers komen het woud niet uit`);
   if (som(r, "dood") > 9) faal("het woud is te zwaar: je gaat te vaak dood");
   if (som(r, "dood") < 1) faal("het woud is te makkelijk: je gaat bijna nooit dood");
+}
+// Castellum: je komt aan met brons en level 14, en koopt onderweg ijzer
+{
+  const N = 24, som = (lijst, k) => Math.round((lijst.reduce((t, x) => t + +x[k], 0) / N) * 10) / 10;
+  const begin = () => {
+    const s = speler(4, 4); s.goud = 300; train(s, { kracht: 5, hp: 4, beh: 2, sta: 2 });
+    for (const [k, id] of Object.entries({ pantser: "malien", helm: "galea", wapen: "gladius", schild: "scutum" })) s.aan[k] = geef(s, id).uid;
+    Object.assign(s.tocht, { gebied: "castellum", plek: "kamp", wond: 0 });
+    return s;
+  };
+  const r = Array.from({ length: N }, (_, i) => tocht(i, "castellum", begin, (s) => s.voortgang.castellum >= 4, 2)), af = r.filter((x) => x.klaar).length;
+  console.log(`  Castellum, van aankomst tot en met Rufus: ${som(r, "gevechten")} gevechten, ${som(r, "vallen")} hinderlagen, ${som(r, "dood")} keer dood, ${som(r, "goud")} sestertii over`);
+  if (af < N) faal(`${N - af} van de ${N} spelers komen Castellum niet uit`);
+  if (som(r, "dood") > 9) faal("Castellum is te zwaar: je gaat te vaak dood");
 }

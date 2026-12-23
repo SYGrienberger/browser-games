@@ -19,9 +19,17 @@ import { GESCHIEDENIS } from "./geschiedenis.js";
 import { SMID } from "./items/smid.js";
 import { AFSTAND } from "./items/afstand.js";
 import { KLEERMAKER } from "./items/kleermaker.js";
+import { CASTELLUM } from "./items/castellum.js";
+import { VENEN } from "./items/gebied/venen.js";
+import { DORP } from "./items/gebied/dorp.js";
+import { KUST } from "./items/gebied/kust.js";
+import { HOOGLAND } from "./items/gebied/hoogland.js";
+import { RIJN } from "./items/gebied/rijn.js";
+import { COLONIA } from "./items/gebied/colonia.js";
+import { VETERA } from "./items/gebied/vetera.js";
 import { BUIT } from "./items/buit.js";
 
-export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...BUIT];
+export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT];
 for (const i of ITEMS) {
   i.tab ??= i.slot;
   i.zeldzaam ??= i.prijs > 150 ? "zeldzaam" : i.prijs > 60 ? "goed" : "gewoon";

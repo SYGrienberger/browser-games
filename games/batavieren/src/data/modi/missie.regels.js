@@ -1,5 +1,5 @@
 // Spelmodus missie zonder beeld: wie er vechten en wat het oplevert. Ook voor de server.
-import { MISSIES } from "../missies.js";
+import { MISSIES, lees } from "../missies.js";
 import { heeftVlag, zetVlag } from "../../spel/vlaggen.js";
 import { geef } from "../../spel/inventaris.js";
 import { metClan } from "../../spel/clan.js";
@@ -14,11 +14,12 @@ export function missieRegels(G, { id }) {
   const ploeg = (save) => {
     const p = M.ploeg(save);
     // de verteller leest de intro van de missie (bij de eerste vijand)
-    p.vijanden = p.vijanden.map((v, i) => (i === 0 ? { ...v, intro: M.intro } : v));
+    p.vijanden = p.vijanden.map((v, i) => (i === 0 ? { ...v, intro: lees(M.intro, save) } : v));
     return p;
   };
   return {
     M,
+    ...(M.bg ? { bg: () => M.bg } : {}),
     tegen: (save) => ploeg(save).vijanden[0],
     ploeg,
     baan: () => M.baan ?? 11,

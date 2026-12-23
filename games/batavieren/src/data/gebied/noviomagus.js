@@ -7,6 +7,7 @@ import { erbijTekst, kistKnop } from "./kistregel.js";
 import { verder, uitslagDood } from "./afloop.js";
 import { zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
+import { ga } from "../../kern/schermen.js";
 import { esc } from "../../kern/dom.js";
 import { naarPose, loop_, lookTegen } from "../../kern/podium.js";
 
@@ -86,7 +87,7 @@ async function kampioen(ctx, r) {
   await V.zeg(STADEINDE.slot);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "KAMPIOEN!", sub: `Hoofdstuk III, Castellum, volgt later · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
-    knoppen: [verder(), kistKnop(r, "noviomagus")],
+    titel: "KAMPIOEN!", sub: `Het leger roept: Hoofdstuk III, Castellum · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
+    knoppen: [["Naar het legerkamp", () => ga("reis", "castellum"), true], verder(), kistKnop(r, "noviomagus")],
   });
 }

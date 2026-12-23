@@ -29,9 +29,12 @@ export function volgVerloop(B) {
       case "uitdagen": return `${A} zweept het publiek op`;
       case "herstel": return e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
       case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
-      case "verdoofd": return `${A} is verdoofd`;
+      case "verdoofd": return e.vast ? `${A} zit vast` : `${A} is verdoofd`;
       case "zwak": return `${A} is in de arm geraakt: zijn volgende klap is slapper`;
       case "mank": return `${A} is in het been geraakt: kan niet rennen`;
+      case "vergiftigd": return e.soort === "brand" ? `${A} staat in brand` : `${A} is vergiftigd`;
+      case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${e.soort === "brand" ? "het vuur" : "het gif"}`;
+      case "los": return `<b>${A} hakt ${C} los!</b>`;
       case "suf": return `${A} slaat een beurt over`;
       case "pantserweg": return `${A}: ${esc(e.naam)} is kapot`;
       case "fase": return `${A}: <i>${esc(e.naam)}</i>`;

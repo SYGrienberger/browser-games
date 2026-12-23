@@ -3,12 +3,13 @@
 // de oefenpop. Vechten doe je niet hier maar op pad (schermen/gebied.js); alleen raids beginnen hier.
 // Elk gebied heeft zijn eigen kamp (gebied.kamp: achtergrond, plek van de bordjes, naam).
 import { app, vulMet } from "../kern/dom.js";
-import { registreer, ga, bijVertrek } from "../kern/schermen.js";
+import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { podium, figuur, startLoop, lookSpeler, lookTegen, wisselLook, GROND } from "../kern/podium.js";
 import { levelNu, vrijePunten } from "../spel/level.js";
 import { GEBIED, ranglijstOpen } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
+import { MAGIE } from "../data/betovering.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, menukaart, menuknoppen, alleenStaand, plekken } from "../ui/onderdelen.js";
 import { toonStrijder } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
@@ -32,7 +33,7 @@ import { bijnaam } from "../spel/keuzes.js";
 // Je bent alleen in het kamp waar je tocht nu is; ben je ergens anders, dan kom je op de kaart. deel: open meteen dit paneel.
 registreer("kamp", (_gebied = null, deel = null) => {
   if (!inKamp(save)) return gaVerder();
-  const G = GEBIED[save.tocht.gebied], K = G.kamp;
+  const G = GEBIED[save.tocht.gebied], K = G.kamp, actief = hier();
   const { wrap, stage, scherm, ui } = podium(K.bg);
   S.sfeer(K.sfeer);
   const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop];
@@ -47,6 +48,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
     smid: bordje(stage, WK.smid?.bord ?? "SMID", K.borden.smid, () => kies("smid"), { icoon: "hamer", toets: "h" }),
     kleermaker: bordje(stage, WK.kleermaker?.bord ?? "KLEERMAAKSTER", K.borden.kleermaker, () => kies("kleermaker"), { icoon: "schaar", toets: "n" }),
     restaurant: K.borden.restaurant ? bordje(stage, WK.restaurant?.bord ?? "RESTAURANT", K.borden.restaurant, () => kies("restaurant")) : null,
+    magie: WK.magie && MAGIE[G.id]?.open(save) ? bordje(stage, WK.magie.bord, K.borden.magie, () => kies("magie"), { icoon: "druppel", toets: "z" }) : null,
     training: bordje(stage, "TRAINING", K.borden.training, () => kies("training"), { toets: "t" }),
   };
   if (borden.restaurant) borden.restaurant.classList.add("dicht");
@@ -56,13 +58,14 @@ registreer("kamp", (_gebied = null, deel = null) => {
   const rond = (doel) => { if (K.beeld?.[doel]) return K.beeld[doel]; const [x, y] = K.borden[doel]; return [x + 40, y + 60]; };
   const plekTegel = (doel, naam, sub, aan = false) => {
     const w = WK[doel] ?? {}, binnen = w.verkoper && w.bg;
-    return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, dicht: doel === "restaurant", toets: { smid: "h", kleermaker: "n", training: "t" }[doel] });
+    return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, dicht: doel === "restaurant", toets: { smid: "h", kleermaker: "n", training: "t", magie: "z" }[doel] });
   };
   const puntTekst = () => { const n = vrijePunten(save); return n ? ` · ${n} ${n === 1 ? "punt" : "punten"} vrij` : ""; };
   const rij = plekken();
   const tekenPlekken = () => rij.vul(
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
+    borden.magie && plekTegel("magie", WK.magie.titel, VERKOPERS[WK.magie.verkoper]?.naam),
     plekTegel("training", "TRAINING", `Level ${levelNu(save)}${puntTekst()}`, open === "training"),
     bord.open() && tegel("RAIDS", () => kies("missies"), { beeld: K.bg, focus: rond("training"), sub: bord.sub(), aan: open === "missies", toets: "b" }),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant?.titel ?? "RESTAURANT", "Komt nog"));
@@ -84,7 +87,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   vulMet(app(), wrap);
 
   function kies(doel) {
-    if (doel === "smid" || doel === "kleermaker") return WK[doel]?.verkoper ? ga("winkel", G.id, doel) : null;
+    if (doel === "smid" || doel === "kleermaker" || doel === "magie") return WK[doel]?.verkoper ? ga("winkel", G.id, doel) : null;
     if (doel === "restaurant") { const [x, y] = K.borden.restaurant; S.speel("ritsel", { vol: 0.5 }); fxK("GESLOTEN", "grijs", x, y - 10); }
     open = open === doel ? null : doel; teken();
   }
@@ -109,7 +112,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
     P ??= Object.assign(zijpaneel(scherm, { kant, sluit: () => { open = null; teken(); } }), { voor: open });
     if (open === "training") return tekenTraining();
     if (open === "missies") return bord.teken(P);
-    if (open === "rusten") return rusten(P, () => { tekenKop(); teken(); });
+    if (open === "rusten") return rusten(P, () => { tekenKop(); teken(); }, scherm);
     if (open === "oefenpop") return oefenpop(P, G, () => wisselLook(pop, lookTegen(popNu(G))));
     if (open === "restaurant") {
       P.kop(`${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN`);
@@ -126,9 +129,9 @@ registreer("kamp", (_gebied = null, deel = null) => {
   // de eerste keer hier: het gebied vertelt hoe je aankomt (gebied.aankomst), daarna het kamp
   save.gezien ??= {};
   const bericht = pakBericht();
-  if (G.aankomst && !save.gezien[G.id]) aankomst({ G, stage, scherm, ui, f, figs, borden });
+  if (G.aankomst && !save.gezien[G.id]) herinner(scherm, tekenKop, () => actief() && aankomst({ G, stage, scherm, ui, f, figs, borden }));   // eerst wat hij nog van je moet weten
   else if (bericht) { const L = menukaart(scherm, "WAKKER", uitlegregel(bericht.tekst), uitlegregel(doodTekst(bericht.dood)), menuknoppen(knop("Sta op", () => L.sluit(), { hoofd: true, toets: "enter" }))); }
-  else herinner(scherm, G.id, tekenKop);
+  else herinner(scherm, tekenKop);
   // de tips van het kamp (data/lessen.js), wat nu het meest helpt eerst
   const { hp, max } = levenNu(save), wond = hp < max, bed = heeftBed(save), knopje = (t) => metToets(scherm, t);
   if (G.aankomst && !save.gezien[G.id]) return;

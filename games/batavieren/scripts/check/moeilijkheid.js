@@ -1,6 +1,7 @@
 // De moeilijkheid van het verhaal en vrij spel: loopt hij op, en helpt het kamp?
 import { ITEMS, ITEM, lookUitrusting, vulAan } from "../../src/spel/winkel.js";
-import { faal, nieuw, winkans, geoefend, ervaren, train, novio } from "./hulp.js";
+import { LEGER } from "../../src/data/verhaal/castellum.js";
+import { faal, nieuw, winkans, geoefend, ervaren, train, novio, inIJzer } from "./hulp.js";
 import { heeft } from "../../src/spel/inventaris.js";
 import { bosman, WOUD, woudTegen, STAD } from "../../src/data/verhaal.js";
 import { levelVan } from "../../src/spel/level.js";
@@ -49,3 +50,11 @@ const vrij0 = Math.round(Array.from({ length: 12 }, (_, p) => winkans(geoefend, 
 const vrij20 = Math.round(Array.from({ length: 12 }, (_, p) => winkans(ervaren, vs(20, p), 200)).reduce((a, b) => a + b) / 12);
 console.log(`  vrij spel in Noviomagus: geoefende strijder ${vrij0}%, ervaren strijder na 20 vrije overwinningen (×${vrijGroei(20).toFixed(2)}) ${vrij20}%`);
 if (vrij0 < 25 || vrij0 > 75) faal("vrij spel in Noviomagus is niet vergelijkbaar met de baas van het woud");
+
+// gebied 3, Castellum: met brons kom je binnen, maar voor de drilmeester wil je ijzer (en de levels die je onderweg krijgt)
+const ijzer = inIJzer(), leger = (s) => LEGER.map((t, n) => winkans(s, t, 500, false, n === 3 ? 13 : 11)), [l1, l2] = [leger(sterk), leger(ijzer)];
+LEGER.forEach((t, n) => console.log(`  tegen ${t.naam}: net aangekomen ${l1[n]}%, level ${levelVan(ijzer.ervaring)} in ijzer ${l2[n]}%`));
+if (l1[0] < 40) faal("Servius is te zwaar voor wie net aankomt");
+if (l1[3] > 45) faal("Rufus is te makkelijk zonder ijzer");
+if (l2[3] < 40 || l2[3] > 80) faal("Rufus is met ijzer niet in balans");
+if (l2.some((x, n) => x < l1[n] + 5)) faal("ijzer en een paar levels helpen te weinig in Castellum");

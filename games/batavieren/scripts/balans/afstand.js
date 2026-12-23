@@ -1,8 +1,6 @@
 // Hoofdstuk 7: de afstandswapens in alle tien de gebieden, met de echte motor. Per gebied twee gelijke strijders
 // (level en spullen van dat gebied, data/items/reeks.js); de een heeft er een afstandswapen bij, de ander niet.
-// Het rekenwerk draait in workers naast de andere hoofdstukken (balans.js begint ermee), zodat het niet lang duurt.
-import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import os from "node:os";
+// Het rekenwerk draait op alle kernen (verdeel.js).
 import { p, pc, n1, SNEL, tabel, eis } from "./schrijf.js";
 import { maakStrijder } from "../../src/spel/regels.js";
 import { maakGevecht, doe, opties } from "../../src/spel/strijd.js";
@@ -14,8 +12,10 @@ import { STAT_IDS } from "../../src/spel/level.js";
 import { ITEM } from "../../src/data/items.js";
 import { TRAP } from "../../src/data/spullen.js";
 import { AFSTAND } from "../../src/data/items/afstand.js";
+import { trapVan } from "../../src/data/items/gebied/trappen.js";
 import { hangErbij } from "../../src/data/items/proef.js";
 import { reeks } from "../../src/data/items/reeks.js";
+import { verdeel } from "./verdeel.js";
 
 export const EISEN = {
   min: 0.55, max: 0.68,   // zoveel wint wie er een bij heeft van een verder gelijke strijder zonder
@@ -57,33 +57,23 @@ const wegloper = (g) => {
 };
 const som = (rijen) => rijen.reduce((t, r) => { for (const k in r) t[k] = (t[k] ?? 0) + r[k]; return t; }, {});
 
-const vanGebied = (T) => AFSTAND.filter((i) => i.id.startsWith(`${TRAP[T - 1].id}-`));
-function rekenGebied(T, n) {
-  const haalWeg = hangErbij(reeks({ gebied: "woud", T, prijs: 100 }).map((i) => ({ ...i, id: i.id.replace("woud", `proef-${T}`) })));
+const MET = AFSTAND.filter((i) => i.wapen), gebiedVan = (it) => TRAP.findIndex((t) => t.id === it.waar[0]) + 1;
+// Eén afstandswapen (het zoveelste van MET), met de spullen zoals de smid van dat gebied ze heeft.
+export function meetAfstand(i, n) {
+  const it = MET[i], T = gebiedVan(it), haalWeg = hangErbij(reeks({ gebied: "woud", T, sterk: trapVan(T).sterk, prijs: 100 }).map((x) => ({ ...x, id: x.id.replace("woud", `proef-${T}`) })));
   try {
-    return vanGebied(T).map((it) => {
-      const reken = (n, seed, tactiek) => som(KITS.map((k, j) => meet(waardenMet(T, k, it.id), waardenMet(T, k), n, seed + T * 7 + j, tactiek)));
-      const r = reken(n, 11), w = reken(n / 2, 911, wegloper);
-      return { T, id: it.id, winst: r.winst / r.n, deel: r.ver / (r.ver + r.dicht), schoten: r.schoten / r.n, beurten: r.beurten / r.n, weg: w.winst / w.n, wegSchoten: w.schoten / w.n };
-    });
+    const reken = (n, seed, tactiek) => som(KITS.map((k, j) => meet(waardenMet(T, k, it.id), waardenMet(T, k), n, seed + T * 7 + j, tactiek)));
+    const r = reken(n, 11), w = reken(n / 2, 911, wegloper);
+    return { T, id: it.id, winst: r.winst / r.n, deel: r.ver / (r.ver + r.dicht), schoten: r.schoten / r.n, beurten: r.beurten / r.n, weg: w.winst / w.n, wegSchoten: w.schoten / w.n };
   } finally { haalWeg(); }
 }
-if (!isMainThread && workerData?.gebieden) parentPort.postMessage(workerData.gebieden.map((T) => rekenGebied(T, workerData.n)));
 
-// Alle gebieden, verdeeld over een paar workers: [{ T, id, winst, deel, schoten, beurten, weg, wegSchoten }]
-export async function rekenAfstand(n = SNEL ? 100 : 300) {
-  const W = Math.max(1, os.availableParallelism() - 1), deel = Array.from({ length: W }, (_, w) => GEBIEDEN.map((_, i) => i + 1).filter((T) => T % W === w));
-  const uit = await Promise.all(deel.filter((d) => d.length).map((gebieden) => new Promise((ok, nee) => new Worker(new URL(import.meta.url), { workerData: { gebieden, n } }).once("message", ok).once("error", nee))));
-  return uit.flat(2).sort((a, b) => a.T - b.T);
-}
-
-// bezig: wat rekenAfstand() teruggaf
-export async function afstand(bezig) {
+export async function afstand() {
   p("## 7. Afstandswapens in elk gebied (echte motor)");
   p();
   p(`Twee gelijke strijders met het level en de spullen van het gebied; de een heeft er een afstandswapen bij, de ander niet. Winst = hoe vaak de schutter wint (50% = je hebt er niets aan). Regels: tussen ${pc(EISEN.min)} en ${pc(EISEN.max)}, en de drie van een gebied hoogstens ${pc(EISEN.samen)} uit elkaar. Laatste kolom: een speler die alleen maar wegloopt en schiet; dat wint hoogstens ${pc(EISEN.weg)}.`);
   p();
-  const rijen = (await bezig).map((r) => ({ ...r, it: ITEM[r.id] }));
+  const rijen = (await verdeel(MET.length, SNEL ? 100 : 300, "afstand")).map((r) => ({ ...r, it: ITEM[r.id] }));
   tabel(["Gebied", "Wapen", "Schade", "Schoten", "Winst", "Geschoten per gevecht", "Deel van de schade", "Beurten", "Weglopen en schieten"], rijen.map((r) =>
     [`${r.T} · ${GEBIEDEN[r.T - 1]}`, r.it.naam, r.it.wapen.schade.join("–"), r.it.wapen.munitie, `**${pc(r.winst)}**`, n1(r.schoten), pc(r.deel), n1(r.beurten), `${pc(r.weg)} (${n1(r.wegSchoten)} schoten)`]));
   const ruis = SNEL ? 0.03 : 0;

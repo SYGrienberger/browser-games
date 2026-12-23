@@ -1,4 +1,4 @@
-// De draak (Nidhögg).
+// De draak (Smeul, de draak van de Veluwe).
 import { BOUW, shade } from "../figuur.js";
 
 const { THREE, mat, nummerDeel, box, cyl, ball, cone, joint, add, D } = BOUW;

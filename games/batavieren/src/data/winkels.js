@@ -10,6 +10,11 @@
 //   dag (2)          als je weggaat
 // Wat een winkel verkoopt staat bij de items zelf (data/items.js, veld "waar").
 
+import { LEGERVERKOPERS } from "./verkopers/castellum.js";
+import { NOORDVERKOPERS } from "./verkopers/noord.js";
+import { OVERRIJNVERKOPERS } from "./verkopers/overrijn.js";
+import { MAGIEVERKOPERS } from "./verkopers/magie.js";
+
 export const VERKOPERS = {
   brand: {
     naam: "Brand de Smid", stem: "Mike",
@@ -59,7 +64,12 @@ export const VERKOPERS = {
     duur: ["Dat kun je niet betalen, schat. Win eerst nog een paar gevechten.", "Mooi idee, maar je beurs denkt er anders over."],
     dag: ["Vale! En laat je niet in je nieuwe kleren steken.", "Kom snel terug. Ik leg iets voor je opzij."],
   },
+  ...LEGERVERKOPERS, ...NOORDVERKOPERS, ...OVERRIJNVERKOPERS, ...MAGIEVERKOPERS,
 };
+
+// Een winkel in het kort: bord, titel, verkoper, het plaatje en de toonbank erin (de verkoper staat er midden achter).
+const winkel = (soort, bord, titel, verkoper, bg, [x, y, b, h]) => ({ soort, bord, titel, verkoper, bg: `/bg/winkel/${bg}.webp`, toonbank: [x, y, b, h], npc: [Math.round(x + b / 2), y + h, 0.86] });
+const smid = (...a) => winkel("smid", ...a), kleren = (...a) => winkel("kleermaker", ...a), eten = (bord, titel, dicht) => ({ bord, titel, dicht });
 
 // Per gebied: welke winkels er zijn, met interieur, verkoper en de toonbank. De toonbank is een
 // stuk van de achtergrond (x, y, b, h in podiumpixels) dat over de verkoper heen getekend wordt,
@@ -74,6 +84,41 @@ export const WINKELS = {
     smid: { soort: "smid", bord: "WAPENSMID", titel: "ARMAMENTARIUM", verkoper: "fabricius", bg: "/bg/winkel/stadsmid.webp", toonbank: [272, 173, 272, 74], npc: [407, 246, 0.86] },
     kleermaker: { soort: "kleermaker", bord: "KLEERMAAKSTER", titel: "TABERNA VESTIARIA", verkoper: "livia", bg: "/bg/winkel/stadkleer.webp", toonbank: [268, 154, 340, 86], npc: [437, 240, 0.84] },
     restaurant: { bord: "TAVERNE", titel: "DE TAVERNE", dicht: "De taverne is nog dicht. Binnenkort schenken ze hier wijn." },
+  },
+  castellum: {
+    smid: { soort: "smid", bord: "WAPENMEESTER", titel: "DE WAPENKAMER", verkoper: "caldus", bg: "/bg/winkel/legersmid.webp", toonbank: [288, 163, 298, 69], npc: [437, 236, 0.86] },
+    kleermaker: { soort: "kleermaker", bord: "PLUNJE", titel: "DE KWARTIERMEESTER", verkoper: "pullus", bg: "/bg/winkel/legertent.webp", toonbank: [285, 163, 355, 78], npc: [462, 238, 0.86] },
+    restaurant: { bord: "VELDKEUKEN", titel: "DE VELDKEUKEN", dicht: "De oven is nog koud. Binnenkort is er brood. Hard brood." },
+  },
+  venen: {
+    smid: smid("TURFSMID", "DE TURFSMIDSE", "radbod", "veensmid", [284, 152, 324, 72]), kleermaker: kleren("VILT", "DE DROGE TENT", "aafke", "veenkleer", [276, 148, 352, 80]),
+    magie: winkel("magie", "WISKE", "DE HUT VAN WISKE", "wiske", "wiske", [274, 157, 346, 90]),
+    restaurant: eten("SOEPKETEL", "DE SOEPKETEL", "De soep is nog niet gaar. Er zwemt nog iets."),
+  },
+  dorp: {
+    smid: smid("SMID", "DE SPULLEN VAN HARTWIG", "tessel", "hartwig", [272, 162, 362, 68]), kleermaker: kleren("WEEFKAR", "DE WEEFSTOEL", "berthe", "dorpkleer", [272, 153, 296, 80]),
+    restaurant: eten("KOOKVUUR", "HET KOOKVUUR", "Niemand heeft honger vandaag."),
+  },
+  kust: {
+    smid: smid("SCHEEPSSMID", "HET HALVE SCHIP", "fokke", "kustsmid", [288, 152, 330, 82]), kleermaker: kleren("ZEILMAAKSTER", "NAALD EN ZEIL", "nynke", "kustkleer", [284, 157, 330, 74]),
+    restaurant: eten("VISROKERIJ", "DE ROKERIJ", "De vis hangt nog te drogen. Binnenkort eten we hem op."),
+  },
+  hoogland: {
+    smid: smid("BERGSMID", "DE STAALSMELTERIJ", "grimbold", "bergsmid", [258, 157, 376, 76]), kleermaker: kleren("BONT", "HET BONTHUIS", "frida", "bergkleer", [274, 147, 352, 67]),
+    magie: winkel("magie", "RUNEN", "DE STENEN VAN GUNNA", "gunna", "gunna", [274, 165, 360, 75]),
+    restaurant: eten("STOOFPOT", "DE STOOFPOT", "De geit is ontsnapt. Dus er is nog geen stoofpot."),
+  },
+  rijn: {
+    smid: smid("RUNENSMID", "HET BLAUWE VUUR", "wieland", "runensmid", [268, 157, 354, 76]), kleermaker: kleren("VELLEN", "DE VELLENTENT", "swanhilde", "rijnkleer", [286, 155, 304, 90]),
+    restaurant: eten("WILDSPIT", "HET WILDSPIT", "Er draait een zwijn aan het spit. Het is er nog niet mee eens."),
+  },
+  colonia: {
+    smid: smid("ZILVERSMID", "HET HUIS VAN ZILVER", "argentus", "coloniasmid", [264, 164, 336, 68]), kleermaker: kleren("PURPER", "DOMUS PURPUREA", "domitia", "coloniakleer", [262, 137, 332, 77]),
+    restaurant: eten("FRUITTAFEL", "DE FRUITTAFEL", "Alleen voor senatoren. Binnenkort ook voor jou."),
+  },
+  vetera: {
+    smid: smid("GENERAALSSMID", "DE WERKPLAATS VAN DE LEGAAT", "aurelius", "veterasmid", [258, 145, 382, 78]), kleermaker: kleren("TRIOMF", "DE TRIOMFTENT", "valeria", "veterakleer", [300, 155, 314, 72]),
+    restaurant: eten("LAATSTE MAAL", "HET LAATSTE MAAL", "Zo noemen de soldaten het. De kok vindt dat niet grappig."),
   },
 };
 

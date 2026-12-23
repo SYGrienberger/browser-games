@@ -34,7 +34,7 @@ Alle maten komen uit een paar variabelen in `ui/css/maten.css` (`--knop`, `--pix
 | Een bestand is hoogstens 200 regels en 14 kB | `check.js bestanden` |
 | Elk scherm ziet er goed uit op computer, telefoon liggend, staand en heel klein | `npm run ui` |
 
-**UI aangeraakt? Draai `npm run ui`** (een paar minuten) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, en knoppen die buiten beeld of achter iets anders liggen. Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar. Eén scherm: `npm run ui -- tas,kamp staand`.
+**UI aangeraakt? Draai `npm run ui`** (een paar minuten) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, en knoppen die buiten beeld of achter iets anders liggen. Een scherm dat niet op tijd opent, krijgt aan het eind één nieuwe kans zonder drukte ernaast. Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar. Eén scherm: `npm run ui -- tas,kamp staand`.
 
 Nieuw scherm of paneel: zet het in `scripts/ui/schermen.js`; vraagt het iets aan de server, dan een antwoord in `scripts/ui/antwoorden.js`. Een bug die `npm run ui` niet zag: leer hem die eerst (`scripts/ui/keur.js`), los hem dan op.
 

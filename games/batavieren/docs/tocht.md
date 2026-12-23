@@ -9,11 +9,11 @@ Reizen, hinderlagen, wonden, genezen en doodgaan. Waarom het zo werkt: [De bedoe
 | Meer of minder hinderlagen | `HINDERLAAG.gebied`, `.wereld` in `data/hinderlaag.js`: [vast, per kaartpixel, hoogstens] | 6% tot 35% in een gebied, 20% tot 50% tussen gebieden |
 | Sterkere overvallers | `HINDERLAAG.hp`, `.kracht` | 55% leven, 1 kracht minder dan vrij spel |
 | Vluchten makkelijker | `vluchtKans` in `spel/reizen.js` | 50%, ± 4% per punt verschil in behendigheid; altijd 15 tot 90% |
-| De prijs van een bed of drankje | `prijzen` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15 |
+| De prijs van een bed of drankje | `prijzen` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15, Castellum 300 en 30, daarna zie `gebied/niveau.js` |
 | Wat een drankje doet | `DRANK` in `spel/strijd/getallen.js` | 40% leven, daarna 4 beurten wachten |
 | Hoeveel je er draagt | `MAX_DRANK`, `BEGIN_DRANK` in `spel/tocht.js` | 5, en je begint met 1 |
 | Wat doodgaan kost | `DOOD` in `spel/tocht.js` | 1 Soulpoint, of 25% van je geld als je er geen hebt |
-| Wat een missie oplevert | `beloning` in `data/missies.js` | 200, 350 en 600 sestertii, met een kist of een wapen |
+| Wat een missie oplevert | `beloning` in `data/missies/<gebied>.js` | ongeveer wat vier vrije overwinningen in dat gebied opleveren, met een kist of een wapen |
 | De woorden bij je kans | `WOORDEN` in `spel/inschatting.js` | vanaf 75%, 50% en 25% |
 | Een plek of een weg | `KAARTEN` in `data/plaatsen.js` | zie hieronder |
 
@@ -64,6 +64,8 @@ flowchart TB
 |---|---|
 | `?demo&woud=2&gebied` | De kaart van het woud |
 | `?demo=2&kaart` | De wereldkaart |
+| `?demo=4&castellum=2&gebied` | De kaart van Castellum, na twee gevechten |
+| `?demo=4&castellum=2&missie=zwaard&level=20` | Een missie, meteen in het gevecht |
 | `?demo&woud=2&tegen=2&wond=15` | Een ontmoeting, gewond |
 | `?demo&woud=2&gebied=woud&hinderlaag` | Een hinderlaag |
 | `?demo=2&pop=lorica` | De stropop met pantser |

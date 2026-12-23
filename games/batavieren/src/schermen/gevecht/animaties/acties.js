@@ -94,7 +94,7 @@ export async function verzwakt(B, e) {
 
 export async function verdoofd(B, e) {
   const f = B.F[e.wie];
-  B.fx(f.x, GROND - 215, "VERDOOFD!", "geel");
+  B.fx(f.x, GROND - 215, e.vast ? "ZIT VAST!" : "VERDOOFD!", "geel");
   B.sterretjes(f);
   await wait(250);
 }

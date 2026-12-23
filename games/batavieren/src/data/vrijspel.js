@@ -4,11 +4,12 @@
 //
 // Per gebied (vrij in data/gebied/<id>.regels.js): niveau, beloning, namen { voor, achter }, wapens en
 // spullen { pantser, helm, schild }: waar hij uit kiest (een model, of { id, stof }; null = niks).
-// afstand { kans, uit }: zo vaak heeft hij er een boog of slinger bij, met minder schoten dan jij.
+// Soms (AFSTAND_KANS) heeft hij er een afstandswapen van dat gebied bij, met de helft van de schoten.
 //
 // save.vrij[gebied] = { w: overwinningen, p: gespeelde gevechten }. De tegenstander hangt alleen
 // af van het gebied en p: zo zie je op de kaart dezelfde tegenstander als waar je tegen vecht.
 import { VERF } from "../spel/winkel.js";
+import { AFSTAND } from "./items/afstand.js";
 import { toeval, hash } from "../spel/toeval.js";
 import { HAIRCOLORS } from "../spel/kleuren.js";
 
@@ -30,6 +31,7 @@ export const MAX_GROEI = 0.4;
 export const vrijStand = (save, id) => (save.vrij[id] ??= { w: 0, p: 0 });
 export const vrijGroei = (w) => 1 + Math.min(w * 0.02, MAX_GROEI);
 
+const AFSTAND_KANS = 0.35;
 // De volgende vrije tegenstander in gebied G.
 export const vrijTegen = (save, G) => { const { w, p } = vrijStand(save, G.id); return maakTegen(G, w, p); };
 
@@ -53,8 +55,8 @@ export function maakTegen(G, w, p, titel = `Vrij spel · ronde ${p + 1}`) {
   const g = toeval(hash(`gezicht${G.id}`) + p * 7919), tot = (n) => Math.floor(g() * n);
   const gezicht = { gezicht: tot(6), neus: tot(6), blik: tot(5), ogen: tot(6), benen: tot(3), ...(g() < 0.35 ? { teken: ["oog", "wang", "ooglap", "sproeten", "oorring", "strepen"][tot(6)] } : {}), ...(g() < 0.3 ? { lijf: ["borsthaar", "slang", "littekens"][tot(3)] } : {}) };
   // ook een eigen dobbelsteen: wat hij draagt om te schieten
-  const A = G.vrij.afstand, a = toeval(hash(`afstand${G.id}`) + p * 7919);
-  if (A && a() < A.kans) uitrusting.afstand = stof(A.uit[Math.floor(a() * A.uit.length)]);
+  const A = AFSTAND.filter((x) => x.wapen && x.waar.includes(G.id)), a = toeval(hash(`afstand${G.id}`) + p * 7919);
+  if (A.length && a() < AFSTAND_KANS) { const x = A[Math.floor(a() * A.length)]; uitrusting.afstand = { ...x.look, munitie: Math.ceil(x.wapen.munitie / 2) }; }
   return {
     naam: `${pak(N.voor)} ${pak(N.achter)}`, titel, vrij: true,
     ch: { huid: Math.floor(r() * 10), lengte: Math.floor(r() * 3), buik: Math.floor(r() * 3), schouders: Math.floor(r() * 3), ...gezicht },

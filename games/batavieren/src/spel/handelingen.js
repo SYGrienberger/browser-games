@@ -8,6 +8,7 @@
 //   koop      { basis, gebied }     kopen bij de smid of kleermaakster (en meteen aantrekken)
 //   verkoop   { uid }
 //   verf      { uid, veld, waarde } een kleur of patroon (gratis)
+//   betover   { gebied, uid, spreuk }  een spreuk van Wiske of Gunna op een ding (spel/betoveren.js)
 //   draag     { slot, ref }         aantrekken: een uid uit je inventaris, of "niks" (LEEG)
 //             (kopen en aantrekken alleen als je genoeg punten hebt voor de eis van het item)
 //   verdeel   { punten: { kracht: 3, … } }   de hele nieuwe verdeling van je punten (spel/level.js).
@@ -30,6 +31,7 @@ import { MAX_TAS, geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STAN
 import { PATTERNS } from "./kleuren.js";
 import { Nee } from "./nee.js";
 import { REISHANDELINGEN } from "./reizen.js";
+import { TOVERHANDELINGEN } from "./betoveren.js";
 import { vulMoves, MAX_GEKOZEN } from "./moves.js";
 import { keuzeOpen, bestaatOptie, goudVoor } from "./keuzes.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
@@ -53,7 +55,7 @@ function trekUit(save) {
 }
 
 export const HANDELINGEN = {
-  ...REISHANDELINGEN,
+  ...REISHANDELINGEN, ...TOVERHANDELINGEN,
   koop(save, { basis, gebied }) {
     const it = ITEM[basis];
     if (!it?.winkel || it.buit || !(it.prijs > 0)) nee("Dat is niet te koop.");

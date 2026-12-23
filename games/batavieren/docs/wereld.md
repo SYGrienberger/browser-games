@@ -8,7 +8,15 @@
 |---|---|
 | 1 · Woud | `gebied/woud.js` (eerste gevecht en baas), `woud.regels.js`; de proloog zelf is `schermen/proloog.js` |
 | 2 · Noviomagus | `gebied/noviomagus.js` (de aankomst, de arena en de oproep van Varro), `noviomagus.regels.js` |
-| 3 en verder | nog alleen op de kaart: `later: true` in `data/kaart.js` |
+| 3 · Castellum | `gebied/castellum.js` (aankomst, de dief, Odo, de eed), `castellum.regels.js`; vechters in `data/verhaal/castellum.js`, je makkers in `data/makkers.js`, verkopers in `data/verkopers/castellum.js` |
+| 4 tot en met 10 | per gebied `gebied/<id>.js` en `<id>.regels.js`, allebei gemaakt met een sjabloon (hieronder); vechters in `data/verhaal/<id>.js`, plekken in `data/plaatsen/`, verkopers in `data/verkopers/` |
+
+### Het sjabloon (gebied 4 en verder)
+
+- `gebied/sjabloon.regels.js` maakt de regels uit de vechters, `gebied/sjabloon.js` de aankomst, de scènes en het eindscherm, `gebied/scene.js` speelt een lijst regels met keuzes af.
+- Hoe sterk een vechter is, staat in `gebied/niveau.js` (`RIJ`: per gebied leven en kracht) maal zijn eigen `maal`. Bijstellen: `node scripts/afstellen.js`; de grenzen staan in `scripts/check/gebieden.js`.
+- Wat er gebeurt hangt af van eerdere keuzes: een voorwaarde uit `data/verhaal/voorwaarden.js`, wie er leeft uit `data/mensen.js`, wat je makkers vinden uit `data/mening.js`, wat Calvus over je weet uit `data/calvus.js`.
+- Uitproberen: `?demo&ver=kust:3` (drie gevechten gewonnen, met de spullen van daar), ook met `&kamp=kust`, `&gebied=kust`, `&winkel=kust:smid` of `&missie=snoet`.
 
 Gedeelde stukken (na-regels, vrij spel) staan in `gebied/gemeen.js`, wat er na een gevecht komt (verder, doodgaan) in `gebied/afloop.js`; beloningen in `gebied/beloning.js`.
 
@@ -16,21 +24,35 @@ Gedeelde stukken (na-regels, vrij spel) staan in `gebied/gemeen.js`, wat er na e
 - **Kamp**: elk gebied heeft er een (`gebied.kamp`: achtergrond, bordjes, naam). `ga("kamp")` werkt alleen als je tocht in een kamp is; anders kom je op de kaart. Je vindt er rusten, de oefenpop (`modi/stropop`), training, winkels, kisten, raids, vrienden en je clan. Vechten voor het verhaal doe je op pad. Staand staan winkels en training ook als tegels onder het beeld (`.plekken`).
 - **Aankomst**: `aankomst(ctx)` in het gebied; `kamp.js` speelt hem één keer af (`save.gezien`).
 
+### Achtergronden maken
+
+Gemaakt met een beeldmodel (gpt-image-2.5-sunburst, 16:9, hoge kwaliteit) en als webp bewaard. Houd bij een nieuwe dezelfde opdracht aan, anders passen ze niet bij elkaar:
+
+- **Altijd:** "16-bit pixel art (SNES era), crisp hard pixel edges, limited palette of about 32 colours, no anti-aliasing. Warm, detailed pixel-art style, Germania Inferior, year 70 AD. No people, no text, no letters, no numerals, no UI."
+- **Gevecht en kamp:** "Background for a side-view 2D fighting game, seen straight from the side like a stage. The bottom 36% of the image is an empty, flat strip of ground running edge to edge, with nothing standing on it." In een kamp staan de smidse, stropop, keuken en kleding van links naar rechts op 16, 48, 66 en 86%.
+- **Winkel:** onderste 31% leeg, toonbank tussen 45 en 91% van de breedte, bovenkant op 46% en voet op 65% van de hoogte.
+- **Gebiedskaart:** "Top-down oblique (bird's-eye, about 60 degrees) area map", met zichtbare wegen; daarna zet je de plekken op die wegen (`data/plaatsen.js`).
+
+### Stemmen maken
+
+De stemmen komen van ElevenLabs. `node scripts/stemmen.js` schrijft op welke regels nog een opname missen (`scripts/nog-inspreken.json`). Neem per stem alle nieuwe regels in één keer op, met een pauze ertussen, en knip ze daarna los: zo klinkt iemand overal hetzelfde. Bewaar als mono mp3 van 64 kbit/s en luister of schrijf na of elke regel heel is.
+
 ## Je tocht
 
 De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md](tocht.md).
 
 ## Verhaal
 
-- Elk gebied heeft vier mensen: drie uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`), elk met een eigen `stem`, een `intro` en `na`.
+- Elk gebied heeft vier mensen: drie of vier uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`; vanaf gebied 3 `data/verhaal/<gebied>.js`), elk met een eigen `stem`, een `intro` en `na`.
+- **Kampvuur** (`data/kampvuur.js`): vanaf gebied 4, na twee gevechten, één gesprek per gebied; in het kamp bij Rusten (`schermen/kamp/vuur.js`).
 - Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. Nieuwe tekst die nog nagelezen moet worden, staat in `scripts/nog-inspreken.json` (`{ stem, tekst }`). `check.js verhaal` controleert dat elke regel een opname heeft of daarin staat.
-- `tegenstanders.js`: de arena; na de laatste komen ze sterker terug. `monsters.js`: monsters en bazen die geen mens zijn (Nidhögg).
+- `tegenstanders.js`: de arena; na de laatste komen ze sterker terug. `monsters.js`: monsters en bazen die geen mens zijn (Smeul, de draak van de Veluwe, en in `monsters/` de vier raidbazen).
 
 ### Keuzes en de meter
 
 - `data/keuzes.js`: wat je na een eerste overwinning kiest, hoeveel elke optie schuift (min = Germaan, plus = Romein) en wat er dan gezegd wordt. `maakKeuze` (`gebied/gemeen.js`) speelt het af. De speler ziet bij het kiezen altijd de meter (`volksmeter`) en op elke knop welke kant die op gaat (`volkskant`), ook in de kaart WEET JE NOG?; op het eindscherm schuift de meter.
 - Een optie zonder `schuif` gaat niet over je volk: dan is er geen meter in beeld. `goud` zijn sestertii die je ervoor krijgt (Gaius Ferox).
-- Een keuze gaat via de handeling `kies` en staat in `save.keuzes`: één keer en voorgoed. De meter en je bijnaam worden daaruit uitgerekend (`spel/keuzes.js`), nooit los bewaard.
+- Een keuze gaat via de handeling `kies` en staat in `save.keuzes`: één keer en voorgoed. De meter en je bijnaam worden daaruit uitgerekend (`spel/keuzes.js`), nooit los bewaard. Een bijnaam voor een daad (`DADEN`) gaat voor die van de meter.
 - Een gemiste keuze (een oudere save, of halverwege gestopt) vraagt het kamp alsnog (`schermen/kamp/herinnering.js`). Uitproberen: `?demo&woud=4&kamp=woud&vergeten`.
 
 ## Vrij spel
@@ -45,7 +67,7 @@ Een modus (`MODI` in `modi/index.js`) geeft `ploeg()` (vijanden, bondgenoten, je
 
 | Modus | Waar |
 |---|---|
-| Missies | `data/missies.js`: eenmalig, op een plek op de kaart |
+| Missies | `data/missies/<gebied>.js`: eenmalig, op een plek op de kaart; met `open` kun je er een verstoppen achter een andere |
 | Hinderlaag, stropop | `modi/hinderlaag`, `modi/stropop`: onderweg en in het kamp |
 | Overleven | `modi/golven.js` maakt de golven (puur, getest) |
 | Raids en tweegevechten | `data/raids.js`; zie [server.md](server.md#raids) |

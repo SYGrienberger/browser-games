@@ -3,21 +3,22 @@
 // het te passen en te zien wat er verandert. Wat je koopt wordt een exemplaar in je inventaris
 // (spel/inventaris.js): je kunt het verkopen (voor een derde) en hetzelfde nog eens kopen. Verven
 // (afdeling Verf) is gratis en per exemplaar.
-// ga("winkel", gebiedId, "smid" | "kleermaker")
+// De ruimte zelf (verkoper, toonbank, stem): winkel/ruimte.js. Spreuken koop je in schermen/magie.js.
+// ga("winkel", gebiedId, "smid" | "kleermaker" | "magie")
 import { isApp } from "../kern/app.js";
-import { el, tween, wait, app, vulMet } from "../kern/dom.js";
+import { app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save, bewaar } from "../kern/opslag.js";
-import { podium, figuur, startLoop, naarPose, loop_, lookSpeler, wisselLook } from "../kern/podium.js";
+import { lookSpeler, wisselLook } from "../kern/podium.js";
+import { ruimte } from "./winkel/ruimte.js";
 import { PATTERNS } from "../spel/figuur.js";
 import { ITEM, TABS, VERF, inWinkel, heelAan } from "../spel/winkel.js";
 import { eisMist } from "../spel/level.js";
 import { exemplaar, exemplarenVan, basisVan, isLeeg, kanVerkopen, verkoopPrijs, zeldzaamVan } from "../spel/inventaris.js";
 import { handel, Nee } from "../kern/handel.js";
 import { schermToetsen } from "../kern/toetsen.js";
-import { GEBIED } from "../data/gebieden.js";
-import { VERKOPERS, WINKELS, regel } from "../data/winkels.js";
-import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes, tekstballon, waar, waren, kader, labelrij, bladzijden, bladVan, detail, detailtekst, hint } from "../ui/onderdelen.js";
+import { WINKELS } from "../data/winkels.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes, waar, waren, kader, labelrij, bladzijden, bladVan, detail, detailtekst, hint } from "../ui/onderdelen.js";
 import { itemStats, historie, soortTekst, verschil, eisChip, eerstTekst } from "../ui/stats.js";
 import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
@@ -26,45 +27,15 @@ import * as S from "../kern/geluid.js";
 const PER = 12;
 
 registreer("winkel", (gebiedId, soort) => {
-  const G = GEBIED[gebiedId], W = WINKELS[gebiedId]?.[soort];
+  const W = WINKELS[gebiedId]?.[soort];
   if (!W?.verkoper) return ga("kamp", gebiedId);
-  const V = VERKOPERS[W.verkoper];
-  const { wrap, stage, scherm, ui } = podium(W.bg);
-  S.sfeer(G.kamp.sfeer);
-  // de verkoper achter de toonbank (kleiner: verder weg), de toonbank er als stukje achtergrond overheen
-  const [nx, ny, nk] = W.npc;
-  const npc = figuur(stage, V.look, nx, -16, { grond: ny, schaal: nk, schaduw: false });
-  const [tx, ty, tb, th] = W.toonbank;
-  stage.append(el("div", { className: "toonbank", style: `left:${tx}px;top:${ty}px;width:${tb}px;height:${th}px;background-image:url(${W.bg});background-position:-${tx}px -${ty}px` }));
-  const ik = figuur(stage, lookSpeler(), -40, 40);
-  ik.canvas.style.zIndex = 3;
-  startLoop(() => [npc, ik]);
-  const ballon = tekstballon(stage, [nx, Math.max(80, ny - 172 * nk)]);   // boven het hoofd van de verkoper
-  const ikX = Math.max(330, nx - 55);                 // naast de toonbank, rechts van het paneel
-
-  // wat de verkoper zegt: een ballon en de stem
-  let vorigePose = null;
-  async function zeg(soortRegel) {
-    const t = regel(W.verkoper, soortRegel);
-    ballon.zeg(t);
-    const pose = { welkom: "borst", niks: "uitpuffen", gekocht: "juich", duur: "verdedig", dag: "juich" }[soortRegel];
-    if (vorigePose !== pose) { vorigePose = pose; naarPose(npc, pose, 300).then(() => wait(900)).then(() => { naarPose(npc, "staan", 400); vorigePose = null; }); }
-    const klaar = S.zeg(t);
-    klaar.then((ja) => ja && ballon.stil(900));
-    return klaar;
-  }
-
-  // naar binnen lopen; wie de vorige keer niks kocht, krijgt dat te horen
-  const bezoek = save.winkels[W.verkoper] ??= {};
-  const nietsGekocht = bezoek.gezien && !bezoek.kocht;
-  bezoek.gezien = true; bezoek.kocht = false; bewaar();
-  naarPose(ik, "staan", 10);
-  loop_(ik, ikX, 1500).then(() => { ik.x = ikX; if (!weggaan) zeg(nietsGekocht ? "niks" : "welkom"); });
+  if (soort === "magie") return ga("magie", gebiedId);
+  const R = ruimte(gebiedId, soort), { wrap, scherm, ui, ik, zeg, bezoek } = R;
 
   // De winkel volgt de vaste indeling (ui/onderdelen.js): links terug, het bord en je geld; rechts
   // de afdelingen (rail); links het paneel met de waren als tegels en daaronder wat je gekozen hebt.
   const AFD = [...TABS[soort], { id: "verf", naam: "Verven (gratis)", kort: "Verf", icoon: "kwast" }];
-  let tab = AFD[0].id, kies = null, pas = null, blad = null, weggaan = false, zeker = null;
+  let tab = AFD[0].id, kies = null, pas = null, blad = null, zeker = null;
   const afd = () => AFD.find((a) => a.id === tab);
   // jouw exemplaar van een item: wat je ervan draagt, anders het eerste dat je hebt
   const draagt = (it) => basisVan(save.aan[it.slot]) === it.id;
@@ -74,20 +45,13 @@ registreer("winkel", (gebiedId, soort) => {
   const P = zijpaneel(scherm, { kant: "links" });
   const plaatje = itemPlaatje(save);
   const bord = titelbord(W.titel);
-  zet(ui.links, terugKnop(() => vertrek(), "Terug naar het kamp"), bord, geld(save));
+  zet(ui.links, terugKnop(R.vertrek, "Terug naar het kamp"), bord, geld(save));
   ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   vulMet(app(), wrap);
   // ← → (of ↑ ↓): het vorige of volgende ding in deze afdeling
   const blader = (d) => () => { if (tab === "verf") return; const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); const n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesItem(l[n]); } };
   schermToetsen({ arrowleft: blader(-1), arrowup: blader(-1), arrowright: blader(1), arrowdown: blader(1) });
 
-  async function vertrek() {
-    if (weggaan) return; weggaan = true;
-    bewaar();
-    zeg("dag");
-    await wait(700);
-    ga("kamp", gebiedId);
-  }
   function naarAfdeling(id) {
     tab = id; pas = null; kies = null; blad = null; herbouw(); teken(); P.inhoud.scrollTop = 0;
   }
@@ -151,7 +115,6 @@ registreer("winkel", (gebiedId, soort) => {
     });
     return blokken.length ? blokken : hint("Je draagt nog niks uit deze winkel dat je kunt verven.");
   }
-  async function blij() { await naarPose(ik, "juich", 250); await tween(220, (t) => { ik.dy = Math.sin(t * Math.PI) * 0.06; }); await naarPose(ik, "staan", 300); }
   // een handeling (spel/handelingen.js): meteen hier, daarna ook op de server. Mag het niet: false.
   function doe(soort, args) {
     try { handel(soort, args); return true; }
@@ -162,7 +125,7 @@ registreer("winkel", (gebiedId, soort) => {
     if (!doe("koop", { basis: it.id, gebied: gebiedId })) return;
     bezoek.kocht = true; pas = null; zeker = null; bewaar();
     herbouw(); teken(); S.speel("munten"); zeg("gekocht");
-    await blij();
+    await R.blij();
   }
   function trekAan(it) { doe("draag", { slot: it.slot, ref: refVan(it) }); pas = null; herbouw(); teken(); }
   // verkopen: eerst "Zeker?", bij de tweede tik weg (droeg je het, dan trek je het uit)

@@ -7,13 +7,21 @@
 - `schermen/winkel.js` (`ga("winkel", gebied, "smid" | "kleermaker")`): de verkoper staat achter de toonbank, een uitsnede van de achtergrond die over hem heen ligt.
 - Kopen: nog eens kopen kan (munt-knop). Verkopen: ongeveer een derde (twee keer tikken: "Zeker?").
 
+## Magie
+
+Bij Wiske (de Venen) en Gunna (het Hoogland) betover je je eigen wapen of pantser: `data/betovering.js` (welke spreuk, waarop, prijs), handeling `betover` (`spel/betoveren.js`), scherm `schermen/magie.js`. Een ding draagt één gekochte spreuk; een nieuwe vervangt hem. De eerste spreuk van Wiske is gratis.
+
+## Legendarische wapens
+
+Eén exemplaar, met eigen betoveringen, verstopt achter een missie die je pas ziet als je een andere hebt gedaan (of achter een raid). Nu: het Zwaard van de Laatste Wacht (Castellum, missie `wacht`).
+
 ## Items
 
 `data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`. De items staan per soort in `data/items/`.
 
 - **Uiterlijk en waarden zijn los.** `look: { id, stof }` kiest een model en een stof (`data/stoffen.js`); `wapen` of `pantser` op het item zijn de waarden. Weggelaten: die van het model (`WAPENS`, `PANTSER`). Lees ze altijd met `wapenVanItem(it)` / `pantserVanItem(it)` of `waarden(x)`, nooit rechtstreeks op de look.
 - **Een heel gebied tegelijk**: `reeks()` (`data/items/reeks.js`) maakt 27 items met waarden uit het balansmodel.
-- **Afstandswapens** (`data/items/afstand.js`): drie per gebied, uit één tabel. De waarden komen van het model (`AFSTANDSWAPENS`) maal dezelfde groei per gebied als gewone wapens; alleen de schade groeit, nooit de munitie.
+- **Afstandswapens** (`data/items/afstand.js`): drie per gebied, uit één tabel. De waarden komen van het model (`AFSTANDSWAPENS`) maal dezelfde groei per gebied als gewone wapens, prijs en eis uit `gebied/trappen.js`; alleen de schade groeit, nooit de munitie.
 
 | Zeldzaamheid | Volgt uit de prijs |
 |---|---|

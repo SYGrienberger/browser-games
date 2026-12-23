@@ -106,7 +106,7 @@ Een boog, kruisboog, slinger, stokslinger of iets om te gooien draag je **naast*
 - **Dichtbij** (hij staat naast je) mik je 20% slechter, en verder dan 2 vakken 3% per vak. Kracht telt voor 60% mee.
 - Raken, zones, graden, blokken, focus en publiek werken als bij een klap. Schiet je mis van buiten zijn bereik, dan sta je niet open.
 - De mikrij zegt erbij wat zijn pantser van een schot tegenhoudt als dat anders is (`opties().dekkingVer`).
-- De AI schiet van ver en slaat van dichtbij (`SCHIETLUST` in `ai.js`). Een tegenstander krijgt er een met `afstand: { id, stof, munitie }`; in vrij spel soms vanzelf (`G.vrij.afstand`).
+- De AI schiet van ver en slaat van dichtbij (`SCHIETLUST` in `ai.js`). Een tegenstander krijgt er een met `afstand: { id, stof, munitie }`; in vrij spel soms vanzelf, een van zijn gebied (`AFSTAND_KANS`).
 - **In beeld** (`schermen/gevecht/animaties/schot.js`): hij wisselt van wapen, doet zijn eigen beweging (`SCHIETEN` in `spel/aanvallen/schieten.js`), en het projectiel vliegt met een spoor (`kern/vlucht.js`). Raak: het blijft in lijf of schild steken, of ketst af. Mis: hij duikt weg en het ligt in het zand.
 
 ## Het publiek

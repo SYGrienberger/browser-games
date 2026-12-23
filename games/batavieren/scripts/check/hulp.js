@@ -8,6 +8,7 @@ import { bosman, woudTegen, STAD } from "../../src/data/verhaal.js";
 import { PROLOOG_SPELER } from "../../src/data/gebied/woud.regels.js";
 import { kiesActie } from "../../src/spel/ai.js";
 import { REGELS } from "../../src/data/gevechten.js";
+import { geef } from "../../src/spel/inventaris.js";
 import { plaatsBij } from "../../src/data/plaatsen.js";
 
 let seed = 1;
@@ -41,6 +42,12 @@ export const geoefend = vulAan({}); Object.assign(geoefend.aan, { helm: "kap" })
 export const ervaren = vulAan({});
 Object.assign(ervaren.aan, { pantser: "leer", helm: "kap" });
 train(ervaren, { kracht: 3, hp: 2, beh: 1 });
+
+// Een soldaat halverwege Castellum: ijzer van de wapenmeester, en een kleine twintig levels.
+export const inIJzer = () => {
+  const s = vulAan({ ch: { naam: "T" }, voortgang: { woud: 4, noviomagus: 4, castellum: 2 } }); train(s, { aanval: 2, kracht: 5, hp: 5, beh: 3, verdediging: 2 });
+  return Object.assign(s, { aan: { ...s.aan, pantser: geef(s, "castellum-borst-b").uid, helm: geef(s, "castellum-helm-b").uid, wapen: geef(s, "castellum-zwaard-a").uid, schild: geef(s, "castellum-schild-b").uid } });
+};
 
 // de speler staat op de plek van gevecht n (data/plaatsen.js): anders mag hij het niet beginnen
 export const opWeg = (save, gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", val: null }); return save; };

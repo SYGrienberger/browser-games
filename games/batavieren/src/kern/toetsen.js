@@ -83,7 +83,7 @@ export const SNELTOETSEN = [
   ]],
   ["Kamp", [
     ["↵ K", "Op pad: de kaart van het gebied"], ["R", "Rusten: bed en drankjes"], ["O", "Oefenpop"], ["T", "Training"], ["B", "Raids"],
-    ["H", "Smid"], ["N", "Kleermaakster"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
+    ["H", "Smid"], ["N", "Kleermaakster"], ["Z", "Magiewinkel"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
     ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
   ]],
   ["Clan", [["1–5", "Dorp, kas, leden, logboek, instellingen"], ["A S D F", "Een gebouw bekijken"], ["↵", "Geven, bouwen of bewaren"]]],

@@ -3,11 +3,16 @@
 // tegenkomt. De meter Germaan ↔ Romein telt ze op (spel/keuzes.js). Puur: ook voor de server.
 //
 //   gebied, n     na welk verhaalgevecht
+//   wie(save)     (optioneel) over wie het gaat; vraag, terug en na zijn dan { [wie]: … } (tekstVan leest ze)
 //   vraag         boven de knoppen
 //   terug         wie de keuze nog mist (een oude save), krijgt hem in het kamp met deze tekst (geen stem)
 //   opties[id]    tekst (knop), schuif (min = Germaan, plus = Romein; weggelaten: niet over je volk, dan ook geen
 //                 meter in beeld), goud (sestertii die je ervoor krijgt), na (regels van de verteller), blijft: true = hij staat niet meer op en loopt niet weg
 // Regels in na horen bij stem (van het personage); zonder opname: scripts/nog-inspreken.json.
+import { dief } from "./makkers.js";
+import { KEUZES_4_6 } from "./keuzes/noord.js";
+import { KEUZES_7_9 } from "./keuzes/overrijn.js";
+
 export const KEUZES = {
   hrodulf: {
     gebied: "woud", n: 0, vraag: "Wat doe je met Hrodulf?",
@@ -65,4 +70,26 @@ export const KEUZES = {
       respect: { tekst: "Groet hem als een soldaat", schuif: 10, na: ["\"Je vecht als een Romein, Batavier. Dat bedoel ik als compliment.\""] },
     },
   },
+  dief: {
+    gebied: "castellum", n: 1, wie: dief,
+    vraag: { gerulf: "De wacht komt eraan. Wat doe je met Gerulf?", tammo: "De wacht komt eraan. Wat doe je met Tammo?" },
+    terug: { gerulf: "Je denkt terug aan die nacht achter de tenten. Gerulf, met vier zwaarden in een paardendeken, en de wacht om de hoek.", tammo: "Je denkt terug aan die nacht achter de tenten. Tammo, met vier zwaarden in een paardendeken, en de wacht om de hoek." },
+    opties: {
+      dekken: { tekst: "Dek hem: jij zag niets", schuif: -10, na: {
+        gerulf: ["\"Je liet me lopen in het bos. En nu weer. Dan ben je gek, of een broeder.\"", "De wacht loopt door. De volgende ochtend liggen de zwaarden aan de overkant van de rivier."],
+        tammo: ["\"Dank je. Mijn moeder gaat een geit voor je offeren. Onze enige geit.\"", "De wacht loopt door. De volgende ochtend liggen de zwaarden aan de overkant van de rivier."] } },
+      verraden: { tekst: "Roep de wacht", schuif: 10, na: {
+        gerulf: ["\"Genade in het bos, verraad in het kamp. Jij moet echt eens kiezen, Batavier.\"", "Ze voeren Gerulf af in ketens. Naar de mijnen in het Hoogland, zegt de wacht.", "Op zijn plek slaapt nu Ebbo. Hij zegt niet veel. Eigenlijk zegt hij niets."],
+        tammo: ["\"Ik had het jou nog willen vertellen. Jou, van iedereen.\"", "De wacht neemt Tammo mee. Hij kijkt niet meer om.", "Op zijn plek slaapt nu Ebbo. Hij zegt niet veel. Eigenlijk zegt hij niets."] } },
+    },
+  },
+  odo: {
+    gebied: "castellum", n: 2, vraag: "Wat doe je met Odo?",
+    terug: "Je denkt terug aan Odo bij de achterpoort, met zijn bundel onder zijn arm. Hij wilde weg, de nacht voor de eed.",
+    opties: {
+      helpen: { tekst: "Schuif de grendel open", schuif: -10, na: ["\"Kom mee! Nee? Dan onthoud ik je gezicht. Voor later.\"", "Hij rent de mist in, naar de Venen. Daar zitten ze, zeggen ze: de mannen die niet buigen."] },
+      melden: { tekst: "Haal de drilmeester", schuif: 10, na: ["\"Jij? Een Bataaf? Ik dacht dat wij elkaar niet aangaven.\"", "\"Voor de eed is weglopen geen desertie, rekruut. Alleen dom. Een maand latrines.\""] },
+    },
+  },
+  ...KEUZES_4_6, ...KEUZES_7_9,
 };

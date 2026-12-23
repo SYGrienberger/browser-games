@@ -11,16 +11,24 @@
 //           de echt zeldzame dingen. mods: precies deze; weggelaten: geloot zoals bij de rest.
 // Een nieuwe kist = een regel hier. Kansen nakijken: scripts/inhoud.js drukt ze af met --kisten.
 
+import { maakKisten } from "./kisten/gebieden.js";
+
 // Wat de smid van een gebied heeft, en opsmuk waar een betovering op past.
 const MET_BETOVERING = ["schoenen", "mantel", "sieraad"];
 const uitGebied = (gebied) => (it) => it.waar.includes(gebied) && (it.winkel === "smid" || MET_BETOVERING.includes(it.slot));
 
 export const KISTEN = {
+  ...maakKisten(uitGebied),                      // gebied 4 tot en met 10 en de raids (data/kisten/gebieden.js)
   woudkist: {
     naam: "Woudkist", gebied: "woud",
     kans: { gewoon: 62, goed: 29, zeldzaam: 8, legendarisch: 1 },
     uit: uitGebied("woud"),
     vast: [{ basis: "donarhamer", kans: 0.004, mods: [{ id: "donder" }, { id: "woest", kracht: 1 }] }],
+  },
+  legerkist: {
+    naam: "Legerkist", gebied: "castellum", kleuren: { B: "#6a7280", b: "#3e4450", Y: "#c8d0dc" },
+    kans: { gewoon: 54, goed: 31, zeldzaam: 12, legendarisch: 3 },
+    uit: uitGebied("castellum"),
   },
   legioenskist: {
     naam: "Legioenskist", gebied: "noviomagus", kleuren: { B: "#b8323a", b: "#7a1e24", Y: "#ffe08a" },

@@ -9,13 +9,13 @@
 | Wat | Recept |
 |---|---|
 | ⚖ **Item op een bestaand model** | Eén regel in `data/items/` (`smid.js`, `kleermaker.js`, `buit.js`): `look: { id, stof }` en eigen waarden in `wapen: {…}` of `pantser: {…}`. Zonder waarden krijgt het die van zijn model. |
-| ⚖ **Alle spullen van een gebied** | `...reeks({ gebied, T, stof, prijs, eis })` in `ITEMS` (`data/items.js`): 27 stuks met namen uit `data/spullen.js`. Een stuk aanpassen: `anders: { "zwaard-B": {…} }`. |
+| ⚖ **Alle spullen van een gebied** | `...reeks({ gebied, T, stof, prijs, eis })` in `ITEMS` (`data/items.js`): 27 stuks met namen uit `data/spullen.js`. Vanaf gebied 4: `spullen()` (`data/items/gebied/bouw.js`), die ook kleren, prijs, eis en bonussen regelt. Een stuk aanpassen: `anders: { "zwaard-B": {…} }`. |
 | **Stof** (brons, goud …) | Regel in `data/stoffen.js`; werkt op elk model dat zijn kleuren uit `C` haalt. |
 | ⚖ **Model van een wapen, pantser of kleding** | Een regel in de laag in `spel/figuur/` (`wapens.js`, `pantser.js`, `kleding.js`), en de standaardwaarden in `WAPENS` of `PANTSER` (`spel/regels.js`). |
 | ⚖ **Afstandswapen** | Model in `spel/figuur/afstand.js` en zijn projectiel in `projectielen.js` (met `VLUCHT`), waarden in `AFSTANDSWAPENS` (`spel/regels/schieten.js`), regel in `data/items/afstand.js`. Een nieuwe `cat` wil een beweging in `spel/aanvallen/schieten.js`. |
 | **Kapsel of baard** | Regel in `haar.items` (`spel/figuur/kapsels.js`) of `baard.items` (`baarden.js`). Lang haar met `hang()`, `lok()` of `over(rig)`: dan valt het over pantser en mantel. `helm` is wat onder een helm uitkomt. Pas later te kiezen: `slot: { open: (save) => …, tekst: "Versla Vulcanus" }` (zonder `tekst` blijft het verborgen). |
 | **Gezicht, lichaam of teken** | Regel achteraan een lijst in `spel/figuur/gezicht.js` of `maten.js` (`LENGTE`, `BUIK`, `SPIEREN`, `BENEN`). Een heel nieuwe keuze: ook een regel in `UITERLIJK` (`spel/uiterlijk.js`). |
-| ⚖ **Betovering (mod)** | Regel in `MODS` (`spel/mods.js`): `pas` en/of haken, en `op`, `gewicht` en `rol` om hem te kunnen vinden. Vast op een ding: `mods: [{ id }]`. |
+| ⚖ **Betovering (mod)** | Regel in `MODS` (`spel/mods.js`): `pas` en/of haken, en `op`, `gewicht` en `rol` om hem te kunnen vinden. Vast op een ding: `mods: [{ id }]`. Te koop: een regel in `data/betovering.js`. |
 | **Kist met buit** | Regel in `data/kisten.js`; `gebied` maakt hem de kist van dat gebied (precies één per gebied); los geven met `beloning: { kist }` op een missie of raid. Kansen: `npm run inhoud -- --kisten`. Het scherm Kisten toont hem vanzelf. |
 | **Legendarisch ding** | Item in `data/items/buit.js`, en in `vast` van een kist met een eigen kans. Is er maar één van in de wereld: `uniek: true`, alleen als beloning van een gevecht (niet uit een kist). |
 | **Nieuw slot** | Een laag in `spel/figuur/`, in `LAYERS` en `ORDER` (`spel/figuur.js`), een `geen-<slot>`-item en een tabblad in `TABS`. |
@@ -49,11 +49,11 @@
 
 | Wat | Recept |
 |---|---|
-| **Gebied** | De stappen staan bovenin `data/gebieden.js`; de kaart binnen het gebied in `data/plaatsen.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
+| **Gebied** | Sjabloon: [wereld.md](wereld.md#het-sjabloon-gebied-4-en-verder). De stappen staan bovenin `data/gebieden.js`; de kaart binnen het gebied in `data/plaatsen.js`. Alleen alvast op de kaart: een plek met `later: true` en een pad (`data/kaart.js`). |
 | **Plek op de kaart** | [Stappen](tocht.md#een-plek-erbij) in tocht.md. |
 | **Tip voor een nieuwe speler** | Tekst in `LESSEN` (`data/lessen.js`), moment met `toonLes`: [tutorial](tutorial.md#een-tip-erbij). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
-| **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json`. |
+| **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json` (`node scripts/stemmen.js` schrijft die). |
 | **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud of de arena speelt `zegNa` hem vanzelf af; in een eigen eindscène: `await maakKeuze(ctx, id)`. |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); en een plek ervoor in `data/plaatsen.js`; hij verschijnt op de kaart zodra `open(save)` waar is. |
 | **Gebouw in het clandorp** | Regel in `GEBOUWEN` en `BEGIN_DORP` (`data/clandorp.js`), een model in `spel/dorp/<naam>.js`, en `MODEL` en `PLEK` in `spel/dorp.js`; het bordje in `schermen/clan/beeld.js`. |

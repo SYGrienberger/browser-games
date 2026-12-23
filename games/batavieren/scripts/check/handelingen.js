@@ -1,6 +1,7 @@
 // Kopen, verkopen, verven, aantrekken: spel en server gelijk.
 import { vulAan, ITEM } from "../../src/spel/winkel.js";
 import { handel, Nee } from "../../src/spel/handelingen.js";
+import { MAGIE } from "../../src/data/betovering.js";
 import { faal } from "./hulp.js";
 import { heeft } from "../../src/spel/inventaris.js";
 
@@ -22,4 +23,21 @@ import { heeft } from "../../src/spel/inventaris.js";
   nee(() => handel(a, "toveren", {}), "handelingen: een onbekende handeling lukt");
   const g0 = a.goud; handel(a, "verkoop", { uid: a.inventaris.find((x) => x.basis === "seax").uid });
   if (!(a.goud > g0) || heeft(a, "seax")) faal("handelingen: verkopen werkt niet");
+}
+
+// ---- betoveren (spel/betoveren.js): één gekochte spreuk per ding, betalen, en alleen als de winkel open is
+{
+  const S = () => vulAan({ ch: { naam: "H" }, voortgang: { woud: 4, noviomagus: 4, castellum: 4, venen: 5 }, goud: 2000, punten: { aanval: 9 }, soul: { n: 5, t: 0 } });
+  const s = S(); handel(s, "koop", { basis: "venen-zwaard-a", gebied: "venen" });
+  const x = s.inventaris.find((i) => i.basis === "venen-zwaard-a"), goud = s.goud, scherp = MAGIE.venen.spreuken.find((m) => m.id === "scherp");
+  handel(s, "betover", { gebied: "venen", uid: x.uid, spreuk: "gif" });
+  if (s.goud !== goud) faal("betover: de eerste spreuk van Wiske is niet gratis");
+  handel(s, "betover", { gebied: "venen", uid: x.uid, spreuk: "scherp" });
+  const mods = s.inventaris.find((i) => i.uid === x.uid).mods;
+  if (s.goud !== goud - scherp.prijs || mods.length !== 1 || mods[0].id !== "scherp") faal("betover: een tweede spreuk kost niet zijn prijs of vervangt de eerste niet");
+  const nee = (save, args, m) => { try { handel(save, "betover", args); faal(m); } catch (e) { if (!(e instanceof Nee)) throw e; } };
+  nee(s, { gebied: "venen", uid: x.uid, spreuk: "scherp" }, "betover: twee keer dezelfde spreuk lukt");
+  nee(s, { gebied: "venen", uid: x.uid, spreuk: "taai" }, "betover: een pantserspreuk op een zwaard lukt");
+  nee(s, { gebied: "hoogland", uid: x.uid, spreuk: "vurig" }, "betover: een winkel die nog dicht is, betovert toch");
+  s.goud = 0; nee(s, { gebied: "venen", uid: x.uid, spreuk: "gif" }, "betover: betoveren zonder geld lukt (gratis kan maar één keer)");
 }

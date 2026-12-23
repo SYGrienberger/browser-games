@@ -17,13 +17,12 @@ import { spullen } from "./balans/spullen.js";
 import { klappen, iedereen } from "./balans/uitrusting.js";
 import { gedrag } from "./balans/gedrag.js";
 import { items } from "./balans/items.js";
-import { afstand, rekenAfstand } from "./balans/afstand.js";
+import { afstand } from "./balans/afstand.js";
 import { vingerafdruk, zetStempel } from "./balans/stempel.js";
 
 if (process.argv.includes("--spullen")) { spullen(); process.exit(0); }
 
-const schieten = rekenAfstand();          // rekent mee op de andere kernen
-klappen(); iedereen(); gedrag(); items(); await afstand(schieten);
+klappen(); iedereen(); gedrag(); await items(); await afstand();
 const fouten = aantalFouten();
 p(fouten ? `✗ ${fouten} controle(s) mislukt` : "OK: de balans klopt binnen de grenzen.");
 

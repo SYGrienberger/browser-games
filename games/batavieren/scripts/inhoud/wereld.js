@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { ITEM, ITEMS } from "../../src/data/items.js";
 import { LAYERS } from "../../src/spel/figuur.js";
 import { STOFFEN } from "../../src/data/stoffen.js";
-import { WAPENS, AFSTANDSWAPENS } from "../../src/spel/regels.js";
+import { WAPENS } from "../../src/spel/regels.js";
 import { KISTEN } from "../../src/data/kisten.js";
 import { MODELLEN } from "../../src/spel/modellen.js";
 import { BREINEN } from "../../src/spel/ai.js";
@@ -13,6 +13,8 @@ import { KAARTEN, routeIn, plaatsBij } from "../../src/data/plaatsen.js";
 import { REGELS } from "../../src/data/gevechten.js";
 import { WINKELS, VERKOPERS, REGELS as VERKOOPREGELS } from "../../src/data/winkels.js";
 import { MONSTERS } from "../../src/data/monsters.js";
+import { MAGIE } from "../../src/data/betovering.js";
+import { MODS } from "../../src/spel/mods.js";
 import { MISSIES } from "../../src/data/missies.js";
 import { RAIDS } from "../../src/data/raids.js";
 
@@ -67,7 +69,6 @@ export function keurGebieden(fout) {
     for (const w of G.vrij?.wapens ?? []) if (!WAPENS[w.id ?? w]) fout(`${waar}: vrij.wapens: "${w.id ?? w}" staat niet in WAPENS`);
     for (const x of [...(G.vrij?.wapens ?? []), ...Object.values(G.vrij?.spullen ?? {}).flat()]) if (x?.stof && !STOFFEN[x.stof]) fout(`${waar}: stof "${x.stof}" staat niet in data/stoffen.js`);
     for (const s of ["pantser", "helm", "schild"]) for (const x of G.vrij?.spullen?.[s] ?? [undefined]) if (x === undefined || (x && !LAYERS[s].items[x.id ?? x])) fout(`${waar}: vrij.spullen.${s} ontbreekt of noemt een model dat niet bestaat`);
-    for (const x of G.vrij?.afstand?.uit ?? []) if (!AFSTANDSWAPENS[x.id] || (x.stof && !STOFFEN[x.stof])) fout(`${waar}: vrij.afstand: "${x.id}" (stof ${x.stof ?? "geen"}) bestaat niet`);
     if (!G.vrij?.wapens?.length) fout(`${waar} mist vrij.wapens`);
     if (!bestaat(`../../src/data/gebied/${id}.js`) || !beeld.includes(`gebied/${id}.js`)) fout(`gebied ${id} mist zijn beeld: maak data/gebied/${id}.js en zet het in GEBIEDEN (data/gebieden.js)`);
     if (!WINKELS[id]) fout(`gebied ${id} heeft geen winkels (data/winkels.js)`);
@@ -75,6 +76,7 @@ export function keurGebieden(fout) {
       if (K.dicht) continue;
       if (!VERKOPERS[K.verkoper]) fout(`winkel ${id}:${w}: verkoper "${K.verkoper}" bestaat niet`);
       if (K.bg && !bestaat(`../../public${K.bg}`)) fout(`winkel ${id}:${w}: ${K.bg} ontbreekt in public/`);
+      if (K.soort === "magie") { if (!MAGIE[id]?.spreuken.every((s) => MODS[s.id] && s.op.length && s.prijs > 0)) fout(`winkel ${id}:${w}: data/betovering.js klopt niet`); continue; }
       if (ITEMS.filter((i) => i.winkel === K.soort && i.waar.includes(id) && i.prijs > 0).length < 5) fout(`winkel ${id}:${w} heeft minder dan 5 dingen te koop (waar: ["${id}"] op items)`);
     }
   }

@@ -1,6 +1,13 @@
 // Een stukje echte geschiedenis bij elk item (te zien in de inventaris en de winkel).
 // Houd het kort (een of twee zinnen) en klopt iets maar half, zeg dat dan eerlijk.
 export const GESCHIEDENIS = {
+  // ---- Castellum
+  wachtzwaard: "Een Romeinse soldaat die op wacht in slaap viel, kon de doodstraf krijgen. De schrijver Polybius legt uit hoe officieren elke nacht de posten controleerden, met houten plaatjes. Vitus en zijn zwaard zijn verzonnen.",
+  soldatentuniek: "Soldaten kregen hun kleren van het leger, maar het geld ging van hun soldij af. In Egypte zijn loonlijsten op papyrus gevonden waar dat precies op staat.",
+  bracae: "Romeinen vonden een broek iets voor barbaren. In het koude noorden droegen ruiters en soldaten al snel zelf een korte leren of wollen broek: de feminalia.",
+  caligae: "De open marsschoen met spijkers onder de zool. Keizer Caligula dankt er zijn bijnaam aan: die betekent \"laarsje\".",
+  sagum: "Het sagum was de wollen mantel van soldaten. \"Het sagum aantrekken\" betekende in Rome: er is oorlog.",
+  phalerae: "Phalerae waren ronde medailles die een soldaat op zijn borst droeg. Bij Lauersfort in Duitsland is een complete zilveren set gevonden.",
   // ---- buit
   donarhamer: "Donar was de Germaanse dondergod; bij de Noormannen heette hij Thor. Donderdag is naar hem genoemd. Deze hamer is verzonnen, maar mensen droegen echt kleine hamertjes als geluksbrenger.",
   ruitermasker: "In 1915 kwam bij Nijmegen een ijzeren ruiterhelm met een verzilverd gezichtsmasker uit de Waal. Zulke helmen droegen ruiters bij parades. Hij ligt nu in Museum Het Valkhof.",
