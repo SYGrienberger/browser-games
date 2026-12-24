@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Vechten in 3D, realtime</title>
+<meta name="claude:search" content="Speelbare proef voor het spel Batavieren: een realtime gevecht in een ronde 3D-arena in pixelstijl. Je loopt, draait, slaat, blokt en duikt terwijl Ursus de Beer aanvalt. Met toetsenbord, of op een telefoon met een duimstick en knoppen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1b110e;color:#f3e6cc;font:16px/1.4 "Trebuchet MS",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+#beeld{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.kop{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.leven{flex:0 1 300px;background:#2a1a15ee;border:3px solid #120a08;border-radius:8px;padding:4px 9px 8px;font-weight:700}
+.leven:last-child{text-align:right}.leven i{display:block;height:12px;background:#120a08;border-radius:3px;overflow:hidden}.leven i b{display:block;height:100%;background:#d8343c}.leven i.adem{height:7px;margin-top:4px}.leven i.adem b{background:#7fb8e8}.leven i.adem.op b{background:#8a7a6a}.leven:last-child b{margin-left:auto}
+#stok{position:fixed;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;background:#2a1a1599;border:3px solid #120a08;box-shadow:inset 0 0 0 2px #e8b83055;touch-action:none}
+#stok i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#e0ac34;border:3px solid #120a08;pointer-events:none}
+#knoppen{position:fixed;right:14px;bottom:18px;display:grid;grid-template-columns:repeat(2,76px);gap:9px;touch-action:none}
+#knoppen button{height:68px;font:700 15px "Trebuchet MS",sans-serif;color:#f3e6cc;background:#4a3428ee;border:3px solid #120a08;border-radius:10px;box-shadow:inset 0 -4px #0005;touch-action:none}
+#knoppen .rood{background:#a8242cee}#knoppen button.in{filter:brightness(1.4)}
+#uitleg{position:fixed;left:0;right:0;bottom:10px;text-align:center;font-size:14px;text-shadow:1px 1px 0 #120a08,-1px 1px 0 #120a08,1px -1px 0 #120a08,-1px -1px 0 #120a08;pointer-events:none}
+.duim #uitleg{display:none}body:not(.duim) #stok,body:not(.duim) #knoppen{display:none}
+#waar{position:fixed;top:40%;font-weight:800;font-size:18px;color:#ff8a6a;text-shadow:2px 2px #120a08,-1px -1px #120a08;pointer-events:none}#waar.links{left:12px}#waar.rechts{right:12px}
+#fps{position:fixed;top:84px;left:14px;font-size:13px;opacity:.75;pointer-events:none;text-shadow:1px 1px #120a08}
+.fx{position:fixed;transform:translate(-50%,-50%);font-weight:800;font-size:22px;text-shadow:2px 2px #120a08,-2px 2px #120a08,2px -2px #120a08,-2px -2px #120a08;pointer-events:none;white-space:nowrap;animation:op .9s ease-out forwards}@keyframes op{to{margin-top:-55px;opacity:0}}
+#rood{position:fixed;inset:0;box-shadow:inset 0 0 70px 20px #d8242c;opacity:0;pointer-events:none;transition:opacity .35s}#rood.aan{opacity:.8;transition:none}
+#blad{position:fixed;inset:0;display:grid;place-items:center;background:#120a08aa;overflow:auto}#blad>div{background:#2a1a15;border:3px solid #120a08;box-shadow:inset 0 0 0 2px #e8b83066;border-radius:9px;padding:18px 22px;max-width:430px;margin:12px}
+#blad h1{font-size:22px;margin:0 0 6px;color:#ffe58a}#blad p{margin:0 0 10px}#blad ul{margin:0 0 14px;padding-left:20px}#blad li{margin:3px 0}
+#blad button{min-height:46px;padding:6px 26px;font:700 16px "Trebuchet MS",sans-serif;color:#f3e6cc;background:#a8242c;border:2px solid #120a08;border-radius:6px;box-shadow:inset 0 -3px #0005;cursor:pointer}
+#blad label{display:flex;gap:9px;align-items:center;margin:0 0 14px;min-height:32px}#blad input{width:20px;height:20px;accent-color:#e0ac34;flex:none}button:focus-visible{outline:3px solid #fff}
+@media(max-height:480px){#blad>div{max-width:620px;padding:10px 18px;font-size:14px}#blad h1{font-size:18px;margin:0}#blad p{margin:0 0 4px}#blad ul,#blad label{margin-bottom:6px}#blad button{min-height:42px}}
+</style></head><body>
+<canvas id="beeld" aria-label="Realtime gevecht in de arena, gezien over je schouder"></canvas><div id="rood"></div>
+<div class="kop"><div class="leven">Jij <span id="hpjij"></span><i><b id="bjij"></b></i><i class="adem" id="ademvak"><b id="adem"></b></i></div><div class="leven">Ursus de Beer <span id="hphij"></span><i><b id="bhij"></b></i></div></div>
+<div id="fps"></div><div id="waar" hidden></div>
+<div id="uitleg">WASD lopen · Q en E of slepen: draaien · J snel · K zwaar · L schild · spatie duiken</div>
+<div id="stok" aria-label="Lopen"><i></i></div>
+<div id="knoppen"><button data-k="duik">Duik</button><button data-k="zwaar" class="rood">Zwaar</button><button data-k="blok">Schild</button><button data-k="snel" class="rood">Snel</button></div>
+<div id="blad"><div><h1 id="titel">Vechten in realtime</h1><p id="tekst">Ursus wacht niet op je beurt.</p>
+<ul id="regels"><li>Kleurt de grond rood, dan slaat hij daar. Stap opzij of duik weg.</li><li>In de zij of de rug doe je veel meer schade. Van voren vangt zijn schild de helft op.</li><li>Blijf niet hangen: dan zwaait hij helemaal rond.</li><li>De blauwe balk is je adem. Slaan, blokken en duiken kosten adem.</li></ul>
+<label><input type="checkbox" id="mee"><span>Draai vanzelf met hem mee (om te vergelijken)</span></label><button id="start">Vechten</button></div></div>
+<script type="module" src="./spel.js"></script></body></html>

@@ -1,10 +1,10 @@
 // SPIKE, geen onderdeel van het spel: een gevecht om de beurt waarin je ook opzij stapt en zelf moet draaien.
 // De regels staan in regels.js; hier staan het beeld, de camera achter je schouder en de knoppen.
 import * as THREE from "three";
-import { bouwModel, zetPose, zetVal } from "../../src/spel/modellen.js";
+import { zetPose, zetVal } from "../../src/spel/modellen.js";
 import { POSES, blendPose, walkPose } from "../../src/spel/figuur.js";
 import { aanvalVan, houdingOp } from "../../src/spel/aanvallen.js";
-import { PERSONEN } from "../../src/data/logboek/mensen.js";
+import { maakVechters } from "./vechters.js";
 import { maakBeeld } from "../rondkijken/beeld.js";
 import { DECORS, teken } from "../rondkijken/decor.js";
 import * as R from "./regels.js";
@@ -25,15 +25,7 @@ const lijnen = tegel("#c08f48", rand(1)); for (let x = -4; x <= 4; x++) for (let
 const rood = Array.from({ length: 9 }, () => vlak(tegel("#d8242c", ruit), 0.03)), geel = Array.from({ length: 3 }, () => vlak(tegel("#ffe58a", rand(2)), 0.02));
 const zet = (rij, vakken) => rij.forEach((o, i) => { const v = vakken[i]; o.visible = !!v && R.opVloer(...v); if (v) { o.position.x = v[0] * VAK; o.position.z = v[1] * VAK; } });
 
-// ---- de vechters. Een pijl op de grond laat zien waar iemand heen kijkt.
-function vechter(look, kleur) {
-  const rig = bouwModel(look), plek = new THREE.Group(); plek.add(rig.root); scene.add(plek);
-  const schaduw = new THREE.Mesh(new THREE.CircleGeometry(0.42, 14), beeld.effen("#5a3f24", true)); schaduw.rotation.x = -Math.PI / 2; schaduw.position.y = 0.04; plek.add(schaduw);
-  const pijl = new THREE.Mesh(new THREE.CircleGeometry(0.27, 3), beeld.effen(kleur, true)); pijl.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); pijl.position.set(0, 0.05, 0.6); plek.add(pijl);
-  return { rig, plek, look, pose: POSES.staan, draai: 0, stap: 0 };
-}
-const lookVan = (T, extra = {}) => ({ ...T.uitrusting, ch: T.ch, haar: T.haar, baard: T.baard, ...extra });
-const F = { jij: vechter(lookVan(PERSONEN.brinno, { wapen: { id: "spatha" }, mantel: { id: "geen" } }), "#7fdc6a"), hij: vechter(lookVan(PERSONEN.ursus), "#ff6a5a") };
+const F = maakVechters(beeld, scene);
 let g, bezig = false, camHoek = 0, kijkHoek = 0, kijkHoog = 0;
 
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
