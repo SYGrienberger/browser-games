@@ -40,7 +40,7 @@ import { titelVan } from "../spel/prestaties.js";
 registreer("kamp", (_gebied = null, deel = null) => {
   if (!inKamp(save)) return gaVerder();
   const G = GEBIED[save.tocht.gebied], K = G.kamp, actief = hier();
-  const { wrap, stage, scherm, ui } = podium(K.bg);
+  const { wrap, stage, scherm, ui } = podium(K.bg, { menu: [["Logboek", () => ga("logboek")]] });
   S.sfeer(K.sfeer);
   const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop], maat = maatInKamp(stage, K, figs);
   startLoop(() => figs);
@@ -106,6 +106,8 @@ registreer("kamp", (_gebied = null, deel = null) => {
       knop("Kisten", () => ga("kisten", G.id), { icoon: "kist", stapel: true, klas: `${open ? "liggend" : ""}${save.kisten.length ? " tip" : ""}`, titel: save.kisten.length ? `Kisten: ${save.kisten.length} om te openen` : "Kisten: hoe je ze verdient", toets: "c" }),
       // staand passen er tien: met Makkers erbij staat Uiterlijk alleen in het menu. Een open paneel krijgt de tweede rij
       knop("Uiterlijk", () => ga("maker"), { icoon: "schaar", stapel: true, klas: open || makkersOpen(save) ? "liggend" : "", titel: "Uiterlijk: je haar, je lijf en je naam", toets: "u" }),
+      // staand staat het logboek in het menu en op de kaart van het gebied
+      knop("Logboek", () => ga("logboek"), { icoon: "boek", stapel: true, klas: "liggend", titel: "Logboek: wie je tegenkwam en wat er gezegd is", toets: "d" }),
       // is er een paneel open, dan heeft dat de ruimte nodig
       ...(open ? [] : overMij(scherm, true)));
   }

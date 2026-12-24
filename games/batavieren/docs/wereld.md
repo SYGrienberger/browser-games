@@ -56,6 +56,15 @@ De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md]
 - Een keuze gaat via de handeling `kies` en staat in `save.keuzes`: één keer en voorgoed. De meter en je bijnaam worden daaruit uitgerekend (`spel/keuzes.js`), nooit los bewaard. Een bijnaam voor een daad (`DADEN`) gaat voor die van de meter.
 - Een gemiste keuze (een oudere save, of halverwege gestopt) vraagt het kamp alsnog (`schermen/kamp/herinnering.js`). Uitproberen: `?demo&woud=4&kamp=woud&vergeten`.
 
+### Het logboek
+
+Wie je tegenkwam en wat er gezegd is, terug te lezen en te horen (`schermen/logboek.js`; knop in het kamp en op de kaart van een gebied, staand ook in het menu van het kamp). `data/logboek.js` rekent alles uit de save uit: voortgang, keuzes, `gezien`, `band` en vlaggen. Er wordt dus niets extra bewaard, en in een nieuwe ronde begint het opnieuw.
+
+- Vanaf gebied 4, en voor missies, kampvuur en onderweg, komt nieuwe tekst er vanzelf in. De eerste drie gebieden spelen hun scènes met code af: verander je daar de volgorde of een regel, dan ook in `data/logboek/begin.js`.
+- Iemand nieuw zonder plek in `data/mensen.js`: `data/logboek/mensen.js`. Zegt iemand anders een regel dan de tegenstander zelf: `ANDERS` in `data/logboek/regels.js`.
+- `check.js logboek` controleert dat elke verhaalregel erin staat, bij wie de stem van de opname heeft, en dat er niets in staat wat nog moet komen.
+- Uitproberen: `?demo&ver=kust:3&kamp&logboek`.
+
 ## Vrij spel
 
 `data/vrijspel.js`: eindeloos tegen willekeurige tegenstanders, zo sterk als de baas van het vorige gebied (niveau, namen, `wapens` en `spullen`, met hun stof: `vrij` in de regels van het gebied), per vrije overwinning 2% sterker (tot +40%), en vanaf gebied 4 vaak met een spreuk uit de school van dat gebied (`metSpreuk`). Stand per gebied in `save.vrij`.

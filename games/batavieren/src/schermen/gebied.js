@@ -49,7 +49,8 @@ registreer("gebied", (bericht = null) => {
   zet(K.ui.onder,
     knop("Strijder", () => toonStrijder(K.scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen en je uitrusting", toets: "j" }),
     knop("Uitrusting", () => ga("uitrusting", G.id), { icoon: "helm", stapel: true, titel: "Uitrusting: al je spullen", toets: "i" }),
-    knop("Wereld", () => ga("reis"), { icoon: "kaart", stapel: true, titel: "De wereldkaart: naar een ander gebied", toets: "k" }));
+    knop("Wereld", () => ga("reis"), { icoon: "kaart", stapel: true, titel: "De wereldkaart: naar een ander gebied", toets: "k" }),
+    knop("Logboek", () => ga("logboek", "gebied"), { icoon: "boek", stapel: true, titel: "Logboek: wie je tegenkwam en wat er gezegd is", toets: "d" }));
   let bezig = false, paneel = null;
   const nieuwPaneel = (titel, sluit) => { paneel?.weg(); paneel = zijpaneel(K.scherm, { kant: "rechts", titel: titel.toUpperCase(), sluit }); };
 

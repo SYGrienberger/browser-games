@@ -102,6 +102,9 @@ export function bosman(save, look) {
   };
 }
 
+// Hrodulfs eigen kleren, uit de struiken.
+export const LOMPEN = { boven: { id: "mouwloos", kleur: "#7a6a52", trim: "#5a4a3a" }, onder: { id: "lendendoek", kleur: "#6a5a42" } };
+
 export const RONSELAAR = {
   ch: { huid: 3, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "kort", kleur: "#9a948c" }, baard: { id: "stoppel" },
   boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" },

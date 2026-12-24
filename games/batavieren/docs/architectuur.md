@@ -83,6 +83,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `makkers`, `vuur`, `armpje`, `dobbel`, `prikbord`, `roem`, `aankomst`, `herinnering` (gemiste keuzes) |
 | `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `chat`, `oorlog`, `kas`, `leden`, `logboek`, `instellen` (met `schildkeuze`), `zoeken`, `oprichten` |
 | `spelers/` | Andere spelers en praten: `rij`, `bord`, `look`, `praatvak`; voor ranglijst, vrienden en clan |
+| `logboek/` | `bladen` (de lijsten, een persoon, een stuk verhaal), `voorlezen` |
 | `vrienden/`, `raid/`, `kisten/` | `berichten`, `meldingen`, `toevoegen`; `meevragen`; `openen` |
 
 ## `src/data/`
@@ -100,6 +101,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | `missies.js`, `raids.js`, `vrijspel.js`, `modi/` | Spelmodi (zie wereld.md) |
 | `ervaring.js`, `moves.js` | Hoeveel xp een gevecht geeft; de moves en waar je ze leert, met de spreukenscholen in `moves/` (zie progressie.md) |
 | `makkers.js`, `mening.js`, `gesprekken/`, `verhaallijnen/`, `kreten.js` | Je makkers (zie makkers.md) |
+| `logboek.js`, `logboek/` | Wie je tegenkwam en wat er gezegd is, uitgerekend uit de save (zie wereld.md) |
 | `prestaties.js`, `ronde.js` | Prestaties met hun titel; hoe zwaar een volgende ronde is |
 | `beloningen.js` | Wat een gevecht oplevert, in woorden (voor de ontmoeting) |
 | `clandorp.js`, `clanoorlog.js`, `nepclans.js` | De clans (zie server.md) |
