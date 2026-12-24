@@ -5,7 +5,7 @@ import plaat from "../../public/bg/colonia-arena.webp?inline";
 const laad = (maak) => { const t = new THREE.CanvasTexture(document.createElement("canvas")); Object.assign(t, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, wrapS: THREE.MirroredRepeatWrapping, wrapT: THREE.MirroredRepeatWrapping }); maak(t); return t; };
 // een stuk van de plaat (y en h in pixels van 1280×720)
 const uitPlaat = (y, h) => laad((t) => { const i = new Image(); i.onload = () => { t.image.width = 1280; t.image.height = h; t.image.getContext("2d").drawImage(i, 0, -y); t.dispose(); t.needsUpdate = true; }; i.src = plaat; });
-const teken = (b, h, f) => laad((t) => { t.image.width = b; t.image.height = h; f(t.image.getContext("2d")); t.needsUpdate = true; });
+export const teken = (b, h, f) => laad((t) => { t.image.width = b; t.image.height = h; f(t.image.getContext("2d")); t.needsUpdate = true; });
 let z = 7; const rnd = () => ((z = (z * 16807) % 2147483647) / 2147483647), kies = (l) => l[Math.floor(rnd() * l.length)];
 const doos = (g, m, b, h, d, x, y, zz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b, h, d), m); o.position.set(x, y, zz); g.add(o); return o; };
 const ring = (g, m, r1, r2, y1, y2, n = 48) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, Math.max(0.001, y2 - y1), n, 1, true), m); o.position.y = (y1 + y2) / 2; g.add(o); return o; };

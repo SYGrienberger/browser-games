@@ -29,16 +29,21 @@ export function maakBeeld(canvas) {
   const vlak = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), na), tweede = new THREE.Scene(); vlak.frustumCulled = false; tweede.add(vlak);
   const verf = (k, { map = null, maal = [1, 1], plat = false, licht = 1 } = {}) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader: FRAG,
     uniforms: { k: { value: kleur(k) }, map: { value: map }, heeft: { value: map ? 1 : 0 }, maal: { value: new THREE.Vector2(...maal) }, plat: { value: plat ? 1 : 0 }, licht: { value: licht } } });
+  // plek en doel: [x, y, z]; lens: graden van boven naar onder; bord en naast: zoveel schermpixels bedekken de knoppen onderaan en rechts
+  function tekenVanaf(scene, plek, doelwit, lens, pixel, bord = 0, naast = 0) {
+    const b = Math.ceil(innerWidth / pixel), h = Math.ceil(innerHeight / pixel);
+    if (canvas.width !== b || canvas.height !== h) { R.setSize(b, h, false); doel.setSize(b, h); na.uniforms.maat.value.set(b, h); }
+    cam.aspect = b / h; cam.fov = lens; cam.position.set(...plek); cam.lookAt(...doelwit); cam.setViewOffset(b, h, Math.round(naast / 2 / pixel), Math.round(bord / 2 / pixel), b, h);
+    R.setRenderTarget(doel); R.setClearColor("#1b110e", 1); R.clear(); R.render(scene, cam); R.setRenderTarget(null); R.render(tweede, cam);
+  }
+  // waar een punt in de wereld op het scherm staat (voor tekst eroverheen)
+  const opScherm = (x, y, z) => { const p = new THREE.Vector3(x, y, z).project(cam); return [(p.x / 2 + 0.5) * innerWidth, (0.5 - p.y / 2) * innerHeight]; };
   return {
-    verf, effen: (k, plat) => verf(k, { plat }),
+    verf, effen: (k, plat) => verf(k, { plat }), tekenVanaf, opScherm,
     teken(scene, { hoek, hoog, ver }, pixel, bord = 0) {
-      const B = innerWidth, H = innerHeight, b = Math.ceil(B / pixel), h = Math.ceil(H / pixel);
-      if (canvas.width !== b || canvas.height !== h) { R.setSize(b, h, false); doel.setSize(b, h); na.uniforms.maat.value.set(b, h); }
-      // op een smal scherm verder weg, zodat ze er allebei op staan; het bord onderaan schuift het midden omhoog
-      const a = (hoek * Math.PI) / 180, e = (hoog * Math.PI) / 180, wens = ver * Math.max(1, (H / (H - bord)) * 0.86, 0.98 / (B / H)), v = Math.min(8.2, wens);
-      cam.fov = (Math.atan(Math.tan((16 * Math.PI) / 180) * (wens / v)) * 360) / Math.PI;      // nooit door de muur: dan een wijdere lens
-      cam.aspect = b / h; cam.position.set(Math.sin(a) * Math.cos(e) * v, 1 + Math.sin(e) * v, Math.cos(a) * Math.cos(e) * v); cam.lookAt(0, 1.02, 0); cam.setViewOffset(b, h, 0, Math.round(bord / 2 / pixel), b, h);
-      R.setRenderTarget(doel); R.setClearColor("#1b110e", 1); R.clear(); R.render(scene, cam); R.setRenderTarget(null); R.render(tweede, cam);
+      // op een smal scherm verder weg, zodat ze er allebei op staan, maar nooit door de muur: dan een wijdere lens
+      const a = (hoek * Math.PI) / 180, e = (hoog * Math.PI) / 180, H = innerHeight, wens = ver * Math.max(1, (H / (H - bord)) * 0.86, 0.98 / (innerWidth / H)), v = Math.min(8.2, wens);
+      tekenVanaf(scene, [Math.sin(a) * Math.cos(e) * v, 1 + Math.sin(e) * v, Math.cos(a) * Math.cos(e) * v], [0, 1.02, 0], (Math.atan(Math.tan((16 * Math.PI) / 180) * (wens / v)) * 360) / Math.PI, pixel, bord);
     },
   };
 }
