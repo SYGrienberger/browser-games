@@ -2,7 +2,7 @@
 // en als laatste de baas, Gerulf Wolfshoofd. Wie hem verslaat, gaat met de ronselaar mee naar
 // Noviomagus (gebied 2). Alle teksten staan in data/verhaal.js, wat je na elk gevecht kiest in
 // data/keuzes.js. Je kamp is een dorpje aan de rivier; vrij spel kan na de proloog.
-import { BOS, BAAS, RONSELAAR } from "../verhaal.js";
+import { BOS, BAAS, RONSELAAR, LOMPEN } from "../verhaal.js";
 import regels from "./woud.regels.js";
 import { POSES } from "../../spel/figuur.js";
 import { bewaar } from "../../kern/opslag.js";
@@ -50,8 +50,6 @@ export default {
     ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud"), moveKnop(r, "woud")] });
   },
 };
-
-const LOMPEN = { boven: { id: "mouwloos", kleur: "#7a6a52", trim: "#5a4a3a" }, onder: { id: "lendendoek", kleur: "#6a5a42" } };
 
 // ---- de proloog: wakker in het bos, de kale man komt eraan in jouw kleren
 async function prolooggevecht(ctx) {

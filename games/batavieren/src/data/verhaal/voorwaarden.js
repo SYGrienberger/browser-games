@@ -6,7 +6,7 @@ import { meter } from "../../spel/keuzes.js";
 import { eindeVan } from "./eindes.js";
 
 // De meter over de keuzes tot en met gebied nr: zo verandert wie de baas is niet meer als je later anders kiest.
-const VOLGORDE = ["woud", "noviomagus", "castellum", "venen", "dorp", "kust", "hoogland", "rijn", "colonia", "vetera"];
+export const VOLGORDE = ["woud", "noviomagus", "castellum", "venen", "dorp", "kust", "hoogland", "rijn", "colonia", "vetera"];
 export const meterTot = (save, nr) => meter({ keuzes: Object.fromEntries(Object.entries(save.keuzes ?? {}).filter(([id]) => VOLGORDE.indexOf(KEUZES[id]?.gebied) < nr)) });
 const koos = (id, optie) => (save) => save.keuzes?.[id] === optie;
 

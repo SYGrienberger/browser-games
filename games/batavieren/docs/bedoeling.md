@@ -77,6 +77,7 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 | Je makkers | Zes mensen met een eigen karakter: ze stellen vragen, lopen mee, helpen in een gevecht, en hebben elk een eigen verhaal van drie missies ([makkers](makkers.md)) |
 | Moves | Zeldzaam: je leert ze van wie ze tegen je gebruikt, of koopt ze van een reiziger. Ze groeien mee als je ze gebruikt |
 | Verder op elke kaart | Vrij spel, overleven en een of twee missies, elk met een eigen icoon |
+| Logboek | Iedereen die je tegenkwam, en alles wat er gezegd en gekozen is: terug te lezen en te horen |
 | In elk kamp | Winkels, training, bed en drankjes, stropop, kisten, vrienden en je clan |
 | Verzamelen | 110 epische stukken in tien sets met setbonussen, en legendes die echt zeldzaam zijn, met een eigen scherm |
 | Elke dag | Het prikbord: drie klussen, en elke week een baas met een extra kist |

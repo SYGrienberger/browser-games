@@ -83,11 +83,11 @@ export const SNELTOETSEN = [
   ]],
   ["Kamp", [
     ["↵ K", "Op pad: de kaart van het gebied"], ["R", "Rusten: bed en drankjes"], ["O", "Oefenpop"], ["T", "Training"], ["M", "Je moves (bij Training)"], ["B", "Raids"],
-    ["H", "Smid"], ["N", "Kleermaakster"], ["Z", "Magiewinkel"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"],
+    ["H", "Smid"], ["N", "Kleermaakster"], ["Z", "Magiewinkel"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"], ["D", "Logboek"],
     ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
   ]],
   ["Clan", [["1–5", "Dorp, kas, leden, logboek, instellingen"], ["A S D F", "Een gebouw bekijken"], ["↵", "Geven, bouwen of bewaren"]]],
-  ["Kaart", [["↵", "Verder in het verhaal, of vechten"], ["1–9", "Naar een andere plek"], ["H", "Naar het kamp"], ["K", "De wereldkaart"], ["R", "Weglopen of vluchten"]]],
+  ["Kaart", [["↵", "Verder in het verhaal, of vechten"], ["1–9", "Naar een andere plek"], ["H", "Naar het kamp"], ["K", "De wereldkaart"], ["D", "Logboek"], ["R", "Weglopen of vluchten"]]],
   ["Winkel en uitrusting", [
     ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Kopen, aantrekken"], ["V", "Verkopen"], ["R", "Repareren"],
     ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],

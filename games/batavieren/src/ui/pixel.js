@@ -79,6 +79,7 @@ export const ICON = {
   fles: ["..KKK..", "..KBK..", "..KWK..", ".KKWKK.", ".KRWRK.", "KRRRRRK", "KRWRRRK", "KrRRRrK", ".KKKKK."],
   pop: ["...KKK...", "..KGGGK..", "..KKGKK..", "KKKGGGKKK", "KGGGGGGGK", "KKKGOGKKK", "..KGGGK..", "..KGKGK..", "...KBK...", "..KKBKK.."],
   bed: ["K..........", "KBK........", "KBKWWKKKKKK", "KBKWWKRRRRK", "KBBBBBBBBBK", "KBKKKKKKKBK", "KK.......KK"],
+  boek: ["KKKKKKKKK.", "KBWwwwwwBK", "KBWKKKKwBK", "KBWwwwwwBK", "KBWKKKwwBK", "KBWwwwwwBK", "KBWKKKKwBK", "KBWwwwwwBK", "KBBBBBBBBK", ".KKKKKKKK."],   // het logboek
   ziel: ["....K....", "...KVK...", "..KVVK...", "..KVVVK..", ".KVVWVVK.", ".KVWWVVK.", ".KvVWVvK.", "..KvvvK..", "...KKK..."],   // Soulpoints
   // ---- de meter Germaan ↔ Romein (onderdelen/volksmeter)
   wolf: ["K.......K", "KmK...KmK", "KmmKKKmmK", "KmmmmmmmK", "KmYmmmYmK", "KmmmMmmmK", ".KmMMMmK.", "..KMKMK..", "...KKK..."],
