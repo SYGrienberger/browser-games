@@ -28,7 +28,8 @@ export const inKamp = (save) => save.tocht.plek === "kamp" && !save.tocht.val;
 // de proloog. Niet: een raid, een tweegevecht en de stropop.
 export const blijvend = (gebied, n) => (n && typeof n === "object" ? ["missie", "makker", "overleven", "hinderlaag"].includes(n.modus) : n === "vrij" || !(gebied === "woud" && n === 0));
 
-export const hpVan = (max, wond = 0) => Math.max(1, Math.min(max, max - wond));
+// (afgerond: oudere saves kunnen een wond met cijfers achter de komma hebben)
+export const hpVan = (max, wond = 0) => Math.max(1, Math.min(max, max - Math.round(wond)));
 
 // Het toeval van reis nr: soort is waar de worp voor is ("val", "vlucht", "weg" …).
 export const worp = (save, soort) => toeval(hash(`${soort}:${save.tocht.nr}:${save.winst}:${save.verlies}:${save.tocht.gebied}`))();

@@ -6,6 +6,10 @@ import { doe, maakGevecht, afstand, opties, FOCUS, trefkans, OPEN } from "../../
 import { kiesActie } from "../../src/spel/ai.js";
 import { vechtwaarden } from "../../src/spel/winkel.js";
 import { speelNa, stand } from "../../src/spel/naspel.js";
+import { ALLE_MOVES, MOVESETS, leer } from "../../src/spel/moves.js";
+import { bouwOpzet } from "../../src/data/gevechten.js";
+import { hpVan } from "../../src/spel/tocht.js";
+import { halverwege } from "./hulp/ver.js";
 
 // grotere arena's (11 en 13 vakken): gevechten eindigen nog steeds
 for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam} op ${baan} vakken: ${winkans(nieuw, 1, 800, false, baan)}%`);
@@ -88,4 +92,21 @@ for (const baan of [11, 13]) console.log(`  nieuwe strijder tegen ${STAD[1].naam
   a.focus = 2; b.open = true;
   if (Math.abs(trefkans(g, a, b, "normaal") - Math.min(0.95, k + 2 * FOCUS.kans + OPEN.kans)) > 1e-9) faal("focus en open tellen niet mee in de trefkans");
   console.log(`  missers: ${focusOp} keer focus erbij, ${focusWeg} treffers met focus, ${tegen} tegenaanvallen, ${openRaak} treffers in een opening`);
+}
+
+// levens blijven hele getallen, ook als een geoefende move (level × schade) iemand laat branden of bloeden
+{
+  let geraakt = 0;
+  for (let k = 0; k < 40; k++) {
+    const s = halverwege(5 + (k % 5)); for (const id of ALLE_MOVES) { leer(s, id); s.moves.gebruikt[id] = 120; }
+    s.moves.gekozen = Array.from({ length: 3 }, (_, i) => MOVESETS.spreuk.moves[(k * 3 + i) % MOVESETS.spreuk.moves.length]);
+    const g = maakGevecht(bouwOpzet(s, s.tocht.gebied, k % 3, 77 + k).opzet);
+    while (!g.klaar && g.log.length < 1500) {
+      geraakt += doe(g, kiesActie(g, g.beurt)).filter((e) => e.type === "gif").length;
+      const mis = Object.values(g.s).find((x) => !Number.isInteger(x.hp) || !Number.isInteger(x.sta));
+      if (mis) { faal(`${mis.naam} heeft ${mis.hp} leven en ${mis.sta} uithouding: dat hoort een heel getal te zijn`); break; }
+    }
+  }
+  if (!geraakt) faal("de controle op hele levens zag geen gif of brand");
+  if (hpVan(100, 12.73) !== 87) faal("een oude wond met cijfers achter de komma geeft geen hele levens");
 }
