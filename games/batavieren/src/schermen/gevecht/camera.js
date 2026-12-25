@@ -23,7 +23,7 @@ export function maakCamera(B) {
     B.regie.frame(nu, dt); B.script.frame(nu);
     const d = B.F[B.doel], meer = !!d && vijanden(B.g, B.ik).length > 1, Z = B.zicht(), R = B.ruimte, nu_ = R.nu();
     if (B.begonnen) kijkNaar();
-    R.frame(nu, { doel: B.ploeg && meer && !B.stage.classList.contains("verborgen") ? d : null, protagonisten: nu_ ?? (B.wachten ? [B.F[B.IK], d] : [B.F[B.beurtVan]]) });
+    R.frame(nu, { doel: B.ploeg && meer && !B.stage.classList.contains("verborgen") ? d : null, protagonisten: B.stage.classList.contains("verborgen") ? B.figs : nu_ ?? (B.wachten ? [B.F[B.IK], d] : [B.F[B.beurtVan]]) });
     B.ploeg?.frame(Z < 640 ? 60 : 104, R.boven);
     B.kreten?.frame(Z); B.makkerroep?.(Z);
     // de pijl boven je doelwit (alleen als er iets te kiezen is)

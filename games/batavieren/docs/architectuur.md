@@ -28,6 +28,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `instellingen.js` | Geluid, stemmen, trillen en tips: per apparaat, niet in de save |
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
+| `ruimte/` | De 3D-ruimte van een gevecht of een stuk verhaal: `lens` (waar een punt in beeld staat), `decor` (de platen rondom), `figuren` (iedereen in één beeld), `script` met `opkomst`, `weer` en `stukken/` (het draaiboek; zie gevecht.md en wereld.md) |
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
 | `vlucht.js` | Wat er door de lucht vliegt: de baan, het spoor, en hoe het blijft liggen of steken |
 | `effectdoek.js` | Een doek over het beeld voor grote effecten in pixels (de moves): lagen, deeltjes, en een pen met stippen, lijnen, ringen en plaatjes |
@@ -78,7 +79,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 
 | Map | Stukken |
 |---|---|
-| `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `lessen` (de tips), `camera`, `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
+| `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `lessen` (de tips), `ruimte` (van podiumpixels naar 3D), `regie` (de camera), `camera`, `toneelruimte` (dezelfde ruimte zonder gevecht), `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
 | `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn) |
 | `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `makkers`, `vuur`, `armpje`, `dobbel`, `prikbord`, `roem`, `aankomst`, `herinnering` (gemiste keuzes) |
 | `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `chat`, `oorlog`, `kas`, `leden`, `logboek`, `instellen` (met `schildkeuze`), `zoeken`, `oprichten` |

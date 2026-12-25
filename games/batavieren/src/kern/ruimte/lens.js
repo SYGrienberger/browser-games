@@ -13,7 +13,7 @@ export const AFSTAND = BRAND / PX_PER_M;                 // zo ver staat hij als
 export const SCHUIN = 13;                                // zo ver kijkt hij standaard van boven
 
 export function maakLens() {
-  const L = { breed: 640, hoek: 0, hoog: SCHUIN, ver: AFSTAND, tx: 0, tz: 0, voet: VOET_Y };        // voet: zo laag in beeld staat het draaipunt
+  const L = { breed: 640, hoek: 0, hoog: SCHUIN, ver: AFSTAND, tx: 0, tz: 0, voet: VOET_Y, schuif: 0 };   // voet, schuif: waar in beeld het draaipunt staat (schuif: opzij van het midden)
   let sh = 0, ch = 1, sv = 0, cv = 1;
   return Object.assign(L, {
     // na elke verandering van hoek of hoog
@@ -21,7 +21,7 @@ export function maakLens() {
     // punt in de wereld → { x, y (podium), s (podiumpixels per gewone podiumpixel), diep (meters van de camera) }
     punt(x, y, z) {
       const dx = x - L.tx, dz = z - L.tz, voor = dx * sh + dz * ch, diep = Math.max(DICHTBIJ, L.ver - y * sv - voor * cv), k = BRAND / diep;
-      return { x: L.breed / 2 + (dx * ch - dz * sh) * k, y: L.voet - (y * cv - voor * sv) * k, s: k / PX_PER_M, diep };
+      return { x: L.breed / 2 + L.schuif + (dx * ch - dz * sh) * k, y: L.voet - (y * cv - voor * sv) * k, s: k / PX_PER_M, diep };
     },
     // hoe ver iets opzij (rechts in beeld) en naar voren (naar de camera) staat, in meters
     opzij: (x, z) => (x - L.tx) * ch - (z - L.tz) * sh,
@@ -31,7 +31,7 @@ export function maakLens() {
     zet(cam) {
       const n = DICHTBIJ / BRAND;
       cam.position.set(...L.plek()); cam.lookAt(L.tx, 0, L.tz); cam.updateMatrixWorld(true);
-      cam.projectionMatrix.makePerspective(-L.breed / 2 * n, L.breed / 2 * n, L.voet * n, (L.voet - HOOG) * n, DICHTBIJ, VER);
+      cam.projectionMatrix.makePerspective((-L.breed / 2 - L.schuif) * n, (L.breed / 2 - L.schuif) * n, L.voet * n, (L.voet - HOOG) * n, DICHTBIJ, VER);
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     },
   });

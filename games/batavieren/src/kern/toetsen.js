@@ -95,7 +95,7 @@ export const SNELTOETSEN = [
   ["Gevecht", [
     ["A D ← →", "Een stap terug of vooruit"], ["Q E", "Rennen (tot 3 vakken)"], ["1 2 3", "Snel, normaal, zwaar aanvallen"],
     ["4–9", "Je vaardigheden"], ["F", "Schoppen"], ["T", "Schieten of gooien (je afstandswapen)"], ["S", "Verdedigen"], ["W", "Uitdagen"], ["R", "Rusten"], ["P", "Een drankje"],
-    ["Tab", "Ander doelwit"], ["Z", "Ergens anders op mikken"], ["G", "Een bondgenoot dekken"], ["H", "Een bondgenoot overeind helpen"], ["C", "Iets roepen (raid)"], ["V", "Gewoon of dubbel tempo"], ["Spatie", "Verteller: verder"], ["O", "Overslaan"],
+    ["Tab", "Ander doelwit"], ["Z", "Ergens anders op mikken"], ["G", "Een bondgenoot dekken"], ["H", "Een bondgenoot overeind helpen"], ["C", "Iets roepen (raid)"], ["V", "Gewoon of dubbel tempo"], ["Spatie", "Verteller: verder"], ["O", "Overslaan; in het gevecht: de camera draait vanzelf of niet"], [", .", "Zelf om het gevecht heen draaien"],
   ]],
   ["Na een gevecht", [["↵", "De hoofdknop"], ["K", "Naar de kaart"], ["H", "Naar het kamp"], ["1 2 3", "De andere knoppen"]]],
   ["Titel en uiterlijk", [["↵", "Starten of klaar"], ["M", "Meer"], ["R", "Willekeurig uiterlijk"], ["K", "Met of zonder kleding"]]],

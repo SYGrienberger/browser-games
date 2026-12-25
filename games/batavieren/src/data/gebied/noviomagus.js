@@ -26,7 +26,7 @@ export default {
   bg: (n) => (n === 3 ? "/bg/arena2.webp" : "/bg/arena1.webp"),
 
   // de eerste keer in de stad: je loopt met de ronselaar de markt op (kamp.js speelt dit af)
-  async aankomst({ V, f, figuur, wijs, loop }) {
+  async aankomst({ V, f, figuur, weg, wijs, loop }) {
     const r = figuur(RONSELAAR, -150, 28);
     await Promise.all([V.zeg(AANKOMST.poort), loop(f, 300, 2600), loop(r, 180, 2600)]);
     await V.zeg(AANKOMST.markt);
@@ -35,7 +35,7 @@ export default {
     r.yaw = -50; wijs(["smid", "kleermaker"]); await V.zeg(AANKOMST.r2);
     r.yaw = 10; wijs([]); naarPose(r, "juich", 300); await V.zeg(AANKOMST.r3); naarPose(r, "staan", 300);
     wijs([]); r.yaw = 62; await Promise.all([V.zeg(AANKOMST.weg), loop(r, 760, 2400)]);
-    r.canvas.remove(); r.schaduw.remove();
+    weg(r);
     await loop(f, this.kamp.x, 900); f.yaw = 28;
   },
 

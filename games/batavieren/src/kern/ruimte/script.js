@@ -14,14 +14,14 @@ import { groep } from "./bouw.js";
 import { STUKKEN } from "./stukken/index.js";
 import { OPKOMST } from "./opkomst.js";
 import { weer } from "./weer.js";
-import { STRAAL } from "./decor.js";
+import { straalVan } from "./decor.js";
 import * as S from "../geluid.js";
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 export const zinnenBij = (zin) => Object.entries(DRAAIBOEK).filter(([stuk]) => zin.includes(stuk)).map(([stuk, wat]) => [zin.indexOf(stuk), wat]);
 
 export function maakScript(B) {
-  const { ruimte: R } = B, dingen = new Map(), wachtOp = new Map(), midden = B.BREED / 2, straal = (STRAAL * B.BREED) / 640;
+  const { ruimte: R } = B, dingen = new Map(), wachtOp = new Map(), midden = B.BREED / 2, straal = straalVan(B);
   const LICHT = { sterk: 1, tint: [1, 1, 1], nevel: ["#8a9298", 0] }, doel = structuredClone(LICHT), nu = { sterk: 1, tint: [1, 1, 1], nevel: 0 };
   let buien = [], tijd = performance.now(), kantel = 0, scheef = 0;
   const doelX = (id) => (B.g.s[id] && B.plek ? B.plek(id) : B.F[id]?.x ?? midden);
@@ -74,7 +74,7 @@ export function maakScript(B) {
 
   const bereid = (zinnen) => { for (const z of zinnen) for (const [, wat] of zinnenBij(z)) for (const e of wat) { if (e.staat) zet(e, { klaar: true }); if (e.op) verstop(e); } };
   function af() { for (const P of wachtOp.values()) staat(P); wachtOp.clear(); }
-  function leeg() { af(); for (const id of [...dingen.keys()]) weg(id); for (const b of buien.splice(0)) b(); Object.assign(doel, structuredClone(LICHT)); kantel = 0; }
+  function leeg() { af(); B.terrein?.weg(); for (const id of [...dingen.keys()]) weg(id); for (const b of buien.splice(0)) b(); Object.assign(doel, structuredClone(LICHT)); kantel = 0; }
   // het gevecht begint: het licht weer gewoon; wat ver achter staat mag blijven, de rest staat in de weg
   function rust() { af(); for (const b of buien.splice(0)) b(); Object.assign(doel, structuredClone(LICHT)); kantel = 0; for (const [id, D] of dingen) if (D.W.position.z > -1.2 && !D.stuk.plat) D.klaarmee = true; }
 

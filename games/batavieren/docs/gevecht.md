@@ -147,6 +147,16 @@ De derde speler: een meter van −100 tot +100. Treffers en combo's maken het bl
 - Bazen met **fases**: `fases: [{ onder: 0.35, naam, tekst, stats, vaardigheden, brein, herstel }]`. Zakt het leven onder de grens, dan verandert hij (één keer per fase) met een aankondiging.
 - Een vaardigheid krijgt een klein, veilig gereedschap (`klap`, `duw`, `moe`, `publiek`, `vijanden`, `raakt`, `naar`, `terug`, `offer` …; `spel/strijd/motor.js`) en hoeft de motor niet te kennen. Monsters hebben eigen vaardigheden (vuuradem, staartzwaai, brul).
 
+## In beeld: 3D rondom
+
+De motor rekent met vakken op één lijn; alleen het beeld is 3D. Niets hiervan verandert een uitkomst.
+
+- **Podiumpixels blijven de taal** van alle animaties: x langs de baan, y omlaag. `schermen/gevecht/ruimte.js` maakt er een plek in de ruimte van (`punt`, `effect`, `boven`, `anker`). Een nieuw effect hangt dus gewoon in `B.fx`, `B.vonken` of een `anker`.
+- **Het decor** is een kring van vier platen (`data/rondom.js`): de plaat van het gevecht vooraan, daarnaast en erachter een spiegelbeeld of een plaat met hetzelfde licht. De vloer wordt uit de plaat zelf teruggerekend. Een nieuwe plaat: een regel in `KIM` (waar de grond begint), en als hij alleen ligt een regel in `RONDOM`.
+- **Meer mensen** staan in een halve kring om hun tegenstander (`KRING`, `f.z` in meters). Wie toeslaat, stapt naar het vlak van zijn doelwit. Wie voor de hoofdrolspelers staat, wordt doorzichtig.
+- **De regie** (`regie.js`) kiest per moment een shot (`SHOTS`): laag bij een baas, over de schouder van een schutter, om de winnaar heen. Zelf draaien kan altijd en gaat zes tellen voor; met de knop AUTO/ZELF gaat de regie uit (instelling `regie`; wie zijn apparaat om minder beweging vraagt, begint met ZELF).
+- Bekijken in de browser (alleen bij het ontwikkelen): `__B.regie.zetHoek(90, 13)`.
+
 ## Balans
 
 Verander je hier een getal, volg dan [balans/README.md](balans/README.md).

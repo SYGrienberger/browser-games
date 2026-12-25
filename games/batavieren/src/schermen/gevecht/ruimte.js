@@ -8,14 +8,15 @@ import { GROND, poseer, figuur } from "../../kern/podium.js";
 import { el } from "../../kern/dom.js";
 import { PX_PER_M } from "../../spel/pixel.js";
 import { maakLens, GRAAD, SCHUIN } from "../../kern/ruimte/lens.js";
-import { maakDecor, STRAAL } from "../../kern/ruimte/decor.js";
+import { maakDecor, straalVan } from "../../kern/ruimte/decor.js";
+import { KIM, plaatNaam } from "../../data/rondom.js";
 import { maakFiguren } from "../../kern/ruimte/figuren.js";
 
 const KRING = [0, 0.95, -0.95, 1.75, -1.75, 0.45, -0.45];   // de plekken in een ploeg, van het midden naar buiten
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)), kleurVan = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 export function maakRuimte(B) {
-  const L = maakLens(), midden = B.BREED / 2, D = maakDecor((STRAAL * B.BREED) / 640), T = maakFiguren();
+  const L = maakLens(), midden = B.BREED / 2, D = maakDecor(straalVan(B)), T = maakFiguren();
   const ids = Object.keys(B.F), ploegen = ["a", "b"].map((t) => ids.filter((id) => B.g.s[id].team === t));
   // het plaatje van het podium blijft de baas over welke plek het is (data/gebied/gemeen.js wisselt het)
   const plaat = () => D.zet(B.bg.src); B.bg.addEventListener("load", plaat); plaat(); B.bg.hidden = true;
@@ -70,6 +71,11 @@ export function maakRuimte(B) {
     const s = Math.sin(f.yaw * GRAAD), zij = klem((Math.abs(s) - 0.7) / 0.15, 0, 1);
     return f.yaw + (f.draai ?? 0) * zij + Math.sign(s) * 28 * (1 - Math.cos(L.hoek * GRAAD)) * zij;
   }
+  // een plek op de voorste plaat (in podiumpixels, zoals de bordjes van een kamp)
+  function opPlaat(px, py) {
+    const s = straalVan(B), a = (px / 640 - 0.5) * 90 * GRAAD;
+    return L.punt(Math.sin(a) * s, ((KIM[plaatNaam(B.bg.src)] ?? 0.63) - py / 360) * s * (Math.PI / 2) * 0.5625, -Math.cos(a) * s);
+  }
   let sluier = null;
   function frame(nu, { doel, protagonisten }) {
     L.breed = B.zicht(); L.stel();
@@ -101,7 +107,7 @@ export function maakRuimte(B) {
     }
   }
   B.ruimte = {
-    L, D, los: T.los, grond: T.grond, meter, punt, effect, diepte, anker, boven, kant, frame,
+    L, D, los: T.los, grond: T.grond, meter, punt, opPlaat, effect, diepte, anker, boven, kant, frame,
     plat: () => klem(Math.sin(L.hoog * GRAAD) / Math.sin(SCHUIN * GRAAD), 0.4, 3.2),
     sluier: (kleur, zicht) => { if (!sluier || zicht > sluier[3]) sluier = [...kleurVan(kleur), klem(zicht, 0, 1)]; },
     // wat er nu gebeurt: wie en met wie. dichtbij: hij stapt naar het vlak van zijn doelwit

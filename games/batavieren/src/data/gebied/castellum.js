@@ -30,8 +30,8 @@ export default {
   publiekTekst: () => SOLDATEN[Math.floor(Math.random() * SOLDATEN.length)],
 
   // de eerste keer in het kamp: Varro ontvangt je en je leert je makkers kennen (kamp.js speelt dit af)
-  async aankomst({ V, f, save, figuur, wijs, loop }) {
-    const A = AANKOMST_LEGER, weg = (x) => { x.canvas.remove(); x.schaduw.remove(); };
+  async aankomst({ V, f, save, figuur, weg, wijs, loop }) {
+    const A = AANKOMST_LEGER;
     const m = figuur(lookTegen(VARRO), 700, -40);
     await Promise.all([V.zeg(A.poort), loop(f, 230, 2600), loop(m, 380, 2600)]);
     f.yaw = 28; m.yaw = -40;

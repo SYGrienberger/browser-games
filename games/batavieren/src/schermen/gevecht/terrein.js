@@ -25,7 +25,7 @@ export function maakTerreinBeeld(B) {
       s.g.position.x = p.x; (s.plat ? R.grond : R.los).add(s.g); stukken.push({ ...s, weg: () => s.g.removeFromParent() });
     }
   };
-  bouw(); if (T.id === "palissade") for (const [px, k] of [[8, 1], [B.BREED - 8, -1]]) { const g = palissade(k); g.position.x = R.meter(px).x; R.los.add(g); }
+  const palen = []; bouw(); if (T.id === "palissade") for (const [px, k] of [[8, 1], [B.BREED - 8, -1]]) { const g = palissade(k); g.position.x = R.meter(px).x; R.los.add(g); palen.push(g); }
   B.terrein = {
     zet(e) { if (e.vakken) { vakken = e.vakken; bouw(); } sluier?.classList.toggle("dicht", !!e.mist); bord.classList.toggle("nu", !!e.mist); },
     // elk beeld (camera.js): wat beweegt, beweegt; wie op de rots staat, staat hoger
@@ -34,6 +34,8 @@ export function maakTerreinBeeld(B) {
       const r = vakken.find((v) => v.soort === "rots"); if (!r) return;
       for (const [id, f] of Object.entries(B.F)) if ((B.g.s[id].grootte ?? 1) === 1) { const ver = Math.abs(f.x - x(r.x)); f.grond = GROND - Math.round(ROTS * Math.max(0, Math.min(1, (40 - ver) / 14))); }
     },
+    // een andere plek in het verhaal: daar ligt dit niet
+    weg() { vakken = []; bouw(); for (const g of palen.splice(0)) g.removeFromParent(); sluier?.remove(); bord.remove(); for (const f of Object.values(B.F)) f.grond = GROND; },
     x,
   };
 }

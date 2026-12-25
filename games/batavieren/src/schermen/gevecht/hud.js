@@ -14,7 +14,7 @@ export function maakHudbalk(B) {
   const rechts = B.ik.team === "b", [mijn, zijn] = rechts ? ["b", "a"] : ["a", "b"], kijk = (w) => (w === "a" ? 28 : -28);
   const H = samen(maakHud(B.stage, { thema: B.G.thema, publiekNaam: B.G.publiek, kies: B.kies, knoplaag: B.balk, rechts }), maakPult(B.scherm, { thema: B.G.thema, publiekNaam: B.G.publiek, kies: B.kies, groep: Object.keys(B.g.s).length > 2, rechts }));
   const O = omroep(B.stage);
-  const overslaan = overslaanKnop(() => B.V.slaOver(), { klein: true });
+  const overslaan = overslaanKnop(() => { B.V.slaOver(); B.script.af(); }, { klein: true });
   // de HUD toont jou en je doelwit
   let portretVan = null;
   // meer dan twee strijders: levensbalken boven de hoofden, de beurtvolgorde en de ring (ui/hud/naambord.js)

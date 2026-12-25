@@ -69,6 +69,7 @@
 | **Tip voor een nieuwe speler** | Tekst in `LESSEN` (`data/lessen.js`), moment met `toonLes`: [tutorial](tutorial.md#een-tip-erbij). |
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json` (`node scripts/stemmen.js` schrijft die). |
+| **Iets dat gebeurt bij een zin** | Regel in het bestand van het gebied in `data/draaiboek/`: `"stukje van de zin": [{ ding: "struik", … }]`. Een nieuw ding: een functie in `kern/ruimte/stukken/` en een regel in `STUKKEN`. Zie [het draaiboek](wereld.md#het-draaiboek-wat-je-ziet-bij-een-zin). |
 | **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud of de arena speelt `zegNa` hem vanzelf af; in een eigen eindscène: `await maakKeuze(ctx, id)`. |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); een eigen icoon in `ui/pixel/missies.js`, en een plek ervoor in `data/plaatsen.js`; hij verschijnt op de kaart zodra `open(save)` waar is. |
 | **Gesprek, missie of kreet van een makker** | [Stappen](makkers.md#iets-erbij) in makkers.md. |

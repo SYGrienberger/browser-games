@@ -8,6 +8,7 @@ import { rondom, plaatNaam, KIM, VLOER } from "../../data/rondom.js";
 import { AFSTAND, BRAND, DICHTBIJ, VER, GRAAD, SCHUIN, HOOG, VOET_Y } from "./lens.js";
 
 export const STRAAL = 7.5;                                // van de wand, in een gewone arena
+export const straalVan = (B) => (STRAAL * (B.ruim ?? B.BREED)) / 640;
 const FIJN = 2, TEGEL = 3.2, HALF = 2.4;                  // TEGEL × 2·HALF meter: het stuk grond dat zich (gespiegeld) herhaalt
 const HOOGTE = 16;
 
@@ -91,7 +92,7 @@ export function maakDecor(straal = STRAAL) {
       vorig = "";
     },
     teken(L) {
-      const nu = [L.breed, L.hoek.toFixed(2), L.hoog.toFixed(2), L.ver.toFixed(3), L.voet.toFixed(1), L.tx.toFixed(3), L.tz.toFixed(3), licht.sterk.toFixed(2), [...licht.tint, ...licht.sluier].map((v) => v.toFixed(2))].join();
+      const nu = [L.breed, L.hoek.toFixed(2), L.hoog.toFixed(2), L.ver.toFixed(3), L.voet.toFixed(1), L.tx.toFixed(3), L.tz.toFixed(3), L.schuif.toFixed(1), licht.sterk.toFixed(2), [...licht.tint, ...licht.sluier].map((v) => v.toFixed(2))].join();
       if (nu === vorig) return; vorig = nu;
       const b = L.breed * FIJN, h = HOOG * FIJN; if (canvas.width !== b || canvas.height !== h) R.setSize(b, h, false);
       G.licht.value = licht.sterk; G.tint.value.set(...licht.tint); G.sluier.value.set(...licht.sluier); L.zet(cam); R.render(scene, cam);

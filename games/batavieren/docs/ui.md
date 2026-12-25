@@ -98,6 +98,10 @@ Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo b
 
 Wachten en bewegen in een gevecht loopt via `wait` en `tween` (`kern/dom.js`), en die delen door `tempo()`. `schermen/gevecht/tempo.js` zet het op 2 zolang er beelden lopen (`opTempo`), nooit terwijl je kiest. Gebruik dus geen losse `setTimeout` in een animatie. De keuze blijft bewaard (instelling `vlug`).
 
+## De camera
+
+Slepen over het beeld draait om het gevecht heen, dubbeltikken zet hem recht (niet met een ploeg: daar kies je met tikken). De knop AUTO/ZELF onder het tempo laat hem vanzelf draaien. Borden, balkjes en getallen draaien niet mee: ze hangen aan een punt in de ruimte (`B.ruimte.boven`, `anker`) en blijven recht en leesbaar.
+
 ## Doelwit kiezen
 
 Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op zijn portret in de beurtvolgorde, op zijn knop bij de aanvallen, of Tab. Tik op een bondgenoot om te kiezen wie je dekt of helpt. De figuren zelf vangen geen tikken (`pointer-events: none`): het podium zoekt de dichtstbijzijnde strijder.
@@ -122,7 +126,7 @@ Alles kan met het toetsenbord (`kern/toetsen.js`).
 
 - `knop(tekst, f, { toets: "k" })` (ook `tegel`, `lijstrij`, `bordje`). Meer toetsen: `"enter 1"`. `terugKnop` heeft ⌫; rail en filterknoppen krijgen 1, 2, 3 ….
 - Een toets werkt alleen in het bovenste venster, voor een zichtbare knop die aan staat. `.voorrang` gaat voor.
-- Toetsen voor een heel scherm: `schermToetsen({ arrowleft: f })`. Het gevecht: `TOETSEN` in `schermen/gevecht/besturing.js`; samen ook G (dekken), H (helpen) en C (kreten).
+- Toetsen voor een heel scherm: `schermToetsen({ arrowleft: f })`. Het gevecht: `TOETSEN` in `schermen/gevecht/besturing.js`; samen ook G (dekken), H (helpen) en C (kreten). De camera: `,` en `.` draaien, O zet hem op AUTO of ZELF (tijdens een verhaal is O Overslaan).
 - **?** opent het overzicht (`SNELTOETSEN` in `kern/toetsen.js`): zet een nieuwe toets daar ook in.
 
 ## Lettertypes en iconen
