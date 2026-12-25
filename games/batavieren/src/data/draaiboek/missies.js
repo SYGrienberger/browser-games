@@ -1,0 +1,57 @@
+// De missies en de verhalen van je makkers (data/missies/, verhaallijnen/). Vorm: index.js.
+const VUUR = { ding: "kampvuur", x: 60, z: -1.6, staat: true, geluid: "vlam", vol: 0.3 };
+export const MISSIES = {
+  // het woud
+  "Achter de omgevallen eik springt Hrodulf tevoorschijn": [{ ding: "boomstam", o: { ligt: true }, x: -30, z: -1, staat: true, stil: true }, { op: "struik" }],
+  "Op de omgevallen eik zit Hrodulf te bibberen": [{ ding: "boomstam", o: { ligt: true }, x: -30, z: -1, staat: true, stil: true }],
+  "De een komt het water uit": [{ op: "water", wie: "zij" }, { weer: "spetters", duur: 2500 }],
+  // Noviomagus en Castellum
+  "Links komt een knokploeg aan": [{ kijk: [22, 12] }, { schok: true, geluid: "grom" }],
+  "Decimus mist zijn oude zwaard": [{ ding: "wapenrek", o: { n: 4, weg: 1 }, x: 40, z: -2, staat: true, ms: 1800 }],
+  "Het zwaard ligt bij de stal, onder het stro": [{ ding: "kar", o: { lading: "hooi" }, x: 110, z: -1.6 }, { ding: "bundel", o: { n: 1 }, x: 20, z: 0.5, wacht: 1500 }],
+  "In de as staat een soldaat": [{ weer: "as", duur: 0 }, { ding: "rook", bij: "b", x: 60, z: -2.4, staat: true, stil: true }, { op: "rook" }],
+  "Vitus zet zijn voeten schrap": [{ schok: 2 }, { weer: "as", duur: 3500 }],
+  // de Venen
+  "een koe met een Romeinse helm op": [{ ding: "koe", o: { helm: true }, x: 20, z: -1.9, staat: true, ms: 2200 }],
+  "Koe loopt vanzelf naar huis": [{ ding: "koe", id: "naarhuis", o: { helm: true, weg: true, kant: -1 }, x: 60, z: -1.2, ms: 6000 }, { ding: "dwaallicht", x: 170, z: -4, stil: true }],
+  "Tussen witte bomen staat een man met een groen licht": [{ licht: 0.4, tint: [0.8, 1.05, 0.95] }, { ding: "boom", x: -150, z: -2.8, staat: true, stil: true }, { ding: "gloeimes", bij: "b", x: -30, z: 0.35 }, { op: "mist" }],
+  "Alleen zijn mes gloeit nog": [{ licht: 0.2, tint: [0.7, 1, 0.9] }, { ding: "gloeimes", id: "mes2", bij: "b", x: -30, z: 0.35 }],
+  "Het wordt pikdonker": [{ licht: 0.2, tint: [0.7, 1, 0.9], geluid: "zoef" }],
+  "trekken aan het touw van de put": [{ ding: "put", x: 20, z: -1.1, staat: true, ms: 3500 }],
+  "In de doek zit een speer": [{ ding: "stapel", o: { wat: "speren", n: 1 }, x: 40, z: 0.5, ms: 900 }],
+  // de kust
+  "In de baai staat een kooi": [{ ding: "kooi", x: 20, z: -1.4, staat: true, stil: true }, { ding: "zeehond", x: 18, z: -1.4, staat: true, stil: true }],
+  "ze gluurt": [{ ding: "zeehond", x: 18, z: -1.4, ms: 1600 }],
+  "Snoet klapt, en geeft jou iets nats": [{ ding: "zeehond", id: "snoetklapt", o: { klapt: true }, x: 60, z: -0.6, ms: 2000 }],
+  "Onder het luik zit een kapitein": [{ op: "zand" }, { ding: "boot", o: { wrak: true }, bij: "b", x: 60, z: -2, staat: true, stil: true }],
+  "Het hele wrak helt over": [{ kantel: 7 }, { schok: 2, geluid: "ko" }, { ding: "golf", z: -0.6, ms: 3500 }],
+  // het Hoogland en over de Rijn
+  "Voor de planken staan twee opzichters": [{ licht: 0.45, tint: [1, 0.92, 0.85] }, { ding: "hek", o: { gat: false }, x: 60, z: -1.7, staat: true, stil: true }, { ding: "fakkel", x: -90, z: -2, staat: true, stil: true }],
+  "Elf mijnwerkers knipperen tegen het daglicht": [{ licht: 1.2, tint: [1.08, 1.03, 0.9] }, { ding: "menigte", id: "elf", o: { soort: "dorp", n: 11, breed: 7, doet: "juicht" }, z: -2.2, wacht: 600, ms: 3000 }, { ding: "lichtbaan", x: 0, z: -1.2 }],
+  "Er brandt een vuur zonder hout": [{ ...VUUR }, { ding: "stenen", z: -3, staat: true, stil: true }],
+  "houdt zijn hamer in het vuur": [{ ding: "schalen", o: { n: 3, aan: true }, z: -2.8, ms: 1500, geluid: "vlam" }, { licht: 0.8, tint: [1.25, 0.9, 0.7] }, { weer: "vonken", duur: 4000 }],
+  "Acht bekers later": [{ kantel: 4 }, { kantel: -4, wacht: 1800 }, { kantel: 0, wacht: 3800 }, { ding: "tafel", x: 40, z: -1.2, staat: true, stil: true }],
+  "Er zit een hand tussen. De hand wenkt": [{ ding: "stenen", o: { staand: false }, z: -1.6, staat: true, stil: true }, { op: "grond" }, { licht: 0.6, tint: [0.8, 0.92, 1.12] }],
+  "Als hij opkijkt, is het geen gezicht meer": [{ licht: 0.45, tint: [1.2, 0.7, 0.75] }, { schok: 2 }, { ding: "ogen", o: { n: 5, kleur: "#ff5a3a" }, z: -4 }],
+  "Dan beginnen ze te lachen": [{ ding: "menigte", id: "lachers", o: { soort: "stam", n: 5, breed: 3.4, doet: "juicht" }, x: 90, z: -3.2, ms: 2500 }],
+  "kijkt een gezicht van goud naar je": [{ licht: 0.42, tint: [0.85, 0.92, 1.15] }, { ding: "boot", x: 60, z: -3, staat: true, stil: true }, { op: "mist" }],
+  "Het masker valt": [{ ding: "valt", o: { wat: "masker" }, bij: "b", x: -20, z: 0.4, ms: 1000, geluid: "blok" }],
+  "Op de trap van de tempel zit een reus": [{ op: "lag" }, { ding: "schalen", o: { n: 4, aan: true }, z: -3, staat: true, stil: true }],
+  "gaan alle vuren tegelijk aan": [{ ding: "schalen", o: { n: 4, aan: true }, z: -3, ms: 900, geluid: "vlam" }, { licht: 1.2, tint: [1.2, 0.98, 0.78] }, { weer: "vonken", duur: 5000 }, { schok: 2 }],
+  // de makkers
+  "ligt een koud vuurtje": [{ ding: "kampvuur", o: { uit: true }, x: 30, z: -1, ms: 300 }],
+  "elf kinderen in het stro": [{ ding: "menigte", o: { soort: "dorp", n: 6, breed: 4 }, z: -2.4, stil: true }, { ding: "kar", o: { lading: "hooi" }, x: 150, z: -2, stil: true }],
+  "liggen twee boten naast elkaar": [{ ding: "boot", o: { weg: true }, x: -30, z: -2, staat: true, stil: true }, { ding: "boot", id: "boot2", o: { weg: true }, x: 60, z: -3.2, staat: true, stil: true }],
+  "De boten drijven weg": [{ ding: "boot", o: { weg: true }, x: -30, z: -2, ms: 4500 }, { ding: "boot", id: "boot2", o: { weg: true }, x: 60, z: -3.2, ms: 7000 }],
+  "Hij wijst naar een heel oude geit": [{ ding: "geit", x: 0, z: -1.2, staat: true, ms: 1800 }],
+  "Alle vogels in het veen houden hun snavel": [{ ding: "vogel", o: { n: 4, zit: true }, x: 60, z: -2, stil: true }],
+  "staan zwarte palen in het zand": [{ ding: "hek", x: 20, z: -2.4, staat: true, stil: true }],
+  "Het water komt tot jullie knieën": [{ ding: "vloed", ms: 5000 }],
+  "Dan zingt Ebbo": [{ weer: "bloemen", duur: 5000 }, { licht: 1.15, tint: [1.08, 1.02, 0.9] }],
+  "Er rollen brieven uit": [{ ding: "stapel", o: { wat: "brieven", n: 20 }, x: 40, z: 0.3, ms: 1500, geluid: "ko" }, { weer: "papier", duur: 3500 }],
+  "een zak vol brieven, en alle zegels": [{ ding: "stapel", o: { wat: "brieven", n: 9 }, bij: "b", x: -40, z: 0.4, staat: true, stil: true }],
+  "Op de weg staat een kar vol meel": [{ ding: "kar", x: 40, z: -1.6, staat: true, stil: true }],
+  "laden twee mannen een bed op een kar": [{ ding: "kar", o: { lading: "hooi" }, x: 40, z: -1.7, staat: true, stil: true }],
+  "In de stal balkt iets": [{ ding: "paard", x: 120, z: -2, ms: 2500 }],
+  "Tussen de duinen ligt een slagboom": [{ ding: "hek", x: 60, z: -2, staat: true, stil: true }],
+};

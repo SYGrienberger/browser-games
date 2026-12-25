@@ -1,59 +1,73 @@
 // Een doek over de wereld van een gevecht voor grote effecten: vuur, bliksem, wortels, raven. Hij is half zo fijn als
-// het podium, dus alles wordt vanzelf pixelwerk. Alle plekken en maten zijn podiumpixels.
+// het podium, dus alles wordt vanzelf pixelwerk.
 //
 //   const D = effectdoek(B);
 //   await D.laag(600, (P, t) => P.lijn(…));      ms lang elk beeld opnieuw tekenen, t van 0 naar 1
 //   D.strooi(20, (i) => ({ x, y, vx, vy, g, leef, kleur, maat, wrijf }));   losse deeltjes (snelheid per seconde)
 //
-// P: stip, lijn, ring, bol, vlak en plaatje; achter: true tekent achter de figuren. Hij ruimt zichzelf op.
+// Alle plekken en maten zijn podiumpixels in het vlak van het gevecht (x langs de baan, y omlaag, GROND is de vloer).
+// De pen rekent ze zelf om naar waar ze in de 3D-ruimte staan (B.ruimte.effect), hoe je er ook omheen draait.
+// P: stip, lijn, ring, bol, vlak en plaatje, en ruimte(x, y, z, …) voor een stip op een echt punt. Hij ruimt zichzelf op.
 import { el, tempo } from "./dom.js";
 
 const HOOG = 360, rond = Math.round;
 const willekeur = (l) => l[Math.floor(Math.random() * l.length)];
 
-function pen(x, breed) {
-  const stip = (px, py, kleur, maat = 2) => { const n = Math.max(1, rond(maat / 2)); x.fillStyle = kleur; x.fillRect(rond(px / 2 - n / 2), rond(py / 2 - n / 2), n, n); };
-  const lijn = (x1, y1, x2, y2, kleur, dik = 2) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) / 2)); for (let i = 0; i <= n; i++) stip(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, kleur, dik); };
+function pen(x, R) {
+  const op = (px, py, z) => R.effect(px, py, z);
+  const blok = (p, kleur, maat) => { const n = Math.max(1, rond((maat * p.s) / 2)); x.fillStyle = kleur; x.fillRect(rond(p.x / 2 - n / 2), rond(p.y / 2 - n / 2), n, n); };
+  const stip = (px, py, kleur, maat = 2, z = 0) => blok(op(px, py, z), kleur, maat);
   return {
-    stip, lijn,
-    // (een stuk van) een ellips; van en tot in rondjes: 0 = rechts, 0.25 = onder
-    ring(mx, my, rx, ry, kleur, dik = 2, van = 0, tot = 1) { const n = Math.max(8, Math.ceil(((rx + ry) * Math.abs(tot - van) * 3.2) / 2)); for (let i = 0; i <= n; i++) { const a = (van + ((tot - van) * i) / n) * Math.PI * 2; stip(mx + Math.cos(a) * rx, my + Math.sin(a) * ry, kleur, dik); } },
+    stip,
+    ruimte: (px, py, z, kleur, maat = 2) => blok(R.punt(px, py, z), kleur, maat),
+    lijn(x1, y1, x2, y2, kleur, dik = 2) {
+      // lange lijnen gaan de diepte in: dan om de zoveel pixels opnieuw de plek bepalen
+      const a = op(x1, y1), b = op(x2, y2), n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / 2)), k = Math.max(1, Math.ceil(Math.abs(x2 - x1) / 40)), p = Array.from({ length: k + 1 }, (_, i) => (i === 0 ? a : i === k ? b : op(x1 + ((x2 - x1) * i) / k, y1 + ((y2 - y1) * i) / k)));
+      for (let i = 0; i <= n; i++) { const u = (i / n) * k, j = Math.min(k - 1, Math.floor(u)), v = u - j, q = p[j], r = p[j + 1]; blok({ x: q.x + (r.x - q.x) * v, y: q.y + (r.y - q.y) * v, s: q.s + (r.s - q.s) * v }, kleur, dik); }
+    },
+    // (een stuk van) een ellips; van en tot in rondjes: 0 = rechts, 0.25 = onder. Een platte ligt: die zie je van boven ronder
+    ring(mx, my, rx, ry, kleur, dik = 2, van = 0, tot = 1) {
+      const m = op(mx, my), a0 = rx * m.s, b0 = ry * m.s * (ry < rx * 0.4 ? R.plat() : 1), k = R.kant(), n = Math.max(8, Math.ceil(((a0 + b0) * Math.abs(tot - van) * 3.2) / 2));
+      for (let i = 0; i <= n; i++) { const a = (van + ((tot - van) * i) / n) * Math.PI * 2; blok({ x: m.x + Math.cos(a) * a0 * k, y: m.y + Math.sin(a) * b0, s: m.s }, kleur, dik); }
+    },
     // een bol in lagen: kleuren van buiten naar binnen; ruw: rafelige rand (vuur)
-    bol(mx, my, r, kleuren, ruw = 0) { kleuren.forEach((k, i) => { const q = (r * (1 - i / kleuren.length)) / 2, cx = rond(mx / 2), cy = rond(my / 2); x.fillStyle = k; for (let dy = -Math.ceil(q); dy <= q; dy++) { const h = Math.sqrt(Math.max(0, q * q - dy * dy)) + (ruw ? (Math.random() - 0.5) * ruw : 0); if (h > 0) x.fillRect(rond(cx - h), cy + dy, Math.max(1, rond(h * 2)), 1); } }); },
-    vlak(kleur, zicht) { x.globalAlpha = zicht; x.fillStyle = kleur; x.fillRect(0, 0, breed, HOOG / 2); x.globalAlpha = 1; },
+    bol(mx, my, r, kleuren, ruw = 0) { const m = op(mx, my), cx = rond(m.x / 2), cy = rond(m.y / 2); kleuren.forEach((k, i) => { const q = (r * m.s * (1 - i / kleuren.length)) / 2; x.fillStyle = k; for (let dy = -Math.ceil(q); dy <= q; dy++) { const h = Math.sqrt(Math.max(0, q * q - dy * dy)) + (ruw ? (Math.random() - 0.5) * ruw : 0); if (h > 0) x.fillRect(rond(cx - h), cy + dy, Math.max(1, rond(h * 2)), 1); } }); },
+    // de wereld zelf kleurt, de effecten blijven helder
+    vlak: (kleur, zicht) => R.sluier(kleur, zicht),
     // een tekening uit letters (zoals ui/pixel.js), midden op de plek; naar links gespiegeld met dir -1
-    plaatje(rijen, px, py, kleuren, dir = 1, k = 1) { const w = rijen[0].length, h = rijen.length, x0 = rond(px / 2 - (w * k) / 2), y0 = rond(py / 2 - (h * k) / 2); rijen.forEach((r, j) => { for (let i = 0; i < w; i++) { const c = kleuren[r[dir > 0 ? i : w - 1 - i]]; if (c) { x.fillStyle = c; x.fillRect(x0 + i * k, y0 + j * k, k, k); } } }); },
-    zicht(a) { x.globalAlpha = a; },
+    plaatje(rijen, px, py, kleuren, dir = 1, k = 1) { const m = op(px, py), w = rijen[0].length, h = rijen.length, d = dir * R.kant(), g = k * m.s, x0 = m.x / 2 - (w * g) / 2, y0 = m.y / 2 - (h * g) / 2; rijen.forEach((r, j) => { const boven = rond(y0 + j * g), hoog = rond(y0 + (j + 1) * g) - boven; for (let i = 0; i < w; i++) { const c = kleuren[r[d > 0 ? i : w - 1 - i]]; if (c) { const l = rond(x0 + i * g); x.fillStyle = c; x.fillRect(l, boven, rond(x0 + (i + 1) * g) - l, hoog); } } }); },
+    zicht(a) { x.globalAlpha = Math.max(0, Math.min(1, a)); },
   };
 }
 
-export function effectdoek(B, { achter = false } = {}) {
-  const naam = achter ? "doekAchter" : "doek";
-  if (B[naam]) return B[naam];
-  const breed = Math.ceil(B.BREED / 2), c = el("canvas", { className: "vlucht", width: breed, height: HOOG / 2 }), x = c.getContext("2d"), P = pen(x, breed);
-  Object.assign(c.style, { left: "0px", top: "0px", width: `${B.BREED}px`, height: `${HOOG}px`, zIndex: achter ? 1 : 5 });
+export function effectdoek(B) {
+  if (B.doek) return B.doek;
+  const c = el("canvas", { className: "vlucht", height: HOOG / 2 }), x = c.getContext("2d"), P = pen(x, B.ruimte);
+  Object.assign(c.style, { left: "0px", top: "0px", height: `${HOOG}px`, zIndex: 5 });
+  // zo breed als het beeld nu is (een telefoon kan draaien)
+  const pas = () => { const b = B.zicht(); if (c.width !== b / 2) { c.width = b / 2; c.style.width = `${b}px`; } };
   const lagen = new Set(); let deeltjes = [], vorige = performance.now(), loopt = false;
   const stap = (nu) => {
     const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo(); vorige = nu;
-    x.clearRect(0, 0, breed, HOOG / 2);
+    pas(); x.clearRect(0, 0, c.width, HOOG / 2);
     for (const L of [...lagen]) { const t = Math.min(1, (nu - L.t0) / L.ms); L.f(P, Math.max(0, t)); x.globalAlpha = 1; if (t >= 1) { lagen.delete(L); L.klaar(); } }
     deeltjes = deeltjes.filter((d) => {
       if ((d.wacht -= dt) > 0) return true;
       d.oud += dt; if (d.oud >= d.leef) return false;
       d.vx *= 1 - d.wrijf * dt; d.vy = d.vy * (1 - d.wrijf * dt) + d.g * dt; d.x += d.vx * dt; d.y += d.vy * dt;
       if (d.grond && d.y > d.grond) { d.y = d.grond; d.vy *= -0.35; d.vx *= 0.6; }
-      const r = 1 - d.oud / d.leef; P.stip(d.x, d.y, d.kleuren[Math.min(d.kleuren.length - 1, Math.floor((1 - r) * d.kleuren.length))], Math.max(1, d.maat * (0.4 + 0.6 * r)));
+      const r = 1 - d.oud / d.leef; P.stip(d.x, d.y, d.kleuren[Math.min(d.kleuren.length - 1, Math.floor((1 - r) * d.kleuren.length))], Math.max(1, d.maat * (0.4 + 0.6 * r)), d.z);
       return true;
     });
     if (lagen.size || deeltjes.length) return requestAnimationFrame(stap);
     loopt = false; c.remove();
   };
   const start = () => { if (!loopt) { loopt = true; B.wereld.append(c); vorige = performance.now(); requestAnimationFrame(stap); } };
-  return (B[naam] = {
+  return (B.doek = {
     laag: (ms, f) => new Promise((klaar) => { lagen.add({ t0: performance.now(), ms: ms / tempo(), f, klaar }); start(); }),
     // kleur: één kleur of een lijst; wisselt: loopt de lijst af terwijl het deeltje ouder wordt (vuur wordt rook)
     strooi(aantal, maak) {
-      for (let i = 0; i < aantal; i++) { const d = { vx: 0, vy: 0, g: 0, wrijf: 0, leef: 0.6, maat: 4, wacht: 0, kleur: "#fff", wisselt: false, ...maak(i), oud: 0 }; d.kleuren = Array.isArray(d.kleur) ? (d.wisselt ? d.kleur : [willekeur(d.kleur)]) : [d.kleur]; deeltjes.push(d); }
+      for (let i = 0; i < aantal; i++) { const d = { vx: 0, vy: 0, g: 0, wrijf: 0, leef: 0.6, maat: 4, wacht: 0, kleur: "#fff", wisselt: false, z: (Math.random() - 0.5) * 0.7, ...maak(i), oud: 0 }; d.kleuren = Array.isArray(d.kleur) ? (d.wisselt ? d.kleur : [willekeur(d.kleur)]) : [d.kleur]; deeltjes.push(d); }
       start();
     },
   });

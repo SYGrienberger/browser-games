@@ -27,8 +27,8 @@ export async function terrein(B, e) {
 }
 
 async function inslag(B, e) {
-  const x = B.terrein.x(e.x), straal = el("div", { className: "straal" }); straal.style.left = `${x - 14}px`; straal.style.height = `${GROND}px`;
-  B.wereld.append(straal); S.speel("ko", { vol: 0.9, toon: 0.7 }); B.schud();
+  const x = B.terrein.x(e.x), straal = el("div", { className: "straal" }); straal.style.cssText = `left: -14px; top: ${-GROND}px; height: ${GROND}px`;
+  B.ruimte.anker(x, GROND).append(straal); S.speel("ko", { vol: 0.9, toon: 0.7 }); B.schud();
   B.vonken(x, GROND - 8, PIJN.bliksem, 20, 1.2);
   await tween(320, (t) => { straal.style.opacity = t < 0.3 || (t > 0.45 && t < 0.6) ? 1 : 1 - t; });
   straal.remove();

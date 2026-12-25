@@ -22,7 +22,7 @@ export function maakMakkerroep(B) {
     S.zeg(`"${t}"`); klok = setTimeout(() => { bal?.weg(); bal = null; }, 1600 + t.length * 45);
   };
   // elk beeld (camera.js): hij blijft bij wie roept, en binnen het beeld
-  B.makkerroep = (x0, x1) => bal?.op(in_ ? B.F[in_].x : Math.max(70, B.F[B.IK].x - 90), GROND - (in_ ? 205 : 235), [x0, x1]);
+  B.makkerroep = (breed) => { if (!bal) return; const p = in_ ? B.ruimte.boven(B.F[in_], 205) : B.ruimte.punt(Math.max(70, B.F[B.IK].x - 90), GROND - 235, 0); bal.op(p.x, Math.max(bal.el.offsetHeight + 4, p.y), [0, breed]); };
   bijVertrek(() => clearTimeout(klok));
   const schrijf = B.schrijf;
   B.schrijf = (e) => {

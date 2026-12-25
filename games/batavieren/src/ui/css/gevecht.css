@@ -6,7 +6,6 @@
 .baasbeeld { position: absolute; left: 50%; top: 0; width: 640px; height: 360px; translate: -50% 0; z-index: 8; image-rendering: pixelated; pointer-events: none; }
 
 /* het terrein (schermen/gevecht/terrein.js): de vakken op de grond, de mist, het bordje en een blikseminslag */
-.terrein { position: absolute; left: 0; image-rendering: pixelated; pointer-events: none; }
 .mistsluier { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.9s; background: radial-gradient(ellipse 60% 26% at 25% 74%, #e8eef0cc, #e8eef000), radial-gradient(ellipse 60% 24% at 78% 66%, #dfe8eacc, #dfe8ea00), linear-gradient(#c9d4d822, #dfe8ea99 60%, #dfe8eabb); }
 .mistsluier.dicht { opacity: 0.6; }
 .stage .terreinbord { position: absolute; z-index: 11; left: 50%; top: 58px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 2px 5px; font: 6px var(--font-pix); color: #f3e6cc; background: #2a1a15dd; border: 1px solid #6b4428; border-radius: 2px; box-shadow: none; }
@@ -18,6 +17,7 @@
 
 /* het tempo (schermen/gevecht/tempo.js): bovenaan in het midden, naast het terreinbordje, met een ruim raakvlak */
 .stage .tempoknop { position: absolute; z-index: 11; right: 8px; top: 62px; min-width: 24px; padding: 3px 5px; font: 7px var(--font-pix); color: #f3e6cc; background: #2a1a15dd; border: 1px solid #6b4428; border-radius: 2px; box-shadow: none; }
+.stage .regieknop { top: 86px; }
 .stage .tempoknop::after { content: ""; position: absolute; inset: -8px; }
 .tempoknop.aan { background: #8a1e24; border-color: #e8b830; color: #ffe9a8; }
 .stage.verborgen .tempoknop { display: none; }

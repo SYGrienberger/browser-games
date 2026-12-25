@@ -1,6 +1,6 @@
 // Wat een strijder doet of voelt zonder te slaan: verdedigen, rusten, uitdagen, dekken, verdoofd zijn … en het publiek.
 import { wait, tween, rnd } from "../../../kern/dom.js";
-import { naarPose, figuur, lookTegen, loop_, GROND } from "../../../kern/podium.js";
+import { naarPose, lookTegen, loop_, GROND } from "../../../kern/podium.js";
 import { MAKKERS } from "../../../data/makkers.js";
 import { HULP } from "../../../spel/strijd/hulp.js";
 import { POSES, blendPose } from "../../../spel/figuur.js";
@@ -74,12 +74,12 @@ export async function drink(B, e) {
 // je makker schiet te hulp: hij rent van de kant het beeld in en weer weg
 export async function hulp(B, e) {
   const f = B.F[e.wie], hij = B.F[e.doel], x0 = f.x + (f.yaw > 0 ? -150 : 150), bij = ["felix", "tammo", "gerulf"].includes(e.id) && hij, x1 = bij ? hij.x + (f.x < hij.x ? -44 : 44) : f.x + (f.yaw > 0 ? -46 : 46);
-  const m = figuur(B.wereld, lookTegen(MAKKERS[e.id]), x0, f.yaw); B.figs.push(m); S.speel("zwaai", { vol: 0.5 });
+  const m = B.figuur(lookTegen(MAKKERS[e.id]), x0, f.yaw); m.z = (f.z ?? 0) - 0.6; m.naar_z = bij ? (hij.z ?? 0) - 0.5 : m.z; S.speel("zwaai", { vol: 0.5 });
   await loop_(m, x1, 420);
   if (e.schade) { await naarPose(m, "borst", 140); S.speel("inslag", { vol: 0.8 }); B.vonken(hij.x, GROND - 110, ["#fff", "#d8343c", "#c9cfd8"], 14, 0.9); B.fx(hij.x, GROND - 190, `-${e.schade}`, "rood"); hij.flits = 0.8; await tween(260, (t) => { hij.flits = 0.8 * (1 - t); }); }
   else { B.fx(m.x, GROND - 205, `${HULP[e.id].naam.toUpperCase()}!`, "geel"); await wait(350); }
   m.yaw = -m.yaw; await loop_(m, x0, 420);
-  B.figs.splice(B.figs.indexOf(m), 1); m.canvas.remove(); m.schaduw.remove();
+  B.figs.splice(B.figs.indexOf(m), 1); m.schaduw.remove();
 }
 
 export async function moe(B, e) {

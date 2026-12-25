@@ -31,6 +31,9 @@ import { zetOp } from "./gevecht/opzet.js";
 import { maakWereld } from "./gevecht/wereld.js";
 import { maakBesturing, luister } from "./gevecht/besturing.js";
 import { maakTerreinBeeld } from "./gevecht/terrein.js";
+import { maakRuimte } from "./gevecht/ruimte.js";
+import { maakRegie } from "./gevecht/regie.js";
+import { maakScript } from "../kern/ruimte/script.js";
 import { maakCamera } from "./gevecht/camera.js";
 import { maakHudbalk } from "./gevecht/hud.js";
 import { maakEffecten } from "./gevecht/effecten.js";
@@ -72,16 +75,21 @@ const KIEZERS = {
 registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const B = await zetOp(hier(), gebiedId, n, vooraf);
   if (!B) return;
+  if (import.meta.env?.DEV) window.__B = B;               // om in de browser mee te spelen: __B.regie.zetHoek(90)
   maakWereld(B);
+  maakRuimte(B);
   maakBesturing(B);
   maakTerreinBeeld(B);
   maakTempo(B);
+  maakRegie(B);
+  maakScript(B);
   maakCamera(B);
-  startLoop(() => B.figs, B.camera);
+  startLoop(() => [], B.camera);
   B.V = verteller(B.stage, B.scherm);
   S.sfeer(B.G.sfeer);
   S.vooraf(["zwaai", "pees", "zoef", "inslag", "vlam", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
   maakHudbalk(B);
+  B.V.bij = B.script.regel; const roep = B.roep; B.roep = (t) => { roep(t); if (t && B.begonnen) B.script.kreet(t); };   // het verhaal gebeurt in 3D (data/draaiboek/)
   maakEffecten(B);
   vulMet(app(), B.wrap);
   if (vooraf) maakRaid(B);
@@ -94,7 +102,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
 
   B.hudBij();
   await (B.G.intro ? B.G.intro(B.ctx) : B.ctx.standaardIntro());
-  B.kreetBegin?.();
+  B.begonnen = true; B.kreetBegin?.();
   while (!B.g.klaar && B.actief()) {
     B.beurtVan = B.g.beurt; B.hudBij();
     const x = aanZet(B.g), a = await (KIEZERS[x.besturing] ?? KIEZERS.ai)(B, x);

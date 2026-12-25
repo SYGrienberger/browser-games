@@ -29,7 +29,10 @@ export async function speel(ctx, stappen) {
   const fig = (id) => W[id] ?? W[echt(id)] ?? null;
   const loop = (f, x, ms) => (V.vlug ? Promise.resolve((f.x = x)) : loop_(f, x, ms));
   const elk = (o, f) => { for (const [id, v] of Object.entries(o)) { const x = fig(id); if (x) f(x, v); } };
-  for (const s of stappen) {
+  // wat er al hoort te staan bij de zinnen tot het volgende toneel (data/draaiboek/)
+  const komt = (l) => { const uit = []; for (const s of l) { if (s.toneel) break; if (typeof s === "string") uit.push(s); else if (s.als) uit.push(...komt((klopt(s.als, save) ? s.dan : s.anders) ?? [])); } return uit; };
+  if (!V.vlug) ctx.script?.bereid(komt(stappen));
+  for (const [i, s] of stappen.entries()) {
     if (typeof s === "string") {
       const z = ZEGT.exec(s);
       if (!z) { await V.zeg(s); continue; }
@@ -43,6 +46,7 @@ export async function speel(ctx, stappen) {
       const blijft = [s.blijft ?? []].flat().map(fig);
       await anderToneel(ctx, s.toneel, [...new Set(Object.values(W))].filter((f) => f && f !== W.ik && !blijft.includes(f)));
       for (const id of Object.keys(W)) if (id !== "ik" && !blijft.includes(W[id])) delete W[id];
+      if (!V.vlug) ctx.script?.bereid(komt(stappen.slice(i + 1)));
       if (W.ik) { W.ik.x = midden + (s.ik ?? -110); W.ik.yaw = 62; W.ik.val = 0; }
     } else if (s.op) {
       const links = s.van === "links", ids = [s.op].flat();

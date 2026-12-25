@@ -103,11 +103,11 @@ export const lookTegen = (t) => (t.speler && !uiterlijkGeldig(t.ch) ? { ...t.uit
 
 // grond: y van de voeten (standaard GROND); schaal: kleiner tekenen (verder weg, achter een toonbank)
 export function figuur(stage, look, x, yaw, { grond = GROND, schaal = 1, schaduw = true } = {}) {
-  const f = { rig: bouwModel(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, adem: true, look, grond, schaal };
+  const f = { rig: bouwModel(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, zicht: 1, helder: 1, adem: true, look, grond, schaal };
   f.schaduw = el("div", { className: "shadow" }); f.canvas = el("canvas", { className: "fig" });
   if (schaal !== 1) { f.canvas.style.transformOrigin = `180px ${VOET}px`; f.canvas.style.transform = `scale(${schaal})`; }
   if (!schaduw) f.schaduw.style.display = "none";
-  stage.append(f.schaduw, f.canvas);
+  stage?.append(f.schaduw, f.canvas);                     // zonder podium: in een 3D-ruimte (kern/ruimte/), die tekent hem zelf
   return f;
 }
 export function wisselLook(f, look) {
@@ -118,11 +118,15 @@ export function wisselLook(f, look) {
   for (const { deel, o } of f.vast ?? []) deel(f.rig)?.add(o);        // pijlen die in hem steken
 }
 
-function tekenFiguur(f, now) {
+// Zijn houding van nu, met de adem erbij.
+export function poseer(f, now) {
   let p = f.pose;
   if (f.adem) { p = structuredClone(p); const a = Math.sin(now / 420 + f.x); p.lean += a * 1.3; p.R[2] += a * 3; p.L[2] -= a * 2; }
   zetPose(f.rig, p, f.dy);
   zetVal(f.rig, f.val);
+}
+function tekenFiguur(f, now) {
+  poseer(f, now);
   R.draw(f.rig.root, f.canvas, f.yaw, f.flits);
   const k = f.schaal ?? 1, gr = f.grond ?? GROND;
   f.canvas.style.left = `${Math.round(f.x - 180)}px`; f.canvas.style.top = `${gr - VOET}px`;

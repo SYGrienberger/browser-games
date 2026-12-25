@@ -11,7 +11,8 @@ const GRENZEN = [0.36, 0.58, 0.9];                      // waar de banden wissel
 const LICHT = new THREE.Vector3(-0.2, 0.7, 0.75).normalize();   // vanuit de camera gezien
 const D = Math.PI / 180;
 export const PX_PER_M = 200 / 2.3;                    // podiumpixels per meter
-const ONDER = { value: -1e3 };                          // lager dan dit (meters) tekent hij niet: onder de grond
+export const ONDER = { value: -1e3 };                          // lager dan dit (meters) tekent hij niet: onder de grond
+export const FLITS = { value: 0 }, DONKER = { value: 1 };   // voor wat er nu getekend wordt: wit (geraakt), en hoe helder
 
 // ------------------------------------------------------------------ materialen
 
@@ -21,7 +22,7 @@ const getal = (v) => v.toFixed(3), vec = (l) => l.map(getal).join(", ");
 const VERTEX = "varying vec3 n; varying vec2 u; varying float hoog; void main(){ hoog = (modelMatrix * vec4(position, 1.)).y; n = normalize(normalMatrix * normal); u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
 // schaduw wordt koeler, licht warmer
 const TINT = `
-  uniform vec3 kleur; uniform float heeft, id, onder; uniform vec2 herhaal; uniform sampler2D map; varying vec3 n; varying vec2 u; varying float hoog;
+  uniform vec3 kleur; uniform float heeft, id, onder, flits, helder; uniform vec2 herhaal; uniform sampler2D map; varying vec3 n; varying vec2 u; varying float hoog;
   void main(){
     if (hoog < onder) discard;
     vec3 N = normalize(n) * (gl_FrontFacing ? 1. : -1.);
@@ -29,7 +30,7 @@ const TINT = `
     float v = dot(N, vec3(${vec(LICHT.toArray())})) * .5 + .5;
     float t = v < ${getal(GRENZEN[0])} ? ${getal(TINTEN[0])} : v < ${getal(GRENZEN[1])} ? ${getal(TINTEN[1])} : v < ${getal(GRENZEN[2])} ? ${getal(TINTEN[2])} : ${getal(TINTEN[3])};
     vec3 k = t < 1. ? mix(vec3(1.), vec3(.86, .9, 1.22), 1. - t) : vec3(1.04, 1.01, .92);
-    gl_FragColor = vec4(min(c * t * k, 1.), id);
+    gl_FragColor = vec4(mix(min(c * t * k, 1.) * helder, vec3(1.), flits), id);
   }`;
 
 const mats = new Map();
@@ -38,7 +39,7 @@ export function mat(color, map, side) {
   if (!mats.has(key)) {
     const m = new THREE.ShaderMaterial({
       side: side ?? THREE.FrontSide, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader: TINT,
-      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER },
+      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER, flits: FLITS, helder: DONKER },
     });
     m.userData = { kleur: color, map: map ?? null, nr: mats.size % 24 };
     mats.set(key, m);
@@ -62,16 +63,19 @@ export const gloed = (kleur) => new THREE.ShaderMaterial({
 
 // ------------------------------------------------------------------ renderer
 
-const NABEWERKING = `
-  uniform sampler2D beeld, diepte; uniform vec2 maat; uniform float flits;
+// Z: hoe je uit de diepte (d) meters haalt. gat: wat er buiten de figuren komt. zicht < 1: pixels vallen in een vast
+// patroon weg, zodat je erdoorheen kijkt.
+export const nabewerking = (Z = "d * 19.9", gat = "gl_FragColor = vec4(0.)") => `
+  uniform sampler2D beeld, diepte; uniform vec2 maat; uniform float flits, zicht;
   vec4 K(vec2 o){ return texture2D(beeld, (gl_FragCoord.xy + o) / maat); }
-  float Z(vec2 o){ return texture2D(diepte, (gl_FragCoord.xy + o) / maat).r * 19.9; }   // in meters
+  float Z(vec2 o){ float d = texture2D(diepte, (gl_FragCoord.xy + o) / maat).r; return ${Z}; }   // in meters
   void main(){
+    vec2 h = mod(gl_FragCoord.xy, 2.); if (zicht < (h.x < 1. ? (h.y < 1. ? .2 : .7) : h.y < 1. ? .95 : .45)) { ${gat}; return; }
     vec4 c = K(vec2(0.)); float z = Z(vec2(0.));
     vec2 b[4]; b[0] = vec2(0., 1.); b[1] = vec2(-1., 0.); b[2] = vec2(1., 0.); b[3] = vec2(0., -1.);
     if (c.a < .01) {                                     // buiten het figuur: omtrek
       for (int i = 0; i < 4; i++) { vec4 n = K(b[i]); if (n.a > .01 && n.a < .994) { gl_FragColor = vec4(mix(n.rgb * vec3(.34, .3, .42), vec3(1.), flits), 1.); return; } }
-      gl_FragColor = vec4(0.); return;
+      ${gat}; return;
     }
     if (c.a > .994) { gl_FragColor = vec4(c.rgb, 1.); return; }                         // gloed
     float id = floor(c.a * 255. + .5), deel = floor(id / 25.); vec3 uit = c.rgb; bool lijn = false;
@@ -98,8 +102,8 @@ export function makeRenderer(px = 200, pw = px, H = 2.5, cy = 1.08, onder = -1e3
   const HW = (H * pw) / px, scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-HW / 2, HW / 2, H / 2, -H / 2, 0.1, 20);
   cam.position.set(0, cy + 0.6, 5); cam.lookAt(0, cy, 0);
   const na = new THREE.ShaderMaterial({
-    blending: THREE.NoBlending, depthTest: false, fragmentShader: NABEWERKING, vertexShader: "void main(){ gl_Position = vec4(position.xy, 0., 1.); }",
-    uniforms: { beeld: { value: doel.texture }, diepte: { value: doel.depthTexture }, maat: { value: new THREE.Vector2(pw, px) }, flits: { value: 0 } },
+    blending: THREE.NoBlending, depthTest: false, fragmentShader: nabewerking(), vertexShader: "void main(){ gl_Position = vec4(position.xy, 0., 1.); }",
+    uniforms: { beeld: { value: doel.texture }, diepte: { value: doel.depthTexture }, maat: { value: new THREE.Vector2(pw, px) }, flits: { value: 0 }, zicht: { value: 1 } },
   });
   const vlak = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), na), tweede = new THREE.Scene(); vlak.frustumCulled = false; tweede.add(vlak);
   return {

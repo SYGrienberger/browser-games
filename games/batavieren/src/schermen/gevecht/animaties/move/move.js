@@ -24,8 +24,7 @@ const doek = (K) => Object.defineProperty(K, "D", { get: () => effectdoek(K.B) }
 export async function beginMove(B, e) {
   const f = B.F[e.wie], K = doek({ B, f, wie: e.wie, dir: richting(B.g.s[e.wie]), x: f.x, doel: B.F[e.doel], keer: 0 });
   B.beurt = { wie: e.wie, id: e.id, keer: 0, K, beeld: MOVEBEELD[e.id] };
-  const half = e.naam.length * 6.6 + 14;                                   // de naam valt nooit van het beeld af
-  B.fx(Math.max(half, Math.min(B.BREED - half, f.x)), GROND - 230, `${e.naam.toUpperCase()}!`, "geel");
+  B.fx(f.x, GROND - 230, `${e.naam.toUpperCase()}!`, "geel");
   f.canvas.style.zIndex = 3;
   if (B.beurt.beeld.begin) await B.beurt.beeld.begin(K); else await naarPose(f, "borst", 180);
 }

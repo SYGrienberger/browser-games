@@ -1,7 +1,7 @@
 // ctx: wat een gebied (data/gebied/) of modus mag gebruiken voor zijn opening en uitslag. En je ervaring.
 import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
-import { figuur, naarPose, loop_ } from "../../kern/podium.js";
+import { naarPose, loop_ } from "../../kern/podium.js";
 import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips } from "../../ui/onderdelen.js";
 import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
@@ -15,11 +15,11 @@ export function maakVerhaal(B) {
   const ctx = {
     save, gebied: B.G, n: B.n, T: B.T, g: B.g, F: B.F, V: B.V, stage: B.stage, vakX, plek: B.plek, overslaan: B.overslaan, verbinding: B.vooraf?.verbinding ?? null,
     wacht: wait, loop: loop_, naarPose, vonken: B.vonken, confetti: B.confetti, roep: B.roep,
-    figuur: (look, x, yaw) => { const f = figuur(B.wereld, look, x, yaw); B.figs.push(f); return f; },
+    figuur: B.figuur, script: B.script,
     wereld: B.wereld, breed: B.BREED,
     // de HUD wegschuiven voor een stukje verhaal (met een knop om het over te slaan), en weer terug
     verberg() { B.stage.classList.add("verborgen"); B.stage.append(B.overslaan); },
-    toon() { B.V.weg(); B.stage.classList.remove("verborgen"); B.overslaan.remove(); },
+    toon() { B.V.weg(); B.stage.classList.remove("verborgen"); B.overslaan.remove(); B.script.rust(); },
     groot: B.groot,
     async aankondiging(titel, sub, ms, feest = 20, grootte = "") {
       ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`, grootte); B.confetti(feest);
@@ -29,8 +29,11 @@ export function maakVerhaal(B) {
     // (niet als je die bij de ontmoeting al hoorde: schermen/ontmoeting.js)
     async standaardIntro() {
       ctx.verberg();
-      const binnen = Promise.all(Object.keys(B.F).map((id) => wait(B.g.s[id].team === "a" ? 0 : 900).then(() => loop_(B.F[id], B.plek(id), B.g.s[id].team === "a" ? 1300 : 1500))));
-      for (const r of alVerteld(B.gebiedId, B.n) ? [] : B.T.intro ?? []) await B.V.zeg(r);
+      B.script.bereid(B.T.intro ?? []);
+      const gehoord = alVerteld(B.gebiedId, B.n); if (gehoord) B.script.af();
+      const binnen = Promise.all(Object.keys(B.F).map((id) => B.script.opkomst(id) ?? wait(B.g.s[id].team === "a" ? 0 : 900).then(() => loop_(B.F[id], B.plek(id), B.g.s[id].team === "a" ? 1300 : 1500))));
+      for (const r of gehoord ? [] : B.T.intro ?? []) await B.V.zeg(r);
+      if (B.V.vlug) B.script.af();
       await binnen; for (const id of Object.keys(B.F)) B.F[id].x = B.plek(id);
       ctx.toon();
       await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
