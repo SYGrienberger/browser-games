@@ -12,7 +12,7 @@ export const straalVan = (B) => (STRAAL * (B.ruim ?? B.BREED)) / 640;
 const FIJN = 2, TEGEL = 3.2, HALF = 2.4;                  // TEGEL × 2·HALF meter: het stuk grond dat zich (gespiegeld) herhaalt
 const HOOGTE = 16;
 
-const VERTEX = "varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }";
+const VERTEX = "uniform float groei; varying vec3 w; void main(){ w = position * groei; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }";
 const FRAG = `
   uniform sampler2D p0, p1, p2, p3, grond; uniform vec4 kim, spiegel; uniform float straal, licht, vloer; uniform vec3 tint; uniform vec4 sluier; varying vec3 w;
   float ruis(){ vec2 q = mod(floor(gl_FragCoord.xy / 2.), 4.); vec2 h = floor(q / 2.), l = mod(q, 2.); float a = l.x < l.y ? 3. : l.x > l.y ? 2. : l.x + l.y > 1. ? 1. : 0., b = h.x < h.y ? 3. : h.x > h.y ? 2. : h.x + h.y > 1. ? 1. : 0.; return (a * 4. + b + .5) / 16.; }
@@ -65,7 +65,7 @@ function tekenaar() {
   const canvas = document.createElement("canvas"); canvas.className = "decor";
   const R = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true }); R.setPixelRatio(1);
   const leeg = textuur(Object.assign(document.createElement("canvas"), { width: 2, height: 2 })), cam = new THREE.PerspectiveCamera(30, 1, DICHTBIJ, VER), scene = new THREE.Scene();
-  const gedeeld = { p0: { value: leeg }, p1: { value: leeg }, p2: { value: leeg }, p3: { value: leeg }, grond: { value: leeg }, kim: { value: new THREE.Vector4() }, spiegel: { value: new THREE.Vector4() }, straal: { value: STRAAL }, licht: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, sluier: { value: new THREE.Vector4() } };
+  const gedeeld = { p0: { value: leeg }, p1: { value: leeg }, p2: { value: leeg }, p3: { value: leeg }, grond: { value: leeg }, kim: { value: new THREE.Vector4() }, spiegel: { value: new THREE.Vector4() }, straal: { value: STRAAL }, groei: { value: 1 }, licht: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, sluier: { value: new THREE.Vector4() } };
   const verf = (vloer, side) => new THREE.ShaderMaterial({ side, vertexShader: VERTEX, fragmentShader: FRAG, uniforms: { ...gedeeld, vloer: { value: vloer } } });
   const wand = new THREE.Mesh(new THREE.BufferGeometry(), verf(0, THREE.BackSide)), vloer = new THREE.Mesh(new THREE.BufferGeometry(), verf(1, THREE.DoubleSide));
   wand.frustumCulled = vloer.frustumCulled = false; scene.add(wand, vloer);
@@ -95,7 +95,9 @@ export function maakDecor(straal = STRAAL) {
       const nu = [L.breed, L.hoek.toFixed(2), L.hoog.toFixed(2), L.ver.toFixed(3), L.voet.toFixed(1), L.tx.toFixed(3), L.tz.toFixed(3), L.schuif.toFixed(1), licht.sterk.toFixed(2), [...licht.tint, ...licht.sluier].map((v) => v.toFixed(2))].join();
       if (nu === vorig) return; vorig = nu;
       const b = L.breed * FIJN, h = HOOG * FIJN; if (canvas.width !== b || canvas.height !== h) R.setSize(b, h, false);
-      G.licht.value = licht.sterk; G.tint.value.set(...licht.tint); G.sluier.value.set(...licht.sluier); L.zet(cam); R.render(scene, cam);
+      // kijkt de camera van ver (een groot monster), dan groeit de wand mee: anders kijk je er aan de zijkant langs
+      const half = L.breed / 2 + Math.abs(L.schuif), groei = Math.max(1, (1.04 * (L.ver * (half / Math.hypot(half, BRAND)) + Math.hypot(L.tx, L.tz))) / straal);
+      G.groei.value = groei; G.straal.value = straal * groei; G.licht.value = licht.sterk; G.tint.value.set(...licht.tint); G.sluier.value.set(...licht.sluier); L.zet(cam); R.render(scene, cam);
     },
   };
 }
