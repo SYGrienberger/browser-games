@@ -111,6 +111,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
     if (a?.opgegeven) { B.g.klaar = a.winnaar; B.roep(`${a.opgegeven} geeft op!`); break; }
     // in een raid moet de zet van de server bij wie er aan zet is horen (anders lopen we uit de pas)
     if (B.vooraf && a.wie && a.wie !== x.id) { B.zetBanner("VERBINDING KWIJT"); return; }
+    B.nieuweBeurt(x);
     await speel(B, doe(B.g, a));
   }
   if (!B.actief()) return;

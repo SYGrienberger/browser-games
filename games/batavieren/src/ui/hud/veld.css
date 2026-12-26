@@ -1,0 +1,12 @@
+/* Het venster "Het veld" (ui/hud/veld.js) en de knop ernaartoe op het podium (staand zit die op het pult). */
+.veldkop { flex: none; padding: var(--gat) var(--gat) 0; }
+.veldvak { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--gat); padding: 4px var(--gat) var(--gat); font: var(--tekst)/1.35 var(--font-tekst); color: var(--perkament); }
+.veldvak p { margin: 0; }
+.veldbeurt { flex: none; padding: 6px 10px 8px; background: #3a2620; border-left: 4px solid #6e4622; border-radius: 4px; --k: var(--goud); }
+.veldbeurt.zij { border-color: #d8454a; --k: #ff9a8a; } .veldbeurt.wij { border-color: #5fbf5a; --k: #9fd99a; } .veldbeurt.mij { border-color: var(--goud); }
+.veldbeurt header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+.veldbeurt header b { font: var(--pix)/1.4 var(--font-pix); color: var(--k); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.veldbeurt header em { flex: none; font-style: normal; font-weight: 700; }
+.veldbeurt p i { color: #ffd84a; font-style: normal; }
+.veldstaat { display: flex; align-items: center; gap: 8px; margin-top: 4px; } .veldstaat > p { flex: 1; min-width: 0; }
+.stage .veldknop { top: 110px; } html.staand .stage .veldknop { display: none; }

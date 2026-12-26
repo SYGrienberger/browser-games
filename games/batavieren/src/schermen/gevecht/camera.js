@@ -24,7 +24,8 @@ export function maakCamera(B) {
     const d = B.F[B.doel], meer = !!d && vijanden(B.g, B.ik).length > 1, Z = B.zicht(), R = B.ruimte, nu_ = R.nu();
     if (B.begonnen) kijkNaar();
     R.frame(nu, { doel: B.ploeg && meer && !B.stage.classList.contains("verborgen") ? d : null, protagonisten: B.stage.classList.contains("verborgen") ? B.figs : nu_ ?? (B.wachten ? [B.F[B.IK], d] : [B.F[B.beurtVan]]) });
-    B.ploeg?.frame(Z < 640 ? 60 : 104, R.boven);
+    const smal = Z < 640;                                  // staand op een telefoon: boven de borden blijft plaats voor een voornemen, onder de beurtrij en het terreinbord
+    B.ploeg?.frame(smal ? 110 : 136, R.boven, smal, Z);
     B.kreten?.frame(Z); B.makkerroep?.(Z);
     // de pijl boven je doelwit (alleen als er iets te kiezen is)
     pijl.style.display = meer ? "" : "none";
@@ -35,7 +36,10 @@ export function maakCamera(B) {
       const t = B.toonPlannen && x.hp > 0 && dreigt && !B.g.terrein?.mist ? voornemenTekst(x.plan, "", x.plan.doel && x.plan.doel !== B.IK ? B.g.s[x.plan.doel]?.naam : null) : null;
       const T = TRUCS[x.truc], stil = !t && B.toonPlannen && x.hp > 0 && !B.g.terrein?.mist && GEWOONTE[T?.soort]?.(x, B.ik) ? `${x.naam} ${T.ziet}` : null;
       v.zeg(t ?? stil);
-      if (t ?? stil) { const p = R.boven(B.F[id], x.grootte > 1 ? 300 : 222); v.op(p.x, Math.max(Z < 640 ? 4 : 60, B.ploeg ? B.ploeg.boven(id) - 24 - (id === B.doel ? 12 : 0) : p.y), [0, Z]); }
+      if (t ?? stil) {
+        const p = R.boven(B.F[id], x.grootte > 1 ? 300 : 222), b = v.el.offsetWidth + 12, h = v.el.offsetHeight + 9, px = Math.max(b / 2, Math.min(Z - b / 2, p.x));   // 9: het bolletje eronder
+        v.op(p.x, B.ploeg ? B.ploeg.vrij(px, B.ploeg.boven(id) - (id === B.doel ? 14 : 0), b, h, smal ? 68 : 100) - h : Math.max(smal ? 4 : 60, p.y), [0, Z]);
+      }
     }
   }
   // ieder kijkt naar wie hij voor zich heeft: jij naar je doelwit, de rest naar wie het dichtst bij staat

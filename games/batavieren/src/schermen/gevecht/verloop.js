@@ -1,8 +1,14 @@
-// Wat er precies gebeurde, in woorden, voor het verloop linksonder (ui/hud/verloop.js).
+// Wat er precies gebeurde, in woorden: voor het verloop linksonder (ui/hud/verloop.js, computer), de laatste regel op het
+// pult (telefoon) en het venster "Het veld" (ui/hud/veld.js, B.toonVeld), dat alles per beurt bewaart.
 import { TRUCS } from "../../spel/vaardigheden/trucs.js";
 import { HULP } from "../../spel/strijd/hulp.js";
 import { esc } from "../../kern/dom.js";
+import { gunst, overeind } from "../../spel/strijd.js";
+import { TERREINEN } from "../../data/terrein.js";
 import { maakVerloop } from "../../ui/hud/verloop.js";
+import { maakVeld } from "../../ui/hud/veld.js";
+import { toestanden } from "../../ui/hud/tekens.js";
+import { drukknop } from "../../ui/onderdelen.js";
 
 const DOOR = { vuur: "het vuur", water: "het water", palissade: "de palen", bliksem: "de bliksem" };
 function terreinRegel(e, A) {
@@ -10,7 +16,18 @@ function terreinRegel(e, A) {
   return DOOR[e.soort] ? `${A} verliest <b>${[e.schade && `${e.schade} leven`, e.moe && `${e.moe} uithouding`].filter(Boolean).join(" en ")}</b> door ${DOOR[e.soort]}` : null;
 }
 
+const MAX_BEURTEN = 60;
 export function volgVerloop(B) {
+  const beurten = [], kant = (x) => (x.id === B.IK ? "mij" : x.team === B.ik.team ? "wij" : "zij");
+  const V = maakVeld(B.scherm, () => ({ beurten: beurten.filter((b) => b.regels.length), veld: veld(), strijders: Object.values(B.g.s).map((x) => ({ naam: x.naam, kant: kant(x), hp: x.hp, maxHp: x.maxHp, sta: x.sta, maxSta: x.maxSta, neer: !overeind(x), toestanden: toestanden(x) })) }));
+  // het terrein, en hoe het volk erover denkt
+  function veld() {
+    const T = TERREINEN[B.g.terrein?.id], n = Math.round(gunst(B.g, B.ik) * 100);
+    return [T && [T.naam, `${T.kort} ${T.tip}`], [B.G.publiek ?? "Publiek", `${n > 0 ? `${n}% op jouw hand` : n < 0 ? `${-n}% op de hand van de ander` : "Kiest nog geen kant"}. Een volle meter geeft een kritieke treffer.`]].filter(Boolean);
+  }
+  B.toonVeld = V.wissel;
+  B.nieuweBeurt = (x) => { beurten.push({ naam: x.naam, kant: kant(x), schade: 0, regels: [] }); if (beurten.length > MAX_BEURTEN) beurten.shift(); };
+  B.stage.append(drukknop({ klas: "tempoknop veldknop", titel: "Het veld: wat er gebeurde en hoe iedereen ervoor staat (L)", naam: "Het veld", onclick: V.wissel }, "≡ VELD"));
   const lijst = maakVerloop(B.stage);
   const naamVan = (id) => esc(B.g.s[id]?.naam ?? "?");   // namen van andere spelers: altijd escapen (opmaak)
   // een schot: wat er vloog, en hoeveel hij er nog heeft
@@ -25,6 +42,7 @@ export function volgVerloop(B) {
       case "aanval": if (e.schot) return schot(e, A, C, zone);
         return e.raak ? `${A} ${{ schampt: "schampt", voltreffer: "treft vol" }[e.graad] ?? "raakt"} ${C}${zone}: <b>-${e.schade}</b>${e.graad === "voltreffer" ? " voltreffer!" : ""}${e.crit ? " kritiek!" : ""}${e.combo ? " · combo" : ""}${e.samen ? " · samenspel" : ""}${e.open ? " · open" : ""}${e.geblokt ? " · geblokt" : ""}` : `${A} mist ${C}${e.straf ? " · hij zag het aankomen" : ""}${e.focus ? ` · woede ${e.focus}` : ""}`;
       case "schop": return e.raak ? `${A} schopt ${C}: <b>-${e.schade}</b>${e.muur ? " · tegen de muur" : ""}` : `${A} schopt mis${e.focus ? ` · woede ${e.focus}` : ""}`;
+      case "duw": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.trek ? "wordt" : "vliegt"} ${n} ${n === 1 ? "vak" : "vakken"} ${e.trek ? "naar voren getrokken" : "achteruit"}` : null; }
       case "tegenaanval": return `<b>${A} slaat terug!</b>`;
       case "vaardigheid": return `${A}: <i>${esc(e.naam)}</i>`;
       case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
@@ -57,5 +75,13 @@ export function volgVerloop(B) {
       default: return null;
     }
   }
-  B.schrijf = (e) => { B.G.bijElke?.(B, e); const t = lijst && regelVan(e); if (t) lijst.regel(t, B.g.s[e.wie]?.team === B.ik.team ? "wij" : "zij"); };
+  B.schrijf = (e) => {
+    B.G.bijElke?.(B, e);
+    const t = regelVan(e); if (!t) return;
+    lijst?.regel(t, B.g.s[e.wie]?.team === B.ik.team ? "wij" : "zij");
+    if (!beurten.length) B.nieuweBeurt(B.g.s[e.wie] ?? B.ik);
+    const b = beurten.at(-1); b.regels.push(t);
+    if ((e.type === "aanval" || e.type === "schop") && e.raak && B.g.s[e.doel]?.team !== B.g.s[e.wie]?.team) b.schade += e.schade;
+    B.H.laatste(t); V.bij();
+  };
 }

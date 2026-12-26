@@ -2,7 +2,7 @@
 // zie je alleen het gevecht (het podium), hieronder staat alles wat je moet weten en kunnen.
 //
 //   ┌ jij: portret, levensbalk, uithouding ┊ de ander ┐
-//   │            het publiek: boos ─────●── blij  │
+//   │ publiek: boos ──●── blij  [wat er net gebeurde] │
 //   │   ⇇   ⇉                  (ZWAAR)            │
 //   │     ◀       ▶        (NORMAAL)              │
 //   │                    (SNEL)                   │
@@ -13,31 +13,36 @@
 // podium, staand dit pult (CSS kiest, dus draaien tijdens een gevecht kan gewoon).
 import { loopZet, LOOPTITEL } from "./hud/keuzes.js";
 import { el, vulMet, opmaak } from "../kern/dom.js";
+import { bijVertrek } from "../kern/schermen.js";
 import { AANVALLEN } from "../spel/regels.js";
 import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
 import { doorzienTitel, kosten, OVERIG, overigIn, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
 import { schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
+import { toestanden } from "./hud/tekens.js";
 import { doelRij } from "./hud/doelrij.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
 // (opties) krijgt hier een regel en staat dan vanzelf op het pult.
 const LOPEN = [["renterug", "Ren", "ren"], ["renvooruit", "Ren", "ren", true], ["terug", "Loop", "links"], ["vooruit", "Loop", "links", true]];
 
-export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep = false, rechts = false }) {
+export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep = false, rechts = false, veld = null, ruimte = null }) {
   let magKiezen = false, opties = {};
   const doe = (id) => () => { if (magKiezen && opties[id]?.mag) kies(id); };
 
   // ---- de stand: wie links staat (a) en wie rechts (b)
   const stand = (klas, icoon) => { const nr = el("em", { className: "nr" }), m = meter({ getal: nr }); return { nr, zet: m.zet, e: el("div", { className: `pbalk2 ${klas}` }, opmaak(px(icoon, 1.3)), m.el) }; };
   const kant = (w) => {
-    const portret = el("canvas", { className: "pportret" }), naam = el("b", { className: "pnaam" }), hp = stand("hp", "hart"), sta = stand("sta", "bliksem");
-    return { e: el("div", { className: `pkant ${w}` }, portret, el("div", { className: "ptekst" }, naam, hp.e, sta.e)), portret, naam, hp, sta };
+    const portret = el("canvas", { className: "pportret" }), naam = el("b", { className: "pnaam" }), staat = el("span", { className: "pstaat" }), hp = stand("hp", "hart"), sta = stand("sta", "bliksem");
+    return { e: el("div", { className: `pkant ${w}` }, portret, el("div", { className: "ptekst" }, el("div", { className: "pkop" }, naam, staat), hp.e, sta.e)), portret, naam, staat, hp, sta };
   };
   const Z = { a: kant("a"), b: kant("b") };
   const gunst = weegmeter({ klas: "pbalk" });
   const publiek = el("div", { className: "ppubliek" }, el("small", { textContent: publiekNaam }),
     el("div", { className: "pmeter" }, el("span", {}, opmaak(px("boos", 1.6))), gunst.el, el("span", {}, opmaak(px("blij", 1.6)))));
+  // de laatste gebeurtenis; een tik opent alles wat er gebeurde en hoe iedereen ervoor staat (hud/veld.js)
+  const nieuws = el("small", { textContent: "Nog niets gebeurd" });
+  const veldknop = knop("Het veld", () => veld?.(), { icoon: "rol", klas: "pveld", sub: nieuws, titel: "Wat er gebeurde en hoe iedereen ervoor staat" });
 
   // ---- de knoppen
   const K = {};
@@ -54,9 +59,20 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
   let vaardigIds = "";
   const knoppenVak = el("div", { className: "pknoppen" }, D.rij, M.rij, besturing, vaardig, overig);
 
-  const pult = el("div", { className: `pult pt-${thema} wacht${groep ? " groep" : ""}` }, el("div", { className: "pstand" }, Z.a.e, Z.b.e), publiek, knoppenVak);
+  const pult = el("div", { className: `pult pt-${thema} wacht${groep ? " groep" : ""}` }, el("div", { className: "pstand" }, Z.a.e, Z.b.e), el("div", { className: "pmidden" }, publiek, veldknop), knoppenVak);
   for (const t of ["click", "pointerdown"]) pult.addEventListener(t, (e) => e.stopPropagation());   // niet doortikken naar de verteller
   scherm.append(pult);
+  // Alles moet op het scherm passen, hoeveel moves en drankjes je ook hebt: past het niet, dan een trede krapper,
+  // en helpt ook dat niet, dan wordt het beeld erboven kleiner (ruimte(tekort)).
+  const TREDEN = ["krap", "krapst"];
+  function pas() {
+    if (!knoppenVak.clientHeight) return;                  // liggend staat het pult er niet
+    pult.classList.remove(...TREDEN);
+    for (const t of TREDEN) if (knoppenVak.scrollHeight > knoppenVak.clientHeight + 1) pult.classList.add(t);
+    const tekort = knoppenVak.scrollHeight - knoppenVak.clientHeight; if (tekort > 1) ruimte?.(tekort);
+  }
+  const ro = new ResizeObserver(pas); ro.observe(pult); bijVertrek(() => ro.disconnect());
+  let past = "";
 
   // wat er onder een knop staat: de kans en de kosten (of waarom het nu niet kan)
   function vul() {
@@ -86,6 +102,8 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
         vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));
       }
     }
+    const nu = `${vaardigIds}|${opties.doelen?.length ?? 0}|${!!opties.drink}`;
+    if (nu !== past) { past = nu; pas(); }
   }
 
   const laatst = {};
@@ -94,7 +112,9 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     portret: (w) => Z[w].portret,
     bij(g) {
       for (const w of ["a", "b"]) {
-        const s = g[w], z = Z[w], sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}`;
+        const s = g[w], z = Z[w], T = toestanden(s), label = T.map((t) => t.tekst).join();
+        if (z.staat.dataset.t !== label) { z.staat.dataset.t = label; vulMet(z.staat, T.slice(0, 2).map((t) => el("i", { className: t.klas, title: t.uitleg, textContent: t.tekst })), T.length > 2 ? el("i", { textContent: `+${T.length - 2}` }) : null); }
+        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}`;
         if (laatst[w] === sleutel) continue;
         const voor = laatst[w]?.split("|").map(Number); laatst[w] = sleutel;
         z.naam.textContent = s.naam.toUpperCase();
@@ -112,6 +132,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       vul();
     },
     plek: (id) => (id === "mik" ? M.rij : AANVALLEN[id] ? aanval : K[id]),
+    laatste(html) { vulMet(nieuws, opmaak(html)); },
     sluit() {},
     // na afloop: de knoppen van de uitslag (naar het kamp, nog een keer …) in plaats van de besturing
     // boven: wat er groot boven de knoppen komt (de meter bij een keuze)
@@ -128,6 +149,7 @@ export const samen = (...huds) => ({
   knoppen: (aan, o) => huds.forEach((h) => h.knoppen(aan, o)),
   // de zichtbare van de twee: waar deze zet zit (een tip wijst ernaar)
   plek: (id) => huds.map((h) => h.plek(id)).find((e) => e?.getClientRects().length) ?? null,
+  laatste: (html) => huds.forEach((h) => h.laatste?.(html)),
   sluit: () => huds.forEach((h) => h.sluit()),
   uitslag: (...a) => huds.forEach((h) => h.uitslag?.(...a)),
 });
