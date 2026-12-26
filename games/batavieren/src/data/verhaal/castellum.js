@@ -114,5 +114,3 @@ export const EED = {
     verraden: "Ebbo kijkt je aan. Voor het eerst zegt hij iets. \"Mist,\" zegt hij.",
   },
 };
-// Wat de soldaten langs de kant mompelen als het publiek reageert (geen stem).
-export const SOLDATEN = ["Een soldaat slaat op zijn schild.", "Iemand zet zijn soldij op jou.", "\"Voeten! Let op je voeten!\"", "De wacht op de toren kijkt de verkeerde kant op.", "Ergens telt iemand hardop zwaarden."];

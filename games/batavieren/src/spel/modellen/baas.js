@@ -17,6 +17,8 @@ const HOE = {
   nidhogg: { schaal: 0.78, schaduw: 230, op: { n: [-10, 10, -10], kop: -10, kaak: 24, vouw: 0.3, til: 60, lean: -12 }, neer: { n: [30, 34, 6], kop: 14, kaak: 34, vr: [-50, 20], lean: 8 } },
 };
 
+export const SCHAAL = Object.fromEntries(Object.entries(HOE).map(([id, H]) => [id, H.schaal]));
+
 export const baas = (id) => () => {
   const B = BAZEN[id](), H = HOE[id], root = new THREE.Group(); root.add(B.root); root.scale.setScalar(H.schaal); root.rotation.order = "YXZ";
   B.kleed?.(false);

@@ -2,7 +2,7 @@
 // Decimus en de drilmeester, optio Rufus Tertius (data/verhaal/castellum.js). Tussendoor de twee keuzes: de
 // nacht met de dief (na Wulfric) en de nacht met Odo (na Decimus). Aan het eind leg je de eed af.
 import { STAD } from "../verhaal.js";
-import { LEGER, AANKOMST_LEGER, GESTOLEN, DIEF, ODO, EED, SOLDATEN } from "../verhaal/castellum.js";
+import { LEGER, AANKOMST_LEGER, GESTOLEN, DIEF, ODO, EED } from "../verhaal/castellum.js";
 import { MAKKERS, romein, germaan, dief } from "../makkers.js";
 import regels from "./castellum.regels.js";
 import { legionair } from "../missies.js";
@@ -19,7 +19,7 @@ const zonder = (T) => { const { helm: _h, schild: _s, wapen: _w, ...rest } = T.u
 
 export default {
   ...regels,
-  thema: "vaandel", sfeer: "bos", publiek: "HET KAMP", echtPubliek: false, baasTitel: "DE DRILMEESTER",
+  thema: "vaandel", sfeer: "bos", baasTitel: "DE DRILMEESTER",
   kamp: {
     bg: "/bg/castellum-kamp.webp", sfeer: "bos", x: 420, pop: [556, 302],
     naam: () => "CASTELLUM · HET LEGERKAMP", kop: "WELKOM IN CASTELLUM",
@@ -27,7 +27,6 @@ export default {
   },
   slot: "Word eerst kampioen van Noviomagus.",
   bg: (n) => `/bg/castellum-${["oefenveld", "hulptroepen", "wal", "hoofdkwartier"][n] ?? "oefenveld"}.webp`,
-  publiekTekst: () => SOLDATEN[Math.floor(Math.random() * SOLDATEN.length)],
 
   // de eerste keer in het kamp: Varro ontvangt je en je leert je makkers kennen (kamp.js speelt dit af)
   async aankomst({ V, f, save, figuur, weg, wijs, loop }) {

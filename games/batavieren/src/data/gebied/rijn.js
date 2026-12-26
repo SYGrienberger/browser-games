@@ -4,7 +4,7 @@ import regels from "./rijn.regels.js";
 import { RIJN } from "../verhaal/rijn.js";
 
 export default maakGebied(regels, {
-  V: RIJN, publiek: "HET WOUD", baasTitel: "KNAAGT AAN DE WERELD", slot: "Breng eerst het Hoogland tot rust.",
+  V: RIJN, baasTitel: "KNAAGT AAN DE WERELD", slot: "Breng eerst het Hoogland tot rust.",
   bg: ["woud", "voorde", "overloper", "toren"].map((b) => `/bg/rijn-${b}.webp`), vrijBg: "/bg/rijn-hal.webp", sfeer: "bos",
   einde: () => ({ titel: "DE DRAAK ZWIJGT", sub: "Hoofdstuk IX: Colonia" }),
   kamp: {

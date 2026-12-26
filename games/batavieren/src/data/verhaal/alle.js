@@ -1,4 +1,4 @@
-// Het verhaal van elk gebied dat als lijsten is geschreven (data/gebied/scene.js): id → { lijst, aankomst, na, eind, kreten }.
+// Het verhaal van elk gebied dat als lijsten is geschreven (data/gebied/scene.js): id → { lijst, aankomst, na, eind }.
 import { VENEN } from "./venen.js";
 import { DORP } from "./dorp.js";
 import { KUST } from "./kust.js";

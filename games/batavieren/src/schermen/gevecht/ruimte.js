@@ -87,9 +87,11 @@ export function maakRuimte(B) {
       // hij kijkt naar wie hij voor zich heeft, ook als die verder naar voren of naar achteren staat
       const t = f.tegen, wil = t && f.val < 0.1 ? klem((Math.atan2(t.x - f.x, ((t.z ?? 0) - f.z) * PX_PER_M) * 180) / Math.PI - 90 * Math.sign(t.x - f.x || 1), -55, 55) : 0;
       f.draai = (f.draai ?? 0) + (wil - (f.draai ?? 0)) * 0.12;
+      // een grote aanval van een raidbaas tekent hem zelf (animaties/baas.js): dan alleen zijn schaduw en zijn plek
+      if (f.elders) { const w = f.elders(), q = w && L.punt(w.x, 0, w.z); if (q && w.y > -1) lijst.push({ f, x: w.x, y: 0, z: w.z, yaw: f.yaw, diep: q.diep, zicht: 1, licht: 1, q, leeg: true }); continue; }
       poseer(f, nu);
       const p = meter(f.x, f.grond), q = L.punt(p.x, 0, f.z);
-      lijst.push({ f, x: p.x, y: p.y, z: f.z, yaw: draai(f), diep: q.diep, zicht: f.zicht ?? 1, licht: licht(), q });
+      f.toon = draai(f); lijst.push({ f, x: p.x, y: p.y, z: f.z, yaw: f.toon, diep: q.diep, zicht: f.zicht ?? 1, licht: licht(), q });
     }
     doorkijk(lijst, protagonisten);
     fijn = L.ver > 16 ? 1.5 : 1;
@@ -117,6 +119,7 @@ export function maakRuimte(B) {
       return paar;
     },
     nu: () => paar,
+    fijn: () => fijn,
   };
   // een figuur erbij (een makker, iemand uit het verhaal)
   B.figuur = (look, x, yaw) => { const f = figuur(null, look, x, yaw); f.z = 0; B.wereld.append(f.schaduw); B.figs.push(f); return f; };

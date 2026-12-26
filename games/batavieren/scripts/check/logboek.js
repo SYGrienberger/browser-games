@@ -77,7 +77,7 @@ for (const e of Object.keys(EINDES)) { const s = speler(LAATST, KANT.eerste); s.
 // alles wat in het verhaal gezegd wordt, komt ergens terug (niet: praatjes bij het vuur, kreten in een gevecht en verkopers)
 const buiten = new Set([...vuurRegels(), ...gesprekRegels(), ...lijnRegels(), ...kreetRegels()].map((r) => r.tekst));
 for (const V of Object.values(VERKOPERS)) for (const k of ["welkom", "niks", "gekocht", "duur", "dag"]) for (const t of [V[k]].flat()) buiten.add(t);
-for (const t of [BOS.struiken, BOS.zwart, BOS.opnieuw].flat()) buiten.add(t);   // geritsel onder het vechten, en als je verliest
+for (const t of [BOS.zwart, BOS.opnieuw].flat()) buiten.add(t);   // als je verliest
 const mist = [...stem.keys()].filter((t) => !buiten.has(t) && !gezien.has(t));
 wil(!mist.length, `niet in het logboek (${mist.length}):\n    ${mist.slice(0, 40).join("\n    ")}`);
 

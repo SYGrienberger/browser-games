@@ -89,6 +89,4 @@ export const VENEN = {
     "wiske: Dat groene goedje van jou smeer ik op je wapen. Het eerste is gratis. Zo krijg ik je wel.",
     { op: "varro", x: 210 }, "varro: Genoeg gerust. In het zuiden helpt een dorp de opstandelingen. Morgen gaan we het straffen.",
   ],
-  kreten: ["Een kikker springt opzij.", "Ergens in de mist gaat een lichtje uit.", "Een veenboer kijkt van achter zijn koe.", "Iets groots zegt: blub.", "Je hoort een beurs in het water vallen."],
-
 };

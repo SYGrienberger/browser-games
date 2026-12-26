@@ -61,7 +61,7 @@ export async function opgevangen(B, e) {
 export async function help(B, e) {
   const f = B.F[e.wie], d = B.F[e.doel];
   await naarPose(f, "borst", 220);
-  S.speel(B.echt ? "juich" : "ritsel", { vol: 0.9 });
+  S.speel(B.luid ? "juich" : "ritsel", { vol: 0.9 });
   B.vonken(d.x, GROND - 20, ["#7ee07a", "#fff", "#ffd84a"], 18, 1.1);
   d.adem = true; d.pose = structuredClone(POSES.uitpuffen);
   const x0 = d.x, naar = B.plek(e.doel, e.naar);

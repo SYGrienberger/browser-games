@@ -1,6 +1,6 @@
 // Het beeld van een verhaalgebied (vanaf gebied 4): de regels (sjabloon.regels.js) met hoe het eruitziet en de scènes
 // uit data/verhaal/<id>.js, afgespeeld door scene.js.
-//   V          { aankomst, na: { n: scène na je eerste overwinning }, eind (na de baas), kreten (het publiek) }
+//   V          { aankomst, na: { n: scène na je eerste overwinning }, eind (na de baas) }
 //   bg         [per gevecht een achtergrond], of (n, save) => achtergrond; vrijBg: die van het vrije spel
 //   einde      (save) => { titel, sub } van het eindscherm na de baas
 import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
@@ -15,9 +15,8 @@ import { naarPose } from "../../kern/podium.js";
 
 export function maakGebied(regels, { V, bg, vrijBg = bg[0], einde, kamp, ...rest }) {
   return {
-    ...regels, thema: "vaandel", echtPubliek: false, ...rest, kamp,
+    ...regels, thema: "vaandel", ...rest, kamp,
     bg: typeof bg === "function" ? bg : (n) => bg[n] ?? vrijBg,
-    publiekTekst: () => V.kreten[Math.floor(Math.random() * V.kreten.length)],
     async aankomst(ctx) {
       await Promise.all([speel(ctx, V.aankomst.slice(0, 1)), ctx.loop(ctx.f, 210, 2600)]); ctx.f.yaw = 28;
       await speel(ctx, V.aankomst.slice(1));

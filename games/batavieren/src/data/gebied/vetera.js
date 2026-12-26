@@ -5,7 +5,7 @@ import { VETERA } from "../verhaal/vetera.js";
 import { EINDES, eindeVan } from "../verhaal/eindes.js";
 
 export default maakGebied(regels, {
-  V: VETERA, publiek: "TWEE LEGERS", baasTitel: "VAN ROME", slot: "Win eerst het toernooi van Colonia.",
+  V: VETERA, baasTitel: "VAN ROME", slot: "Win eerst het toernooi van Colonia.",
   bg: ["ruine", "slagveld", "rivier", "heuvel", "tent"].map((b) => `/bg/vetera-${b}.webp`), vrijBg: "/bg/vetera-slagveld.webp", sfeer: "bos",
   einde: (save) => EINDES[eindeVan(save)],
   kamp: {

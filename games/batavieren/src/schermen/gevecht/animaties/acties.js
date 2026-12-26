@@ -10,7 +10,7 @@ const ROEP = ["Kom maar op!", "Voor de Bataven!", "Is dat alles, Romein?", "Hoor
 
 export async function uitdagen(B, e) {
   const f = B.F[e.wie]; B.fx(f.x, GROND - 190, `"${ROEP[rnd(ROEP.length)]}"`, "geel");
-  S.speel(B.echt ? "ooh" : "ritsel", { vol: B.echt ? 0.6 : 0.5 });
+  S.speel(B.luid ? "ooh" : "ritsel", { vol: 0.5 });
   await naarPose(f, Math.random() < 0.5 ? "juich" : "borst", 260);
   for (let i = 0; i < 2; i++) { await tween(160, (t) => { f.dy = Math.sin(t * Math.PI) * 0.07; }); }
   await wait(200); await naarPose(f, B.rustPose(e.wie), 260);
@@ -31,11 +31,7 @@ export async function rust(B, e) {
   await naarPose(f, B.rustPose(e.wie), 300);
 }
 
-export function publiek(B, e) {
-  publiekGeluid(B, e);
-  B.roep(B.G.publiekTekst?.() ?? e.tekst);
-  if (Math.abs(e.delta) >= 10 || e.tekst.includes("Kritieke")) B.confetti(Math.min(60, 10 + Math.abs(e.delta) * 2));
-}
+export function publiek(B, e) { B.tribune.reageer(e); }
 
 export async function vaardigheid(B, e) {
   B.beurt = { wie: e.wie, id: e.id, keer: 0 };   // zo weet klap.js welke beweging, en de hoeveelste klap
@@ -132,12 +128,4 @@ export async function suf(B, e) {
   B.fx(f.x, GROND - 190, "SLAAT EEN BEURT OVER", "grijs");
   await tween(700, (t) => { f.pose = blendPose(POSES.staan, POSES.uitpuffen, Math.sin(t * Math.PI)); f.dy = 0; });
   await naarPose(f, B.rustPose(e.wie), 200);
-}
-
-function publiekGeluid(B, e) {
-  if (!B.echt) { if (Math.random() < 0.5) S.speel("ritsel", { vol: 0.45 }); return; }
-  const sterk = Math.min(1, 0.35 + Math.abs(e.delta) / 25);
-  const voorMij = B.ik.team === "a" ? e.delta : -e.delta;
-  if (e.tekst.includes("Kritieke") || voorMij > 0) S.speel("juich", { vol: sterk });
-  else if (voorMij < 0) S.speel(Math.random() < 0.5 ? "boe" : "ooh", { vol: sterk * 0.8 });
 }

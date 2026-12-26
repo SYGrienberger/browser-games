@@ -66,12 +66,12 @@ Wie je tegenkwam en wat er gezegd is, terug te lezen en te horen (`schermen/logb
 
 ## Het draaiboek: wat je ziet bij een zin
 
-Wat de verteller zegt, gebeurt ook in 3D: `data/draaiboek/` koppelt een stukje van een zin aan wat er dan te zien is (het formaat staat bovenin `index.js`). Het speelt bij een ontmoeting, een hinderlaag, de aankomst in een kamp, de opening en de scènes na een gevecht, en bij een kreet van het publiek tijdens het gevecht (niet bij de oefenpop: daar leidt het alleen maar af).
+Wat de verteller zegt, gebeurt ook in 3D: `data/draaiboek/` koppelt een stukje van een zin aan wat er dan te zien is (het formaat staat bovenin `index.js`). Het speelt bij een ontmoeting, een hinderlaag, de aankomst in een kamp, de opening en de scènes na een gevecht, en als een baas verandert (de tekst van zijn fase). Tijdens het vechten verschijnt er verder niets uit het draaiboek; wie er kijkt, staat in `data/publiek.js` ([gevecht.md](gevecht.md#het-publiek)).
 
 - **Dingen** (`kern/ruimte/stukken/`): een functie `(o) → { g, plat?, leef?(t, a) }`, gebouwd met `bouw.js`. `a` loopt van 0 naar 1 als het gebeurt: zo gaat een poort open of een lampje uit.
 - **Opkomen** (`opkomst.js`): iemand komt uit een struik, het riet, de grond of de mist. Hij is dan pas te zien bij die zin.
 - **Weer en licht**: `data/draaiboek/weer.js`, en `licht`, `nevel`, `schok`, `kantel` in de gebeurtenis zelf.
-- Overslaan zet iedereen meteen op zijn plek. Als het gevecht begint, verdwijnt wat in de weg staat.
+- Overslaan zet iedereen meteen op zijn plek. Als het gevecht begint, verdwijnen de dingen uit het verhaal weer.
 - Verander je een zin, dan kan een moment zijn stukje kwijt zijn: `node scripts/check.js draaiboek` ziet dat.
 - De kaart onderweg en de proloog hebben geen 3D-ruimte; daar speelt het draaiboek niet.
 - Uitproberen: `?demo&ver=kust:3&kamp&logboek`.

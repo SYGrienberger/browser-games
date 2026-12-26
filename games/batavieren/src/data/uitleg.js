@@ -40,6 +40,6 @@ export const UITLEG = [
   ["Tempo", "Met de knop 1× bovenin (of V) gaan de beelden van een gevecht dubbel zo snel. Nadenken mag zo lang je wilt."],
   ["Het terrein", "Elk gebied na het Woud heeft een eigen regel in het gevecht: scherpe palen aan de rand, modder, vuur, water dat opkomt, een rots, mist, brood uit het publiek of onweer. Voor het gevecht lees je wat het doet, en tijdens het gevecht tik je op het bordje bovenin. De regel geldt voor jullie allebei, dus trap de ander erin."],
   ["Overig", "Verdedigen blokt de volgende klap en geeft wat uithouding terug. Rusten geeft veel uithouding. Uitdagen maakt het publiek wild."],
-  ["Het publiek", "Hoe meer het publiek van je houdt, hoe vaker je kritiek raakt en hoe meer sestertii je na afloop krijgt."],
+  ["Het publiek", "Juichen ze, dan ben jij in het voordeel. Kijkt er niemand, dan heet de balk Overwicht en werkt hij hetzelfde: hoe verder naar jouw kant, hoe vaker je kritiek raakt en hoe meer sestertii je na afloop krijgt."],
   ["Toetsen", "Alles kan ook met het toetsenbord: zie Sneltoetsen hierboven, of druk ergens in het spel op ?."],
 ];

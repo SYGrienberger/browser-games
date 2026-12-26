@@ -4,7 +4,7 @@ import regels from "./kust.regels.js";
 import { KUST } from "../verhaal/kust.js";
 
 export default maakGebied(regels, {
-  V: KUST, publiek: "DE KUST", baasTitel: "KONING VAN DE ZEEROVERS", slot: "Eerst het bevel van Saturninus.",
+  V: KUST, baasTitel: "KONING VAN DE ZEEROVERS", slot: "Eerst het bevel van Saturninus.",
   bg: ["haven", "wrak", "duinen", "schip", "wad"].map((b) => `/bg/kust-${b}.webp`), vrijBg: "/bg/kust-haven.webp", sfeer: "bos",
   einde: () => ({ titel: "EB EN VLOED", sub: "Hoofdstuk VII: Het Hoogland" }),
   kamp: {

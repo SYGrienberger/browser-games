@@ -33,6 +33,7 @@ import { maakBesturing, luister } from "./gevecht/besturing.js";
 import { maakTerreinBeeld } from "./gevecht/terrein.js";
 import { maakRuimte } from "./gevecht/ruimte.js";
 import { maakRegie } from "./gevecht/regie.js";
+import { maakPubliek } from "./gevecht/publiek.js";
 import { maakScript } from "../kern/ruimte/script.js";
 import { maakCamera } from "./gevecht/camera.js";
 import { maakHudbalk } from "./gevecht/hud.js";
@@ -83,13 +84,14 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   maakTempo(B);
   maakRegie(B);
   maakScript(B);
+  maakPubliek(B);
   maakCamera(B);
   startLoop(() => [], B.camera);
   B.V = verteller(B.stage, B.scherm);
   S.sfeer(B.G.sfeer);
   S.vooraf(["zwaai", "pees", "zoef", "inslag", "vlam", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
   maakHudbalk(B);
-  B.V.bij = B.script.regel; const roep = B.roep; B.roep = (t) => { roep(t); if (t && B.begonnen && !B.G.oefenen) B.script.kreet(t); };   // het verhaal gebeurt in 3D (data/draaiboek/); niet bij de oefenpop
+  B.V.bij = B.script.regel; const roep = B.roep; B.roep = (t) => { roep(t); if (t && B.begonnen) B.script.kreet(t); };   // het verhaal gebeurt in 3D (data/draaiboek/)
   maakEffecten(B);
   vulMet(app(), B.wrap);
   if (vooraf) maakRaid(B);

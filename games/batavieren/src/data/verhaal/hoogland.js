@@ -97,5 +97,4 @@ export const HOOGLAND = {
     { op: "decimus", x: 200 }, "decimus: Er is weer een brief. Ze maken je aanvoerder. Van een heel cohort. Vierhonderdtachtig man.",
     "decimus: En ze sturen je de Rijn over. Naar de vrije Germanen. Daar kwam nog niemand van terug met al zijn vingers.",
   ],
-  kreten: ["Een steen rolt naar beneden. Heel lang.", "Een geit kijkt toe, van opzij.", "De stam bromt goedkeurend. Of het is de wind.", "Sneeuw valt van een tak, precies in iemands nek.", "De echo herhaalt de klap."],
 };

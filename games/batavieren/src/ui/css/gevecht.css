@@ -3,7 +3,6 @@
 @keyframes doelpijl { 50% { transform: translateY(5px); } }
 
 /* de grote aanval van een raidbaas (gevecht/animaties/baas.js): over het hele beeld, even breed als het podium op een computer */
-.baasbeeld { position: absolute; left: 50%; top: 0; width: 640px; height: 360px; translate: -50% 0; z-index: 8; image-rendering: pixelated; pointer-events: none; }
 
 /* het terrein (schermen/gevecht/terrein.js): de vakken op de grond, de mist, het bordje en een blikseminslag */
 .mistsluier { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.9s; background: radial-gradient(ellipse 60% 26% at 25% 74%, #e8eef0cc, #e8eef000), radial-gradient(ellipse 60% 24% at 78% 66%, #dfe8eacc, #dfe8ea00), linear-gradient(#c9d4d822, #dfe8ea99 60%, #dfe8eabb); }

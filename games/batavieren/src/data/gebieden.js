@@ -25,8 +25,7 @@
 //   vrijOpen(save)                 vanaf wanneer vrij spel kan
 //   thema "hout" | "vaandel"       stijl van de HUD (ui/hud.js)
 //   sfeer                          sfeergeluid (public/audio/<sfeer>.mp3)
-//   publiek, echtPubliek           naam boven de publieksmeter; false = geen gejuich (het woud)
-//   publiekTekst()                 (optioneel) eigen tekst in de ticker als het publiek reageert
+//   (wie er staat te kijken: data/publiek.js)
 //   bg(n)                          achtergrond voor gevecht n (n is een getal, of "vrij")
 //   baan(save, n)                  (optioneel) aantal vakken; standaard 9, meer = grotere arena (camera zoomt uit)
 //   tegen(save, n)                 de tegenstander (naam, titel, ch, haar, baard, uitrusting, stats, beloning,

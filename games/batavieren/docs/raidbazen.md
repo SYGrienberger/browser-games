@@ -6,15 +6,15 @@ De vier raidbazen uit [VERHAAL.md](../VERHAAL.md#7-raids) hebben elk vier eigen 
 |---|---|
 | `spel/raidbazen.js`, `spel/raidbazen/` | De modellen (`BAZEN`) en hun houdingen |
 | `spel/baasaanvallen.js`, `spel/baasaanvallen/` | De aanvallen (`BAASAANVALLEN`): beweging, effecten, tekst |
-| `kern/baastoneel.js`, `baaseffecten.js`, `baasbeweging.js` | Speelt ze af op 640×360, met de speler ertegenover (`Baastoneel`) |
-| `kern/baasdecor.js` | Een getekende achtergrond per baas |
+| `kern/baastoneel.js`, `baaseffecten.js`, `baasbeweging.js` | Speelt ze af in de arena: de baas, wie hij pakt en de effecten in één groep (`Baastoneel`) |
+| `schermen/gevecht/animaties/baas.js` | Zet die groep neer waar de twee staan; de rest blijft eromheen staan |
 
 `scripts/check/raidbazen.js` speelt elke aanval helemaal af.
 
 ## In het gevecht
 
 - De modellen staan als `lijf` in `spel/modellen.js` en gebruiken dezelfde houdingen als hier; de aanval zelf speelt `schermen/gevecht/animaties/`.
-- Bij een grote aanval wordt het hele beeld even `kern/baastoneel.js`, met de baas en wie hij raakt.
+- Een grote aanval gebeurt op de plek zelf. De baas neemt afstand van zijn doelwit (`lengte`), het toneel draait mee met waar die twee staan (`zetNeer`), en na afloop gaat hij terug naar zijn vak. Wie eromheen staat, blijft staan en duikt in elkaar bij een dreun. De camera kan gewoon draaien.
 - Sterkte: `scripts/check/gebieden.js` (verhaal) en `scripts/check/raids.js` (raids met 2, 3 en 4 spelers).
 
 ## De aanvallen
