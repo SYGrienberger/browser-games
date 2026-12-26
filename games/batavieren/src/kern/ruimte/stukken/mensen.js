@@ -9,12 +9,14 @@ const HUID = ["#e0b088", "#c98f64", "#f0c8a0"], HAAR = ["#c9a040", "#8a4a22", "#
 const KLEED = { romein: ["#8e2a30", "#7a242a"], stam: ["#6a7a4a", "#7a6a4a", "#5a6a7a"], dorp: ["#8a7a5a", "#7a5a4a", "#5a7a6a", "#a08a5a"], geketend: ["#8a7a5a", "#7a6a52"] };
 const romp = new THREE.CylinderGeometry(0.17, 0.26, 0.85, 7), hoofd = new THREE.SphereGeometry(0.13, 7, 6), helm = new THREE.SphereGeometry(0.155, 7, 5, 0, PI * 2, 0, PI / 2);
 
-function mens(ouder, soort, i) {
-  const R = groep(ouder), K = KLEED[soort], kind = soort !== "romein" && i % 5 === 4 ? 0.62 : 1; mesh(R, romp, K[i % K.length], 0, 0.78, 0, 1); for (const x of [-0.09, 0.09]) staaf(R, soort === "romein" ? HUID[i % 3] : "#4a3a2c", 0.06, 0.4, x, 0.2, 0, 2);
+// Eén mens. wit: met een wit schild. Geeft { R (hij zelf), A (zijn armen), i }; userData.maat: een kind is kleiner.
+export function mens(ouder, soort, i, wit = false) {
+  const R = groep(ouder), K = KLEED[soort], kind = soort === "dorp" && i % 5 === 4 ? 0.62 : 1; mesh(R, romp, K[i % K.length], 0, 0.78, 0, 1); for (const x of [-0.09, 0.09]) staaf(R, soort === "romein" ? HUID[i % 3] : "#4a3a2c", 0.06, 0.4, x, 0.2, 0, 2);
   mesh(R, hoofd, HUID[i % 3], 0, 1.36, 0, 3); for (const x of [-0.05, 0.05]) doos(R, "#1a1014", 0.025, 0.035, 0.02, x, 1.36, 0.125, 9); const A = [-1, 1].map((k) => { const P = groep(R, k * 0.2, 1.1, 0); staaf(P, HUID[i % 3], 0.045, 0.5, 0, -0.24, 0, 4); staaf(P, K[(i + 1) % K.length], 0.075, 0.22, 0, -0.1, 0, 1); P.rotation.z = k * 0.15; return P; });
   if (soort === "romein") { mesh(R, helm, "#8a929c", 0, 1.39, 0, 5); doos(R, "#98a0aa", 0.36, 0.3, 0.3, 0, 0.98, 0, 6); const s = doos(R, "#a02c34", 0.36, 0.62, 0.05, -0.12, 0.78, 0.3, 7); bol(R, "#c9942a", 0.05, -0.12, 0.78, 0.33, 8); s.rotation.y = -0.1; }
   else { mesh(R, helm, HAAR[i % 4], 0, 1.38, -0.02, 5); if (soort === "stam" && kind === 1) { if (i % 2) { const s = mesh(R, new THREE.CylinderGeometry(0.27, 0.27, 0.05, 12), ["#e8dfc4", "#3f7a4a", "#c9a040"][i % 3], -0.14, 0.85, 0.27, 7); s.rotation.x = PI / 2; } else { staaf(R, "#6a4426", 0.025, 1.8, 0.3, 0.95, 0.1, 7); kegel(R, "#c3cbd4", 0.05, 0.2, 0.3, 1.93, 0.1, 8); } } }
-  R.scale.setScalar(kind); return { R, A, i };
+  if (wit) { const s = mesh(R, new THREE.CylinderGeometry(0.3, 0.3, 0.06, 12), "#f3efe4", -0.1, 0.85, 0.3, 7); s.rotation.x = PI / 2; }
+  R.userData.maat = kind; R.scale.setScalar(kind); return { R, A, i };
 }
 
 export const MENSEN3D = {
@@ -27,7 +29,7 @@ export const MENSEN3D = {
   menigte({ soort = "romein", n = 11, hoe = "rij", doet = null, breed = 7, straal = 4.4, wit = false } = {}) {
     const g = groep(), M = [], boog = hoe === "kring";
     for (let i = 0; i < n; i++) {
-      const m = mens(g, soort, i); if (wit) { const s = mesh(m.R, new THREE.CylinderGeometry(0.3, 0.3, 0.06, 12), "#f3efe4", -0.1, 0.85, 0.3, 7); s.rotation.x = PI / 2; }
+      const m = mens(g, soort, i, wit);
       const a = PI + ((i + 0.5) / n - 0.5) * 2.7; m.x = boog ? -sin(a) * straal * 1.15 : ((i + 0.5) / n - 0.5) * breed; m.z = boog ? cos(a) * straal * 0.8 : (i % 2) * -0.55; m.R.rotation.y = boog ? Math.atan2(-m.x, -m.z) : 0; M.push(m);
     }
     if (soort === "geketend") for (let i = 0; i < n * 4; i++) { const u = (i + 0.5) / (n * 4), k = mesh(g, new THREE.TorusGeometry(0.05, 0.018, 4, 7), "#a8b0ba", (u - 0.5) * breed, 0.62 - abs(sin(u * n * PI)) * 0.2, 0.32, 8); k.rotation.y = i % 2 ? PI / 2 : 0; }

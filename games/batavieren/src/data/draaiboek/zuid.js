@@ -22,9 +22,6 @@ export const ZUID = {
   "drinkt een flesje leeg dat meer kostte": [{ schok: 2 }, { weer: "juich", duur: 2500, geluid: "munten" }],
   "Terwijl jullie praten, klinken er ketens": [{ ding: "menigte", id: "vast", o: { soort: "geketend", n: 8, breed: 5.4 }, x: 20, z: -2.4, staat: true, stil: true, geluid: "blok" }],
   "De stam staat om jullie heen": [STAM, { kijk: [28, 18], ms: 6000 }],
-  "Een steen rolt naar beneden": [{ ding: "rolsteen", x: 110, z: 0.2, ms: 2200, geluid: "ko" }],
-  "Een geit kijkt toe": [{ ding: "geit", x: 130, ms: 2500 }], "De stam bromt goedkeurend": [{ ding: "menigte", id: "bromt", o: { soort: "stam", n: 5, breed: 3 }, x: -80, z: -3, ms: 2500 }],
-  "Sneeuw valt van een tak": [{ weer: "sneeuw", duur: 3500 }], "De echo herhaalt de klap": [{ schok: true, wacht: 500 }],
 
   // Colonia
   "Ze gooien bloemen. Eentje gooit een ui": [{ weer: "bloemen", duur: 8000, geluid: "juich", vol: 0.4 }, { ding: "menigte", id: "straat", o: { soort: "dorp", n: 12, breed: 9, doet: "juicht" }, z: -3, staat: true, ms: 9000 }, { ding: "rolsteen", id: "ui", o: { groot: 0.08, van: -3 }, x: -20, z: 0.5, wacht: 2500, ms: 1300 }],
@@ -42,6 +39,4 @@ export const ZUID = {
   "Dan stop je het in het vuur": [{ ding: "kampvuur", id: "plankvuur", x: 50, z: -0.6, ms: 3500, geluid: "vlam" }, { ding: "rook", x: 50, z: -0.8, wacht: 900 }],
   "Dan staat de stadhouder op, als eerste": [{ weer: "bloemen", duur: 9000, wacht: 2200, geluid: "juich", vol: 0.9 }, { kijk: [-20, 20], ms: 6000 }],
   "betaalde zijn soldaten met vals zilver": [{ ding: "stapel", o: { wat: "munten", n: 14 }, x: 10, z: 0.4, ms: 1200, geluid: "munten" }],
-  "Het publiek gooit bloemen": [{ weer: "bloemen", duur: 4500 }], "Een paard hinnikt alsof het meedoet": [{ ding: "paard", x: 130, ms: 2200 }],
-  "Een senator vraagt wie er wint": [{ ding: "menigte", o: { soort: "dorp", n: 2, breed: 1.4 }, x: -130, ms: 2500 }],
 };

@@ -137,7 +137,12 @@ Een boog, kruisboog, slinger, stokslinger of iets om te gooien draag je **naast*
 
 ## Het publiek
 
-De derde speler: een meter van −100 tot +100. Treffers en combo's maken het blij, steeds hetzelfde en rusten niet.
+De derde speler: een meter van −100 tot +100. Treffers en combo's maken het blij, steeds hetzelfde en rusten niet. Die meter telt in elk gevecht, ook als er niemand kijkt; dan heet hij OVERWICHT.
+
+Wie er **echt** staat te kijken, staat in `data/publiek.js`, per tegenstander: legionairs op het oefenveld, sjouwers op de kade, een stam die alleen kijkt. Alleen waar in het verhaal ook mensen zijn. In de Venen, het woud en bij de oefenpop staat dus niemand, en dan is er ook geen gejuich en geen confetti.
+
+- Ze staan in 3D achter of om het veld (`schermen/gevecht/publiek.js`) en reageren op de zet: juichen, joelen of schrikken als hun eigen held (`voor`) een klap krijgt. In een arena springen de geschilderde tribunes.
+- De tekst in beeld komt van de motor, met hun naam erin (`publiekZin`). Geen losse sfeerzinnen: wat er staat, is wat er gebeurde.
 
 ## AI en bazen
 

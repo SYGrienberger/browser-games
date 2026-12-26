@@ -64,5 +64,4 @@ export const RIJN = {
     { als: { veleda: "gaan" }, dan: ["Op de tafel ligt nog een plankje met runen. Eén woord kun je lezen. Vetera."], anders: ["Aan de oever staan vrouwen met witte schilden. Ze zeggen niets. Een van hen is Sigrun."] },
     { op: "decimus", x: 60, van: "links" }, "decimus: Een ruiter uit Colonia. Je bent prefect geworden. Van de ruiters. Je mag weer schoenen zonder modder.",
   ],
-  kreten: ["Een uil vliegt op. Het is middag.", "In het bos trommelt iemand. Of iets.", "Je mannen slaan op hun schilden.", "Runen op een boom lichten even op.", "Een wolf huilt. Een man huilt terug."],
 };

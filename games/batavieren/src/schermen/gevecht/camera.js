@@ -20,7 +20,7 @@ export function maakCamera(B) {
   function camera(nu) {
     const dt = Math.min(0.1, (nu - vorig) / 1000); vorig = nu;
     B.terrein?.frame(nu);
-    B.regie.frame(nu, dt); B.script.frame(nu);
+    B.regie.frame(nu, dt); B.script.frame(nu); B.tribune.frame(nu, dt);
     const d = B.F[B.doel], meer = !!d && vijanden(B.g, B.ik).length > 1, Z = B.zicht(), R = B.ruimte, nu_ = R.nu();
     if (B.begonnen) kijkNaar();
     R.frame(nu, { doel: B.ploeg && meer && !B.stage.classList.contains("verborgen") ? d : null, protagonisten: B.stage.classList.contains("verborgen") ? B.figs : nu_ ?? (B.wachten ? [B.F[B.IK], d] : [B.F[B.beurtVan]]) });
