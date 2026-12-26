@@ -2,7 +2,7 @@
 import { el } from "../../kern/dom.js";
 import { ga } from "../../kern/schermen.js";
 import { save, bewaar } from "../../kern/opslag.js";
-import { podium, figuur, lookVan, lookSpeler, lookTegen, knoppenOnder, GROND } from "../../kern/podium.js";
+import { podium, figuur, lookVan, lookSpeler, lookTegen, knoppenOnder } from "../../kern/podium.js";
 import { geefOp } from "../../data/gevechten.js";
 import { scheidsrechter, vergeetGevecht } from "../../kern/scheidsrechter.js";
 import { blijvend } from "../../spel/tocht.js";
@@ -32,14 +32,12 @@ export function maakWereld(B) {
   const { wrap, stage, onder: balk, scherm, zicht } = podium(B.G.bg(B.n, B.save ?? save), { onder, ui: false, smal: 480,
     balk: { titel: B.G.titel?.(save, B.n, B.T) ?? (B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : B.n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${B.n + 1}`), sub: `tegen ${B.vijandData.length > 2 ? `${B.T.naam} en ${B.vijandData.length - 1} man` : B.vijandData.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !B.g.klaar ? [B.G.stop ? "Stoppen" : blijvend(B.gebiedId, B.n) && !B.vooraf ? "🏳 Opgeven (dat is doodgaan)" : "🏳 Opgeven", opgeven, true] : null] });
   wrap.classList.add(`thema-${B.G.thema}`);
-  // de wereld (achtergrond + figuren + vonken) hangt onder een camera
-  const wereld = el("div", { className: "wereld" }); wereld.style.width = `${B.BREED}px`;
-  const bg = stage.querySelector("img.bg"), k = B.BREED / 640;
-  Object.assign(bg.style, { inset: "auto", left: "0px", top: `${GROND - GROND * k}px`, width: `${B.BREED}px`, height: `${360 * k}px` });
+  // de wereld: het decor en de figuren (ruimte.js), en alles wat daar in beeld overheen hangt
+  const wereld = el("div", { className: "wereld" }), bg = stage.querySelector("img.bg");
   wereld.append(bg); stage.prepend(wereld);
   // een figuur per strijder; team a komt van links, team b van rechts het beeld in
   const F = {};
-  for (const x of Object.values(B.g.s)) F[x.id] = figuur(wereld, x.id === B.IK ? (B.T.naakt ? lookVan(save.ch, {}) : lookSpeler()) : lookTegen(B.bron[x.id]), x.team === "a" ? -60 : B.BREED + 60, x.team === "a" ? 62 : -62);
+  for (const x of Object.values(B.g.s)) F[x.id] = figuur(null, x.id === B.IK ? (B.T.naakt ? lookVan(save.ch, {}) : lookSpeler()) : lookTegen(B.bron[x.id]), x.team === "a" ? -60 : B.BREED + 60, x.team === "a" ? 62 : -62);
   // hoe een strijder er nu bij staat: afgevallen stukken weg, gehavende stukken gedeukt
   const weg = Object.fromEntries(Object.keys(F).map((id) => [id, []]));
   // jij: per exemplaar (ref), de rest: per look-id
@@ -50,6 +48,6 @@ export function maakWereld(B) {
     for (const [slot, v] of Object.entries(l)) if (v?.id && slot !== "ch") { const k = schade(id)(v.id); if (k > 0) l[slot] = { ...v, schade: k }; }
     return l;
   };
-  const figs = Object.values(F);
-  Object.assign(B, { wrap, stage, balk, scherm, zicht, wereld, bg, k, F, figs, plek, weg, lookNu });
+  const figs = Object.values(F); wereld.append(...figs.map((f) => f.schaduw));
+  Object.assign(B, { wrap, stage, balk, scherm, zicht, wereld, bg, F, figs, plek, weg, lookNu });
 }

@@ -1,8 +1,6 @@
-// Meer dan twee strijders (missies en raids): boven elke strijder zijn naam en leven, een ring om je
-// doelwit, en bovenin de beurtvolgorde (hud/beurtrij.js).
+// Meer dan twee strijders (missies en raids): boven elke strijder zijn naam en leven, en bovenin de beurtvolgorde (hud/beurtrij.js).
 import { el, vulMet } from "../../kern/dom.js";
 import { overeind, samenspel } from "../../spel/strijd.js";
-import { GROND } from "../../kern/podium.js";
 import { meter } from "../onderdelen.js";
 import { icoon } from "../pixel.js";
 import { maakBeurtrij } from "./beurtrij.js";
@@ -14,9 +12,6 @@ const LAAG = 0.3;                       // onder dit deel van zijn leven knipper
 export function maakPloeg(stage, wereld, { g, F, ikId, kies }) {
   const ik = g.s[ikId], kant = (x) => (x.id === ikId ? "mij" : x.team === ik.team ? "wij" : "zij");
   stage.classList.add("groep");
-  const ring = el("div", { className: "doelring" });
-  wereld.append(ring);
-
   const B = {};
   for (const x of Object.values(g.s)) {
     const nr = el("em"), staat = el("span"), leven = meter({ klas: "wbalk", getal: nr });
@@ -43,24 +38,16 @@ export function maakPloeg(stage, wereld, { g, F, ikId, kies }) {
       }
       rij.bij({ aan, doel });
     },
-    // elke frame: de borden boven de hoofden, even groot hoe ver de camera ook uitzoomt. Zouden ze
-    // over elkaar vallen, dan gaat het volgende een rij omhoog. top: zo hoog in beeld mogen ze komen (onder de HUD).
-    frame(schaal, top) {
-      const k = 1 / schaal, breed = 58 * k, rijen = [], plek = [];
-      for (const x of Object.values(g.s).filter((x) => B[x.id].e.style.display !== "none").sort((p, q) => F[p.id].x - F[q.id].x)) {
-        const f = F[x.id]; let r = 0;
-        while (rijen[r] != null && f.x - rijen[r] < breed) r++;
-        rijen[r] = f.x;
-        plek.push([x, f, r]);
+    // elke frame: de borden boven de hoofden, altijd even groot. Zouden ze over elkaar vallen, dan gaat het volgende
+    // een rij omhoog. top: zo hoog in beeld mogen ze komen (onder de HUD); punt(f, hoog): waar dat in beeld is.
+    frame(top, punt) {
+      const rijen = [], plek = Object.values(g.s).filter((x) => B[x.id].e.style.display !== "none").map((x) => ({ x, p: punt(F[x.id], !overeind(x) ? 60 : x.grootte > 1 ? 270 : 195) })).sort((a, b) => a.p.x - b.p.x);
+      for (const q of plek) { let r = 0; while (rijen[r] != null && q.p.x - rijen[r] < 58) r++; rijen[r] = q.p.x; q.r = r; }
+      for (const { x, p, r } of plek) {
+        const y = Math.max(p.y - r * 21, top + 20 + (rijen.length - 1 - r) * 21);
+        B[x.id].hoog = y - 20;
+        Object.assign(B[x.id].e.style, { left: `${p.x}px`, top: `${y}px`, transform: "translate(-50%, -100%)", zIndex: 5 });
       }
-      for (const [x, f, r] of plek) {
-        const y = Math.max(GROND - (!overeind(x) ? 60 : x.grootte > 1 ? 270 : 195) - r * 21 * k, GROND - (GROND - top) * k + (20 + (rijen.length - 1 - r) * 21) * k);
-        B[x.id].hoog = y - 20 * k;
-        Object.assign(B[x.id].e.style, { left: `${f.x}px`, top: `${y}px`, transform: `translate(-50%, -100%) scale(${k})` });
-      }
-      const d = F[doel], toon = !!d && overeind(g.s[doel]);
-      ring.style.display = toon ? "" : "none";
-      if (toon) { const w = 92 * (g.s[doel].grootte > 1 ? 2.2 : 1); Object.assign(ring.style, { left: `${d.x - w / 2}px`, width: `${w}px`, top: `${GROND - 11}px` }); }
     },
     // waar iets boven iemands hoofd past zonder over zijn bord te vallen
     boven: (id) => B[id].hoog,

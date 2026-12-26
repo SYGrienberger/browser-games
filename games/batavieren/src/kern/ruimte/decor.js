@@ -1,0 +1,103 @@
+// Het decor van de 3D-ruimte: een ronde wand van vier platen (data/rondom.js) om een vloer heen. Getekend op dubbele
+// fijnheid, net zo scherp als de losse plaat, en alleen opnieuw als de camera beweegt of het licht verandert.
+//
+// De vloer is de grond van de voorste plaat, van bovenaf teruggerekend: recht van voren ziet het er dus uit als de
+// plaat zelf. Waar twee platen of wand en vloer elkaar raken, lopen ze in een pixelpatroon in elkaar over.
+import * as THREE from "three";
+import { rondom, plaatNaam, KIM, VLOER } from "../../data/rondom.js";
+import { AFSTAND, BRAND, DICHTBIJ, VER, GRAAD, SCHUIN, HOOG, VOET_Y } from "./lens.js";
+
+export const STRAAL = 7.5;                                // van de wand, in een gewone arena
+export const straalVan = (B) => (STRAAL * (B.ruim ?? B.BREED)) / 640;
+const FIJN = 2, TEGEL = 3.2, HALF = 2.4;                  // TEGEL × 2·HALF meter: het stuk grond dat zich (gespiegeld) herhaalt
+const HOOGTE = 16;
+
+const VERTEX = "uniform float groei; varying vec3 w; void main(){ w = position * groei; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }";
+const FRAG = `
+  uniform sampler2D p0, p1, p2, p3, grond; uniform vec4 kim, spiegel; uniform float straal, licht, vloer; uniform vec3 tint; uniform vec4 sluier; varying vec3 w;
+  float ruis(){ vec2 q = mod(floor(gl_FragCoord.xy / 2.), 4.); vec2 h = floor(q / 2.), l = mod(q, 2.); float a = l.x < l.y ? 3. : l.x > l.y ? 2. : l.x + l.y > 1. ? 1. : 0., b = h.x < h.y ? 3. : h.x > h.y ? 2. : h.x + h.y > 1. ? 1. : 0.; return (a * 4. + b + .5) / 16.; }
+  float heen(float v){ v = mod(v, 2.); return v > 1. ? 2. - v : v; }
+  // plaat i op u (0..1 over een kwart rond) en h: hoeveel plaathoogtes boven de kim
+  vec3 plaat(int i, float u, float h){
+    float k = i == 0 ? kim.x : i == 1 ? kim.y : i == 2 ? kim.z : kim.w, s = i == 0 ? spiegel.x : i == 1 ? spiegel.y : i == 2 ? spiegel.z : spiegel.w;
+    float a = k * .62; if (h > a) h = a + (k - a) * (1. - exp((a - h) / (k - a)));      // hoger dan de plaat: de lucht rekt uit
+    vec2 q = vec2(heen(s > .5 ? 1. - u : u), 1. - heen(k - h));
+    return i == 0 ? texture2D(p0, q).rgb : i == 1 ? texture2D(p1, q).rgb : i == 2 ? texture2D(p2, q).rgb : texture2D(p3, q).rgb;
+  }
+  void main(){
+    float a = atan(w.x, -w.z) / 1.5707963 + .5, r = length(w.xz), hoog = straal * 1.5707963 * .5625, rs = ruis(); if (a < 0.) a += 4.;
+    int i = int(mod(floor(a), 4.)); float u = fract(a), naad = .022; int buur = i; float bu = u;
+    if (u < naad) { buur = i == 0 ? 3 : i - 1; bu = 1. + u; } else if (u > 1. - naad) { buur = i == 3 ? 0 : i + 1; bu = u - 1.; }
+    if (buur != i && rs < .5 - .5 * min(u, 1. - u) / naad) { i = buur; u = bu; }
+    vec3 c;
+    if (vloer < .5) c = plaat(i, u, w.y / hoog);
+    else {
+      vec2 g = vec2(heen((w.x + ${HALF.toFixed(2)}) / ${(HALF * 2).toFixed(2)}), heen(-w.z / ${TEGEL.toFixed(2)}));
+      c = texture2D(grond, g).rgb;
+      float rand = (straal - r) / straal; if (rand < .2 * (1. - rs)) c = plaat(i, u, -rand * .16);
+    }
+    gl_FragColor = vec4(mix(c * tint * licht, sluier.rgb, sluier.a), 1.);
+  }`;
+
+const laders = new Map();
+const plaatjes = (url) => {
+  if (!laders.has(url)) laders.set(url, new Promise((klaar) => { const i = new Image(); i.onload = () => klaar(i); i.onerror = () => klaar(null); i.src = url; }));
+  return laders.get(url);
+};
+const textuur = (bron) => Object.assign(new THREE.Texture(bron), { minFilter: THREE.LinearFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, needsUpdate: true });
+
+// De grond van de plaat van bovenaf: voor elk stukje vloer het punt waar de gewone camera het op de plaat zou zien.
+function vloerVan(plaat, naam) {
+  const b = 256, h = 160, uit = document.createElement("canvas"), bron = document.createElement("canvas"); uit.width = b; uit.height = h; bron.width = 1280; bron.height = 720;
+  const x = uit.getContext("2d"), y = bron.getContext("2d", { willReadFrequently: true }); y.drawImage(plaat, 0, 0, 1280, 720);
+  const van = y.getImageData(0, 0, 1280, 720).data, naar = x.createImageData(b, h), sv = Math.sin(SCHUIN * GRAAD), cv = Math.cos(SCHUIN * GRAAD);
+  const laag = Math.min(VOET_Y / HOOG, VLOER[naam] ?? 0.88), kim = KIM[naam] ?? 0.63, zak = (z) => (z * sv) / (AFSTAND + z * cv), heel = zak(STRAAL);
+  for (let j = 0; j < h; j++) {
+    const z = ((j + 0.5) / h) * TEGEL, rij = Math.round((laag - (zak(z) / heel) * (laag - kim)) * 720), k = (BRAND / (AFSTAND + z * cv)) * 2;
+    for (let i = 0; i < b; i++) { const p = (rij * 1280 + Math.round(640 + (((i + 0.5) / b) * 2 - 1) * HALF * k)) * 4, q = ((h - 1 - j) * b + i) * 4; naar.data.set([van[p], van[p + 1], van[p + 2], 255], q); }
+  }
+  x.putImageData(naar, 0, 0);
+  return uit;
+}
+
+let D = null;                                             // één tekenaar voor alle gevechten: browsers geven er maar een paar
+function tekenaar() {
+  const canvas = document.createElement("canvas"); canvas.className = "decor";
+  const R = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true }); R.setPixelRatio(1);
+  const leeg = textuur(Object.assign(document.createElement("canvas"), { width: 2, height: 2 })), cam = new THREE.PerspectiveCamera(30, 1, DICHTBIJ, VER), scene = new THREE.Scene();
+  const gedeeld = { p0: { value: leeg }, p1: { value: leeg }, p2: { value: leeg }, p3: { value: leeg }, grond: { value: leeg }, kim: { value: new THREE.Vector4() }, spiegel: { value: new THREE.Vector4() }, straal: { value: STRAAL }, groei: { value: 1 }, licht: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, sluier: { value: new THREE.Vector4() } };
+  const verf = (vloer, side) => new THREE.ShaderMaterial({ side, vertexShader: VERTEX, fragmentShader: FRAG, uniforms: { ...gedeeld, vloer: { value: vloer } } });
+  const wand = new THREE.Mesh(new THREE.BufferGeometry(), verf(0, THREE.BackSide)), vloer = new THREE.Mesh(new THREE.BufferGeometry(), verf(1, THREE.DoubleSide));
+  wand.frustumCulled = vloer.frustumCulled = false; scene.add(wand, vloer);
+  return { canvas, R, cam, scene, gedeeld, wand, vloer, leeg, eigen: [] };
+}
+
+export function maakDecor(straal = STRAAL) {
+  D ??= tekenaar();
+  const { canvas, R, cam, scene, gedeeld: G, wand, vloer } = D;
+  let vorig = "", beurt = 0; const licht = { sterk: 1, tint: [1, 1, 1], sluier: [0, 0, 0, 0] };      // sluier: een kleur over alles, en hoe dicht
+  G.straal.value = straal; wand.geometry.dispose(); vloer.geometry.dispose();
+  wand.geometry = new THREE.CylinderGeometry(straal, straal, HOOGTE, 96, 1, true).translate(0, HOOGTE / 2, 0);
+  vloer.geometry = new THREE.CircleGeometry(straal * 1.002, 96).rotateX(-Math.PI / 2);
+  return {
+    canvas, licht,
+    // een andere plek: de platen laden en omhangen (klaar als ze er allemaal zijn)
+    async zet(url) {
+      const mijn = ++beurt, W = rondom(url), beelden = await Promise.all(W.map((w) => plaatjes(w.url)));
+      if (mijn !== beurt || !beelden[0]) return;
+      for (const t of D.eigen.splice(0)) t.dispose();
+      const maak = (b) => { const t = textuur(b); D.eigen.push(t); return t; }, per = new Map(beelden.map((b) => [b, b && maak(b)]));
+      W.forEach((w, i) => { const er = !!beelden[i]; G[`p${i}`].value = per.get(beelden[i] ?? beelden[0]); G.kim.value.setComponent(i, er ? w.kim : W[0].kim); G.spiegel.value.setComponent(i, er && !w.spiegel ? 0 : 1); });
+      G.grond.value = maak(vloerVan(beelden[0], plaatNaam(url))); G.grond.value.magFilter = THREE.NearestFilter;
+      vorig = "";
+    },
+    teken(L) {
+      const nu = [L.breed, L.hoek.toFixed(2), L.hoog.toFixed(2), L.ver.toFixed(3), L.voet.toFixed(1), L.tx.toFixed(3), L.tz.toFixed(3), L.schuif.toFixed(1), licht.sterk.toFixed(2), [...licht.tint, ...licht.sluier].map((v) => v.toFixed(2))].join();
+      if (nu === vorig) return; vorig = nu;
+      const b = L.breed * FIJN, h = HOOG * FIJN; if (canvas.width !== b || canvas.height !== h) R.setSize(b, h, false);
+      // kijkt de camera van ver (een groot monster), dan groeit de wand mee: anders kijk je er aan de zijkant langs
+      const half = L.breed / 2 + Math.abs(L.schuif), groei = Math.max(1, (1.04 * (L.ver * (half / Math.hypot(half, BRAND)) + Math.hypot(L.tx, L.tz))) / straal);
+      G.groei.value = groei; G.straal.value = straal * groei; G.licht.value = licht.sterk; G.tint.value.set(...licht.tint); G.sluier.value.set(...licht.sluier); L.zet(cam); R.render(scene, cam);
+    },
+  };
+}

@@ -1,22 +1,22 @@
 // Het beeld van de wapenkunsten: speerdans, bloedhaal, aardbeving en bijlworp. Momenten en K: move.js.
-import { BOUW, makeRenderer } from "../../../../spel/figuur.js";
-import { PX_PER_M } from "../../../../spel/pixel.js";
-import { el } from "../../../../kern/dom.js";
+import { BOUW } from "../../../../spel/figuur.js";
+import { losDing } from "../../../../kern/vlucht.js";
 import { maakSlag } from "../../../../kern/slag.js";
 import { aanvalVan } from "../../../../spel/aanvallen.js";
 import * as S from "../../../../kern/geluid.js";
 import { tween, ease, naarPose, wait, GROND, plekOp, tussen, treffer, golf, spat, stof, plekVan, hand, POSES, OMHOOG } from "./hulp.js";
 
 const STAAL = ["#ffffff", "#c3d4e4", "#7d94ac"], BLOED = ["#ff5a4a", "#c8323c", "#7a1e24"], AARDE = ["#d9b46a", "#8a6b45", "#4a3524"];
-const { THREE } = BOUW, MAAT = 200;
-let R = null;
+const { THREE } = BOUW;
 
 // Zijn eigen bijl, los in de lucht: hetzelfde model, tollend om zijn kop.
 function losseBijl(K) {
-  const kopie = K.f.rig.weapon.clone(true), draai = new THREE.Group(), g = new THREE.Group(), c = el("canvas", { className: "vlucht" });
-  kopie.position.set(0, -(K.f.rig.lengte ?? 0.6) * 0.6, 0); kopie.quaternion.identity(); kopie.visible = true; draai.add(kopie); g.add(draai);
-  c.style.zIndex = 4; K.B.wereld.append(c); R ??= makeRenderer(MAAT, MAAT, MAAT / PX_PER_M, 0);
-  return { weg: () => c.remove(), zet(x, y, hoek) { draai.rotation.z = -hoek; R.draw(g, c); c.style.left = `${Math.round(x - MAAT / 2)}px`; c.style.top = `${Math.round(y - MAAT / 2)}px`; K.plek = { x, y }; } };
+  const kopie = K.f.rig.weapon.clone(true), g = new THREE.Group();
+  kopie.position.set(0, -(K.f.rig.lengte ?? 0.6) * 0.6, 0); kopie.quaternion.identity(); kopie.visible = true; g.add(kopie);
+  // (een kopie neemt de nummers van de onderdelen niet mee, en zonder nummer zie je hem niet: pixel.js)
+  const van = []; K.f.rig.weapon.traverse((o) => van.push(o.onBeforeRender)); let i = 0; kopie.traverse((o) => { o.onBeforeRender = van[i++]; });
+  const L = losDing(K.B, g);
+  return { weg: L.weg, zet(x, y, hoek) { L.zet(x, y, K.B.ruimte.diepte(x), (hoek * 180) / Math.PI); K.plek = { x, y }; } };
 }
 async function vlieg(K, naar, ms, boog) {
   const van = K.plek, sporen = [];

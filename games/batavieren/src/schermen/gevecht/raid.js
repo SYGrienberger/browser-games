@@ -1,6 +1,5 @@
 // Alleen in een raid of tweegevecht (B.vooraf): de kreten, wat er over de verbinding komt, en jouw zet via de server.
 import { wait } from "../../kern/dom.js";
-import { GROND } from "../../kern/podium.js";
 import { maakKreten } from "../../ui/hud/kreten.js";
 import { KRETEN } from "../../data/raids.js";
 import * as S from "../../kern/geluid.js";
@@ -9,7 +8,7 @@ export function maakRaid(B) {
   // kreten naar de andere spelers, en wat er verder over de verbinding komt (kern/raid.js)
   const duel = !B.ploeg, V_ = B.vooraf.verbinding;
   const lijst = KRETEN.map((k, i) => ({ ...k, i })).filter((k) => (duel ? k.duel : !k.alleenDuel));
-  B.kreten = maakKreten(B.stage, B.wereld, { F: B.F, kreten: lijst, stuur: (i, d) => V_.roep(i, d), doel: () => B.g.s[B.doel], boven: (id) => B.ploeg?.boven(id) ?? GROND - 215 });
+  B.kreten = maakKreten(B.stage, B.wereld, { F: B.F, kreten: lijst, stuur: (i, d) => V_.roep(i, d), doel: () => B.g.s[B.doel], plek: (id) => { const p = B.ruimte.boven(B.F[id], 215); return [p.x, B.ploeg?.boven(id) ?? p.y]; } });
   let weg_ = [];
   V_.bij = (m) => {
     if (!B.actief()) return;

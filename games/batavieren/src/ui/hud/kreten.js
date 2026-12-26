@@ -4,8 +4,8 @@ import { drukknop, kopballon } from "../onderdelen.js";
 import { icoon } from "../pixel.js";
 
 // De kreten: een knop met een lijstje, en een tekstballon boven wie roept.
-// kreten: [{ i, tekst, doel? }]; stuur(i, doel); doel(): { id, naam } van wie je nu gekozen hebt
-export function maakKreten(stage, wereld, { F, kreten, stuur, doel, boven }) {
+// plek(id): [x, y] boven iemands hoofd. kreten: [{ i, tekst, doel? }]; stuur(i, doel); doel(): { id, naam } van wie je nu gekozen hebt
+export function maakKreten(stage, wereld, { F, kreten, stuur, doel, plek }) {
   const invul = (k, naam) => k.tekst.replace("{doel}", naam);
   const lijst = el("div", { className: "kreetlijst" });
   const knop = drukknop({ klas: "kreetknop", titel: "Roep iets naar de anderen (C)", label: "C", stil: true, onclick: () => wissel() }, icoon("roep", 1.8));
@@ -18,13 +18,13 @@ export function maakKreten(stage, wereld, { F, kreten, stuur, doel, boven }) {
   const ballon = {};
   return {
     wissel,
-    // elke frame: de ballonnen volgen wie roept en blijven in beeld (van x0 tot x1)
-    frame(x0, x1) { for (const [id, b] of Object.entries(ballon)) b.op(F[id].x, boven(id), [x0, x1]); },
+    // elke frame: de ballonnen volgen wie roept en blijven in beeld (zo breed is het)
+    frame(breed) { for (const [id, b] of Object.entries(ballon)) b.op(...plek(id), [0, breed]); },
     toon(wie, i, naam) {
       const k = kreten.find((k) => k.i === i); if (!k || !F[wie]) return;
       ballon[wie]?.weg();
       const b = ballon[wie] = kopballon(wereld, invul(k, naam ?? "hem"));
-      b.op(F[wie].x, boven(wie));
+      b.op(...plek(wie));
       setTimeout(() => { b.weg(); if (ballon[wie] === b) delete ballon[wie]; }, 3000);
     },
   };

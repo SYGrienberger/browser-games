@@ -40,10 +40,10 @@ import { titelVan } from "../spel/prestaties.js";
 registreer("kamp", (_gebied = null, deel = null) => {
   if (!inKamp(save)) return gaVerder();
   const G = GEBIED[save.tocht.gebied], K = G.kamp, actief = hier();
-  const { wrap, stage, scherm, ui } = podium(K.bg, { menu: [["Logboek", () => ga("logboek")]] });
+  const { wrap, stage, zicht, scherm, ui } = podium(K.bg, { menu: [["Logboek", () => ga("logboek")]] });
   S.sfeer(K.sfeer);
   const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop], maat = maatInKamp(stage, K, figs);
-  startLoop(() => figs);
+  startLoop(() => (stage.classList.contains("ruimte") ? [] : figs));   // bij de aankomst staat iedereen even in 3D
   const WK = WINKELS[G.id] ?? {};
   const kant = K.x < 320 ? "rechts" : "links";
   const bord = raidbord(G);
@@ -138,7 +138,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   // de eerste keer hier: het gebied vertelt hoe je aankomt (gebied.aankomst), daarna het kamp
   save.gezien ??= {};
   const bericht = pakBericht();
-  if (G.aankomst && !save.gezien[G.id]) herinner(scherm, tekenKop, () => actief() && aankomst({ G, stage, scherm, ui, f, figs, borden }));   // eerst wat hij nog van je moet weten
+  if (G.aankomst && !save.gezien[G.id]) herinner(scherm, tekenKop, () => actief() && aankomst({ G, stage, zicht, scherm, ui, f, borden }));   // eerst wat hij nog van je moet weten
   else if (bericht) { const L = menukaart(scherm, "WAKKER", uitlegregel(bericht.tekst), uitlegregel(doodTekst(bericht.dood)), menuknoppen(knop("Sta op", () => L.sluit(), { hoofd: true, toets: "enter" }))); }
   else herinner(scherm, tekenKop);
   if (!G.aankomst || save.gezien[G.id]) maat.zeg(!!bericht);

@@ -1,4 +1,4 @@
-/* Naam en leven boven elk hoofd en de ring om je doelwit (ui/hud/naambord.js), in de wereld. */
+/* Naam en leven boven elk hoofd (ui/hud/naambord.js), in de wereld. */
 .stage.groep { cursor: pointer; }
 .stage.groep .ticker { top: 86px; }
 .wbord { position: absolute; z-index: 5; width: 56px; pointer-events: none; transform-origin: 50% 100%; font-family: var(--font-tekst); --k: #d8454a; }
@@ -14,5 +14,4 @@
 .wbord.neer .wbalk { display: none; } .wbord.neer { opacity: 0.85; }
 .wbord.wijs { animation: wijs 0.5s 6 alternate; } @keyframes wijs { to { filter: brightness(1.7) drop-shadow(0 0 4px #ffd84a); } }
 .wereld > .doelpijl { z-index: 6; }
-.doelring { position: absolute; height: 20px; border: 2px solid #ffd84a; border-radius: 50%; box-shadow: 0 0 6px #ffd84a88, inset 0 0 6px #ffd84a55; pointer-events: none; animation: knipper 0.9s infinite alternate; }
-.stage.verborgen :is(.beurtrij, .wbord, .doelring, .doelpijl, .kreten) { display: none !important; }
+.stage.verborgen :is(.beurtrij, .wbord, .doelpijl, .kreten) { display: none !important; }

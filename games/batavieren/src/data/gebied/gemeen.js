@@ -32,7 +32,7 @@ export async function maakKeuze(ctx, id, bij = null) {
 export async function anderToneel(ctx, bg, weg = []) {
   const { stage, V } = ctx, D = doek(stage, false), snel = () => (V.vlug ? 150 : 1200);
   V.weg(); D.dicht(); await wait(snel());
-  const beeld = stage.querySelector("img.bg"); if (beeld) beeld.src = bg;
+  const beeld = stage.querySelector("img.bg"); if (beeld) beeld.src = bg; ctx.script?.leeg();
   for (const f of weg) { f.canvas.style.display = "none"; if (f.schaduw) f.schaduw.style.display = "none"; }
   D.open(); await wait(snel()); D.el.remove();
 }
@@ -44,7 +44,7 @@ export async function zegNa(ctx, extra = null) {
   const { T, V, F } = ctx, keuze = keuzeBij(ctx.gebied.id, ctx.n);
   if (!T.na?.length) return;
   V.vlug = false; ctx.verberg();
-  F.b.adem = true;
+  F.b.adem = true; ctx.script?.bereid([...T.na, ...Object.values(extra ?? {})]);
   for (const r of T.na) await V.zeg(r);
   if (keuze) await maakKeuze(ctx, keuze);
   for (const r of Object.values(extra ?? {})) await V.zeg(r);

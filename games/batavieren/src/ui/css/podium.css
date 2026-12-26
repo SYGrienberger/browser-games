@@ -27,7 +27,14 @@
   .podium, .podium:not(.met-onder) { width: min(100%, calc(100dvh * 16 / 9)); max-width: none; margin: 0 auto; }
   .wrap { border: 0; border-radius: 0; }
 }
-/* de wereld van een gevecht: achtergrond en figuren; de camera zoomt uit in een grote arena */
-.wereld { position: absolute; left: 0; top: 0; height: 360px; transform-origin: 0 0; }
-.wereld > img.bg { position: absolute; }
+/* de wereld van een gevecht (schermen/gevecht/ruimte.js): decor, figuren, en wat er op een punt in de ruimte hangt */
+.stage.ruimte { touch-action: none; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; } .stage.ruimte.draait { cursor: grabbing; }
+.wereld { position: absolute; inset: 0; }
+.wereld > .decor, .wereld > .figuren { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; }
+.wereld > .figuren { image-rendering: pixelated; z-index: 2; }
+.wereld > .shadow { opacity: 0; }
+/* wie een eigen plat canvas heeft (het kamp), staat zolang in de ruimte; van de bordjes zie je alleen wat aangewezen wordt */
+.stage.ruimte > canvas.fig, .stage.ruimte > .shadow, .stage.ruimte > .bord:not(.on) { visibility: hidden; }
+.wereld.vervaagt { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.anker { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 6; pointer-events: none; }
 .paneellaag { position: fixed; inset: 0; z-index: var(--z-paneel); overflow: auto; background: #1c1210f5; padding: 14px 18px 30px; }

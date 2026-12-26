@@ -1,6 +1,5 @@
 // Wat jij kiest: je doelwit, waar je op mikt en je zet, met knoppen, tikken in het beeld of toetsen (TOETSEN).
 import { bijVertrek } from "../../kern/schermen.js";
-import { GROND } from "../../kern/podium.js";
 import { AANVALLEN, ZONES } from "../../spel/regels.js";
 import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
 import { opties, vijanden, doelVan, afstand, samenspel } from "../../spel/strijd.js";
@@ -45,12 +44,13 @@ export function maakBesturing(B) {
 // Tikken in het beeld en de toetsen (pas als alles er staat).
 export function luister(B) {
   // tikken in het beeld: de strijder die er het dichtst bij staat (de figuren zelf overlappen elkaar)
-  if (B.ploeg) B.stage.addEventListener("pointerdown", (e) => {
-    if (B.stage.classList.contains("verborgen") || e.target.closest("button, .lijst, .zij, .pub, .verloop, .kreten, .pauze")) return;
-    const r = B.wereld.getBoundingClientRect(), k = r.width / B.BREED, px_ = (e.clientX - r.left) / k, py = (e.clientY - r.top) / k;
-    if (py < GROND - 290 || py > GROND + 25) return;
-    const raak = Object.keys(B.F).filter((id) => id !== B.IK && (B.g.s[id].hp > 0 || B.g.s[id].team === B.ik.team))
-      .map((id) => ({ id, d: Math.abs(B.F[id].x - px_) / (B.g.s[id].grootte > 1 ? 2.4 : 1) })).filter((x) => x.d < 46).sort((p, q) => p.d - q.d)[0];
+  if (B.ploeg) B.stage.addEventListener("click", (e) => {
+    if (B.gesleept || B.stage.classList.contains("verborgen") || e.target.closest("button, .lijst, .zij, .pub, .verloop, .kreten, .pauze")) return;
+    const r = B.stage.getBoundingClientRect(), k = r.height / 360, px = (e.clientX - r.left) / k, py = (e.clientY - r.top) / k;
+    const raak = Object.keys(B.F).filter((id) => id !== B.IK && (B.g.s[id].hp > 0 || B.g.s[id].team === B.ik.team)).map((id) => {
+      const groot = B.g.s[id].grootte > 1 ? 2.4 : 1, voet = B.ruimte.boven(B.F[id]), top = B.ruimte.boven(B.F[id], 200 * Math.min(1.4, groot));
+      return { id, d: Math.abs(voet.x - px) / (groot * voet.s) + (py < top.y - 25 || py > voet.y + 25 ? 1e3 : 0) };
+    }).filter((x) => x.d < 46).sort((p, q) => p.d - q.d)[0];
     if (raak) { S.speel("klik", { vol: 0.35 }); B.kiesDoel(raak.id); }
   });
   const opToets = (e) => {
@@ -60,8 +60,8 @@ export function luister(B) {
     if (e.key === "Tab" && !B.g.klaar) { const v = vijanden(B.g, B.ik); if (v.length > 1) { e.preventDefault(); B.kiesDoel(v[(v.findIndex((x) => x.id === B.doel) + 1) % v.length].id); } return; }
     // 4, 5, 6 …: je vaardigheden, in de volgorde van de knoppen
     const o = opties(B.g, B.IK, B.doel, null, B.vriend), v = /^[4-9]$/.test(e.key) ? vaardigheden(o)[+e.key - 4]?.[0] : null;
-    // lopen gaat in de richting van het scherm (sta je rechts, dan is links vooruit)
-    const a = v ?? loopZet(TOETSEN[e.key.toLowerCase()], B.ik.team === "b"); if (a && B.wachten && o[a]?.mag) { e.preventDefault(); B.wachten(a); }
+    // lopen gaat in de richting van het scherm (sta je rechts, of kijk je van achteren, dan is links vooruit)
+    const a = v ?? loopZet(TOETSEN[e.key.toLowerCase()], (B.ik.team === "b") !== (B.ruimte.kant() < 0)); if (a && B.wachten && o[a]?.mag) { e.preventDefault(); B.wachten(a); }
   };
   addEventListener("keydown", opToets);
   bijVertrek(() => removeEventListener("keydown", opToets));

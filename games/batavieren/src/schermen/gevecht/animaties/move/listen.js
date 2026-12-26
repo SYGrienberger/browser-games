@@ -33,15 +33,15 @@ export const LISTEN = {
   },
   // hij lost op in rook, staat er ineens, een kruis van licht, en weg is hij
   schaduwsprong: {
-    async begin(K) { const { f, D } = K; S.speel("ritsel", { vol: 0.8, toon: 0.6 }); naarPose(f, LADEN, 200); D.strooi(34, () => ({ x: f.x + tussen(-30, 30), y: GROND - tussen(0, 170), vy: tussen(-70, -10), vx: tussen(-20, 20), leef: tussen(0.4, 0.9), kleur: ROOK, maat: tussen(5, 12) })); await tween(260, (t) => { f.canvas.style.filter = `brightness(${1 - 0.85 * t})`; f.canvas.style.opacity = 1 - 0.75 * t; }); },
+    async begin(K) { const { f, D } = K; S.speel("ritsel", { vol: 0.8, toon: 0.6 }); naarPose(f, LADEN, 200); D.strooi(34, () => ({ x: f.x + tussen(-30, 30), y: GROND - tussen(0, 170), vy: tussen(-70, -10), vx: tussen(-20, 20), leef: tussen(0.4, 0.9), kleur: ROOK, maat: tussen(5, 12) })); await tween(260, (t) => { f.helder = 1 - 0.85 * t; f.zicht = 1 - 0.75 * t; }); },
     async lopen(K, e) {
-      const { f, D, B } = K, x0 = f.x, naar = B.plek(K.wie, e.naar), s = f.canvas.style; S.speel("zoef", { vol: 0.8, toon: e.sprong ? 1.1 : 1.5 });
-      if (e.sprong) { s.filter = "brightness(.15)"; s.opacity = 0.25; }
+      const { f, D, B } = K, x0 = f.x, naar = B.plek(K.wie, e.naar); S.speel("zoef", { vol: 0.8, toon: e.sprong ? 1.1 : 1.5 });
+      if (e.sprong) { f.helder = 0.15; f.zicht = 0.25; }
       await tween(190, (t) => { f.x = x0 + (naar - x0) * ease(t); f.dy = Math.sin(t * Math.PI) * (e.sprong ? 0.35 : 0.1); f.pose = { ...POSES.duik, lean: e.sprong ? -14 : 30 }; D.strooi(3, () => ({ x: f.x + tussen(-12, 12), y: GROND - tussen(10, 150) - f.dy * 87, leef: tussen(0.25, 0.55), kleur: ROOK, maat: tussen(5, 11) })); });
-      f.x = naar; f.dy = 0; s.filter = ""; s.opacity = "";
+      f.x = naar; f.dy = 0; f.helder = f.zicht = 1;
     },
     raak(K, e) { const p = plekVan(K, e); K.D.laag(300, (P, t) => { P.zicht(1 - t * t); const r = 54 * Math.min(1, t * 5); for (const k of [1, -1]) { P.lijn(p.x - r, p.y - r * k, p.x + r, p.y + r * k, "#b89aff", 7 * (1 - t) + 1); P.lijn(p.x - r, p.y - r * k, p.x + r, p.y + r * k, "#fff", 3); } }); if (e.raak) spat(K, p.x, p.y, ["#fff", "#b89aff", ...ROOK], 20, 180); },
-    einde(K) { const s = K.f.canvas.style; s.filter = ""; s.opacity = ""; },
+    einde(K) { K.f.helder = K.f.zicht = 1; },
   },
   // twee schoten recht omhoog; even niets; dan komt alles naar beneden
   pijlenregen: {

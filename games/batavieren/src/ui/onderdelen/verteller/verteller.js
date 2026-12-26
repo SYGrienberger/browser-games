@@ -16,13 +16,14 @@ export function verteller(stage, wrap) {
   addEventListener("keydown", toets);
   const V = {
     vlug: false,
+    bij: null,                                             // (regel) → [[plek, wat dan]]: er gebeurt iets bij een stukje van de zin (kern/ruimte/script.js)
     async zeg(r) {
       if (V.vlug || !box.isConnected) return;
       box.classList.add("aan"); box.classList.toggle("stem2", r.startsWith('"')); pijl.style.visibility = "hidden";
       let af = false; verder = () => (af = true);
-      const stem = S.zeg(r);
-      for (let i = 1; i <= r.length && !af && !V.vlug; i++) { tekst.textContent = r.slice(0, i); await wait(r[i - 1] === "…" || r[i - 1] === "." ? 160 : 34); }
-      tekst.textContent = r; pijl.style.visibility = "";
+      const stem = S.zeg(r), wat = (V.bij?.(r) ?? []).sort((a, b) => a[0] - b[0]), tot = (i) => { while (wat.length && wat[0][0] <= i && !V.vlug) wat.shift()[1](); };
+      for (let i = 1; i <= r.length && !af && !V.vlug; i++) { tekst.textContent = r.slice(0, i); tot(i); await wait(r[i - 1] === "…" || r[i - 1] === "." ? 160 : 34); }
+      tot(r.length); tekst.textContent = r; pijl.style.visibility = "";
       if (!V.vlug) {
         await new Promise((res) => {
           let t; const door = () => { clearTimeout(t); res(); };

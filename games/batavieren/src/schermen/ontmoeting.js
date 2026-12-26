@@ -6,13 +6,14 @@ import { registreer, hier, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { handel, Nee } from "../kern/handel.js";
 import { isStaand } from "../kern/app.js";
-import { podium, figuur, startLoop, lookSpeler, lookTegen, loop_ } from "../kern/podium.js";
+import { podium, figuur, lookSpeler, lookTegen, loop_ } from "../kern/podium.js";
 import { GEBIED } from "../data/gebieden.js";
 import { modusVan } from "../data/modi/index.js";
 import { terreinBij, TERREINEN } from "../data/terrein.js";
 import { buffTekst } from "../data/calvus.js";
 import { voorRondePloeg } from "../data/ronde.js";
 import { beloningVan } from "../data/beloningen.js";
+import { maakToneelruimte } from "./gevecht/toneelruimte.js";
 import { gaVerder, alVerteld, verteld, HINDER } from "../kern/tocht.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { vluchtKans, levenNu, heeftBed } from "../spel/reizen.js";
@@ -30,27 +31,29 @@ registreer("ontmoeting", async (gebiedId, n) => {
   const actief = hier(), val = n?.modus === "hinderlaag";
   if (save.tocht.val && !val) return ga("ontmoeting", save.tocht.gebied, HINDER);
   const G = modusVan(GEBIED[gebiedId], n), ploeg = voorRondePloeg(save, gebiedId, n, G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] }), T = ploeg.vijanden[0], naam = n?.modus === "raid" ? G.R.naam : ploeg.vijanden.length > 2 ? `${T.naam} en ${ploeg.vijanden.length - 1} man` : ploeg.vijanden.map((v) => v.naam).join(" en ");
-  const { wrap, stage, scherm, ui } = podium(G.bg(n, save));
+  const { wrap, stage, zicht, scherm, ui } = podium(G.bg(n, save));
   S.sfeer(G.sfeer);
-  // liggend staat rechts het paneel: dan staan ze samen links
-  const [ikX, hijX, stap] = isStaand() ? [160, 440, 74] : (T.grootte ?? 1) > 1 ? [38, 236, 62] : [70, 220, 62];     // een reus neemt meer plek
-  const ik = figuur(stage, lookSpeler(), -60, 62), figs = [ik];
-  const wij = (ploeg.bondgenoten ?? []).map((B, i) => { const f = figuur(stage, lookTegen(B), -140 - i * 60, 62); figs.push(f); return [f, ikX - 44 * (i + 1)]; });
-  const zij = ploeg.vijanden.map((V, i) => { const x = hijX + i * stap, f = figuur(stage, lookTegen(V), val ? 700 + i * 60 : x, -40); figs.push(f); return [f, x]; });
-  startLoop(() => figs);
+  // in 3D (gevecht/toneelruimte.js): jij links, zij rechts; met meer mensen staat een ploeg in een halve kring
+  const groot = (T.grootte ?? 1) > 1, F = { a: figuur(null, lookSpeler(), -60, 62) }, PLEK = { a: groot ? 180 : 225 };
+  (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; F[id] = figuur(null, lookTegen(B), -140 - i * 60, 62); PLEK[id] = PLEK.a - 44 * (i + 1); });
+  const zij = ploeg.vijanden.map((V, i) => { const id = i ? `b${i + 1}` : "b"; PLEK[id] = 415 + i * 50; F[id] = figuur(null, lookTegen(V), val ? 700 + i * 60 : PLEK[id], -62); return id; });
+  const R = maakToneelruimte({ stage, zicht, F, plek: (id) => PLEK[id] }), ik = F.a, ikX = PLEK.a;
   zet(ui.links, val ? null : terugKnop(weg, "Weglopen"), titelbord(val ? "HINDERLAAG" : naam.toUpperCase(), regelLeven()));
   vulMet(app(), wrap);
-  const binnen = Promise.all([loop_(ik, ikX, 1100), ...wij.map(([f, x]) => loop_(f, x, 1300)), ...(val ? zij.map(([f, x]) => loop_(f, x, 900)) : [])]).then(() => { ik.yaw = 40; });
-
-  if (val ? !save.tocht.val?.vast : n?.modus !== "raid" && !alVerteld(gebiedId, n) && T.intro?.length) {
-    scherm.classList.add("verhaalt");
-    const V = verteller(stage, scherm), over = overslaanKnop(() => V.slaOver()); ui.rechts.prepend(over);
-    for (const r of T.intro ?? []) { if (!actief()) return; await V.zeg(r); }
-    V.stop(); V.weg(); over.remove(); scherm.classList.remove("verhaalt");
+  const verhaal = (val ? !save.tocht.val?.vast : n?.modus !== "raid" && !alVerteld(gebiedId, n)) && T.intro?.length ? T.intro : [];
+  R.script.bereid(verhaal);                                // wie uit de struiken komt, zit daar nu nog
+  const binnen = Promise.all(Object.entries(F).map(([id, f]) => R.script.opkomst(id) ?? (f.x === PLEK[id] ? null : loop_(f, PLEK[id], id === "a" ? 1100 : id[0] === "a" ? 1300 : 900))));
+  if (verhaal.length) {
+    scherm.classList.add("verhaalt"); stage.classList.add("verborgen");
+    const V = verteller(stage, scherm), over = overslaanKnop(() => { V.slaOver(); R.script.af(); }); ui.rechts.prepend(over); V.bij = R.script.regel;
+    for (const r of verhaal) { if (!actief()) return; await V.zeg(r); }
+    V.stop(); V.weg(); over.remove(); scherm.classList.remove("verhaalt"); stage.classList.remove("verborgen");
     if (!actief()) return;
     if (!val) verteld(gebiedId, n);
+    R.script.rust();
   }
   await binnen; if (!actief()) return;
+  if (!isStaand()) R.schuif = -165;                        // liggend komt rechts het paneel: dan schuiven ze samen naar links
   if (n?.modus === "raid") roepOp(); else if (n?.modus === "overleven") kiesKracht(scherm, () => { if (actief()) toon(); }); else toon();
 
   // een raidbaas: eerst je vrienden erbij
@@ -91,7 +94,7 @@ registreer("ontmoeting", async (gebiedId, n) => {
     P.weg(); zet(ui.onder); S.speel("zwaai", { vol: 0.6 });
     ik.yaw = -62;
     if (r.gelukt) { await loop_(ik, -80, 700); await wait(200); if (actief()) gaVerder(); return; }
-    await loop_(ik, ikX - 40, 350); ik.yaw = 62; await loop_(zij[0][0], hijX - 40, 300);
+    await loop_(ik, ikX - 40, 350); ik.yaw = 62; await loop_(F[zij[0]], PLEK[zij[0]] - 40, 300);
     if (actief()) toon("Hij is sneller dan je dacht en verspert je de weg. Nu moet je vechten.");
   }
 });
