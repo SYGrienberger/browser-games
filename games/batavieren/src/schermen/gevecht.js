@@ -89,7 +89,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   S.sfeer(B.G.sfeer);
   S.vooraf(["zwaai", "pees", "zoef", "inslag", "vlam", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
   maakHudbalk(B);
-  B.V.bij = B.script.regel; const roep = B.roep; B.roep = (t) => { roep(t); if (t && B.begonnen) B.script.kreet(t); };   // het verhaal gebeurt in 3D (data/draaiboek/)
+  B.V.bij = B.script.regel; const roep = B.roep; B.roep = (t) => { roep(t); if (t && B.begonnen && !B.G.oefenen) B.script.kreet(t); };   // het verhaal gebeurt in 3D (data/draaiboek/); niet bij de oefenpop
   maakEffecten(B);
   vulMet(app(), B.wrap);
   if (vooraf) maakRaid(B);

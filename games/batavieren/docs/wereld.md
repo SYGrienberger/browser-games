@@ -66,7 +66,7 @@ Wie je tegenkwam en wat er gezegd is, terug te lezen en te horen (`schermen/logb
 
 ## Het draaiboek: wat je ziet bij een zin
 
-Wat de verteller zegt, gebeurt ook in 3D: `data/draaiboek/` koppelt een stukje van een zin aan wat er dan te zien is (het formaat staat bovenin `index.js`). Het speelt bij een ontmoeting, een hinderlaag, de aankomst in een kamp, de opening en de scènes na een gevecht, en bij een kreet tijdens het gevecht.
+Wat de verteller zegt, gebeurt ook in 3D: `data/draaiboek/` koppelt een stukje van een zin aan wat er dan te zien is (het formaat staat bovenin `index.js`). Het speelt bij een ontmoeting, een hinderlaag, de aankomst in een kamp, de opening en de scènes na een gevecht, en bij een kreet van het publiek tijdens het gevecht (niet bij de oefenpop: daar leidt het alleen maar af).
 
 - **Dingen** (`kern/ruimte/stukken/`): een functie `(o) → { g, plat?, leef?(t, a) }`, gebouwd met `bouw.js`. `a` loopt van 0 naar 1 als het gebeurt: zo gaat een poort open of een lampje uit.
 - **Opkomen** (`opkomst.js`): iemand komt uit een struik, het riet, de grond of de mist. Hij is dan pas te zien bij die zin.
