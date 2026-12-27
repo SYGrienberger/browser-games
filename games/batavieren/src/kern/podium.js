@@ -4,7 +4,8 @@
 // (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
 // extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer, pakAfstand, zetMunitie } from "../spel/figuur.js";
-import { PX_PER_M } from "../spel/pixel.js";
+import { PX_PER_M, zetLicht } from "../spel/pixel.js";
+import { lichtPlat } from "./ruimte/zon.js";
 import { bouwModel, zetPose, zetVal } from "../spel/modellen.js";
 import { uiterlijkGeldig } from "../spel/uiterlijk.js";
 import { lookUitrusting, heelAan } from "../spel/winkel.js";
@@ -101,9 +102,10 @@ export const lookTegen = (t) => (t.speler && !uiterlijkGeldig(t.ch) ? { ...t.uit
 
 // ------------------------------------------------------------------ figuren
 
+// stage.plaatlicht = plaatNaam(bg): iedereen op dit podium krijgt het licht van de plaat (data/licht.js), zoals in het kamp
 // grond: y van de voeten (standaard GROND); schaal: kleiner tekenen (verder weg, achter een toonbank)
 export function figuur(stage, look, x, yaw, { grond = GROND, schaal = 1, schaduw = true } = {}) {
-  const f = { rig: bouwModel(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, zicht: 1, helder: 1, adem: true, look, grond, schaal };
+  const f = { rig: bouwModel(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, zicht: 1, helder: 1, adem: true, look, grond, schaal, plaat: stage?.plaatlicht };
   f.schaduw = el("div", { className: "shadow" }); f.canvas = el("canvas", { className: "fig" });
   if (schaal !== 1) { f.canvas.style.transformOrigin = `180px ${VOET}px`; f.canvas.style.transform = `scale(${schaal})`; }
   if (!schaduw) f.schaduw.style.display = "none";
@@ -127,7 +129,8 @@ export function poseer(f, now) {
 }
 function tekenFiguur(f, now) {
   poseer(f, now);
-  R.draw(f.rig.root, f.canvas, f.yaw, f.flits);
+  const licht = f.plaat && lichtPlat(f.plaat, f.x, FIG_W, now);
+  if (licht) zetLicht(licht); R.draw(f.rig.root, f.canvas, f.yaw, f.flits); if (licht) zetLicht();
   const k = f.schaal ?? 1, gr = f.grond ?? GROND;
   f.canvas.style.left = `${Math.round(f.x - 180)}px`; f.canvas.style.top = `${gr - VOET}px`;
   f.schaduw.style.left = `${Math.round(f.x - ((f.rig.schaduw ?? 70) / 2 + f.val * 30 * Math.sign(-f.yaw)) * k)}px`; f.schaduw.style.top = `${gr - 7 * k}px`;

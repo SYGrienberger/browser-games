@@ -9,8 +9,9 @@ import { el } from "../../kern/dom.js";
 import { PX_PER_M } from "../../spel/pixel.js";
 import { maakLens, GRAAD, SCHUIN } from "../../kern/ruimte/lens.js";
 import { maakDecor, straalVan } from "../../kern/ruimte/decor.js";
-import { KIM, ZON, plaatNaam } from "../../data/rondom.js";
+import { KIM, plaatNaam } from "../../data/rondom.js";
 import { maakFiguren } from "../../kern/ruimte/figuren.js";
+import { lichtRondom } from "../../kern/ruimte/zon.js";
 
 const KRING = [0, 0.95, -0.95, 1.75, -1.75, 0.45, -0.45];   // de plekken in een ploeg, van het midden naar buiten
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)), kleurVan = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -19,7 +20,7 @@ export function maakRuimte(B) {
   const L = maakLens(), midden = B.BREED / 2, D = maakDecor(straalVan(B)), T = maakFiguren();
   const ids = Object.keys(B.F), ploegen = ["a", "b"].map((t) => ids.filter((id) => B.g.s[id].team === t));
   // het plaatje van het podium blijft de baas over welke plek het is (data/gebied/gemeen.js wisselt het)
-  let zon = null; const plaat = () => { zon = ZON[plaatNaam(B.bg.src)] ?? null; D.zet(B.bg.src); }; B.bg.addEventListener("load", plaat); plaat(); B.bg.hidden = true;
+  let zon = null; const plaat = () => { zon = lichtRondom(B.bg.src); D.zet(B.bg.src); }; B.bg.addEventListener("load", plaat); plaat(); B.bg.hidden = true;
   B.wereld.prepend(D.canvas, T.canvas); B.stage.classList.add("ruimte");
   for (const team of ploegen) team.forEach((id, i) => { const f = B.F[id]; f.vast_z = f.z = team.length > 1 ? KRING[i % KRING.length] : 0; });
   const naast = Object.values(B.g.s).some((x) => x.team === "a" && ploegen[0].length > 1) && ploegen[1].length > 1;

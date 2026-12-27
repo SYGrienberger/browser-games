@@ -15,25 +15,26 @@ export const FLITS = { value: 0 }, DONKER = { value: 1 };   // voor wat er nu ge
 
 // Het licht, gedeeld door alles wat getekend wordt. van: waar het vandaan komt, vanuit de camera gezien; koel en warm: de
 // tint van schaduw en licht; kleur: hoe fel de kleuren zijn; rand: het randlicht (kleur en sterkte) en zij de kant ervan.
-const GEWOON = { van: [-0.2, 0.7, 0.75], koel: [0.86, 0.9, 1.22], warm: [1.04, 1.01, 0.92], kleur: 1, rand: [0, 0, 0, 0], zij: [1, 1] };
-const LICHT = { van: { value: new THREE.Vector3() }, koel: { value: new THREE.Vector3() }, warm: { value: new THREE.Vector3() }, kleurig: { value: 1 }, rand: { value: new THREE.Vector4() }, zij: { value: new THREE.Vector2() } };
+const GEWOON = { van: [-0.2, 0.7, 0.75], koel: [0.86, 0.9, 1.22], warm: [1.04, 1.01, 0.92], kleur: 1, rand: [0, 0, 0, 0], lamprand: 1, zij: [1, 1], lampen: [] };
+const LICHT = { van: { value: new THREE.Vector3() }, koel: { value: new THREE.Vector3() }, warm: { value: new THREE.Vector3() }, kleurig: { value: 1 }, rand: { value: new THREE.Vector4() }, zij: { value: new THREE.Vector2() }, lampx: { value: [0, 1, 2, 3].map(() => new THREE.Vector2()) }, lamprand: { value: 1 }, lampp: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, lampk: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, lampn: { value: 0 } };
 // Wie het licht verandert, zet het na het tekenen terug: zetLicht()
 export function zetLicht(l = {}) {
-  const { van, koel, warm, kleur, rand, zij } = { ...GEWOON, ...l };
+  const { van, koel, warm, kleur, rand, lamprand, zij, lampen } = { ...GEWOON, ...l };
   LICHT.van.value.set(...van).normalize(); LICHT.koel.value.set(...koel); LICHT.warm.value.set(...warm); LICHT.kleurig.value = kleur; LICHT.rand.value.set(...rand); LICHT.zij.value.set(...zij);
+  LICHT.lamprand.value = lamprand; LICHT.lampn.value = lampen.length; lampen.forEach((q, i) => { LICHT.lampp.value[i].set(...q.p); LICHT.lampk.value[i].set(...q.k); LICHT.lampx.value[i].set(...q.x); });
 }
 zetLicht();
-export const RANDLICHT = { rand: LICHT.rand, zij: LICHT.zij };   // voor een nabewerking
+export const RANDLICHT = { rand: LICHT.rand, zij: LICHT.zij, lampx: LICHT.lampx, lampk: LICHT.lampk, lampn: LICHT.lampn, lamprand: LICHT.lamprand };   // voor een nabewerking
 
 // ------------------------------------------------------------------ materialen
 
 const kleurVan = (h) => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
 const getal = (v) => v.toFixed(3);
 
-const VERTEX = "varying vec3 n; varying vec2 u; varying float hoog; void main(){ hoog = (modelMatrix * vec4(position, 1.)).y; n = normalize(normalMatrix * normal); u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
+const VERTEX = "varying vec3 n, plek; varying vec2 u; varying float hoog; void main(){ plek = (modelViewMatrix * vec4(position, 1.)).xyz; hoog = (modelMatrix * vec4(position, 1.)).y; n = normalize(normalMatrix * normal); u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
 // schaduw wordt koeler, licht warmer
 const TINT = `
-  uniform vec3 kleur, van, koel, warm; uniform float heeft, id, onder, flits, helder, kleurig; uniform vec2 herhaal; uniform sampler2D map; varying vec3 n; varying vec2 u; varying float hoog;
+  uniform vec3 kleur, van, koel, warm; uniform float heeft, id, onder, flits, helder, kleurig; uniform vec2 herhaal; uniform sampler2D map; uniform vec3 lampp[4], lampk[4]; uniform int lampn; varying vec3 n, plek; varying vec2 u; varying float hoog;
   void main(){
     if (hoog < onder) discard;
     vec3 N = normalize(n) * (gl_FrontFacing ? 1. : -1.);
@@ -42,7 +43,10 @@ const TINT = `
     float t = v < ${getal(GRENZEN[0])} ? ${getal(TINTEN[0])} : v < ${getal(GRENZEN[1])} ? ${getal(TINTEN[1])} : v < ${getal(GRENZEN[2])} ? ${getal(TINTEN[2])} : ${getal(TINTEN[3])};
     vec3 k = t < 1. ? mix(vec3(1.), koel, 1. - t) : warm;
     c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, kleurig);
-    gl_FragColor = vec4(mix(min(c * t * k, 1.) * helder, vec3(1.), flits), id);
+    vec3 bij = vec3(0.);                                 // de lampjes van de plaat: elk zijn eigen kleur, op de kant die ernaartoe staat
+    for (int i = 0; i < 4; i++) { if (i >= lampn) break; vec3 L = lampp[i] - plek; float a = length(L), d = dot(N, L / a) * .5 + .5; bij += lampk[i] * (d > .74 ? 1. : d > .56 ? .55 : d > .4 ? .2 : .07) / (1. + floor(max(a * a, 8.)) / 9.); }
+    bij /= max(1., max(bij.r, max(bij.g, bij.b)) / .95);      // vlak bij een lamp blijft hij zijn eigen kleur houden
+    gl_FragColor = vec4(mix(min(c * t * k + (c * .8 + .12) * bij, 1.) * helder, vec3(1.), flits), id);
   }`;
 
 const mats = new Map();
@@ -51,7 +55,7 @@ export function mat(color, map, side) {
   if (!mats.has(key)) {
     const m = new THREE.ShaderMaterial({
       side: side ?? THREE.FrontSide, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader: TINT,
-      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER, flits: FLITS, helder: DONKER, van: LICHT.van, koel: LICHT.koel, warm: LICHT.warm, kleurig: LICHT.kleurig },
+      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER, flits: FLITS, helder: DONKER, van: LICHT.van, koel: LICHT.koel, warm: LICHT.warm, kleurig: LICHT.kleurig, lampp: LICHT.lampp, lampk: LICHT.lampk, lampn: LICHT.lampn },
     });
     m.userData = { kleur: color, map: map ?? null, nr: mats.size % 24 };
     mats.set(key, m);
@@ -78,7 +82,12 @@ export const gloed = (kleur) => new THREE.ShaderMaterial({
 // Z: hoe je uit de diepte (d) meters haalt. gat: wat er buiten de figuren komt. zicht < 1: pixels vallen in een vast
 // patroon weg, zodat je erdoorheen kijkt.
 export const nabewerking = (Z = "d * 19.9", gat = "gl_FragColor = vec4(0.)") => `
-  uniform sampler2D beeld, diepte; uniform vec2 maat, zij; uniform float flits, zicht; uniform vec4 rand;
+  uniform sampler2D beeld, diepte; uniform vec2 maat, zij; uniform float flits, zicht; uniform vec4 rand; uniform vec2 lampx[4]; uniform vec3 lampk[4]; uniform int lampn; uniform float lamprand;
+  // het randlicht van de lampjes die aan deze kant (1 rechts, -1 links) in beeld staan; lampx: [waar in beeld (deel van de breedte), hoeveel meter dat hele beeld is]
+  vec4 lamp(float kant){
+    vec3 som = vec3(0.); for (int i = 0; i < 4; i++) { if (i >= lampn) break; float d = (lampx[i].x - gl_FragCoord.x / maat.x) * lampx[i].y; som += lampk[i] * smoothstep(-.15, .5, d * kant) / (1. + d * d / 9.); }
+    float m = max(max(som.r, som.g), max(som.b, .001)); return vec4(som / m, min(1., m * .9) * lamprand);
+  }
   vec4 K(vec2 o){ return texture2D(beeld, (gl_FragCoord.xy + o) / maat); }
   float Z(vec2 o){ float d = texture2D(diepte, (gl_FragCoord.xy + o) / maat).r; return ${Z}; }   // in meters
   void main(){
@@ -88,6 +97,7 @@ export const nabewerking = (Z = "d * 19.9", gat = "gl_FragColor = vec4(0.)") => 
     if (c.a < .01) {                                     // buiten het figuur: omtrek
       for (int i = 0; i < 4; i++) { vec4 n = K(b[i]); if (n.a > .01 && n.a < .994) {
         vec3 om = n.rgb * vec3(.34, .3, .42); if (i == (zij.x > 0. ? 1 : 2)) om = mix(om, rand.rgb * vec3(.6, .4, .3), rand.a * abs(zij.x) * .7);   // naar de zon toe is hij lichter
+        if (lampn > 0 && (i == 1 || i == 2)) { vec4 q = lamp(i == 1 ? 1. : -1.); om = mix(om, q.rgb * vec3(.6, .5, .5), q.a * .7); }
         gl_FragColor = vec4(mix(om, vec3(1.), flits), 1.); return;
       } }
       ${gat}; return;
@@ -111,6 +121,10 @@ export const nabewerking = (Z = "d * 19.9", gat = "gl_FragColor = vec4(0.)") => 
         if (K(o).a < .01 || Z(o) - z > .4) m = max(m, k * abs(zij.x)); if (K(h).a < .01 || Z(h) - z > .4) m = max(m, k * zij.y);
       }
       uit = mix(uit, rand.rgb * (.8 + .2 * uit), rand.a * m);
+    }
+    if (lampn > 0 && !lijn) for (int j = 0; j < 2; j++) {
+      float k = j == 0 ? 1. : -1., w = 0.; for (int i = 2; i > 0; i--) { vec2 o = vec2(k * float(i), 0.); if (K(o).a < .01 || Z(o) - z > .4) w = i == 1 ? 1. : .45; }
+      if (w > 0.) { vec4 q = lamp(k); uit = mix(uit, q.rgb * (.85 + .15 * uit), q.a * w); }
     }
     gl_FragColor = vec4(mix(uit, vec3(1.), flits), 1.);
   }`;

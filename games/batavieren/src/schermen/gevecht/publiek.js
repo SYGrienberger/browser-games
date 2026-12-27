@@ -21,6 +21,7 @@ export function maakPubliek(B) {
       m.x = kring ? -sin(a) * (half + 1.3) : u * min(P.n * 0.72, half * 2 + 1); m.z = kring ? cos(a) * 3.6 : -3 - (i % 2) * 0.55;
       m.R.rotation.y = Math.atan2(-m.x * 0.6, -m.z); M.push(m);
     }
+    G.userData.voeten = M;
   }
   const zet = (s, hard) => { stem = s; sterk = hard; t0 = performance.now(); };
   const geluid = (s, vol) => S.speel(s === "schrik" ? "ooh" : s, { vol: vol * (P.plaat ? 1 : 0.35 + P.n * 0.03) });

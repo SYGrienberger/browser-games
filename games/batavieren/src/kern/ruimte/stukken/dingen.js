@@ -1,6 +1,7 @@
 // Karren, bundels, boten, wapens en andere spullen. Vorm: zie natuur.js. valt: het valt terwijl het gebeurt.
 import { THREE, groep, mesh, doos, staaf, bol, kegel, schijf, licht, los } from "../bouw.js";
 import { piek, zacht } from "./natuur.js";
+import { mat } from "../../../spel/pixel.js";
 
 const { sin, cos, PI, min, max } = Math;
 const HOUT = ["#6a4426", "#8a5a32", "#5a3a22"];
@@ -34,7 +35,7 @@ export const DINGEN = {
     else if (wat === "helm") { bol(R, "#c3cbd4", 0.2, 0, 0, 0, 1); doos(R, "#c8323c", 0.36, 0.14, 0.05, 0, 0.22, 0, 2); }
     else if (wat === "masker") { const m = bol(R, "#e8b830", 0.2, 0, 0, 0, 1); m.scale.z = 0.4; for (const x of [-0.07, 0.07]) bol(R, "#2a1a10", 0.03, x, 0.04, 0.08, 2); }
     else if (wat === "vaandel") { staaf(R, HOUT[1], 0.035, 2.2, 0, 0, 0, 1); doos(R, kleur, 0.7, 0.8, 0.03, 0.36, 0.6, 0, 2); }
-    else { const m = mesh(R, new THREE.PlaneGeometry(0.75, 1, 4, 4), kleur, 0, 0, 0, 1); m.material = m.material.clone(); m.material.side = 2; const u = m.material.uniforms; m.onBeforeRender = (_r, _s, _c, _g, mm) => { u.id.value = 26 / 255; mm.uniformsNeedUpdate = true; }; for (let i = 0; i < 25; i++) m.geometry.attributes.position.setZ(i, sin(i * 1.7) * 0.09); m.geometry.computeVertexNormals(); }
+    else { const m = mesh(R, new THREE.PlaneGeometry(0.75, 1, 4, 4), kleur, 0, 0, 0, 1); m.material = mat(kleur, null, THREE.DoubleSide); for (let i = 0; i < 25; i++) m.geometry.attributes.position.setZ(i, sin(i * 1.7) * 0.09); m.geometry.computeVertexNormals(); }
     return { g, leef(t, a) { g.visible = a > 0; const v = a * a, doek = wat === "mantel"; R.position.set((doek ? a : zacht(a)) * weg, van * (1 - v) + 0.07 + (doek ? piek(a) * 0.5 : 0), 0.35 * a); R.rotation.set(doek ? a * 1.5 : a * 1.45 * (wat === "speer" || wat === "vaandel" ? 0.2 : 1), sin(a * 5) * 0.4, -a * (doek ? 0.6 : 1.5)); } };
   },
   // een hele stapel van iets kleins

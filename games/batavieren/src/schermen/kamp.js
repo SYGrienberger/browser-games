@@ -24,6 +24,7 @@ import { raidbord } from "./kamp/raids.js";
 import { rusten } from "./kamp/rusten.js";
 import { oefenpop, popNu } from "./kamp/oefenpop.js";
 import { inKamp } from "../spel/tocht.js";
+import { plaatNaam } from "../data/rondom.js";
 import { levenNu, heeftBed, prijsBed } from "../spel/reizen.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder, pakBericht, leven } from "../kern/tocht.js";
@@ -41,7 +42,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   if (!inKamp(save)) return gaVerder();
   const G = GEBIED[save.tocht.gebied], K = G.kamp, actief = hier();
   const { wrap, stage, zicht, scherm, ui } = podium(K.bg, { menu: [["Logboek", () => ga("logboek")]] });
-  S.sfeer(K.sfeer);
+  S.sfeer(K.sfeer); stage.plaatlicht = plaatNaam(K.bg);
   const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop], maat = maatInKamp(stage, K, figs);
   startLoop(() => (stage.classList.contains("ruimte") ? [] : figs));   // bij de aankomst staat iedereen even in 3D
   const WK = WINKELS[G.id] ?? {};

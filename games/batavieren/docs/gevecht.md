@@ -158,7 +158,12 @@ De motor rekent met vakken op één lijn; alleen het beeld is 3D. Niets hiervan 
 
 - **Podiumpixels blijven de taal** van alle animaties: x langs de baan, y omlaag. `schermen/gevecht/ruimte.js` maakt er een plek in de ruimte van (`punt`, `effect`, `boven`, `anker`). Een nieuw effect hangt dus gewoon in `B.fx`, `B.vonken` of een `anker`.
 - **Het decor** is een kring van vier platen (`data/rondom.js`): de plaat van het gevecht vooraan, daarnaast en erachter een spiegelbeeld of een plaat met hetzelfde licht. De vloer wordt uit de plaat zelf teruggerekend. Een nieuwe plaat: een regel in `KIM` (waar de grond begint), en als hij alleen ligt een regel in `RONDOM`.
-- **De zon van een plaat** (`ZON` in `data/rondom.js`, `kern/ruimte/zon.js`) geeft de figuren het licht van hun achtergrond: een richting, een tint voor licht en schaduw, randlicht en een echte slagschaduw. De zon blijft op zijn plek als de camera draait. Staat een plaat er niet bij, dan houdt hij het gewone licht en ronde schaduwen. Nu alleen `bosrand` (proef); losse dingen als struiken hebben nog geen slagschaduw.
+- **Het licht van een plaat** (`data/licht.js`, `kern/ruimte/zon.js`): elke plaat heeft een sfeer (de tinten), een zon en hoogstens vier lampen (vuur, fakkels, lantaarns, de maan) op de plek waar ze geschilderd zijn. Dat geeft de figuren kleur, randlicht en een echte slagschaduw; in het donker komt die van de sterkste lampen, en vuur flakkert en gloeit op de grond.
+  - Elke wand rondom heeft zijn eigen licht, gespiegeld als de plaat dat is. Dat van de wand waar je naar kijkt telt; draait de camera, dan schuift het mee.
+  - Een los ding werpt een schaduw met `metSchaduw(g)` (`kern/ruimte/figuren.js`). Het publiek en een raidbaas in zijn grote aanval houden een rondje.
+  - Haalt een toestel de 25 beelden per tel niet, dan vallen de slagschaduwen in twee stappen weg (`kern/ruimte/vaart.js`). Zonder videokaart, zoals bij `npm run ui`, zie je dus vaak rondjes.
+  - Een plat scherm krijgt hetzelfde licht met `stage.plaatlicht` (nu alleen het kamp).
+  - Een nieuwe plaat: een regel in `PLAAT`; `node scripts/check.js licht` zegt wat er mist.
 - **Meer mensen** staan in een halve kring om hun tegenstander (`KRING`, `f.z` in meters). Wie toeslaat, stapt naar het vlak van zijn doelwit. Wie voor de hoofdrolspelers staat, wordt doorzichtig.
 - **De regie** (`regie.js`) kiest per moment een shot (`SHOTS`): laag bij een baas, over de schouder van een schutter, om de winnaar heen. Zelf draaien kan altijd en gaat zes tellen voor; met de knop AUTO/ZELF gaat de regie uit (instelling `regie`; wie zijn apparaat om minder beweging vraagt, begint met ZELF).
 - Bekijken in de browser (alleen bij het ontwikkelen): `__B.regie.zetHoek(90, 13)`.
