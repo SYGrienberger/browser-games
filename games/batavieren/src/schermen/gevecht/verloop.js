@@ -20,10 +20,10 @@ const MAX_BEURTEN = 60;
 export function volgVerloop(B) {
   const beurten = [], kant = (x) => (x.id === B.IK ? "mij" : x.team === B.ik.team ? "wij" : "zij");
   const V = maakVeld(B.scherm, () => ({ beurten: beurten.filter((b) => b.regels.length), veld: veld(), strijders: Object.values(B.g.s).map((x) => ({ naam: x.naam, kant: kant(x), hp: x.hp, maxHp: x.maxHp, sta: x.sta, maxSta: x.maxSta, neer: !overeind(x), toestanden: toestanden(x) })) }));
-  // het terrein, en hoe het volk erover denkt
+  // het terrein, en naar welke kant het publiek (of het overwicht) gaat
   function veld() {
     const T = TERREINEN[B.g.terrein?.id], n = Math.round(gunst(B.g, B.ik) * 100);
-    return [T && [T.naam, `${T.kort} ${T.tip}`], [B.G.publiek ?? "Publiek", `${n > 0 ? `${n}% op jouw hand` : n < 0 ? `${-n}% op de hand van de ander` : "Kiest nog geen kant"}. Een volle meter geeft een kritieke treffer.`]].filter(Boolean);
+    return [T && [T.naam, `${T.kort} ${T.tip}`], [B.publiek?.wie ?? "Overwicht", `${n > 0 ? `${n}% jouw kant op` : n < 0 ? `${-n}% naar de ander` : "Nog gelijk"}. Een volle meter geeft een kritieke treffer.`]].filter(Boolean);
   }
   B.toonVeld = V.wissel;
   B.nieuweBeurt = (x) => { beurten.push({ naam: x.naam, kant: kant(x), schade: 0, regels: [] }); if (beurten.length > MAX_BEURTEN) beurten.shift(); };
@@ -54,7 +54,7 @@ export function volgVerloop(B) {
       case "dek": return `${A} dekt ${C}`;
       case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;
       case "help": return `<b>${A} helpt ${C} overeind</b>`;
-      case "uitdagen": return `${A} zweept het publiek op`;
+      case "uitdagen": return B.publiek ? `${A} zweept het publiek op` : `${A} daagt uit`;
       case "herstel": return e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
       case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
       case "verdoofd": return e.vast ? `${A} zit vast` : `${A} is verdoofd`;

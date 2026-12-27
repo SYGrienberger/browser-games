@@ -16,7 +16,4 @@ export const OVERRIJN = {
   "Boven in de toren brandt licht": [{ licht: 0.6 }, { ding: "lampjes", o: { n: 5, breed: 3 }, x: 40, z: -2.4, staat: true, stil: true }],
   "ligt nog een plankje met runen": [{ ding: "runen", x: 10, z: -1.2, ms: 3000 }],
   "Aan de oever staan vrouwen met witte schilden": [{ ding: "menigte", id: "schildmaagden", o: { soort: "stam", n: 8, breed: 6, wit: true }, z: -2.6, stil: true }],
-  "Een uil vliegt op": [{ ding: "vogel", o: { soort: "uil" }, ms: 3500 }], "In het bos trommelt iemand": [{ schok: true }, { ding: "boom", x: 150, ms: 2000, geluid: "ko" }],
-  "Je mannen slaan op hun schilden": [{ ding: "menigte", id: "mannen", o: { n: 5, breed: 3.4, doet: "slaat" }, x: -110, z: -3, ms: 2500, geluid: "blok" }],
-  "Runen op een boom lichten even op": [{ ding: "runen", x: 120, ms: 2200 }], "Een wolf huilt": [{ ding: "ogen", o: { n: 2 }, x: 100, z: -4, ms: 2500 }],
 };

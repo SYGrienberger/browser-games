@@ -18,7 +18,7 @@ import { naarPose, loop_, lookTegen, lookSpeler, wisselLook } from "../../kern/p
 // wie je tegenkomt en wat het oplevert staat in woud.regels.js (ook voor de server); hier het beeld
 export default {
   ...regels,
-  thema: "hout", sfeer: "bos", publiek: "???", echtPubliek: false, baasTitel: "DE BAAS VAN HET WOUD",
+  thema: "hout", sfeer: "bos", baasTitel: "DE BAAS VAN HET WOUD",
   // het dorpje aan de rivier, een halve dag lopen van Noviomagus
   kamp: {
     bg: "/bg/dorpje.webp", sfeer: "bos", x: 345, pop: [150, 302],
@@ -29,8 +29,6 @@ export default {
   },
   // bij elk gevecht de plek waar het verhaal is: bosrand, stropersplek, kamp van de deserteur, rovershol
   bg: (n) => `/bg/${["bosrand", "stroper", "deserteur", "rovershol"][n] ?? "bos1"}.webp`,
-  // het woud zegt de struiken wat als het "publiek" reageert
-  publiekTekst: () => BOS.struiken[Math.floor(Math.random() * BOS.struiken.length)],
 
   async intro(ctx) {
     if (ctx.n === 0) return prolooggevecht(ctx);

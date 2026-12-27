@@ -40,7 +40,4 @@ export const STAD = {
   "Rufus zakt op één knie": [{ ding: "menigte", id: "plein", o: { n: 17, hoe: "kring" }, stil: true }],
   "Achter hem glimt de adelaar": [{ ding: "standaard", id: "eed", x: 170, z: -1.5, ms: 2600 }, { ding: "menigte", id: "plein", o: { n: 17, hoe: "kring" }, stil: true }],
   "Ik leef en ik sterf voor Rome": [{ geluid: "juich", vol: 0.3 }, { ding: "menigte", id: "eedrij", o: { n: 9, doet: "slaat" }, z: -3, ms: 3000 }],
-  "Een soldaat slaat op zijn schild": [{ ding: "menigte", id: "slaat", o: { n: 3, breed: 1.6, doet: "slaat" }, x: 120, ms: 2200, geluid: "blok" }],
-  "Ergens telt iemand hardop zwaarden": [{ ding: "wapenrek", x: -140, ms: 1500 }],
-  "Iemand zet zijn soldij op jou": [{ ding: "stapel", o: { wat: "munten", n: 9 }, ms: 900, geluid: "munten" }],
 };

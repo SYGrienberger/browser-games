@@ -4,7 +4,7 @@ import regels from "./venen.regels.js";
 import { VENEN } from "../verhaal/venen.js";
 
 export default maakGebied(regels, {
-  V: VENEN, publiek: "HET VEEN", baasTitel: "DE VEENREUS", slot: "Leg eerst de eed af in Castellum.",
+  V: VENEN, baasTitel: "DE VEENREUS", slot: "Leg eerst de eed af in Castellum.",
   bg: ["boerderij", "dwaallicht", "dwaallicht", "heks", "poel"].map((b) => `/bg/venen-${b}.webp`), sfeer: "bos",
   einde: () => ({ titel: "HET VEEN IS STIL", sub: "Hoofdstuk V: Het brandende dorp" }),
   kamp: {

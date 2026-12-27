@@ -4,7 +4,7 @@ import regels from "./colonia.regels.js";
 import { COLONIA } from "../verhaal/colonia.js";
 
 export default maakGebied(regels, {
-  V: COLONIA, publiek: "COLONIA", baasTitel: "DE ONVERSLAGENE", slot: "Versla eerst Nidhögg over de Rijn.",
+  V: COLONIA, baasTitel: "DE ONVERSLAGENE", slot: "Versla eerst Nidhögg over de Rijn.",
   bg: ["villa", "haven", "paleis", "arena"].map((b) => `/bg/colonia-${b}.webp`), vrijBg: "/bg/colonia-arena.webp", sfeer: "arena",
   einde: () => ({ titel: "HELD VAN COLONIA", sub: "Hoofdstuk X: Vetera" }),
   kamp: {

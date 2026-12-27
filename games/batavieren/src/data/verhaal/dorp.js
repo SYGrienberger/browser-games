@@ -111,5 +111,4 @@ export const DORP = {
       "varro: De tribuun wil je zo ver mogelijk weg hebben. Verder dan de kust gaat niet, daar houdt de kaart op.", "varro: Het is een strafpost. Er hoort toevallig een promotie bij. Vraag mij niet hoe.",
     ] },
   ],
-  kreten: ["Een dak zakt krakend in.", "Een hond blaft tegen de rook.", "Een soldaat kijkt de andere kant op.", "As valt als sneeuw op je schouders.", "Ergens roept iemand een naam. Niet de jouwe."],
 };

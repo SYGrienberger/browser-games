@@ -73,5 +73,4 @@ export const COLONIA = {
     "cerialis: Brinno verzamelt een leger bij Vetera. Zes stammen. Ik stuur mijn beste legaat, en jou.",
     { als: { calvus: "geheim" }, dan: ["cerialis: Die legaat is Calvus. Ja, ik weet het van dat zilver. Zijn vader weet weer iets van mij. Zo werkt Rome."], anders: ["cerialis: Die legaat is Calvus. Promotie. Zijn vader kent mensen. Zo werkt Rome."] },
   ],
-  kreten: ["Het publiek gooit bloemen.", "Iemand in de loge snuift.", "Een senator vraagt wie er wint.", "Er wordt gewed. Veel.", "Een paard hinnikt alsof het meedoet."],
 };

@@ -1,42 +1,54 @@
-// De grote aanvallen van een raidbaas: het hele beeld wordt even één 3D-toneel (kern/baastoneel.js), met de baas en
-// wie hij pakt. De schade komt daarna, als het gewone beeld weer terug is. En gif, brand en losgehakt worden.
-import { el, wait, tween, tempo } from "../../../kern/dom.js";
+// De grote aanvallen van een raidbaas, in de arena zelf (kern/baastoneel.js): de baas neemt afstand, pakt zijn doelwit en
+// gaat weer terug, met iedereen eromheen. De schade komt daarna. En gif, brand en losgehakt worden.
+import { wait, tween, tempo, ease } from "../../../kern/dom.js";
 import { tril } from "../../../kern/instellingen.js";
 import { naarPose, GROND } from "../../../kern/podium.js";
 import { bijVertrek } from "../../../kern/schermen.js";
 import { Baastoneel } from "../../../kern/baastoneel.js";
+import { BRAND } from "../../../kern/ruimte/lens.js";
+import { PX_PER_M } from "../../../spel/pixel.js";
 import { VAARDIGHEDEN } from "../../../spel/vaardigheden.js";
-import { zweef } from "../../../ui/onderdelen.js";
 import { auw } from "../effecten.js";
 import { deuk } from "./toestand.js";
 import * as S from "../../../kern/geluid.js";
 
 const GELUID = { moerwortel: 0.6, wadworm: 0.8, nidhogg: 0.7, magusanus: 0.9 };
-const DONKER = "brightness(.86)";
 
 export async function baasaanval(B, e) {
-  const baas = VAARDIGHEDEN[e.id].baas, doel = e.doel ?? B.IK;
-  if (!B.toneel) { B.toneel = new Baastoneel(baas, B.lookNu(doel), B.bg); bijVertrek(() => B.toneel?.weg()); }
-  const T = B.toneel; T.kleed(B.lookNu(doel));
-  const doek = el("canvas", { className: "baasbeeld" });
-  T.stap(0); T.teken(doek); doek.style.filter = DONKER; B.stage.append(doek);
-  await tween(160, (t) => { doek.style.opacity = t; });
+  const baas = VAARDIGHEDEN[e.id].baas, doel = e.doel ?? B.IK, R = B.ruimte, b = B.F[e.wie], h = B.F[doel], meter = (f) => ({ x: R.meter(f.x).x, z: f.z ?? 0 });
+  if (!B.toneel) { B.toneel = new Baastoneel(baas, B.lookNu(doel)); bijVertrek(() => B.toneel?.weg()); }
+  const T = B.toneel, x0 = b.x, z0 = b.z, hx = h.x, H = meter(h), van = meter(b), ver = Math.hypot(van.x - H.x, van.z - H.z) || 1, k = T.lengte / ver;
+  T.kleed(B.lookNu(doel)); h.naar_z = h.z;
+  // de baas zoekt de goede afstand voor zijn uithaal
   S.speel("grom", { vol: 1, toon: GELUID[baas] });
-  const naam = B.stage.clientWidth / 2, gezien = new Set(); let vorige = performance.now(), klapte = false;
-  T.begin(e.id);
+  const gaan = (x, z, ms) => { const x1 = b.x, z1 = b.z; return tween(ms, (t) => { b.x = x1 + (x - x1) * ease(t); b.z = b.naar_z = z1 + (z - z1) * ease(t); }); };
+  await gaan(hx + (van.x - H.x) * k * PX_PER_M, H.z + (van.z - H.z) * k, 380);
+  if (!B.actief()) return;
+  T.zetNeer(H, meter(b)); T.begin(e.id, { held: { yaw: h.toon, pose: h.pose }, baas: { yaw: b.toon } }); R.los.add(T.wereld);
+  // hun eigen figuren tekent het toneel zolang; hun schaduw, hun balk en de camera volgen wel
+  const gezien = new Set(), plek = (f, wie) => { f.elders = () => (wie === "held" && T.hs.zicht < 0.5 ? null : T.waar(wie)); };
+  plek(h, "held"); plek(b, "baas"); let vorige = performance.now(), klapte = false;
   await new Promise((klaar) => {
     const stap = (nu) => {
       if (!B.actief()) return klaar();
       // hoogstens een twintigste seconde per beeld: op een trage telefoon liever trager dan met sprongen
-      const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo(); vorige = nu; T.stap(dt); T.teken(doek);
-      for (const r of T.roep) if (!gezien.has(r)) { gezien.add(r); const z = zweef(B.stage, naam, r.wie === "baas" ? 90 : 190, r.tekst, r.wie === "baas" ? "geel" : "rood", 1100); if (z) z.style.zIndex = 9; }
-      if (T.schok > 0.5 && !klapte) { klapte = true; S.speel("vuist", { vol: 1, toon: 0.6 }); if (B.benIk(doel)) tril(140); } else if (T.schok < 0.2) klapte = false;
+      const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo(); vorige = nu; T.stap(dt, (BRAND / R.L.ver / PX_PER_M) * R.fijn());
+      h.x = T.bezig ? hx + (T.waar("held").x - H.x) * PX_PER_M : hx;
+      if (T.donker > 0) R.sluier("#08081a", T.donker); if (T.licht > 0) R.sluier("#ecf4ff", Math.min(0.75, T.licht));
+      for (const r of T.roep) if (!gezien.has(r)) { gezien.add(r); const f = r.wie === "baas" ? b : h; B.fx(f.x, GROND - (r.wie === "baas" ? 250 : 200), r.tekst, r.wie === "baas" ? "geel" : "rood"); }
+      if (T.schok > 0.5 && !klapte) { klapte = true; B.schud(); S.speel("vuist", { vol: 1, toon: 0.6 }); if (B.benIk(doel)) tril(140); if (T.schok > 1) schrik(B, [e.wie, doel]); } else if (T.schok < 0.2) klapte = false;
       if (T.bezig) requestAnimationFrame(stap); else klaar();
     };
     requestAnimationFrame(stap);
   });
-  await tween(180, (t) => { doek.style.opacity = 1 - t; });
-  doek.remove();
+  T.wereld.removeFromParent(); delete h.elders; delete b.elders; h.x = hx;
+  if (B.actief()) await gaan(x0, z0, 300);
+}
+
+// Iedereen die eromheen staat, duikt even in elkaar bij een dreun.
+function schrik(B, behalve) {
+  B.tribune.dreun();
+  for (const [id, f] of Object.entries(B.F)) if (!behalve.includes(id) && B.g.s[id].hp > 0) naarPose(f, "verdedig", 130).then(() => wait(420)).then(() => B.actief() && B.g.s[id].hp > 0 && naarPose(f, B.rustPose(id), 260));
 }
 
 // De klap die bij zo'n aanval hoort: die zag je al, dus alleen nog het getal en hoe hij eraan toe is.

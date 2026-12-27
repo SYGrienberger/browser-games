@@ -9,13 +9,14 @@ export class Deeltjes {
   constructor(n = 1600) {
     this.n = n; this.lijst = []; const g = (this.g = new THREE.BufferGeometry());
     for (const [k, m] of [["position", 3], ["kl", 3], ["oud", 1], ["maat", 1]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * m), m));
-    this.mesh = new THREE.Points(g, new THREE.ShaderMaterial({ blending: THREE.NoBlending,
-      vertexShader: "attribute float oud, maat; attribute vec3 kl; varying float o; varying vec3 k; void main(){ o = oud; k = kl; gl_PointSize = max(1., maat); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    this.mesh = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { korrel: { value: 1 } }, blending: THREE.NoBlending,
+      vertexShader: "uniform float korrel; attribute float oud, maat; attribute vec3 kl; varying float o; varying vec3 k; void main(){ o = oud; k = kl; gl_PointSize = max(1., maat * korrel); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
       fragmentShader: "varying float o; varying vec3 k; void main(){ vec2 p = mod(floor(gl_FragCoord.xy), 2.); float d = p.x + p.y * 2.; d = d < .5 ? .2 : d < 1.5 ? .7 : d < 2.5 ? .95 : .45; if (o > d) discard; gl_FragColor = vec4(k, 254. / 255.); }" })); this.mesh.frustumCulled = false;
   }
   bij(p, v, leven, maat, kleuren, zwaar = 0, mist = false) { if (this.lijst.length < this.n) this.lijst.push({ p: new V(p.x, p.y, p.z), v, t: 0, leven, maat, kleuren, zwaar, mist }); }
   stap(dt) { this.lijst = this.lijst.filter((d) => (d.t += dt) < d.leven); for (const d of this.lijst) { d.v.y -= d.zwaar * dt; d.p.addScaledVector(d.v, dt); if (d.p.y < 0.02 && d.v.y < 0) { d.p.y = 0.02; d.v.multiplyScalar(0); } } }
-  zet() {
+  zet(korrel = 1) {
+    this.mesh.material.uniforms.korrel.value = korrel;
     const a = this.g.attributes; this.lijst.forEach((d, i) => { const t = d.t / d.leven, k = rgb(d.kleuren[Math.min(d.kleuren.length - 1, Math.floor(t * d.kleuren.length))]); a.position.setXYZ(i, d.p.x, d.p.y, d.p.z); a.kl.setXYZ(i, ...k); a.oud.setX(i, d.mist ? 0.15 + t * 0.75 : 0); a.maat.setX(i, Math.ceil(d.maat * (d.mist ? 0.6 + t : 1 - t * 0.7))); });
     this.g.setDrawRange(0, this.lijst.length); for (const k in a) a[k].needsUpdate = true;
   }

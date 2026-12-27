@@ -23,11 +23,6 @@ export const NOORD = {
   "modder, wortels en een heleboel schoenen": [{ schok: 2, geluid: "ko" }, { ding: "stapel", o: { wat: "schoenen", n: 14 }, bij: "b", z: 0.3, ms: 1500 }],
   "Het rookt, en het is groen. Gif": [{ ding: "rook", o: { kleur: "#5f9a3a", licht: "#9ad05a", hoog: 1.8, breed: 0.3 }, bij: "a", x: 50, z: 0.4 }],
   "zit er iemand bij het vuur": [{ ding: "kampvuur", x: 20, z: -0.8, staat: true, stil: true }],
-  "Een kikker springt opzij": [{ ding: "kikker", x: 60, z: 1.1, ms: 1500 }],
-  "Ergens in de mist gaat een lichtje uit": [{ ding: "dwaallicht", o: { uit: true }, x: -120, ms: 2500 }],
-  "Een veenboer kijkt van achter zijn koe": [{ ding: "koe", x: 130, z: -2.9, ms: 2500 }, { ding: "menigte", o: { soort: "dorp", n: 1 }, x: 150, z: -3.6, ms: 2500 }],
-  "Iets groots zegt: blub": [{ ding: "poel", ms: 2500, geluid: "zoef" }],
-  "een beurs in het water vallen": [{ ding: "poel", x: -120, ms: 2000 }, { weer: "spetters", duur: 700 }],
 
   // de kust
   "Er is alleen nog wind, water en een vlag": [{ ding: "standaard", o: { wat: "vaandel" }, x: 70, z: -2.2, staat: true, stil: true }, { ding: "golf", z: -0.6, ms: 4000 }, { ding: "vogel", o: { soort: "meeuw", n: 3 }, z: -2, ms: 6000 }],
@@ -43,9 +38,4 @@ export const NOORD = {
   "Twee zeerovers laden er bundels speren in": [{ ding: "boot", o: { weg: true, n: 5 }, id: "sloep", x: 120, z: -2, stil: true }, { ding: "menigte", o: { soort: "stam", n: 2, breed: 1.6 }, x: 40, z: -2.4, stil: true }],
   "duwt de boot het water in": [{ ding: "boot", id: "sloep", o: { weg: true, n: 5 }, x: 120, z: -2, ms: 4500 }],
   "De worm zakt terug in het zand": [{ ding: "bobbel", o: { kleur: "#d8c088", rand: "#b89a60", maat: 1.4 }, bij: "b", z: 0, ms: 3500 }, { schok: 2, geluid: "ko" }],
-  "Een meeuw steelt iemands brood": [{ ding: "vogel", o: { soort: "meeuw" }, ms: 3000 }],
-  "Een golf spoelt een laars aan": [{ ding: "golf", z: -0.4, ms: 3000 }, { ding: "stapel", o: { wat: "schoenen", n: 1 }, x: 60, z: 0.9, ms: 1500 }],
-  "Ergens klapt een zeehond": [{ ding: "zeehond", o: { klapt: true }, x: 130, ms: 2500 }],
-  "De wind neemt een vloek mee": [{ ding: "vogel", o: { soort: "meeuw", n: 2 }, ms: 3000 }],
-  "Een visser legt zijn net neer": [{ ding: "menigte", o: { soort: "dorp", n: 1 }, x: -130, ms: 2500 }],
 };

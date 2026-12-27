@@ -1,16 +1,10 @@
 // Het woud (data/verhaal.js). Vorm: index.js.
-const RITSEL = { ding: "struik", geluid: "ritsel", ms: 1600 };
 export const WOUD = {
   "Je krabbelt overeind": [{ weer: "blad", duur: 3500 }],
   "stapt een kale man tevoorschijn": [{ op: "struik" }],
   "In de struiken liggen zijn eigen lompen": [{ ding: "struik", id: "lompenstruik", x: 170, z: -1.5, staat: true, geluid: "ritsel" }, { ding: "stapel", o: { wat: "lompen", n: 5 }, x: 150, z: -0.7 }],
   "fluisteren ze één naam": [{ licht: 0.6, tint: [0.8, 0.9, 1.15] }, { ding: "ogen", x: 60, z: -4, geluid: "ritsel" }],
   "Alles wordt zwart": [{ licht: 0.04, ms: 1000 }],
-  // terwijl je vecht ritselt er iemand (de ronselaar)
-  "Ergens in de struiken ritselt": [RITSEL],
-  "Hoorde je daar iemand fluiten": [{ ...RITSEL, x: -190 }],
-  "Er kijkt iemand mee": [{ ...RITSEL, id: "kijkstruik", o: { ogen: true }, x: 140, ms: 3000 }],
-  "Een tak kraakt": [{ ...RITSEL, x: 200 }, { schok: true }],
 
   "Er zit een haas in": [{ ding: "strik", bij: "b", x: -78, z: -0.8, staat: true, stil: true }, { ding: "haas", bij: "b", x: -78, z: -0.55, staat: true, ms: 1200 }, { ding: "boom", x: 210, z: -3.4, staat: true, stil: true }],
   "Het is maar een haas": [{ ding: "haas", o: { weg: true, kant: 1 }, id: "vlucht", x: 60, z: -0.8, ms: 1700, geluid: "ritsel" }],

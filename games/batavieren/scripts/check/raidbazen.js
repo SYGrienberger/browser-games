@@ -2,7 +2,7 @@ import "./hulp/scherm.js";
 import { faal } from "./hulp.js";
 
 // de raidbazen (docs/raidbazen.md): elke aanval speelt helemaal af zonder scherm, raakt de speler en laat alles
-// weer staan zoals het was; en elk soort wapen kan de baas raken
+// weer staan zoals het was; en het toneel staat goed in de arena, van welke kant de baas ook komt
 {
   const { Baastoneel } = await import("../../src/kern/baastoneel.js"), { BAASAANVALLEN } = await import("../../src/spel/baasaanvallen.js"), { BAZEN } = await import("../../src/spel/raidbazen.js");
   const look = (wapen) => ({ ch: { huid: 2, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "knot", kleur: "#c0581e" }, baard: { id: "kort" }, wapen: { id: wapen }, schild: { id: "geen" } });
@@ -21,10 +21,9 @@ import { faal } from "./hulp.js";
       if (T.bezig) faal(`${wat} houdt niet op`); if (!geraakt) faal(`${wat} raakt de speler nooit`); if (!goed) faal(`${wat} geeft een kapotte houding`);
       if (T.hs.zicht !== 1 || T.golf.visible || T.wortels.some((w) => w.visible)) { T.stap(DT); if (T.hs.zicht !== 1 || T.golf.visible || T.wortels.some((w) => w.visible)) faal(`${wat} laat iets achter`); }
     }
-    for (const wapen of ["hasta", "spatha", "bijl", "knots", "geen"]) {
-      T.kleed(look(wapen)); T.val({ soort: "zwaar" }); let geraakt = false, n = 0;
-      while (T.bezig && n++ < 400) { T.stap(DT); geraakt ||= T.bflits > 0; }
-      if (T.bezig || !geraakt) faal(`${baas}: een speler met ${wapen} raakt hem niet of komt niet terug`);
+    for (const [held, van] of [[{ x: -1, z: 0.9 }, { x: 1, z: -0.95 }], [{ x: 2, z: 0 }, { x: -1, z: 1.7 }]]) {
+      T.nieuw(); T.stap(0); T.zetNeer(held, van); const h = T.waar("held"), b = T.waar("baas"), ver = Math.hypot(van.x - held.x, van.z - held.z), k = T.lengte / ver, gelijk = (p, q) => Math.abs(p - q) < 0.01;
+      if (!gelijk(h.x, held.x) || !gelijk(h.z, held.z) || !gelijk(b.x, held.x + (van.x - held.x) * k) || !gelijk(b.z, held.z + (van.z - held.z) * k)) faal(`${baas}: het toneel staat niet waar de baas en zijn doelwit staan`);
     }
     T.weg();
   }

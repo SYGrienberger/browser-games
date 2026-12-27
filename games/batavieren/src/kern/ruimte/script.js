@@ -3,7 +3,7 @@
 //
 //   B.script.bereid(zinnen)   zet klaar wat er al hoort te staan, en verstopt wie nog moet opkomen
 //   B.script.regel(zin)       [[plek in de zin, wat dan]], voor de verteller (V.bij)
-//   B.script.kreet(zin)       meteen, tijdens het gevecht (B.roep): losse dingen verdwijnen vanzelf weer
+//   B.script.kreet(zin)       meteen, tijdens het gevecht (B.roep: een baas die verandert): losse dingen verdwijnen vanzelf weer
 //   B.script.opkomst(id)      klaar als iemand op zijn plek staat (null: hij komt gewoon van de rand)
 //   B.script.af() / rust() / leeg()    alles in de eindstand / het gevecht begint / een andere plek
 import { DRAAIBOEK } from "../../data/draaiboek/index.js";
@@ -74,9 +74,9 @@ export function maakScript(B) {
 
   const bereid = (zinnen) => { for (const z of zinnen) for (const [, wat] of zinnenBij(z)) for (const e of wat) { if (e.staat) zet(e, { klaar: true }); if (e.op) verstop(e); } };
   function af() { for (const P of wachtOp.values()) staat(P); wachtOp.clear(); }
-  function leeg() { af(); B.terrein?.weg(); for (const id of [...dingen.keys()]) weg(id); for (const b of buien.splice(0)) b(); Object.assign(doel, structuredClone(LICHT)); kantel = 0; }
-  // het gevecht begint: het licht weer gewoon; wat ver achter staat mag blijven, de rest staat in de weg
-  function rust() { af(); for (const b of buien.splice(0)) b(); Object.assign(doel, structuredClone(LICHT)); kantel = 0; for (const [id, D] of dingen) if (D.W.position.z > -1.2 && !D.stuk.plat) D.klaarmee = true; }
+  function leeg() { af(); B.terrein?.weg(); B.tribune?.weg(); for (const id of [...dingen.keys()]) weg(id); for (const b of buien.splice(0)) b(); Object.assign(doel, structuredClone(LICHT)); kantel = 0; }
+  // het gevecht begint: het licht weer gewoon, en alles uit het verhaal gaat weg (wie er kijkt: schermen/gevecht/publiek.js)
+  function rust() { af(); for (const b of buien.splice(0)) b(); Object.assign(doel, structuredClone(LICHT)); kantel = 0; for (const D of dingen.values()) D.klaarmee = true; }
 
   function frame(t) {
     const dt = Math.min(0.1, (t - tijd) / 1000), L = R.L; tijd = t; const k = 1 - Math.exp(-dt * 3.2);

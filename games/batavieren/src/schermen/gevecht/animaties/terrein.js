@@ -15,7 +15,7 @@ export async function terrein(B, e) {
   const f = B.F[e.wie];
   if (e.soort === "gunst") {
     B.fx(f.x, GROND - 215, "BROOD!", "geel"); if (e.hp) B.fx(f.x, GROND - 195, `+${e.hp} ♥`, "groen"); if (e.sta) B.fx(f.x, GROND - 175, `+${e.sta} ⚡`, "groen");
-    S.speel(B.echt ? "juich" : "ritsel", { vol: 0.5 }); B.vonken(f.x, GROND - 60, ["#c98a45", "#f3e6cc", "#7ee07a"], 14, 0.8);
+    S.speel(B.luid ? "juich" : "ritsel", { vol: 0.5 }); B.vonken(f.x, GROND - 60, ["#c98a45", "#f3e6cc", "#7ee07a"], 14, 0.8);
     return wait(400);
   }
   B.vonken(f.x, GROND - 20, PIJN[e.soort], 14, 0.8);
