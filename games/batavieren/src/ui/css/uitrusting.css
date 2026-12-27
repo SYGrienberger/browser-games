@@ -13,3 +13,5 @@ html.staand .pop { --cel: max(34px, calc(var(--podium-b) * 0.5625 * 0.29 - 13px)
 html.staand .popkolom { top: 5%; bottom: 4%; grid-template-columns: repeat(2, var(--cel)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0 5px; }
 html.staand .popkolom.links { left: 3%; } html.staand .popkolom.rechts { left: auto; right: 3%; }
 html.staand .popvak small { font-size: 9px; }
+/* een ding dat naar je strijder vliegt (ui/vlieg.js) */
+.vliegt { position: absolute; z-index: 28; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 4px 6px #000a); }

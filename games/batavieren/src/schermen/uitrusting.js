@@ -8,7 +8,7 @@
 // staand (telefoon rechtop) staat hij in het midden met links en rechts een blokje vakken.
 // ga("uitrusting", gebiedId)
 import { vakwaarde } from "../ui/onderdelen.js";
-import { el, app, vulMet } from "../kern/dom.js";
+import { el, app, vulMet, wait } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { handel } from "../kern/handel.js";
@@ -22,6 +22,7 @@ import { GEBIED, kampVan } from "../data/gebieden.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, chip, filterknoppen, bladzijden, bladVan, vak, vakken, detail, detailtekst, hint } from "../ui/onderdelen.js";
 import { itemStats, historie, soortTekst, kernWaarde, verschil, eisChip, eerstTekst } from "../ui/stats.js";
 import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
+import { vlieg } from "../ui/vlieg.js";
 import { icoon } from "../ui/pixel.js";
 import * as S from "../kern/geluid.js";
 
@@ -132,6 +133,7 @@ registreer("uitrusting", (id = null) => {
       historie(it));
   }
   function trekAan(x) {
+    if (!isLeeg(itemVan(x).id)) { vlieg(scherm, P.inhoud.querySelector("canvas.detbeeld"), ik.canvas); wait(330).then(() => naarPose(ik, "borst", 90)).then(() => naarPose(ik, "staan", 350)); }
     handel("draag", { slot: itemVan(x).slot, ref: x.uid }); kies = isLeeg(itemVan(x).id) ? null : x; pas = null;
     S.speel("ritsel", { vol: 0.5 }); herbouw(); teken();
   }

@@ -45,7 +45,7 @@ export default {
     bewaar();
     if (gewonnen && r.eerste) await zegNa(ctx);
     if (!gewonnen) return uitslagDood(ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud"), moveKnop(r, "woud")] });
+    ctx.uitslag({ titel: "OVERWINNING!", r, sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 50, knoppen: [verder(), kistKnop(r, "woud"), moveKnop(r, "woud")] });
   },
 };
 
@@ -126,7 +126,7 @@ async function baasEinde(ctx, r) {
   await V.zeg(BAAS.bod2);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "HOOFDSTUK II", sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}`, feest: 60,
+    titel: "HOOFDSTUK II", r, sub: `De arena van Noviomagus · +${T.beloning} sestertii${erbijTekst(r)}`, feest: 60,
     knoppen: [["Volg de ronselaar naar Noviomagus", () => ga("reis", "noviomagus"), true], kistKnop(r, "woud"), moveKnop(r, "woud")],
   });
 }

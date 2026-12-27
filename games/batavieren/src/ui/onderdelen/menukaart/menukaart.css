@@ -6,3 +6,7 @@
 .pauzeknoppen { display: flex; flex-direction: column; gap: 6px; margin-top: var(--gat); }
 .pauzeknoppen button { white-space: normal; min-height: var(--knop); font: var(--pix) var(--font-pix); }
 .pauzeknoppen button.gevaar { background: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
+/* staand met veel knoppen (het kamp): twee naast elkaar, de eerste over de hele breedte */
+html.staand .pauzeknoppen:has(> .knop:nth-child(6)) { display: grid; grid-template-columns: 1fr 1fr; }
+html.staand .pauzeknoppen:has(> .knop:nth-child(6)) > .knop { min-width: 0; padding: 0 6px; white-space: normal; }
+html.staand .pauzeknoppen:has(> .knop:nth-child(6)) > .knop.hoofd { grid-column: 1 / -1; }

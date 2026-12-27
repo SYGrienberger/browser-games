@@ -98,7 +98,7 @@ export function strijderStats(save, { aan = heelAan(save), straks = null } = {})
     sectie("Verdediging",
       rij("Schild blokt", nu.blok, na.blok, (v) => pct(1 - v), true),
       ...Object.entries(SOORTEN).filter(([k, S]) => !S.bijzonder || b0[k] > 0 || b1[k] > 0).map(([k, S]) => rij(`Gem. tegen ${S.kort.toLowerCase()}`, b0[k], b1[k], (v) => `${v}%`, false, `Gemiddeld zoveel procent minder schade per klap die helemaal ${S.naam.toLowerCase()} is, over je hele lichaam`)),
-      ...Object.entries(ZONES).map(([z, Z]) => rij(`${Z.naam} (${pct(Z.kans)} van de klappen)`, 0, 0, () => Object.keys(SOORTEN).map((k) => `${zones[z][k]}%`).join(" / "), false, `Tegen ${Object.values(SOORTEN).map((S) => S.kort.toLowerCase()).join(" / ")}`))));
+      ...Object.entries(ZONES).map(([z, Z]) => rij(`${Z.naam} (${pct(Z.kans)} kans)`, 0, 0, () => Object.keys(SOORTEN).map((k) => `${zones[z][k]}%`).join(" / "), false, `Tegen ${Object.values(SOORTEN).map((S) => S.kort.toLowerCase()).join(" / ")}`))));
 }
 
 function schietSectie(nu, na, rij, sectie) {

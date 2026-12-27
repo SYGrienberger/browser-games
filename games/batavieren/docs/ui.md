@@ -46,7 +46,7 @@ Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?
 |---|---|
 | Knoppen | `knop` (ook `terugKnop`, `overslaanKnop`, `linkknop`, en `drukknop` als basis), `menuknop`, `tegel` (ook `plekken`) |
 | Kiezen en instellen | `keuzes` (ook `tabs`, `stalen`), `filterknoppen`, `rail`, `schakelaar`, `stapper`, `invoer`, `instelrij`, `bladzijden` |
-| Laten zien hoe het staat | `titelbord`, `geld`, `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `volksmeter` (Germaan of Romein), `stattabel`, `statusregel`, `sterren`, `krachtmeting` (twee partijen en hun stand) |
+| Laten zien hoe het staat | `titelbord`, `geld`, `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `volksmeter` (Germaan of Romein), `stattabel`, `statusregel`, `sterren`, `krachtmeting` (twee partijen en hun stand), `oordeel` (één uitspraak met de paar dingen die tellen) |
 | Een ding | `itemplaatje`, `kistbeeld` (een schatkist), `vak` (tas), `waar` (winkel), `detail` (het gekozen ding), `wapenschild` (het schild van een clan) |
 | Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
 | Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `wijzer` (een tip bij een knop), `uitslagpaneel` |
@@ -88,7 +88,8 @@ Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo b
 | `stats.js` | Alle getallen in beeld: `itemStats`, `strijderStats` (▲▼ als je iets past), `uitrustingLijst`, `kernWaarde`, `verschil` (▲▼ met iets anders aan), `eisChip`, `eerstTekst` |
 | `strijder.js` | Het strijderscherm (`toonStrijder`) |
 | `training.js` | Punten verdelen in het kamp |
-| `vergelijk.js` | De getallen van een tegenstander naast die van jou (de ontmoeting) |
+| `vergelijk.js` | De ontmoeting: `verschillen` (de grootste verschillen, voor het `oordeel`) en `vergelijk` (al zijn getallen naast die van jou, achter Alle getallen) |
+| `vlieg.js` | Een plaatje vliegt van de ene plek naar de andere (wat je aantrekt) |
 | `draaifiguur.js`, `draaitafel.js` | Ronddraaien van een strijder of los item (`buildItem` in `figuur.js`) |
 | `kopbalk.js` | Houten balk bovenin voor schermen zonder podium |
 | `hud.js`, `hud/` | De HUD in een gevecht. In `hud/` elk stuk apart, met zijn css ernaast: `naambord` (naam en leven boven iedereen), `beurtrij`, `doelrij`, `kreten`, `verloop`, `veld` (het venster met alles wat er gebeurde), `schadeteller` (bij de stropop), en `tekens`, `mikken`, `keuzes` |
@@ -110,9 +111,10 @@ Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op 
 
 - **App-modus** (`kern/app.js`): geen kop, het spel vult het scherm, de eerste tik zet volledig scherm aan (Android). iPhone: op het beginscherm zetten (`manifest.webmanifest`, `display: fullscreen`).
 - **Staand** (`html.staand`): bovenin een houten balk met de zones links en rechts, daaronder het beeld over de hele breedte, daaronder de bediening. Het podium meet via de lege zone `beeld` (`--balk-h`, `--beeld-h`, `--podium-h`). Van "NOVIOMAGUS · DE MARKT" staat alleen het deel vóór `·` in de balk.
-- **Gevecht staand**: `podium(bg, { ui: false, balk, smal: 480 })` en het **pult**: levensbalken met wat er met je is (WOEDE, MANK, GIF), publiek met daarnaast de knop **Het veld**, lopen en rennen links, drie aanvallen als ronde knoppen rechts, onderin schoppen, verdedigen, uitdagen, rusten. HUD en pult worden samen gevoed (`samen()`), CSS toont de juiste: draaien midden in een gevecht kan.
+- **Gevecht staand**: `podium(bg, { ui: false, balk, smal: 480 })` en het **pult**: levensbalken met wat er met je is (WOEDE, MANK, GIF), publiek met daarnaast de knop **Het veld**, lopen en rennen links, drie aanvallen als ronde knoppen rechts, onderin schoppen, verdedigen, uitdagen, rusten. Sta je te ver weg, dan staat dat er één keer: lopen wordt groot en goud, de aanvallen klein (`.ver`). Na afloop krijgt de uitslag het hele pult (`uitslagdeel`). HUD en pult worden samen gevoed (`samen()`), CSS toont de juiste: draaien midden in een gevecht kan.
 - **Het pult past altijd**, daar scrol je nooit. `pas()` in `pult.js` meet het: te veel knoppen, dan `.krap`, dan `.krapst`, en als het dan nog niet past wordt het beeld lager (`pultRuimte` in `kern/podium.js`). Gebruik hier dus geen schermhoogtes.
 - Staand in een ploeg staat jouw leven alleen op het pult; de borden boven de anderen zijn groter en zoeken een vrije plek (`naambord.js`).
+- Kamp staand: Op pad over de hele breedte (`klas: "breed"`), eronder hoogstens vijf knoppen. Strijder, Vrienden, Clan, Ranglijst en Uiterlijk staan in het menu (`menuStaand` in `kamp/overmij.js`), met een stip op de menuknop als er iets wacht.
 - `alleenStaand(e)` toont iets alleen rechtop, de klasse `.liggend` alleen liggend.
 
 ## Groot scherm

@@ -7,7 +7,7 @@
 .podium > .onderbalk { position: relative; z-index: 15; border: 4px solid #2b1b17; border-top-width: 3px; border-radius: 0 0 6px 6px; }
 .onderstage { position: absolute; left: 0; top: 0; width: 640px; height: 64px; transform-origin: 0 0; font-family: var(--font-pix); image-rendering: pixelated; }
 .thema-hout .onderbalk { background: repeating-linear-gradient(0deg, #4a2c18 0 5px, #3e2414 5px 6px); box-shadow: inset 0 2px #6a4126; }
-.thema-vaandel .onderbalk { background: linear-gradient(#d8ccb0, #bfae8a); border-top-color: #8a1e24; box-shadow: inset 0 3px #b8323a, inset 0 4px #e8b830; }
+.thema-vaandel .onderbalk { background: repeating-linear-gradient(0deg, #4a2c20 0 5px, #3e2419 5px 6px); border-top-color: #8a1e24; box-shadow: inset 0 3px #b8323a, inset 0 4px #e8b830; }
 .knoplaag .lijst { bottom: 60px; }
 .wrap { container-type: size; position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 4px solid #2b1b17; border-radius: 6px; background: #000; }
 .stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; transform-origin: 0 0; image-rendering: pixelated; font-family: var(--font-pix); }

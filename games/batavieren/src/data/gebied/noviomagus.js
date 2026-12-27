@@ -57,7 +57,7 @@ export default {
     if (r.baas) return kampioen(ctx, r);
     if (gewonnen && r.eerste) await zegNa(ctx, n === 0 ? PUBLIEKSMAN : null);
     if (!gewonnen) return uitslagDood(ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}${erbijTekst(r)}`, feest: 80, knoppen: [verder(), kistKnop(r, "noviomagus"), moveKnop(r, "noviomagus")] });
+    ctx.uitslag({ titel: "OVERWINNING!", r, sub: `+${r.buit - r.bonus} sestertii${r.bonus ? ` · +${r.bonus} van het publiek` : ""}${erbijTekst(r)}`, feest: 80, knoppen: [verder(), kistKnop(r, "noviomagus"), moveKnop(r, "noviomagus")] });
   },
 };
 
@@ -87,7 +87,7 @@ async function kampioen(ctx, r) {
   await V.zeg(STADEINDE.slot);
   V.stop(); V.weg(); ctx.overslaan.remove();
   ctx.uitslag({
-    titel: "KAMPIOEN!", sub: `Het leger roept: Hoofdstuk III, Castellum · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
+    titel: "KAMPIOEN!", r, sub: `Het leger roept: Hoofdstuk III, Castellum · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
     knoppen: [["Naar het legerkamp", () => ga("reis", "castellum"), true], verder(), kistKnop(r, "noviomagus"), moveKnop(r, "noviomagus")],
   });
 }

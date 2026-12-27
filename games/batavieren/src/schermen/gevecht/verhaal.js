@@ -1,14 +1,17 @@
 // ctx: wat een gebied (data/gebied/) of modus mag gebruiken voor zijn opening en uitslag. En je ervaring.
 import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
+import { isStaand } from "../../kern/app.js";
 import { naarPose, loop_ } from "../../kern/podium.js";
-import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips } from "../../ui/onderdelen.js";
+import { uitslagpaneel, uitslagdeel, kistbeeld, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips } from "../../ui/onderdelen.js";
 import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
 import { levelTekst } from "../../spel/moves.js";
 import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
 import { rondeVan } from "../../data/ronde.js";
 import { meter, bijnaam } from "../../spel/keuzes.js";
+import { KISTEN } from "../../data/kisten.js";
+import { itemPlaatje } from "../../ui/strijder.js";
 import * as S from "../../kern/geluid.js";
 
 export function maakVerhaal(B) {
@@ -44,23 +47,28 @@ export function maakVerhaal(B) {
       const vanaf = Date.now() + 700, kansen = opties.map((o) => o[2]).filter(Boolean), balk = () => (kansen.length ? volksmeter({ stand: meter(save), naam: bijnaam(save), kansen }) : null);
       return new Promise((klaar) => {
         const kn = opties.map(([tekst, id, schuif, goud], i) => [tekst, () => { if (Date.now() < vanaf) return; P.weg(); B.H.uitslag([]); klaar(id); }, false, String(i + 1), schuif ? () => volkskant(schuif) : goud ? () => chip(`+${goud} sestertii`, "goud") : null]);
-        const P = uitslagpaneel(B.stage, { titel, chips: balk(), knoppen: kn, vermijd: Object.values(B.F).map((f) => f.schaduw) });
-        B.H.uitslag(kn, balk());
+        const P = uitslagpaneel(B.stage, { titel, chips: balk(), knoppen: kn, pult: true, vermijd: Object.values(B.F).map((f) => f.schaduw) });
+        B.H.uitslag(kn, uitslagdeel({ titel, chips: balk() }));
       });
     },
     // klaar als de server de uitslag heeft en zijn stand is overgenomen (schermen/gevecht.js)
     gemeld: () => Promise.resolve(),
-    // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]
+    // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]; r: wat verwerk() teruggaf (een ding of kist komt groot in beeld)
     // (ui/onderdelen.js: uitslagpaneel; staand staan de knoppen in het pult)
-    uitslag({ titel, sub, feest = 0, knoppen = [] }) {
+    uitslag({ titel, sub, r = null, feest = 0, knoppen = [] }) {
       if (feest) B.confetti(feest);
       // sneltoetsen: Enter voor de hoofdknop, K naar de kaart, H naar het kamp, de rest 1, 2, 3 …
       let nr = 0;
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
       const kn = knoppen.filter(Boolean), balk = () => (this.schoof ? volksmeter({ ...this.schoof, naam: `${bijnaam(save)} · ${this.schoof.wat}` }) : null);
-      uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: [balk(), B.xpBalkje, B.klusregels ? chips(...B.klusregels) : null], vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
-      B.H.uitslag(kn, balk());
-      if (B.xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
+      // twee keer dezelfde inhoud: op de kaart, en staand in het pult
+      const ding = r?.einde ?? r?.item, kist = r?.kist && !r.kist.vol ? KISTEN[r.kist.id] : null;
+      const deel = () => ({ titel, sub, goed: B.g.klaar === B.ik.team, beeld: ding ? itemPlaatje(save)(ding, { maat: "groot", snel: 2.4 }) : kist ? kistbeeld({ kleuren: kist.kleuren }) : null,
+        chips: [balk(), B.xpBalkje?.(), B.klusregels ? chips(...B.klusregels.map((k) => k.cloneNode(true))) : null] });
+      B.schuif = isStaand() ? 0 : 145;                    // de camera zet wie er won rechts naast de kaart
+      uitslagpaneel(B.stage, { ...deel(), pult: true, links: true, knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
+      B.H.uitslag(kn, uitslagdeel(deel()));
+      if (B.xpBalkje?.erbij) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
       B.xpBalkje = null; B.klusregels = null;
     },
   };
@@ -69,7 +77,7 @@ export function maakVerhaal(B) {
   B.xpBalkje = null;
   function toonXp({ xp, van, naar }) {
     if (!xp) return;
-    B.xpBalkje = ervaringregel({ xp, level: naar, erbij: naar - van }, levelBalk(save));
+    B.xpBalkje = Object.assign(() => ervaringregel({ xp, level: naar, erbij: naar - van }, levelBalk(save, xp)), { erbij: naar - van });
   }
   // een klus van het prikbord af (spel/prikbord.js): onder je ervaring
   function toonKlussen(k) {

@@ -35,7 +35,7 @@ export function maakGebied(regels, { V, bg, vrijBg = bg[0], einde, kamp, ...rest
         ctx.V.stop(); ctx.V.weg(); ctx.overslaan.remove();
       }
       const E = laatste && (r.eerste || r.einde) ? einde(save) : { titel: "OVERWINNING!" };
-      ctx.uitslag({ titel: E.titel, sub: `${E.sub ? `${E.sub} · ` : ""}+${r.buit} sestertii${r.einde ? ` · LEGENDARISCH: ${esc(itemVan(r.einde).naam)}` : ""}${erbijTekst(r)}`, feest: r.baas ? 120 : 60, knoppen: [verder(), kistKnop(r, regels.id), moveKnop(r, regels.id)] });
+      ctx.uitslag({ titel: E.titel, r, sub: `${E.sub ? `${E.sub} · ` : ""}+${r.buit} sestertii${r.einde ? ` · LEGENDARISCH: ${esc(itemVan(r.einde).naam)}` : ""}${erbijTekst(r)}`, feest: r.baas ? 120 : 60, knoppen: [verder(), kistKnop(r, regels.id), moveKnop(r, regels.id)] });
     },
   };
 }

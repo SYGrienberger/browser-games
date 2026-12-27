@@ -18,7 +18,7 @@
 /* computer: alles groeit mee met het beeld, ook op een groot scherm (op een telefoon blijven de
    maten hierboven, met een vaste ondergrens voor je duim) */
 html:not(.app) .wrap {
-  --knop: clamp(38px, 7cqh, 84px); --pix: clamp(8px, 1.5cqh, 18px); --tekst: clamp(12px, 1.95cqh, 22px);
+  --knop: clamp(38px, 7cqh, 84px); --pix: clamp(9px, 1.6cqh, 19px); --tekst: clamp(13px, 2.3cqh, 26px);
   --gat: clamp(5px, 1.1cqh, 16px); --rand: clamp(6px, 1.5cqh, 22px); }
 html:not(.app) .zijpaneel.kist { width: 54cqw; }   /* de gedragen vakken beginnen op 56% (uitrusting.css: .popkolom) */
 html:not(.app) .skillgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

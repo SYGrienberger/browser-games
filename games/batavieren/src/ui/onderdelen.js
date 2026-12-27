@@ -34,6 +34,7 @@ export * from "./onderdelen/detail/detail.js";
 export * from "./onderdelen/kistbeeld/kistbeeld.js";
 export * from "./onderdelen/wapenschild/wapenschild.js";
 export * from "./onderdelen/krachtmeting/krachtmeting.js";
+export * from "./onderdelen/oordeel/oordeel.js";
 export * from "./onderdelen/sterren/sterren.js";
 export * from "./onderdelen/tegel/tegel.js";
 export * from "./onderdelen/kaartje/kaartje.js";

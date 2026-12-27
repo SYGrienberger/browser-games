@@ -65,7 +65,7 @@ export function vrijUitslag(ctx, gewonnen) {
   bewaar();
   if (!gewonnen) return uitslagDood(ctx);
   ctx.uitslag({
-    titel: "OVERWINNING!", sub: `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
+    titel: "OVERWINNING!", r, sub: `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
     knoppen: [["⚔ Wie is de volgende?", () => ga("ontmoeting", G.id, "vrij"), true], verder(false), kistKnop(r, G.id), moveKnop(r, G.id)],
   });
 }

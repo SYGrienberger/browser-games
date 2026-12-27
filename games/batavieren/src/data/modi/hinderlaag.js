@@ -14,7 +14,7 @@ export function hinderlaag(G) {
     uitslag(ctx, gewonnen) {
       const r = R.verwerk(ctx.save, ctx.uit); bewaar();
       if (!gewonnen) return uitslagDood(ctx);
-      ctx.uitslag({ titel: r.vete ? "DE VETE IS VOORBIJ" : "ONTSNAPT!", sub: `${r.vete ? `${esc(r.vete)} komt niet meer terug.` : "Hij rent het bos in."} +${r.buit} sestertii${erbijTekst(r)}`, feest: 30, knoppen: [kistKnop(r, G.id), verder(!r.kist)].filter(Boolean) });
+      ctx.uitslag({ titel: r.vete ? "DE VETE IS VOORBIJ" : "ONTSNAPT!", r, sub: `${r.vete ? `${esc(r.vete)} komt niet meer terug.` : "Hij rent het bos in."} +${r.buit} sestertii${erbijTekst(r)}`, feest: 30, knoppen: [kistKnop(r, G.id), verder(!r.kist)].filter(Boolean) });
     },
   };
 }

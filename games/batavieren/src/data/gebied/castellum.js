@@ -60,7 +60,7 @@ export default {
     if (r.baas) return eed(ctx, r);
     if (!gewonnen) return uitslagDood(ctx);
     if (r.eerste) await [() => zegNa(ctx, GESTOLEN), nachtDief, nachtOdo][n](ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 60, knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")] });
+    ctx.uitslag({ titel: "OVERWINNING!", r, sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 60, knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")] });
   },
 };
 
@@ -123,7 +123,7 @@ async function eed(ctx, r) {
   if (EED.slot[K.dief]) await V.zeg(EED.slot[K.dief]);
   klaar(ctx);
   ctx.uitslag({
-    titel: "SOLDAAT VAN ROME", sub: `Hoofdstuk IV: De Venen · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
+    titel: "SOLDAAT VAN ROME", r, sub: `Hoofdstuk IV: De Venen · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
     knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")],
   });
 }

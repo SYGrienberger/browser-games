@@ -4,7 +4,8 @@
   background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--z, #2a1a10) 34%, #2a1a10), #150d09 78%); }
 .cel.leeg { border-color: #3a2618; background: #20140e; cursor: default; }
 button.cel.leeg { cursor: pointer; }
-button.cel:hover { filter: brightness(1.25); }
+button.cel { transition: transform 0.09s ease-out, filter 0.12s; }
+button.cel:hover { filter: brightness(1.25); } button.cel:active { transform: scale(0.93); }
 .cel.gekozen { border-color: var(--goud); box-shadow: 0 0 0 1px var(--goud), 0 0 10px #ffd34a99; }
 .cel.past { outline: 2px dashed var(--goud); outline-offset: -5px; }
 .cel.schaduw { border-style: dashed; }
