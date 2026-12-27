@@ -1,10 +1,11 @@
-// npm run ui: opent alle schermen (scripts/ui/schermen.js) in een echte browser op vier formaten en
+// npm run ui: opent alle schermen (scripts/ui/schermen.js) in een echte browser op vijf formaten en
 // zoekt naar wat er stuk kan zijn. Alles goed: dan zet hij de stempel die scripts/check.js wil zien.
 //   npm run ui                    alles (± een minuut); commit daarna scripts/ui/stempel.json
 //   npm run ui -- tas,kamp        alleen deze schermen (zonder stempel)
-//   npm run ui -- tas staand      alleen op dit formaat: pc, liggend, staand of klein
+//   npm run ui -- tas staand      alleen op dit formaat: pc, liggend, staand, hoog of klein
 // Van elk scherm staat een plaatje in games/batavieren/.ui/ (niet in git).
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { build, preview } from "vite";
@@ -16,10 +17,13 @@ import { keur } from "./ui/keur.js";
 let pw;
 try { pw = createRequire(import.meta.url)("playwright"); }
 catch { console.error("Playwright ontbreekt. Installeer het los van het project: npm i -g playwright && npx playwright install chromium"); process.exit(1); }
+// meer browsers dan kernen maakt gevechten zo traag dat je niet op tijd aan de beurt komt
+const WERKERS = Math.max(2, Math.min(10, os.availableParallelism()));
 const FORMATEN = {
   pc: { viewport: { width: 1280, height: 800 } },
   liggend: { ...pw.devices["iPhone 13 landscape"] },
   staand: { ...pw.devices["iPhone 13"] },
+  hoog: { ...pw.devices["iPhone 13"], viewport: { width: 393, height: 793 } },   // als app op het beginscherm: geen adresbalk (alleen gevechten)
   klein: { ...pw.devices["iPhone SE"] },
 };
 const kies = (tekst, alles) => { const l = tekst ? tekst.split(",") : Object.keys(alles); for (const k of l) if (!alles[k]) { console.error(`Onbekend: ${k}. Kies uit ${Object.keys(alles).join(", ")}`); process.exit(1); } return l; };
@@ -35,7 +39,7 @@ const server = await preview({ ...bouw, preview: { port: 0 } });
 const basis = `http://localhost:${server.httpServer.address().port}/`;
 const browser = await pw.chromium.launch();
 // gevechten duren het langst: die eerst, dan staan er aan het eind geen werkers te wachten
-const werk = formaten.flatMap((f) => schermen.map((s) => [s, f])).sort((a, b) => SCHERMEN[b[0]].includes("gevecht") - SCHERMEN[a[0]].includes("gevecht")), fouten = [], traag = [];
+const werk = formaten.flatMap((f) => schermen.filter((s) => f !== "hoog" || formaat || SCHERMEN[s].includes("gevecht")).map((s) => [s, f])).sort((a, b) => SCHERMEN[b[0]].includes("gevecht") - SCHERMEN[a[0]].includes("gevecht")), fouten = [], traag = [];
 
 async function bekijk(naam, f, nogEens = false) {
   const c = await browser.newContext({ ...FORMATEN[f], deviceScaleFactor: 1 }), p = await c.newPage(), mis = [];
@@ -49,7 +53,7 @@ async function bekijk(naam, f, nogEens = false) {
     for (const stap of stappen) {
       if (stap === "gevecht") {
         const beurt = () => p.evaluate(() => /JOUW BEURT/.test(document.querySelector(".banner")?.textContent ?? "") && !document.querySelector(".stage.verborgen"));
-        const eind = Date.now() + 20_000;
+        const eind = Date.now() + 45_000;
         while (!(await beurt())) { if (Date.now() > eind) throw new Error("je komt niet aan de beurt"); await p.keyboard.press("o"); await p.waitForTimeout(150); }
       } else if (stap.startsWith("wacht:")) {
         await p.waitForSelector(stap.slice(6), { timeout: 5000 });
@@ -69,9 +73,9 @@ async function bekijk(naam, f, nogEens = false) {
   await c.close();
   if (mis.length) fouten.push([naam, f, [...new Set(mis)]]);
 }
-await Promise.all(Array.from({ length: 10 }, async () => { while (werk.length) await bekijk(...werk.shift()); }));
-// niet op tijd open: dat kan de drukte zijn. Nog één keer, nu een voor een; lukt het weer niet, dan is het stuk.
-for (const w of traag) { console.log(`  ${w.join(" (")}) was te traag: nog een keer, alleen`); await bekijk(...w, true); }
+await Promise.all(Array.from({ length: WERKERS }, async () => { while (werk.length) await bekijk(...werk.shift()); }));
+// niet op tijd open: dat kan de drukte zijn. Nog één keer, nu met twee tegelijk; lukt het weer niet, dan is het stuk.
+await Promise.all(Array.from({ length: 2 }, async () => { while (traag.length) { const w = traag.shift(); console.log(`  ${w.join(" (")}) was te traag: nog een keer`); await bekijk(...w, true); } }));
 await browser.close(); await new Promise((r) => server.httpServer.close(r));
 
 for (const r of vast) console.error(`✗ ${r}`);

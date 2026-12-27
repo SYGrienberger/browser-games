@@ -4,6 +4,7 @@ import { AANVALLEN, ZONES } from "../../spel/regels.js";
 import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
 import { opties, vijanden, doelVan, afstand, samenspel } from "../../spel/strijd.js";
 import { vaardigheden } from "../../ui/hud.js";
+import { bovensteLaag } from "../../ui/onderdelen.js";
 import { loopZet } from "../../ui/hud/keuzes.js";
 import * as S from "../../kern/geluid.js";
 
@@ -54,6 +55,8 @@ export function luister(B) {
     if (raak) { S.speel("klik", { vol: 0.35 }); B.kiesDoel(raak.id); }
   });
   const opToets = (e) => {
+    if (e.key.toLowerCase() === "l" && B.begonnen && !B.stage.classList.contains("verborgen") && !B.g.klaar && !bovensteLaag()) return B.toonVeld();
+    if (bovensteLaag()) return;                            // een venster open: dan kies je niets per ongeluk
     if (e.key.toLowerCase() === "c" && B.kreten) return B.kreten.wissel();
     if (e.key.toLowerCase() === "v") return B.wisselTempo();
     if (e.key.toLowerCase() === "z" && B.wachten) { const z = Object.keys(ZONES); B.kies({ mik: z[(z.indexOf(B.mik) + 1) % z.length] }); return; }

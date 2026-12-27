@@ -2,8 +2,6 @@
 .doelpijl { position: absolute; z-index: 4; font-size: 12px; color: #ffd84a; text-shadow: 1px 1px #2b1b17; pointer-events: none; animation: doelpijl 0.9s ease-in-out infinite; }
 @keyframes doelpijl { 50% { transform: translateY(5px); } }
 
-/* de grote aanval van een raidbaas (gevecht/animaties/baas.js): over het hele beeld, even breed als het podium op een computer */
-
 /* het terrein (schermen/gevecht/terrein.js): de vakken op de grond, de mist, het bordje en een blikseminslag */
 .mistsluier { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.9s; background: radial-gradient(ellipse 60% 26% at 25% 74%, #e8eef0cc, #e8eef000), radial-gradient(ellipse 60% 24% at 78% 66%, #dfe8eacc, #dfe8ea00), linear-gradient(#c9d4d822, #dfe8ea99 60%, #dfe8eabb); }
 .mistsluier.dicht { opacity: 0.6; }
@@ -11,12 +9,14 @@
 .terreinbord .px { display: block; width: auto; height: 9px; image-rendering: pixelated; }
 .terreinbord.nu { background: #5e6673; border-color: #e8eef0; }
 .stage:has(.beurtrij) .terreinbord { top: 84px; }  /* met een ploeg: onder de rij van wie aan de beurt is */
+.stage.smal .terreinbord { left: auto; right: 8px; top: 53px; transform: none; font-size: 7px; }  /* staand: onder de knoppen rechts */
 .stage.verborgen .terreinbord { display: none; }
 .straal { position: absolute; top: 0; width: 28px; z-index: 4; pointer-events: none; background: linear-gradient(90deg, #fff0, #bfe8ff 30%, #fff 50%, #bfe8ff 70%, #fff0); clip-path: polygon(40% 0, 70% 0, 52% 22%, 80% 24%, 48% 48%, 74% 50%, 46% 74%, 62% 76%, 44% 100%, 34% 78%, 50% 72%, 24% 54%, 48% 46%, 28% 28%, 48% 22%); }
 
 /* het tempo (schermen/gevecht/tempo.js): bovenaan in het midden, naast het terreinbordje, met een ruim raakvlak */
 .stage .tempoknop { position: absolute; z-index: 11; right: 8px; top: 62px; min-width: 24px; padding: 3px 5px; font: 7px var(--font-pix); color: #f3e6cc; background: #2a1a15dd; border: 1px solid #6b4428; border-radius: 2px; box-shadow: none; }
 .stage .regieknop { top: 86px; }
+.stage.smal .tempoknop { top: 7px; font-size: 8px; } .stage.smal .regieknop { top: 30px; }
 .stage .tempoknop::after { content: ""; position: absolute; inset: -8px; }
 .tempoknop.aan { background: #8a1e24; border-color: #e8b830; color: #ffe9a8; }
 .stage.verborgen .tempoknop { display: none; }

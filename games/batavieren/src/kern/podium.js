@@ -29,7 +29,7 @@ export const knoppenOnder = () => matchMedia("(hover: hover) and (pointer: fine)
 
 // Geeft { wrap (het blok voor app()), stage (640×360 podiumpixels), scherm (de laag erboven in
 // gewone pixels), ui (de vaste zones, zie ui/onderdelen.js), onder (balk op een computer), menu,
-// zicht() (hoeveel podiumpixels breed je nu ziet) }.
+// zicht() (hoeveel podiumpixels breed je nu ziet), pultRuimte(tekort) (het pult past niet: het beeld wordt zoveel lager) }.
 // ui: false voor een scherm met een eigen HUD (het gevecht): dan geen zones en blijft de
 // menuknop op het podium.
 // smal: op een staande telefoon maar zoveel podiumpixels breed tonen (het gevecht: 420, dan zie
@@ -58,7 +58,7 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
   // Op een computer vult het podium de breedte (16:9). Als app (telefoon) vult het het hele
   // scherm: liggend past het beeld er precies in en is de rest vage achtergrond waar de knoppen
   // staan; staand staat het beeld bovenin over de hele breedte en komt de rest eronder.
-  let zicht = BREED;
+  let zicht = BREED, pultMin = PULT_MIN;
   const fit = () => {
     const W = wrap.clientWidth, H = wrap.clientHeight, staand = isStaand();
     zicht = staand ? smal : BREED;
@@ -69,7 +69,7 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
     // rechts, gemeten via de zone "beeld" hieronder) en neemt het hoogstens STAAND_HOOG van de rest
     const balkH = staand && staandbalk ? staandbalk.getBoundingClientRect().height : staand && ui ? Math.max(ui.links.offsetHeight, ui.rechts.offsetHeight) + top : 0;
     // (in een gevecht ook genoeg ruimte voor de knoppen: in een browsertab met adresbalk is het scherm lager)
-    const s = staand ? Math.min(W / zicht, ((H - balkH) * STAAND_HOOG) / HOOG, staandbalk ? Math.max(0.3, (H - balkH - PULT_MIN) / HOOG) : Infinity) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
+    const s = staand ? Math.min(W / zicht, ((H - balkH) * STAAND_HOOG) / HOOG, staandbalk ? Math.max(0.3, (H - balkH - pultMin) / HOOG) : Infinity) : isApp ? Math.min(W / BREED, H / HOOG) : W / BREED;
     let y = staand ? top : isApp ? (H - HOOG * s) / 2 : 0;
     if (staand && staandbalk) y = balkH;
     if (staand && ui) {
@@ -86,7 +86,7 @@ export function podium(bg, { onder = false, menu = [], ui: metUi = true, smal = 
   if (ui) { ro.observe(ui.links); ro.observe(ui.rechts); }
   if (staandbalk) ro.observe(staandbalk);     // de balk wordt hoger of lager
   bijVertrek(() => ro.disconnect());
-  return { wrap: blok, stage, onder: balk, scherm: wrap, ui, menu: pm, zicht: () => zicht };
+  return { wrap: blok, stage, onder: balk, scherm: wrap, ui, menu: pm, zicht: () => zicht, pultRuimte: (tekort) => { pultMin = Math.max(pultMin, wrap.clientHeight - parseFloat(wrap.style.getPropertyValue("--podium-h")) + tekort); fit(); } };
 }
 
 // ------------------------------------------------------------------ uiterlijk

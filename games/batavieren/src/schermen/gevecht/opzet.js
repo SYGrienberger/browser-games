@@ -6,7 +6,7 @@
 //   lessen      lessen (tips: beurt, gekozen)
 //   camera      camera(), toonPlannen          hud        H, ploeg, hudBij(), zetBanner(t), roep(t)
 //   effecten    fx, vonken, vlammen, confetti, schud, sterretjes, rustPose(id), benIk(id)
-//   raid        kreten, raidZet(x)             verloop    schrijf(e)
+//   raid        kreten, raidZet(x)             verloop    schrijf(e), nieuweBeurt(x), toonVeld()
 //   verhaal     ctx (voor het gebied), toonXp  animaties  speel(B, ev)
 import { publiekBij } from "../../data/publiek.js";
 import { save } from "../../kern/opslag.js";
