@@ -28,7 +28,7 @@ for (const [i, { id: gebied }] of TRAP.entries()) {
   const koop = ITEMS.filter((it) => it.winkel && it.prijs > 0 && !it.buit && it.waar.includes(gebied)), smid = koop.filter((it) => it.winkel === "smid" && it.slot !== "afstand");
   meeste = Math.max(meeste, koop.length);
   if (i >= 2) {
-    wil(smid.length === 9 && koop.length === 17, `${gebied} verkoopt ${koop.length} dingen, waarvan ${smid.length} wapens en pantser: hoort 17 en 9`);
+    wil(smid.length === 9 && koop.length === 20, `${gebied} verkoopt ${koop.length} dingen, waarvan ${smid.length} wapens en pantser: hoort 20 en 9`);
     for (const it of smid) wil(Object.keys(it.bonus ?? {}).every((k) => k === "hp" || k === "sta") && !it.aanpassingen && !it.mods, `${it.id} is te koop en geeft meer dan leven of uithouding`);
   }
   for (const it of koop) wil(mag(rijk(), "koop", { basis: it.id, gebied }), `${it.id} staat in de winkel maar kun je niet kopen`);

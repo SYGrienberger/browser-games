@@ -19,7 +19,7 @@ export const BAASRAIDS = {
   wadworm: {
     naam: "De Wadworm", gebied: "kust", icoon: "worm", bg: "/bg/kust-wad.webp", level: 60, min: 2, max: 4, baan: 13,
     tekst: "Er is al een maand geen buit in zijn bek gegooid. Neem een zwaard mee, voor wie wordt opgeslokt.",
-    open: klaar("kust", 5), vijanden: baas("wadworm", 6, 4.0, -5, 1),
+    open: klaar("kust", 5), vijanden: baas("wadworm", 6, 4.25, -5, 7),
     intro: ["Het water trekt zich terug, veel te ver. Vissen liggen te spartelen op het zand.", "Dan komt het wad overeind."],
     beloning: { goud: 1400, kist: "wadkist" },
   },
@@ -33,7 +33,7 @@ export const BAASRAIDS = {
   magusanus: {
     naam: "Magusanus", gebied: "vetera", icoon: "donder", bg: "/bg/vetera-tempel.webp", level: 100, min: 2, max: 4, baan: 15,
     tekst: "De god van de Bataven wil weten of zijn volk nog kan vechten. Ga niet naast elkaar staan: zijn bliksem springt over.",
-    open: klaar("vetera", 5), vijanden: baas("magusanus", 10, 3.5, -7, -10),
+    open: klaar("vetera", 5), vijanden: baas("magusanus", 10, 3.5, -7, -8),
     intro: ["Het beeld in de tempel is weg. Er staan alleen nog twee voetafdrukken in het marmer.", "\"Bataven,\" zegt de donder. \"Laat eens zien.\""],
     beloning: { goud: 6500, kist: "godenkist" },
   },

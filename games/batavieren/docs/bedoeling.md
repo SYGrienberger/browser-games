@@ -53,7 +53,7 @@ flowchart LR
 | Je ziet zijn stats vooraf | Verliezen moet voelen als je eigen keuze, niet als pech |
 | Weglopen is gratis | Voorbereiden moet lonen. Alleen uit een hinderlaag is wegkomen een gok |
 | Iedere verhaalvechter heeft één eigen truc, met één goed antwoord | Winnen is meer dan betere spullen: je leert iemand kennen. Hij kondigt hem aan, en na de eerste keer vertellen we wat je ertegen doet |
-| Tegenstanders kunnen zelf spreuken, en je andere moves wachten na elke move een beurt | Laat in het spel moet je blijven nadenken: geen enkele combinatie wint vanzelf |
+| Een move of spreuk kan pas als je bezield bent (vijf keer raak), en je tegenstanders spelen met dezelfde balk | Een spreuk is een hoogtepunt, geen gewone klap: je verdient hem met goed vechten en kiest zelf je moment |
 | Een move leer je pas als iemand hem tegen je gebruikt | Dan weet je wat hij doet, en is elke nieuwe move een gebeurtenis. Daarna wordt hij beter door hem te gebruiken, dus je bouwt iets op |
 | Een vijand die je versloeg, komt terug | Verliezen krijgt een gezicht, en de volgende keer heb je iets goed te maken |
 | Steeds dezelfde aanval raakt minder vaak | Anders is elk gevecht één knop |

@@ -4,7 +4,7 @@
 // in het gevecht kondigt hij hem aan, net als elke vaardigheid. Puur.
 //
 //   VERHAAL[gebied][n]   wat iemand in het verhaal kent. De move die je van hem
-//                        leert, hoort erbij: hij moet hem laten zien (les: hij doet hem extra graag). Een uitdager heeft er een of twee, een baas twee of drie.
+//                        leert, hoort erbij: hij moet hem laten zien (les: hij doet hem extra graag). Een uitdager heeft er een, een baas twee.
 //   metSpreuk(G, T, p)   een vreemde (vrij spel, Overleven): soms een spreuk uit de school van dat gebied
 //
 // Net als bij jou moet hij dragen wat de move vraagt (scripts/check/vijandmoves.js).
@@ -21,10 +21,10 @@ export const VERHAAL = {
   venen: [["dwaallicht"], ["stormram"], ["gifkus"], ["wortelstrik", "kikkerbad"], []],
   dorp: [["schim"], ["huilebalk"], ["klok"], ["magneet", "klok"]],
   kust: [["vloed"], ["harpoen"], ["vloed"], ["bliksemschicht", "vloed"], []],
-  hoogland: [["noordenwind"], ["wintergreep", "bronwater"], ["sneeuwstorm"], ["rotsblok", "sneeuwstorm"]],
+  hoogland: [["noordenwind"], ["wintergreep"], ["sneeuwstorm"], ["rotsblok", "sneeuwstorm"]],
   rijn: [["wolvenbeet"], ["runeketen"], ["schim", "grafkou"], []],
-  colonia: [["gifkus", "zielendief"], ["jupiter"], ["jupiter", "magneet"], ["vlammentong", "slangenbeet"]],
-  vetera: [["bloedhaal"], ["wolvenbeet", "tempelvloek"], ["runeketen"], ["gifkus", "tempelvloek"], ["tempelvloek", "jupiter", "magneet"]],
+  colonia: [["zielendief"], ["jupiter"], ["magneet"], ["vlammentong", "slangenbeet"]],
+  vetera: [["bloedhaal"], ["wolvenbeet"], ["runeketen"], ["gifkus"], ["tempelvloek", "jupiter"]],
 };
 export const metMoves = (gebied, n, T) => { const moves = VERHAAL[gebied]?.[n]; return moves?.length && !T.monster ? { ...T, moves, les: LEERMEESTERS[gebied]?.[n] ?? null } : T; };
 
@@ -36,7 +36,7 @@ export function draagt(T) {
 }
 export const pastBij = (T, id) => VOORWAARDEN[VAARDIGHEDEN[id].eis].als(draagt(T));
 
-const VANAF = 4, KANS = 0.7;
+const VANAF = 4, KANS = 0.35;
 // Alleen spreuken die los iets doen: geen die pas werkt als er al iets anders gebeurd is.
 const SCHOOL = (gebied) => Object.keys(VAARDIGHEDEN).filter((id) => { const { school, recept: R } = VAARDIGHEDEN[id]; return school === gebied && R && R.treft !== "zelf" && !R.mits && !R.eerst?.some((e) => e.startsWith("offer")); });
 export function metSpreuk(G, T, p) {

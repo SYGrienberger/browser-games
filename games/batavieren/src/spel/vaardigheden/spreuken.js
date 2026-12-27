@@ -14,13 +14,13 @@ const van = (lijst) => Object.fromEntries(Object.entries(lijst).map(([id, V]) =>
 const MET_DE_HAND = van({
   vuurbal: {
     school: "noviomagus",
-    eis: "metSieraad", naam: "Vuurbal", icoon: "vuur", kost: 20, afkoel: 4, bereik: () => 5,
+    eis: "metSieraad", naam: "Vuurbal", icoon: "vuur", kost: 20, bereik: () => 5,
     uitleg: "Een bal van drakenvuur, tot 5 vakken ver. Wie geraakt wordt, brandt nog twee beurten.",
     doe: (m) => { const e = m.klap(m.hij, { W: tover(m, { vuur: 1 }), maal: 0.7 * geest(m.ik), kans: 0.78 }); if (e.raak) m.gif(m.hij, 2, Math.round(gemiddeld(m) * 0.2), "brand"); },
   },
   bliksemschicht: {
     school: "kust",
-    eis: "metSieraad", naam: "Bliksemschicht", kort: "Bliksem", icoon: "bliksem", kost: 22, afkoel: 4, bereik: () => 6,
+    eis: "metSieraad", naam: "Bliksemschicht", kort: "Bliksem", icoon: "bliksem", kost: 22, bereik: () => 6,
     uitleg: "De bliksem van Donar, tot 6 vakken ver. Metaal houdt hem niet tegen, en hij springt over op wie er vlakbij staat.",
     ai: (m) => 2 + m.vijanden(6).length / 2,
     doe: (m) => {
@@ -31,34 +31,34 @@ const MET_DE_HAND = van({
   },
   zielendief: {
     school: "dorp",
-    eis: "metSieraad", naam: "Zielendief", icoon: "ziel", kost: 20, afkoel: 4, bereik: () => 3,
+    eis: "metSieraad", naam: "Zielendief", icoon: "ziel", kost: 20, bereik: () => 3,
     uitleg: "Je trekt het leven uit hem, tot 3 vakken ver: de helft van de schade krijg jij erbij.",
     ai: (m) => (m.ik.hp < m.ik.maxHp * 0.85 ? 3 : 1),
     doe: (m) => { const e = m.klap(m.hij, { W: tover(m, { stomp: 1 }), maal: 0.75 * geest(m.ik), kans: 0.76 }); if (e.raak) m.herstel(m.ik, { hp: e.schade * 0.5 }); },
   },
   wintergreep: {
     school: "hoogland",
-    eis: "metMantel", naam: "Wintergreep", kort: "Winter", icoon: "winter", kost: 18, afkoel: 4, bereik: () => 4,
+    eis: "metMantel", naam: "Wintergreep", kort: "Winter", icoon: "winter", kost: 18, bereik: () => 4,
     uitleg: "IJs kruipt langs zijn benen omhoog, tot 4 vakken ver: hij wordt mank en raakt uitgeput.",
     doe: (m) => { const e = m.klap(m.hij, { W: tover(m, { stomp: 1 }), maal: 0.85 * geest(m.ik), kans: 0.82, zone: "benen" }); if (e.raak && m.hij.hp > 0) { m.raakt(m.hij, "mank"); m.moe(m.hij, 16); } },
   },
   ravenzwerm: {
     school: "rijn",
-    eis: "metMantel", naam: "Ravenzwerm", kort: "Raven", icoon: "raaf", kost: 20, afkoel: 4, bereik: () => 5,
+    eis: "metMantel", naam: "Ravenzwerm", kort: "Raven", icoon: "raaf", kost: 20, bereik: () => 5,
     uitleg: "Drie raven duiken op hem neer, tot 5 vakken ver en om zijn schild heen. Ze pikken in zijn armen: hij slaat slapper.",
     doe: (m) => { let raak = 0; for (let i = 0; i < 3 && m.hij.hp > 0; i++) if (m.klap(m.hij, { W: tover(m, { doorboor: 1 }), maal: 0.27 * geest(m.ik), kans: 0.72, geenBlok: true }).raak) raak++; if (raak && m.hij.hp > 0) m.raakt(m.hij, "zwak"); },
   },
   levenslied: {
     school: "venen",
     kenmerken: ["spreuk", "publiek"],
-    eis: "metMantel", naam: "Levenslied", icoon: "blad", kost: 16, afkoel: 6, bereik: null,
+    eis: "metMantel", naam: "Levenslied", icoon: "blad", kost: 16, bereik: null,
     uitleg: "Een oud lied van het bos: jij en je maten vlakbij krijgen leven terug, en gif, bloed en brand houden op.",
     ai: (m) => (m.ik.hp < m.ik.maxHp * 0.7 ? 3.5 : 0),
     doe: (m) => { for (const v of m.vrienden(3)) { m.schoon(v); m.herstel(v, { hp: v.maxHp * 0.14 * geest(m.ik) }); } },
   },
   wortelstrik: {
     school: "venen",
-    eis: "lichtGekleed", naam: "Wortelstrik", kort: "Wortels", icoon: "wortel", kost: 20, afkoel: 5, bereik: () => 4,
+    eis: "lichtGekleed", naam: "Wortelstrik", kort: "Wortels", icoon: "wortel", kost: 20, bereik: () => 4,
     uitleg: "Wortels schieten uit de grond, tot 4 vakken ver, en houden hem een beurt vast. Een maat met een bijl hakt hem los. Een reus wordt er alleen moe van.",
     ai: (m) => (m.hij && !m.hij.verdoofd ? 3 : 0),
     doe: (m) => { const e = m.klap(m.hij, { W: tover(m, { stomp: 1 }), maal: 0.65 * geest(m.ik), kans: 0.78, zone: "benen" }); if (!e.raak || e.geblokt || m.hij.hp <= 0) return; if ((m.hij.grootte ?? 1) === 1) m.vast(m.hij, "bijl"); else m.moe(m.hij, 20); },

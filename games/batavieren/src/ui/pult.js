@@ -19,7 +19,7 @@ import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
 import { doorzienTitel, kosten, OVERIG, overigIn, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
 import { schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
-import { toestanden } from "./hud/tekens.js";
+import { toestanden, laadbalk } from "./hud/tekens.js";
 import { doelRij } from "./hud/doelrij.js";
 
 // De knoppen van het pult: [id, tekst, icoon, spiegel?]. Een nieuwe actie in spel/regels.js
@@ -91,6 +91,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id.split(":")[0]];
       vaardigIds = ids;
       vulMet(vaardig, vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: id === "schiet" ? "pil schiet" : "pil vaardig", sub: " ", titel: o.uitleg }))));
+      for (const [id, o] of vs) if (o.move) K[id].append(laadbalk(o));
     }
     const overigNu = Object.fromEntries(overigIn(opties).map((r) => [r[0], r[3]]));
     K.drink.hidden = !opties.drink;
@@ -98,11 +99,12 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       const o = opties[id] ?? {}, small = b.querySelector("small");
       b.dataset.titel ??= b.title;
       b.disabled = !magKiezen || !o.mag; b.title = o.mag || !magKiezen ? b.dataset.titel : `${b.dataset.titel}: ${o.waarom ?? "kan nu niet"}`;
+      if (o.move) { b.querySelector(".laadbalk").style.width = `${o.balk * 100}%`; b.classList.toggle("bezield", !!(magKiezen && o.mag)); }
       if (!small) continue;
       if (ver && !o.mag && o.waarom === VER && id !== "schiet") { vulMet(small); continue; }
       if (SNELHEID[id]) vulMet(small, opmaak(o.mag ? `${o.combo ? "COMBO " : o.straf ? "▼" : ""}${Math.round(o.kans * 100)}% ${kosten(SNELHEID[id], 1)}` : (o.waarom ?? ""))), b.classList.toggle("doorzien", !!(o.mag && o.straf)), o.mag && o.straf && (b.title = doorzienTitel(o));
       else if (id === "schiet") { b.title = schietTitel(o); vulMet(small, `${schietKans(o)} · ${o.heeft}/${o.max}`); }
-      else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? (o.doet ? o.doet.toLowerCase() : `${o.kost}${px("bliksem", 1)}`) : (o.waarom ?? "")));
+      else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? (o.doet ? o.doet.toLowerCase() : `${o.kost}${px("bliksem", 1)}`) : o.move && o.balk < 1 ? `bezield ${o.telt}` : (o.waarom ?? "")));
       else {
         const r = id === "drink" ? (o.mag ? `nog ${o.heeft}` : o.over ? `over ${o.over}` : o.heeft ? "nog heel" : "op") : (overigNu[id] ?? "").split(" als ")[0];   // alleen het getal: de knoppen zijn smal
         vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));

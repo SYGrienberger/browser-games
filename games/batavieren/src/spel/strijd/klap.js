@@ -98,6 +98,7 @@ export function klap(g, ik, hij, ev, o) {
   // eigenschappen van de uitrusting mogen de schade nog aanpassen (e.schade) of iets extra's doen
   haak(g, ik, "bijRaak", { e, ev, doel: hij, met: o.schot ? "afstand" : "wapen" });
   haak(g, hij, "bijGeraakt", { e, ev, aanvaller: ik });
+  if (eigen && (e.crit || graad === "voltreffer")) g.hard = true;       // extra bezieling (strijd.js)
   const naVerlies = [];
   verlies(g, hij, e.schade, naVerlies);
   if (st && !st.vast) {

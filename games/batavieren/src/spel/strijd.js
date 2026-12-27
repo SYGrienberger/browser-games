@@ -23,6 +23,7 @@
 //   help { wie, doel, hp, van, naar } (een bondgenoot staat weer op)   dek { wie, doel }
 //   aanval met schot { over, vakken } is een schot met je afstandswapen (over: munitie die je nog hebt)
 //   terrein { soort, wie?, … } (wat het veld zelf doet: strijd/terreinwerk.js)
+//   bezield { wie } (zijn balk is vol: hij kan een move doen)
 //   opgevangen { wie, doel } (wie dekt, vangt de klap die voor doel was; daarna die klap)
 //
 // Samen (SAMEN): wie met bondgenoten vecht (strijder.ploeg, gezet in de opzet: spelers en hun helpers,
@@ -42,6 +43,9 @@
 // met een klap staat ook open (strijder.open, tot zijn volgende beurt): de ander raakt hem makkelijker
 // en harder, en wie stond te verdedigen slaat meteen terug (een tegenaanval, gratis).
 //
+// Moves en spreuken (vaardigheden met een set) zijn zeldzaam: ze kunnen pas als je bezield bent (BEZIELING). Raak slaan vult
+// strijder.bezieling, een move maakt hem leeg. De vaardigheid van je wapen koelt gewoon af.
+//
 // Het publiek is de derde partij: een meter van -100 (voor team b) tot +100 (voor team a).
 // Spektakel trekt het publiek naar je toe, saai of laf spel duwt het weg. Wie het publiek mee
 // heeft, slaat harder; bij een volle meter volgt een kritieke treffer.
@@ -53,9 +57,9 @@
 // Een nieuwe actie: een regel in opties() (wanneer mag het) en een tak in ACTIES (wat doet het);
 // de HUD (ui/hud.js, ui/pult.js) laat hem zien. Iets dat maar sommige strijders kunnen, is een
 // vaardigheid (vaardigheden.js): die hoeft hier niet bij.
-import { overeind, aanZet, gunst, doelVan, strijders } from "./strijd/veld.js";
+import { overeind, aanZet, gunst, doelVan, strijders, heeftMoves, isBezield, bezield } from "./strijd/veld.js";
 import { ZONES, AANVALLEN } from "./regels.js";
-import { ADEM } from "./strijd/getallen.js";
+import { ADEM, BEZIELING } from "./strijd/getallen.js";
 import { haak } from "./mods.js";
 import { opties } from "./strijd/opties.js";
 import { VAARDIGHEDEN } from "./vaardigheden.js";
@@ -63,8 +67,8 @@ import { vaardigheid } from "./strijd/motor.js";
 import { ACTIES } from "./strijd/acties.js";
 import { gifWerkt } from "./strijd/gif.js";
 import { terreinBeurt, terreinNa, terreinRonde } from "./strijd/terreinwerk.js";
-export { FOCUS, OPEN, RITME, ADEM, SAMEN } from "./strijd/getallen.js";
-export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst } from "./strijd/veld.js";
+export { BEZIELING, FOCUS, OPEN, RITME, ADEM, SAMEN } from "./strijd/getallen.js";
+export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst, heeftMoves, volVan, isBezield } from "./strijd/veld.js";
 export { trefkans, schopkans, schietkans } from "./strijd/kansen.js";
 export { opties } from "./strijd/opties.js";
 
@@ -114,7 +118,12 @@ export function doe(g, actie) {
   else (ACTIES[type] ?? ACTIES[AANVALLEN[type] ? "aanval" : "verdedig"])(g, ik, hij, ev, type);
   // treffers op rij (een combo): een misser breekt de reeks, lopen of verdedigen niet
   if (g.missers) ik.reeks = 0; else if (g.treffers) ik.reeks = (ik.reeks ?? 0) + 1;
-  delete g.mik; delete g.treffers; delete g.missers;
+  // raak slaan geeft bezieling (niet met een move zelf): is de balk vol, dan kan er een move
+  if (g.treffers && !VAARDIGHEDEN[type]?.set && heeftMoves(ik) && !isBezield(ik)) {
+    bezield(ik, g.hard ? BEZIELING.hard : BEZIELING.raak);
+    if (isBezield(ik) && !g.klaar) ev.push({ type: "bezield", wie: ik.id });
+  }
+  delete g.mik; delete g.treffers; delete g.missers; delete g.hard;
   // zwak of mank van een eerdere klap: na deze beurt is het over (wat in deze beurt gebeurde, blijft)
   for (const k of ["zwak", "mank"]) if (ik[k] != null && ik[k] < g.log.length) delete ik[k];
   if (ik.stil && --ik.stil <= 0) delete ik.stil;

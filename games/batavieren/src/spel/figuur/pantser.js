@@ -37,6 +37,14 @@ export const pantser = {
       both((k) => add(rig[k].up, ball(M.armR * 1.62, m, 0, -0.01, 0, 10, 8), 1, 0.92, 1));
       add(rig.torso, cyl(M.neckR * 1.7, M.neckR * 1.9, 0.05, mat("#a8986e"), 0, M.neckY - 0.07, 0, 10), 1, 1, 0.8);
     } },
+    // toverkleding (data/items/tover.js): een lang kleed met wijde mouwen, een rand en een steen op de sluiting
+    gewaad: { naam: "Gewaad", build(rig, M, o) {
+      rig.flags.armourK = 1.1;
+      const m = mat(o.kleur ?? "#3a2c5a"), rand = mat(o.trim ?? C.gold); coverChest(rig); shell(rig.parts.torso, m, 1.1, 1.0); skirt(rig, m, 0.42, 1.55, o.trim ?? C.gold, 1.2);
+      both((k) => { add(rig[k].up, cyl(M.armR * 1.65, M.armR * 1.65, M.upper * 0.95, m, 0, -M.upper * 0.45, 0, 9)); add(rig[k].fo, cyl(M.armR * 1.35, M.armR * 2.1, M.fore * 0.75, m, 0, -M.fore * 0.36, 0, 9)); add(rig[k].fo, cyl(M.armR * 2.12, M.armR * 2.15, 0.025, rand, 0, -M.fore * 0.74, 0, 9)); });
+      both((k) => add(rig[k].up, ball(M.armR * 1.72, m, 0, -0.01, 0, 10, 8), 1, 0.95, 1));
+      rig.torso.add(box(0.045, M.torsoH * 0.85, 0.012, rand, 0, M.torsoH * 0.52, M.front(M.torsoH * 0.6) * 1.12)); rig.torso.add(ball(0.028, mat(o.steen ?? C.gold), 0, M.torsoH * 0.86, M.front(M.torsoH * 0.86) * 1.14, 8, 6));
+    } },
     schubben: { naam: "Schubbenpantser", build(rig, M) {
       rig.flags.armourK = 1.13;
       const m = mat("#ffffff", scales()); coverChest(rig); shell(rig.parts.torso, m, 1.12, 1.0); skirt(rig, m, 0.18, 1.28, null, 1.08);
@@ -102,6 +110,12 @@ export const helm = {
       rig.flags.helm = true; const h = helmgroep(rig, 0.045);
       add(h, dome(0.136, mat("#4a2a1c")), 1, 1.05, 1.05); h.add(cyl(0.138, 0.138, 0.03, mat(C.metalD), 0, 0.005, 0, 12));
       h.add(box(0.02, 0.15, 0.02, mat(C.metalD), 0, 0.08, 0.12)); for (const s of [-1, 1]) h.add(box(0.02, 0.08, 0.06, mat("#4a2a1c"), s * 0.125, -0.05, 0.0));
+    } },
+    kaproen: { naam: "Kap", build(rig, M, o) {
+      rig.flags.helm = true; const h = helmgroep(rig, 0.03), m = mat(o.kleur ?? "#3a2c5a"), rand = mat(o.trim ?? C.gold);
+      add(h, dome(0.152, m), 1, 1.1, 1.08); const punt = cone(0.07, 0.15, m, 0, 0.13, -0.11, 7); punt.rotation.x = -1.0; h.add(punt);
+      for (const s of [-1, 1]) { h.add(box(0.02, 0.17, 0.17, m, s * 0.138, -0.07, -0.02)); h.add(box(0.026, 0.17, 0.02, rand, s * 0.138, -0.07, 0.07)); }
+      h.add(box(0.27, 0.18, 0.02, m, 0, -0.07, -0.13)); h.add(box(0.25, 0.022, 0.02, rand, 0, 0.012, 0.15)); h.add(ball(0.02, mat(o.steen ?? C.gold), 0, 0.03, 0.158, 8, 6));
     } },
     wolf: { naam: "Wolfskop", build(rig) {
       rig.flags.helm = true; const h = helmgroep(rig, 0.045), m = mat("#ffffff", furT()), d = mat(C.furD);

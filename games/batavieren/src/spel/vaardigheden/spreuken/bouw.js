@@ -9,7 +9,7 @@
 //   heen, dwars, sloop, krit    om een schild heen; dwars door pantser; sloopt pantser; extra kans op kritiek
 //   eerst      wat er gebeurt voor de klap        na    bij wie geraakt is        zelf    daarna, bij jezelf, raak of mis
 //   mits       [voorwaarde, factor]   zoveel keer de schade als het klopt (MITS)
-//   kost, af   uithouding (20) en afkoelen (4)
+//   kost       uithouding (20)
 //   beeld      "vorm kleuren gebaar" (schermen/gevecht/animaties/move/vormen.js)
 //
 // Hoe hard hij is, staat niet in het recept maar in kracht.js: dat meet scripts/balans/stel.js, zodat elke spreuk
@@ -49,7 +49,7 @@ function zin(m, R) {
     if (zelf.includes("lading")) return ik.lading || (R.eerst && leeg > 0.7) ? 0 : 3.5;
     if (zelf.includes("hp")) return leeg > 0.25 ? 2 + leeg * 3 : 0;
     if (zelf.includes("sta")) return moe > 0.4 ? 2 + moe * 3 : 0;
-    return zelf.includes("fris") ? (Object.values(ik.afkoel ?? {}).some((n) => n > 2) ? 2.5 : 0) : 2;
+    return 2;
   }
   if (!R.mits || R.mits[0] === "gok") return 2.5;
   return MITS[R.mits[0]].als({ g, ik, doel: hij, stand: ik, ver: Math.abs(ik.x - hij.x) }) ? 4 : 1.2;
@@ -75,6 +75,6 @@ function werking(R) {
 // kracht staat los op de vaardigheid, zodat scripts/balans/stel.js hem kan proberen
 export const maak = (school, recepten) => Object.fromEntries(Object.entries(recepten).map(([id, R]) => { const V = {
   set: "spreuk", school, kenmerken: ["spreuk"], anim: "move", eis: R.eis, naam: R.naam, ...(R.kort ? { kort: R.kort } : {}), icoon: id,
-  kost: R.kost ?? 20, afkoel: R.af ?? 4, bereik: R.treft === "zelf" ? null : () => R.r, uitleg: `${R.tekst} ${werking(R)}`, recept: R, kracht: KRACHT[id] ?? 1,
+  kost: R.kost ?? 20, bereik: R.treft === "zelf" ? null : () => R.r, uitleg: `${R.tekst} ${werking(R)}`, recept: R, kracht: KRACHT[id] ?? 1,
   ai: (m) => zin(m, R), doe: (m) => voerUit(m, R, V.kracht),
 }; return [id, V]; }));

@@ -34,7 +34,7 @@ export const DORP = {
       },
     },
     {
-      ...saturninus, titel: "Tribuun van Rome", baas: true, ...vechter(5, 1.36, { schild: "scutum", pantser: 1, charisma: 5, loon: 2.4 }),
+      ...saturninus, titel: "Tribuun van Rome", baas: true, bezield: true, ...vechter(5, 1.36, { schild: "scutum", pantser: 1, charisma: 5, loon: 2.4 }),
       // gered: Pullo vertelde het. Dan vecht de tribuun eerlijk, zonder zijn trucs
       pas: (save, T) => ({
         ...(save.keuzes?.pullo === "dragen" ? { stats: { ...T.stats, hp: Math.round(T.stats.hp * 0.94), beh: T.stats.beh - 1 } } : {}),

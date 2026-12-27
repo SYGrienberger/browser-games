@@ -34,6 +34,12 @@ export const SCHERMEN = {
   "moves-vol": ["?demo&ver=vetera:5&kamp&moves=bloedhaal,stormram,wortelstrik,gifkus,huilebalk,magneet,harpoen,rotsblok,jupiter,tempelvloek,vuurbal&geoefend&mv"],
   "moves-gekozen": [`${KAMP}&moves=speerdans,schildstoot&mv`, "u"],
   "training-moves": [`${KAMP}&moves=speerdans,vuurbal,bijlworp`, "t"],
+  // een tovenaar: toverkleding aan, spreukkunst getraind, vier moves mee
+  "tover-winkel": ["?demo&ver=venen:5&spreukkunst=20&aan=venen-gewaad,venen-kap,venen-amulet&winkel=venen:kleermaker", "klik:.railknoppen button:nth-last-child(3)", "ArrowRight"],
+  "tover-moves": ["?demo&ver=venen:5&spreukkunst=20&aan=venen-gewaad,venen-kap,venen-amulet&kamp=venen&moves=vuurbal,gifkus,bliksemschicht,ijspegel,huilebalk&mv=huilebalk"],
+  "tover-strijder": ["?demo&ver=vetera:4&spreukkunst=20&aan=vetera-gewaad,vetera-kap,vetera-amulet&kamp", "j"],
+  "tover-training": ["?demo&ver=venen:5&spreukkunst=19&kamp=venen", "t", "klik:.stapknop.plus[title='Spreukkunst: een punt erbij']"],
+  "tover-gevecht": ["?demo=2&pop&spreukkunst=20&aan=venen-gewaad,venen-kap,venen-amulet&moves=vuurbal,gifkus,bliksemschicht,ijspegel", "gevecht"],
   "move-vuurbal": ["?demo=2&pop&aan=torques&moves=vuurbal", "gevecht"],
   "winkel-beter": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "Enter"],
   "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],

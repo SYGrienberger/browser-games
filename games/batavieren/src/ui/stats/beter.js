@@ -1,7 +1,7 @@
 // Alleen tekst, zonder scherm: ook de check (scripts/check/verbeteren.js) leest dit.
 import { waarden } from "../../spel/inventaris.js";
 
-export const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma" };
+export const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma", spreuk: "spreukkracht" };
 const pct = (v) => `${Math.round(v * 100)}%`;
 
 // Wat er aan het ding zelf beter wordt van x naar y (de volgende stap bij de smid): "schade 20–32 → 21–33 · kritiek 8% → 9%".

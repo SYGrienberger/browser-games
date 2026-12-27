@@ -15,7 +15,7 @@
 //   verdeel   { punten: { kracht: 3, … } }   de hele nieuwe verdeling van je punten (spel/level.js).
 //             Alleen erbij is gratis; ergens minder is een respec en kost Soulpoints.
 //   kies      { keuze, optie }      een keuze in het verhaal (data/keuzes.js), één keer en voorgoed
-//   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens MAX_GEKOZEN)
+//   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens plekken(save))
 //   leer      { move }              een move kopen van de reiziger in dit kamp (spel/reiziger.js)
 //   kracht    { id }                een kracht na een gewonnen golf (overleven: data/modi/krachten.js)
 //   reis, weg, vlucht, slaap, koopbed, koopdrank   je tocht over de kaart: spel/reizen.js
@@ -47,7 +47,7 @@ import { smeedHandelingen } from "./smeden.js";
 import { REIZIGERHANDELING } from "./reiziger.js";
 import { OPNIEUW } from "./opnieuw.js";
 import { PRESTATIEHANDELINGEN } from "./prestaties.js";
-import { vulMoves, MAX_GEKOZEN } from "./moves.js";
+import { vulMoves, plekken } from "./moves.js";
 import { keuzeOpen, bestaatOptie, goudVoor } from "./keuzes.js";
 import { eisMist, puntenIn, totaalPunten, verdeeld, geefUit, STATS, STAT_IDS, MAX_PUNTEN, RESPEC } from "./level.js";
 
@@ -118,7 +118,7 @@ export const HANDELINGEN = {
   },
   moves(save, { gekozen }) {
     vulMoves(save);
-    if (!Array.isArray(gekozen) || gekozen.length > MAX_GEKOZEN || new Set(gekozen).size !== gekozen.length) nee(`Kies hoogstens ${MAX_GEKOZEN} moves.`);
+    if (!Array.isArray(gekozen) || gekozen.length > plekken(save) || new Set(gekozen).size !== gekozen.length) nee(`Kies hoogstens ${plekken(save)} moves.`);
     if (!gekozen.every((id) => save.moves.geleerd.includes(id))) nee("Die move ken je nog niet.");
     save.moves.gekozen = [...gekozen];
     return {};
@@ -136,7 +136,7 @@ export const HANDELINGEN = {
     if (verdeeld(nieuw) > totaalPunten(save)) nee("Zoveel punten heb je niet.");
     const respec = STAT_IDS.some((id) => (nieuw[id] ?? 0) < puntenIn(save, id));
     if (respec && !geefUit(save, RESPEC, nu)) nee(`Een respec kost ${RESPEC} Soulpoints. Je krijgt er elke twee uur een.`);
-    save.punten = nieuw;
+    save.punten = nieuw; vulMoves(save);       // minder spreukkunst: minder moves mee
     return { respec, uit: respec ? trekUit(save) : [] };
   },
 };

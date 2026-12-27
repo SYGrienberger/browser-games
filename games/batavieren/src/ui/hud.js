@@ -8,7 +8,7 @@
 // vaardigheden) en OVERIG (schop/verdedig/uitdagen/rust). Vaardigheden komen uit de opties van de
 // motor (o[id].vaardigheid), dus een nieuwe vaardigheid staat er vanzelf.
 // De losse stukken staan in ui/hud/: tekens, mikken, keuzes. Het pult (ui/pult.js) gebruikt die ook.
-import { vlak, kosten, harten, amfora, bliksems, zetGetal, staat } from "./hud/tekens.js";
+import { vlak, kosten, harten, amfora, bliksems, zetGetal, staat, laadbalk } from "./hud/tekens.js";
 import { vulMet, opmaak, el } from "../kern/dom.js";
 import { px } from "./pixel.js";
 import { drukknop, weegmeter } from "./onderdelen.js";
@@ -81,7 +81,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
     const o_ = { className: hout ? "o" : "" };
     const b = drukknop({ klas: `optie${o.mag ? "" : " uit"}${vaardig ? " vaardig" : ""}${klas}`, uit: !o.mag, label: toets, titel: uitleg && toets ? `${uitleg} (toets ${toets})` : uitleg || (toets ? `Toets ${toets}` : ""),
       onclick: () => { if (!magKiezen || !o.mag) return; toon(null); kies(id); } },
-      opmaak(icoon), el("b", o_, naam), el("span", o_, opmaak(o.mag ? rechts : (o.waarom ?? "").replace("Te ver weg", "te ver"))));
+      opmaak(icoon), el("b", o_, naam), el("span", o_, opmaak(o.mag ? rechts : (o.waarom ?? "").replace("Te ver weg", "te ver"))), o.move ? laadbalk(o) : null);
     b.dataset.id = id; return b;
   }
   const M = mikRij(kies), D = doelRij(kies);
@@ -89,7 +89,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
     M.zet(opties.mik, opties.dekking, opties.dekkingVer); D.zet(opties.doelen);
     vulMet(L.aanval, D.rij, M.rij, Object.entries(AANVALLEN).map(([id, A]) =>
       regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : opties[id].straf ? " · DOORZIEN" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id], opties[id].straf ? { uitleg: doorzienTitel(opties[id]), klas: " doorzien" } : {})),
-      vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })));
+      vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, klas: o.move && o.mag ? " bezield" : "", uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })));
     vulMet(L.overig, samenDoen(opties).map(([id, naam, icoon]) => regel(id, samenTekst(id, naam, opties[id]), px(icoon, 1.1), samenWat(id, opties[id]), opties[id], { vaardig: true })),
       ...overigIn(opties).map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }
@@ -105,7 +105,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       const mij = g[rechts ? "b" : "a"]; mijnLeven = mij.hp / mij.maxHp;
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w];
-        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}|${s.reeks ?? 0}|${s.zwak ?? ""}|${s.mank ?? ""}|${s.gif?.n ?? ""}`;
+        const sleutel = `${s.naam}|${s.hp}|${s.maxHp}|${s.sta}|${s.maxSta}|${s.focus ?? 0}|${s.open ? 1 : 0}|${s.reeks ?? 0}|${s.zwak ?? ""}|${s.mank ?? ""}|${s.gif?.n ?? ""}|${s.bezieling ?? 0}`;
         if (laatst[w] === sleutel) continue;
         const voor = laatst[w]?.split("|").map(Number);
         laatst[w] = sleutel;
@@ -135,6 +135,8 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       for (const k of ["terug", "vooruit", "renterug", "renvooruit"]) K[k].disabled = !aan || !o?.[k]?.mag;
       K.schiet.disabled = !aan || !o?.schiet?.mag;
       K.aanval.disabled = K.overig.disabled = !aan;
+      // je bent bezield: er kan een move
+      K.aanval.classList.toggle("roept", !!aan && vaardigheden(o).some(([, x]) => x.move && x.mag));
       // er ligt iemand neer die je kunt helpen, of je kunt wel een drankje gebruiken: laat zien waar dat zit
       K.overig.classList.toggle("roept", !!aan && (!!o?.help?.mag || !!o?.hulp?.mag && laag_() || (!!o?.drink?.mag && laag_())));
     },

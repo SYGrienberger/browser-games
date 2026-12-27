@@ -6,7 +6,7 @@ import { aanval } from "./klap.js";
 import { wisselWapen } from "./schot.js";
 import { schop, duw, opgevangen, help } from "./beweging.js";
 import { baasaanval, baasklap, vergiftigd, gif, los } from "./baas.js";
-import { fase, pantserWeg, ko } from "./toestand.js";
+import { fase, bezield, pantserWeg, ko } from "./toestand.js";
 import { terrein } from "./terrein.js";
 import { MOVEBEELD, beginMove, moveKlap, isMoveKlap, moveLopen, eindeMove } from "./move/move.js";
 import { truc } from "./truc.js";
@@ -15,7 +15,7 @@ import { beslissend } from "../nadruk.js";
 import { verdedig, uitdagen, rust, publiek, vaardigheid, herstel, offer, drink, hulp, moe, tegenaanval, dek, verdoofd, suf, verzwakt, mod } from "./acties.js";
 
 const ANIMATIES = {
-  aanval: (B, e) => (e.soort === "baas" ? baasklap(B, e) : isMoveKlap(B, e) ? moveKlap(B, e) : aanval(B, e)), lopen: moveLopen, schop, duw, opgevangen, help, fase, pantserweg: pantserWeg, ko,
+  aanval: (B, e) => (e.soort === "baas" ? baasklap(B, e) : isMoveKlap(B, e) ? moveKlap(B, e) : aanval(B, e)), lopen: moveLopen, schop, duw, opgevangen, help, fase, bezield, pantserweg: pantserWeg, ko,
   verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : MOVEBEELD[e.id] ? beginMove(B, e) : vaardigheid(B, e)), herstel, offer, drink, hulp, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt, stil: verzwakt, versterkt: verzwakt, mod, truc,
 };
 

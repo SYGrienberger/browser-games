@@ -536,157 +536,167 @@ Twee gelijke strijders; de een heeft winkelspul van het gebied op +5. Winst = ho
 
 ## 10. Moves (echte motor)
 
-Winstkans van wie de move meeneemt tegen precies dezelfde strijder zonder (50% = de move doet niets). Regels: één move gemiddeld 52% tot 64%, tussen de sterkste en de zwakste hoogstens 10%, drie samen 55% tot 80%.
+Winstkans van wie de move meeneemt tegen precies dezelfde strijder zonder (50% = de move doet niets). Regels: één move gemiddeld 55% tot 72%, tussen de sterkste en de zwakste hoogstens 14%, twee samen 60% tot 82%.
 
 | Move | Set | Vraagt | Gebied 1 (Woud) | Gebied 5 (Brandend dorp) | Gebied 10 (Vetera) | Gemiddeld |
 |---|---|---|---|---|---|---|
-| Speerdans | Wapenkunsten | met een speer | 57% | 56% | 57% | **56%** |
-| Bloedhaal | Wapenkunsten | met een zwaard of dolk | 57% | 54% | 58% | **57%** |
-| Aardbeving | Wapenkunsten | met een knots of hamer | 56% | 59% | 59% | **58%** |
-| Bijlworp | Wapenkunsten | met een bijl | 60% | 57% | 61% | **60%** |
-| Schildstoot | Krijgslisten | met schild | 56% | 61% | 62% | **59%** |
-| Stormram | Krijgslisten | met twee zware stukken pantser | 57% | 57% | 56% | **57%** |
-| Schaduwsprong | Krijgslisten | zonder schild | 55% | 55% | 59% | **56%** |
-| Regen uit de lucht | Krijgslisten | met een afstandswapen | 56% | 57% | 57% | **56%** |
-| Berserkergang | Krijgslisten | zonder zwaar pantser | 61% | 60% | 53% | **58%** |
-| Vuurbal | Spreuken | met een sieraad om | 56% | 57% | 60% | **58%** |
-| Bliksemschicht | Spreuken | met een sieraad om | 54% | 54% | 58% | **55%** |
-| Zielendief | Spreuken | met een sieraad om | 51% | 56% | 56% | **54%** |
-| Wintergreep | Spreuken | met een mantel om | 55% | 53% | 55% | **54%** |
-| Ravenzwerm | Spreuken | met een mantel om | 56% | 56% | 62% | **58%** |
-| Levenslied | Spreuken | met een mantel om | 54% | 57% | 58% | **57%** |
-| Wortelstrik | Spreuken | zonder zwaar pantser | 50% | 54% | 57% | **54%** |
-| Wolvenbeet | Spreuken | met een mantel om | 57% | 57% | 60% | **58%** |
-| Berenklauw | Spreuken | zonder schild | 53% | 62% | 64% | **60%** |
-| Uilenblik | Spreuken | zonder helm | 53% | 59% | 61% | **57%** |
-| Hertensprong | Spreuken | zonder zwaar pantser | 53% | 59% | 62% | **58%** |
-| Zwijnenstorm | Spreuken | met twee zware stukken pantser | 53% | 55% | 57% | **55%** |
-| Doornhaag | Spreuken | met schild | 55% | 59% | 57% | **57%** |
-| Spinnenweb | Spreuken | met een mantel om | 57% | 60% | 63% | **60%** |
-| Bijenzwerm | Spreuken | met een sieraad om | 56% | 61% | 57% | **58%** |
-| Eikenhuid | Spreuken | zonder zwaar pantser | 57% | 63% | 62% | **61%** |
-| Vossenlist | Spreuken | zonder schild | 51% | 60% | 61% | **57%** |
-| Vlammentong | Spreuken | met een sieraad om | 54% | 59% | 60% | **58%** |
-| Vuurregen | Spreuken | met een mantel om | 59% | 60% | 62% | **60%** |
-| Gloeiend blad | Spreuken | met een zwaard of dolk | 53% | 55% | 59% | **56%** |
-| Asregen | Spreuken | met een mantel om | 58% | 57% | 60% | **59%** |
-| Vuurwals | Spreuken | met twee zware stukken pantser | 54% | 52% | 59% | **55%** |
-| Aanwakkeren | Spreuken | met een sieraad om | 53% | 55% | 61% | **56%** |
-| Drakenhart | Spreuken | zonder zwaar pantser | 56% | 60% | 56% | **57%** |
-| Vallende ster | Spreuken | zonder helm | 55% | 61% | 63% | **60%** |
-| Offervuur | Spreuken | met een sieraad om | 60% | 61% | 60% | **60%** |
-| Magneetsteen | Spreuken | met twee zware stukken pantser | 57% | 58% | 59% | **58%** |
-| Roestvloek | Spreuken | met een sieraad om | 55% | 61% | 61% | **59%** |
-| Zwaardendans | Spreuken | met een zwaard of dolk | 52% | 57% | 61% | **57%** |
-| IJzeren muur | Spreuken | met schild | 57% | 51% | 54% | **54%** |
-| Speerregen | Spreuken | met een speer | 57% | 55% | 58% | **57%** |
-| Bronzen klok | Spreuken | met een helm op | 58% | 57% | 63% | **59%** |
-| Smidshamer | Spreuken | met een knots of hamer | 57% | 56% | 64% | **59%** |
-| Kettingen | Spreuken | zonder schild | 57% | 61% | 61% | **60%** |
-| IJzersplinters | Spreuken | met een bijl | 57% | 53% | 60% | **57%** |
-| Geest van het legioen | Spreuken | met twee zware stukken pantser | 58% | 59% | 58% | **58%** |
-| Dwaallicht | Spreuken | zonder helm | 55% | 59% | 59% | **58%** |
-| Paddenkus | Spreuken | met een sieraad om | 54% | 59% | 61% | **58%** |
-| Moerasdamp | Spreuken | met een mantel om | 59% | 57% | 58% | **58%** |
-| Drijfzand | Spreuken | zonder zwaar pantser | 56% | 60% | 57% | **58%** |
-| Bloedzuigers | Spreuken | met een mantel om | 57% | 58% | 59% | **58%** |
-| Vuist van Moerwortel | Spreuken | met twee zware stukken pantser | 58% | 58% | 61% | **59%** |
-| Rotte wond | Spreuken | met een zwaard of dolk | 54% | 56% | 63% | **58%** |
-| Heksensoep | Spreuken | met een sieraad om | 62% | 62% | 58% | **60%** |
-| Schimmenhand | Spreuken | met een mantel om | 54% | 61% | 60% | **58%** |
-| Klaagzang | Spreuken | zonder helm | 54% | 57% | 59% | **57%** |
-| Bloedpact | Spreuken | zonder zwaar pantser | 61% | 56% | 53% | **56%** |
-| Hond van de put | Spreuken | met een sieraad om | 59% | 59% | 63% | **60%** |
-| Dodendans | Spreuken | zonder schild | 54% | 56% | 58% | **56%** |
-| Bloedbron | Spreuken | met een sieraad om | 56% | 60% | 60% | **59%** |
-| Wraakgeest | Spreuken | met een zwaard of dolk | 53% | 60% | 61% | **58%** |
-| Grafkou | Spreuken | met een mantel om | 55% | 60% | 53% | **56%** |
-| Voorouders | Spreuken | met een helm op | 54% | 58% | 61% | **57%** |
-| Springvloed | Spreuken | met een mantel om | 54% | 52% | 59% | **55%** |
-| Harpoen | Spreuken | met een speer | 57% | 57% | 55% | **57%** |
-| Wervelwind | Spreuken | zonder schild | 57% | 56% | 58% | **57%** |
-| Zout in de wonden | Spreuken | met een sieraad om | 63% | 58% | 61% | **61%** |
-| Zeemansgeluk | Spreuken | zonder zwaar pantser | 59% | 62% | 64% | **61%** |
-| Donderklap | Spreuken | met een knots of hamer | 59% | 60% | 58% | **59%** |
-| Muil van de Wadworm | Spreuken | met twee zware stukken pantser | 52% | 57% | 52% | **54%** |
-| Kettingbliksem | Spreuken | met een helm op | 53% | 53% | 55% | **54%** |
-| Oog van de storm | Spreuken | met een mantel om | 58% | 61% | 63% | **61%** |
-| IJspegel | Spreuken | met een sieraad om | 57% | 59% | 60% | **59%** |
-| Sneeuwstorm | Spreuken | met een mantel om | 55% | 60% | 61% | **59%** |
-| Rotsblok | Spreuken | met een knots of hamer | 57% | 59% | 62% | **59%** |
-| Splijtend ijs | Spreuken | met een bijl | 53% | 56% | 59% | **56%** |
-| Bergbron | Spreuken | met een sieraad om | 54% | 61% | 57% | **57%** |
-| Lawine | Spreuken | met twee zware stukken pantser | 59% | 60% | 61% | **60%** |
-| Trollenhuid | Spreuken | met schild | 55% | 57% | 56% | **56%** |
-| IJskooi | Spreuken | zonder helm | 54% | 58% | 58% | **56%** |
-| Noordenwind | Spreuken | zonder zwaar pantser | 53% | 59% | 59% | **57%** |
-| Rune van kracht | Spreuken | met een speer | 64% | 58% | 53% | **58%** |
-| Rune van het lot | Spreuken | met een sieraad om | 56% | 52% | 56% | **55%** |
-| Speer van Wodan | Spreuken | met een speer | 53% | 56% | 59% | **56%** |
-| Galgenstrop | Spreuken | zonder zwaar pantser | 55% | 56% | 62% | **58%** |
-| Dichtersmede | Spreuken | met een helm op | 56% | 60% | 55% | **57%** |
-| Sleipnir | Spreuken | met twee zware stukken pantser | 59% | 57% | 60% | **59%** |
-| Adem van Nidhögg | Spreuken | met een sieraad om | 53% | 59% | 59% | **57%** |
-| Berserkerrune | Spreuken | zonder schild | 57% | 57% | 62% | **59%** |
-| Runenband | Spreuken | met een mantel om | 57% | 60% | 60% | **59%** |
-| Zonnestraal | Spreuken | zonder helm | 55% | 59% | 59% | **58%** |
-| Vuist van Jupiter | Spreuken | met een helm op | 58% | 60% | 65% | **61%** |
-| Zegen van Mars | Spreuken | met een zwaard of dolk | 56% | 60% | 56% | **57%** |
-| Adelaar van het legioen | Spreuken | met een helm op | 58% | 60% | 60% | **59%** |
-| Keizerlijk zegel | Spreuken | met een sieraad om | 51% | 61% | 62% | **58%** |
-| Kus van Venus | Spreuken | zonder zwaar pantser | 56% | 60% | 58% | **58%** |
-| Sterrenregen | Spreuken | met een mantel om | 57% | 53% | 55% | **55%** |
-| Schild van Minerva | Spreuken | met schild | 55% | 59% | 58% | **57%** |
-| Morgenrood | Spreuken | met een sieraad om | 57% | 62% | 54% | **58%** |
-| Smidse van Vulcanus | Spreuken | met een bijl | 57% | 55% | 61% | **58%** |
-| Nachtmes | Spreuken | zonder schild | 57% | 56% | 59% | **57%** |
-| Schaduwbeeld | Spreuken | zonder zwaar pantser | 56% | 59% | 58% | **58%** |
-| Noodlot | Spreuken | met een sieraad om | 54% | 58% | 58% | **57%** |
-| Tempelvloek | Spreuken | met een mantel om | 61% | 63% | 64% | **63%** |
-| Zwart gat | Spreuken | zonder helm | 57% | 55% | 58% | **56%** |
-| Schaduwslang | Spreuken | met een sieraad om | 54% | 57% | 60% | **57%** |
-| Ommekeer | Spreuken | met een helm op | 56% | 55% | 57% | **56%** |
-| Hamer van Magusanus | Spreuken | met een knots of hamer | 59% | 58% | 65% | **61%** |
-| Zand van de tijd | Spreuken | met een mantel om | 59% | 59% | 63% | **60%** |
-| Laatste woord | Spreuken | met een zwaard of dolk | 54% | 52% | 59% | **55%** |
-| Handpalmstoot | De open hand | zonder zwaar pantser | 60% | 66% | 65% | **63%** |
-| Wervelschop | De open hand | zonder zwaar pantser | 59% | 63% | 65% | **62%** |
-| Drukpunt | De open hand | zonder zwaar pantser | 56% | 57% | 60% | **58%** |
-| Vuistenregen | De open hand | zonder zwaar pantser | 56% | 60% | 67% | **61%** |
-| IJzeren adem | De open hand | zonder zwaar pantser | 56% | 59% | 54% | **56%** |
+| Speerdans | Wapenkunsten | met een speer | 66% | 71% | 70% | **69%** |
+| Bloedhaal | Wapenkunsten | met een zwaard of dolk | 63% | 66% | 67% | **65%** |
+| Aardbeving | Wapenkunsten | met een knots of hamer | 63% | 66% | 66% | **65%** |
+| Bijlworp | Wapenkunsten | met een bijl | 61% | 65% | 68% | **65%** |
+| Schildstoot | Krijgslisten | met schild | 63% | 67% | 70% | **67%** |
+| Stormram | Krijgslisten | met twee zware stukken pantser | 63% | 69% | 64% | **66%** |
+| Schaduwsprong | Krijgslisten | zonder schild | 62% | 66% | 65% | **64%** |
+| Regen uit de lucht | Krijgslisten | met een afstandswapen | 66% | 66% | 67% | **66%** |
+| Berserkergang | Krijgslisten | zonder zwaar pantser | 63% | 64% | 63% | **64%** |
+| Vuurbal | Spreuken | met een sieraad om | 62% | 65% | 66% | **64%** |
+| Bliksemschicht | Spreuken | met een sieraad om | 60% | 64% | 64% | **63%** |
+| Zielendief | Spreuken | met een sieraad om | 58% | 61% | 61% | **60%** |
+| Wintergreep | Spreuken | met een mantel om | 63% | 68% | 68% | **66%** |
+| Ravenzwerm | Spreuken | met een mantel om | 62% | 67% | 68% | **65%** |
+| Levenslied | Spreuken | met een mantel om | 58% | 69% | 71% | **66%** |
+| Wortelstrik | Spreuken | zonder zwaar pantser | 61% | 67% | 67% | **65%** |
+| Wolvenbeet | Spreuken | met een mantel om | 62% | 66% | 63% | **64%** |
+| Berenklauw | Spreuken | zonder schild | 59% | 66% | 64% | **63%** |
+| Uilenblik | Spreuken | zonder helm | 60% | 63% | 59% | **61%** |
+| Hertensprong | Spreuken | zonder zwaar pantser | 59% | 62% | 62% | **61%** |
+| Zwijnenstorm | Spreuken | met twee zware stukken pantser | 61% | 66% | 66% | **64%** |
+| Doornhaag | Spreuken | met schild | 61% | 68% | 68% | **65%** |
+| Spinnenweb | Spreuken | met een mantel om | 63% | 60% | 68% | **64%** |
+| Bijenzwerm | Spreuken | met een sieraad om | 65% | 68% | 68% | **67%** |
+| Eikenhuid | Spreuken | zonder zwaar pantser | 64% | 72% | 68% | **68%** |
+| Vossenlist | Spreuken | zonder schild | 62% | 66% | 67% | **65%** |
+| Vlammentong | Spreuken | met een sieraad om | 61% | 64% | 65% | **63%** |
+| Vuurregen | Spreuken | met een mantel om | 65% | 66% | 64% | **65%** |
+| Gloeiend blad | Spreuken | met een zwaard of dolk | 62% | 65% | 66% | **64%** |
+| Asregen | Spreuken | met een mantel om | 64% | 66% | 65% | **65%** |
+| Vuurwals | Spreuken | met twee zware stukken pantser | 65% | 67% | 64% | **65%** |
+| Aanwakkeren | Spreuken | met een sieraad om | 62% | 64% | 64% | **63%** |
+| Drakenhart | Spreuken | zonder zwaar pantser | 60% | 63% | 65% | **63%** |
+| Vallende ster | Spreuken | zonder helm | 59% | 62% | 58% | **60%** |
+| Offervuur | Spreuken | met een sieraad om | 60% | 65% | 63% | **63%** |
+| Magneetsteen | Spreuken | met twee zware stukken pantser | 66% | 62% | 64% | **64%** |
+| Roestvloek | Spreuken | met een sieraad om | 62% | 65% | 65% | **64%** |
+| Zwaardendans | Spreuken | met een zwaard of dolk | 60% | 65% | 67% | **64%** |
+| IJzeren muur | Spreuken | met schild | 59% | 70% | 69% | **66%** |
+| Speerregen | Spreuken | met een speer | 60% | 65% | 66% | **64%** |
+| Bronzen klok | Spreuken | met een helm op | 63% | 63% | 68% | **65%** |
+| Smidshamer | Spreuken | met een knots of hamer | 65% | 62% | 67% | **64%** |
+| Kettingen | Spreuken | zonder schild | 62% | 69% | 71% | **68%** |
+| IJzersplinters | Spreuken | met een bijl | 63% | 64% | 63% | **63%** |
+| Geest van het legioen | Spreuken | met twee zware stukken pantser | 59% | 61% | 65% | **61%** |
+| Dwaallicht | Spreuken | zonder helm | 59% | 64% | 60% | **61%** |
+| Paddenkus | Spreuken | met een sieraad om | 65% | 64% | 65% | **65%** |
+| Moerasdamp | Spreuken | met een mantel om | 62% | 67% | 62% | **64%** |
+| Drijfzand | Spreuken | zonder zwaar pantser | 63% | 66% | 64% | **64%** |
+| Bloedzuigers | Spreuken | met een mantel om | 61% | 66% | 63% | **63%** |
+| Vuist van Moerwortel | Spreuken | met twee zware stukken pantser | 67% | 67% | 66% | **66%** |
+| Rotte wond | Spreuken | met een zwaard of dolk | 63% | 66% | 69% | **66%** |
+| Heksensoep | Spreuken | met een sieraad om | 62% | 68% | 70% | **67%** |
+| Schimmenhand | Spreuken | met een mantel om | 61% | 67% | 62% | **63%** |
+| Klaagzang | Spreuken | zonder helm | 57% | 63% | 61% | **60%** |
+| Bloedpact | Spreuken | zonder zwaar pantser | 57% | 59% | 57% | **58%** |
+| Hond van de put | Spreuken | met een sieraad om | 63% | 67% | 64% | **64%** |
+| Dodendans | Spreuken | zonder schild | 60% | 64% | 58% | **61%** |
+| Bloedbron | Spreuken | met een sieraad om | 61% | 66% | 66% | **65%** |
+| Wraakgeest | Spreuken | met een zwaard of dolk | 61% | 62% | 65% | **62%** |
+| Grafkou | Spreuken | met een mantel om | 62% | 67% | 64% | **64%** |
+| Voorouders | Spreuken | met een helm op | 59% | 68% | 66% | **64%** |
+| Springvloed | Spreuken | met een mantel om | 65% | 65% | 68% | **66%** |
+| Harpoen | Spreuken | met een speer | 61% | 66% | 65% | **64%** |
+| Wervelwind | Spreuken | zonder schild | 66% | 64% | 63% | **65%** |
+| Zout in de wonden | Spreuken | met een sieraad om | 62% | 65% | 63% | **63%** |
+| Zeemansgeluk | Spreuken | zonder zwaar pantser | 64% | 69% | 67% | **66%** |
+| Donderklap | Spreuken | met een knots of hamer | 60% | 65% | 60% | **62%** |
+| Muil van de Wadworm | Spreuken | met twee zware stukken pantser | 64% | 68% | 67% | **66%** |
+| Kettingbliksem | Spreuken | met een helm op | 60% | 63% | 68% | **64%** |
+| Oog van de storm | Spreuken | met een mantel om | 57% | 64% | 68% | **63%** |
+| IJspegel | Spreuken | met een sieraad om | 60% | 64% | 66% | **63%** |
+| Sneeuwstorm | Spreuken | met een mantel om | 60% | 62% | 63% | **62%** |
+| Rotsblok | Spreuken | met een knots of hamer | 60% | 65% | 65% | **63%** |
+| Splijtend ijs | Spreuken | met een bijl | 58% | 62% | 64% | **61%** |
+| Bergbron | Spreuken | met een sieraad om | 59% | 67% | 70% | **66%** |
+| Lawine | Spreuken | met twee zware stukken pantser | 62% | 63% | 65% | **63%** |
+| Trollenhuid | Spreuken | met schild | 60% | 63% | 68% | **64%** |
+| IJskooi | Spreuken | zonder helm | 59% | 64% | 65% | **62%** |
+| Noordenwind | Spreuken | zonder zwaar pantser | 62% | 70% | 65% | **66%** |
+| Rune van kracht | Spreuken | met een speer | 61% | 69% | 62% | **64%** |
+| Rune van het lot | Spreuken | met een sieraad om | 65% | 63% | 66% | **64%** |
+| Speer van Wodan | Spreuken | met een speer | 59% | 65% | 62% | **62%** |
+| Galgenstrop | Spreuken | zonder zwaar pantser | 61% | 69% | 64% | **65%** |
+| Dichtersmede | Spreuken | met een helm op | 61% | 71% | 65% | **65%** |
+| Sleipnir | Spreuken | met twee zware stukken pantser | 65% | 72% | 68% | **68%** |
+| Adem van Nidhögg | Spreuken | met een sieraad om | 60% | 66% | 67% | **64%** |
+| Berserkerrune | Spreuken | zonder schild | 64% | 64% | 64% | **64%** |
+| Runenband | Spreuken | met een mantel om | 61% | 66% | 61% | **63%** |
+| Zonnestraal | Spreuken | zonder helm | 57% | 64% | 63% | **62%** |
+| Vuist van Jupiter | Spreuken | met een helm op | 63% | 63% | 68% | **64%** |
+| Zegen van Mars | Spreuken | met een zwaard of dolk | 61% | 63% | 66% | **63%** |
+| Adelaar van het legioen | Spreuken | met een helm op | 65% | 63% | 68% | **65%** |
+| Keizerlijk zegel | Spreuken | met een sieraad om | 63% | 61% | 69% | **64%** |
+| Kus van Venus | Spreuken | zonder zwaar pantser | 61% | 63% | 65% | **63%** |
+| Sterrenregen | Spreuken | met een mantel om | 64% | 66% | 65% | **65%** |
+| Schild van Minerva | Spreuken | met schild | 62% | 65% | 67% | **64%** |
+| Morgenrood | Spreuken | met een sieraad om | 60% | 71% | 67% | **66%** |
+| Smidse van Vulcanus | Spreuken | met een bijl | 60% | 65% | 66% | **64%** |
+| Nachtmes | Spreuken | zonder schild | 63% | 66% | 69% | **66%** |
+| Schaduwbeeld | Spreuken | zonder zwaar pantser | 66% | 69% | 66% | **67%** |
+| Noodlot | Spreuken | met een sieraad om | 62% | 66% | 64% | **64%** |
+| Tempelvloek | Spreuken | met een mantel om | 63% | 63% | 65% | **64%** |
+| Zwart gat | Spreuken | zonder helm | 56% | 63% | 60% | **60%** |
+| Schaduwslang | Spreuken | met een sieraad om | 62% | 63% | 62% | **62%** |
+| Ommekeer | Spreuken | met een helm op | 63% | 67% | 68% | **66%** |
+| Hamer van Magusanus | Spreuken | met een knots of hamer | 59% | 66% | 65% | **63%** |
+| Zand van de tijd | Spreuken | met een mantel om | 61% | 74% | 72% | **69%** |
+| Laatste woord | Spreuken | met een zwaard of dolk | 63% | 65% | 65% | **64%** |
+| Handpalmstoot | De open hand | zonder zwaar pantser | 59% | 64% | 68% | **64%** |
+| Wervelschop | De open hand | zonder zwaar pantser | 60% | 67% | 72% | **66%** |
+| Drukpunt | De open hand | zonder zwaar pantser | 60% | 69% | 70% | **66%** |
+| Vuistenregen | De open hand | zonder zwaar pantser | 60% | 66% | 69% | **65%** |
+| IJzeren adem | De open hand | zonder zwaar pantser | 63% | 71% | 62% | **65%** |
 
-| Drie samen | Moves | Gebied 1 (Woud) | Gebied 5 (Brandend dorp) | Gebied 10 (Vetera) | Gemiddeld |
+| Twee samen | Moves | Gebied 1 (Woud) | Gebied 5 (Brandend dorp) | Gebied 10 (Vetera) | Gemiddeld |
 |---|---|---|---|---|---|
-| Lijfwacht (speer, schild) | Speerdans, Schildstoot, Levenslied | 56% | 64% | 63% | **61%** |
-| Legionair (zwaard, zwaar pantser) | Bloedhaal, Schildstoot, Stormram | 69% | 71% | 75% | **72%** |
-| Berserker (bijl, geen schild) | Bijlworp, Berserkergang, Schaduwsprong | 67% | 67% | 66% | **67%** |
-| Reus (knots, zwaar pantser) | Aardbeving, Stormram, Wintergreep | 58% | 62% | 62% | **61%** |
-| Ziener (sieraad) | Vuurbal, Bliksemschicht, Zielendief | 57% | 60% | 64% | **60%** |
-| Druïde (mantel, licht) | Wortelstrik, Ravenzwerm, Levenslied | 59% | 64% | 67% | **63%** |
-| Jager (boog) | Regen uit de lucht, Wortelstrik, Ravenzwerm | 64% | 61% | 68% | **64%** |
-| Vuurtovenaar (sieraad) | Offervuur, Aanwakkeren, Vuurbal | 62% | 66% | 68% | **65%** |
-| IJsheks (bijl, mantel) | IJspegel, Splijtend ijs, Sneeuwstorm | 65% | 64% | 68% | **66%** |
-| Gifmenger (sieraad, mantel) | Paddenkus, Moerasdamp, Heksensoep | 63% | 67% | 70% | **67%** |
-| Bergreus (zwaar pantser) | Lawine, Muil van de Wadworm, Vuurwals | 57% | 59% | 63% | **60%** |
-| Schaduw (zwaard, geen schild) | Nachtmes, Tempelvloek, Laatste woord | 63% | 64% | 71% | **66%** |
-| Runenspeer (speer, licht) | Rune van kracht, Speer van Wodan, Galgenstrop | 65% | 64% | 65% | **65%** |
-| Stille broeder (licht) | Handpalmstoot, Vuistenregen, Drukpunt | 62% | 73% | 76% | **70%** |
+| Lijfwacht (speer, schild) | Speerdans, Levenslied | 64% | 73% | 71% | **69%** |
+| Legionair (zwaard, zwaar pantser) | Bloedhaal, Schildstoot | 67% | 66% | 68% | **67%** |
+| Berserker (bijl, geen schild) | Bijlworp, Berserkergang | 62% | 71% | 68% | **67%** |
+| Reus (knots, zwaar pantser) | Aardbeving, Stormram | 64% | 65% | 68% | **66%** |
+| Ziener (sieraad) | Vuurbal, Bliksemschicht | 63% | 68% | 66% | **65%** |
+| Druïde (mantel, licht) | Wortelstrik, Ravenzwerm | 64% | 66% | 66% | **65%** |
+| Jager (boog) | Regen uit de lucht, Wortelstrik | 70% | 74% | 75% | **73%** |
+| Vuurtovenaar (sieraad) | Offervuur, Aanwakkeren | 63% | 67% | 67% | **66%** |
+| IJsheks (bijl, mantel) | IJspegel, Splijtend ijs | 61% | 66% | 63% | **63%** |
+| Gifmenger (sieraad, mantel) | Paddenkus, Moerasdamp | 60% | 65% | 63% | **63%** |
+| Bergreus (zwaar pantser) | Lawine, Muil van de Wadworm | 62% | 64% | 64% | **63%** |
+| Schaduw (zwaard, geen schild) | Nachtmes, Tempelvloek | 64% | 68% | 68% | **67%** |
+| Runenspeer (speer, licht) | Rune van kracht, Speer van Wodan | 66% | 62% | 63% | **63%** |
+| Stille broeder (licht) | Handpalmstoot, Vuistenregen | 58% | 68% | 70% | **65%** |
 
 ## 11. De sterkste combinaties (echte motor)
 
-De computer zoekt per uitrusting de drie moves waarmee een speler halverwege een gebied het vaakst van de baas wint, uit alles wat hij dan al kan leren (spullen op +3). Regels: met winkelspul hooguit 85%, met de hele epische set hooguit 97%.
+De computer zoekt per uitrusting de twee moves waarmee een speler halverwege een gebied het vaakst van de baas wint, uit alles wat hij dan al kan leren (spullen op +3). Regels: met winkelspul hooguit 85%, met de hele epische set hooguit 97%.
 
-| Gebied | Uitrusting | Zonder moves | Beste drietal | Wint | Daarna |
+| Gebied | Uitrusting | Zonder moves | Beste paar | Wint | Daarna |
 |---|---|---|---|---|---|
-| 5 · dorp | Zwaard en schild | 35% | Voorouders, Roestvloek, Paddenkus | **74%** | Voorouders, Roestvloek, Berserkergang (73%) |
-| 5 · dorp | Speer en schild | 69% | Voorouders, Drakenhart, Handpalmstoot | **85%** | Heksensoep, Drakenhart, Handpalmstoot (84%) |
-| 5 · dorp | Knots en schild | 50% | Bijenzwerm, Drakenhart, Vuurbal | **80%** | Bloedpact, Doornhaag, Vuurbal (79%) |
-| 5 · dorp | Bijl, geen schild of helm, wel een boog | 40% | Bijenzwerm, Uilenblik, Eikenhuid | **55%** | Bloedzuigers, Uilenblik, Bijlworp (51%) |
-| 5 · dorp | Hele epische set | 75% | Bijenzwerm, Bronzen klok, Drakenhart | **98%** | Doornhaag, Drakenhart, Bijenzwerm (96%) |
-| 10 · vetera | Zwaard en schild | 45% | Asregen, Bronzen klok, Springvloed | **79%** | Vlammentong, Zout in de wonden, Berserkergang (71%) |
-| 10 · vetera | Speer en schild | 44% | Noordenwind, Moerasdamp, Wervelschop | **69%** | Speerdans, Noordenwind, Wortelstrik (64%) |
-| 10 · vetera | Knots en schild | 49% | Aardbeving, Bronzen klok, Bloedpact | **77%** | Aardbeving, Schimmenhand, Bronzen klok (77%) |
-| 10 · vetera | Bijl, geen schild of helm, wel een boog | 41% | Klaagzang, Zwart gat, Vuurregen | **74%** | Klaagzang, Zwart gat, Sneeuwstorm (72%) |
-| 10 · vetera | Hele epische set | 60% | Vlammentong, Zout in de wonden, Adem van Nidhögg | **91%** | Vlammentong, Noordenwind, Asregen (90%) |
+| 5 · dorp | Zwaard en schild | 36% | Bronzen klok, Wortelstrik | **50%** | Bronzen klok, Handpalmstoot (49%) |
+| 5 · dorp | Speer en schild | 76% | IJzeren muur, Bronzen klok | **84%** | IJzeren muur, Doornhaag (83%) |
+| 5 · dorp | Knots en schild | 48% | IJzeren muur, Aardbeving | **61%** | IJzeren muur, Moerasdamp (59%) |
+| 5 · dorp | Bijl, geen schild of helm, wel een boog | 47% | Vossenlist, Klaagzang | **61%** | Vossenlist, Heksensoep (60%) |
+| 5 · dorp | Hele epische set | 78% | Bloedzuigers, Aardbeving | **86%** | Smidshamer, Aanwakkeren (86%) |
+| 10 · vetera | Zwaard en schild | 49% | Bronzen klok, Springvloed | **68%** | Bronzen klok, Zout in de wonden (66%) |
+| 10 · vetera | Speer en schild | 44% | Speerdans, Vlammentong | **66%** | Speerdans, Moerasdamp (65%) |
+| 10 · vetera | Knots en schild | 54% | Donderklap, Asregen | **69%** | Donderklap, Vlammentong (68%) |
+| 10 · vetera | Bijl, geen schild of helm, wel een boog | 39% | Klaagzang, Zout in de wonden | **76%** | Wervelwind, Klaagzang (74%) |
+| 10 · vetera | Hele epische set | 66% | Noordenwind, Springvloed | **80%** | Asregen, Springvloed (80%) |
+
+## 12. Spreukkunst en toverkleding (echte motor)
+
+Twee strijders van hetzelfde level, met dezelfde twee spreuken. De een zet zijn punten in spreukkunst, de ander in kracht en pantserdracht. Hoe vaak wint de tovenaar? Regels: met spreuken ongeveer gelijk (37 tot 65%), zonder spreuken duidelijk minder.
+
+| De tovenaar | Gebied 3 | Gebied 5 | Gebied 7 | Gebied 10 | Gemiddeld |
+|---|---|---|---|---|---|
+| Alleen punten | 40% | 44% | 46% | 57% | **47%** |
+| Punten en toverkleding | 51% | 55% | 57% | 64% | **57%** |
+| Hetzelfde, maar zonder spreuken | 29% | 21% | 20% | 22% | **23%** |
 
 OK: de balans klopt binnen de grenzen.
