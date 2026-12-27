@@ -108,7 +108,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
         vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));
       }
     }
-    const nu = `${vaardigIds}|${opties.doelen?.length ?? 0}|${!!opties.drink}|${ver}`;
+    const nu = `${vaardigIds}|${opties.doelen?.length ?? 0}|${!!opties.drink}|${ver}|${!!opties.schiet?.mag}`;
     if (nu !== past) { past = nu; pas(); }
   }
 

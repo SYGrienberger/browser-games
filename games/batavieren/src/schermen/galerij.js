@@ -26,7 +26,8 @@ registreer("galerij", (welk) => {
     doek: (id, maat) => plaatje(exemplaar(save, id), { maat, snel: 0 }),
   };
   const lijst = VOORBEELDEN.filter((v) => (welk ? v.naam === welk : !v.apart));
-  for (const v of lijst) v.podium?.(h);
-  const inPaneel = lijst.filter((v) => v.toon);
+  const los = (v) => v.apart && v.podium && !h.vraag.has("deel");   // apart met allebei: het podium, of met &deel wat in het paneel hoort
+  for (const v of lijst) if (!v.apart || !v.toon || los(v)) v.podium?.(h);
+  const inPaneel = lijst.filter((v) => v.toon && !los(v));
   if (inPaneel.length) zijpaneel(scherm, { titel: "ONDERDELEN" }).vul(...inPaneel.flatMap((v) => [kopje(v.naam.toUpperCase()), ...v.toon(h)]));
 });

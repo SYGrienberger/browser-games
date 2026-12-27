@@ -16,12 +16,15 @@
 .usub i { font-style: normal; } .usub b { font-weight: inherit; }
 .usub .ugeld { display: flex; align-items: center; justify-content: center; gap: 0.35em; color: #ffe58a; font-size: 11px; }
 .ugeld .px { height: 1.5em; width: auto; image-rendering: pixelated; } .ugeld .utel { font: 1.35em/1.2 var(--font-pix); text-shadow: 2px 2px #2b1b17; }
+/* met een ding erop is de kaart hoger; past het dan nog niet, dan schuift de tekst en blijven de knoppen staan */
+html:not(.staand) .uitslag:has(.ubeeld) { top: 20px; max-height: 300px; gap: 4px; } .uitslag:has(.ubeeld) .udeel { gap: 4px; }
+.uitslag > .uknoppen { position: sticky; bottom: -10px; padding-bottom: 2px; background: #1f1511; }
 /* de inhoud: op de kaart in podiumpixels, in het pult (staand) in gewone pixels */
 .udeel { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; text-align: center; }
 /* het ding dat je kreeg, met een straal van licht erachter */
-.ubeeld { position: relative; display: grid; place-items: center; min-height: 62px; animation: uding 0.5s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.ubeeld { position: relative; display: grid; place-items: center; min-height: 48px; animation: uding 0.5s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 .ubeeld::before { content: ""; position: absolute; width: 96px; height: 96px; border-radius: 50%; background: repeating-conic-gradient(#ffd84a38 0 15deg, #ffd84a00 15deg 30deg); mask: radial-gradient(#000 20%, #0000 68%); animation: ustraal 14s linear infinite; }
-.ubeeld canvas { position: relative; width: 58px; height: 58px; image-rendering: pixelated; }
+.ubeeld canvas { position: relative; width: 50px; height: 50px; image-rendering: pixelated; }
 @keyframes uding { from { opacity: 0; transform: scale(0.3); } }
 @keyframes ustraal { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .ubeeld, .ubeeld::before { animation: none; } }

@@ -71,9 +71,9 @@ html.staand .pult { position: absolute; left: 0; right: 0; top: var(--podium-h);
 .pult.ver .pver { display: block; }
 .pult.ver .pslaan { align-items: center; }
 .pult.ver .pkruis { flex: none; grid-template-columns: repeat(2, calc(var(--knop) * 1.4)); box-shadow: inset 0 0 0 2px #e8b830aa; }
-.pult.ver .pkruis .knop.stapel { min-height: calc(var(--knop) * 1.08); font-size: 14px; }
+.pult.ver:not(.schiet) .pkruis .knop.stapel { min-height: calc(var(--knop) * 1.08); font-size: 14px; }
 .pult.ver .pkruis .knop.naar:not(:disabled) { --kb: linear-gradient(#ffd45a, #d09a30); color: #1a0e08; text-shadow: none; }
-.pult.ver .knop.rond { width: 40px; height: 40px; border-width: 2px; } .pult.ver .knop.rond > span { font-size: 6px; letter-spacing: -0.4px; } .pult.ver .knop.rond small { display: none; }
+.pult.ver.ver .knop.rond { width: 40px; height: 40px; border-width: 2px; } .pult.ver .knop.rond > span { font-size: 6px; letter-spacing: -0.4px; } .pult.ver .knop.rond small { display: none; }
 .pult.ver:not(.schiet) .pmik { display: none; }
 .pult .knop.rond { --kb: radial-gradient(circle at 35% 30%, #e85860, #a42a32 70%); width: clamp(50px, min(16.5vw, 8.6dvh), 74px); height: clamp(50px, min(16.5vw, 8.6dvh), 74px); min-width: 0; padding: 0; border-radius: 50%; border-color: #3a0e10; color: #fff; }
 .pult.pt-hout .knop.rond { --kb: radial-gradient(circle at 35% 30%, #a8743e, #6a4426 70%); border-color: #2b1b17; }

@@ -152,5 +152,6 @@ export const SCHERMEN = {
   "kamp-ver": ["?demo&ver=vetera:5&kamp"],
   "prikbord-ver": ["?demo&ver=vetera:5&kamp&paneel=prikbord&volledig"],
   uitslag: ["?demo&galerij=uitslagpaneel"],
+  "uitslag-deel": ["?demo&galerij=uitslagpaneel&deel"],
   keuze: ["?demo&galerij=uitslagpaneel&keuze"],
 };

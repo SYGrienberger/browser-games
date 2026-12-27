@@ -37,8 +37,8 @@ export function maakCamera(B) {
       const T = TRUCS[x.truc], stil = !t && B.toonPlannen && x.hp > 0 && !B.g.terrein?.mist && GEWOONTE[T?.soort]?.(x, B.ik) ? `${x.naam} ${T.ziet}` : null;
       v.zeg(t ?? stil);
       if (t ?? stil) {
-        const p = R.boven(B.F[id], x.grootte > 1 ? 300 : 222), b = v.el.offsetWidth + 12, h = v.el.offsetHeight + 9, px = Math.max(b / 2, Math.min(Z - b / 2, p.x));   // 9: het bolletje eronder
-        v.op(p.x, B.ploeg ? B.ploeg.vrij(px, B.ploeg.boven(id) - (id === B.doel ? 14 : 0), b, h, smal ? 68 : 100) - h : Math.max(smal ? 4 : 60, p.y), [0, Z]);
+        const p = R.boven(B.F[id], x.grootte > 1 ? 300 : 222), b = v.el.offsetWidth + 12, h = v.el.offsetHeight + 9, px = Math.max(b / 2, Math.min(Z - b / 2, p.x));   // 9: het bolletje eronder; rechts blijft hij onder de knop Veld
+        v.op(p.x, B.ploeg ? B.ploeg.vrij(px, B.ploeg.boven(id) - (id === B.doel ? 14 : 0), b, h, smal ? 68 : px + b / 2 > Z - 75 ? 134 : 100) - h : Math.max(smal ? 4 : 60, p.y), [0, Z]);
       }
     }
   }
