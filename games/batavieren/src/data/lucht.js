@@ -42,4 +42,10 @@ export const LUCHT = {
   "vetera-heuvel": ["gras", herfst], "vetera-kamp": ["aarde", vonk], "vetera-rivier": ["gras", regen, mist], "vetera-ruine": ["steen", as], "vetera-slagveld": ["modder", as, vonk], "vetera-tempel": ["steen", stof, vonk], "vetera-tent": ["aarde", vonk], "vetera-triomf": ["steen", ["blaadjes", 0.3]],
   "einde-dorp": ["gras", vlieg], "einde-rome": ["steen", ["blaadjes", 0.3]],
 };
+// Hoe nat de grond is (deel met plassen, 0..1). In een plas spiegelen de plaat en de vechters (kern/ruimte/plas.js).
+const NAT = {
+  "castellum-hulptroepen": 0.44, "castellum-nacht": 0.38, "colonia-haven": 0.44, "rijn-voorde": 0.46, "vetera-rivier": 0.48, "vetera-slagveld": 0.44,
+  "kust-wad": 0.52, "kust-wrak": 0.46, "venen-boerderij": 0.5, "venen-dwaallicht": 0.6, "venen-heks": 0.46, "venen-poel": 0.8,
+};
+export const natBij = (naam) => NAT[naam] ?? 0;
 export const bodemBij = (naam) => BODEM[LUCHT[naam]?.[0]] ?? BODEM.aarde;

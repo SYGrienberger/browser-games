@@ -31,7 +31,7 @@ Gemaakt met een beeldmodel (gpt-image-2.5-sunburst, 16:9, hoge kwaliteit) en als
 - **Altijd:** "16-bit pixel art (SNES era), crisp hard pixel edges, limited palette of about 32 colours, no anti-aliasing. Warm, detailed pixel-art style, Germania Inferior, year 70 AD. No people, no text, no letters, no numerals, no UI."
 - **Gevecht en kamp:** "Background for a side-view 2D fighting game, seen straight from the side like a stage. The bottom 36% of the image is an empty, flat strip of ground running edge to edge, with nothing standing on it." In een kamp staan de smidse, stropop, keuken en kleding van links naar rechts op 16, 48, 66 en 86%.
 - **Winkel:** onderste 31% leeg, toonbank tussen 45 en 91% van de breedte, bovenkant op 46% en voet op 65% van de hoogte.
-- **Daarna:** een regel in `KIM` (`data/rondom.js`) het licht in `PLAAT` (`data/licht.js`) de bodem en de lucht in `LUCHT` (`data/lucht.js`), en zo nodig zijn eigen kleurfilter in `PLAAT` (`data/kleuring.js`; zie [gevecht.md](gevecht.md#in-beeld-3d-rondom)).
+- **Daarna:** een regel in `KIM` (`data/rondom.js`) het licht in `PLAAT` (`data/licht.js`) de bodem en de lucht in `LUCHT` (`data/lucht.js`; natte grond ook in `NAT`), en zo nodig zijn eigen kleurfilter in `PLAAT` (`data/kleuring.js`; zie [gevecht.md](gevecht.md#in-beeld-3d-rondom)).
 - **Gebiedskaart:** "Top-down oblique (bird's-eye, about 60 degrees) area map", met zichtbare wegen; daarna zet je de plekken op die wegen (`data/plaatsen.js`).
 
 ### Stemmen maken

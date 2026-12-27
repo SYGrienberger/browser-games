@@ -4,12 +4,16 @@
 // (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
 // extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer, pakAfstand, zetMunitie } from "../spel/figuur.js";
+import { maakZwaai, stapZwaai } from "../spel/figuur/zwaai.js";
+import { zetMimiek } from "../spel/figuur/mimiek.js";
+import { instelling } from "./instellingen.js";
+import { stilBeeld } from "../ui/telop.js";
 import { PX_PER_M, zetLicht } from "../spel/pixel.js";
 import { lichtPlat } from "./ruimte/zon.js";
 import { bouwModel, zetPose, zetVal } from "../spel/modellen.js";
 import { uiterlijkGeldig } from "../spel/uiterlijk.js";
 import { lookUitrusting, heelAan } from "../spel/winkel.js";
-import { el, tween, ease } from "./dom.js";
+import { el, tween, ease, tempo, klok } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
 import { isApp, isStaand, veiligBoven } from "./app.js";
@@ -120,11 +124,19 @@ export function wisselLook(f, look) {
   for (const { deel, o } of f.vast ?? []) deel(f.rig)?.add(o);        // pijlen die in hem steken
 }
 
+// Kleding en haar die nazwaaien, en ogen die knipperen. Het nazwaaien hoort bij de filmeffecten.
+const rustig = stilBeeld();
+function leef(f, p, now) {
+  const Z = (f.zwaai ??= maakZwaai()), dt = Math.min(0.1, Math.max(0, now - (f.vorig ?? now)) / 1000); f.vorig = now;
+  const mee = !rustig && !f.rig.monster && f.rig.M && instelling("mooi"); f.rig.zwaai = mee ? Z : null;
+  if (mee) stapZwaai(Z, f.rig, p, { x: f.x / PX_PER_M, yaw: f.yaw, dy: f.dy, val: f.val, dt: dt * tempo() * (klok(now) < 0.1 ? 0.05 : 1) });
+  zetMimiek(f.rig, f.stemming, !rustig && (now + Z.wind * 1000) % (3400 + Z.wind * 90) < 130);
+}
 // Zijn houding van nu, met de adem erbij.
 export function poseer(f, now) {
   let p = f.pose;
   if (f.adem) { p = structuredClone(p); const a = Math.sin(now / 420 + f.x); p.lean += a * 1.3; p.R[2] += a * 3; p.L[2] -= a * 2; }
-  zetPose(f.rig, p, f.dy);
+  leef(f, p, now); zetPose(f.rig, p, f.dy);
   zetVal(f.rig, f.val);
 }
 function tekenFiguur(f, now) {

@@ -11,7 +11,7 @@ export function buildBody(P) {
   const skinC = P.skin, skin = mat(skinC), skinD = mat(shade(skinC, 0.82));
   const root = new THREE.Group(); root.scale.setScalar(STIJL.schaal);
   const hips = joint(root, 0, M.hipY, 0);
-  const rig = { root, hips, M, P, parts: { torso: [], chest: [], belly: [], traps: [], up: { R: [], L: [] }, fo: { R: [], L: [] }, th: { R: [], L: [] }, sh: { R: [], L: [] }, foot: { R: [], L: [] } }, details: [], brows: [], rokken: [], flags: {} };
+  const rig = { root, hips, M, P, parts: { torso: [], chest: [], belly: [], traps: [], up: { R: [], L: [] }, fo: { R: [], L: [] }, th: { R: [], L: [] }, sh: { R: [], L: [] }, foot: { R: [], L: [] } }, details: [], brows: [], rokken: [], doeken: [], flags: {} };
 
   // romp: smalle taille, brede borstkas, afgeronde schouders
   const torso = joint(hips, 0, 0, 0); rig.torso = torso;

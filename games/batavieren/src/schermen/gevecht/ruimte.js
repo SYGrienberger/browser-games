@@ -12,6 +12,7 @@ import { maakDecor, straalVan } from "../../kern/ruimte/decor.js";
 import { KIM, plaatNaam } from "../../data/rondom.js";
 import { maakFiguren } from "../../kern/ruimte/figuren.js";
 import { kleuringBij, metNood, GEWOON } from "../../data/kleuring.js";
+import { natBij } from "../../data/lucht.js";
 import { zetKleuring } from "../../spel/kleuring.js";
 import { instelling } from "../../kern/instellingen.js";
 import { lichtRondom } from "../../kern/ruimte/zon.js";
@@ -104,9 +105,9 @@ export function maakRuimte(B) {
     }
     doorkijk(lijst, protagonisten);
     fijn = L.ver > 16 ? 1.5 : 1;
-    const mooi = instelling("mooi"); D.licht.bloom = mooi ? 1 : 0; filter(mooi);
+    const mooi = instelling("mooi"), nat = mooi ? natBij(plaatNaam(B.bg.src)) : 0; D.licht.bloom = mooi ? 1 : 0; D.licht.nat = nat; filter(mooi);
     D.teken(L);
-    T.teken(L, lijst, { licht: licht(), fijn, zon, mooi, straal: straalVan(B), doelwit: doel ? { x: meter(doel.x).x, z: doel.z, r: 0.55 * (doel.rig.schaduw ?? 70) / 70, zicht: 0.45 + 0.4 * Math.sin(nu / 180) ** 2 } : null });
+    T.teken(L, lijst, { licht: licht(), fijn, zon, mooi, nat, straal: straalVan(B), doelwit: doel ? { x: meter(doel.x).x, z: doel.z, r: 0.55 * (doel.rig.schaduw ?? 70) / 70, zicht: 0.45 + 0.4 * Math.sin(nu / 180) ** 2 } : null });
     zetKleuring();                                       // andere tekenaars (portretten, plaatjes) blijven gewoon
     for (const A of [...ankers]) { if (A.oud && !A.e.childElementCount) { A.e.remove(); ankers.delete(A); } else { A.oud = true; zetAnker(A); } }
     for (const { f, q } of lijst) Object.assign(f.schaduw.style, { left: `${q.x - 35 * q.s}px`, top: `${q.y - 6}px`, width: `${70 * q.s}px` });

@@ -21,7 +21,7 @@ export function straling(plaat, naam) {
   // uitsmeren zonder filter (Safari kent die niet): steeds kleiner tekenen, en alle maten bij elkaar op
   const uit = doek(B, H), y = uit.getContext("2d"); y.fillStyle = "#000"; y.fillRect(0, 0, B, H); y.globalCompositeOperation = "lighter"; y.imageSmoothingEnabled = true;
   // weinig lampjes: die mogen flink stralen; staat alles in brand, dan juist niet
-  const extra = Math.max(0.5, Math.min(2.5, 0.08 / (som / (B * H) + 0.001)));
+  const extra = Math.max(0.5, Math.min(1.9, 0.07 / (som / (B * H) + 0.001)));
   let bron = c, b = B, h = H;
   for (const deel of [0.35, 0.5, 0.6, 0.5]) {
     b = Math.ceil(b / 2); h = Math.ceil(h / 2); const klein = doek(b, h), z = klein.getContext("2d"); z.drawImage(bron, 0, 0, b, h);

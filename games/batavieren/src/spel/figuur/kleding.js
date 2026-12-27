@@ -54,13 +54,13 @@ export const mantel = {
     geen: { naam: "Geen", build() {} },
     mantel: { naam: "Mantel", build(rig, M, o) {
       const T = M.torsoH, cm = mat(o.kleur, null, THREE.DoubleSide);
-      add(rig.torso, mesh(cape(M, T * 1.05 + (M.thigh + M.shin) * 0.55, 0.07, false), cm, 0, T * 1.1, -0.01));
+      const len = T * 1.05 + (M.thigh + M.shin) * 0.55; rig.doeken.push({ len, o: add(rig.torso, mesh(cape(M, len, 0.07, false), cm, 0, T * 1.1, -0.01)) });
       add(rig.torso, cyl(M.neckR * 1.7, M.shoulderX * 1.12, 0.1, cm, 0, T * 1.09, -0.012, 12), 1, 1, 0.74);
       rig.torso.add(ball(0.034, mat(C.gold), M.chestR * 0.62, T * 1.03, M.chestR * M.depth + 0.03, 8, 6));
     } },
     vel: { naam: "Berenvel", build(rig, M) {
       const T = M.torsoH, m = mat("#ffffff", furT(), THREE.DoubleSide);
-      add(rig.torso, mesh(cape(M, T * 1.15 + (M.thigh + M.shin) * 0.25, 0.03, true), m, 0, T * 1.1, -0.02));
+      const len = T * 1.15 + (M.thigh + M.shin) * 0.25; rig.doeken.push({ len, o: add(rig.torso, mesh(cape(M, len, 0.03, true), m, 0, T * 1.1, -0.02)) });
       add(rig.torso, mesh(kraag(M.neckR * 1.7, M.shoulderX * 1.22, 0.15), m, 0, T * 1.07, -0.012), 1, 1, 0.78);
       for (const sx of [-1, 1]) rig.torso.add(cone(0.03, 0.08, mat("#e8e0cc"), sx * 0.05, T * 1.02, M.chestR * M.depth + 0.04));
     } },

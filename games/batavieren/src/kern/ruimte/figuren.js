@@ -8,6 +8,7 @@ import { nabewerking, FLITS, DONKER, ONDER, PX_PER_M, RANDLICHT, zetLicht, zetTi
 import { DICHTBIJ, VER, GRAAD, HOOG } from "./lens.js";
 import { maakSlagschaduw, maakGloed, lichtNu, lichtVan, schaduwenVan } from "./zon.js";
 import { vaart, drukte } from "./vaart.js";
+import { maakPlassen } from "./plas.js";
 import { maakBloom } from "./bloom.js";
 
 const METERS = `${(DICHTBIJ * VER).toFixed(2)} / (${VER.toFixed(1)} - ${(VER - DICHTBIJ).toFixed(1)} * d)`;
@@ -26,12 +27,12 @@ function tekenaar() {
   const vlak = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), na), tweede = new THREE.Scene(); vlak.frustumCulled = false; tweede.add(vlak);
   const rond = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), ringvorm = new THREE.RingGeometry(0.93, 1, 40).rotateX(-Math.PI / 2);
   const plat = (kleur, opacity) => new THREE.MeshBasicMaterial({ color: kleur, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
-  return { canvas, R, doel, slag: maakSlagschaduw(doel, na.uniforms.maat), gloed: maakGloed(), bloom: maakBloom(doel, na.uniforms.maat), na, tweede, cam: new THREE.PerspectiveCamera(), donker: plat("#000", 0.4), rond, ring: new THREE.Mesh(ringvorm, plat("#ffd84a", 1)) };
+  return { canvas, R, doel, slag: maakSlagschaduw(doel, na.uniforms.maat), gloed: maakGloed(), bloom: maakBloom(doel, na.uniforms.maat), plassen: maakPlassen(doel, na.uniforms.maat), na, tweede, cam: new THREE.PerspectiveCamera(), donker: plat("#000", 0.4), rond, ring: new THREE.Mesh(ringvorm, plat("#ffd84a", 1)) };
 }
 
 export function maakFiguren() {
   T ??= tekenaar();
-  const { canvas, R, doel, slag, gloed, bloom, na, tweede, cam, rond, donker, ring } = T;
+  const { canvas, R, doel, slag, gloed, bloom, plassen, na, tweede, cam, rond, donker, ring } = T;
   // grond: plat op de vloer (modder, water); los: al het andere dat geen strijder is
   const grond = new THREE.Scene(), los = new THREE.Scene(), schaduwen = new THREE.Scene(), een = new THREE.Scene(), houder = new THREE.Group(), rondjes = [];
   een.add(houder); schaduwen.add(ring);
@@ -46,6 +47,12 @@ export function maakFiguren() {
     const root = f.rig.root; root.rotation.y = p.yaw * GRAAD; houder.position.set(p.x, p.y, p.z); rek(f); houder.add(root); bloom.zet(1, f.rig.glans);
     schoon(); een.overrideMaterial = bloom.silhouet; cam.layers.set(bloom.laag); R.render(een, cam); cam.layers.set(0); een.overrideMaterial = null; houder.remove(root); straal_(0.4 + 0.1 * Math.sin(performance.now() / 420));
   }
+  // de spiegeling in de plassen: iedereen ondersteboven onder de grond, en dan alleen waar water ligt
+  function spiegel(lijst) {
+    schoon();
+    for (const p of lijst) if (!p.leeg && p.zicht > 0.5 && p.y >= -0.03) { const root = p.f.rig.root; root.rotation.y = p.yaw * GRAAD; houder.position.set(p.x, -p.y, p.z); rek(p.f); houder.scale.y *= -1; houder.add(root); DONKER.value = (p.f.helder ?? 1) * p.licht; R.render(een, cam); houder.remove(root); }
+    DONKER.value = 1; R.setRenderTarget(null); R.render(plassen.scene, cam);
+  }
   // een strijder: zijn model staat alleen tijdens het tekenen in de scène, op zijn plek
   function figuur(f, p) {
     const root = f.rig.root; root.rotation.y = p.yaw * GRAAD; houder.position.set(p.x, p.y, p.z); rek(f); houder.add(root);
@@ -57,11 +64,12 @@ export function maakFiguren() {
     canvas, grond, los, vlek: schaduwen,                  // vlek: doorzichtig op de vloer, zonder omtrek (voetsporen)
     // lijst: [{ f, x, y, z, yaw, zicht, diep, licht, leeg }] (leeg: alleen zijn schaduw); doelwit: { x, z, r, zicht } of null; fijn: pixels per podiumpixel;
     // zon: het licht van de platen (zon.js: lichtRondom), straal: zo ver ligt er vloer. Zonder zon: rondjes als schaduw
-    teken(L, lijst, { doelwit = null, licht = 1, fijn = 1, zon = null, straal = 99, mooi = false } = {}) {
+    teken(L, lijst, { doelwit = null, licht = 1, fijn = 1, zon = null, straal = 99, mooi = false, nat = 0 } = {}) {
       maat(Math.round(L.breed * fijn), Math.round(HOOG * fijn)); L.zet(cam); zetTijd();
       R.setRenderTarget(null); R.clear(); DONKER.value = licht;
       const nu = performance.now(), N = zon && lichtNu(zon, L.hoek, nu), hoeveel = N ? vaart(nu) : 0;      // hoeveel slagschaduwen iemand krijgt
       if (N && gloed.zet(N, straal, licht)) R.render(gloed.scene, cam);
+      if (nat && drukte() === 1) { if (N) zetLicht(lichtVan(N, L, licht, cam)); plassen.zet(nat, straal); spiegel(lijst); zetLicht(); DONKER.value = licht; }
       if (grond.children.length) { schoon(); R.render(grond, cam); naarBeeld(1); }
       const voeten = los.children.flatMap((o) => (o.visible && o.userData.voeten) || []);   // [{ x, z }]: het publiek krijgt altijd een rondje, dat is goedkoop
       while (rondjes.length < lijst.length + voeten.length) { const m = new THREE.Mesh(rond, donker); rondjes.push(m); schaduwen.add(m); }

@@ -35,6 +35,7 @@ import { maakRuimte } from "./gevecht/ruimte.js";
 import { maakNadruk } from "./gevecht/nadruk.js";
 import { maakRegie } from "./gevecht/regie.js";
 import { maakSporen } from "./gevecht/sporen.js";
+import { maakMimiek } from "./gevecht/mimiek.js";
 import { maakVeer } from "./gevecht/veer.js";
 import { maakLucht } from "../kern/ruimte/lucht.js";
 import { maakPubliek } from "./gevecht/publiek.js";
@@ -90,7 +91,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   maakRegie(B);
   maakScript(B);
   maakPubliek(B);
-  maakLucht(B); maakSporen(B); maakVeer(B);
+  maakLucht(B); maakSporen(B); maakVeer(B); maakMimiek(B);
   maakCamera(B);
   startLoop(() => [], B.camera);
   B.V = verteller(B.stage, B.scherm);

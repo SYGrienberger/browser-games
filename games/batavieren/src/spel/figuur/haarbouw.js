@@ -78,6 +78,11 @@ export function los(rig) {
   if (!rig.losHaar) { const g = new THREE.Group(), i = new THREE.Group(); g.position.set(0, -0.03, 0); i.position.set(0, 0.03, 0); g.add(i); rig.head.add(g); rig.losHaar = g; }
   return rig.losHaar.children[0];
 }
+// Het lange stuk van een baard: hangt onder zijn kin en zwaait mee (zwaai.js).
+export function losBaard(rig) {
+  if (!rig.losBaard) { const g = new THREE.Group(), i = new THREE.Group(); g.position.set(0, -0.12, 0.07); i.position.set(0, 0.12, -0.07); g.add(i); rig.head.add(g); rig.losBaard = g; }
+  return rig.losBaard.children[0];
+}
 export const over = (rig) => buiten(rig, "achter"), voor = (rig) => buiten(rig, "voor");
 export const hang = (rig, m, pts, rs) => { const o = over(rig); chain(los(rig), m, pts.map((p, i) => o(V(p).clone(), rs[i])), rs); };
 
@@ -106,6 +111,7 @@ export function baan(head, m, r, breed, tot = 2.3) {
   head.add(new THREE.Mesh(g, m));
 }
 export function beardBase(rig, M, o) {
+  rig.flags.baard = true;
   const m = mat(o.kleur), h = rig.head, jw = 0.11 + 0.05 * Math.min(0.75, rig.P.jaw);
   add(h, cyl(jw * 0.72, jw * 0.4, 0.1, m, 0, -0.105, 0.052, 8), 1, 1, 0.78);
   for (const s of [-1, 1]) h.add(box(0.03, 0.1, 0.07, m, s * (jw / 2 + 0.024), -0.045, 0.035));
