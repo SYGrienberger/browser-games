@@ -76,4 +76,4 @@ export const BRONNEN = Object.fromEntries([
 ]);
 
 // Zoveel moves neem je mee een gevecht in (naast wat je wapen kan).
-export const MAX_GEKOZEN = 3;
+export const MAX_GEKOZEN = 2;

@@ -46,6 +46,7 @@ const brein = (ik) => BREINEN[ik.brein] ?? BREINEN.standaard;
 // Hoe vaak de computer het antwoord op een aangekondigde truc weet (als hij jou speelt, of naast je vecht), en hoe
 // zwaar hij een voorspelbare aanval laat liggen.
 const DOORZIET = 0.6, HERHAAL = 2.5;
+const ULTIEM = 5;                                          // is hij bezield, dan wacht hij niet lang met zijn move
 const LES = 4;                                             // de move die hij je leert (strijder.les), tot hij hem heeft laten zien
 const gewicht = (B, a, n) => n * (B[a] ?? (VAARDIGHEDEN[a] ? B.vaardigheid ?? 1 : 1));
 
@@ -125,7 +126,7 @@ function kiesVers(g, id, R) {
   // vaardigheden die nu kunnen, met hun eigen gewicht (een vaardigheid zonder doelwit of met een
   // groter bereik kan ook al van verder weg)
   const vaard = Object.entries(o).filter(([, x]) => x.vaardigheid && x.mag)
-    .map(([v]) => [v, gewicht(B, v, VAARDIGHEDEN[v].ai?.({ g, ik, hij, afstand: (x) => afstand(ik, x), vijanden: (b = Infinity) => vijanden(g, ik).filter((x) => afstand(ik, x) <= b) }) ?? 2.5) * (v === ik.les && !g.log.some((a) => a.wie === id && a.type === v) ? LES : 1)])
+    .map(([v]) => [v, gewicht(B, v, VAARDIGHEDEN[v].ai?.({ g, ik, hij, afstand: (x) => afstand(ik, x), vijanden: (b = Infinity) => vijanden(g, ik).filter((x) => afstand(ik, x) <= b) }) ?? 2.5) * (VAARDIGHEDEN[v].set ? ULTIEM : 1) * (v === ik.les && !g.log.some((a) => a.wie === id && a.type === v) ? LES : 1)])
     .filter(([, n]) => n > 0);
   const kies = (lijst) => {
     lijst = lijst.filter(([a, n]) => n > 0 && o[a]?.mag);

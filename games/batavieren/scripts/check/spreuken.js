@@ -1,6 +1,6 @@
 // De honderd spreuken (spel/vaardigheden/spreuken/): genoeg, elk recept klopt, en geen twee doen of tonen hetzelfde.
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
-import { MOVESETS, SCHOLEN } from "../../src/spel/moves.js";
+import { ALLE_MOVES, MOVESETS, SCHOLEN } from "../../src/spel/moves.js";
 import { VOORWAARDEN } from "../../src/spel/kenmerken.js";
 import { EFFECT, MITS } from "../../src/spel/vaardigheden/spreuken/effecten.js";
 import { KRACHT } from "../../src/spel/vaardigheden/spreuken/kracht.js";
@@ -31,16 +31,16 @@ for (const id of recepten) {
   wil(!R.zone || ZONES[R.zone], `${id}: zone ${R.zone} bestaat niet`);
   wil(!R.mits || MITS[R.mits[0]], `${id}: mits ${R.mits?.[0]} bestaat niet`);
   for (const e of [...(R.eerst ?? []), ...(R.na ?? []), ...(R.zelf ?? [])]) wil(EFFECT[e.split(":")[0]], `${id}: effect ${e} bestaat niet`);
-  wil(KRACHT[id] > 0, `${id} is niet afgesteld: node scripts/balans/stel.js ${id}`);
   const rijen = ICON[id] ?? []; wil(rijen.length && rijen.every((r) => r.length === rijen[0].length && [...r].every((c) => c === "." || PAL[c])), `${id}: het icoon klopt niet`);
   wil(!/undefined|NaN/.test(VAARDIGHEDEN[id].uitleg), `${id}: er mist iets in de tekst (${VAARDIGHEDEN[id].uitleg})`);
 }
-for (const id of Object.keys(KRACHT)) wil(recepten.includes(id), `kracht.js: ${id} bestaat niet meer`);
+for (const id of ALLE_MOVES) wil(KRACHT[id] > 0, `${id} is niet afgesteld: node scripts/balans/stel.js ${id}`);
+for (const id of Object.keys(KRACHT)) wil(ALLE_MOVES.includes(id), `kracht.js: ${id} bestaat niet meer`);
 
 { // ---- elke spreuk in de motor: hij mag, hij doet iets, de opzet blijft gewone JSON, en het gevecht is na te doen
   const speel = (id, seed) => {
     const g = maakGevecht({ baan: 9, seed, strijders: [maakStrijder({ id: "a", team: "a", naam: "A", hp: 200, x: 3, vaardigheden: [id] }), ...[4, 5].map((x, i) => maakStrijder({ id: `b${i}`, team: "b", naam: "B", hp: 200, x }))] });
-    g.beurt = "a"; g.s.a.hp -= 60; const ev = doe(g, { type: id, doel: "b0" });
+    g.beurt = "a"; g.s.a.hp -= 60; g.s.a.bezieling = 5; const ev = doe(g, { type: id, doel: "b0" });
     return { ev, stand: JSON.stringify(g.s) };
   };
   for (const id of alle) {

@@ -72,6 +72,12 @@ export const sieraad = {
   items: {
     geen: { naam: "Geen", build() {} },
     torques: { naam: "Halsring", build(rig, M) { const t = new THREE.Mesh(new THREE.TorusGeometry(M.neckR * 1.5, 0.014, 6, 14), mat(C.gold)); t.rotation.x = Math.PI / 2 - 0.2; t.position.set(0, M.neckY - 0.04, 0.01); rig.torso.add(t); } },
+    // een steen aan een koord, midden op de borst (data/items/tover.js)
+    amulet: { naam: "Amulet", build(rig, M, o) {
+      const y = M.torsoH * 0.66, z = M.front(y) * 1.2 + 0.02, t = new THREE.Mesh(new THREE.TorusGeometry(M.neckR * 1.6, 0.009, 6, 14), mat(C.leatherD)); t.rotation.x = Math.PI / 2 - 0.35; t.position.set(0, M.neckY - 0.05, 0.02); rig.torso.add(t);
+      for (const s of [-1, 1]) { const k = cyl(0.007, 0.007, M.neckY - 0.06 - y, mat(C.leatherD), s * 0.03, (M.neckY - 0.06 + y) / 2, z, 5); k.rotation.z = s * -0.25; rig.torso.add(k); }
+      rig.torso.add(ball(0.045, mat(o.trim ?? C.gold), 0, y, z, 10, 8)); rig.torso.add(ball(0.032, mat(o.steen ?? "#b86ae8"), 0, y, z + 0.024, 8, 6));
+    } },
     armbanden: { naam: "Armbanden", build(rig, M) { both((k) => { add(rig[k].up, cyl(M.armR * 1.1, M.armR * 1.1, 0.03, mat(C.gold), 0, -M.upper * 0.75, 0, 9)); add(rig[k].fo, cyl(M.armR * 0.95, M.armR * 0.9, 0.08, mat(C.leather), 0, -M.fore * 0.78, 0, 9)); }); } },
     beide: { naam: "Halsring + armbanden", build(rig, M, o) { sieraad.items.torques.build(rig, M, o); sieraad.items.armbanden.build(rig, M, o); } },
   },

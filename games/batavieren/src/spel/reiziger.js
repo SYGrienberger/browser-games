@@ -8,7 +8,7 @@ import { ALLE_MOVES, leer } from "./moves.js";
 import { worp, inKamp } from "./tocht.js";
 import { Nee } from "./nee.js";
 
-export const DEEL = 7, PRIJS = 3;                         // zoveel reizen blijft hij; hij kost zoveel keer een vrij gevecht
+export const DEEL = 15, PRIJS = 5;                        // zoveel reizen blijft hij; hij kost zoveel keer een vrij gevecht
 const open = (save) => Object.values(REGELS).filter((G) => G.open(save));
 export const reizigersOpen = (save) => (save.voortgang?.noviomagus ?? 0) >= 1;
 export const prijsVan = (save) => Math.round((open(save).at(-1).vrij.beloning * PRIJS) / 5) * 5;

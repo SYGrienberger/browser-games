@@ -54,7 +54,7 @@ export const historie = (it) => (it?.geschiedenis ? el("p", { className: "histor
 const SOORTNAAM = { wapen: "Wapen", afstand: "Afstandswapen", schild: "Schild", helm: "Helm", pantser: "Borstpantser", armen: "Armen", benen: "Benen", boven: "Bovenkleding", onder: "Broek", schoenen: "Schoenen", mantel: "Mantel", sieraad: "Sieraad" };
 export const soortTekst = (x) => { const it = itemVan(x), w = waarden(x); return [zeldzaamVan(x).naam, `${SOORTNAAM[it.slot]}${w.wapen ? ` (${CAT[w.wapen.cat]})` : ""}`, x.niveau ? `niveau ${x.niveau}` : ""].filter(Boolean).join(" · "); };
 // De belangrijkste waarde van een exemplaar, kort, met een icoontje (tegels in de inventaris).
-const STATICOON = { hp: "hart", sta: "bliksem", kracht: "vuist", beh: "voet", charisma: "blij" };
+const STATICOON = { hp: "hart", sta: "bliksem", kracht: "vuist", beh: "voet", charisma: "blij", spreuk: "vuur" };
 export function kernWaarde(x) {
   const it = itemVan(x), w = waarden(x), r = (v) => Math.round(v * 10) / 10;
   const gem = (P) => pct(["snij", "doorboor", "stomp"].reduce((a, k) => a + (P.weer[k] ?? 0), 0) / 3);
@@ -79,7 +79,8 @@ export function strijderStats(save, { aan = heelAan(save), straks = null } = {})
     ...gedragenSets(straks ?? aan),
     sectie("Lichaam",
       rij("Leven", nu.hp, na.hp), rij("Uithouding", nu.sta, na.sta), rij("Kracht", nu.kracht, na.kracht, (v) => v, false, "Elke punt kracht: +0,5 schade per klap"),
-      rij("Behendigheid", nu.beh, na.beh, (v) => v, false, "Elke punt: 2% vaker raak en 2% minder vaak geraakt"), rij("Charisma", nu.charisma, na.charisma, (v) => v, false, "Hoe snel het publiek je kant kiest")),
+      rij("Behendigheid", nu.beh, na.beh, (v) => v, false, "Elke punt: 2% vaker raak en 2% minder vaak geraakt"), rij("Charisma", nu.charisma, na.charisma, (v) => v, false, "Hoe snel het publiek je kant kiest"),
+      ...(nu.spreuk || na.spreuk ? [rij("Spreukkracht", nu.spreuk, na.spreuk, (v) => v, false, "Elke punt: 1% sterkere spreuken, ook als ze genezen of vergiftigen")] : [])),
     // wat je acties kosten, met je uitrusting en punten (alleen wat afwijkt van gewoon)
     ...(() => {
       const KOST = [["Rennen", "renvooruit"], ["Lopen", "vooruit"], ["Snel", "snel"], ["Zwaar", "zwaar"], ["Schoppen", "schop"]];

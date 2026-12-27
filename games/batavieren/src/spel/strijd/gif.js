@@ -5,6 +5,7 @@ import { verlies, valt } from "./klap.js";
 
 export function vergiftig(doel, door, n, schade, soort, ev) {
   if (doel.hp <= 0) return;
+  doel.wonden = [...new Set([...(doel.wonden ?? []), soort])];     // wat hij dit gevecht al had (MITS in vaardigheden/spreuken/effecten.js)
   const oud = doel.gif;
   doel.gif = { n: Math.max(n, oud?.n ?? 0), schade: Math.max(1, Math.round(schade), oud?.schade ?? 0), soort, door: door.id };
   if (!oud) ev.push({ type: "vergiftigd", wie: doel.id, soort });

@@ -7,6 +7,7 @@ import { maakGevecht, doe } from "../../src/spel/strijd.js";
 import { kiesActie } from "../../src/spel/ai.js";
 import { ITEMS, vulAan, vechtwaarden } from "../../src/spel/winkel.js";
 import { geef } from "../../src/spel/inventaris.js";
+import { isTover } from "../../src/data/items/tover.js";
 import { STAT_IDS } from "../../src/spel/level.js";
 import { PLEKKEN } from "../../src/data/kaart.js";
 import { BEKEND } from "./bekend.js";
@@ -67,7 +68,7 @@ export function winst(a, b, n, seed) {
 
 // { items: [{ id, slot, prijs, tegen: [..], gem }], fouten: [tekst], opgelost: [sleutel] }
 // Elk item staat los van de andere en heeft vaste seeds: ze worden over de processorkernen verdeeld, met dezelfde uitkomst.
-const TEKOOP = SLOTS.flatMap((slot) => ITEMS.filter((i) => i.slot === slot && (!i.buit || i.waar.length)));
+const TEKOOP = SLOTS.flatMap((slot) => ITEMS.filter((i) => i.slot === slot && !isTover(i) && (!i.buit || i.waar.length)));
 let groep = null;
 export function meetItem(i, n) {
   const it = TEKOOP[i], me = waardenMet({ ...BASIS, [it.slot]: it.id });

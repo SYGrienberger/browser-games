@@ -21,11 +21,12 @@
 //   m.vrienden(bereik)             jijzelf en je bondgenoten overeind
 //   m.suf(doel), m.stil(doel, n)   verdoofd; n beurten geen vaardigheden
 //   m.trek(doel, n)                n vakken naar je toe
-//   m.schild(), m.focus(n), m.combo(), m.lading(n), m.fris(n)   bij jezelf: verdedigen, focus, een volle reeks, je volgende rake klap × (1 + n), sneller afgekoeld
+//   m.schild(), m.focus(n), m.combo(), m.lading(n), m.bezield(n)   bij jezelf: verdedigen, focus, een volle reeks, je volgende rake klap × (1 + n), vast wat bezieling terug
 //   m.vast(doel, cat)              zijn volgende beurt kwijt, tenzij een maat met wapensoort cat hem losmaakt
 //
 // Velden:
-//   naam, kort (optioneel: voor smalle knoppen), uitleg, icoon (ui/pixel.js), kost (uithouding), afkoel (eigen beurten)
+//   naam, kort (optioneel: voor smalle knoppen), uitleg, icoon (ui/pixel.js), kost (uithouding), afkoel (eigen beurten; een move heeft
+//                 die niet: die kan pas met een volle balk bezieling, zie BEZIELING in strijd/getallen.js)
 //   kenmerken     labels (spel/kenmerken.js), zodat uitrusting en punten er iets aan kunnen doen:
 //                 bv. ["aanval", "zwaar"] wordt sterker van alles wat zware aanvallen sterker maakt
 //   bereik(ik)    hoe ver het doelwit mag staan (standaard: het bereik van je wapen); null = geen doelwit nodig
@@ -41,6 +42,7 @@ import { WAPENKUNST } from "./vaardigheden/wapenkunst.js";
 import { LISTEN } from "./vaardigheden/listen.js";
 import { TRUCVAARDIGHEDEN } from "./vaardigheden/trucs.js";
 import { SPREUKEN } from "./vaardigheden/spreuken.js";
+import { KRACHT } from "./vaardigheden/spreuken/kracht.js";
 
 const VUUR = { soort: "adem", delen: { vuur: 1 }, door: 0.3, breek: 0.5, schild: 0.5, krit: 0.04, verdoof: 0, schade: [7, 12] };
 
@@ -109,7 +111,8 @@ const GEWOON = ["vooruit", "terug", "renvooruit", "renterug", "schop", "snel", "
 for (const id of Object.keys(TRUCVAARDIGHEDEN)) if (VAARDIGHEDEN[id] !== TRUCVAARDIGHEDEN[id]) throw new Error(`truc ${id} heet als een andere vaardigheid`);
 for (const [id, V] of Object.entries(VAARDIGHEDEN)) {
   if (GEWOON.includes(id)) throw new Error(`vaardigheid ${id} heet als een gewone actie`);
-  if (!V.naam || !(V.kost >= 0) || !(V.afkoel >= 0) || typeof V.doe !== "function") throw new Error(`vaardigheid ${id} is niet compleet`);
+  if (!V.naam || !(V.kost >= 0) || (!V.set && !(V.afkoel >= 0)) || typeof V.doe !== "function") throw new Error(`vaardigheid ${id} is niet compleet`);
+  if (V.set) V.kracht ??= KRACHT[id] ?? 1;       // hoe hard: gemeten door scripts/balans/stel.js
 }
 export const isVaardigheid = (id) => !!VAARDIGHEDEN[id];
 // Het doelwit van een vaardigheid moet zo dichtbij staan (null: geen doelwit nodig).

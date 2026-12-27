@@ -9,6 +9,7 @@
 import { naarPose, GROND } from "../../../../kern/podium.js";
 import { effectdoek } from "../../../../kern/effectdoek.js";
 import { richting } from "../../../../spel/strijd.js";
+import * as S from "../../../../kern/geluid.js";
 import { aanval } from "../klap.js";
 import { lopen } from "../beweging.js";
 import { WAPENKUNST } from "./wapenkunst.js";
@@ -26,6 +27,8 @@ export async function beginMove(B, e) {
   B.beurt = { wie: e.wie, id: e.id, keer: 0, K, beeld: MOVEBEELD[e.id] };
   B.fx(f.x, GROND - 230, `${e.naam.toUpperCase()}!`, "geel");
   f.canvas.style.zIndex = 3;
+  B.schud(); S.speel("ooh", { vol: 0.6, toon: 0.9 });        // een zeldzaam moment: iedereen kijkt op
+  B.vonken(f.x, GROND - 120, ["#b86ae8", "#ffd84a", "#fff"], 26, 1.6);
   if (B.beurt.beeld.begin) await B.beurt.beeld.begin(K); else await naarPose(f, "borst", 180);
 }
 // Hoort deze gebeurtenis bij de move die nu bezig is?

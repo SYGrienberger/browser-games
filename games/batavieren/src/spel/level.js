@@ -49,6 +49,10 @@ export const STATS = {
   vechtkunst: { naam: "Vechtkunst", icoon: "voet", groep: "kunst", tekst: "Schoppen, blote handen en moves worden sterker.",
     per: (n) => [{ kenmerk: "schop", schade: r3(1 + n * 0.03) }, { kenmerk: "martiaal", schade: r3(1 + n * 0.02) }, { kenmerk: "aanval", schade: r3(1 + n * 0.02), als: "zonderWapen" }],
     mijlpalen: { 5: [{ kenmerk: "schop", kans: 0.05 }], 10: [{ kenmerk: "martiaal", kost: 0.9 }], 15: [{ kenmerk: "schop", schade: 1.15 }], 20: [{ kenmerk: "schop", kost: 0.8 }], 25: [{ kenmerk: "martiaal", schade: 1.1 }] } },
+  // Spreukkracht (stat "spreuk") maakt alleen spreuken sterker; de mijlpalen gelden voor elke move (begin, balk, plekken: kenmerken.js)
+  spreukkunst: { naam: "Spreukkunst", icoon: "vuur", groep: "kunst", tekst: "Sterkere spreuken, en je kunt er vaker een doen en meer meenemen.",
+    per: (n) => [{ stat: "spreuk", plus: 2 * n }],
+    mijlpalen: { 5: [{ stat: "begin", plus: 2 }], 10: [{ stat: "plekken", plus: 1 }], 15: [{ stat: "balk", plus: -1 }], 20: [{ stat: "plekken", plus: 1 }], 25: [{ stat: "spreuk", plus: 10 }] } },
   charisma: { naam: "Charisma", icoon: "lauwer", groep: "kunst", tekst: "Je krijgt het publiek sneller mee.",
     per: (n) => [{ stat: "charisma", plus: n }],
     mijlpalen: { 5: [{ stat: "charisma", plus: 1 }], 10: [{ kenmerk: "publiek", kost: 0.7 }], 15: [{ stat: "charisma", plus: 2 }], 20: [{ stat: "charisma", plus: 2 }], 25: [{ stat: "charisma", plus: 4 }] } },

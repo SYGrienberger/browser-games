@@ -41,7 +41,8 @@ Bekijken: `?demo&ver=rijn:4&kamp&set=runenzang` (elk gebied vanaf Castellum) en 
 
 ### Winkel of kist
 
-- **De winkels verkopen de basis**: vanaf gebied 3 van elke soort wapen en pantser één gewone, zonder extra's behalve leven, plus drie afstandswapens en vijf kledingstukken. In het Woud en Noviomagus zijn het er een paar meer (twee speren, twee zwaarden).
+- **Toverkleding** (`data/items/tover.js`): vanaf Noviomagus per gebied een gewaad (borst), een kap (helm) en een amulet (sieraad), uit één tabel, bij de kleermaakster en in de kist van dat gebied. Ze geven spreukkracht (`bonus: { spreuk }`), vragen punten in spreukkunst, en houden driekwart tegen van licht pantser. De betovering Betoverd (`bezeten` in `spel/mods.js`) legt spreukkracht op kap, borst, mantel of sieraad; Wiske en Gunna verkopen hem.
+- **De winkels verkopen de basis**: vanaf gebied 3 van elke soort wapen en pantser één gewone, zonder extra's behalve leven, plus drie afstandswapens, drie stukken toverkleding en vijf kledingstukken. In het Woud en Noviomagus zijn het er een paar meer (twee speren, twee zwaarden).
 - **De kisten hebben de rest**: de zware (B) en lichte (C) varianten, en wat bijzonders. Die hebben `buit: true`; `waar` zegt dan in de kisten van welk gebied ze zitten. Wat een speler al had, houdt hij.
 
 Alles uit de winkel is `gewoon`. Uit een kist krijgt een exemplaar zijn eigen zeldzaamheid (`goed`, `zeldzaam`), met betoveringen. `episch` en `legendarisch` zijn alleen stukken met een eigen naam.

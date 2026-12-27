@@ -95,7 +95,7 @@ export function draagtNu(save, aan = save.aan) {
 // aanpassingen per kenmerk en wat je skill-levels opleveren. Geeft ook W (de wapenwaarden van
 // jouw exemplaar), mods en aanp (per kenmerk: kost, schade, kans) voor maakStrijder.
 export function vechtwaarden(save, aan = save.aan) {
-  const s = { ...START.stats, blok: 0, slijt: 1 }, stukken = [], mods = [], c = draagtNu(save, aan);
+  const s = { ...START.stats, blok: 0, slijt: 1, spreuk: 0, begin: 0, balk: 0 }, stukken = [], mods = [], c = draagtNu(save, aan);
   // vaardigheden: die van je wapen, plus de moves die je meeneemt en die bij je uitrusting passen
   const moves = gekozenMoves(save).filter((id) => past(id, c)), lijst = [...puntAanpassingen(save), ...setAanpassingen(moves), ...levelAanpassingen(save, moves), ...(LIJNEN[save.band?.draagt]?.aandenken.aanpassingen ?? [])];
   let W = null, schiet = null, blok = null;

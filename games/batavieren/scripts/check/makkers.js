@@ -115,7 +115,7 @@ for (const id of Object.keys(HULP)) {
   if (bouwOpzet(s, "dorp", { modus: "stropop" }, 1).opzet.strijders[0].hulp) faal("je makker helpt tegen de stropop");
 }
 { // wat een makker die meeloopt waard is
-  const uit = Object.keys(HULP).map((id) => { const s = vrienden(met(id, 6)), z = kansVan(s, "kust", 3, 700); handel(s, "mee", { wie: id }); return [id, kansVan(s, "kust", 3, 700) - z]; });
+  const uit = Object.keys(HULP).map((id) => { const s = vrienden(met(id, 6)), z = kansVan(s, "kust", 3, 1500); handel(s, "mee", { wie: id }); return [id, kansVan(s, "kust", 3, 1500) - z]; });    // 700 was te weinig: dan schommelt het verschil met 3 punten
   for (const [k, v] of uit) if (v < 1) faal(`de hulp van ${k} is de beurt niet waard die hij kost (${v} punten winkans)`);
   console.log(`  hulp van een makker: ${uit.map(([k, v]) => `${k} ${v >= 0 ? "+" : ""}${v}`).join(", ")} punten winkans`);
   for (const [k, v] of uit) if (v < -3 || v > 22) faal(`de hulp van ${k} is ${v} punten waard`);

@@ -10,8 +10,8 @@ import { schuifPubliek } from "./veld.js";
 export const HULP = {
   titus: { naam: "Brood", uitleg: "Titus gooit je een brood toe: +25% leven en +20 uithouding.", mag: (ik) => ik.hp < ik.maxHp || ik.sta < ik.maxSta, anders: "Je hebt geen honger",
     doe: (M, ik) => M.herstel(ik, { hp: ik.maxHp * 0.25, sta: 20 }) },
-  felix: { naam: "Afleiden", uitleg: "Felix rent gillend voorbij: je tegenstander slaat een beurt over, en jij haalt vast uit: je volgende klap is 60% harder.", mag: (ik, hij) => !!hij && !hij.verdoofd, anders: "Hij kijkt al niet",
-    doe: (M, ik, hij) => { M.suf(hij); M.lading(0.6); } },
+  felix: { naam: "Afleiden", uitleg: "Felix rent gillend voorbij: je tegenstander slaat een beurt over, en jij haalt vast uit: je volgende klap is 80% harder.", mag: (ik, hij) => !!hij && !hij.verdoofd, anders: "Hij kijkt al niet",
+    doe: (M, ik, hij) => { M.suf(hij); M.lading(0.8); } },
   decimus: { naam: "Schild", uitleg: "Decimus houdt zijn schild voor je: van de volgende klap komt nog maar een kwart door.", mag: (ik) => !ik.afgedekt, anders: "Zijn schild staat er al",
     doe: (M, ik) => { ik.afgedekt = true; M.schild(); } },
   gerulf: { naam: "Zakkenrollen", uitleg: "Gerulf steelt een drankje uit zijn riem: +1 drankje, en je mag meteen drinken.", mag: (ik, hij) => !!hij && ik.drank != null, anders: "Er valt niets te halen",
