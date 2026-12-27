@@ -81,7 +81,7 @@ if (q.has("veel")) {
   }
 }
 if (q.has("band")) for (const g of Object.keys(GEBIED)) for (const p of PLEKKEN) if (+q.get("band") > banden(save)[p]) save.band.arm[`${g}:${makkerOp(save, p)}`] = { n: 1, won: true };
-if (q.has("geoefend")) for (const [i, id] of save.moves.geleerd.entries()) save.moves.gebruikt[id] = 170 >> i;
+if (q.has("geoefend")) for (const [i, id] of save.moves.geleerd.entries()) save.moves.gebruikt[id] = 68 >> i;
 if (q.has("reiziger")) save.moves.reiziger = { deel: 0, gebied: verste || "noviomagus", move: q.get("reiziger") || "meteoor", wie: 2 };
 if (q.has("vete")) save.vete = { gebied: verste || "noviomagus", p: 3, naam: "Tullio de Trage", keer: +q.get("vete") || 1, nr: 0 };
 if (q.has("roem")) Object.assign(save, { winst: 260, raids: { cohort: 5 }, prestaties: { gehad: ["vechter", "held"], titel: "held", tel: { gaaf: 3, neer: 12 } } });

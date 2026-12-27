@@ -1,6 +1,7 @@
 // De tekens van de HUD: hartjes, bliksems, de amfora, wat er met een strijder is (woede, combo, open …).
 import { ICON, px, AMFORA } from "../pixel.js";
 import { el, opmaak, vulMet } from "../../kern/dom.js";
+import { BEZIELING, heeftMoves, isBezield } from "../../spel/strijd.js";
 
 const LEEG = { R: "#4a2e28", r: "#2f1e1a", W: "#6a4a40" };
 const HALF = ICON.hart.map((r) => [...r].map((c, x) => (x >= 5 && "RrW".includes(c) ? { R: "E", r: "e", W: "E" }[c] : c)).join(""));
@@ -24,6 +25,8 @@ const GIF = { brand: ["BRAND", "staat in brand"], bloed: ["WOND", "heeft een die
 export function toestanden(s) {
   const f = s.focus ?? 0, r = s.reeks ?? 0, [gif, hoe] = GIF[s.gif?.soort] ?? ["GIF", "is vergiftigd"];
   return [
+    !heeftMoves(s) ? null : isBezield(s) ? { klas: "bezield", tekst: "BEZIELD", uitleg: "De balk is vol: er kan een move of spreuk komen" }
+      : s.bezieling > 0 && { klas: "reeks", tekst: `✦${s.bezieling}/${BEZIELING.vol}`, uitleg: `Bezieling ${s.bezieling} van ${BEZIELING.vol}. Raak slaan vult hem; vol, dan kan er een move of spreuk` },
     f && { klas: "focus", tekst: "WOEDE", sterren: f, uitleg: `Woede: +${f * 8}% trefkans en meer kans op kritiek bij de volgende klap` },
     r >= 3 ? { klas: "combo", tekst: "COMBO", uitleg: "Drie keer raak: de volgende aanval telt als een zware klap" } : r > 0 && { klas: "reeks", tekst: `${r}×`, uitleg: `${r} keer raak op rij (bij 3: combo)` },
     s.open && { klas: "open", tekst: "OPEN", uitleg: "Open na een misser: makkelijker en harder te raken" },
@@ -40,6 +43,9 @@ export function staat(s, hout) {
   const o = hout ? ' class="o"' : "";
   return toestanden(s).filter((t) => !t.alleenVeld).map((t) => `<span class="${t.klas}" title="${t.uitleg}">${Array.from({ length: t.sterren ?? 0 }, () => px("ster", 0.8)).join("")}<b${o}>${t.tekst}</b></span>`).join("");
 }
+
+// Hoe vol de balk voor een move is, onderlangs op zijn knop (o uit opties()).
+export const laadbalk = (o) => { const e = el("i", { className: "laadbalk" }); e.style.width = `${o.balk * 100}%`; return e; };
 
 // ---------------------------------------------------------------- HUD + knoppen
 export const vlak = (klas, html = "") => el("div", { className: klas }, opmaak(html));

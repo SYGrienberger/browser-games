@@ -107,13 +107,14 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
 
 De echte getallen per wapen staan in het [rapport](balans/rapport.md). Waar een wapen van gemaakt is, hoort bij het gebied: [de trap](uitrusting.md#de-trap-waar-spullen-van-gemaakt-zijn).
 
-Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt. Daarnaast neem je hoogstens drie moves mee ([progressie](progressie.md#moves)). Een spreuk kan je ook stil maken (even geen vaardigheden), bevriezen of vervloeken (werkt als gif), naar zich toe trekken, of zichzelf opladen (`lading`: de volgende rake klap is harder).
+Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaard → flits, knots → verpletter, bijl → splijt. Daarnaast neem je hoogstens twee moves mee ([progressie](progressie.md#moves)). Een spreuk kan je ook stil maken (even geen vaardigheden), bevriezen of vervloeken (werkt als gif), naar zich toe trekken, of zichzelf opladen (`lading`: de volgende rake klap is harder).
 
-- **Na een move moeten je andere moves een beurt op adem komen** (`MOVERUST` in `strijd/getallen.js`; de vaardigheid van je wapen niet). Zo is één move zo sterk als altijd, maar stapelen drie moves niet eindeloos.
+- **Een move kan pas als je bezield bent** (`BEZIELING` in `strijd/getallen.js`): een balk van 5, die al je moves delen. Een beurt waarin je raak slaat of schiet geeft 1, met een voltreffer of een kritieke klap 2; een move zelf vult niets. Een move maakt de balk leeg. Mist hij helemaal, dan houd je 2 over. Zo komt er een of twee keer per gevecht een, en die is dan ook raak (+12% trefkans) en hard. Een move lukt ook als je moe bent: hij kost dan de uithouding die je nog hebt. Een baas met `bezield: true` (Saturninus) begint met een volle balk. De vaardigheid van je wapen koelt gewoon af (`afkoel`). Op de stropop is de balk altijd vol.
+- **Een wond telt het hele gevecht** voor spreuken die harder slaan op wie brandt, bloedt, vergiftigd of bevroren is (`strijder.wonden`): tussen twee moves zitten te veel beurten.
 - **Trekken gaat nooit langs iemand heen**: hij stopt naast de eerste tegenstander. Anders lopen ze daarna van elkaar weg en eindigt het gevecht nooit.
 - **Je makker helpt**: loopt er een met je mee, dan staat hij één keer per gevecht bij Overig (`HULP` in `strijd/hulp.js`: brood, een schild, een bijl …). Het kost je beurt. Vecht hij zelf al mee, dan niet ([makkers](makkers.md)).
 - **Elke move heeft een eigen level** en wordt sterker als je hem gebruikt ([progressie](progressie.md#hoe-het-werkt)).
-- **Tegenstanders vanaf gebied 4 hebben zelf moves** (`data/vijandmoves.js`): in het verhaal één of twee, een baas twee of drie, en in het vrije spel en Overleven soms een spreuk. Voor hen gelden dezelfde regels als voor jou, ook wat ze ervoor moeten dragen. Je ziet ze voor het gevecht bij "Spreuken" en tijdens het gevecht als voornemen.
+- **Tegenstanders vanaf gebied 4 hebben zelf moves** (`data/vijandmoves.js`): in het verhaal één, een baas twee, en in het vrije spel en Overleven een op de drie een spreuk. Voor hen gelden dezelfde regels als voor jou, ook wat ze ervoor moeten dragen. Je ziet ze voor het gevecht bij "Spreuken" en tijdens het gevecht als voornemen.
 
 ## Afstandswapens
 

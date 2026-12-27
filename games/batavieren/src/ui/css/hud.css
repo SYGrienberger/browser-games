@@ -32,6 +32,9 @@
 .spelhud .optie span .px { display: inline-block; vertical-align: -1px; margin: 0 1px; }
 .spelhud .optie.uit { opacity: 0.55; }
 .spelhud .optie.vaardig b { color: #ffd84a; }
+/* een move: onderlangs hoe vol je bezieling is; vol, dan gloeit hij */
+.laadbalk { position: absolute; left: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #b86ae8, #ffd84a); transition: width 0.3s; }
+.t-vaandel .rol .optie { position: relative; } .spelhud .optie.bezield { animation: gloei 0.6s infinite alternate; }
 .spelhud .kn.on { filter: brightness(1.2); }
 
 /* hout (het woud) */
@@ -55,7 +58,7 @@
 .spelhud .staat .focus { display: flex; gap: 1px; align-items: center; color: #ffd84a; }
 .spelhud .staat .focus b { margin-left: 2px; }
 .spelhud .staat .open { color: #fff; background: #c8323a; padding: 1px 2px; animation: knipper 0.8s steps(2) infinite; }
-.spelhud .staat .combo { color: #2b1b17; background: #ffd84a; padding: 1px 2px; }
+.spelhud .staat :is(.combo, .bezield) { color: #2b1b17; background: #ffd84a; padding: 1px 2px; }
 .spelhud .staat .reeks { color: #ffd84a; }
 /* mikken: hoofd, romp, armen, benen (bovenin de aanvalslijst en op het pult) */
 .mik { display: flex; gap: 2px; justify-content: stretch; }

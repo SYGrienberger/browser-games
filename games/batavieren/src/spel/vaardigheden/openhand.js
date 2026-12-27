@@ -11,33 +11,33 @@ const van = (lijst) => Object.fromEntries(Object.entries(lijst).map(([id, V]) =>
 export const OPENHAND = van({
   handpalm: {
     kenmerken: ["aanval", "snel", "martiaal"],
-    naam: "Handpalmstoot", kort: "Handpalm", icoon: "vuist", kost: 12, afkoel: 2, anim: "snel",
+    naam: "Handpalmstoot", kort: "Handpalm", icoon: "vuist", kost: 12, anim: "snel",
     uitleg: "Een stoot met de open hand: duwt een vak weg en slaat de adem uit je tegenstander.",
     doe: (m) => { const e = m.klap(m.hij, { W: lijf(m.ik), maal: 0.92 * lenig(m.ik), kans: 0.86 }); if (e.raak && m.hij.hp > 0) { m.moe(m.hij, 8); m.duw(m.hij, 1); } },
   },
   wervelschop: {
     kenmerken: ["schop", "martiaal"],
-    naam: "Wervelschop", kort: "Werveltrap", icoon: "voet", kost: 18, afkoel: 3, anim: "schop",
+    naam: "Wervelschop", kort: "Werveltrap", icoon: "voet", kost: 18, anim: "schop",
     uitleg: "Een draaiende trap die iedereen naast je raakt en twee vakken wegslaat.",
     ai: (m) => 2 * m.vijanden(1).length,
     doe: (m) => { for (const v of m.vijanden(1)) { const e = m.klap(v, { W: lijf(m.ik), maal: 1.3 * lenig(m.ik), kans: 0.74 }); if (e.raak && v.hp > 0) m.duw(v, 2); } m.publiek(4, "Een wervelschop! Het publiek joelt."); },
   },
   drukpunt: {
     kenmerken: ["aanval", "martiaal"],
-    naam: "Drukpunt", icoon: "duim", kost: 16, afkoel: 4, anim: "snel",
+    naam: "Drukpunt", icoon: "duim", kost: 16, anim: "snel",
     uitleg: "Twee vingers op precies de goede plek: weinig schade, maar vaak verdoofd en uitgeput.",
     ai: (m) => (m.hij && !m.hij.verdoofd ? 2.5 : 0.5),
     doe: (m) => { const e = m.klap(m.hij, { W: lijf(m.ik, { door: 0.6 }), maal: 0.65 * lenig(m.ik), kans: 0.8, verdoof: 4, geenBlok: true }); if (e.raak) m.moe(m.hij, 16); },
   },
   vuistenregen: {
     kenmerken: ["aanval", "snel", "martiaal"],
-    naam: "Vuistenregen", kort: "Vuisten", icoon: "vuisten", kost: 22, afkoel: 4, anim: "snel",
+    naam: "Vuistenregen", kort: "Vuisten", icoon: "vuisten", kost: 22, anim: "snel",
     uitleg: "Drie snelle stoten achter elkaar. Hoe leniger je bent, hoe harder.",
     doe: (m) => { for (let i = 0; i < 3 && m.hij.hp > 0; i++) m.klap(m.hij, { W: lijf(m.ik), maal: 0.5 * lenig(m.ik), kans: 0.78 }); },
   },
   ijzerenadem: {
     kenmerken: ["rust", "martiaal"],
-    naam: "IJzeren adem", kort: "Adem", icoon: "rust", kost: 0, afkoel: 5, anim: "normaal", bereik: null,
+    naam: "IJzeren adem", kort: "Adem", icoon: "rust", kost: 0, anim: "normaal", bereik: null,
     uitleg: "Een diepe, rustige ademhaling: veel uithouding terug en wat leven.",
     ai: (m) => (m.ik.sta < m.ik.maxSta * 0.4 ? 4 : 0.2),
     doe: (m) => { m.herstel(m.ik, { sta: 22 + 2 * m.ik.beh, hp: m.ik.maxHp * 0.08 + m.ik.beh }); m.publiek(3, "Doodstil staat hij daar. Het publiek houdt de adem in."); },

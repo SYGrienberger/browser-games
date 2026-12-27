@@ -16,6 +16,15 @@ export async function fase(B, e) {
   await naarPose(f, B.rustPose(e.wie), 300);
 }
 
+// zijn balk bezieling is vol: hij kan een move doen
+export async function bezield(B, e) {
+  const f = B.F[e.wie];
+  S.speel("winst", { vol: B.benIk(e.wie) ? 0.5 : 0.2, toon: 1.3 });
+  B.vonken(f.x, GROND - 120, ["#b86ae8", "#ffd84a", "#fff"], 18, 1.2);
+  B.fx(f.x, GROND - 215, "BEZIELD!", "geel");
+  await wait(300);
+}
+
 // een stuk pantser valt eraf: van het figuur af, met wat vonken en een klap op de grond
 export async function pantserWeg(B, e) {
   const f = B.F[e.wie];

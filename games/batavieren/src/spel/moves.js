@@ -37,8 +37,8 @@ export function leer(save, id) {
 
 // ---- het level van een move
 // STAPPEN[i]: zo vaak gebruikt voor level i + 1. Elk level: SCHADE erbij (ook gif en genezen) en KOST eraf.
-export const STAPPEN = [0, 5, 12, 22, 35, 52, 73, 98, 128, 163], MAX_MOVE = STAPPEN.length, PER_LEVEL = { schade: 0.03, kost: 0.02 };
-export const PER_GEVECHT = 4;                              // zo vaak telt een move in één gevecht: lang rekken helpt niet
+export const STAPPEN = [0, 3, 7, 12, 18, 25, 33, 42, 53, 65], MAX_MOVE = STAPPEN.length, PER_LEVEL = { schade: 0.03, kost: 0.02 };
+export const PER_GEVECHT = 2;                              // zo vaak telt een move in één gevecht: lang rekken helpt niet
 export const moveLevel = (save, id) => STAPPEN.findLastIndex((n) => (save.moves?.gebruikt?.[id] ?? 0) >= n) + 1;
 // { level, nu, van }: hoe ver je naar het volgende level bent (van: 0 = het hoogste)
 export function moveStand(save, id) {

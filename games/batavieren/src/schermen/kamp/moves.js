@@ -13,7 +13,7 @@ export function moves(gebied) {
   return [
     kopje(`MOVES · ${gekozen.length}/${MAX_GEKOZEN} MEE`, true),
     gekozen.length ? chips(...gekozen.map((id) => { const goed = past(id, aan); return chip(`${VAARDIGHEDEN[id].naam} ${moveLevel(save, id)}`, goed ? "groen" : "rood", goed ? "Doet mee" : "Past niet bij wat je draagt"); })) : null,
-    uitlegregel(geleerd.length ? `Je kent er ${geleerd.length}. Je neemt er hoogstens ${MAX_GEKOZEN} mee.` : "Bijzondere aanvallen en spreuken. Ze zijn zeldzaam: je leert ze van een paar mensen onderweg.", "skilluitleg"),
+    uitlegregel(geleerd.length ? `Je kent er ${geleerd.length}. Je neemt er hoogstens ${MAX_GEKOZEN} mee.` : "Bijzondere aanvallen en spreuken, voor als je bezield bent. Ze zijn zeldzaam: je leert ze van een paar mensen onderweg.", "skilluitleg"),
     r ? uitlegregel(`${r.naam} zit in dit kamp, en verkoopt een move: ${VAARDIGHEDEN[r.move].naam}.`, "skilluitleg") : null,
     knop("Kies je moves", () => ga("moves", gebied), { icoon: "vuur", klas: "vol", toets: "m" }),
   ];

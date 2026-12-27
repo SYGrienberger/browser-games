@@ -62,6 +62,7 @@ export function volgVerloop(B) {
       case "mank": return `${A} is in het been geraakt: kan niet rennen`;
       case "vergiftigd": return `${A} ${{ brand: "staat in brand", bloed: "bloedt", vorst: "bevriest", vloek: "is vervloekt" }[e.soort] ?? "is vergiftigd"}`;
       case "versterkt": return `${A} ${{ focus: "ziet alles scherp: raakt vaker", combo: "heeft een combo klaar", lading: "is opgeladen: de volgende rake klap is veel harder" }[e.wat]}`;
+      case "bezield": return `<b>${A} is bezield!</b> Er kan een move of spreuk komen`;
       case "stil": return `${A} kan even geen vaardigheden gebruiken`;
       case "gif": return `${A} verliest <b>${e.schade}</b> leven door ${{ brand: "het vuur", bloed: "een diepe wond", vorst: "de kou", vloek: "de vloek" }[e.soort] ?? "het gif"}`;
       case "mod": return `${A}: <i>${esc(e.tekst)}</i>`;

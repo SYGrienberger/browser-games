@@ -101,17 +101,18 @@ Elk gebied heeft zijn eigen school (`SCHOLEN` in `data/moves/spreuken.js`): het 
 
 - **Een spreuk is een recept**: een regel data in `spel/vaardigheden/spreuken/` met wie hij raakt, wat er dan gebeurt, wanneer hij harder slaat en welk beeld erbij hoort. `bouw.js` maakt er een vaardigheid van en schrijft zelf op wat hij doet. De zeven oudste zijn met de hand gemaakt (`spreuken.js`).
 - **Honderd keer anders**: `node scripts/check.js spreuken` weigert twee spreuken met dezelfde werking (los van de getallen), hetzelfde icoon of hetzelfde beeld.
-- **Even sterk**: hoe hard een spreuk is, staat in `kracht.js`, en dat vult `node scripts/balans/stel.js` in door te meten.
+- **Even sterk**: hoe hard een move of spreuk is, staat in `kracht.js`, en dat vult `node scripts/balans/stel.js` in door te meten.
 - **Nieuwe gevolgen**: bevroren en vervloekt (zoals gif), stil (een paar beurten geen vaardigheden), naar je toe trekken, en kracht (je volgende rake klap is veel harder).
 
 ### Hoe het werkt
 
+- **Je troef in het gevecht**: een move kan pas als je bezield bent, door raak te slaan: een of twee keer per gevecht ([gevecht](gevecht.md#wapens-en-pantser)).
 - **Leren van een tegenstander**: achttien mensen uit het verhaal, één of twee per gebied, leren je iets (`data/moves/leermeesters.js`). Je leert de move alleen als hij hem in dat gevecht **tegen je gebruikte** en jij won. Liet hij hem niet zien, dan zegt het eindscherm dat, en vecht je later nog eens tegen hem.
-- **Kopen van een reiziger**: alle andere moves. Vanaf de eerste overwinning in Noviomagus zit er steeds in één kamp een vreemde met één move te koop (`spel/reiziger.js`). Na zeven reizen is het iemand anders, ergens anders. De prijs is drie keer een vrij gevecht in je nieuwste gebied. Wie, waar en wat volgt uit je tocht: opnieuw laden helpt niet.
-- **Een eigen level**: elke move begint op level 1 en gaat tot 10, door hem te gebruiken (`STAPPEN` in `spel/moves.js`: 5 keer voor level 2, 163 keer voor level 10). Elk level geeft 3% meer kracht en 2% minder kosten. Per gevecht tellen hoogstens vier keer: een gevecht rekken helpt niet.
-- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (3) mee en kiest zelf; een nieuwe move gaat nooit vanzelf mee. Het scherm Moves (`schermen/moves.js`) toont bovenaan in één keer alles wat je kent, met het level. Daaronder staat wat er nog te leren is.
+- **Kopen van een reiziger**: alle andere moves. Vanaf de eerste overwinning in Noviomagus zit er steeds in één kamp een vreemde met één move te koop (`spel/reiziger.js`). Na vijftien reizen is het iemand anders, ergens anders. De prijs is vijf keer een vrij gevecht in je nieuwste gebied. Wie, waar en wat volgt uit je tocht: opnieuw laden helpt niet.
+- **Een eigen level**: elke move begint op level 1 en gaat tot 10, door hem te gebruiken (`STAPPEN` in `spel/moves.js`: 3 keer voor level 2, 65 keer voor level 10). Elk level geeft 3% meer kracht en 2% minder kosten. Per gevecht tellen hoogstens twee keer: een gevecht rekken helpt niet.
+- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (2) mee en kiest zelf; een nieuwe move gaat nooit vanzelf mee. Het scherm Moves (`schermen/moves.js`) toont bovenaan in één keer alles wat je kent, met het level. Daaronder staat wat er nog te leren is.
 - **Uitrusting**: elke move heeft een `eis` (`VOORWAARDEN`). Past hij niet bij wat je draagt, dan doet hij niet mee (`vechtwaarden`), maar hij blijft gekozen. Wissel je van wapen, dan komt hij terug.
-- **Uniek en in balans**: elke move doet iets wat geen andere doet. `npm run balans -- --moves` meet elke move en veertien combinaties tegen dezelfde strijder zonder moves, en `--combis` zoekt zelf de sterkste drie ([rapport, hoofdstuk 10 en 11](balans/rapport.md)).
+- **Uniek en in balans**: elke move doet iets wat geen andere doet. `npm run balans -- --moves` meet elke move en veertien combinaties tegen dezelfde strijder zonder moves, en `--combis` zoekt zelf de sterkste twee ([rapport, hoofdstuk 10 en 11](balans/rapport.md)).
 - **Set**: zolang je een move uit een set meeneemt, gelden de `aanpassingen` van die set.
 - **Eerlijk**: `save.moves = { geleerd, gekozen, gebruikt, reiziger }` staat in het grootboek en verandert alleen door een gevecht (`telMoves`) of een handeling. Wie al moves kende voordat ze zeldzaam werden, houdt ze.
 

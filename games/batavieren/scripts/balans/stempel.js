@@ -18,7 +18,7 @@ export async function vingerafdruk() {
     import("../../src/spel/vaardigheden.js"), import("../../src/data/moves.js"),
   ]);
   // van een move telt ook wat hij doet (de getallen staan in de functie; bij een spreuk in zijn recept)
-  const move = (id) => { const { kost, afkoel, eis, kenmerken, bereik, ai, doe, recept: R, kracht } = V.VAARDIGHEDEN[id]; return [id, kost, afkoel, eis, kenmerken, ...[bereik, ai, doe].map(String), ...(R ? [kracht, { ...R, naam: 0, kort: 0, tekst: 0, beeld: 0, leer: 0 }] : [])]; };
+  const move = (id) => { const { kost, eis, kenmerken, bereik, ai, doe, recept: R, kracht } = V.VAARDIGHEDEN[id]; return [id, kost, eis, kenmerken, ...[bereik, ai, doe].map(String), kracht, ...(R ? [{ ...R, naam: 0, kort: 0, tekst: 0, beeld: 0, leer: 0 }] : [])]; };
   const invoer = {
     regels: data(regels), strijd: data(strijd), ai: data(ai), model: data(model), spullen: spullen.SPULLEN, niveau: niveau.PER, stappen: [0, 1, 2, 3, 4].map((n) => niveau.stapPrijs({ prijs: 1000 }, n)), sets: Object.values(episch.SETS).map((S) => [S.id, S.bonus]),
     moves: Object.values(moves.MOVESETS).map((M) => [M.aanpassingen, M.moves.map(move)]),

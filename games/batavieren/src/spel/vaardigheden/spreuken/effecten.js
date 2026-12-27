@@ -31,17 +31,18 @@ export const EFFECT = {
   lading: { doe: (m, n, d, e, k) => m.lading(n * k), tekst: () => "doet met je volgende rake klap veel meer schade" },
   terug: { doe: (m, n) => m.terug(n), tekst: (n) => `springt ${vakken(n)} terug` },
   schoon: { doe: (m) => m.schoon(m.ik), tekst: () => "raakt gif, bloed en vuur kwijt" },
-  fris: { doe: (m, n) => m.fris(n), tekst: (n) => `kunt je andere vaardigheden ${beurten(n)} eerder gebruiken` },
+  bezield: { doe: (m, n) => m.bezield(n), tekst: () => "houdt wat bezieling over: je volgende move komt eerder" },
   publiek: { doe: (m, n) => m.publiek(n, "Het publiek is betoverd!"), tekst: () => "wint het publiek" },
 };
 
-const wondVan = (soort) => ({ doel }) => doel.gif?.soort === soort;
+const wondVan = (soort) => ({ doel }) => !!doel.wonden?.includes(soort);
+// Een wond telt het hele gevecht: tussen twee spreuken zitten te veel beurten om hem nog open te vinden.
 // MITS: wanneer een spreuk harder slaat. stand: jouw focus en treffers op rij van voor de spreuk; ver: vakken tussen jullie.
 export const MITS = {
-  brandt: { als: wondVan("brand"), tekst: "Veel harder als hij al brandt" },
-  bloedt: { als: wondVan("bloed"), tekst: "Veel harder als hij al bloedt" },
-  giftig: { als: wondVan("gif"), tekst: "Veel harder als hij al vergiftigd is" },
-  koud: { als: ({ doel }) => doel.gif?.soort === "vorst" || doel.mank != null, tekst: "Veel harder als hij bevroren of mank is" },
+  brandt: { als: wondVan("brand"), tekst: "Veel harder als hij dit gevecht al gebrand heeft" },
+  bloedt: { als: wondVan("bloed"), tekst: "Veel harder als hij dit gevecht al gebloed heeft" },
+  giftig: { als: wondVan("gif"), tekst: "Veel harder als hij dit gevecht al vergiftigd was" },
+  koud: { als: ({ doel }) => !!doel.wonden?.includes("vorst") || doel.mank != null, tekst: "Veel harder als hij mank is, of dit gevecht al bevroren was" },
   gewond: { als: ({ doel }) => doel.hp < doel.maxHp * 0.45, tekst: "Veel harder als hij minder dan de helft van zijn leven heeft" },
   gezond: { als: ({ doel }) => doel.hp >= doel.maxHp * 0.75, tekst: "Veel harder als hij nog bijna niets heeft opgelopen" },
   metaal: { als: ({ doel }) => (doel.stukken?.length ?? 0) >= 4, tekst: "Harder als hij helemaal in het pantser zit" },
