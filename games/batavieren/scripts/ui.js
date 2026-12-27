@@ -1,6 +1,6 @@
 // npm run ui: opent alle schermen (scripts/ui/schermen.js) in een echte browser op vijf formaten en
 // zoekt naar wat er stuk kan zijn. Alles goed: dan zet hij de stempel die scripts/check.js wil zien.
-//   npm run ui                    alles (± een minuut); commit daarna scripts/ui/stempel.json
+//   npm run ui                    alles (± tien minuten); commit daarna scripts/ui/stempel.json
 //   npm run ui -- tas,kamp        alleen deze schermen (zonder stempel)
 //   npm run ui -- tas staand      alleen op dit formaat: pc, liggend, staand, hoog of klein
 // Van elk scherm staat een plaatje in games/batavieren/.ui/ (niet in git).
