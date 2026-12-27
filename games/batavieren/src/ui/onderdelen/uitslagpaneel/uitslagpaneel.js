@@ -1,20 +1,20 @@
 import { el, klassen, opmaak } from "../../../kern/dom.js";
 import { icoon } from "../../pixel.js";
 import { drukknop } from "../knop/knop.js";
+import { muntjes } from "../geld/geld.js";
+import { telOp } from "../../telop.js";
 
-// Een regel van wat je kreeg. Begint hij met "+45", dan telt het getal op; je geld staat groot, met een munt.
+// Een regel van wat je kreeg. Begint hij met "+45", dan telt het getal op; je geld staat groot, met een munt
+// waar er meer naartoe vliegen.
 function regel(tekst) {
   const [, n, rest] = /^\+(\d+)(.*)$/s.exec(tekst) ?? [];
   if (!n) return el("span", {}, opmaak(tekst));
   const geld = rest.startsWith(" sestertii"), getal = el("b", { className: "utel", textContent: `+${n}` });
-  telOp(getal, +n);
-  return el("span", { className: geld ? "ugeld" : "" }, geld ? icoon("munt", 2) : null, getal, el("i", {}, opmaak(rest)));
-}
-function telOp(e, tot, ms = 900) {
-  if (tot < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let begin = null;
-  const stap = (nu) => { begin ??= nu; const t = Math.min(1, Math.max(0, nu - begin - 300) / ms); e.textContent = `+${Math.round(tot * (1 - (1 - t) ** 3))}`; if (t < 1) requestAnimationFrame(stap); };
-  requestAnimationFrame(stap);
+  telOp(getal, 0, +n, { wacht: 300, tekst: (k) => `+${k}` });
+  if (!geld) return el("span", {}, getal, el("i", {}, opmaak(rest)));
+  const beurs = el("span", { className: "ubeurs" }, icoon("munt", 2));
+  muntjes(beurs, +n, { wacht: 250, ver: 7 });
+  return el("span", { className: "ugeld" }, beurs, getal, el("i", {}, opmaak(rest)));
 }
 // Wat er op de kaart staat: de titel, een beeld (het ding of de kist die je kreeg), de regels en de chips.
 export const uitslagdeel = ({ titel = "", sub = "", beeld = null, chips = null, goed = true }) => el("div", { className: klassen("udeel", !goed && "slecht") },
@@ -53,5 +53,5 @@ export function uitslagpaneel(stage, { titel = "", sub = "", beeld = null, chips
 // De ervaring die je kreeg, met de balk naar je volgende level eronder. Een level erbij: goud.
 export const ervaringregel = ({ xp, level, erbij = 0 }, balk) => el("div", { className: `xpuit${erbij ? " metlevel" : ""}` },
   el("span", { textContent: `+${xp.toLocaleString("nl-NL")} ervaring` }),
-  erbij ? el("span", { className: "op", style: "animation-delay:0.4s", textContent: `LEVEL ${level}! +${erbij} ${erbij === 1 ? "punt" : "punten"}`, title: "Verdeel je punten bij training in het kamp" }) : null,
+  erbij ? el("span", { className: "op", textContent: `LEVEL ${level}! +${erbij} ${erbij === 1 ? "punt" : "punten"}`, title: "Verdeel je punten bij training in het kamp" }) : null,
   balk);

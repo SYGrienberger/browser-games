@@ -11,7 +11,7 @@ export default {
     knoppen: [["Geef hem zijn lompen terug", niks, false, "1", () => volkskant(-10)], ["Laat hem naakt lopen", niks, false, "2", () => volkskant(10)]],
   } : {
     titel: "OVERWINNING!", sub: "+45 sestertii · +4 van het publiek · Nieuw: Gladius", goed: true, beeld: kistbeeld(),
-    chips: ervaringregel({ xp: 12400, level: 100, erbij: 2 }, levelBalk(save, 60)),
+    chips: ervaringregel({ xp: 400, level: 6, erbij: 1 }, levelBalk({ ...save, ervaring: (save.ervaring ?? 0) + 250 }, 400)),
     knoppen: [["Volgende: Centurio Marcus Varro", niks, true, "enter"], ["Naar het kamp", niks, false, "h"], ["Naar de kaart", niks, false, "k"]],
   }),
 };

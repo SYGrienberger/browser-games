@@ -89,6 +89,7 @@ Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo b
 | `strijder.js` | Het strijderscherm (`toonStrijder`) |
 | `training.js` | Punten verdelen in het kamp |
 | `vergelijk.js` | De ontmoeting: `verschillen` (de grootste verschillen, voor het `oordeel`) en `vergelijk` (al zijn getallen naast die van jou, achter Alle getallen) |
+| `telop.js` | Een getal dat oploopt (`telOp`); muntjes die naar je geld vliegen: `muntjes` bij het onderdeel `geld` |
 | `vlieg.js` | Een plaatje vliegt van de ene plek naar de andere (wat je aantrekt) |
 | `draaifiguur.js`, `draaitafel.js` | Ronddraaien van een strijder of los item (`buildItem` in `figuur.js`) |
 | `kopbalk.js` | Houten balk bovenin voor schermen zonder podium |

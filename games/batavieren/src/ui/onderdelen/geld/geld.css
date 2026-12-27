@@ -10,3 +10,8 @@
 .geld.af .delta { color: #ff8a7a; }
 html.staand .zone.links > .geld { flex: none; --knop: clamp(32px, 9.5vw, 40px); padding-right: 0.7em; gap: 0.35em; }
 @media (max-width: 360px) { html.staand .zone.links > .geld { padding-right: 0.5em; } }
+.geld .gmunt { position: relative; display: grid; }
+/* een muntje dat naar je geld vliegt (muntjes): --mx en --my zijn waar het begint */
+.muntje { position: absolute; z-index: 2; left: 50%; top: 50%; pointer-events: none; animation: muntvlieg 0.6s cubic-bezier(0.5, 0, 0.8, 0.6) both; }
+.muntje > .px.px { display: block; width: 1.3em; height: auto; margin: -0.65em; image-rendering: pixelated; }
+@keyframes muntvlieg { from { opacity: 0; transform: translate(var(--mx), var(--my)) scale(0.4); } 25% { opacity: 1; transform: translate(calc(var(--mx) * 0.95), calc(var(--my) * 1.1)) scale(1.1); } to { opacity: 1; transform: none; } }

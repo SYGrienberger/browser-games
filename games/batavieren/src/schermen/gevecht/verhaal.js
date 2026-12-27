@@ -68,6 +68,7 @@ export function maakVerhaal(B) {
       B.schuif = isStaand() ? 0 : 145;                    // de camera zet wie er won rechts naast de kaart
       uitslagpaneel(B.stage, { ...deel(), pult: true, links: true, knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
       B.H.uitslag(kn, uitslagdeel(deel()));
+      if (/\+\d+ sestertii/.test(sub ?? "")) wait(600).then(() => S.speel("munten", { vol: 0.4 }));   // als de muntjes aankomen
       if (B.xpBalkje?.erbij) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
       B.xpBalkje = null; B.klusregels = null;
     },
