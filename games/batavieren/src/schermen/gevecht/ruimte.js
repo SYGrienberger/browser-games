@@ -9,7 +9,7 @@ import { el } from "../../kern/dom.js";
 import { PX_PER_M } from "../../spel/pixel.js";
 import { maakLens, GRAAD, SCHUIN } from "../../kern/ruimte/lens.js";
 import { maakDecor, straalVan } from "../../kern/ruimte/decor.js";
-import { KIM, plaatNaam } from "../../data/rondom.js";
+import { KIM, ZON, plaatNaam } from "../../data/rondom.js";
 import { maakFiguren } from "../../kern/ruimte/figuren.js";
 
 const KRING = [0, 0.95, -0.95, 1.75, -1.75, 0.45, -0.45];   // de plekken in een ploeg, van het midden naar buiten
@@ -19,7 +19,7 @@ export function maakRuimte(B) {
   const L = maakLens(), midden = B.BREED / 2, D = maakDecor(straalVan(B)), T = maakFiguren();
   const ids = Object.keys(B.F), ploegen = ["a", "b"].map((t) => ids.filter((id) => B.g.s[id].team === t));
   // het plaatje van het podium blijft de baas over welke plek het is (data/gebied/gemeen.js wisselt het)
-  const plaat = () => D.zet(B.bg.src); B.bg.addEventListener("load", plaat); plaat(); B.bg.hidden = true;
+  let zon = null; const plaat = () => { zon = ZON[plaatNaam(B.bg.src)] ?? null; D.zet(B.bg.src); }; B.bg.addEventListener("load", plaat); plaat(); B.bg.hidden = true;
   B.wereld.prepend(D.canvas, T.canvas); B.stage.classList.add("ruimte");
   for (const team of ploegen) team.forEach((id, i) => { const f = B.F[id]; f.vast_z = f.z = team.length > 1 ? KRING[i % KRING.length] : 0; });
   const naast = Object.values(B.g.s).some((x) => x.team === "a" && ploegen[0].length > 1) && ploegen[1].length > 1;
@@ -96,7 +96,7 @@ export function maakRuimte(B) {
     doorkijk(lijst, protagonisten);
     fijn = L.ver > 16 ? 1.5 : 1;
     D.teken(L);
-    T.teken(L, lijst, { licht: licht(), fijn, doelwit: doel ? { x: meter(doel.x).x, z: doel.z, r: 0.55 * (doel.rig.schaduw ?? 70) / 70, zicht: 0.45 + 0.4 * Math.sin(nu / 180) ** 2 } : null });
+    T.teken(L, lijst, { licht: licht(), fijn, zon, straal: straalVan(B), doelwit: doel ? { x: meter(doel.x).x, z: doel.z, r: 0.55 * (doel.rig.schaduw ?? 70) / 70, zicht: 0.45 + 0.4 * Math.sin(nu / 180) ** 2 } : null });
     for (const A of [...ankers]) { if (A.oud && !A.e.childElementCount) { A.e.remove(); ankers.delete(A); } else { A.oud = true; zetAnker(A); } }
     for (const { f, q } of lijst) Object.assign(f.schaduw.style, { left: `${q.x - 35 * q.s}px`, top: `${q.y - 6}px`, width: `${70 * q.s}px` });
   }

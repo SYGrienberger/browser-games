@@ -16,6 +16,14 @@ export const KIM = {
 // Zo laag op de plaat ligt er nog grond (daaronder struiken of een afgrond): van daar komt de vloer. Anders 0.88.
 export const VLOER = { "hoogland-duel": 0.82, "venen-berken": 0.84, bosrand: 0.86, "castellum-wachttoren": 0.86 };
 
+// Het licht van een plaat op de figuren (kern/ruimte/zon.js). Staat hij er niet bij: het gewone licht en ronde schaduwen.
+//   zon      [graden naar rechts, graden hoog]; hoger dan op de plaat, anders wordt de schaduw eindeloos lang
+//   warm, koel   de tint van licht en schaduw; kleur: hoe fel de kleuren zijn (1 = gewoon)
+//   rand     het randlicht: rood, groen, blauw, sterkte;  slag: de slagschaduw: rood, groen, blauw, dichtheid
+export const ZON = {
+  bosrand: { zon: [58, 50], warm: [0.96, 0.82, 0.66], koel: [0.62, 0.68, 1.1], kleur: 0.74, rand: [1, 0.88, 0.56, 1], slag: [0.06, 0.04, 0.11, 0.55] },
+};
+
 const RONDOM = {
   arena1: ["arena2", "~", "arena2"], arena2: ["arena1", "~", "arena1"], stad1: ["~", "colonia-kamp", "~"],
   bosrand: ["~", "bos1", "~"], bos1: ["bos2", "~", "bos2"], bos2: ["bos1", "~", "bos1"], stroper: ["~", "rijn-overloper", "~"], deserteur: ["~", "kamp3", "~"], rovershol: ["~", "venen-dwaallicht", "~"], dorpje: ["~", "kamp3", "~"],
