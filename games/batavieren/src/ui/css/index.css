@@ -36,6 +36,7 @@
 @import "../onderdelen/kistbeeld/kistbeeld.css";
 @import "../onderdelen/wapenschild/wapenschild.css";
 @import "../onderdelen/krachtmeting/krachtmeting.css";
+@import "../onderdelen/oordeel/oordeel.css";
 @import "../onderdelen/sterren/sterren.css";
 @import "../onderdelen/tegel/tegel.css";
 @import "../onderdelen/kaartje/kaartje.css";
@@ -52,6 +53,8 @@
 @import "../onderdelen/omroep/omroep.css";
 @import "../onderdelen/verteller/verteller.css";
 @import "../onderdelen/doek/doek.css";
+@import "../onderdelen/vaandels/vaandels.css";
+@import "../onderdelen/overgang/overgang.css";
 @import "../onderdelen/deeltjes/deeltjes.css";
 @import "../onderdelen/uitslagpaneel/uitslagpaneel.css";
 @import "./titel.css";

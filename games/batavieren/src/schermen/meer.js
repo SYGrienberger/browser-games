@@ -92,6 +92,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
     schakel("geluid", "geluid", "Geluid", "Klappen, publiek en sfeer"),
     schakel("stemmen", "roep", "Stemmen", "De verteller en de personages"),
     schakel("trillen", "tril", "Trillen", "Als je geraakt wordt (telefoon)"),
+    schakel("mooi", "vuur", "Filmeffecten", "Gloed, kleur per gebied, spiegelend water en wapperende mantels. Uit is rustiger en zuiniger"),
     schakel("tips", "rol", "Tips", "Uitleg als je iets voor het eerst doet. Weer aan: alles komt nog eens langs"),
     ranglijstOpen(save) ? schakel("ranglijst", "lauwer", "Op de ranglijst", "Anderen zien je naam, je strijder en je overwinningen") : null));
 

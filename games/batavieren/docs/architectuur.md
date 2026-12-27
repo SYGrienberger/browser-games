@@ -25,10 +25,10 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `schermen.js` | De router: `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen), `hier()` (is dit scherm nog open?) |
 | `panelen.js` | `registreerPaneel(naam, maak)` en `paneel(naam)`: een hele pagina over het huidige scherm (Meer) |
 | `opslag.js` | De save (versie 5: `voortgang` per gebied, spullen als exemplaren, `vlaggen`, `overleven`), `migreer()`, `bewaar()`, `wolk` (exportcode en kopie op de server) |
-| `instellingen.js` | Geluid, stemmen, trillen en tips: per apparaat, niet in de save |
+| `instellingen.js` | Geluid, stemmen, trillen, tips en filmeffecten (`mooi`): per apparaat, niet in de save |
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
-| `ruimte/` | De 3D-ruimte van een gevecht of een stuk verhaal: `lens` (waar een punt in beeld staat), `decor` (de platen rondom), `figuren` (iedereen in één beeld), `script` met `opkomst`, `weer` en `stukken/` (het draaiboek; zie gevecht.md en wereld.md) |
+| `ruimte/` | De 3D-ruimte van een gevecht of een stuk verhaal: `lens` (waar een punt in beeld staat), `decor` (de platen rondom), `figuren` (iedereen in één beeld), `lucht` (wat er zweeft en waait), `zon` (het licht van de platen, de slagschaduwen en de gloed op de grond; `data/licht.js`), `vaart` (minder schaduwen op een traag toestel), `script` met `opkomst`, `weer` en `stukken/` (het draaiboek; zie gevecht.md en wereld.md) |
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
 | `vlucht.js` | Wat er door de lucht vliegt: de baan, het spoor, en hoe het blijft liggen of steken |
 | `effectdoek.js` | Een doek over het beeld voor grote effecten in pixels (de moves): lagen, deeltjes, en een pen met stippen, lijnen, ringen en plaatjes |
@@ -67,7 +67,9 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `dorp.js`, `dorp/` | Het clandorp in 3D, een bestand per gebouw |
 | `modellen.js`, `modellen/` | Andere lijven, een bestand per monster |
 | `uiterlijk.js`, `kleuren.js` | Alles wat een speler aan zijn uiterlijk kan kiezen (maker, dobbelsteen, ranglijst) |
-| `pixel.js` | Hun materialen en renderer: vaste tinten, omtrek en binnenlijnen |
+| `pixel.js` | Hun materialen en renderer: vaste tinten |
+| `nabewerking.js` | De tweede stap: omtrek, binnenlijnen, randlicht en de kleurfilter |
+| `kleuring.js` | De kleurfilter over decor en figuren (`data/kleuring.js`) |
 | `aanvallen.js`, `aanvallen/` | Hoe een aanval eruitziet: bewegingen (`SLAGEN`) per wapen, aanval en zone (`PER_WAPEN`); schieten en gooien in `aanvallen/schieten.js` |
 | `raidbazen.js`, `baasaanvallen.js` (elk een map met een bestand per baas) | De vier raidbazen en hun zestien aanvallen; nog niet aangesloten (zie raidbazen.md) |
 | `keuzes.js` | Keuzes in het verhaal, de meter Germaan ↔ Romein en je bijnaam |

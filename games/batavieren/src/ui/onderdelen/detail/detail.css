@@ -12,4 +12,4 @@ html.staand .dknoppen .knop { flex: 1 1 auto; }
 .dtekst { margin: 0; font: calc(var(--tekst) * 0.88)/1.35 var(--font-tekst); color: #c9b48e; }
 .kistdetail .dkop { align-items: flex-start; }
 .kistdetail .dnaam { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.kistdetail .dnaam small { font: 600 calc(var(--tekst) * 0.74)/1.2 var(--font-tekst); color: #c9b48e; }
+.kistdetail .dnaam small { font: 600 calc(var(--tekst) * 0.84)/1.2 var(--font-tekst); color: #c9b48e; }

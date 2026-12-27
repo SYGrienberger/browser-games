@@ -1,6 +1,7 @@
 // Houdingen: hoe een figuur staat, mengen van twee houdingen, lopen, en een houding op het model zetten.
 import * as THREE from "three";
 import { meebewegen } from "./passen.js";
+import { hangLos } from "./zwaai.js";
 import { STIJL } from "./maten.js";
 
 const D = Math.PI / 180;
@@ -95,7 +96,8 @@ export function applyPose(rig, p, dy = 0) {
   rig.torso.rotation.y = draai; rig.head.rotation.y = -draai * 0.8;
   rig.head.rotation.x = -(p.lean * 0.5 + STIJL.lean) * D;
   if (rig.losHaar) rig.losHaar.rotation.set(-rig.head.rotation.x, -rig.head.rotation.y, 0);   // lang haar blijft langs de rug hangen
-  const benen = `${p.Rl[0]} ${p.Ll[0]}`;
+  if (rig.zwaai) hangLos(rig, rig.zwaai);
+  const benen = `${p.Rl[0]} ${p.Ll[0]} ${rig.zwaai?.voor.toFixed(2)}`;
   if (rig.benen !== benen) { rig.benen = benen; for (const o of rig.rokken) meebewegen(rig, o); }
   rig.root.position.y = dy + (p.hop ?? 0) + (laag - vol) * rig.root.scale.y;
   rig.root.updateMatrixWorld(true);

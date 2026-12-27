@@ -21,6 +21,7 @@ export function maakPubliek(B) {
       m.x = kring ? -sin(a) * (half + 1.3) : u * min(P.n * 0.72, half * 2 + 1); m.z = kring ? cos(a) * 3.6 : -3 - (i % 2) * 0.55;
       m.R.rotation.y = Math.atan2(-m.x * 0.6, -m.z); M.push(m);
     }
+    G.userData.voeten = M;
   }
   const zet = (s, hard) => { stem = s; sterk = hard; t0 = performance.now(); };
   const geluid = (s, vol) => S.speel(s === "schrik" ? "ooh" : s, { vol: vol * (P.plaat ? 1 : 0.35 + P.n * 0.03) });
@@ -36,7 +37,7 @@ export function maakPubliek(B) {
     // een raidbaas slaat de grond stuk
     dreun() { if (P) zet("schrik", 1); },
     // iemand gaat neer of wint
-    slot(winnaar) { if (!P || P.stil) return; const s = !P.voor || P.voor === winnaar ? "juich" : P.plaat ? "boe" : "schrik"; zet(s, 1); geluid(s, 1); },
+    slot(winnaar) { if (!P || P.stil) return; const s = !P.voor || P.voor === winnaar ? "juich" : P.plaat ? "boe" : "schrik"; zet(s, 1); geluid(s, 1); if (s === "juich") B.confetti(60); },
     frame(nu, dt) {
       const k = stem ? 1 - (nu - t0) / DUUR[stem] : 0; if (k <= 0) stem = null;
       const s = stem ? sterk * min(1, k * 3) : 0, t = nu / 1000;

@@ -1,14 +1,17 @@
 // ctx: wat een gebied (data/gebied/) of modus mag gebruiken voor zijn opening en uitslag. En je ervaring.
 import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
+import { isStaand } from "../../kern/app.js";
 import { naarPose, loop_ } from "../../kern/podium.js";
-import { uitslagpaneel, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips } from "../../ui/onderdelen.js";
+import { uitslagpaneel, uitslagdeel, kistbeeld, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips, vaandels } from "../../ui/onderdelen.js";
 import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
 import { levelTekst } from "../../spel/moves.js";
 import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
 import { rondeVan } from "../../data/ronde.js";
 import { meter, bijnaam } from "../../spel/keuzes.js";
+import { KISTEN } from "../../data/kisten.js";
+import { itemPlaatje } from "../../ui/strijder.js";
 import * as S from "../../kern/geluid.js";
 
 export function maakVerhaal(B) {
@@ -25,6 +28,13 @@ export function maakVerhaal(B) {
       ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`, grootte); B.confetti(feest);
       await wait(ms); ctx.groot("");
     },
+    // twee vaandels met jullie namen slaan dicht; vlak daarna komt "VECHT!" ertussenuit
+    async vaandels() {
+      const namen = (team) => Object.values(B.g.s).filter((x) => x.team === team).map((x) => x.naam), wij = namen(B.ik.team), zij = namen(B.ik.team === "a" ? "b" : "a"), erbij = (l) => (l.length > 1 ? `en ${l.length > 2 ? `${l.length - 1} anderen` : l[1]}` : null);
+      const D = vaandels(B.stage, { links: { naam: wij[0], sub: erbij(wij) }, rechts: { naam: zij[0], sub: erbij(zij) ?? B.T.titel } });
+      S.speel("zwaai", { vol: 0.6, toon: 0.6 }); await wait(230); S.speel("inslag", { vol: 0.8, toon: 0.8 }); B.schud();
+      await wait(1050); D.open(); S.speel("zwaai", { vol: 0.4, toon: 0.8 }); await wait(160);
+    },
     // de standaard opening: beiden lopen het beeld in, de verteller leest de intro van de tegenstander
     // (niet als je die bij de ontmoeting al hoorde: schermen/ontmoeting.js)
     async standaardIntro() {
@@ -35,8 +45,8 @@ export function maakVerhaal(B) {
       for (const r of gehoord ? [] : B.T.intro ?? []) await B.V.zeg(r);
       if (B.V.vlug) B.script.af();
       await binnen; for (const id of Object.keys(B.F)) B.F[id].x = B.plek(id);
-      ctx.toon();
-      await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
+      ctx.toon(); await ctx.vaandels();
+      await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", "", 1000, 20, B.T.baas ? "16px" : "");
     },
     // een vraag met knoppen [tekst, id, schuif?, goud?] (schuif: hoeveel de meter opschuift, dan staat die erbij); geeft het gekozen id. (staand staan de knoppen in het pult)
     // Even wachten met luisteren: wie nog op de aanvalstoets ramt, kiest anders per ongeluk.
@@ -44,23 +54,29 @@ export function maakVerhaal(B) {
       const vanaf = Date.now() + 700, kansen = opties.map((o) => o[2]).filter(Boolean), balk = () => (kansen.length ? volksmeter({ stand: meter(save), naam: bijnaam(save), kansen }) : null);
       return new Promise((klaar) => {
         const kn = opties.map(([tekst, id, schuif, goud], i) => [tekst, () => { if (Date.now() < vanaf) return; P.weg(); B.H.uitslag([]); klaar(id); }, false, String(i + 1), schuif ? () => volkskant(schuif) : goud ? () => chip(`+${goud} sestertii`, "goud") : null]);
-        const P = uitslagpaneel(B.stage, { titel, chips: balk(), knoppen: kn, vermijd: Object.values(B.F).map((f) => f.schaduw) });
-        B.H.uitslag(kn, balk());
+        const P = uitslagpaneel(B.stage, { titel, chips: balk(), knoppen: kn, pult: true, vermijd: Object.values(B.F).map((f) => f.schaduw) });
+        B.H.uitslag(kn, uitslagdeel({ titel, chips: balk() }));
       });
     },
     // klaar als de server de uitslag heeft en zijn stand is overgenomen (schermen/gevecht.js)
     gemeld: () => Promise.resolve(),
-    // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]
+    // het eindscherm: titel, ondertitel en knoppen [tekst, actie, hoofdknop?]; r: wat verwerk() teruggaf (een ding of kist komt groot in beeld)
     // (ui/onderdelen.js: uitslagpaneel; staand staan de knoppen in het pult)
-    uitslag({ titel, sub, feest = 0, knoppen = [] }) {
+    uitslag({ titel, sub, r = null, feest = 0, knoppen = [] }) {
       if (feest) B.confetti(feest);
       // sneltoetsen: Enter voor de hoofdknop, K naar de kaart, H naar het kamp, de rest 1, 2, 3 …
       let nr = 0;
       const toets = (tekst, hoofd) => [hoofd && "enter", /kaart/i.test(tekst) ? "k" : /kamp/i.test(tekst) ? "h" : String(++nr)].filter(Boolean).join(" ");
       const kn = knoppen.filter(Boolean), balk = () => (this.schoof ? volksmeter({ ...this.schoof, naam: `${bijnaam(save)} · ${this.schoof.wat}` }) : null);
-      uitslagpaneel(B.stage, { titel, sub, goed: B.g.klaar === B.ik.team, chips: [balk(), B.xpBalkje, B.klusregels ? chips(...B.klusregels) : null], vermijd: Object.values(B.F).map((f) => f.schaduw), knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
-      B.H.uitslag(kn, balk());
-      if (B.xpBalkje?.classList.contains("metlevel")) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
+      // twee keer dezelfde inhoud: op de kaart, en staand in het pult
+      const ding = r?.einde ?? r?.item, kist = r?.kist && !r.kist.vol ? KISTEN[r.kist.id] : null;
+      const deel = () => ({ titel, sub, goed: B.g.klaar === B.ik.team, beeld: ding ? itemPlaatje(save)(ding, { maat: "groot", snel: 2.4 }) : kist ? kistbeeld({ kleuren: kist.kleuren }) : null,
+        chips: [balk(), B.xpBalkje?.(), B.klusregels ? chips(...B.klusregels.map((k) => k.cloneNode(true))) : null] });
+      B.schuif = isStaand() ? 0 : 145;                    // de camera zet wie er won rechts naast de kaart
+      uitslagpaneel(B.stage, { ...deel(), pult: true, links: true, knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
+      B.H.uitslag(kn, uitslagdeel(deel()));
+      if (/\+\d+ sestertii/.test(sub ?? "")) wait(600).then(() => S.speel("munten", { vol: 0.4 }));   // als de muntjes aankomen
+      if (B.xpBalkje?.erbij) wait(400).then(() => S.speel("juich", { vol: 0.5 }));
       B.xpBalkje = null; B.klusregels = null;
     },
   };
@@ -69,7 +85,7 @@ export function maakVerhaal(B) {
   B.xpBalkje = null;
   function toonXp({ xp, van, naar }) {
     if (!xp) return;
-    B.xpBalkje = ervaringregel({ xp, level: naar, erbij: naar - van }, levelBalk(save));
+    B.xpBalkje = Object.assign(() => ervaringregel({ xp, level: naar, erbij: naar - van }, levelBalk(save, xp)), { erbij: naar - van });
   }
   // een klus van het prikbord af (spel/prikbord.js): onder je ervaring
   function toonKlussen(k) {

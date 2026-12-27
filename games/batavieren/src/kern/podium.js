@@ -4,11 +4,16 @@
 // (kern/app.js) en staat alles in beeld. Rechtsboven staat altijd het menu (kern/menu.js); geef
 // extra acties mee met { menu }.
 import { LENGTE, HAIRCOLORS, POSES, blendPose, walkPose, makeRenderer, pakAfstand, zetMunitie } from "../spel/figuur.js";
-import { PX_PER_M } from "../spel/pixel.js";
+import { maakZwaai, stapZwaai } from "../spel/figuur/zwaai.js";
+import { zetMimiek } from "../spel/figuur/mimiek.js";
+import { instelling } from "./instellingen.js";
+import { stilBeeld } from "../ui/telop.js";
+import { PX_PER_M, zetLicht } from "../spel/pixel.js";
+import { lichtPlat } from "./ruimte/zon.js";
 import { bouwModel, zetPose, zetVal } from "../spel/modellen.js";
 import { uiterlijkGeldig } from "../spel/uiterlijk.js";
 import { lookUitrusting, heelAan } from "../spel/winkel.js";
-import { el, tween, ease } from "./dom.js";
+import { el, tween, ease, tempo, klok } from "./dom.js";
 import { bijVertrek } from "./schermen.js";
 import { podiumMenu } from "./menu.js";
 import { isApp, isStaand, veiligBoven } from "./app.js";
@@ -101,9 +106,10 @@ export const lookTegen = (t) => (t.speler && !uiterlijkGeldig(t.ch) ? { ...t.uit
 
 // ------------------------------------------------------------------ figuren
 
+// stage.plaatlicht = plaatNaam(bg): iedereen op dit podium krijgt het licht van de plaat (data/licht.js), zoals in het kamp
 // grond: y van de voeten (standaard GROND); schaal: kleiner tekenen (verder weg, achter een toonbank)
 export function figuur(stage, look, x, yaw, { grond = GROND, schaal = 1, schaduw = true } = {}) {
-  const f = { rig: bouwModel(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, zicht: 1, helder: 1, adem: true, look, grond, schaal };
+  const f = { rig: bouwModel(look), x, yaw, pose: structuredClone(POSES.staan), dy: 0, val: 0, flits: 0, zicht: 1, helder: 1, adem: true, look, grond, schaal, plaat: stage?.plaatlicht };
   f.schaduw = el("div", { className: "shadow" }); f.canvas = el("canvas", { className: "fig" });
   if (schaal !== 1) { f.canvas.style.transformOrigin = `180px ${VOET}px`; f.canvas.style.transform = `scale(${schaal})`; }
   if (!schaduw) f.schaduw.style.display = "none";
@@ -118,16 +124,25 @@ export function wisselLook(f, look) {
   for (const { deel, o } of f.vast ?? []) deel(f.rig)?.add(o);        // pijlen die in hem steken
 }
 
+// Kleding en haar die nazwaaien, en ogen die knipperen. Het nazwaaien hoort bij de filmeffecten.
+const rustig = stilBeeld();
+function leef(f, p, now) {
+  const Z = (f.zwaai ??= maakZwaai()), dt = Math.min(0.1, Math.max(0, now - (f.vorig ?? now)) / 1000); f.vorig = now;
+  const mee = !rustig && !f.rig.monster && f.rig.M && instelling("mooi"); f.rig.zwaai = mee ? Z : null;
+  if (mee) stapZwaai(Z, f.rig, p, { x: f.x / PX_PER_M, yaw: f.yaw, dy: f.dy, val: f.val, dt: dt * tempo() * (klok(now) < 0.1 ? 0.05 : 1) });
+  zetMimiek(f.rig, f.stemming, !rustig && (now + Z.wind * 1000) % (3400 + Z.wind * 90) < 130);
+}
 // Zijn houding van nu, met de adem erbij.
 export function poseer(f, now) {
   let p = f.pose;
   if (f.adem) { p = structuredClone(p); const a = Math.sin(now / 420 + f.x); p.lean += a * 1.3; p.R[2] += a * 3; p.L[2] -= a * 2; }
-  zetPose(f.rig, p, f.dy);
+  leef(f, p, now); zetPose(f.rig, p, f.dy);
   zetVal(f.rig, f.val);
 }
 function tekenFiguur(f, now) {
   poseer(f, now);
-  R.draw(f.rig.root, f.canvas, f.yaw, f.flits);
+  const licht = f.plaat && lichtPlat(f.plaat, f.x, FIG_W, now);
+  if (licht) zetLicht(licht); R.draw(f.rig.root, f.canvas, f.yaw, f.flits); if (licht) zetLicht();
   const k = f.schaal ?? 1, gr = f.grond ?? GROND;
   f.canvas.style.left = `${Math.round(f.x - 180)}px`; f.canvas.style.top = `${gr - VOET}px`;
   f.schaduw.style.left = `${Math.round(f.x - ((f.rig.schaduw ?? 70) / 2 + f.val * 30 * Math.sign(-f.yaw)) * k)}px`; f.schaduw.style.top = `${gr - 7 * k}px`;

@@ -53,9 +53,9 @@ export async function zegNa(ctx, extra = null) {
 
 // Vrij spel: beiden lopen binnen en het gaat meteen los.
 export async function vrijIntro(ctx) {
-  const { F, plek, T } = ctx;
+  const { F, plek } = ctx;
   await Promise.all([ctx.loop(F.a, plek("a"), 1200), ctx.loop(F.b, plek("b"), 1300)]);
-  await ctx.aankondiging("VRIJ SPEL", `${T.naam} · ${T.titel}`, 1200, 10);
+  await ctx.vaandels(); await ctx.aankondiging("VRIJ SPEL", "", 900, 10);
 }
 
 // (de beloning zelf: G.verwerk, zie gebied/beloning.js)
@@ -65,7 +65,7 @@ export function vrijUitslag(ctx, gewonnen) {
   bewaar();
   if (!gewonnen) return uitslagDood(ctx);
   ctx.uitslag({
-    titel: "OVERWINNING!", sub: `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
+    titel: "OVERWINNING!", r, sub: `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
     knoppen: [["⚔ Wie is de volgende?", () => ga("ontmoeting", G.id, "vrij"), true], verder(false), kistKnop(r, G.id), moveKnop(r, G.id)],
   });
 }

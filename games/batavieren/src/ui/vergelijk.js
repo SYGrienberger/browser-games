@@ -26,3 +26,21 @@ export function vergelijk(save, V, metNaam = false) {
     ["Wapen", hij.W.naam], ...lijst("Kan", kan), ...lijst("Spreuken", toovert), ...(T ? [["Truc", save.gezien?.[`truc:${T.id}`] ? `${T.naam}. ${T.tegen}` : "Hij heeft een truc. Let op wat hij van plan is."]] : []),
   ]);
 }
+
+// De paar verschillen die het meest tellen, voor het oordeel bij de ontmoeting: [{ tekst, sub, beter }], de grootste
+// eerst. Elke regel weegt mee met hoeveel het scheelt; wat bijna gelijk is, blijft weg (alle getallen: vergelijk).
+export function verschillen(save, V, { naam = "Hij", hoogstens = 3 } = {}) {
+  const ik = vechtwaarden(save), hij = tegenStrijder(V, { x: 0 }), hp = hpVan(ik.hp, save.tocht.wond);
+  const m = slag(ik, ik.W), z = slag(hij, hij.W), r = (a, b) => Math.log(Math.max(1, a) / Math.max(1, b)), vak = (n) => (n === 1 ? "1 vak" : `${n} vakken`);
+  const L = [
+    [r(hp, hij.hp), ["Jij kunt meer hebben", `${naam} kan meer hebben`], `${hij.hp} leven, jij ${hp}`],
+    [r(m[0] + m[1], z[0] + z[1]), ["Jij slaat harder", `${naam} slaat harder`], `${z.join("–")} schade, jij ${m.join("–")}`],
+    [(ik.W.bereik - hij.W.bereik) * 0.35, ["Jij reikt verder", `${naam} reikt verder`], `${vak(hij.W.bereik)}, jij ${ik.W.bereik}`],
+    [(dik(ik.stukken) - dik(hij.stukken)) * 0.015, ["Jij bent beter beschermd", `${naam} is beter beschermd`], `houdt ${dik(hij.stukken)}% tegen, jij ${dik(ik.stukken)}%`],
+    [(ik.beh - hij.beh) * 0.04, ["Jij raakt vaker", `${naam} raakt vaker`], `behendigheid ${hij.beh}, jij ${ik.beh}`],
+    [r(ik.sta, hij.sta) * 0.5, ["Jij wordt minder snel moe", `${naam} wordt minder snel moe`], `${hij.sta} uithouding, jij ${ik.sta}`],
+  ];
+  const T = TRUCS[hij.truc], punten = L.filter(([w]) => Math.abs(w) >= 0.05).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).slice(0, hoogstens).map(([w, t, sub]) => ({ tekst: t[w > 0 ? 0 : 1], sub, beter: w > 0 }));
+  if (T) punten.push(save.gezien?.[`truc:${T.id}`] ? { tekst: T.naam, sub: T.tegen } : { tekst: `${naam} heeft een truc`, sub: "Let op wat hij van plan is." });
+  return punten;
+}

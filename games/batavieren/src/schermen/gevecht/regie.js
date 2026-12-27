@@ -20,13 +20,14 @@ const SHOTS = {
   schot: ({ kant }) => ({ hoek: -kant * 64, hoog: 12 }),                                 // achter de schutter, met de baan mee
   spreuk: ({ kant, nr }) => (nr % 2 ? { hoek: -kant * 46, hoog: 16 } : { hoek: kant * 30, hoog: 9 }),
   baas: ({ kant, t }) => ({ hoek: -kant * 40 + 5 * sin(t / 3), hoog: 7 }),               // laag, zodat hij boven je uit torent
+  slot: ({ kant, t0, t }) => ({ hoek: -kant * 44 + (t - t0) * 14, hoog: 7 }),            // de laatste klap (nadruk.js): laag en dichtbij
   neer: ({ kant, t0, t }) => ({ hoek: -kant * 20 + (t - t0) * 16, hoog: 15 }),           // rond wie er nog staat
 };
 const RUST = 6000, MARGE = 0.85;                          // RUST: zo lang blijft hij van je af nadat je zelf draaide
 
 export function maakRegie(B) {
   const { L } = B.ruimte, S = { hoek: 0, hoog: SCHUIN };   // S: waar hij heen wil
-  let kijk = null, shot = "recht", kant = 1, nr = 0, t0 = 0, jij = -1e9, vast = null, snel = 0, begonnen = false;
+  let ver = 0, kijk = null, shot = "recht", kant = 1, nr = 0, t0 = 0, jij = -1e9, vast = null, snel = 0, begonnen = false;
   // zonder eigen keuze staat de regie aan, behalve als je apparaat om minder beweging vraagt
   const aan = () => instelling("regie") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const knop = drukknop({ klas: "tempoknop regieknop", naam: "Camera draait vanzelf", titel: "Camera draait vanzelf mee (O). Zelf draaien kan altijd: sleep over het beeld", onclick: () => B.wisselRegie() });
@@ -72,7 +73,7 @@ export function maakRegie(B) {
     const inBeeld = (f) => f.x > -40 && f.x < B.BREED + 40 && f.canvas.style.display !== "none";
     const wie = verhaal ? B.figs.filter(inBeeld) : Object.entries(B.F).filter(([id, f]) => (B.g.s[id].hp > 0 || B.g.s[id].team === B.ik.team) && inBeeld(f)).map(([, f]) => f);
     const p = passend(wie.length ? wie : Object.values(B.F)), z = begonnen ? 1 - Math.exp(-dt * 3.4) : 1; begonnen = true;
-    L.tx += (p.mx - L.tx) * z; L.tz += (p.mz - L.tz) * z; L.ver += (p.ver - L.ver) * z; L.voet += (p.voet - L.voet) * z; L.schuif += ((B.schuif ?? 0) - L.schuif) * z;
+    L.tx += (p.mx - L.tx) * z; L.tz += (p.mz - L.tz) * z; ver += (p.ver - ver) * z; L.ver = ver * (1 - (B.nadruk?.dichtbij(nu, dt) ?? 0)); L.voet += (p.voet - L.voet) * z; L.schuif += ((B.schuif ?? 0) - L.schuif) * z;
   }
   Object.assign(B, { regie: {
     draai, recht, frame,

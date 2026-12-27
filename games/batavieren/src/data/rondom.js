@@ -2,6 +2,7 @@
 //   KIM     waar op de plaat de grond begint (deel van de hoogte, van boven): daar raakt de wand de vloer
 //   RONDOM  wat er rechts, achter en links van een plaat te zien is; "~" is de plaat zelf in spiegelbeeld (die sluit
 //           naadloos aan), "=" de plaat zelf. Kies platen met hetzelfde licht. Staat hij er niet bij: ~ = ~.
+// Het licht van elke plaat op de figuren: data/licht.js.
 export const KIM = {
   arena1: 0.635, arena2: 0.64, bos1: 0.665, bos2: 0.665, bosrand: 0.65, stroper: 0.625, deserteur: 0.675, rovershol: 0.655, stad1: 0.735, dorpje: 0.625,
   "castellum-hoofdkwartier": 0.625, "castellum-hulptroepen": 0.625, "castellum-kamp": 0.6, "castellum-nacht": 0.61, "castellum-oefenveld": 0.645, "castellum-wachttoren": 0.655, "castellum-wal": 0.6,

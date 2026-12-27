@@ -15,6 +15,7 @@ import { STUKKEN } from "./stukken/index.js";
 import { OPKOMST } from "./opkomst.js";
 import { weer } from "./weer.js";
 import { straalVan } from "./decor.js";
+import { metSchaduw } from "./figuren.js";
 import * as S from "../geluid.js";
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -31,7 +32,7 @@ export function maakScript(B) {
   function zet(e, { klaar = false, kort = false } = {}) {
     const id = e.id ?? e.ding, er = dingen.get(id); if (er) return er;
     const stuk = STUKKEN[e.ding](e.o ?? {}), W = groep(null, plekVan(e)[0], 0, plekVan(e)[1]); W.rotation.y = ((e.draai ?? 0) * Math.PI) / 180; W.add(stuk.g);
-    (stuk.plat ? R.grond : R.los).add(W);
+    (stuk.plat ? R.grond : R.los).add(W); if (!stuk.plat && e.ding !== "menigte") metSchaduw(W);
     const D = { e, stuk, W, groei: klaar ? 1 : 0, a: 0, ms: 0, kort, k: 1 }; dingen.set(id, D); return D;
   }
   const weg = (id) => { dingen.get(id)?.W.removeFromParent(); dingen.delete(id); };

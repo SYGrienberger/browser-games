@@ -94,7 +94,7 @@
 | **Knop of afdeling** | `knop(tekst, f, { icoon, hoofd, sub })` in een zone; afdeling is een regel in `TABS` (`data/items.js`). Nieuw icoon: `ui/pixel.js`. |
 | **Paneel** | `zijpaneel(scherm, { kant, titel, sluit })` + `P.vul(...)`; groot: `venster(scherm, titel, ...)`; even iets vragen: `menukaart(scherm, titel, ...)`. Wanneer welke: [lagen](ui.md#lagen-over-het-beeld). |
 | **Iemand laten praten** | `const b = tekstballon(stage, [x, y])` met de punt boven zijn hoofd, dan `b.zeg(tekst)`. |
-| **Eindscherm** | In een gebied of modus: `ctx.uitslag({ titel, sub, feest, knoppen })`; dat gebruikt `uitslagpaneel`. Delen van `sub` scheid je met ` · `: elk een eigen regel. |
+| **Eindscherm** | In een gebied of modus: `ctx.uitslag({ titel, r, sub, feest, knoppen })`; dat gebruikt `uitslagpaneel`. `r` is wat `verwerk()` teruggaf: een ding of kist daarin komt groot in beeld. Delen van `sub` scheid je met ` · `: elk een eigen regel. |
 | **Nieuw onderdeel** | Bestaat het al, of lijkt het ergens op? Kijk in de galerij (`?demo&galerij`). Zo niet: een eigen map in `ui/onderdelen/` ([stappen](ui.md#een-nieuw-onderdeel)). |
 | **Melding met een antwoord** | `melding({ naam, tekst, knoppen })`: een balkje boven elk scherm. |
 | **UI veranderd** | `npm run ui`, bekijk `.ui/`, commit `scripts/ui/stempel.json` ([regels](ui.md#zo-blijft-het-heel)). |

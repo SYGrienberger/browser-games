@@ -1,6 +1,6 @@
 // npm run ui: opent alle schermen (scripts/ui/schermen.js) in een echte browser op vijf formaten en
 // zoekt naar wat er stuk kan zijn. Alles goed: dan zet hij de stempel die scripts/check.js wil zien.
-//   npm run ui                    alles (± een minuut); commit daarna scripts/ui/stempel.json
+//   npm run ui                    alles (± tien minuten); commit daarna scripts/ui/stempel.json
 //   npm run ui -- tas,kamp        alleen deze schermen (zonder stempel)
 //   npm run ui -- tas staand      alleen op dit formaat: pc, liggend, staand, hoog of klein
 // Van elk scherm staat een plaatje in games/batavieren/.ui/ (niet in git).
@@ -37,11 +37,12 @@ const bouw = { configFile: path.join(SPEL, "vite.config.js"), logLevel: "error",
 await build(bouw);
 const server = await preview({ ...bouw, preview: { port: 0 } });
 const basis = `http://localhost:${server.httpServer.address().port}/`;
-const browser = await pw.chromium.launch();
+// elke werker zijn eigen browser: een browser tekent alles in één proces, dan staan de gevechten op elkaar te wachten
+const browsers = await Promise.all(Array.from({ length: WERKERS }, () => pw.chromium.launch()));
 // gevechten duren het langst: die eerst, dan staan er aan het eind geen werkers te wachten
 const werk = formaten.flatMap((f) => schermen.filter((s) => f !== "hoog" || formaat || SCHERMEN[s].includes("gevecht")).map((s) => [s, f])).sort((a, b) => SCHERMEN[b[0]].includes("gevecht") - SCHERMEN[a[0]].includes("gevecht")), fouten = [], traag = [];
 
-async function bekijk(naam, f, nogEens = false) {
+async function bekijk(browser, naam, f, nogEens = false) {
   const c = await browser.newContext({ ...FORMATEN[f], deviceScaleFactor: 1 }), p = await c.newPage(), mis = [];
   try {
     p.on("pageerror", (e) => mis.push(`fout in de code: ${e.message}`));
@@ -73,10 +74,10 @@ async function bekijk(naam, f, nogEens = false) {
   await c.close();
   if (mis.length) fouten.push([naam, f, [...new Set(mis)]]);
 }
-await Promise.all(Array.from({ length: WERKERS }, async () => { while (werk.length) await bekijk(...werk.shift()); }));
+await Promise.all(browsers.map(async (b) => { while (werk.length) await bekijk(b, ...werk.shift()); }));
 // niet op tijd open: dat kan de drukte zijn. Nog één keer, nu met twee tegelijk; lukt het weer niet, dan is het stuk.
-await Promise.all(Array.from({ length: 2 }, async () => { while (traag.length) { const w = traag.shift(); console.log(`  ${w.join(" (")}) was te traag: nog een keer`); await bekijk(...w, true); } }));
-await browser.close(); await new Promise((r) => server.httpServer.close(r));
+await Promise.all(browsers.slice(0, 2).map(async (b) => { while (traag.length) { const w = traag.shift(); console.log(`  ${w.join(" (")}) was te traag: nog een keer`); await bekijk(b, ...w, true); } }));
+await Promise.all(browsers.map((b) => b.close())); await new Promise((r) => server.httpServer.close(r));
 
 for (const r of vast) console.error(`✗ ${r}`);
 for (const [naam, f, mis] of fouten) console.error(`✗ ${naam} (${f})\n${mis.map((m) => `    ${m}`).join("\n")}`);

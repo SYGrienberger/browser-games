@@ -18,7 +18,7 @@ export const LESSEN = {
   pop: "Nieuw wapen? Probeer het eerst op de stropop. Dat kost je niets.",
   reizen: "De rode knop brengt je verder in het verhaal. Elke reis is een gok: onderweg kan iemand je overvallen.",
   gewond: "Je wonden neem je mee naar het volgende gevecht. Terug naar het kamp gaan is niet laf, maar slim.",
-  stats: "Vergelijk hem met jezelf. Bij een groen pijltje ben jij beter, bij een rood pijltje hij.",
+  stats: "Zo schat je hem in. Bij een groen pijltje ben jij beter, bij een rood pijltje hij.",
   weglopen: "Te sterk? Loop gerust weg, dat kost niets. Maar begin je eenmaal, dan is er geen weg terug: doodgaan kost een Soulpoint.",
   hinderlaag: "Een hinderlaag! Vluchten is een gok. Mislukt het, dan moet je vechten.",
 };

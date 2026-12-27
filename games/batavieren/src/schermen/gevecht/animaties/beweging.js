@@ -9,7 +9,7 @@ import * as S from "../../../kern/geluid.js";
 
 export async function lopen(B, e) {
   const f = B.F[e.wie], vakken = Math.abs(e.naar - e.van);
-  if (e.ren) { S.speel("zwaai", { vol: 0.3, toon: 0.7 }); B.vonken(f.x, GROND - 4, ["#c9a77a", "#a8875a"], 6, 0.6); }
+  if (e.ren) { S.speel("zwaai", { vol: 0.3, toon: 0.7 }); B.stof(f.x, 8); }
   await loop_(f, B.plek(e.wie, e.naar), e.ren ? 150 + vakken * 170 : 380 * Math.max(1, vakken)); f.x = B.plek(e.wie, e.naar);
 }
 
@@ -19,6 +19,7 @@ export async function schop(B, e) {
   f.canvas.style.zIndex = 3; d.canvas.style.zIndex = 2;
   await tween(180, (t) => { f.pose = blendPose(POSES[B.rustPose(e.wie)], POSES.schop, ease(t)); f.x = x0 + dir * 14 * t; });
   if (e.raak) {
+    B.nadruk.klap(e);
     S.speel("vuist", { vol: 1, toon: 0.75 });
     if (B.benIk(dw)) { wait(90).then(() => S.speel(auw(), { vol: 0.9 })); tril(e.muur ? 120 : 70); } else wait(90).then(() => S.speel("grom", { vol: 0.9, toon: 0.9 }));
     d.flits = 1; tween(260, (t) => { d.flits = 1 - t; });
@@ -28,7 +29,7 @@ export async function schop(B, e) {
     naarPose(d, "raak", 90);
     await tween(320 + Math.abs(naar - dx0) * 1.5, (t) => { d.x = dx0 + (naar - dx0) * ease(t); d.dy = Math.sin(t * Math.PI) * 0.12; });
     d.x = naar; d.dy = 0;
-    B.vonken(d.x, GROND - 4, ["#c9a77a", "#a8875a"], 10, 0.8);
+    B.stof(d.x, 14, 1.2);
     if (e.muur) { B.schud(); S.speel("blok", { vol: 1, toon: 0.6 }); B.fx(d.x, GROND - 210, "TEGEN DE MUUR!", "geel"); }
   } else { B.fx(d.x, GROND - 185, "MIS", "grijs"); if (e.focus) B.fx(f.x, GROND - 205, `WOEDE ${e.focus}`, "geel"); }
   B.hudBij();
@@ -42,7 +43,7 @@ export async function duw(B, e) {
   const d = B.F[e.wie], naar = B.plek(e.wie, e.naar), dx0 = d.x;
   await tween(300 + Math.abs(naar - dx0) * 1.5, (t) => { d.x = dx0 + (naar - dx0) * ease(t); d.dy = Math.sin(t * Math.PI) * 0.12; });
   d.x = naar; d.dy = 0;
-  B.vonken(d.x, GROND - 4, ["#c9a77a", "#a8875a"], 8, 0.7);
+  B.stof(d.x, 12, 1.1);
   if (e.muur) { B.schud(); B.fx(d.x, GROND - 210, "TEGEN DE MUUR!", "geel"); }
   if (B.g.s[e.wie].hp > 0) await naarPose(d, B.rustPose(e.wie), 200);
 }

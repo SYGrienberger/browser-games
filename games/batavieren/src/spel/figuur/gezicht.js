@@ -4,6 +4,7 @@
 // De save onthoudt de plek in de lijst: alleen achteraan aanvullen.
 import * as THREE from "three";
 import { mat } from "../pixel.js";
+import { bouwMimiek } from "./mimiek.js";
 import { tex, shade, C, mesh, box, cyl, ball, add } from "./bouw.js";
 
 // hx, hy: breedte en hoogte van het hoofd (kapsels, baarden en helmen rekken mee); kin: hoe breed de kin is
@@ -51,18 +52,19 @@ export function bouwGezicht(rig, P, e) {
   if (N.haak) face.add(box(nw * 0.9, e * 1.4, nd * 0.5, skin, 0, -0.012 - nh * 0.62, 0.1 + nd * 0.62));
   if (N.scheef) { n.rotation.z = 0.32; n.position.x = 0.006; face.add(box(nw * 1.15, e, 0.012, skinDD, -0.004, 0.0, 0.1 + nd * 0.95)); }
   // ogen, wenkbrauwen, oren, mond
-  const es = 0.85 + 0.3 * P.ears;
+  const es = 0.85 + 0.3 * P.ears, D = { wit: [], iris: [], leden: [], mond: [] }, bij = (l, o) => { D[l].push(o); face.add(o); };   // wat meedoet met een stemming (mimiek.js)
   for (const s of [-1, 1]) {
-    face.add(box(e * 3.1, e * 2.1, 0.012, mat("#f4ece0"), s * 0.047, 0.012, 0.11));
-    face.add(box(e * 1.6, e * 2.1, 0.012, mat(shade(P.eyes, 0.7)), s * 0.043, 0.012, 0.116));
-    if (B.lid) face.add(box(e * 3.6, e * 1.1, 0.016, skinD, s * 0.047, 0.012 + e * 0.75, 0.115));
+    bij("wit", box(e * 3.1, e * 2.1, 0.012, mat("#f4ece0"), s * 0.047, 0.012, 0.11));
+    bij("iris", box(e * 1.6, e * 2.1, 0.012, mat(shade(P.eyes, 0.7)), s * 0.043, 0.012, 0.116));
+    if (B.lid) bij("leden", box(e * 3.6, e * 1.1, 0.016, skinD, s * 0.047, 0.012 + e * 0.75, 0.115));
     const br = box(0.055, e * B.dik, 0.024, browC, s * 0.049, 0.013 + e * (2.1 + B.op), 0.112); br.rotation.z = s * B.hoek; face.add(br); rig.brows.push(br);
     add(head, box(0.022, 0.05, 0.035, skinD, s * (0.108 + 0.012 * P.ears), 0, -0.005), es, es, es).rotation.y = s * (0.2 + 0.5 * P.ears);
   }
   if (B.door) { const br = box(0.05, e * 1.6, 0.02, browC, 0, 0.013 + e * 1.9, 0.115); face.add(br); rig.brows.push(br); }
   const mz = Math.max(0.098, kz + 0.002 + jw * 0.66 * 0.85);   // net buiten een brede kaak
-  face.add(box(0.045, e, 0.012, skinDD, 0, -0.075, mz));
-  if (B.mond) for (const s of [-1, 1]) face.add(box(e, e, 0.012, skinDD, s * 0.028, -0.075 + B.mond * e, mz - 0.002));
+  bij("mond", box(0.045, e, 0.012, skinDD, 0, -0.075, mz));
+  if (B.mond) for (const s of [-1, 1]) bij("mond", box(e, e, 0.012, skinDD, s * 0.028, -0.075 + B.mond * e, mz - 0.002));
+  bouwMimiek(rig, P, e, D, mz);
 }
 
 // ------------------------------------------------------------------ wat erop getekend staat

@@ -15,8 +15,9 @@ export const neerAfstand = (f) => { if (f.rig.schiet?.inHand) pakAfstand(f.rig, 
 // klank: het geluid van een treffer; ontwijk: de houding als hij mist, stap: hoe ver hij dan opzij gaat.
 export async function gevolg(B, e, { dir, zone, klank = "snee", ontwijk = "raak", stap = 18 }) {
   const f = B.F[e.wie], d = B.F[e.doel], hx = d.x - dir * 14, hy = GROND - hoogte(zone);
+  B.nadruk.klap(e);
   if (e.raak && !e.geblokt) {
-    d.flits = 1; tween(260, (t) => { d.flits = 1 - t; });
+    d.flits = 1; tween(200, (t) => { d.flits = 1 - t; }, { echt: true });
     const schampt = e.graad === "schampt", vol = e.graad === "voltreffer";
     S.speel(klank, { vol: e.crit || vol || e.soort === "zwaar" ? 1 : schampt ? 0.55 : 0.8, toon: schampt ? 1.2 : e.soort === "zwaar" ? 0.85 : 1 });
     // auw als jij geraakt wordt, een grom als de tegenstander geraakt wordt
@@ -30,6 +31,7 @@ export async function gevolg(B, e, { dir, zone, klank = "snee", ontwijk = "raak"
     else if (e.open && !e.crit) B.fx(d.x, GROND - 215, "IN DE OPENING!", "geel");
     if (schampt) B.fx(d.x, GROND - 205, "SCHAMPT", "grijs");
     B.vonken(hx, hy, schampt ? ["#fff", "#c3cbd4"] : ["#fff", "#ffd84a", "#ff8a4a"], e.crit ? 22 : vol ? 18 : schampt ? 6 : 12, e.crit ? 1.6 : vol ? 1.3 : schampt ? 0.7 : 1);
+    const spoor = !e.schot && f.look.wapen?.spoor; if (spoor && !schampt) B.vonken(hx, hy, [spoor, "#fff"], 9, 1.3);   // een zeldzaam wapen vonkt in zijn kleur
     if (e.soort === "zwaar" || e.crit || vol) B.schud();
     if (e.deuk) deuk(B, e.doel, e);
     const dx0 = d.x;

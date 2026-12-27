@@ -1,0 +1,10 @@
+/* ---- een oordeel: groot wat het wordt, eronder waarom */
+.oordeel { --ok: #ffd84a; padding: calc(var(--gat) * 1.1); background: #3a2620; border: 3px solid var(--donker); border-radius: 7px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ok) 45%, transparent); }
+.oordeel.groen { --ok: #8fe07a; } .oordeel.rood { --ok: #ff8a7a; }
+.oordeel > b { display: block; font: calc(var(--pix) * 1.15)/1.4 var(--font-pix); color: var(--ok); text-shadow: 1px 1px #000; text-align: center; }
+.oordeel ul { display: grid; gap: calc(var(--gat) * 0.8); margin: var(--gat) 0 0; padding: 0; list-style: none; }
+.oordeel li { display: grid; grid-template-columns: 1.7em 1fr; align-items: center; gap: 0.6em; font: 600 calc(var(--tekst) * 1.05)/1.2 var(--font-tekst); color: var(--perkament); }
+.oordeel li i { display: grid; place-items: center; height: 1.7em; border-radius: 5px; font: normal 700 1em/1 var(--font-tekst); background: #5a4a1a; color: #ffd84a; }
+.oordeel li.voor i { background: #2f4a22; color: #8fe07a; } .oordeel li.tegen i { background: #5a1a1e; color: #ff9a8a; }
+html.staand .oordeel ul { gap: 5px; margin-top: 6px; } html.staand .oordeel { padding: 7px 9px; }
+.oordeel small { display: block; margin-top: 2px; font: 500 calc(var(--tekst) * 0.88)/1.25 var(--font-tekst); color: #c9b48e; }

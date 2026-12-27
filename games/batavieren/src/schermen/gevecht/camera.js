@@ -20,7 +20,7 @@ export function maakCamera(B) {
   function camera(nu) {
     const dt = Math.min(0.1, (nu - vorig) / 1000); vorig = nu;
     B.terrein?.frame(nu);
-    B.regie.frame(nu, dt); B.script.frame(nu); B.tribune.frame(nu, dt);
+    B.regie.frame(nu, dt); B.script.frame(nu); B.tribune.frame(nu, dt); B.lucht.frame(); B.veer.frame(nu, dt); B.mimiek.frame(nu); B.sporen.frame();
     const d = B.F[B.doel], meer = !!d && vijanden(B.g, B.ik).length > 1, Z = B.zicht(), R = B.ruimte, nu_ = R.nu();
     if (B.begonnen) kijkNaar();
     R.frame(nu, { doel: B.ploeg && meer && !B.stage.classList.contains("verborgen") ? d : null, protagonisten: B.stage.classList.contains("verborgen") ? B.figs : nu_ ?? (B.wachten ? [B.F[B.IK], d] : [B.F[B.beurtVan]]) });
@@ -37,8 +37,8 @@ export function maakCamera(B) {
       const T = TRUCS[x.truc], stil = !t && B.toonPlannen && x.hp > 0 && !B.g.terrein?.mist && GEWOONTE[T?.soort]?.(x, B.ik) ? `${x.naam} ${T.ziet}` : null;
       v.zeg(t ?? stil);
       if (t ?? stil) {
-        const p = R.boven(B.F[id], x.grootte > 1 ? 300 : 222), b = v.el.offsetWidth + 12, h = v.el.offsetHeight + 9, px = Math.max(b / 2, Math.min(Z - b / 2, p.x));   // 9: het bolletje eronder
-        v.op(p.x, B.ploeg ? B.ploeg.vrij(px, B.ploeg.boven(id) - (id === B.doel ? 14 : 0), b, h, smal ? 68 : 100) - h : Math.max(smal ? 4 : 60, p.y), [0, Z]);
+        const p = R.boven(B.F[id], x.grootte > 1 ? 300 : 222), b = v.el.offsetWidth + 12, h = v.el.offsetHeight + 9, px = Math.max(b / 2, Math.min(Z - b / 2, p.x));   // 9: het bolletje eronder; rechts blijft hij onder de knop Veld
+        v.op(p.x, B.ploeg ? B.ploeg.vrij(px, B.ploeg.boven(id) - (id === B.doel ? 14 : 0), b, h, smal ? 68 : px + b / 2 > Z - 75 ? 134 : 100) - h : Math.max(smal ? 4 : 60, p.y), [0, Z]);
       }
     }
   }

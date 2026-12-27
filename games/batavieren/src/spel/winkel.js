@@ -10,7 +10,7 @@ import { legePrestaties } from "./prestaties.js";
 import { legeBand } from "./band.js";
 import { LIJNEN } from "../data/verhaallijnen.js";
 import { setBonus } from "./sets.js";
-import { exemplaar, itemVan, isWapen, waarden, pantserVanItem, heeft, vulInventaris, verfVan } from "./inventaris.js";
+import { exemplaar, itemVan, isWapen, waarden, pantserVanItem, heeft, glansVan, vulInventaris, verfVan } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
 import { ITEMS, ITEM } from "../data/items.js";
@@ -47,7 +47,7 @@ export function uitrustingLook(aan, verf, schade) {
   const look = {};
   for (const [slot, id] of Object.entries(aan)) {
     const it = ITEM[id]; if (!it) continue;
-    const l = { ...it.look };
+    const l = { ...it.look, ...glansVan({ basis: id }) };
     if (it.kleur === "boven") Object.assign(l, { kleur: verf.boven, trim: verf.trim });
     if (it.kleur === "onder") l.kleur = verf.onder;
     if (it.kleur === "mantel") l.kleur = verf.mantel;
@@ -61,7 +61,7 @@ export function uitrustingLook(aan, verf, schade) {
 // schade(ref): optioneel, hoe gehavend (in een gevecht uit de strijder; daarbuiten is alles heel).
 export function lookExemplaar(save, x, schade = null) {
   const it = itemVan(x); if (!it) return null;
-  const l = { ...it.look }, v = x.verf;
+  const l = { ...it.look, ...glansVan(x) }, v = x.verf;
   if (v) Object.assign(l, v);           // kleur, trim, kleur2, patroon: zelfde namen als in figuur.js
   const k = schade?.(x.uid) ?? 0; if (k > 0) l.schade = k;
   return l;

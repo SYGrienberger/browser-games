@@ -46,7 +46,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
 
   // knoppen
   const knop = (cls, html, id) => { const b = drukknop({ klas: `kn ${cls}`, label: TOETS[id] }, opmaak(html)); b.dataset.id = id ?? ""; kl.append(b); return b; };
-  const pijl = (flip) => px("links", 2.2, { flip, map: hout ? {} : { W: "#c8323a" } });
+  const pijl = (flip) => px("links", 2.2, { flip, map: hout ? {} : { W: "#ffd84a" } });
   // een loopknop op zijn plek: het pijltje en de toets horen bij de plek, de zet bij de kant waar je staat
   const loop = (cls, plek, flip, dubbel) => {
     const b = knop(`loop ${cls}`, `${dubbel ? `<span class="dubbel">${pijl(flip)}${pijl(flip)}</span>` : pijl(flip)}<span${hout ? ' class="o"' : ""}>${dubbel ? "REN" : "LOOP"}</span>`, plek), zet = loopZet(plek, rechts);
@@ -57,7 +57,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   let open = null, magKiezen = false, opties = {};
   const K = {
     ...Object.fromEntries([loop("ren rl", "renterug", false, true), loop("l", "terug", false), loop("r", "vooruit", true), loop("ren rr", "renvooruit", true, true)]),
-    overig: knop("bijknop", `${px("meer", 2.2, { map: hout ? {} : { W: "#c8323a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
+    overig: knop("bijknop", `${px("meer", 2.2, { map: hout ? {} : { W: "#ffd84a" } })}<span${hout ? ' class="o"' : ""}>OVERIG</span>`),
     schiet: knop("bijknop schiet", "", "schiet"),
     aanval: knop("aanval", `${px("vuist", 2.2)}<span class="o">AANVAL</span>`),
   };
@@ -81,7 +81,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
     const o_ = { className: hout ? "o" : "" };
     const b = drukknop({ klas: `optie${o.mag ? "" : " uit"}${vaardig ? " vaardig" : ""}${klas}`, uit: !o.mag, label: toets, titel: uitleg && toets ? `${uitleg} (toets ${toets})` : uitleg || (toets ? `Toets ${toets}` : ""),
       onclick: () => { if (!magKiezen || !o.mag) return; toon(null); kies(id); } },
-      opmaak(icoon), el("b", o_, naam), el("span", o_, opmaak(o.mag ? rechts : o.waarom ?? "")), o.move ? laadbalk(o) : null);
+      opmaak(icoon), el("b", o_, naam), el("span", o_, opmaak(o.mag ? rechts : (o.waarom ?? "").replace("Te ver weg", "te ver"))), o.move ? laadbalk(o) : null);
     b.dataset.id = id; return b;
   }
   const M = mikRij(kies), D = doelRij(kies);

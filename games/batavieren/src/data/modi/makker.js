@@ -19,7 +19,7 @@ export function makker(G, n) {
       ctx.V.stop(); ctx.V.weg(); ctx.overslaan.remove();
       ctx.uitslag({
         titel: r.aandenken ? "HET VERHAAL IS ROND" : "SAMEN GEDAAN", feest: 80,
-        sub: `${D.naam} · +${r.goud} sestertii${erbijTekst(r)}${r.aandenken ? ` · AANDENKEN: ${L.aandenken.naam} (${L.aandenken.doet})` : deel < 2 ? ` · Je band met ${naam} groeit` : ""}`,
+        r, sub: `${D.naam} · +${r.goud} sestertii${erbijTekst(r)}${r.aandenken ? ` · AANDENKEN: ${L.aandenken.naam} (${L.aandenken.doet})` : deel < 2 ? ` · Je band met ${naam} groeit` : ""}`,
         knoppen: [["⛺ Terug naar het kamp", () => ga("kamp", G.id, "makkers"), true], kistKnop(r, G.id), moveKnop(r, G.id)],
       });
     },

@@ -6,7 +6,7 @@ import { PX_PER_M } from "../spel/pixel.js";
 
 const { THREE } = BOUW, N = 18, UITHAAL = 26;            // N: punten in het spoor; UITHAAL: px terug bij stap -1 (minstens)
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
-const SPOOR = gloed("#f4f0e0");
+const SPOREN = {}, spoorstof = (kleur = "#f4f0e0") => (SPOREN[kleur] ??= gloed(kleur));   // een zeldzaam wapen trekt een spoor in zijn eigen kleur
 
 // Waar begin en punt van het wapen (of de vuist) zijn, in de maten van het figuur zelf.
 function meet(rig, a, houding) {
@@ -25,7 +25,7 @@ export function maakSlag(f, a, dir, doelX) {
     // zo ver stappen dat het wapen raakt; een speer op korte afstand stapt juist iets terug
     sprong = klem(Math.abs(doelX - x0) - raakt.z * PX_PER_M * Math.abs(Math.sin((f.yaw * Math.PI) / 180)), a.soort === "steek" ? -30 : 6, 110);
     uithaal = Math.max(UITHAAL, (30 - sprong) / 0.3);      // staat hij al dichtbij, dan haalt hij verder uit
-    if (rig.lengte && a.soort !== "stoot") spoor = maakSpoor(rig, a, van);
+    if (rig.lengte && a.soort !== "stoot") spoor = maakSpoor(rig, a, van, f.look.wapen?.spoor);
   }
   const zet = (t) => {
     const p = houdingOp(a, t, van), s = p.stap ?? 0;
@@ -35,8 +35,8 @@ export function maakSlag(f, a, dir, doelX) {
 }
 
 // Het spoor: een lint langs de weg van het wapen, dat van achteren af verdwijnt.
-function maakSpoor(rig, a, van) {
-  const t0 = a.k[0][0], na = a.k.find(([t]) => t > a.raak)?.[0] ?? a.raak, leeft = a.soort === "steek" ? 0.1 : 0.13;
+function maakSpoor(rig, a, van, kleur) {
+  const t0 = a.k[0][0], na = a.k.find(([t]) => t > a.raak)?.[0] ?? a.raak, leeft = (a.soort === "steek" ? 0.1 : 0.13) * (kleur ? 1.9 : 1);
   const tijden = Array.from({ length: N }, (_, i) => { const t = t0 + ((na - t0) * i) / (N - 1); return t > a.raak ? t + a.stop : t; });
   const plek = new Float32Array(N * 6), oud = new Float32Array(N * 2).fill(2), rij = [];
   tijden.forEach((t, i) => {
@@ -47,7 +47,7 @@ function maakSpoor(rig, a, van) {
   });
   const g = new THREE.BufferGeometry(); g.setIndex(rij);
   g.setAttribute("position", new THREE.BufferAttribute(plek, 3)); g.setAttribute("oud", new THREE.BufferAttribute(oud, 1));
-  const m = new THREE.Mesh(g, SPOOR); m.frustumCulled = false; m.scale.setScalar(1 / rig.root.scale.y); rig.root.add(m);
+  const m = new THREE.Mesh(g, spoorstof(kleur)); m.frustumCulled = false; m.scale.setScalar(1 / rig.root.scale.y); rig.root.add(m);
   return {
     zet(t) {
       m.position.y = -rig.root.position.y / rig.root.scale.y;

@@ -12,8 +12,9 @@ import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { MAGIE } from "../data/betovering.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, kader, uitlegregel, menukaart, menuknoppen, plekken } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
-import { clanWacht, bijWachtend } from "../kern/oproepen.js";
-import { overMij } from "./kamp/overmij.js";
+import { clanWacht, wachtend, bijWachtend } from "../kern/oproepen.js";
+import { overMij, menuStaand } from "./kamp/overmij.js";
+import { isStaand } from "../kern/app.js";
 import { makkers, makkerTip } from "./kamp/makkers.js";
 import { makkersOpen } from "../spel/makkers.js";
 import { maatInKamp } from "./kamp/maat.js";
@@ -24,6 +25,7 @@ import { raidbord } from "./kamp/raids.js";
 import { rusten } from "./kamp/rusten.js";
 import { oefenpop, popNu } from "./kamp/oefenpop.js";
 import { inKamp } from "../spel/tocht.js";
+import { plaatNaam } from "../data/rondom.js";
 import { levenNu, heeftBed, prijsBed } from "../spel/reizen.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder, pakBericht, leven } from "../kern/tocht.js";
@@ -40,8 +42,8 @@ import { titelVan } from "../spel/prestaties.js";
 registreer("kamp", (_gebied = null, deel = null) => {
   if (!inKamp(save)) return gaVerder();
   const G = GEBIED[save.tocht.gebied], K = G.kamp, actief = hier();
-  const { wrap, stage, zicht, scherm, ui } = podium(K.bg, { menu: [["Logboek", () => ga("logboek")]] });
-  S.sfeer(K.sfeer);
+  const { wrap, stage, zicht, scherm, ui } = podium(K.bg, { menu: () => [["Logboek", () => ga("logboek")], ...(isStaand() ? menuStaand(scherm) : [])] });
+  S.sfeer(K.sfeer); stage.plaatlicht = plaatNaam(K.bg);
   const f = figuur(stage, lookSpeler(), K.x, 28), [popX, popY] = K.pop, pop = figuur(stage, lookTegen(popNu(G)), popX, popX > K.x ? -30 : 30, { grond: popY, schaal: 0.62 }), figs = [f, pop], maat = maatInKamp(stage, K, figs);
   startLoop(() => (stage.classList.contains("ruimte") ? [] : figs));   // bij de aankomst staat iedereen even in 3D
   const WK = WINKELS[G.id] ?? {};
@@ -83,8 +85,11 @@ registreer("kamp", (_gebied = null, deel = null) => {
   // en het menu, onderin wat je hier kunt doen
   const tekenKop = () => zet(ui.links, titelbord(`${K.naam(save)}${rondeVan(save) ? ` · RONDE ${rondeVan(save) + 1}` : ""}`, `${titelVan(save)} · Level ${levelNu(save)} · leven ${leven()}`), geld(save));
   tekenKop();
-  ui.rechts.prepend(...overMij(scherm, false));
-  bijVertrek(bijWachtend((n) => { for (const k of scherm.querySelectorAll(".vriendknop")) k.classList.toggle("tip", !!n); for (const k of scherm.querySelectorAll(".clanknop")) k.classList.toggle("tip", !!clanWacht()); }));
+  ui.rechts.prepend(...overMij(scherm));
+  bijVertrek(bijWachtend((n) => { for (const k of scherm.querySelectorAll(".vriendknop")) k.classList.toggle("tip", !!n); for (const k of scherm.querySelectorAll(".clanknop")) k.classList.toggle("tip", !!clanWacht()); tipMenu(); }));
+  // staand staan Vrienden en Clan in het menu: een stip op de menuknop als daar iets wacht
+  function tipMenu() { ui.rechts.querySelector(".menuknop")?.classList.toggle("tip", isStaand() && !!(wachtend() || clanWacht())); }
+  tipMenu();
   vulMet(app(), wrap);
 
   function kies(doel) {
@@ -95,7 +100,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   function tekenBalk() {
     const { hp, max } = levenNu(save), gewond = hp < max;
     zet(ui.onder,
-      knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, titel: "Op pad: de kaart van het gebied", toets: "enter k" }),
+      knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, klas: "breed", titel: "Op pad: de kaart van het gebied", toets: "enter k" }),
       prikbordOpen(save) ? knop("Prikbord", () => kies("prikbord"), { icoon: "prikbord", stapel: true, aan: open === "prikbord", klas: `liggend${nieuweKlussen() ? " tip" : ""}`, titel: "Prikbord: de klussen van vandaag en de baas van de week", toets: "p" }) : null,
       makkersOpen(save) ? knop("Makkers", () => kies("makkers"), { icoon: "vuur", stapel: true, aan: open === "makkers", klas: makkerTip(G) ? "tip" : "", titel: "Makkers: praten, spelen, en samen op pad", toets: "m" }) : null,
       knop("Rusten", () => kies("rusten"), { icoon: "bed", stapel: true, aan: open === "rusten", klas: gewond ? "tip" : "", titel: `Rusten: leven ${hp}/${max}, je bed en drankjes`, toets: "r" }),
@@ -104,12 +109,10 @@ registreer("kamp", (_gebied = null, deel = null) => {
       bord.open() ? knop("Raids", () => kies("missies"), { icoon: "rol", stapel: true, aan: open === "missies", klas: "liggend", titel: "Raids: samen met andere spelers", toets: "b" }) : null,
       knop("Uitrusting", () => ga("uitrusting", G.id), { icoon: "helm", stapel: true, titel: "Uitrusting: al je spullen", toets: "i" }),
       knop("Kisten", () => ga("kisten", G.id), { icoon: "kist", stapel: true, klas: `${open ? "liggend" : ""}${save.kisten.length ? " tip" : ""}`, titel: save.kisten.length ? `Kisten: ${save.kisten.length} om te openen` : "Kisten: hoe je ze verdient", toets: "c" }),
-      // staand passen er tien: met Makkers erbij staat Uiterlijk alleen in het menu. Een open paneel krijgt de tweede rij
-      knop("Uiterlijk", () => ga("maker"), { icoon: "schaar", stapel: true, klas: open || makkersOpen(save) ? "liggend" : "", titel: "Uiterlijk: je haar, je lijf en je naam", toets: "u" }),
+      // wat je niet elke keer nodig hebt, staat staand in het menu (overmij.js: menuStaand)
+      knop("Uiterlijk", () => ga("maker"), { icoon: "schaar", stapel: true, klas: "liggend", titel: "Uiterlijk: je haar, je lijf en je naam", toets: "u" }),
       // staand staat het logboek in het menu en op de kaart van het gebied
-      knop("Logboek", () => ga("logboek"), { icoon: "boek", stapel: true, klas: "liggend", titel: "Logboek: wie je tegenkwam en wat er gezegd is", toets: "d" }),
-      // is er een paneel open, dan heeft dat de ruimte nodig
-      ...(open ? [] : overMij(scherm, true)));
+      knop("Logboek", () => ga("logboek"), { icoon: "boek", stapel: true, klas: "liggend", titel: "Logboek: wie je tegenkwam en wat er gezegd is", toets: "d" }));
   }
   function teken() {
     for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", k === open);

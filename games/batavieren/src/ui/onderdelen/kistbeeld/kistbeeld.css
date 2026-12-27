@@ -5,3 +5,13 @@
 .kistbeeld.kistschud > .px { animation: kistschud 0.32s infinite; }
 @keyframes kistschud { 25% { transform: rotate(-5deg) translateY(-3px); } 75% { transform: rotate(5deg) translateY(-1px); } }
 @media (prefers-reduced-motion: reduce) { .kistbeeld.kistschud > .px { animation: none; } }
+/* hij gaat open: het deksel springt eraf, uit de bak komt licht in de kleur van wat erin zat */
+.kistdelen { position: relative; display: grid; }
+.kistdelen > .px { grid-area: 1 / 1; width: auto; height: calc(var(--knop) * 2.4); image-rendering: pixelated; }
+.kistdelen > .kbak { position: relative; clip-path: inset(44.5% 0 0 0); animation: kbak 0.3s ease-out; }
+.kistdelen > .kdeksel { position: relative; clip-path: inset(0 0 55.5% 0); transform-origin: 90% 40%; animation: kdeksel 0.75s cubic-bezier(0.2, 0.7, 0.5, 1) both; }
+.kistdelen::before { content: ""; position: absolute; left: 50%; top: 45%; width: 260%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
+  background: radial-gradient(#fff, var(--licht) 22%, transparent 62%), repeating-conic-gradient(var(--licht) 0 12deg, transparent 12deg 30deg); mask: radial-gradient(#000 15%, transparent 65%); animation: klicht 0.75s ease-out both; }
+@keyframes kbak { 40% { transform: scale(1.12, 0.86); } }
+@keyframes kdeksel { to { transform: translate(35%, -75%) rotate(65deg); opacity: 0; } }
+@keyframes klicht { from { opacity: 0; transform: scale(0.1); } 35% { opacity: 1; } to { opacity: 0.85; transform: scale(1) rotate(25deg); } }

@@ -11,6 +11,7 @@ import { terrein } from "./terrein.js";
 import { MOVEBEELD, beginMove, moveKlap, isMoveKlap, moveLopen, eindeMove } from "./move/move.js";
 import { truc } from "./truc.js";
 import { opTempo } from "../tempo.js";
+import { beslissend } from "../nadruk.js";
 import { verdedig, uitdagen, rust, publiek, vaardigheid, herstel, offer, drink, hulp, moe, tegenaanval, dek, verdoofd, suf, verzwakt, mod } from "./acties.js";
 
 const ANIMATIES = {
@@ -18,15 +19,17 @@ const ANIMATIES = {
   verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : MOVEBEELD[e.id] ? beginMove(B, e) : vaardigheid(B, e)), herstel, offer, drink, hulp, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt, stil: verzwakt, versterkt: verzwakt, mod, truc,
 };
 
-export const speel = (B, ev) => opTempo(() => beelden(B, ev));
+export const speel = (B, ev) => opTempo(() => beelden(B, ev)).finally(() => B.nadruk.gewoon());
 async function beelden(B, ev) {
   B.begonnen = true; B.beurt = null;    // de vaardigheid die nu bezig is: { wie, id, keer }
   B.terugNa = [];                       // wie voor een ander sprong, gaat na de klap terug: [figuur, x]
+  B.slotklap = beslissend(ev);          // de klap die het gevecht beslist: in slow motion (nadruk.js)
   for (const e of ev) {
     if (!B.actief()) return;
     B.schrijf(e);
     regisseer(B, e);
     await wisselWapen(B, e);
+    if (e === B.slotklap) B.nadruk.slot(e);
     await ANIMATIES[e.type]?.(B, e);
     B.hudBij();
     if (e.type === "aanval") for (const [f, x] of B.terugNa.splice(0)) { const van = f.x; await tween(200, (t) => { f.x = van + (x - van) * ease(t); }); }

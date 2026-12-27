@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { mat } from "../pixel.js";
 import { C, mesh, box, cyl, add } from "./bouw.js";
+import { rokWind } from "./zwaai.js";
 import { plooi } from "./vormen.js";
 
 // Een omhulsel: dezelfde vormen als het lichaam, iets groter, in een ander
@@ -51,7 +52,7 @@ export function meebewegen(rig, o) {
       const w = Math.max(0, Math.min(1, 0.5 + (s * x) / (M.hipX * 1.6))), dz = -Math.sin(rig[k].hip.rotation.x) * d;
       uit += w * (z >= 0 ? Math.max(0, dz) : Math.min(0, dz)) * Math.min(1, Math.abs(z) / (vz * 0.5));
     }
-    return uit;
+    return rig.zwaai ? uit + rokWind(rig.zwaai, d, z) : uit;
   };
   if (o.geometry.type === "BoxGeometry") {
     const b = (o.userData.basis ??= { p: o.position.clone(), r: o.rotation.x }), q = duw(b.p.x, b.p.y - 0.06, b.p.z, M.waistR);

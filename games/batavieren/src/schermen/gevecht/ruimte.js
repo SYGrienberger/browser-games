@@ -11,6 +11,11 @@ import { maakLens, GRAAD, SCHUIN } from "../../kern/ruimte/lens.js";
 import { maakDecor, straalVan } from "../../kern/ruimte/decor.js";
 import { KIM, plaatNaam } from "../../data/rondom.js";
 import { maakFiguren } from "../../kern/ruimte/figuren.js";
+import { kleuringBij, metNood, GEWOON } from "../../data/kleuring.js";
+import { natBij } from "../../data/lucht.js";
+import { zetKleuring } from "../../spel/kleuring.js";
+import { instelling } from "../../kern/instellingen.js";
+import { lichtRondom } from "../../kern/ruimte/zon.js";
 
 const KRING = [0, 0.95, -0.95, 1.75, -1.75, 0.45, -0.45];   // de plekken in een ploeg, van het midden naar buiten
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)), kleurVan = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -19,7 +24,7 @@ export function maakRuimte(B) {
   const L = maakLens(), midden = B.BREED / 2, D = maakDecor(straalVan(B)), T = maakFiguren();
   const ids = Object.keys(B.F), ploegen = ["a", "b"].map((t) => ids.filter((id) => B.g.s[id].team === t));
   // het plaatje van het podium blijft de baas over welke plek het is (data/gebied/gemeen.js wisselt het)
-  const plaat = () => D.zet(B.bg.src); B.bg.addEventListener("load", plaat); plaat(); B.bg.hidden = true;
+  let zon = null; const plaat = () => { zon = lichtRondom(B.bg.src); D.zet(B.bg.src); }; B.bg.addEventListener("load", plaat); plaat(); B.bg.hidden = true;
   B.wereld.prepend(D.canvas, T.canvas); B.stage.classList.add("ruimte");
   for (const team of ploegen) team.forEach((id, i) => { const f = B.F[id]; f.vast_z = f.z = team.length > 1 ? KRING[i % KRING.length] : 0; });
   const naast = Object.values(B.g.s).some((x) => x.team === "a" && ploegen[0].length > 1) && ploegen[1].length > 1;
@@ -76,7 +81,12 @@ export function maakRuimte(B) {
     const s = straalVan(B), a = (px / 640 - 0.5) * 90 * GRAAD;
     return L.punt(Math.sin(a) * s, ((KIM[plaatNaam(B.bg.src)] ?? 0.63) - py / 360) * s * (Math.PI / 2) * 0.5625, -Math.cos(a) * s);
   }
-  let sluier = null;
+  let sluier = null, nood = 0;
+  // de kleurfilter van deze plaat; ben jij er slecht aan toe, dan trekt de kleur langzaam weg
+  function filter(mooi) {
+    const deel = B.ik.hp / (B.ik.maxHp ?? B.ik.hp), wil = B.g.klaar ? 0 : klem((0.35 - deel) / 0.25, 0, 1); nood += ((wil || 0) - nood) * 0.04;
+    zetKleuring(mooi ? metNood(kleuringBij(plaatNaam(B.bg.src)) ?? GEWOON, nood) : GEWOON);
+  }
   function frame(nu, { doel, protagonisten }) {
     L.breed = B.zicht(); L.stel();
     if (sluier) { D.licht.sluier = sluier; sluier = null; } else D.licht.sluier = [0, 0, 0, 0];
@@ -95,8 +105,10 @@ export function maakRuimte(B) {
     }
     doorkijk(lijst, protagonisten);
     fijn = L.ver > 16 ? 1.5 : 1;
+    const mooi = instelling("mooi"), nat = mooi ? natBij(plaatNaam(B.bg.src)) : 0; D.licht.bloom = mooi ? 1 : 0; D.licht.nat = nat; filter(mooi);
     D.teken(L);
-    T.teken(L, lijst, { licht: licht(), fijn, doelwit: doel ? { x: meter(doel.x).x, z: doel.z, r: 0.55 * (doel.rig.schaduw ?? 70) / 70, zicht: 0.45 + 0.4 * Math.sin(nu / 180) ** 2 } : null });
+    T.teken(L, lijst, { licht: licht(), fijn, zon, mooi, nat, straal: straalVan(B), doelwit: doel ? { x: meter(doel.x).x, z: doel.z, r: 0.55 * (doel.rig.schaduw ?? 70) / 70, zicht: 0.45 + 0.4 * Math.sin(nu / 180) ** 2 } : null });
+    zetKleuring();                                       // andere tekenaars (portretten, plaatjes) blijven gewoon
     for (const A of [...ankers]) { if (A.oud && !A.e.childElementCount) { A.e.remove(); ankers.delete(A); } else { A.oud = true; zetAnker(A); } }
     for (const { f, q } of lijst) Object.assign(f.schaduw.style, { left: `${q.x - 35 * q.s}px`, top: `${q.y - 6}px`, width: `${70 * q.s}px` });
   }
@@ -109,7 +121,7 @@ export function maakRuimte(B) {
     }
   }
   B.ruimte = {
-    L, D, los: T.los, grond: T.grond, meter, punt, opPlaat, effect, diepte, anker, boven, kant, frame,
+    L, D, los: T.los, grond: T.grond, vlek: T.vlek, meter, punt, opPlaat, effect, diepte, anker, boven, kant, frame,
     plat: () => klem(Math.sin(L.hoog * GRAAD) / Math.sin(SCHUIN * GRAAD), 0.4, 3.2),
     sluier: (kleur, zicht) => { if (!sluier || zicht > sluier[3]) sluier = [...kleurVan(kleur), klem(zicht, 0, 1)]; },
     // wat er nu gebeurt: wie en met wie. dichtbij: hij stapt naar het vlak van zijn doelwit
