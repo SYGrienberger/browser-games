@@ -69,5 +69,5 @@ export const teken = (ik) => (ik.team === "a" ? 1 : -1);
 export function schuifPubliek(g, ik, n, ev, tekst) {
   const voor = g.publiek;
   g.publiek = clamp(g.publiek + Math.round(teken(ik) * n * (g.terrein?.publiek ?? 1)), -100, 100);
-  if (g.publiek !== voor) ev.push({ type: "publiek", publiek: g.publiek, delta: g.publiek - voor, tekst });
+  if (g.publiek !== voor) ev.push({ type: "publiek", publiek: g.publiek, delta: g.publiek - voor, tekst, ...(n < 0 ? { saai: true } : {}) });
 }

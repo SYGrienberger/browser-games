@@ -20,10 +20,6 @@ export const VETERA = {
   "Het verslag van Saturninus waait de modder in": [{ weer: "papier", duur: 7000, geluid: "zoef" }, { schok: 2 }],
   "Calvus ligt in de modder": [{ weer: "papier", duur: 7000 }, { ding: "stapel", o: { wat: "brieven", n: 12 }, bij: "b", x: -20, z: 0.5, ms: 1200 }],
   "laat de Bataven in rijen": [{ ding: "menigte", id: "rijen", o: { soort: "geketend", n: 9 }, z: -2.8, stil: true }],
-  "Een hoorn schalt over de heuvel": [{ ding: "standaard", o: { wat: "vaandel", n: 2 }, x: 120, ms: 2500 }],
-  "Je ruiters slaan op hun schilden": [{ ding: "menigte", id: "ruiters", o: { n: 5, breed: 3.4, doet: "slaat" }, x: -110, z: -3, ms: 2500, geluid: "blok" }],
-  "Een vaandel valt, en wordt opgeraapt": [{ ding: "standaard", id: "valvlag", o: { wat: "vaandel", n: 3, zakt: true }, x: 80, ms: 2600 }],
-  "Kraaien wachten geduldig": [{ ding: "vogel", o: { n: 4, zit: true }, x: 110, ms: 4000 }],
 
   // de eindes
   "Rome houdt een optocht": [{ weer: "blad", duur: 3000 }],

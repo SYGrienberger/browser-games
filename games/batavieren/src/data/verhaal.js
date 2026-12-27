@@ -24,7 +24,6 @@ export const BOS = {
   sandalen: "En jouw sandalen.",
   roep: "\"Wat moet je, naakte man?\"",
   vechten: "Teruggeven is er niet bij. Dan maar met je blote vuisten.",
-  struiken: ["Ergens in de struiken ritselt iets…", "Hoorde je daar iemand fluiten?", "Er kijkt iemand mee…", "Een tak kraakt. Je bent niet alleen."],
   // gewonnen
   vlucht: "De kale man krabbelt overeind en trekt in paniek jouw kleren uit.",
   regel: "\"Wie niet waakt, verliest zijn tuniek. Zo gaat dat hier.\"",

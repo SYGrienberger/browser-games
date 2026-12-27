@@ -12,7 +12,7 @@ export function maakHudbalk(B) {
   // het beeld (ui/pult.js). CSS laat de juiste zien.
   // jij staat links (kant a), behalve als je werd uitgedaagd: dan rechts, en je naam en leven dus ook
   const rechts = B.ik.team === "b", [mijn, zijn] = rechts ? ["b", "a"] : ["a", "b"], kijk = (w) => (w === "a" ? 28 : -28);
-  const H = samen(maakHud(B.stage, { thema: B.G.thema, publiekNaam: B.G.publiek, kies: B.kies, knoplaag: B.balk, rechts }), maakPult(B.scherm, { thema: B.G.thema, publiekNaam: B.G.publiek, kies: B.kies, groep: Object.keys(B.g.s).length > 2, rechts }));
+  const H = samen(maakHud(B.stage, { thema: B.G.thema, publiekNaam: B.meterNaam, kies: B.kies, knoplaag: B.balk, rechts }), maakPult(B.scherm, { thema: B.G.thema, publiekNaam: B.meterNaam, kies: B.kies, groep: Object.keys(B.g.s).length > 2, rechts }));
   const O = omroep(B.stage);
   const overslaan = overslaanKnop(() => { B.V.slaOver(); B.script.af(); }, { klein: true });
   // de HUD toont jou en je doelwit

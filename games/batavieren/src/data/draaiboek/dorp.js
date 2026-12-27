@@ -25,8 +25,4 @@ export const DORP = {
   "Saturninus trekt zijn helm recht": [{ schok: 2 }, { weer: "vonken", duur: 3000, geluid: "vlam" }],
   "De tribuun ligt in de as": [{ weer: "as", duur: 6000 }, { ding: "rook", id: "aswolk", o: { wolk: true }, bij: "b", z: 0.2, ms: 1500, weg: true }],
   "brandt er een klein vuur": [{ ding: "kampvuur", id: "klein", x: -20, z: -0.7, staat: true, stil: true }, { ding: "brand", id: "ver", x: 190, z: -5, staat: true, stil: true }, { licht: 0.7 }],
-  "Een dak zakt krakend in": [{ ding: "brand", id: "dak", ms: 2200, geluid: "vlam" }, { schok: 2 }, { weer: "vonken", duur: 2000 }],
-  "Een hond blaft tegen de rook": [{ ding: "hond", x: 100, ms: 2500 }, { ding: "rook", x: 40, ms: 3000 }],
-  "Een soldaat kijkt de andere kant op": [{ ding: "menigte", o: { n: 1 }, x: 130, draai: 180, ms: 2200 }],
-  "As valt als sneeuw": [{ weer: "as", duur: 5000 }],
 };

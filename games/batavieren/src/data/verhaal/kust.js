@@ -73,5 +73,4 @@ export const KUST = {
     "decimus: Er is een brief. In het Hoogland woont een stam die nog nooit boog. Rome wil dat ze buigen vóór de winter.",
     "decimus: Neem een mantel mee. Neem er twee.",
   ],
-  kreten: ["Een meeuw steelt iemands brood.", "Een golf spoelt een laars aan.", "Een visser legt zijn net neer om te kijken.", "Ergens klapt een zeehond.", "De wind neemt een vloek mee naar zee."],
 };

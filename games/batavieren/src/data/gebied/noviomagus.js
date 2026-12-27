@@ -15,7 +15,7 @@ import { naarPose, loop_, lookTegen } from "../../kern/podium.js";
 // wie je tegenkomt en wat het oplevert staat in noviomagus.regels.js (ook voor de server); hier het beeld
 export default {
   ...regels,
-  thema: "vaandel", sfeer: "arena", publiek: "PUBLIEK", echtPubliek: true, baasTitel: "DE KAMPIOEN",
+  thema: "vaandel", sfeer: "arena", baasTitel: "DE KAMPIOEN",
   // je kamp: een hoek van de markt, tussen de smid en de kleermaker
   kamp: {
     bg: "/bg/stad1.webp", sfeer: "arena", x: 420, pop: [556, 302],

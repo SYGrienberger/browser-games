@@ -4,7 +4,7 @@ import regels from "./dorp.regels.js";
 import { DORP } from "../verhaal/dorp.js";
 
 export default maakGebied(regels, {
-  V: DORP, publiek: "HET DORP", baasTitel: "DE TRIBUUN", slot: "Versla eerst Moerwortel in de Venen.",
+  V: DORP, baasTitel: "DE TRIBUUN", slot: "Versla eerst Moerwortel in de Venen.",
   bg: ["schuur", "smidse", "hek", "smidse"].map((b) => `/bg/dorp-${b}.webp`), vrijBg: "/bg/dorp-plein.webp", sfeer: "bos",
   einde: () => ({ titel: "ZOON VAN HARTWIG", sub: "Hoofdstuk VI: De Kust" }),
   kamp: {

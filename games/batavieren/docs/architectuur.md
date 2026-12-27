@@ -32,7 +32,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
 | `vlucht.js` | Wat er door de lucht vliegt: de baan, het spoor, en hoe het blijft liggen of steken |
 | `effectdoek.js` | Een doek over het beeld voor grote effecten in pixels (de moves): lagen, deeltjes, en een pen met stippen, lijnen, ringen en plaatjes |
-| `baastoneel.js`, `baasbeweging.js`, `baasdecor.js`, `baaseffecten.js` | Het toneel, de achtergronden en de effecten voor de raidbazen; nog niet aangesloten (zie raidbazen.md) |
+| `baastoneel.js`, `baasbeweging.js`, `baaseffecten.js` | De grote aanvallen van de raidbazen, in de 3D-ruimte van het gevecht (zie raidbazen.md) |
 | `menu.js` | Menuknop ☰ op elk podium (geluid, stemmen, Meer, per scherm extra). Ook met Esc |
 | `app.js` | App-modus op telefoon en tablet, staand/liggend |
 | `toetsen.js` | Sneltoetsen (zie ui.md) |

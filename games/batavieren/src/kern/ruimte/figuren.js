@@ -40,7 +40,7 @@ export function maakFiguren() {
   }
   return {
     canvas, grond, los,
-    // lijst: [{ f, x, y, z, yaw, zicht, diep, licht }]; doelwit: { x, z, r, zicht } of null; fijn: pixels per podiumpixel
+    // lijst: [{ f, x, y, z, yaw, zicht, diep, licht, leeg }] (leeg: alleen zijn schaduw); doelwit: { x, z, r, zicht } of null; fijn: pixels per podiumpixel
     teken(L, lijst, { doelwit = null, licht = 1, fijn = 1 } = {}) {
       maat(Math.round(L.breed * fijn), Math.round(HOOG * fijn)); L.zet(cam);
       R.setRenderTarget(null); R.clear(); DONKER.value = licht;
@@ -53,7 +53,7 @@ export function maakFiguren() {
       });
       ring.visible = !!doelwit; if (doelwit) { ring.position.set(doelwit.x, 0.01, doelwit.z); ring.scale.set(doelwit.r, 1, doelwit.r); ring.material.opacity = doelwit.zicht; }
       R.setRenderTarget(null); R.render(schaduwen, cam);
-      const vol = lijst.filter((p) => p.zicht > 0.97), half = lijst.filter((p) => p.zicht <= 0.97 && p.zicht > 0.02).sort((a, b) => b.diep - a.diep);
+      const zelf = lijst.filter((p) => !p.leeg), vol = zelf.filter((p) => p.zicht > 0.97), half = zelf.filter((p) => p.zicht <= 0.97 && p.zicht > 0.02).sort((a, b) => b.diep - a.diep);
       schoon(); DONKER.value = licht; if (los.children.length) { ONDER.value = 0; R.render(los, cam); ONDER.value = -1e3; }   // een pijl steekt in de grond
       for (const p of vol) figuur(p.f, p);
       naarBeeld(1);

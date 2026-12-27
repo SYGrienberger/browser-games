@@ -14,7 +14,7 @@ export async function truc(B, e) {
     await naarPose(f, "borst", 260); return wait(250);
   }
   if (e.uit === "doorzien") {
-    S.speel(B.echt ? "juich" : "blok", { vol: 0.6 });
+    S.speel(B.luid ? "juich" : "blok", { vol: 0.6 });
     B.fx(f.x, GROND - 200, "DOORZIEN!", "geel");
     B.vonken(f.x, GROND - 130, ["#ffd84a", "#fff"], 18, 0.9);
     if (tegenMij) { onthoud(T); if (e.tekst) B.roep(e.tekst); }

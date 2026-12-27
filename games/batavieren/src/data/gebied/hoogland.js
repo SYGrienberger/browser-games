@@ -4,7 +4,7 @@ import regels from "./hoogland.regels.js";
 import { HOOGLAND, GERMAANS } from "../verhaal/hoogland.js";
 
 export default maakGebied(regels, {
-  V: HOOGLAND, publiek: "DE STAM", baasTitel: "DE HEER VAN DE BERG", slot: "Versla eerst de Wadworm aan de Kust.",
+  V: HOOGLAND, baasTitel: "DE HEER VAN DE BERG", slot: "Versla eerst de Wadworm aan de Kust.",
   bg: (n, save) => `/bg/hoogland-${{ 0: "mijn", 1: "stenen", 2: GERMAANS(save) ? "duel" : "groeve", 3: "duel" }[n] ?? "groeve"}.webp`, sfeer: "bos",
   einde: (save) => (save.keuzes?.stam === "vrede" ? { titel: "VREDE OP DE BERG", sub: "Hoofdstuk VIII: Over de Rijn" } : { titel: "DE BERG BUIGT", sub: "Hoofdstuk VIII: Over de Rijn" }),
   kamp: {

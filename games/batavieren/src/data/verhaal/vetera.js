@@ -88,5 +88,4 @@ export const VETERA = {
     // en dan waar je heen gaat: data/verhaal/eindes.js
     { als: { waar: "eindeGermaan" }, dan: EINDES.germaan.scene }, { als: { waar: "eindeRomein" }, dan: EINDES.romein.scene }, { als: { waar: "eindeMidden" }, dan: EINDES.midden.scene },
   ],
-  kreten: ["Een hoorn schalt over de heuvel.", "Je ruiters slaan op hun schilden.", "Een vaandel valt, en wordt opgeraapt.", "Kraaien wachten geduldig.", "Iemand roept: voor de Bataven!"],
 };
