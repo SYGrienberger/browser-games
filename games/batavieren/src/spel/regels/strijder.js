@@ -34,7 +34,7 @@ export function maakStrijder({ id, team, naam, wapen = "framea", W = null, hp = 
   W ??= WAPENS[wapen];
   return { id, team, naam, besturing, wapen, W: structuredClone(W), hp, maxHp: hp, sta, maxSta: sta, kracht, beh, pantser, charisma, blok, x, grootte,
     verdedigt: false, verdoofd: false, mods: structuredClone(mods),
-    vaardigheden: [...(vaardigheden ?? vaardighedenVan(W)), ...(truc && !TRUCS[truc].gewoonte ? [truc] : [])], afkoel: {}, bezieling: bezield ? BEZIELING.vol : les ? BEZIELING.les : 0, fases: structuredClone(fases), fase: 0, brein, niet: [...niet],
+    vaardigheden: [...(vaardigheden ?? vaardighedenVan(W)), ...(truc && !TRUCS[truc].gewoonte ? [truc] : [])], afkoel: {}, bezieling: bezield ? BEZIELING.vol : les ? BEZIELING.les : aanp?.bezieling?.begin ?? 0, fases: structuredClone(fases), fase: 0, brein, niet: [...niet],
     ...(aanp ? { aanp: structuredClone(aanp) } : {}), ...(slijt !== 1 ? { slijt } : {}), ...(stijl ? { stijl } : {}), ...(truc ? { truc } : {}), ...(les ? { les } : {}), ...(drank != null ? { drank } : {}),
     ...(schiet ? { schiet: structuredClone(schiet), munitie: schiet.munitie } : {}),
     stukken: stukken.filter(heel).map((s) => ({ ...s, dekt: { ...s.dekt }, weer: { ...s.weer }, ...(s.vast ? {} : { over: s.houdt }) })) };

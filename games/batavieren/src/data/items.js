@@ -1,6 +1,6 @@
 // De catalogus: alle soorten spullen die er zijn. Wat je zelf bezit zijn exemplaren daarvan
 // (spel/inventaris.js): een exemplaar wijst met "basis" naar een soort hier.
-// bonus: hp (leven), sta (uithouding), kracht, beh (behendigheid), charisma
+// bonus: hp (leven), sta (uithouding), kracht, beh (behendigheid), charisma, spreuk (spreukkracht)
 // aanpassingen: wat het doet met acties met een kenmerk (spel/kenmerken.js), bv. laarzen: rennen
 //               kost minder; een knots: zware aanvallen harder. Met als: alleen onder een voorwaarde.
 // zwaar: zwaar pantser (voor voorwaarden als "zonder zwaar pantser")
@@ -23,6 +23,7 @@ import { GESCHIEDENIS } from "./geschiedenis.js";
 import { SMID } from "./items/smid.js";
 import { AFSTAND } from "./items/afstand.js";
 import { KLEERMAKER } from "./items/kleermaker.js";
+import { TOVER } from "./items/tover.js";
 import { CASTELLUM } from "./items/castellum.js";
 import { VENEN } from "./items/gebied/venen.js";
 import { DORP } from "./items/gebied/dorp.js";
@@ -34,7 +35,7 @@ import { VETERA } from "./items/gebied/vetera.js";
 import { BUIT } from "./items/buit.js";
 import { EPISCH } from "./items/episch.js";
 
-export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT, ...EPISCH];
+export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...TOVER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT, ...EPISCH];
 for (const i of ITEMS) {
   i.tab ??= i.slot;
   i.zeldzaam ??= "gewoon";
@@ -47,7 +48,7 @@ const afd = (id, naam, kort, icoon = id) => ({ id, naam, kort, icoon });
 export const TABS = {
   smid: [afd("speer", "Speren", "Speer"), afd("zwaard", "Zwaarden en messen", "Zwaard"), afd("knots", "Knotsen en bijlen", "Bijl"), afd("afstand", "Bogen en slingers", "Boog"), afd("schild", "Schilden", "Schild"),
     afd("pantser", "Pantser", "Borst"), afd("helm", "Helmen", "Helm"), afd("leden", "Armen en benen", "Leden")],
-  kleermaker: [afd("boven", "Bovenkleding", "Boven"), afd("onder", "Broek of rok", "Broek"), afd("schoenen", "Schoenen", "Schoen"), afd("mantel", "Mantels", "Mantel"), afd("sieraad", "Sieraden", "Sieraad")],
+  kleermaker: [afd("boven", "Bovenkleding", "Boven"), afd("onder", "Broek of rok", "Broek"), afd("schoenen", "Schoenen", "Schoen"), afd("mantel", "Mantels", "Mantel"), afd("sieraad", "Sieraden", "Sieraad"), afd("tover", "Toverkleding", "Tover", "vuur")],
 };
 // De kleuren waaruit je kunt kiezen bij het verven.
 export const VERF = ["#3f8f46", "#2f5d8a", "#b8323a", "#d9b44a", "#7a4a26", "#e4dcc6", "#6a3f8a", "#2e2a30", "#c0581e"];

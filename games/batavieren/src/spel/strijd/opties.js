@@ -1,7 +1,7 @@
 // Wat mag een strijder nu doen, wat kost het en hoe vaak raakt het?
-import { doelVan, afstand, ruimteVoor, ruimteAchter, teHelpen, teDekken, isBezield } from "./veld.js";
+import { doelVan, afstand, ruimteVoor, ruimteAchter, teHelpen, teDekken, isBezield, volVan } from "./veld.js";
 import { kostVan } from "../kenmerken.js";
-import { LOOP, RITME, SAMEN, DRANK, BEZIELING } from "./getallen.js";
+import { LOOP, RITME, SAMEN, DRANK } from "./getallen.js";
 import { REN, SCHOP, AANVALLEN, SCHIET, dekkingTegen } from "../regels.js";
 import { schopkans, trefkans, schietkans, voorspelbaar } from "./kansen.js";
 import { vastIn } from "./terrein.js";
@@ -53,8 +53,8 @@ export function opties(g, id, doel, zone = null, vriend = null) {
     const br = bereikVan(V, ik), over = ik.afkoel?.[v] ?? 0, dichtbij = br === null || (!!hij && d <= br);
     const leeg = !!V.set && !isBezield(ik), prijs = kostVan(ik, v, V.kost), kost = V.set && !leeg ? Math.min(prijs, ik.sta) : prijs;    // een move lukt ook als je moe bent: je laatste krachten
     const mag = !over && !leeg && !ik.stil && ik.sta >= kost && dichtbij && (V.mag?.(motorVoor(g, ik, hij, [])) ?? true);
-    o[v] = { mag, vaardigheid: true, naam: V.naam, kort: V.kort ?? V.naam, icoon: V.icoon, kost, over, uitleg: V.uitleg, ...(V.set ? { move: true, balk: (ik.bezieling ?? 0) / BEZIELING.vol, telt: `${ik.bezieling ?? 0}/${BEZIELING.vol}` } : {}),
-      waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : leeg ? `Bezieling ${ik.bezieling ?? 0}/${BEZIELING.vol}` : ik.stil ? "Je bent stil" : ik.sta < kost ? "Te moe" : !dichtbij ? "Te ver weg" : V.anders ?? "Kan nu niet" };
+    o[v] = { mag, vaardigheid: true, naam: V.naam, kort: V.kort ?? V.naam, icoon: V.icoon, kost, over, uitleg: V.uitleg, ...(V.set ? { move: true, balk: (ik.bezieling ?? 0) / volVan(ik), telt: `${ik.bezieling ?? 0}/${volVan(ik)}` } : {}),
+      waarom: over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : leeg ? `Bezieling ${ik.bezieling ?? 0}/${volVan(ik)}` : ik.stil ? "Je bent stil" : ik.sta < kost ? "Te moe" : !dichtbij ? "Te ver weg" : V.anders ?? "Kan nu niet" };
   }
   return o;
 }

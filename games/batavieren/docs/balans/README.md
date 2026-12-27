@@ -48,6 +48,7 @@
 | 9 · Verbeteren | **echte motor**, winkelspul op +5 | alleen het wapen beter 50–64%, alles beter 66–90%, alles beter tegen een hele epische set 28–62%, tegen het winkelspul van het volgende gebied 45–82% (mee met `--sets`) |
 | 10 · Moves | **echte motor**, tegen dezelfde strijder zonder moves | één move gemiddeld 55–72%, twee samen 60–82% (los: `node scripts/balans.js --moves --snel`) |
 | 11 · Sterkste combinaties | **echte motor**, een speler halverwege gebied 5 en 10 tegen de baas daar | de run zoekt zelf het beste paar uit alles wat je dan kunt leren, voor vier uitrustingen en de epische set: met winkelspul hooguit 85%, met de hele epische set hooguit 97% (los: `node scripts/balans.js --combis 5 --snel`, ±20 s). Te sterk? Kijk eerst of de baas zelf te makkelijk is (kolom "Zonder moves") |
+| 12 · Spreukkunst en toverkleding | **echte motor**, een tovenaar tegen dezelfde strijder die zijn punten in kracht en pantserdracht zette, met dezelfde twee spreuken | alleen de punten 37–62%, met toverkleding 42–65%, en zonder spreuken gemiddeld hooguit 47%: het is een keuze, geen moeten (los: `node scripts/balans.js --tover`, ±20 s) |
 
 Waarom deze grenzen: [balancing.md](balancing.md). Hoe de getallen per gebied groeien: [schaal.md](schaal.md).
 

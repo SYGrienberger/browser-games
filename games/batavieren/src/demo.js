@@ -18,7 +18,7 @@
 // &vergeten (de keuzes van het verhaal nog niet gemaakt: het kamp vraagt ze alsnog),
 // &veel (honderden verzonnen spullen in de winkels van Noviomagus en in je tas: data/items/proef.js)
 import { XP_VOOR } from "./spel/level.js";
-import { ALLE_MOVES, MAX_GEKOZEN, leer } from "./spel/moves.js";
+import { ALLE_MOVES, plekken, leer } from "./spel/moves.js";
 import { MAX_TAS, geef } from "./spel/inventaris.js";
 import { toeval } from "./spel/toeval.js";
 import { ITEMS } from "./data/items.js";
@@ -54,10 +54,11 @@ Object.assign(save.aan, aan);
 if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
 if (q.has("aan")) for (const it of ITEMS.filter((i) => q.get("aan").split(",").includes(i.id))) save.aan[it.slot] = geef(save, it.id).uid;
 if (q.has("afstand")) save.aan.afstand = geef(save, q.get("afstand") || "woud-afstand-a").uid;
-if (q.has("moves")) { const mee = q.get("moves").split(",").filter(Boolean); for (const id of mee.length ? mee : ALLE_MOVES) leer(save, id); save.moves.gekozen = mee.slice(0, MAX_GEKOZEN); }
+if (q.has("spreukkunst")) Object.assign(save, { ervaring: XP_VOOR[40], punten: { spreukkunst: +q.get("spreukkunst") || 10 } });
+if (q.has("moves")) { const mee = q.get("moves").split(",").filter(Boolean); for (const id of mee.length ? mee : ALLE_MOVES) leer(save, id); save.moves.gekozen = mee.slice(0, plekken(save)); }
 if (q.has("level")) save.ervaring = XP_VOOR[+q.get("level")] ?? 0;   // ?demo&level=12: zo veel punten te verdelen
 if (q.has("sterk")) Object.assign(save, { ervaring: XP_VOOR[60], punten: { aanval: 12, kracht: 12, verdediging: 8, gezondheid: 14, behendigheid: 8, pantserdracht: 5 } });
-if (verste) {
+if (verste && !q.has("spreukkunst")) {
   const nr = GEBIED[verste].nr, e = 10 * nr - 4; Object.assign(save, { ervaring: XP_VOOR[e], punten: { aanval: 12, verdediging: 12, pantserdracht: 12, kracht: Math.min(25, nr * 2), gezondheid: Math.min(25, nr * 2), behendigheid: nr * 2 } });
   for (const [slot, x] of [["pantser", "borst-a"], ["helm", "helm-a"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) save.aan[slot] = geef(save, `${verste}-${x}`).uid;
 }

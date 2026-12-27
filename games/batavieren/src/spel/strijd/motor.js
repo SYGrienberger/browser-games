@@ -20,7 +20,8 @@ export function vaardigheid(g, ik, hij, ev, id) {
 // gebeurtenissen, publiek, fases en knock-outs overal hetzelfde gaan.
 export function motorVoor(g, ik, hij, ev, anim = "normaal", kenmerken = ["vaardigheid"], id = null) {
   const sterk = (wat) => ev.push({ type: "versterkt", wie: ik.id, wat });
-  const L = ik.aanp?.schade?.[id] ?? 1;                    // het level van je move (spel/moves.js): ook gif en genezen gaan mee
+  // het level van je move (spel/moves.js), en bij een spreuk je spreukkracht: ook gif en genezen gaan mee
+  const L = (ik.aanp?.schade?.[id] ?? 1) * (VAARDIGHEDEN[id]?.set === "spreuk" ? ik.aanp?.schade?.spreuk ?? 1 : 1);
   const V = VAARDIGHEDEN[id], k = V?.set && !V.recept ? V.kracht : 1;       // hoe hard een move is (kracht.js); een recept rekent dat zelf
   return {
     g, ik, hij, R: g.rnd, k,

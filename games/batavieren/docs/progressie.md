@@ -47,7 +47,8 @@ In gebied 3 kost level 20 er maar 1,2: doorgaan loont dus altijd meer dan blijve
 | | behendigheid | +1 (raken en ontwijken) |
 | | uithouding | +5 uithouding, rennen 1% goedkoper |
 | | pantserdracht | pantser slijt 2% minder, in zwaar pantser rennen 1% goedkoper |
-| Kunsten | wapenkunst | vaardigheden van je wapen +2% schade, 1% goedkoper |
+| Kunsten | wapenkunst | vaardigheden van je wapen en moves (geen spreuken) +2% schade, 1% goedkoper |
+| Kunsten | spreukkunst | +2 spreukkracht: spreuken 2% sterker, ook gif en genezen. Mijlpalen voor alle moves: bij 5 begin je met 2 bezieling, bij 10 en 20 een move meer mee, bij 15 is je balk 4 in plaats van 5, bij 25 +10 spreukkracht |
 | | vechtkunst | schop +3%, moves en blote handen +2% |
 | | charisma | +1 charisma |
 
@@ -110,7 +111,7 @@ Elk gebied heeft zijn eigen school (`SCHOLEN` in `data/moves/spreuken.js`): het 
 - **Leren van een tegenstander**: achttien mensen uit het verhaal, één of twee per gebied, leren je iets (`data/moves/leermeesters.js`). Je leert de move alleen als hij hem in dat gevecht **tegen je gebruikte** en jij won. Liet hij hem niet zien, dan zegt het eindscherm dat, en vecht je later nog eens tegen hem.
 - **Kopen van een reiziger**: alle andere moves. Vanaf de eerste overwinning in Noviomagus zit er steeds in één kamp een vreemde met één move te koop (`spel/reiziger.js`). Na vijftien reizen is het iemand anders, ergens anders. De prijs is vijf keer een vrij gevecht in je nieuwste gebied. Wie, waar en wat volgt uit je tocht: opnieuw laden helpt niet.
 - **Een eigen level**: elke move begint op level 1 en gaat tot 10, door hem te gebruiken (`STAPPEN` in `spel/moves.js`: 3 keer voor level 2, 65 keer voor level 10). Elk level geeft 3% meer kracht en 2% minder kosten. Per gevecht tellen hoogstens twee keer: een gevecht rekken helpt niet.
-- **Kiezen**: je neemt er hoogstens `MAX_GEKOZEN` (2) mee en kiest zelf; een nieuwe move gaat nooit vanzelf mee. Het scherm Moves (`schermen/moves.js`) toont bovenaan in één keer alles wat je kent, met het level. Daaronder staat wat er nog te leren is.
+- **Kiezen**: je neemt er twee mee (`MAX_GEKOZEN`), met spreukkunst drie of vier (`plekken(save)` in `spel/moves.js`), en kiest zelf; een respec die plekken kost, laat de laatste vallen; een nieuwe move gaat nooit vanzelf mee. Het scherm Moves (`schermen/moves.js`) toont bovenaan in één keer alles wat je kent, met het level. Daaronder staat wat er nog te leren is.
 - **Uitrusting**: elke move heeft een `eis` (`VOORWAARDEN`). Past hij niet bij wat je draagt, dan doet hij niet mee (`vechtwaarden`), maar hij blijft gekozen. Wissel je van wapen, dan komt hij terug.
 - **Uniek en in balans**: elke move doet iets wat geen andere doet. `npm run balans -- --moves` meet elke move en veertien combinaties tegen dezelfde strijder zonder moves, en `--combis` zoekt zelf de sterkste twee ([rapport, hoofdstuk 10 en 11](balans/rapport.md)).
 - **Set**: zolang je een move uit een set meeneemt, gelden de `aanpassingen` van die set.

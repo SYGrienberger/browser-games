@@ -6,8 +6,9 @@ import { winst } from "./spel.js";
 import { GEBIEDEN, levelVoorGebied } from "../../src/spel/balans.js";
 import { vulAan, vechtwaarden } from "../../src/spel/winkel.js";
 import { geef, wapenVanItem, LEEG } from "../../src/spel/inventaris.js";
-import { STAT_IDS } from "../../src/spel/level.js";
+import { VECHTSTATS } from "./stats.js";
 import { ITEMS } from "../../src/data/items.js";
+import { isTover } from "../../src/data/items/tover.js";
 import { TRAP } from "../../src/data/spullen.js";
 import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
 import { ALLE_MOVES, MOVESETS, eisTekst, leer } from "../../src/spel/moves.js";
@@ -43,7 +44,7 @@ function kitVoor(T, eis, cat = WAPENEIS.includes(eis) ? eis : "speer") {
   const gebied = TRAP[T - 1].id, zwaar = eis === "zwaarGepantserd", kit = {};
   for (const slot of ["wapen", "schild", "helm", "pantser", "armen", "benen", "mantel", "sieraad", "afstand"]) {
     if ((slot === "schild" && eis === "zonderSchild") || (slot === "helm" && eis === "zonderHelm") || (slot === "afstand" && eis !== "metAfstand")) { kit[slot] = LEEG[slot]; continue; }
-    const van = (g) => ITEMS.filter((i) => i.slot === slot && !i.buit && i.prijs > 0 && i.waar.includes(g)).sort((a, b) => a.prijs - b.prijs);
+    const van = (g) => ITEMS.filter((i) => i.slot === slot && !i.buit && !isTover(i) && i.prijs > 0 && i.waar.includes(g)).sort((a, b) => a.prijs - b.prijs);
     // wat dit gebied niet verkoopt, neem je mee uit een ander
     const alle = [gebied, ...TRAP.map((t) => t.id)].map(van), goed = alle.map((l) => l.filter((i) => (slot === "wapen" ? wapenVanItem(i).cat === cat : !!i.zwaar === zwaar)));
     const uit = goed.find((l) => l.length) ?? (zwaar ? alle.find((l) => l.length) : null) ?? [];
@@ -53,7 +54,7 @@ function kitVoor(T, eis, cat = WAPENEIS.includes(eis) ? eis : "speer") {
 }
 function waardenMet(T, kit, moves = []) {
   const s = vulAan({});
-  for (const st of STAT_IDS) s.punten[st] = Math.round(levelVoorGebied(T) / STAT_IDS.length);
+  for (const st of VECHTSTATS) s.punten[st] = Math.round(levelVoorGebied(T) / VECHTSTATS.length);
   for (const [slot, id] of Object.entries(kit)) s.aan[slot] = Object.values(LEEG).includes(id) ? id : geef(s, id).uid;
   for (const id of moves) leer(s, id);
   s.moves.gekozen = [...moves];

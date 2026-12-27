@@ -12,7 +12,7 @@ export function maakGevecht({ strijders, baan = BAAN, seed = nieuwSeed(), terrei
   const opzet = structuredClone({ strijders, baan, seed, ...(terrein ? { terrein } : {}) });
   const lijst = structuredClone(strijders), s = {};
   for (const x of lijst) { if (s[x.id]) throw new Error(`dubbel id in gevecht: ${x.id}`); s[x.id] = x; }
-  if (lijst.some((x) => x.brein === "pop")) for (const x of lijst) x.bezieling = BEZIELING.vol;    // op de stropop probeer je je moves meteen
+  if (lijst.some((x) => x.brein === "pop")) for (const x of lijst) x.bezieling = volVan(x);    // op de stropop probeer je je moves meteen
   const volgorde = rits(lijst);
   return {
     s, volgorde, baan, seed, opzet,
@@ -38,8 +38,9 @@ export const vijanden = (g, ik) => strijders(g).filter((x) => x.team !== ik.team
 export const bondgenoten = (g, ik) => strijders(g).filter((x) => x.team === ik.team && x !== ik && overeind(x));
 // Bezieling (getallen.js): alleen wie een move bij zich heeft, heeft een balk.
 export const heeftMoves = (ik) => (ik.vaardigheden ?? []).some((v) => VAARDIGHEDEN[v]?.set);
-export const isBezield = (ik) => (ik.bezieling ?? 0) >= BEZIELING.vol;
-export const bezield = (ik, n) => { ik.bezieling = Math.min(BEZIELING.vol, (ik.bezieling ?? 0) + n); };
+export const volVan = (ik) => Math.max(2, BEZIELING.vol + (ik.aanp?.bezieling?.balk ?? 0));      // hoe lang zijn balk is (korter met spreukkunst)
+export const isBezield = (ik) => (ik.bezieling ?? 0) >= volVan(ik);
+export const bezield = (ik, n) => { ik.bezieling = Math.min(volVan(ik), (ik.bezieling ?? 0) + n); };
 export const aanZet = (g) => g.s[g.beurt];
 // Team a loopt naar rechts, team b naar links.
 export const richting = (ik) => (ik.team === "a" ? 1 : -1);

@@ -68,7 +68,7 @@ import { ACTIES } from "./strijd/acties.js";
 import { gifWerkt } from "./strijd/gif.js";
 import { terreinBeurt, terreinNa, terreinRonde } from "./strijd/terreinwerk.js";
 export { BEZIELING, FOCUS, OPEN, RITME, ADEM, SAMEN } from "./strijd/getallen.js";
-export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst, heeftMoves, isBezield } from "./strijd/veld.js";
+export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst, heeftMoves, volVan, isBezield } from "./strijd/veld.js";
 export { trefkans, schopkans, schietkans } from "./strijd/kansen.js";
 export { opties } from "./strijd/opties.js";
 

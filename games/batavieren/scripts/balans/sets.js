@@ -5,8 +5,9 @@ import { winst } from "./spel.js";
 import { GEBIEDEN, levelVoorGebied } from "../../src/spel/balans.js";
 import { vulAan, vechtwaarden } from "../../src/spel/winkel.js";
 import { geef, wapenVanItem } from "../../src/spel/inventaris.js";
-import { STAT_IDS } from "../../src/spel/level.js";
+import { VECHTSTATS } from "./stats.js";
 import { ITEMS, ITEM } from "../../src/data/items.js";
+import { isTover } from "../../src/data/items/tover.js";
 import { TRAP } from "../../src/data/spullen.js";
 import { EPISCH, SETS } from "../../src/data/items/episch.js";
 import { verdeel } from "./verdeel.js";
@@ -24,14 +25,14 @@ const tier = (gebied) => TRAP.findIndex((t) => t.id === gebied) + 1;
 
 // Het winkelspul dat het meest op dit stuk lijkt: zelfde soort wapen of variant als het kan, anders het duurste.
 export function gewoon(gebied, slot, als) {
-  const lijst = ITEMS.filter((i) => i.slot === slot && !i.buit && i.prijs > 0 && i.waar.includes(gebied)).sort((a, b) => b.prijs - a.prijs);
+  const lijst = ITEMS.filter((i) => i.slot === slot && !i.buit && !isTover(i) && i.prijs > 0 && i.waar.includes(gebied)).sort((a, b) => b.prijs - a.prijs);
   const zelfde = lijst.filter((i) => (slot === "wapen" ? als && wapenVanItem(i).cat === wapenVanItem(als).cat : slot === "afstand" ? als && i.wapen.cat === als.wapen.cat : als && !!i.zwaar === !!als.zwaar));
   return (zelfde[0] ?? lijst[0])?.id;
 }
 // niveau: { slot: 0..5 } hoeveel stappen dat stuk verbeterd is
 export function waardenMet(T, kit, niveau = {}) {
   const s = vulAan({});
-  for (const st of STAT_IDS) s.punten[st] = Math.round(levelVoorGebied(T) / STAT_IDS.length);
+  for (const st of VECHTSTATS) s.punten[st] = Math.round(levelVoorGebied(T) / VECHTSTATS.length);
   for (const [slot, id] of Object.entries(kit)) if (id) s.aan[slot] = geef(s, id, niveau[slot] ? { niveau: niveau[slot] } : {}).uid;
   return vechtwaarden(s);
 }

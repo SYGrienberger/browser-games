@@ -12,6 +12,7 @@ export const MAGIE = {
       { id: "scherp", kracht: 2, op: ["wapen"], prijs: 520, icoon: "zwaard", kort: "Scherp", tekst: "Ze fluistert tegen het blad tot het zich schaamt. Daarna snijdt het beter." },
       { id: "taai", kracht: 6, op: ["helm", "pantser", "armen", "benen", "schild", "mantel"], prijs: 380, icoon: "hart", kort: "Taai", tekst: "Een smeersel van veen en gans. Het beschermt je. Het ruikt ook naar veen en gans." },
       { id: "vlug", kracht: 1, op: ["schoenen", "benen", "sieraad"], prijs: 460, icoon: "ren", kort: "Vlug", tekst: "Ze bindt er een haar van een haas aan. De haas vindt het best." },
+      { id: "bezeten", kracht: 4, op: ["helm", "pantser", "mantel", "sieraad"], prijs: 440, icoon: "ster", kort: "Tover", tekst: "Ze ademt erop en zegt een woord dat je meteen vergeet. Je spreuken niet." },
     ],
   },
   hoogland: {
@@ -22,6 +23,7 @@ export const MAGIE = {
       { id: "doornen", op: ["pantser", "schild"], prijs: 1400, icoon: "ster", kort: "Doorn", tekst: "Wie je aanraakt, heeft daar spijt van. Dat geldt ook voor knuffels." },
       { id: "gehard", kracht: 4, op: ["helm", "pantser", "armen", "benen"], prijs: 1100, icoon: "schild", kort: "Hard", tekst: "Gunna laat het een nacht in de sneeuw liggen. Meer wil ze er niet over zeggen." },
       { id: "ontzag", kracht: 3, op: ["helm", "mantel", "sieraad", "schild"], prijs: 1200, icoon: "blij", kort: "Ontzag", tekst: "Mensen gaan rechtop staan als je binnenkomt. Honden ook." },
+      { id: "bezeten", kracht: 8, op: ["helm", "pantser", "mantel", "sieraad"], prijs: 1400, icoon: "ster", kort: "Tover", tekst: "Een rune die alleen in het donker te lezen is. Je spreuken kennen hem al." },
     ],
   },
 };

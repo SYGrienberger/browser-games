@@ -8,7 +8,7 @@ import { kiesActie } from "../../src/spel/ai.js";
 import { GEBIEDEN, levelVoorGebied } from "../../src/spel/balans.js";
 import { vulAan, vechtwaarden } from "../../src/spel/winkel.js";
 import { geef } from "../../src/spel/inventaris.js";
-import { STAT_IDS } from "../../src/spel/level.js";
+import { VECHTSTATS } from "./stats.js";
 import { ITEM } from "../../src/data/items.js";
 import { TRAP } from "../../src/data/spullen.js";
 import { AFSTAND } from "../../src/data/items/afstand.js";
@@ -27,7 +27,7 @@ const KITS = [["speer", "A"], ["zwaard", "B"], ["knots", "C"]];
 
 function waardenMet(T, [wapen, v], afstand) {
   const s = vulAan({}), id = (soort) => `proef-${T}-${soort}-${v.toLowerCase()}`;
-  for (const st of STAT_IDS) s.punten[st] = Math.round(levelVoorGebied(T) / STAT_IDS.length);
+  for (const st of VECHTSTATS) s.punten[st] = Math.round(levelVoorGebied(T) / VECHTSTATS.length);
   const kit = { wapen: id(wapen).replace(/.$/, "a"), schild: id("schild"), helm: id("helm"), pantser: id("borst"), armen: id("armen"), benen: id("benen"), ...(afstand ? { afstand } : {}) };
   for (const [slot, it] of Object.entries(kit)) s.aan[slot] = geef(s, it).uid;
   return vechtwaarden(s);

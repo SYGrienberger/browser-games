@@ -8,7 +8,7 @@ import { save } from "../kern/opslag.js";
 import { handel, Nee } from "../kern/handel.js";
 import { podium, figuur, startLoop, lookSpeler, naarPose } from "../kern/podium.js";
 import { GEBIED, kampVan } from "../data/gebieden.js";
-import { MOVESETS, SCHOLEN, BRONNEN, MAX_GEKOZEN, PER_GEVECHT, moveLevel, moveStand, levelTekst, past, eisTekst } from "../spel/moves.js";
+import { MOVESETS, SCHOLEN, BRONNEN, plekken, PER_GEVECHT, moveLevel, moveStand, levelTekst, past, eisTekst } from "../spel/moves.js";
 import { reizigerNu } from "../spel/reiziger.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { aanpassingTekst } from "../spel/kenmerken.js";
@@ -54,10 +54,10 @@ registreer("moves", (id = null, moveId = null, vanaf = "kamp") => {
   const R = () => reizigerNu(save, G.id);
 
   function uitgelicht(m) {
-    const V = VAARDIGHEDEN[m], M = SCHOLEN[V.school] ?? MOVESETS[V.set], goed = past(m, aan), vol = save.moves.gekozen.length >= MAX_GEKOZEN, nu = save.moves.gekozen, koop = !kent(m) && R()?.move === m ? R() : null;
+    const V = VAARDIGHEDEN[m], M = SCHOLEN[V.school] ?? MOVESETS[V.set], goed = past(m, aan), vol = save.moves.gekozen.length >= plekken(save), nu = save.moves.gekozen, koop = !kent(m) && R()?.move === m ? R() : null;
     const chips = [V.kost ? chip(`${V.kost} uithouding`, "goud") : chip("kost niets", "goud"), chip("als je bezield bent"), chip(`vraagt: ${eisTekst(m)}`, goed ? "groen" : "rood")];
     const knoppen = koop ? [knop(save.goud >= koop.prijs ? `Koop hem voor ${koop.prijs}` : `Te duur (${koop.prijs})`, () => doe("leer", { move: m }), { hoofd: save.goud >= koop.prijs, toets: "enter" })] : !kent(m) ? [] : mee(m) ? [knop("Thuislaten", () => neem(nu.filter((x) => x !== m)), { toets: "u" })]
-      : vol ? nu.map((x, i) => knop(`Ruil met ${VAARDIGHEDEN[x].naam}`, () => neem(nu.map((y) => (y === x ? m : y))), { icoon: VAARDIGHEDEN[x].icoon, toets: String(i + 1) }))
+      : vol ? nu.map((x, i) => knop(`Ruil met ${VAARDIGHEDEN[x].kort ?? VAARDIGHEDEN[x].naam}`, () => neem(nu.map((y) => (y === x ? m : y))), { icoon: VAARDIGHEDEN[x].icoon, toets: String(i + 1) }))
       : [knop("Meenemen", () => neem([...nu, m]), { hoofd: true, toets: "enter" })];
     const S = moveStand(save, m);
     return detail({ naam: V.naam, kleur: kleurVan(V), sub: `${M.naam}${kent(m) ? ` · level ${S.level}` : " · nog niet geleerd"}`, beeld: icoon(V.icoon, 4), chips, knoppen },
@@ -70,10 +70,10 @@ registreer("moves", (id = null, moveId = null, vanaf = "kamp") => {
     // alles wat je kent, in één keer: eerst wat je meeneemt, dan de sterkste
     const rij = [...gekozen, ...geleerd.filter((m) => !mee(m)).sort((a, b) => moveLevel(save, b) - moveLevel(save, a))];
     bord.bij("MOVES", `je kent er ${geleerd.length}${hier ? ` · ${save.goud} sestertii` : ""}`);
-    P.kop(`JOUW MOVES · ${gekozen.length}/${MAX_GEKOZEN} MEE`);
+    P.kop(`JOUW MOVES · ${gekozen.length}/${plekken(save)} MEE`);
     P.vul(rij.length ? vakken(...rij.map(cel)) : null,
       stil.length ? uitlegregel(`${stil.map((m) => VAARDIGHEDEN[m].naam).join(" en ")} ${stil.length > 1 ? "doen" : "doet"} nu niet mee: dat past niet bij wat je draagt.`)
-        : uitlegregel(geleerd.length ? `Je neemt er hoogstens ${MAX_GEKOZEN} mee, en je kunt er pas een doen als je bezield bent: vijf keer raak. Het getal is zijn level: hoe vaker je hem gebruikt, hoe sterker hij wordt.` : "Moves zijn zeldzaam. Een paar mensen in het verhaal kunnen er een: gebruikt hij hem tegen je en win je toch, dan ken jij hem ook. En soms zit er een reiziger in een kamp die er een verkoopt."),
+        : uitlegregel(geleerd.length ? `Je neemt er hoogstens ${plekken(save)} mee, en je kunt er pas een doen als je bezield bent: raak slaan tot je balk vol is.${plekken(save) < 4 ? " Meer mee? Train Spreukkunst." : ""} Het getal is zijn level: hoe vaker je hem gebruikt, hoe sterker hij wordt.` : "Moves zijn zeldzaam. Een paar mensen in het verhaal kunnen er een: gebruikt hij hem tegen je en win je toch, dan ken jij hem ook. En soms zit er een reiziger in een kamp die er een verkoopt."),
       kies ? uitgelicht(kies) : null,
       hier ? kaartje({ naam: hier.naam, tekst: `${hier.titel}. Verkoopt ${VAARDIGHEDEN[hier.move].naam} voor ${hier.prijs} sestertii.`, voet: [knop("Bekijk wat hij kan", () => open(hier.move), { hoofd: true, toets: "k" })] })
         : r ? uitlegregel(`Ze zeggen dat er een vreemde zit in ${SCHOLEN[r.gebied].plaats} die iets bijzonders kan. Lang blijft hij niet.`) : null,

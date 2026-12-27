@@ -10,6 +10,7 @@ import { MOVESETS, BRONNEN, SCHOLEN, MAX_GEKOZEN } from "../data/moves.js";
 import { LEERMEESTERS } from "../data/moves/leermeesters.js";
 import { VAARDIGHEDEN } from "./vaardigheden.js";
 import { VOORWAARDEN } from "./kenmerken.js";
+import { puntAanpassingen } from "./level.js";
 
 export { MOVESETS, BRONNEN, SCHOLEN, MAX_GEKOZEN };
 export const isMove = (id) => !!VAARDIGHEDEN[id]?.set && !!MOVESETS[VAARDIGHEDEN[id].set]?.moves.includes(id);
@@ -18,11 +19,13 @@ export const ALLE_MOVES = Object.values(MOVESETS).flatMap((M) => M.moves);
 
 // Het eerste grootboek van iemand die al verder in het verhaal is: de moves van zijn leermeesters.
 export const beginMoves = (voortgang = {}) => ({ ...leeg(), geleerd: Object.entries(LEERMEESTERS).flatMap(([g, L]) => Object.entries(L).filter(([n]) => (voortgang?.[g] ?? 0) > +n).map(([, id]) => id)) });
+// Hoeveel moves je mee kunt nemen: MAX_GEKOZEN, en meer met spreukkunst (mijlpalen in spel/level.js).
+export const plekken = (save) => MAX_GEKOZEN + puntAanpassingen(save).reduce((t, a) => t + (a.stat === "plekken" ? a.plus : 0), 0);
 // Opruimen: alleen bestaande moves, gekozen ⊆ geleerd, niet te veel.
 export function vulMoves(save) {
   const m = save.moves && typeof save.moves === "object" ? save.moves : leeg();
   const geleerd = [...new Set((Array.isArray(m.geleerd) ? m.geleerd : []).filter(isMove))];
-  const gekozen = [...new Set((Array.isArray(m.gekozen) ? m.gekozen : []).filter((id) => geleerd.includes(id)))].slice(0, MAX_GEKOZEN);
+  const gekozen = [...new Set((Array.isArray(m.gekozen) ? m.gekozen : []).filter((id) => geleerd.includes(id)))].slice(0, plekken(save));
   const gebruikt = Object.fromEntries(Object.entries(m.gebruikt ?? {}).filter(([id, n]) => geleerd.includes(id) && Number.isInteger(n) && n > 0));
   save.moves = { geleerd, gekozen, gebruikt, reiziger: m.reiziger ?? null };
   return save;

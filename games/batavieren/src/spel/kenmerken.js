@@ -8,6 +8,8 @@
 // Een AANPASSING verandert iets, eventueel alleen als een voorwaarde klopt:
 //   { stat: "kracht", plus: 2 }            een waarde van de strijder (hp, sta, kracht, beh, charisma, pantser)
 //   { stat: "sta", maal: 1.1 }
+//   { stat: "spreuk", plus: 4 }            spreukkracht: elke punt maakt je spreuken 1% sterker (ook gif en genezen)
+//   { stat: "begin" | "balk" | "plekken", plus }   je bezieling: waarmee je begint, hoe lang de balk is, en hoeveel moves je meeneemt (spel/moves.js: plekken)
 //   { kenmerk: "ren", kost: 0.85 }         wat acties met dit kenmerk aan uithouding kosten (×)
 //   { kenmerk: "zwaar", schade: 1.1 }      hoe hard ze aankomen (×); bij een schadesoort naar zijn deel van de klap
 //   { kenmerk: "snel", kans: 0.03 }        trefkans erbij
@@ -28,7 +30,8 @@ export const ACTIE_KENMERKEN = {
   vooruit: ["lopen"], terug: ["lopen"], renvooruit: ["ren"], renterug: ["ren"],
   verdedig: ["verdedig"], rust: ["rust"], uitdagen: ["publiek"],
 };
-export const kenmerkenVan = (type) => ACTIE_KENMERKEN[type] ?? (VAARDIGHEDEN[type] ? ["vaardigheid", type, ...(VAARDIGHEDEN[type].kenmerken ?? [])] : []);
+// (een spreuk is geen "vaardigheid": die wordt sterker van spreukkunst, niet van wapenkunst)
+export const kenmerkenVan = (type) => ACTIE_KENMERKEN[type] ?? (VAARDIGHEDEN[type] ? [...(VAARDIGHEDEN[type].set === "spreuk" ? [] : ["vaardigheid"]), type, ...(VAARDIGHEDEN[type].kenmerken ?? [])] : []);
 
 // Voorwaarden: kijken naar wat je draagt (c = { aan: per slot het item-id, zwaar: hoeveel zware stukken }).
 // Moves gebruiken ze ook: hun eis (spel/vaardigheden/). Ze gelden voor het hele gevecht, zodat de opzet gewone JSON blijft.
@@ -51,7 +54,7 @@ export const VOORWAARDEN = {
 };
 
 // blok: wat er bij blokken nog doorkomt (lager = beter); slijt: hoe snel je pantser slijt (×)
-const STATS = ["hp", "sta", "kracht", "beh", "charisma", "pantser", "blok", "slijt"];
+const STATS = ["hp", "sta", "kracht", "beh", "charisma", "pantser", "blok", "slijt", "spreuk", "begin", "balk"];
 // Alle aanpassingen samen: stats (plus en maal) en per kenmerk kost, schade en kans.
 // s: de waarden tot nu toe (wordt aangepast); c: de context voor de voorwaarden.
 export function bouwAanpassingen(s, lijst, c) {
@@ -66,6 +69,8 @@ export function bouwAanpassingen(s, lijst, c) {
     }
   }
   for (const [k, m] of Object.entries(maal)) s[k] = k === "slijt" ? rond(s[k] * m) : Math.round(s[k] * m);
+  if (s.spreuk) aanp.schade.spreuk = rond((aanp.schade.spreuk ?? 1) * Math.max(0.5, 1 + s.spreuk / 100));
+  if (s.begin || s.balk) aanp.bezieling = { begin: s.begin, balk: s.balk };
   return aanp;
 }
 
@@ -84,11 +89,13 @@ export function schadeMaal(x, kenm, delen = {}) {
 
 // Een aanpassing in woorden (voor de winkel en het strijderscherm).
 const pct = (m) => `${m > 1 ? "+" : "−"}${Math.round(Math.abs(m - 1) * 100)}%`;
-const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma", pantser: "pantser" };
+const STATNAAM = { hp: "leven", sta: "uithouding", kracht: "kracht", beh: "behendigheid", charisma: "charisma", pantser: "pantser", spreuk: "spreukkracht" };
+const BEZIELD = { begin: (n) => `Je begint elk gevecht met ${n} bezieling`, balk: (n) => `Je balk is ${-n} korter: eerder een move`, plekken: (n) => `+${n} move mee` };
 export function aanpassingTekst(a) {
   const k = KENMERKEN[a.kenmerk] ?? a.kenmerk, als = a.als ? ` (${VOORWAARDEN[a.als]?.tekst ?? a.als})` : "";
   if (a.stat === "blok") return `Blokken: ${Math.round(Math.abs(a.plus) * 100)}% ${a.plus < 0 ? "minder" : "meer"} schade erdoor${als}`;
   if (a.stat === "slijt") return `Pantser slijt ${Math.round(Math.abs(1 - a.maal) * 100)}% ${a.maal < 1 ? "minder" : "meer"}${als}`;
+  if (BEZIELD[a.stat]) return BEZIELD[a.stat](a.plus);
   if (a.stat) return `${a.plus ? `${a.plus > 0 ? "+" : ""}${a.plus}` : pct(a.maal)} ${STATNAAM[a.stat] ?? a.stat}${als}`;
   if (a.kost) return `${k[0].toUpperCase()}${k.slice(1)} kost ${Math.round(Math.abs(1 - a.kost) * 100)}% ${a.kost < 1 ? "minder" : "meer"}${als}`;
   if (a.schade) return `${k[0].toUpperCase()}${k.slice(1)}: ${pct(a.schade)} schade${als}`;
