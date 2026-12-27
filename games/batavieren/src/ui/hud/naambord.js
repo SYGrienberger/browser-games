@@ -20,7 +20,15 @@ export function maakPloeg(stage, wereld, { g, F, ikId, kies }) {
   }
   const rij = maakBeurtrij(stage, { g, F, kant, mijnTeam: ik.team, kies });
 
-  let doel = null;
+  let doel = null, vol = [];                                // vol: wat er dit beeld al hangt, [links, rechts, boven, onder]
+  // Waar iets van b × h met zijn midden op x kan hangen, zo dicht mogelijk bij onderkant y, het liefst hoger, niet boven
+  // top, en nergens overheen. Geeft de onderkant en houdt de plek bezet.
+  function vrij(x, y, b, h, top) {
+    const wil = Math.max(y, top + h), buren = vol.filter((q) => x - b / 2 < q[1] + 2 && x + b / 2 > q[0] - 2), ver = (k) => Math.abs(k - wil) + (k > wil ? 30 : 0);
+    const k = [wil, ...buren.flatMap((q) => [q[2] - 1, q[3] + h + 1])].filter((k) => k >= top + h && buren.every((q) => k <= q[2] || k - h >= q[3])).sort((p, q) => ver(p) - ver(q))[0] ?? wil;
+    vol.push([x - b / 2, x + b / 2, k - h, k]);
+    return k;
+  }
   return {
     // aan: wie nu aan de beurt is (de motor is soms al een stap verder dan het beeld)
     bij({ aan, doel: d }) {
@@ -38,17 +46,21 @@ export function maakPloeg(stage, wereld, { g, F, ikId, kies }) {
       }
       rij.bij({ aan, doel });
     },
-    // elke frame: de borden boven de hoofden, altijd even groot. Zouden ze over elkaar vallen, dan gaat het volgende
-    // een rij omhoog. top: zo hoog in beeld mogen ze komen (onder de HUD); punt(f, hoog): waar dat in beeld is.
-    frame(top, punt) {
-      const rijen = [], plek = Object.values(g.s).filter((x) => B[x.id].e.style.display !== "none").map((x) => ({ x, p: punt(F[x.id], !overeind(x) ? 60 : x.grootte > 1 ? 270 : 195) })).sort((a, b) => a.p.x - b.p.x);
-      for (const q of plek) { let r = 0; while (rijen[r] != null && q.p.x - rijen[r] < 58) r++; rijen[r] = q.p.x; q.r = r; }
-      for (const { x, p, r } of plek) {
-        const y = Math.max(p.y - r * 21, top + 20 + (rijen.length - 1 - r) * 21);
-        B[x.id].hoog = y - 20;
-        Object.assign(B[x.id].e.style, { left: `${p.x}px`, top: `${y}px`, transform: "translate(-50%, -100%)", zIndex: 5 });
+    // elke frame: de borden boven de hoofden, altijd even groot. Zouden ze over elkaar vallen, dan zoekt het volgende de
+    // dichtstbijzijnde vrije plek, liefst omhoog. top: zo hoog in beeld mogen ze komen (onder de HUD); punt(f, hoog): waar
+    // dat in beeld is; smal: staand op een telefoon (grotere borden, en geen bord voor jou: dat staat op het pult); breed: het zicht.
+    frame(top, punt, smal, breed) {
+      const W = smal ? 80 : 56, H = smal ? 27 : 19, meer = Object.values(g.s).filter((x) => x.team !== ik.team && overeind(x)).length > 1; vol = [];
+      const plek = Object.values(g.s).filter((x) => B[x.id].e.style.display !== "none").map((x) => ({ x, p: punt(F[x.id], !overeind(x) ? 60 : x.grootte > 1 ? 270 : 195) })).sort((a, b) => a.p.x - b.p.x);
+      for (const { x, p } of plek) {
+        const e = B[x.id], px = Math.max(W / 2 + 2, Math.min(breed - W / 2 - 2, p.x)), h = H + (meer && x.id === doel ? 14 : 0);   // boven je doelwit past de pijl
+        const y = smal && x.id === ikId ? Math.max(p.y, top + H) : vrij(px, p.y, W, h, top);
+        e.hoog = y - H - 1;
+        Object.assign(e.e.style, { left: `${px}px`, top: `${y}px`, transform: "translate(-50%, -100%)", zIndex: 5 });
       }
     },
+    // een vrije plek voor iets anders boven de hoofden (een voornemen), na frame(): zie vrij()
+    vrij: (...a) => vrij(...a),
     // waar iets boven iemands hoofd past zonder over zijn bord te vallen
     boven: (id) => B[id].hoog,
     // iemand wijst deze vijand aan (een kreet)

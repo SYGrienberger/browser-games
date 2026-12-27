@@ -17,18 +17,28 @@ export function amfora(level, k) {
 }
 export const kosten = (n, k = 0.8) => Array.from({ length: n }, () => px("bliksem", k)).join("");
 
-// Woede (een ster per misser, zie FOCUS in spel/strijd.js), COMBO (drie keer raak: je volgende aanval
-// telt als zwaar) en OPEN (hij miste: raak hem nu).
+// Wat er met een strijder is, als lijst: [{ klas, tekst, uitleg, sterren?, alleenVeld? }]. De HUD en het pult tonen de
+// tekst als label; het venster "Het veld" (hud/veld.js) zet de uitleg erbij. alleenVeld: alleen daar en op het pult.
+const beurten = (n) => `${n} ${n === 1 ? "beurt" : "beurten"}`;
+const GIF = { brand: ["BRAND", "staat in brand"], bloed: ["WOND", "heeft een diepe wond"], vorst: ["KOU", "heeft het ijskoud"], vloek: ["VLOEK", "is vervloekt"] };
+export function toestanden(s) {
+  const f = s.focus ?? 0, r = s.reeks ?? 0, [gif, hoe] = GIF[s.gif?.soort] ?? ["GIF", "is vergiftigd"];
+  return [
+    f && { klas: "focus", tekst: "WOEDE", sterren: f, uitleg: `Woede: +${f * 8}% trefkans en meer kans op kritiek bij de volgende klap` },
+    r >= 3 ? { klas: "combo", tekst: "COMBO", uitleg: "Drie keer raak: de volgende aanval telt als een zware klap" } : r > 0 && { klas: "reeks", tekst: `${r}×`, uitleg: `${r} keer raak op rij (bij 3: combo)` },
+    s.open && { klas: "open", tekst: "OPEN", uitleg: "Open na een misser: makkelijker en harder te raken" },
+    s.zwak != null && { klas: "open", tekst: "ZWAK", uitleg: "In de armen geraakt: de volgende aanval doet minder schade" },
+    s.mank != null && { klas: "open", tekst: "MANK", uitleg: "In de benen geraakt: kan niet rennen en is makkelijker te raken" },
+    s.verdoofd && { klas: "open", tekst: "SUF", uitleg: "Verdoofd of vast: slaat de volgende beurt over", alleenVeld: true },
+    s.verdedigt && { klas: "combo", tekst: "SCHILD", uitleg: "Verdedigt: een klap doet veel minder", alleenVeld: true },
+    s.lading && { klas: "combo", tekst: "KRACHT", uitleg: `De volgende rake klap doet ${Math.round(s.lading * 100)}% meer schade` },
+    s.stil && { klas: "open", tekst: `STIL ${s.stil}`, uitleg: `Nog ${beurten(s.stil)} geen vaardigheden` },
+    s.gif && { klas: "open", tekst: `${gif} ${s.gif.n}`, uitleg: `Hij ${hoe}: nog ${beurten(s.gif.n)} ${s.gif.schade} leven kwijt aan het begin van zijn beurt` },
+  ].filter(Boolean);
+}
 export function staat(s, hout) {
-  const f = s.focus ?? 0, o = hout ? ' class="o"' : "";
-  return (f ? `<span class="focus" title="Woede: +${f * 8}% trefkans en meer kans op kritiek bij je volgende klap">${Array.from({ length: f }, () => px("ster", 0.8)).join("")}<b${o}>WOEDE</b></span>` : "")
-    + ((s.reeks ?? 0) >= 3 ? `<span class="combo" title="Drie keer raak: je volgende aanval telt als een zware klap"><b${o}>COMBO</b></span>` : (s.reeks ?? 0) > 0 ? `<span class="reeks" title="Treffers op rij (bij 3: combo)"><b${o}>${s.reeks}×</b></span>` : "")
-    + (s.open ? `<span class="open" title="Open na een misser: makkelijker en harder te raken"><b${o}>OPEN</b></span>` : "")
-    + (s.zwak != null ? `<span class="open" title="In de armen geraakt: zijn volgende aanval doet minder schade"><b${o}>ZWAK</b></span>` : "")
-    + (s.mank != null ? `<span class="open" title="In de benen geraakt: kan niet rennen en is makkelijker te raken"><b${o}>MANK</b></span>` : "")
-    + (s.lading ? `<span class="combo" title="Je volgende rake klap doet ${Math.round(s.lading * 100)}% meer schade"><b${o}>KRACHT</b></span>` : "")
-    + (s.stil ? `<span class="open" title="Nog ${s.stil} ${s.stil === 1 ? "beurt" : "beurten"} geen vaardigheden"><b${o}>STIL ${s.stil}</b></span>` : "")
-    + (s.gif ? `<span class="open" title="Nog ${s.gif.n} ${s.gif.n === 1 ? "beurt" : "beurten"} ${s.gif.schade} leven kwijt aan het begin van je beurt"><b${o}>${{ brand: "BRAND", bloed: "WOND", vorst: "KOU", vloek: "VLOEK" }[s.gif.soort] ?? "GIF"} ${s.gif.n}</b></span>` : "");
+  const o = hout ? ' class="o"' : "";
+  return toestanden(s).filter((t) => !t.alleenVeld).map((t) => `<span class="${t.klas}" title="${t.uitleg}">${Array.from({ length: t.sterren ?? 0 }, () => px("ster", 0.8)).join("")}<b${o}>${t.tekst}</b></span>`).join("");
 }
 
 // ---------------------------------------------------------------- HUD + knoppen

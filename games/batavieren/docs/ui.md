@@ -32,9 +32,9 @@ Alle maten komen uit een paar variabelen in `ui/css/maten.css` (`--knop`, `--pix
 | Elke klasse heeft één eigenaar: één css-bestand | `check.js ui` |
 | Elk onderdeel heeft een eigen map met code, opmaak, voorbeeld en README, en alles wat het exporteert staat in allebei | `check.js ui` |
 | Een bestand is hoogstens 200 regels en 14 kB | `check.js bestanden` |
-| Elk scherm ziet er goed uit op computer, telefoon liggend, staand en heel klein | `npm run ui` |
+| Elk scherm ziet er goed uit op computer, telefoon liggend, staand en heel klein; een gevecht ook op een hoge telefoon | `npm run ui` |
 
-**UI aangeraakt? Draai `npm run ui`** (een paar minuten) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, en knoppen die buiten beeld of achter iets anders liggen. Een scherm dat niet op tijd opent, krijgt aan het eind één nieuwe kans zonder drukte ernaast. Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar. Eén scherm: `npm run ui -- tas,kamp staand`.
+**UI aangeraakt? Draai `npm run ui`** (een paar minuten) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, knoppen die buiten beeld of achter iets anders liggen, en borden in een gevecht die over elkaar vallen. Een scherm dat niet op tijd opent, krijgt aan het eind één nieuwe kans zonder drukte ernaast. Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar. Eén scherm: `npm run ui -- tas,kamp staand`.
 
 Nieuw scherm of paneel: zet het in `scripts/ui/schermen.js`; vraagt het iets aan de server, dan een antwoord in `scripts/ui/antwoorden.js`. Een bug die `npm run ui` niet zag: leer hem die eerst (`scripts/ui/keur.js`), los hem dan op.
 
@@ -91,7 +91,7 @@ Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo b
 | `vergelijk.js` | De getallen van een tegenstander naast die van jou (de ontmoeting) |
 | `draaifiguur.js`, `draaitafel.js` | Ronddraaien van een strijder of los item (`buildItem` in `figuur.js`) |
 | `kopbalk.js` | Houten balk bovenin voor schermen zonder podium |
-| `hud.js`, `hud/` | De HUD in een gevecht. In `hud/` elk stuk apart, met zijn css ernaast: `naambord` (naam en leven boven iedereen), `beurtrij`, `doelrij`, `kreten`, `verloop`, `schadeteller` (bij de stropop), en `tekens`, `mikken`, `keuzes` |
+| `hud.js`, `hud/` | De HUD in een gevecht. In `hud/` elk stuk apart, met zijn css ernaast: `naambord` (naam en leven boven iedereen), `beurtrij`, `doelrij`, `kreten`, `verloop`, `veld` (het venster met alles wat er gebeurde), `schadeteller` (bij de stropop), en `tekens`, `mikken`, `keuzes` |
 | `pult.js` | Het gevechtspult staand |
 
 ## Tempo
@@ -110,7 +110,9 @@ Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op 
 
 - **App-modus** (`kern/app.js`): geen kop, het spel vult het scherm, de eerste tik zet volledig scherm aan (Android). iPhone: op het beginscherm zetten (`manifest.webmanifest`, `display: fullscreen`).
 - **Staand** (`html.staand`): bovenin een houten balk met de zones links en rechts, daaronder het beeld over de hele breedte, daaronder de bediening. Het podium meet via de lege zone `beeld` (`--balk-h`, `--beeld-h`, `--podium-h`). Van "NOVIOMAGUS · DE MARKT" staat alleen het deel vóór `·` in de balk.
-- **Gevecht staand**: `podium(bg, { ui: false, balk, smal: 480 })` en het **pult**: levensbalken, publiek, lopen en rennen links, drie aanvallen als ronde knoppen rechts, onderin schoppen, verdedigen, uitdagen, rusten. HUD en pult worden samen gevoed (`samen()`), CSS toont de juiste: draaien midden in een gevecht kan.
+- **Gevecht staand**: `podium(bg, { ui: false, balk, smal: 480 })` en het **pult**: levensbalken met wat er met je is (WOEDE, MANK, GIF), publiek met daarnaast de knop **Het veld**, lopen en rennen links, drie aanvallen als ronde knoppen rechts, onderin schoppen, verdedigen, uitdagen, rusten. HUD en pult worden samen gevoed (`samen()`), CSS toont de juiste: draaien midden in een gevecht kan.
+- **Het pult past altijd**, daar scrol je nooit. `pas()` in `pult.js` meet het: te veel knoppen, dan `.krap`, dan `.krapst`, en als het dan nog niet past wordt het beeld lager (`pultRuimte` in `kern/podium.js`). Gebruik hier dus geen schermhoogtes.
+- Staand in een ploeg staat jouw leven alleen op het pult; de borden boven de anderen zijn groter en zoeken een vrije plek (`naambord.js`).
 - `alleenStaand(e)` toont iets alleen rechtop, de klasse `.liggend` alleen liggend.
 
 ## Groot scherm
@@ -119,6 +121,10 @@ Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op 
 - Zijpanelen breder (50%, tas 54%), stats in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij stats de mijlpalen die je hebt.
 - Tekst alleen voor een groot scherm: class `alleenruim`.
 - `.verloop` (linksonder in een gevecht) houdt de laatste zeven gebeurtenissen bij; inklappen blijft bewaard (`batavieren-verloop`). Namen door `esc()`.
+
+## Het veld
+
+De knop **Het veld** op het pult (met de laatste gebeurtenis erin), **≡ VELD** op het beeld of de toets L opent een venster met twee tabbladen: het verloop per beurt, met de schade erbij, en hoe iedereen ervoor staat (`toestanden` in `hud/tekens.js`), met het terrein en het publiek. Een nieuwe toestand: een regel in `toestanden`. Een nieuwe gebeurtenis: een regel in `regelVan` (`schermen/gevecht/verloop.js`).
 
 ## Sneltoetsen
 

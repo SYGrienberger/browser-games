@@ -1,6 +1,7 @@
 /* Naam en leven boven elk hoofd (ui/hud/naambord.js), in de wereld. */
 .stage.groep { cursor: pointer; }
-.stage.groep .ticker { top: 86px; }
+.stage.groep .ticker { top: 100px; }
+.stage.smal.groep .ticker { top: 44px; }
 .wbord { position: absolute; z-index: 5; width: 56px; pointer-events: none; transform-origin: 50% 100%; font-family: var(--font-tekst); --k: #d8454a; }
 .wbord.wij { --k: #5fbf5a; } .wbord.mij { --k: #e8b830; }
 .wnaam { display: flex; justify-content: space-between; gap: 2px; font-size: 8px; line-height: 9px; color: #fff; white-space: nowrap; text-shadow: 1px 1px #2b1b17, -1px 0 #2b1b17, 0 -1px #2b1b17; }
@@ -13,5 +14,9 @@
 .wbord.doel .wbalk { border-color: #ffd84a; box-shadow: 0 0 0 1px #ffd84a; }
 .wbord.neer .wbalk { display: none; } .wbord.neer { opacity: 0.85; }
 .wbord.wijs { animation: wijs 0.5s 6 alternate; } @keyframes wijs { to { filter: brightness(1.7) drop-shadow(0 0 4px #ffd84a); } }
+/* staand (telefoon): groter, want het beeld is klein. Jouw eigen leven staat groot op het pult eronder. */
+.stage.smal .wbord { width: 80px; } .stage.smal .wbord.mij { visibility: hidden; }
+.stage.smal .wnaam { font-size: 11px; line-height: 12px; } .stage.smal .wnaam span { font-size: 9px; }
+.stage.smal .wbalk { height: 14px; } .stage.smal .wbalk em { font-size: 13px; line-height: 12px; }
 .wereld > .doelpijl { z-index: 6; }
 .stage.verborgen :is(.beurtrij, .wbord, .doelpijl, .kreten) { display: none !important; }

@@ -26,9 +26,10 @@ export function keur() {
     if (k && knipt) for (let p = e; p && p !== k.parentElement; p = p.parentElement) { const s = getComputedStyle(p), q = doos(p); if (s.overflowX === "visible") continue; if ((s.textOverflow !== "ellipsis" || /flex|grid/.test(s.display)) && !/auto|scroll/.test(s.overflowX) && (t.left < q.left - 1 || t.right > q.right + 1)) mis.push(`tekst afgeknipt in ${naam(k)}`); break; }
     // onder of boven weggevallen in een knop die te laag is geworden
     if (k && knipt && getComputedStyle(k).overflowY === "hidden" && (t.bottom > doos(k).bottom + 2 || t.top < doos(k).top - 2)) mis.push(`tekst valt weg in ${naam(k)}`);
-    if (k && !knipt && !k.matches(".speld, .mikz") && !e.matches("kbd")) { const q = doos(k); if (t.left < q.left - 2 || t.right > q.right + 2 || t.top < q.top - 3 || t.bottom > q.bottom + 3) mis.push(`tekst loopt uit ${naam(k)}`); }
+    if (k && !knipt && !k.matches(".speld, .mikz") && !e.matches("kbd, .geld .delta")) { const q = doos(k); if (t.left < q.left - 2 || t.right > q.right + 2 || t.top < q.top - 3 || t.bottom > q.bottom + 3) mis.push(`tekst loopt uit ${naam(k)}`); }
     if (!knipt && !e.closest(".stage") && !scrolt(e, "x") && (t.left < -2 || t.right > W + 2)) mis.push(`tekst loopt uit beeld: ${naam(e)}`);
   }
+  // (wat er van je geld af gaat, .delta, zweeft met opzet even onder zijn vakje)
   // 2. knoppen: helemaal in beeld, en niets eroverheen (behalve een paneel of venster dat je kunt sluiten)
   for (const b of document.querySelectorAll("button")) {
     if (!zicht(b) || b.closest(".kaartvlak")) continue;      // spelden op een kaart die je kunt schuiven
@@ -47,5 +48,10 @@ export function keur() {
     if (laag && (laag.matches(".pauze, .paneellaag, .wijzer") || laag.querySelector(".zpsluit"))) continue;
     mis.push(`${naam(b)} ligt achter ${naam(op)}`);
   }
+  // 3. het pult van een gevecht past altijd helemaal: daar scrol je niet (een drankje onder de rand vind je nooit)
+  for (const b of document.querySelectorAll(".pult button")) if (zicht(b) && doos(b).bottom + scrollY > H + 1) mis.push(`onder de rand van het gevecht: ${naam(b)}`);
+  // 4. wat over het gevecht heen hangt, valt niet over elkaar
+  const los = [...document.querySelectorAll(".stage:not(.verborgen) :is(.beurtrij, .terreinbord, .tempoknop, .wbord, .voornemen, .kreetknop)")].filter(zicht);
+  los.forEach((a, i) => { const p = doos(a); for (const b of los.slice(i + 1)) { const q = doos(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) mis.push(`${naam(a)} valt over ${naam(b)}`); } });
   return mis;
 }

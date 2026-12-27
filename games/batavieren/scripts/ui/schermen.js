@@ -136,6 +136,12 @@ export const SCHERMEN = {
   groep: ["?demo&missie=rovers", "gevecht"],
   "groep-aanval": ["?demo&missie=draak", "gevecht", "klik:.kn.aanval"],
   "groep-baas": ["?demo&ver=venen:4", "gevecht"],
+  // alles tegelijk: een ploeg, vier moves, een boog, dekken en een drankje; daarna staan ze op een kluitje
+  // (na een zet geen raidbaas: zijn grote aanval gaat hooguit een twintigste seconde per beeld, en dat duurt zonder videokaart minuten)
+  "groep-vol": ["?demo&ver=venen:4&moves=vuurbal,bloedhaal,wortelstrik,harpoen&afstand=noviomagus-afstand-b", "gevecht"],
+  "groep-vol-dicht": ["?demo&ver=vetera:4&moves=vuurbal,bloedhaal,wortelstrik,harpoen&afstand=noviomagus-afstand-b", "gevecht", "e", "gevecht"],
+  veld: ["?demo&ver=vetera:4", "gevecht", "e", "gevecht", "l", "wacht:.veldvak"],
+  "veld-stand": ["?demo&ver=vetera:4", "gevecht", "e", "gevecht", "l", "wacht:.veldvak", "klik:.veldkop button:last-child"],
   "groep-calvus": ["?demo&ver=vetera:4", "gevecht"],
   "groep-leger": ["?demo=4&castellum=2&missie=zwaard&level=20", "gevecht"],
   "terrein-vuur": ["?demo&ver=dorp:2", "gevecht"],

@@ -68,6 +68,7 @@
 @import "./spelers.css";
 @import "./gevecht.css";
 @import "../hud/verloop.css";
+@import "../hud/veld.css";
 @import "../hud/naambord.css";
 @import "../hud/beurtrij.css";
 @import "../hud/doelrij.css";
@@ -75,6 +76,7 @@
 @import "../hud/schadeteller.css";
 @import "./staand.css";
 @import "./clan.css";
+@import "./staandbalk.css";
 @import "./pult.css";
 @import "./training.css";
 @import "./toetsen.css";
