@@ -2,7 +2,7 @@
 // pantser, helm, kapsel, baard, wapen, schild). Elke laag leest de maten van het lichaam, zodat alles om
 // elk postuur past. De modellen staan per soort in figuur/ (docs/architectuur.md); hier komen ze samen.
 import * as THREE from "three";
-import { mat, metGlans, nummerDeel } from "./pixel.js";
+import { mat, metGlans, nummerDeel, GLANS_LAAG } from "./pixel.js";
 import { shade, box, cyl, ball, cone, joint, add, metStof } from "./figuur/bouw.js";
 import { belt, snede } from "./figuur/passen.js";
 import { STIJL, BODY, bodyOf } from "./figuur/maten.js";
@@ -61,7 +61,7 @@ export function buildFigure(look) {
     if (voor) {
       const nieuw = meshes(rig.root).filter((m) => !voor.has(m)); if (sel.schade > 0) beschadig(nieuw, sel.schade);
       const glim = (m) => (m.userData.kleur ? metGlans(m, sel.glans) : m);
-      if (sel.glans) for (const m of nieuw) m.material = Array.isArray(m.material) ? m.material.map(glim) : glim(m.material);   // episch en legendarisch
+      if (sel.glans) { rig.glans = sel.glans; for (const m of nieuw) { m.layers.enable(GLANS_LAAG); m.material = Array.isArray(m.material) ? m.material.map(glim) : glim(m.material); } }   // episch en legendarisch
     }
     if (slot === "pantser" && rig.flags.belt) belt(rig, true, rig.flags.armourK ?? 1);   // riem altijd buitenop
   }

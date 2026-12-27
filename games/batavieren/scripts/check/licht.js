@@ -7,6 +7,7 @@ import { lichtRondom, lichtNu, schaduwenVan } from "../../src/kern/ruimte/zon.js
 import { vaart } from "../../src/kern/ruimte/vaart.js";
 import { LUCHT, BODEM, ZWEEFT } from "../../src/data/lucht.js";
 import { WEER } from "../../src/data/draaiboek/weer.js";
+import { kleuringBij } from "../../src/data/kleuring.js";
 import { faal } from "./hulp.js";
 
 const map = new URL("../../public/bg/", import.meta.url);
@@ -30,6 +31,7 @@ for (const naam of new Set([...Object.keys(KIM), ...Object.keys(PLAAT)])) {
 for (const naam of new Set([...Object.keys(KIM), ...Object.keys(LUCHT)])) {
   const [bodem, ...soorten] = LUCHT[naam] ?? [];
   if (!KIM[naam] || !BODEM[bodem] || !soorten.length) faal(`lucht: ${naam} mist een bodem of iets in de lucht (data/lucht.js)`);
+  if (!kleuringBij(naam)) faal(`kleuring: ${naam} heeft geen kleurfilter (data/kleuring.js)`);
   for (const [s, k] of soorten) if (!(WEER[s] ?? ZWEEFT[s]) || !(k > 0 && k <= 1)) faal(`lucht: ${naam}: ${s} (${k}) klopt niet`);
 }
 console.log(`licht: ${Object.keys(PLAAT).length} platen, ${Object.values(PLAAT).reduce((n, P) => n + P.lampen.length, 0)} lampen`);

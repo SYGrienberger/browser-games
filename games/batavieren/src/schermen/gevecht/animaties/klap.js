@@ -26,8 +26,10 @@ export async function aanval(B, e, { bijRaak = null } = {}) {
   const x0 = slag.x0;
   f.adem = false;
   wait(uithaal * 1000).then(() => S.speel("zwaai", { vol: 0.5, toon: 1.25 / snel ** 0.4 }));
-  await tween(raak * 1000, (t) => slag.zet(t * raak));
-  bijRaak?.();
+  // eerst zakt hij in elkaar, in de zwaai rekt hij uit (veer.js)
+  B.veer.naar(f, 0.92);
+  await tween(raak * 1000, (t) => { slag.zet(t * raak); if (t * raak > uithaal * 0.85) B.veer.naar(f, 1.08); });
+  B.veer.naar(f, 1); bijRaak?.();
   const uitslag = tween((duur - raak) * 1000, (t) => slag.zet(raak + t * (duur - raak)));
   await gevolg(B, e, { dir, zone, klank: B.g.s[e.wie].wapen === "geen" ? "vuist" : "snee" });
   B.hudBij();

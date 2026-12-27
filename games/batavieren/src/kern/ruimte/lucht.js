@@ -5,6 +5,7 @@ import { LUCHT, ZWEEFT } from "../../data/lucht.js";
 import { plaatNaam } from "../../data/rondom.js";
 import { effectdoek } from "../effectdoek.js";
 import { stilBeeld } from "../../ui/telop.js";
+import { instelling } from "../instellingen.js";
 import { weer } from "./weer.js";
 import { drukte } from "./vaart.js";
 import { los } from "./bouw.js";
@@ -24,6 +25,10 @@ const ZWEEF = {
   stofjes(P, i, t, midden, maat, kleuren) {
     const f = los(i) * 40, x = (((los(i, 3) * 9 + t * 0.12) % 9) - 4.5 + sin(t * 0.5 + f) * 0.2) * PX_PER_M, h = 0.1 + los(i, 4) * 2.6 + sin(t * 0.4 + f * 2) * 0.2;
     P.zicht(0.25 + 0.45 * max(0, sin(t * 0.9 + f))); P.ruimte(midden + x, GROND - h * PX_PER_M, -2.4 + los(i, 5) * 4, kleuren[i % kleuren.length], maat);
+  },
+  stralen(P, i, t, midden, maat, kleuren) {
+    if (!instelling("mooi")) return;
+    P.zicht(0.36 + 0.12 * sin(t * 0.35 + i * 2.1)); P.baan(midden + (i - 1.6 + sin(t * 0.08 + i) * 0.15) * 150, -2.2 + (i % 3) * 0.9, 50 + los(i, 2) * 60, 190, kleuren[0]);
   },
   mist(P, i, t, midden, maat, kleuren) {
     const breed = 240 + los(i, 2) * 260, x = (((los(i, 3) * 13 + t * (0.1 + los(i) * 0.14)) % 13) - 6.5) * PX_PER_M, rand = Math.min(1, (6.5 - Math.abs(x / PX_PER_M)) / 1.5);

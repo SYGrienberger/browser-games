@@ -9,13 +9,21 @@
 // De pen rekent ze zelf om naar waar ze in de 3D-ruimte staan (B.ruimte.effect), hoe je er ook omheen draait.
 // P: stip, lijn, ring, bol, vlak en plaatje, en ruimte(x, y, z, …) voor een stip op een echt punt. Hij ruimt zichzelf op.
 import { el, tempo, klok } from "./dom.js";
+import { instelling } from "./instellingen.js";
 
+let mooi = true;                                          // de instelling "mooi" (filmeffecten)
 const HOOG = 360, rond = Math.round;
 const willekeur = (l) => l[Math.floor(Math.random() * l.length)];
 
+// Geeft deze kleur licht (vuur, bliksem, toverlicht)? Fel en gekleurd; wit, stof en bloed niet.
+const LICHT = new Map();
+const straalt = (k) => { if (!LICHT.has(k)) { const c = [1, 3, 5].map((i) => parseInt(k.slice(i, i + 2), 16) / 255), m = Math.max(...c); LICHT.set(k, k.length === 7 && m > 0.94 && m - Math.min(...c) > 0.4 && c[0] + c[1] + c[2] > 1.35); } return LICHT.get(k); };
+
 function pen(x, R) {
   const op = (px, py, z) => R.effect(px, py, z);
-  const blok = (p, kleur, maat) => { const n = Math.max(1, rond((maat * p.s) / 2)); x.fillStyle = kleur; x.fillRect(rond(p.x / 2 - n / 2), rond(p.y / 2 - n / 2), n, n); };
+  const blok = (p, kleur, maat) => { const n = Math.max(1, rond((maat * p.s) / 2)); x.fillStyle = kleur;
+    if (mooi && straalt(kleur)) { const a = x.globalAlpha, g = n * 3 + 2; x.globalAlpha = a * 0.13; x.fillRect(rond(p.x / 2 - g / 2), rond(p.y / 2 - n / 2), g, n); x.fillRect(rond(p.x / 2 - n / 2), rond(p.y / 2 - g / 2), n, g); const h = n * 2 + 1; x.fillRect(rond(p.x / 2 - h / 2), rond(p.y / 2 - h / 2), h, h); x.globalAlpha = a; }   // bloom
+    x.fillRect(rond(p.x / 2 - n / 2), rond(p.y / 2 - n / 2), n, n); };
   const stip = (px, py, kleur, maat = 2, z = 0) => blok(op(px, py, z), kleur, maat);
   return {
     stip,
@@ -25,6 +33,8 @@ function pen(x, R) {
       const a = op(x1, y1), b = op(x2, y2), n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / 2)), k = Math.max(1, Math.ceil(Math.abs(x2 - x1) / 40)), p = Array.from({ length: k + 1 }, (_, i) => (i === 0 ? a : i === k ? b : op(x1 + ((x2 - x1) * i) / k, y1 + ((y2 - y1) * i) / k)));
       for (let i = 0; i <= n; i++) { const u = (i / n) * k, j = Math.min(k - 1, Math.floor(u)), v = u - j, q = p[j], r = p[j + 1]; blok({ x: q.x + (r.x - q.x) * v, y: q.y + (r.y - q.y) * v, s: q.s + (r.s - q.s) * v }, kleur, dik); }
     },
+    // een baan zonlicht van linksboven naar de grond (x, z), die naar beneden toe vervaagt
+    baan(px, z, breed, schuin, kleur) { const a = R.punt(px - schuin, -60, z), b = R.punt(px, 318, z), q = (breed * b.s) / 4, g = x.createLinearGradient(0, a.y / 2, 0, b.y / 2); g.addColorStop(0, kleur); g.addColorStop(0.45, `${kleur}99`); g.addColorStop(1, `${kleur}00`); x.fillStyle = g; x.beginPath(); x.moveTo(a.x / 2 - q * 0.6, a.y / 2); x.lineTo(a.x / 2 + q * 0.6, a.y / 2); x.lineTo(b.x / 2 + q, b.y / 2); x.lineTo(b.x / 2 - q, b.y / 2); x.fill(); },
     // een sliert op een echt punt: breed en plat, met rafelige randen (mist)
     sliert(px, py, z, breed, hoog, kleur) { const m = R.punt(px, py, z), b = (breed * m.s) / 2, n = Math.max(1, rond((hoog * m.s) / 2)); x.fillStyle = kleur; for (let j = 0; j < n; j++) { const q = b * Math.sin(((j + 0.7) / (n + 0.4)) * Math.PI); x.fillRect(rond(m.x / 2 - q / 2 + Math.sin(j * 1.7) * 3), rond(m.y / 2 - j), rond(q), 1); } },
     // (een stuk van) een ellips; van en tot in rondjes: 0 = rechts, 0.25 = onder. Een platte ligt: die zie je van boven ronder
@@ -51,7 +61,7 @@ export function effectdoek(B) {
   const lagen = new Set(); let deeltjes = [], vorige = performance.now(), loopt = false;
   const stap = (nu) => {
     const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo() * (klok(nu) < 0.1 ? 0.05 : 1); vorige = nu;
-    pas(); x.clearRect(0, 0, c.width, HOOG / 2);
+    mooi = instelling("mooi"); pas(); x.clearRect(0, 0, c.width, HOOG / 2);
     for (const L of [...lagen]) { const t = Math.min(1, (nu - L.t0) / L.ms); L.f(P, Math.max(0, t)); x.globalAlpha = 1; if (t >= 1) { lagen.delete(L); L.klaar(); } }
     deeltjes = deeltjes.filter((d) => {
       if ((d.wacht -= dt) > 0) return true;
