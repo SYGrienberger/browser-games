@@ -5,6 +5,8 @@ import { KIM, rondom } from "../../src/data/rondom.js";
 import { PLAAT, SFEER, lichtBij } from "../../src/data/licht.js";
 import { lichtRondom, lichtNu, schaduwenVan } from "../../src/kern/ruimte/zon.js";
 import { vaart } from "../../src/kern/ruimte/vaart.js";
+import { LUCHT, BODEM, ZWEEFT } from "../../src/data/lucht.js";
+import { WEER } from "../../src/data/draaiboek/weer.js";
 import { faal } from "./hulp.js";
 
 const map = new URL("../../public/bg/", import.meta.url);
@@ -23,6 +25,12 @@ for (const naam of new Set([...Object.keys(KIM), ...Object.keys(PLAAT)])) {
   // staat de zon op een gespiegelde wand links, dan staat hij daar in de ruimte ook gespiegeld
   const w = rondom(url)[1], N = lichtNu(W, -90, 0), L = lichtBij(w.naam), opzij = (90 + (w.spiegel ? -1 : 1) * L.zon[0]) * (Math.PI / 180);
   if (Math.abs(Math.atan2(N.zon[0], -N.zon[2]) - Math.atan2(Math.sin(opzij), Math.cos(opzij))) > 0.01) faal(`licht: ${naam}: de zon van de rechterwand staat verkeerd`);
+}
+// wat er in de lucht hangt en waar je op staat (data/lucht.js): voor elke plaat, met een soort die bestaat
+for (const naam of new Set([...Object.keys(KIM), ...Object.keys(LUCHT)])) {
+  const [bodem, ...soorten] = LUCHT[naam] ?? [];
+  if (!KIM[naam] || !BODEM[bodem] || !soorten.length) faal(`lucht: ${naam} mist een bodem of iets in de lucht (data/lucht.js)`);
+  for (const [s, k] of soorten) if (!(WEER[s] ?? ZWEEFT[s]) || !(k > 0 && k <= 1)) faal(`lucht: ${naam}: ${s} (${k}) klopt niet`);
 }
 console.log(`licht: ${Object.keys(PLAAT).length} platen, ${Object.values(PLAAT).reduce((n, P) => n + P.lampen.length, 0)} lampen`);
 

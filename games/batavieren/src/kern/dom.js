@@ -16,18 +16,24 @@ export const vulMet = (e, ...kids) => { e.replaceChildren(...echt(kids)); return
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // Het tempo van een gevecht (schermen/gevecht/tempo.js): 1 = gewoon, 2 = dubbel zo snel. Alleen terwijl een zet in
 // beeld komt; de verteller, menu's en uitslagen gaan altijd gewoon.
-let snelheid = 1;
-export const tempo = () => snelheid;
+// Daarbovenop een nadruk (schermen/gevecht/nadruk.js): zetTraag(0.4) is slow motion, houdStil(100) laat alles heel even
+// stilstaan. Allebei werken ze ook op wat al bezig is.
+let snelheid = 1, traag = 1, stilTot = 0;
+export const tempo = () => snelheid * traag;
+export const zetTraag = (n) => { traag = n; };
+export const houdStil = (ms) => { stilTot = Math.max(stilTot, performance.now() + ms / snelheid); };
+// hoe hard de klok van de animaties nu loopt: 1 = gewoon, minder in slow motion, bijna 0 als alles stilstaat
+export const klok = (nu = performance.now()) => (nu < stilTot ? 0.03 : traag);
 export const zetTempo = (n) => { snelheid = n; };
-export const wait = (ms) => new Promise((r) => setTimeout(r, ms / snelheid));
+export const wait = (ms) => new Promise((r) => setTimeout(r, ms / tempo()));
 export const rnd = (n) => Math.floor(Math.random() * n);
 export const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
-// Roept f(t) aan met t van 0 naar 1 in ms milliseconden, één keer per frame.
-export function tween(ms, f) {
+// Roept f(t) aan met t van 0 naar 1 in ms milliseconden, één keer per frame. echt: ook als de rest stilstaat of traag gaat.
+export function tween(ms, f, { echt = false } = {}) {
   return new Promise((res) => {
-    const t0 = performance.now(); ms /= snelheid;
-    const step = (now) => { const t = Math.min(1, (now - t0) / ms); f(t); t < 1 ? requestAnimationFrame(step) : res(); };
+    let vorig = performance.now(), op = 0; ms /= snelheid;
+    const step = (now) => { op += Math.max(0, now - vorig) * (echt ? 1 : klok(now)); vorig = Math.max(vorig, now); const t = ms > 0 ? Math.min(1, op / ms) : 1; f(t); t < 1 ? requestAnimationFrame(step) : res(); };
     requestAnimationFrame(step);
   });
 }

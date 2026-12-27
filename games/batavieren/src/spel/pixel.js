@@ -13,6 +13,11 @@ export const PX_PER_M = 200 / 2.3;                    // podiumpixels per meter
 export const ONDER = { value: -1e3 };                          // lager dan dit (meters) tekent hij niet: onder de grond
 export const FLITS = { value: 0 }, DONKER = { value: 1 };   // voor wat er nu getekend wordt: wit (geraakt), en hoe helder
 
+// De tijd in seconden, voor de glans van episch en legendarisch spul (metGlans). 0 = er loopt geen streep licht overheen.
+export const TIJD = { value: 0 };
+const stil = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const zetTijd = () => { TIJD.value = stil ? 0 : (performance.now() / 1000) % 600; };
+
 // Het licht, gedeeld door alles wat getekend wordt. van: waar het vandaan komt, vanuit de camera gezien; koel en warm: de
 // tint van schaduw en licht; kleur: hoe fel de kleuren zijn; rand: het randlicht (kleur en sterkte) en zij de kant ervan.
 const GEWOON = { van: [-0.2, 0.7, 0.75], koel: [0.86, 0.9, 1.22], warm: [1.04, 1.01, 0.92], kleur: 1, rand: [0, 0, 0, 0], lamprand: 1, zij: [1, 1], lampen: [] };
@@ -34,7 +39,7 @@ const getal = (v) => v.toFixed(3);
 const VERTEX = "varying vec3 n, plek; varying vec2 u; varying float hoog; void main(){ plek = (modelViewMatrix * vec4(position, 1.)).xyz; hoog = (modelMatrix * vec4(position, 1.)).y; n = normalize(normalMatrix * normal); u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
 // schaduw wordt koeler, licht warmer
 const TINT = `
-  uniform vec3 kleur, van, koel, warm; uniform float heeft, id, onder, flits, helder, kleurig; uniform vec2 herhaal; uniform sampler2D map; uniform vec3 lampp[4], lampk[4]; uniform int lampn; varying vec3 n, plek; varying vec2 u; varying float hoog;
+  uniform vec3 kleur, van, koel, warm, glans; uniform float glanst, tijd, heeft, id, onder, flits, helder, kleurig; uniform vec2 herhaal; uniform sampler2D map; uniform vec3 lampp[4], lampk[4]; uniform int lampn; varying vec3 n, plek; varying vec2 u; varying float hoog;
   void main(){
     if (hoog < onder) discard;
     vec3 N = normalize(n) * (gl_FrontFacing ? 1. : -1.);
@@ -46,22 +51,30 @@ const TINT = `
     vec3 bij = vec3(0.);                                 // de lampjes van de plaat: elk zijn eigen kleur, op de kant die ernaartoe staat
     for (int i = 0; i < 4; i++) { if (i >= lampn) break; vec3 L = lampp[i] - plek; float a = length(L), d = dot(N, L / a) * .5 + .5; bij += lampk[i] * (d > .74 ? 1. : d > .56 ? .55 : d > .4 ? .2 : .07) / (1. + floor(max(a * a, 8.)) / 9.); }
     bij /= max(1., max(bij.r, max(bij.g, bij.b)) / .95);      // vlak bij een lamp blijft hij zijn eigen kleur houden
-    gl_FragColor = vec4(mix(min(c * t * k + (c * .8 + .12) * bij, 1.) * helder, vec3(1.), flits), id);
+    c = min(c * t * k + (c * .8 + .12) * bij, 1.) * helder;
+    if (glanst > .5) {                                   // zeldzaam spul gloeit zacht in zijn kleur, en af en toe loopt er een streep licht overheen
+      float r = N.z < .55 ? .34 : .14, s = fract(hoog * .45 + plek.x * .25 - tijd * .32); r += tijd > 0. ? .08 * sin(tijd * 2.4) : 0.; if (tijd > 0. && s > .93) r = .75;
+      c = mix(c, glans, r);
+    }
+    gl_FragColor = vec4(mix(c, vec3(1.), flits), id);
   }`;
 
 const mats = new Map();
-export function mat(color, map, side) {
-  const key = color + (map ? map.uuid : "") + (side ?? "");
+export function mat(color, map, side, glans = null) {
+  const key = color + (map ? map.uuid : "") + (side ?? "") + (glans ?? "");
   if (!mats.has(key)) {
     const m = new THREE.ShaderMaterial({
       side: side ?? THREE.FrontSide, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader: TINT,
-      uniforms: { kleur: { value: kleurVan(color) }, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER, flits: FLITS, helder: DONKER, van: LICHT.van, koel: LICHT.koel, warm: LICHT.warm, kleurig: LICHT.kleurig, lampp: LICHT.lampp, lampk: LICHT.lampk, lampn: LICHT.lampn },
+      uniforms: { kleur: { value: kleurVan(color) }, glans: { value: kleurVan(glans ?? "#ffffff") }, glanst: { value: glans ? 1 : 0 }, tijd: TIJD, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER, flits: FLITS, helder: DONKER, van: LICHT.van, koel: LICHT.koel, warm: LICHT.warm, kleurig: LICHT.kleurig, lampp: LICHT.lampp, lampk: LICHT.lampk, lampn: LICHT.lampn },
     });
     m.userData = { kleur: color, map: map ?? null, nr: mats.size % 24 };
     mats.set(key, m);
   }
   return mats.get(key);
 }
+
+// Dezelfde stof, met een glans in deze kleur.
+export const metGlans = (m, glans) => mat(m.userData.kleur, m.userData.map, m.side, glans);
 
 // Geeft alles in g het nummer van een lichaamsdeel (1 t/m 9). Samen met de stof bepaalt dat waar een
 // binnenlijn komt. Roep eerst het grote deel aan en daarna wat eraan vastzit: het laatste nummer telt.
@@ -146,7 +159,7 @@ export function makeRenderer(px = 200, pw = px, H = 2.5, cy = 1.08, onder = -1e3
   return {
     // flits: 0..1 wit (geraakt)
     draw(model, out, yaw = 0, flits = 0) {
-      model.rotation.y = yaw * D;
+      model.rotation.y = yaw * D; zetTijd();
       scene.add(model); ONDER.value = onder;
       renderer.setRenderTarget(doel); renderer.clear(); renderer.render(scene, cam);
       scene.remove(model);

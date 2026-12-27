@@ -83,6 +83,9 @@ export const draagt = (save, x) => save.aan[itemVan(x)?.slot] === x.uid;
 
 export function geef(save, basis, extra) { const x = maakExemplaar(save, basis, extra); save.inventaris.push(x); onthoud(save, basis); return x; }
 // De verzameling (schermen/verzameling.js): welke epische en legendarische stukken je ooit vond, ook als je ze verkocht.
+// Hoe je het aan iemand ziet (figuur.js, kern/slag.js): episch en legendarisch gloeien, en vanaf zeldzaam laat een zwaai een
+// spoor in die kleur achter.
+export const glansVan = (x) => { const s = x?.zeldzaam ?? itemVan(x)?.zeldzaam, kleur = ZELDZAAM[s]?.kleur; return { ...(["zeldzaam", "episch", "legendarisch"].includes(s) ? { spoor: kleur } : {}), ...(isBijzonder({ zeldzaam: s }) ? { glans: kleur } : {}) }; };
 export const isBijzonder = (it) => it?.zeldzaam === "episch" || it?.zeldzaam === "legendarisch";
 const onthoud = (save, basis) => { if (isBijzonder(ITEM[basis]) && !(save.gevonden ??= []).includes(basis)) save.gevonden.push(basis); };
 // Weg uit je inventaris (verkocht); droeg je het, dan draag je nu het standaardding.

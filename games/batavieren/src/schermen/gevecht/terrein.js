@@ -29,6 +29,8 @@ export function maakTerreinBeeld(B) {
   const palen = []; bouw(); if (T.id === "palissade") for (const [px, k] of [[8, 1], [B.BREED - 8, -1]]) { const g = palissade(k); g.position.x = R.meter(px).x; R.los.add(metSchaduw(g)); palen.push(g); }
   B.terrein = {
     zet(e) { if (e.vakken) { vakken = e.vakken; bouw(); } sluier?.classList.toggle("dicht", !!e.mist); bord.classList.toggle("nu", !!e.mist); },
+    // waar je op staat als het geen gewone grond is (sporen.js): "modder", "water" of niets
+    soort: (px) => vakken.find((v) => Math.abs(px - x(v.x)) < 32)?.soort,
     // elk beeld (camera.js): wat beweegt, beweegt; wie op de rots staat, staat hoger
     frame(nu) {
       for (const s of stukken) s.leef?.(nu / 1000);

@@ -8,7 +8,6 @@ import { verder, uitslagDood } from "./afloop.js";
 import { zegNa, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
 import { ga } from "../../kern/schermen.js";
-import { esc } from "../../kern/dom.js";
 import { naarPose, loop_, lookTegen } from "../../kern/podium.js";
 
 
@@ -43,10 +42,8 @@ export default {
     const { save, T, F, plek } = ctx;
     if (ctx.n === "vrij") { ctx.roep("Het publiek van Noviomagus joelt!"); return vrijIntro(ctx); }
     if (ctx.n === this.stand(save) || T.baas) return ctx.standaardIntro();     // eerste keer (of de kampioen): het verhaal
-    ctx.groot(`${esc(save.ch.naam.toUpperCase())}<small>tegen</small>${esc(T.naam.toUpperCase())}<small>${esc(T.titel)}</small>`, "14px");
     await Promise.all([ctx.loop(F.a, plek("a"), 1300), ctx.loop(F.b, plek("b"), 1300)]);
-    await ctx.wacht(700);
-    ctx.roep("Het publiek van Noviomagus joelt!");
+    ctx.roep("Het publiek van Noviomagus joelt!"); await ctx.vaandels();
     await ctx.aankondiging("VECHT!", "", 800, 30);
   },
 

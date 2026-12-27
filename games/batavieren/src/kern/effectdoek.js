@@ -8,7 +8,7 @@
 // Alle plekken en maten zijn podiumpixels in het vlak van het gevecht (x langs de baan, y omlaag, GROND is de vloer).
 // De pen rekent ze zelf om naar waar ze in de 3D-ruimte staan (B.ruimte.effect), hoe je er ook omheen draait.
 // P: stip, lijn, ring, bol, vlak en plaatje, en ruimte(x, y, z, …) voor een stip op een echt punt. Hij ruimt zichzelf op.
-import { el, tempo } from "./dom.js";
+import { el, tempo, klok } from "./dom.js";
 
 const HOOG = 360, rond = Math.round;
 const willekeur = (l) => l[Math.floor(Math.random() * l.length)];
@@ -25,6 +25,8 @@ function pen(x, R) {
       const a = op(x1, y1), b = op(x2, y2), n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / 2)), k = Math.max(1, Math.ceil(Math.abs(x2 - x1) / 40)), p = Array.from({ length: k + 1 }, (_, i) => (i === 0 ? a : i === k ? b : op(x1 + ((x2 - x1) * i) / k, y1 + ((y2 - y1) * i) / k)));
       for (let i = 0; i <= n; i++) { const u = (i / n) * k, j = Math.min(k - 1, Math.floor(u)), v = u - j, q = p[j], r = p[j + 1]; blok({ x: q.x + (r.x - q.x) * v, y: q.y + (r.y - q.y) * v, s: q.s + (r.s - q.s) * v }, kleur, dik); }
     },
+    // een sliert op een echt punt: breed en plat, met rafelige randen (mist)
+    sliert(px, py, z, breed, hoog, kleur) { const m = R.punt(px, py, z), b = (breed * m.s) / 2, n = Math.max(1, rond((hoog * m.s) / 2)); x.fillStyle = kleur; for (let j = 0; j < n; j++) { const q = b * Math.sin(((j + 0.7) / (n + 0.4)) * Math.PI); x.fillRect(rond(m.x / 2 - q / 2 + Math.sin(j * 1.7) * 3), rond(m.y / 2 - j), rond(q), 1); } },
     // (een stuk van) een ellips; van en tot in rondjes: 0 = rechts, 0.25 = onder. Een platte ligt: die zie je van boven ronder
     ring(mx, my, rx, ry, kleur, dik = 2, van = 0, tot = 1) {
       const m = op(mx, my), a0 = rx * m.s, b0 = ry * m.s * (ry < rx * 0.4 ? R.plat() : 1), k = R.kant(), n = Math.max(8, Math.ceil(((a0 + b0) * Math.abs(tot - van) * 3.2) / 2));
@@ -48,7 +50,7 @@ export function effectdoek(B) {
   const pas = () => { const b = B.zicht(); if (c.width !== b / 2) { c.width = b / 2; c.style.width = `${b}px`; } };
   const lagen = new Set(); let deeltjes = [], vorige = performance.now(), loopt = false;
   const stap = (nu) => {
-    const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo(); vorige = nu;
+    const dt = Math.min(0.05, (nu - vorige) / 1000) * tempo() * (klok(nu) < 0.1 ? 0.05 : 1); vorige = nu;
     pas(); x.clearRect(0, 0, c.width, HOOG / 2);
     for (const L of [...lagen]) { const t = Math.min(1, (nu - L.t0) / L.ms); L.f(P, Math.max(0, t)); x.globalAlpha = 1; if (t >= 1) { lagen.delete(L); L.klaar(); } }
     deeltjes = deeltjes.filter((d) => {

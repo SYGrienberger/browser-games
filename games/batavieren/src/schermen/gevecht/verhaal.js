@@ -3,7 +3,7 @@ import { esc, wait } from "../../kern/dom.js";
 import { save } from "../../kern/opslag.js";
 import { isStaand } from "../../kern/app.js";
 import { naarPose, loop_ } from "../../kern/podium.js";
-import { uitslagpaneel, uitslagdeel, kistbeeld, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips } from "../../ui/onderdelen.js";
+import { uitslagpaneel, uitslagdeel, kistbeeld, ervaringregel, levelBalk, volksmeter, volkskant, chip, chips, vaandels } from "../../ui/onderdelen.js";
 import { alVerteld } from "../../kern/tocht.js";
 import { vakX } from "./opzet.js";
 import { levelTekst } from "../../spel/moves.js";
@@ -28,6 +28,13 @@ export function maakVerhaal(B) {
       ctx.groot(`${titel}${sub ? `<small>${sub}</small>` : ""}`, grootte); B.confetti(feest);
       await wait(ms); ctx.groot("");
     },
+    // twee vaandels met jullie namen slaan dicht; vlak daarna komt "VECHT!" ertussenuit
+    async vaandels() {
+      const namen = (team) => Object.values(B.g.s).filter((x) => x.team === team).map((x) => x.naam), wij = namen(B.ik.team), zij = namen(B.ik.team === "a" ? "b" : "a"), erbij = (l) => (l.length > 1 ? `en ${l.length > 2 ? `${l.length - 1} anderen` : l[1]}` : null);
+      const D = vaandels(B.stage, { links: { naam: wij[0], sub: erbij(wij) }, rechts: { naam: zij[0], sub: erbij(zij) ?? B.T.titel } });
+      S.speel("zwaai", { vol: 0.6, toon: 0.6 }); await wait(230); S.speel("inslag", { vol: 0.8, toon: 0.8 }); B.schud();
+      await wait(1050); D.open(); S.speel("zwaai", { vol: 0.4, toon: 0.8 }); await wait(160);
+    },
     // de standaard opening: beiden lopen het beeld in, de verteller leest de intro van de tegenstander
     // (niet als je die bij de ontmoeting al hoorde: schermen/ontmoeting.js)
     async standaardIntro() {
@@ -38,8 +45,8 @@ export function maakVerhaal(B) {
       for (const r of gehoord ? [] : B.T.intro ?? []) await B.V.zeg(r);
       if (B.V.vlug) B.script.af();
       await binnen; for (const id of Object.keys(B.F)) B.F[id].x = B.plek(id);
-      ctx.toon();
-      await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", B.tegenIds.length > 1 ? B.tegenIds.map((id) => esc(B.g.s[id].naam)).join(" · ") : `${esc(B.T.naam)} · ${esc(B.T.titel)}`, 1400, 20, B.T.baas ? "16px" : "");
+      ctx.toon(); await ctx.vaandels();
+      await ctx.aankondiging(B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : "VECHT!", "", 1000, 20, B.T.baas ? "16px" : "");
     },
     // een vraag met knoppen [tekst, id, schuif?, goud?] (schuif: hoeveel de meter opschuift, dan staat die erbij); geeft het gekozen id. (staand staan de knoppen in het pult)
     // Even wachten met luisteren: wie nog op de aanvalstoets ramt, kiest anders per ongeluk.

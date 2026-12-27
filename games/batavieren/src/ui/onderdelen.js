@@ -51,5 +51,7 @@ export * from "./onderdelen/zweef/zweef.js";
 export * from "./onderdelen/omroep/omroep.js";
 export * from "./onderdelen/verteller/verteller.js";
 export * from "./onderdelen/doek/doek.js";
+export * from "./onderdelen/vaandels/vaandels.js";
+export * from "./onderdelen/overgang/overgang.js";
 export * from "./onderdelen/deeltjes/deeltjes.js";
 export * from "./onderdelen/uitslagpaneel/uitslagpaneel.js";

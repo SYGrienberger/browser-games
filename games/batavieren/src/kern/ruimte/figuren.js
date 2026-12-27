@@ -4,7 +4,7 @@
 //
 // Volgorde: wat plat op de grond ligt, de schaduwen, iedereen die je helemaal ziet, en dan wie doorzichtig is.
 import * as THREE from "three";
-import { nabewerking, FLITS, DONKER, ONDER, PX_PER_M, RANDLICHT, zetLicht } from "../../spel/pixel.js";
+import { nabewerking, FLITS, DONKER, ONDER, PX_PER_M, RANDLICHT, zetLicht, zetTijd } from "../../spel/pixel.js";
 import { DICHTBIJ, VER, GRAAD, HOOG } from "./lens.js";
 import { maakSlagschaduw, maakGloed, lichtNu, lichtVan, schaduwenVan } from "./zon.js";
 import { vaart } from "./vaart.js";
@@ -45,11 +45,11 @@ export function maakFiguren() {
     R.setRenderTarget(doel); R.render(een, cam); houder.remove(root); ONDER.value = -1e3; FLITS.value = 0; DONKER.value = 1;
   }
   return {
-    canvas, grond, los,
+    canvas, grond, los, vlek: schaduwen,                  // vlek: doorzichtig op de vloer, zonder omtrek (voetsporen)
     // lijst: [{ f, x, y, z, yaw, zicht, diep, licht, leeg }] (leeg: alleen zijn schaduw); doelwit: { x, z, r, zicht } of null; fijn: pixels per podiumpixel;
     // zon: het licht van de platen (zon.js: lichtRondom), straal: zo ver ligt er vloer. Zonder zon: rondjes als schaduw
     teken(L, lijst, { doelwit = null, licht = 1, fijn = 1, zon = null, straal = 99 } = {}) {
-      maat(Math.round(L.breed * fijn), Math.round(HOOG * fijn)); L.zet(cam);
+      maat(Math.round(L.breed * fijn), Math.round(HOOG * fijn)); L.zet(cam); zetTijd();
       R.setRenderTarget(null); R.clear(); DONKER.value = licht;
       const nu = performance.now(), N = zon && lichtNu(zon, L.hoek, nu), hoeveel = N ? vaart(nu) : 0;      // hoeveel slagschaduwen iemand krijgt
       if (N && gloed.zet(N, straal, licht)) R.render(gloed.scene, cam);

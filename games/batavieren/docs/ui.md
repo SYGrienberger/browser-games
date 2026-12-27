@@ -51,7 +51,7 @@ Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?
 | Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
 | Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `wijzer` (een tip bij een knop), `uitslagpaneel` |
 | Een gesprek | `tekstwolk`, `wolken` |
-| Op het podium | `indeling` (de zones zelf), `bordje`, `tekstballon`, `kopballon`, `zweef`, `deeltjes`, `omroep`, `verteller`, `doek` |
+| Op het podium | `indeling` (de zones zelf), `bordje`, `tekstballon`, `kopballon`, `zweef`, `deeltjes`, `omroep`, `verteller`, `doek`, `vaandels` (de namen aan het begin van een gevecht), `overgang` (van scherm naar scherm) |
 
 ### Een nieuw onderdeel
 

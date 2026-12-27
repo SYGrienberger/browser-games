@@ -28,7 +28,7 @@ scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), b
 | `instellingen.js` | Geluid, stemmen, trillen en tips: per apparaat, niet in de save |
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
-| `ruimte/` | De 3D-ruimte van een gevecht of een stuk verhaal: `lens` (waar een punt in beeld staat), `decor` (de platen rondom), `figuren` (iedereen in één beeld), `zon` (het licht van de platen, de slagschaduwen en de gloed op de grond; `data/licht.js`), `vaart` (minder schaduwen op een traag toestel), `script` met `opkomst`, `weer` en `stukken/` (het draaiboek; zie gevecht.md en wereld.md) |
+| `ruimte/` | De 3D-ruimte van een gevecht of een stuk verhaal: `lens` (waar een punt in beeld staat), `decor` (de platen rondom), `figuren` (iedereen in één beeld), `lucht` (wat er zweeft en waait), `zon` (het licht van de platen, de slagschaduwen en de gloed op de grond; `data/licht.js`), `vaart` (minder schaduwen op een traag toestel), `script` met `opkomst`, `weer` en `stukken/` (het draaiboek; zie gevecht.md en wereld.md) |
 | `slag.js` | Speelt een beweging uit `spel/aanvallen.js` af: houding, stap naar het doelwit, spoor |
 | `vlucht.js` | Wat er door de lucht vliegt: de baan, het spoor, en hoe het blijft liggen of steken |
 | `effectdoek.js` | Een doek over het beeld voor grote effecten in pixels (de moves): lagen, deeltjes, en een pen met stippen, lijnen, ringen en plaatjes |

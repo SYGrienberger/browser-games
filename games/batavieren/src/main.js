@@ -7,7 +7,8 @@
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
 import "./ui/css/index.css";
-import { ga, scherm } from "./kern/schermen.js";
+import { ga, scherm, bijAnderScherm } from "./kern/schermen.js";
+import { overgang } from "./ui/onderdelen.js";
 import { paneel } from "./kern/panelen.js";
 import { bijOverzicht } from "./kern/toetsen.js";
 import { wolk, bijVervangen, DEMO } from "./kern/opslag.js";
@@ -36,6 +37,8 @@ import { start as oproepen } from "./kern/oproepen.js";
 import { neemOver, bijVerplaatst } from "./kern/handel.js";
 import { weggelopen } from "./kern/scheidsrechter.js";
 import { zetBericht, WEGGELOPEN, gaVerder, opnieuw } from "./kern/tocht.js";
+
+bijAnderScherm(() => overgang());
 
 // de toets ?: het overzicht van de sneltoetsen (in Meer; staat Meer al open, dan daarheen scrollen)
 bijOverzicht(() => {

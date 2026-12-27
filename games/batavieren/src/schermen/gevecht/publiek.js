@@ -37,7 +37,7 @@ export function maakPubliek(B) {
     // een raidbaas slaat de grond stuk
     dreun() { if (P) zet("schrik", 1); },
     // iemand gaat neer of wint
-    slot(winnaar) { if (!P || P.stil) return; const s = !P.voor || P.voor === winnaar ? "juich" : P.plaat ? "boe" : "schrik"; zet(s, 1); geluid(s, 1); },
+    slot(winnaar) { if (!P || P.stil) return; const s = !P.voor || P.voor === winnaar ? "juich" : P.plaat ? "boe" : "schrik"; zet(s, 1); geluid(s, 1); if (s === "juich") B.confetti(60); },
     frame(nu, dt) {
       const k = stem ? 1 - (nu - t0) / DUUR[stem] : 0; if (k <= 0) stem = null;
       const s = stem ? sterk * min(1, k * 3) : 0, t = nu / 1000;

@@ -163,7 +163,12 @@ De motor rekent met vakken op één lijn; alleen het beeld is 3D. Niets hiervan 
   - Een los ding werpt een schaduw met `metSchaduw(g)` (`kern/ruimte/figuren.js`). Het publiek en een raidbaas in zijn grote aanval houden een rondje.
   - Haalt een toestel de 25 beelden per tel niet, dan vallen de slagschaduwen in twee stappen weg (`kern/ruimte/vaart.js`). Zonder videokaart, zoals bij `npm run ui`, zie je dus vaak rondjes.
   - Een plat scherm krijgt hetzelfde licht met `stage.plaatlicht` (nu alleen het kamp).
-  - Een nieuwe plaat: een regel in `PLAAT`; `node scripts/check.js licht` zegt wat er mist.
+  - Een nieuwe plaat: een regel in `PLAAT` en een in `LUCHT`; `node scripts/check.js licht` zegt wat er mist.
+- **Leven in de lucht** (`data/lucht.js`, `kern/ruimte/lucht.js`): elke plaat heeft een bodem en wat er rustig zweeft of waait (bladeren, vuurvliegjes, mist, stof, sneeuw). Op een trage telefoon is het de helft of niets, met dezelfde meting als de schaduwen.
+- **Voeten en grond** (`schermen/gevecht/sporen.js`): rennen, landen en vallen laat stof opstuiven in de kleur van de bodem (`B.stof`), in modder en water spat het. Voetstappen blijven tot het gevecht voorbij is; hout en steen houden ze niet vast.
+- **Nadruk** (`schermen/gevecht/nadruk.js`): bij een zware klap, een kritieke treffer of een voltreffer staat alles heel even stil en schiet de camera naar voren. De klap die het gevecht beslist, gaat in slow motion tot de verliezer ligt. De klok daarvoor zit in `kern/dom.js` (`houdStil`, `zetTraag`): gebruik `tween` en `wait`, dan doet een nieuwe animatie vanzelf mee.
+- **Zeldzaam spul** (`glansVan` in `spel/inventaris.js`): episch en legendarisch glanst in zijn eigen kleur, en vanaf zeldzaam trekt een zwaai een spoor in die kleur.
+- **Minder beweging** (instelling van het apparaat): geen lucht, geen stof, geen schuddende of schietende camera en geen vaandels die dichtslaan. Stilstaan en slow motion blijven.
 - **Meer mensen** staan in een halve kring om hun tegenstander (`KRING`, `f.z` in meters). Wie toeslaat, stapt naar het vlak van zijn doelwit. Wie voor de hoofdrolspelers staat, wordt doorzichtig.
 - **De regie** (`regie.js`) kiest per moment een shot (`SHOTS`): laag bij een baas, over de schouder van een schutter, om de winnaar heen. Zelf draaien kan altijd en gaat zes tellen voor; met de knop AUTO/ZELF gaat de regie uit (instelling `regie`; wie zijn apparaat om minder beweging vraagt, begint met ZELF).
 - Bekijken in de browser (alleen bij het ontwikkelen): `__B.regie.zetHoek(90, 13)`.

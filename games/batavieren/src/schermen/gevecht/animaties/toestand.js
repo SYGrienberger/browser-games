@@ -41,10 +41,11 @@ export async function ko(B, e) {
   f.adem = false;
   await naarPose(f, "raak", 120);
   if (B.benIk(e.wie)) { S.speel(auw(), { toon: 0.85 }); tril([80, 60, 160]); }
+  if (e.winnaar) B.nadruk.valt();
   await tween(700, (t) => { const b = t < 0.75 ? (t / 0.75) ** 2 : 1 - Math.sin(((t - 0.75) / 0.25) * Math.PI) * 0.06; f.val = b; });
-  S.speel("ko");
+  S.speel("ko"); if (e.winnaar) B.nadruk.los();
   if (e.winnaar) B.tribune.slot(e.winnaar);
-  B.vonken(f.x - Math.sign(f.yaw) * 40, GROND - 6, ["#d9b46a", "#b8955a"], 16, 1);
+  B.stof(f.x - Math.sign(f.yaw) * 45, 26, 1.5, 50);
   await wait(300);
   if (!e.winnaar) return;                 // er staan er nog: door
   await naarPose(w, "juich", 300);

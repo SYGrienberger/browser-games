@@ -110,7 +110,7 @@ export function maakRuimte(B) {
     }
   }
   B.ruimte = {
-    L, D, los: T.los, grond: T.grond, meter, punt, opPlaat, effect, diepte, anker, boven, kant, frame,
+    L, D, los: T.los, grond: T.grond, vlek: T.vlek, meter, punt, opPlaat, effect, diepte, anker, boven, kant, frame,
     plat: () => klem(Math.sin(L.hoog * GRAAD) / Math.sin(SCHUIN * GRAAD), 0.4, 3.2),
     sluier: (kleur, zicht) => { if (!sluier || zicht > sluier[3]) sluier = [...kleurVan(kleur), klem(zicht, 0, 1)]; },
     // wat er nu gebeurt: wie en met wie. dichtbij: hij stapt naar het vlak van zijn doelwit

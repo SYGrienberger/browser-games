@@ -3,6 +3,9 @@
 const TRAAG = 40, METEN = 45;                             // milliseconden per beeld, en over hoeveel beelden
 let stand = 2, som = 0, n = 0, vorig = 0;
 
+// Hoeveel los spul er door de lucht mag (lucht.js): alles, de helft, of niets.
+export const drukte = () => stand / 2;
+
 // Elk beeld aanroepen → hoeveel slagschaduwen iemand mag krijgen (2, 1 of 0).
 export function vaart(nu) {
   const d = nu - vorig; vorig = nu;
