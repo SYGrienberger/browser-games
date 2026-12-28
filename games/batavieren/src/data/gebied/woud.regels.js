@@ -27,7 +27,7 @@ export default {
     wapens: ["steenspeer", "everspies", "steenmes", "steenknots", "keihamer", "steenbijl"],     // wat er in de winkels van dit gebied te koop is
     spullen: { pantser: [null, { id: "leer", stof: "been" }, { id: "leer", stof: "been" }, "wambuis"], helm: [null, null, { id: "kap", stof: "hout" }, { id: "kap", stof: "hout" }, "wolf"], schild: [null, { id: "rond", stof: "hout" }, { id: "rond", stof: "hout" }] },
   },
-  prijzen: { bed: 25, drank: 8 },                     // in het kamp (spel/reizen.js)
+  prijzen: { bed: 25, maat: 8 },                     // in het kamp (spel/reizen.js)
   vrijOpen: (save) => v(save) >= 1,
   baan: (save, n) => (n === "vrij" ? 11 : WOUD[n]?.baas ? 11 : 9),       // de baas vecht op een grote open plek
   tegen(save, n) {

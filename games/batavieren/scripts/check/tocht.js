@@ -12,7 +12,8 @@ import { REGELS, bouwOpzet, soortVan, uitkomstVan } from "../../src/data/gevecht
 import { KAARTEN, plaatsBij, plaatsStand, routeIn } from "../../src/data/plaatsen.js";
 import { PLEKKEN, route } from "../../src/data/kaart.js";
 import { naGevecht, sterf, MAX_DRANK } from "../../src/spel/tocht.js";
-import { levenNu, valKans, vluchtKans, heeftBed, prijsBed, prijsDrank } from "../../src/spel/reizen.js";
+import { levenNu, valKans, vluchtKans, heeftBed, prijsBed } from "../../src/spel/reizen.js";
+import { prijsDrank, prijsEten, smaakt } from "../../src/spel/proviand.js";
 import { geef } from "../../src/spel/inventaris.js";
 import { faal, train } from "./hulp.js";
 
@@ -58,7 +59,7 @@ for (const G of Object.values(REGELS)) G.verhaal.forEach((_, n) => { if (!(G.id 
   nee(() => handel(s, "slaap"), "je kunt slapen zonder bed");
   handel(s, "koopbed"); handel(s, "slaap"); gelijk([s.tocht.wond, s.goud], [0, 100 - prijsBed("woud")], "bed en slapen");
   nee(() => handel(s, "koopbed"), "je kunt twee bedden kopen");
-  while (s.tocht.drank < MAX_DRANK) handel(s, "koopdrank");
+  s.goud = 999; while (s.tocht.drank < MAX_DRANK) handel(s, "koopdrank");
   nee(() => handel(s, "koopdrank"), "je kunt te veel drankjes dragen");
   s.goud = 100; s.tocht.wond = 40; s.tocht.plek = "stroper";
   const { opzet } = bouwOpzet(s, "woud", 1, 5), ik = opzet.strijders[0], { hp, max } = levenNu(s);
@@ -103,7 +104,9 @@ function tocht(nr, gebied, begin, klaar, vrije) {
       if (ijzer.length && s.goud >= ITEM[ijzer[0][1]].prijs + 200) { const [k, id] = ijzer.shift(); s.goud -= ITEM[id].prijs; s.aan[k] = geef(s, id).uid; }
       if (!heeftBed(s) && s.goud >= prijsBed(gebied)) handel(s, "koopbed");
       if (heeftBed(s)) handel(s, "slaap");
-      while (heeftBed(s) && s.tocht.drank < 2 && s.goud >= prijsDrank(gebied)) handel(s, "koopdrank");
+      const maal = `${gebied}-maal`;                 // zonder bed eet hij zich beter
+      while (!heeftBed(s) && s.tocht.wond > 0 && s.goud >= prijsEten(maal) && smaakt(s, maal)) { handel(s, "koopeten", { id: maal }); handel(s, "eet", { id: maal }); }
+      while (heeftBed(s) && s.tocht.drank < 2 && s.goud >= prijsDrank(s)) handel(s, "koopdrank");
     }
     const { hp, max } = levenNu(s), oefen = G.vrijOpen(s) && (s.vrij[gebied]?.w ?? 0) < vrije * G.stand(s), n = oefen ? "vrij" : G.volgende(s);
     if (hp < max * 0.7 && s.tocht.plek !== "kamp") { naar("kamp"); continue; }

@@ -18,7 +18,8 @@
 //   moves     { gekozen: [ids] }    welke geleerde moves je meeneemt (hoogstens plekken(save))
 //   leer      { move }              een move kopen van de reiziger in dit kamp (spel/reiziger.js)
 //   kracht    { id }                een kracht na een gewonnen golf (overleven: data/modi/krachten.js)
-//   reis, weg, vlucht, slaap, koopbed, koopdrank   je tocht over de kaart: spel/reizen.js
+//   reis, weg, vlucht, slaap, koopbed   je tocht over de kaart: spel/reizen.js
+//   koopeten, eet, koopdrank, koopbuidel     eten, dranken en runenstenen: spel/proviand.js
 //
 //   praat, samen, mee, aandenken   je makkers in het kamp: spel/makkers.js
 //   arm, dobbel                    spelletjes in het kamp: spel/kampspel.js
@@ -40,6 +41,7 @@ import { MAX_TAS, geef, verkoop, kanVerkopen, isLeeg, heeft, standaardVoor, STAN
 import { PATTERNS } from "./kleuren.js";
 import { Nee } from "./nee.js";
 import { REISHANDELINGEN } from "./reizen.js";
+import { PROVIANDHANDELINGEN } from "./proviand.js";
 import { MAKKERHANDELINGEN } from "./makkers.js";
 import { KAMPSPEL } from "./kampspel.js";
 import { TOVERHANDELINGEN } from "./betoveren.js";
@@ -70,7 +72,7 @@ function trekUit(save) {
 }
 
 export const HANDELINGEN = {
-  ...REISHANDELINGEN, ...MAKKERHANDELINGEN, ...KAMPSPEL, ...REIZIGERHANDELING, ...OPNIEUW, ...PRESTATIEHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
+  ...REISHANDELINGEN, ...PROVIANDHANDELINGEN, ...MAKKERHANDELINGEN, ...KAMPSPEL, ...REIZIGERHANDELING, ...OPNIEUW, ...PRESTATIEHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
   koop(save, { basis, gebied }) {
     const it = ITEM[basis];
     if (!it?.winkel || it.buit || !(it.prijs > 0)) nee("Dat is niet te koop.");

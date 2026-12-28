@@ -14,13 +14,15 @@
 .spelhud .loop.ren { width: 46px; }
 .spelhud .dubbel { display: flex; } .spelhud .dubbel .px + .px { margin-left: -12px; }
 .spelhud .aanval { right: 10px; bottom: 10px; width: 112px; height: 42px; font-size: 9px; }
-.spelhud .bijknop { right: 128px; bottom: 10px; width: 48px; height: 42px; flex-direction: column; gap: 4px; font-size: 6.5px; }
-/* je afstandswapen: naast OVERIG, met zijn munitie in de hoek */
-.spelhud .schiet { right: 182px; gap: 3px; } .spelhud .schiet[hidden] { display: none; }
-.spelhud .schiet .munitie { font: 600 7px/1 var(--font-tekst); } .spelhud .schiet .munitie.laag { color: #ff8a5a; } 
+.spelhud .bijknop { right: 128px; bottom: 10px; width: 58px; height: 42px; flex-direction: column; gap: 4px; font-size: 6.5px; }
+/* je tasje: naast SPECIAAL, met hoeveel erin zit */
+.spelhud .tasje { right: 192px; width: 48px; gap: 3px; } .spelhud .tasje[hidden] { display: none; }
+.spelhud .munitie { font: 600 7px/1 var(--font-tekst); }
 .spelhud .lijst { bottom: 58px; width: 124px; display: none; flex-direction: column; gap: 4px; }
 .spelhud .lijst.open { display: flex; }
-.spelhud .lijst-aanval { right: 10px; width: 208px; } .spelhud .lijst-overig { right: 128px; width: 216px; }
+.spelhud .lijst-aanval { right: 10px; width: 208px; } .spelhud .lijst-speciaal { right: 128px; width: 216px; }
+/* veel moves: twee naast elkaar */
+.spelhud .lijst-speciaal.open:has(.optie:nth-child(8)) { display: grid; grid-template-columns: 1fr 1fr; right: 10px; width: 420px; }
 /* na afloop (hud.uitslag): geen besturing meer, de knoppen staan in het uitslagpaneel */
 .spelhud.klaar .kn, .spelhud.klaar .lijst { visibility: hidden; }
 /* met moves erbij (tot 7 regels) iets lager, zodat de lijst onder het publiek past */

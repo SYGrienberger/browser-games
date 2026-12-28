@@ -1,4 +1,5 @@
-// Een grote kaart op het podium: je ziet er een stuk van en schuift hem met je vinger of muis. Gedeeld door de
+// Een grote kaart op het podium: je ziet er een stuk van, schuift hem met je vinger of muis,
+// en zoomt in en uit (knijpen, scrollen, de knopjes, + en −). Gedeeld door de
 // wereldkaart (schermen/reis.js) en de kaart van een gebied (schermen/gebied.js).
 //
 //   const K = kaartbeeld({ bg, breed, hoog, x, y })   x, y: waar jij staat
@@ -10,6 +11,7 @@
 //   K.roep("HINDERLAAG!")                             grote letters over de kaart
 import { el, tween, ease, wait, app, vulMet } from "../../kern/dom.js";
 import { podium, portret, lookSpeler, BREED, HOOG } from "../../kern/podium.js";
+import { schermToetsen } from "../../kern/toetsen.js";
 import { isApp, isStaand } from "../../kern/app.js";
 import { lengte } from "../../data/paden.js";
 import { drukknop, omroep } from "../../ui/onderdelen.js";
@@ -21,6 +23,8 @@ const MS_PER_PIXEL = 7;
 // Op een computer staat het paneel naast de kaart: die is dan zo breed (reis.css: .kaartraam), en tijdens het lopen
 // weer het hele beeld. Op een liggende telefoon ligt het paneel eroverheen: wat je bekijkt, komt in het midden van de rest.
 const NAAST = 404, MIDDEN_TELEFOON = 165;
+const INGEZOOMD = 2.5, STAP = 1.4;     // zo ver kun je erin, en zoveel per tik op + of −; eruit kan tot je de hele kaart ziet
+let zoomNu = 1;                        // blijft staan als je naar een andere kaart gaat
 
 export function kaartbeeld({ bg, breed, hoog, x, y }) {
   const P = podium(bg), { stage, wrap } = P;
@@ -38,20 +42,43 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
   ik.append(gezicht); portret(gezicht, lookSpeler(), 20); vlak.append(ik);
   const zet = (px, py) => { ik.style.left = `${px}px`; ik.style.top = `${py}px`; };
 
-  // de camera: linksboven in kaartpixels
-  let cx = 0, cy = 0, vrij = false, keer = 0;
-  const klem = (v, max) => Math.max(0, Math.min(max, v));
+  // de camera: linksboven in kaartpixels, en z: zoveel podiumpixels is een kaartpixel
+  let cx = 0, cy = 0, z = 1, vrij = false, keer = 0;
+  const klem = (v, min, max) => Math.max(min, Math.min(max, v));
   const zicht = () => (isApp || vrij ? BREED : NAAST);
-  const camera = (nx, ny) => { cx = klem(nx, breed - zicht()); cy = klem(ny, hoog - HOOG); vlak.style.transform = `translate(${-cx}px, ${-cy}px)`; };
-  const naar = (px, py) => [px - (isApp && !vrij && !isStaand() ? MIDDEN_TELEFOON : zicht() / 2), py - HOOG / 2];
+  const heel = () => Math.min(1, zicht() / breed, HOOG / hoog);
+  // past de kaart er helemaal op, dan staat hij in het midden
+  const binnen = (v, maat, ruimte) => (maat <= ruimte ? (maat - ruimte) / 2 : klem(v, 0, maat - ruimte));
+  const camX = (v) => binnen(v, breed, zicht() / z), camY = (v) => binnen(v, hoog, HOOG / z);
+  const camera = (nx, ny, nz = z) => {
+    z = zoomNu = klem(nz, heel(), INGEZOOMD); cx = camX(nx); cy = camY(ny);
+    vlak.style.transform = `translate(${-cx * z}px, ${-cy * z}px) scale(${z})`; vlak.style.setProperty("--mee", z ** -0.5);     // spelden en namen zoomen half mee
+  };
+  const naar = (px, py) => [px - (isApp && !vrij && !isStaand() ? MIDDEN_TELEFOON : zicht() / 2) / z, py - HOOG / 2 / z];
   async function kijk(px, py, ms = 450) {
-    const mijn = ++keer, [nx, ny] = naar(px, py).map((v, i) => klem(v, i ? hoog - HOOG : breed - zicht())), x0 = cx, y0 = cy;
+    const mijn = ++keer, [wx, wy] = naar(px, py), nx = camX(wx), ny = camY(wy), x0 = cx, y0 = cy;
     await tween(ms, (t) => { if (mijn === keer) camera(x0 + (nx - x0) * ease(t), y0 + (ny - y0) * ease(t)); });
   }
-  camera(...naar(x, y)); zet(x, y);
+  camera(0, 0, zoomNu); camera(...naar(x, y)); zet(x, y);
 
-  // slepen, vegen en scrollen
-  schuiven(raam, { nu: () => [cx, cy], zet: camera, schaal: () => raam.getBoundingClientRect().width / zicht(), neem: () => ++keer, vanMij: (mijn) => mijn === keer });
+  // slepen, vegen, knijpen en scrollen
+  const schaal = () => (raam.getBoundingClientRect().width / raam.offsetWidth) * z;
+  const punt = (sx, sy) => { const r = raam.getBoundingClientRect(), k = schaal(); return [cx + (sx - r.left) / k, cy + (sy - r.top) / k]; };
+  // zoom, met dit punt van de kaart onder dit punt van het scherm
+  const zoom = (nz, sx, sy, [ax, ay] = punt(sx, sy)) => { camera(cx, cy, nz); const r = raam.getBoundingClientRect(), k = schaal(); camera(ax - (sx - r.left) / k, ay - (sy - r.top) / k); };
+  schuiven(raam, { nu: () => [cx, cy, z], zet: camera, schaal, punt, zoom, neem: () => ++keer, vanMij: (mijn) => mijn === keer });
+  // de knopjes: om het midden van wat je ziet. Tik je door, dan telt elke tik.
+  let doel = null;
+  async function stap(f) {
+    if (vrij) return;
+    const mijn = ++keer, z0 = z, m = (isApp && !isStaand() ? MIDDEN_TELEFOON : zicht() / 2), ax = cx + m / z, ay = cy + HOOG / 2 / z;
+    doel = klem((doel ?? z) * f, heel(), INGEZOOMD); const z1 = doel;
+    await tween(180, (t) => { if (mijn !== keer) return; const nz = z0 * (z1 / z0) ** ease(t); camera(ax - m / nz, ay - HOOG / 2 / nz, nz); });
+    if (mijn === keer) doel = null;
+  }
+  const erin = () => stap(STAP), eruit = () => stap(1 / STAP);
+  stage.append(el("div", { className: "zoomknoppen" }, drukknop({ titel: "Inzoomen (+)", naam: "Inzoomen", onclick: erin }, "+"), drukknop({ titel: "Uitzoomen (−)", naam: "Uitzoomen", onclick: eruit }, "−")));
+  schermToetsen({ "+": erin, "=": erin, "-": eruit, _: eruit });
 
   function pad(punten, klas = "pad") {
     const l = document.createElementNS(NS, "polyline");

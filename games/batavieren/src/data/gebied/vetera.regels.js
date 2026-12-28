@@ -14,7 +14,7 @@ const regels = maakRegels({
   id: "vetera", nr: 10, na: ["colonia", 4], lijst: VETERA.lijst,
   mee: { 4: (save) => bijVetera(save) }, erbij: { 4: () => [wacht("Lijfwacht Bibulus"), wacht("Lijfwacht Varius")] }, banen: [11, 11, 11, 13, 13],
   vrij: { namen: { voor: ["Claudius", "Julius", "Segestes", "Hadupert", "Classicus", "Tutor", "Valentinus", "Alpinius", "Labeo", "Briganticus"], achter: ["de Laatste", "van de Zes Stammen", "Schildbreker", "de Vaandrig", "uit de Modder", "de Eedbreker", "Overwintert Nooit", "van het Vijftiende"] } },
-  prijzen: { bed: 4100, drank: 420 },
+  prijzen: { bed: 4100, maat: 420 },
 });
 const LAATSTE = VETERA.lijst.length - 1;
 // Versla je Calvus, dan krijg je één keer wat bij jouw einde hoort. Had je hem al verslagen voordat dit er was, dan

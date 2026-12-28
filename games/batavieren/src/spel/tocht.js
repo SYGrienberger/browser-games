@@ -5,7 +5,8 @@
 //   save.tocht = {
 //     gebied, plek    waar je bent: "kamp" of een id uit data/plaatsen.js
 //     wond            hoeveel leven je mist (0 = helemaal heel; zo telt een nieuw pantser of level gewoon mee)
-//     drank           hoeveel drankjes je bij je hebt
+//     drank           hoeveel geneesdranken je bij je hebt
+//     knapzak, buidel, maag   eten, andere dranken en runenstenen, en een volle maag (spel/proviand.js)
 //     bed             { gebied: true }: in welke kampen je een bed hebt
 //     nr              de hoeveelste reis dit is (bepaalt het toeval)
 //     rust            net een hinderlaag gehad: de volgende reis is veiliger
@@ -38,7 +39,7 @@ export const worp = (save, soort) => toeval(hash(`${soort}:${save.tocht.nr}:${sa
 // gebied. Geeft { soul } of { goud }: wat het kostte.
 export function sterf(save, nu = Date.now()) {
   const t = vulTocht(save);
-  Object.assign(t, { plek: "kamp", wond: 0, val: null, weg: null, rust: true });
+  Object.assign(t, { plek: "kamp", wond: 0, maag: 0, val: null, weg: null, rust: true });
   if (geefUit(save, DOOD.soul, nu)) return { soul: DOOD.soul };
   const goud = Math.floor((save.goud ?? 0) * DOOD.goud);
   save.goud -= goud;
@@ -52,6 +53,8 @@ export function naGevecht(save, gebied, n, uit, nu = Date.now()) {
   const t = vulTocht(save);
   uit.wondVoor = t.wond;
   if (uit.drank != null) t.drank = Math.max(0, Math.min(t.drank, uit.drank));
+  for (const [id, n] of Object.entries(uit.gepakt ?? {})) if (t.buidel?.[id] && (t.buidel[id] -= n) <= 0) delete t.buidel[id];
+  t.maag = 0;
   if (!uit.gewonnen) uit.dood = sterf(save, nu);
   else t.wond = Math.max(0, uit.maxHp - uit.hp);
   return uit;

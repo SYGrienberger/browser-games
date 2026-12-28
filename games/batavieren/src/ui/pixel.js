@@ -9,6 +9,7 @@ import { MISSIE_ICON } from "./pixel/missies.js";
 import { TERREIN_ICON } from "./pixel/terrein.js";
 import { AANDENKEN_ICON } from "./pixel/aandenkens.js";
 import { MOVE_ICON } from "./pixel/moves.js";
+import { ETEN_ICON } from "./pixel/eten.js";
 
 export const PAL = {
   K: "#2b1b17", R: "#d8343c", r: "#8a1e24", W: "#fff", w: "#f3e6cc", E: "#4a2e28", e: "#2f1e1a", Y: "#f2c84a", S: "#e9b48a", s: "#b8805a", G: "#e8b830", N: "#5fbf5a",
@@ -76,6 +77,7 @@ export const ICON = {
   maan: ["..KKKK...", ".KYYYK...", "KYYKK....", "KYK......", "KYK......", "KYK......", "KYYKK....", ".KYYYK...", "..KKKK..."],
   poot: [".KK...KK.", ".KbK.KbK.", "..K...K..", "KK.....KK", "KbK.K.KbK", ".K.KbK.K.", "..KbbbK..", ".KbbbbbK.", ".KKKKKKK."],
   vaandel: ["KKKKKKKK.", "KRRRRRRK.", "KRRYRRRK.", "KRYYYRRK.", "KRRYRRRK.", "KRRRRRK..", "KRRRRK...", "KKKKK....", "K........", "K........"],
+  tas: ["...KKK...", "..KBKBK..", ".KKKKKKK.", "KBBBBBBBK", "KbBBBBBbK", "KKbbbbbKK", "KBKKYKKBK", "KBBBYBBBK", "KbBBBBBbK", ".KKKKKKK."],
   fles: ["..KKK..", "..KBK..", "..KWK..", ".KKWKK.", ".KRWRK.", "KRRRRRK", "KRWRRRK", "KrRRRrK", ".KKKKK."],
   pop: ["...KKK...", "..KGGGK..", "..KKGKK..", "KKKGGGKKK", "KGGGGGGGK", "KKKGOGKKK", "..KGGGK..", "..KGKGK..", "...KBK...", "..KKBKK.."],
   bed: ["K..........", "KBK........", "KBKWWKKKKKK", "KBKWWKRRRRK", "KBBBBBBBBBK", "KBKKKKKKKBK", "KK.......KK"],
@@ -84,7 +86,7 @@ export const ICON = {
   // ---- de meter Germaan ↔ Romein (onderdelen/volksmeter)
   wolf: ["K.......K", "KmK...KmK", "KmmKKKmmK", "KmmmmmmmK", "KmYmmmYmK", "KmmmMmmmK", ".KmMMMmK.", "..KMKMK..", "...KKK..."],
   adelaar: ["KKK.KKK.KKK", "KGGKGGYKGGK", "KGGGKGKGGGK", "KGOGGGGGOGK", ".KGOGGGOGK.", "..KKGGGKK..", "...KGOGK...", "..KOKGKOK..", "..KK.K.KK.."],
-  ...MISSIE_ICON, ...TERREIN_ICON, ...AANDENKEN_ICON, ...MOVE_ICON,
+  ...MISSIE_ICON, ...TERREIN_ICON, ...AANDENKEN_ICON, ...ETEN_ICON, ...MOVE_ICON,
   sieraad: ["..KKKKKK..", ".KGGGGGGK.", "KGK....KGK", "KGK....KGK", ".KYK..KYK.", "..K....K.."],
 };
 

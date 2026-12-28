@@ -35,6 +35,10 @@ export function toestanden(s) {
     s.verdoofd && { klas: "open", tekst: "SUF", uitleg: "Verdoofd of vast: slaat de volgende beurt over", alleenVeld: true },
     s.verdedigt && { klas: "combo", tekst: "SCHILD", uitleg: "Verdedigt: een klap doet veel minder", alleenVeld: true },
     s.lading && { klas: "combo", tekst: "KRACHT", uitleg: `De volgende rake klap doet ${Math.round(s.lading * 100)}% meer schade` },
+    s.brouw?.kracht && { klas: "combo", tekst: "BEER", uitleg: `Berenbloed: ${Math.round(s.brouw.kracht * 100)}% meer schade`, alleenVeld: true },
+    s.brouw?.verdediging && { klas: "combo", tekst: "BAST", uitleg: `Eikenbast: ${Math.round(s.brouw.verdediging * 100)}% minder schade van klappen`, alleenVeld: true },
+    s.brouw?.energie && { klas: "combo", tekst: "VOS", uitleg: `Vossenadem: elke beurt ${s.brouw.energie} uithouding erbij`, alleenVeld: true },
+    s.brouw?.regen && { klas: "combo", tekst: `BRON ${s.brouw.regen.n}`, uitleg: `Bronwater: nog ${beurten(s.brouw.regen.n)} ${s.brouw.regen.hp} leven erbij` },
     s.stil && { klas: "open", tekst: `STIL ${s.stil}`, uitleg: `Nog ${beurten(s.stil)} geen vaardigheden` },
     s.gif && { klas: "open", tekst: `${gif} ${s.gif.n}`, uitleg: `Hij ${hoe}: nog ${beurten(s.gif.n)} ${s.gif.schade} leven kwijt aan het begin van zijn beurt` },
   ].filter(Boolean);
