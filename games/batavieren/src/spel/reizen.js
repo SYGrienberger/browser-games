@@ -8,7 +8,7 @@
 //   vlucht    {}                  wegrennen uit een hinderlaag; lukt het niet, dan moet je vechten
 //   slaap     {}                  helemaal genezen, in een kamp waar je een bed hebt
 //   koopbed   {}                  een bed in dit kamp, voor altijd
-//   koopdrank {}                  een drankje (hoogstens MAX_DRANK bij je)
+// Eten, dranken en runenstenen: spel/proviand.js.
 import { REGELS } from "../data/gevechten.js";
 import { PLEKKEN, afstand } from "../data/kaart.js";
 import { plaatsStand, afstandIn } from "../data/plaatsen.js";
@@ -19,7 +19,7 @@ import { kijkReiziger } from "./reiziger.js";
 import { kijkOnderweg, kiesWeg } from "./onderweg.js";
 import { veteWacht } from "./vete.js";
 import { voorRonde } from "../data/ronde.js";
-import { inKamp, worp, hpVan, MAX_DRANK } from "./tocht.js";
+import { inKamp, worp, hpVan } from "./tocht.js";
 
 const nee = (tekst) => { throw new Nee(tekst); };
 const klem = (x, min, max) => Math.max(min, Math.min(max, x));
@@ -28,7 +28,6 @@ const klem = (x, min, max) => Math.max(min, Math.min(max, x));
 export const levenNu = (save) => { const max = vechtwaarden(save).hp; return { hp: hpVan(max, save.tocht?.wond), max }; };
 export const heeftBed = (save, gebied = save.tocht.gebied) => !!save.tocht.bed[gebied];
 export const prijsBed = (gebied) => REGELS[gebied].prijzen.bed;
-export const prijsDrank = (gebied) => REGELS[gebied].prijzen.drank;
 
 // De kans op een hinderlaag (0..1) als je nu gaat: verder is gevaarlijker, en net overvallen iets minder.
 export function valKans(save, { naar, gebied }) {
@@ -90,13 +89,6 @@ export const REISHANDELINGEN = {
     if (heeftBed(save)) nee("Je hebt hier al een bed.");
     const r = betaal(save, prijsBed(save.tocht.gebied));
     save.tocht.bed[save.tocht.gebied] = true;
-    return r;
-  },
-  koopdrank(save) {
-    alleenInKamp(save);
-    if (save.tocht.drank >= MAX_DRANK) nee(`Meer dan ${MAX_DRANK} drankjes kun je niet dragen.`);
-    const r = betaal(save, prijsDrank(save.tocht.gebied));
-    save.tocht.drank++;
     return r;
   },
 };

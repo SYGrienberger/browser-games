@@ -13,7 +13,7 @@ export const LESSEN = {
   punt: "Je bent een level hoger! Zet je punt bij Strijder op iets waar je beter in wilt worden.",
   move: "Je kent een move! Kies bij Strijder welke je meeneemt, hoogstens twee. In een gevecht laad je hem op door raak te slaan. Hoe vaker je hem gebruikt, hoe sterker hij wordt.",
   pad: "Hier begint je reis: de kaart van het woud, met de mensen die je moet verslaan.",
-  bed: "Je bent gewond, en dat gaat niet vanzelf over. Koop een bed, dan kun je hier altijd genezen.",
+  bed: "Je bent gewond, en dat gaat niet vanzelf over. Koop een bed in de herberg, dan kun je hier altijd genezen.",
   slaap: "Je bent gewond. Slaap in je bed voordat je weer gaat.",
   pop: "Nieuw wapen? Probeer het eerst op de stropop, bij Training. Dat kost je niets.",
   reizen: "De rode knop brengt je verder in het verhaal. Elke reis is een gok: onderweg kan iemand je overvallen.",

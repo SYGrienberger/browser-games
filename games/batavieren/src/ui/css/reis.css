@@ -7,11 +7,17 @@ html:not(.app) .kaartscherm:not(.onderweg) { background: #1c1210; }
 html:not(.app) .kaartscherm > .ui { grid-template-columns: minmax(0, 1fr) calc(36.5cqw - 2 * var(--rand)); column-gap: calc(2 * var(--rand)); grid-template-areas: "links rechts" "vrij paneel" "onder paneel"; }
 html:not(.app) .kaartscherm .zijpaneel { width: 100%; }
 html:not(.app) .kaartscherm .rail { display: none; }
-.kaartvlak { position: absolute; left: 0; top: 0; will-change: transform; }
+.kaartvlak { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* ver uitgezoomd past de hele kaart erop: ernaast is het donker */
+.kaartscherm .kaartraam { background: #1c1210; }
+.zoomknoppen { position: absolute; z-index: 6; left: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+.zoomknoppen button { width: 30px; height: 30px; padding: 0; border: 2px solid #2b1b17; border-radius: 50%; background: #5a3a2aee; color: #ffe9a8; font: 14px/1 var(--font-pix); cursor: pointer; box-shadow: 0 2px #0006; }
+.zoomknoppen button:hover { filter: brightness(1.2); } .onderweg .zoomknoppen { display: none; }
+html.staand .zoomknoppen button { width: 60px; height: 60px; font-size: 26px; }
 .kaartvlak .paden { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .kaartvlak .pad { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 8; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7)); }
 .kaartvlak .pad.dicht { stroke-opacity: 0.3; stroke-dasharray: 0.1 12; }
-.speld { position: absolute; width: 24px; height: 30px; margin: -30px 0 0 -12px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 4; }
+.speld { position: absolute; width: 24px; height: 30px; margin: -30px 0 0 -12px; transform: scale(var(--mee, 1)); transform-origin: 50% 100%; padding: 0; border: 0; background: none; cursor: pointer; z-index: 4; }
 .speld::before { content: ""; position: absolute; left: 1px; top: 0; width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e8b830; border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); box-sizing: border-box; }
 .speld .kop { position: absolute; left: 0; top: 4px; width: 24px; text-align: center; font: 8px var(--font-pix); color: #2b1b17; }
 .speld.thuis::before { background: #c8742a; }
@@ -33,18 +39,18 @@ html:not(.app) .kaartscherm .rail { display: none; }
 @keyframes wip { 50% { transform: rotate(-45deg) translate(2px, -2px); } }
 .speld:hover::before { filter: brightness(1.2); }
 .plaats { position: absolute; z-index: 3; font: 7px var(--font-pix); color: #fff; white-space: nowrap; pointer-events: none;
-  text-shadow: 1px 0 0 #1a1410, -1px 0 0 #1a1410, 0 1px 0 #1a1410, 0 -1px 0 #1a1410, 1px 1px 0 #1a1410; transform: translate(14px, -24px); }
-.plaats.l { transform: translate(calc(-100% - 14px), -24px); }
-.plaats.metbeeld { transform: translate(18px, -28px); }
-.plaats.l.metbeeld { transform: translate(calc(-100% - 18px), -28px); }
-.ik { position: absolute; z-index: 5; width: 30px; height: 30px; margin: -46px 0 0 -15px; border-radius: 50%; background: #e4dcc6; border: 2px solid #2b1b17; box-shadow: 0 0 0 2px #e8b830; overflow: hidden; pointer-events: none; animation: hup 0.5s ease-in-out infinite alternate; }
+  text-shadow: 1px 0 0 #1a1410, -1px 0 0 #1a1410, 0 1px 0 #1a1410, 0 -1px 0 #1a1410, 1px 1px 0 #1a1410; transform-origin: 0 0; transform: scale(var(--mee, 1)) translate(14px, -24px); }
+.plaats.l { transform: scale(var(--mee, 1)) translate(calc(-100% - 14px), -24px); }
+.plaats.metbeeld { transform: scale(var(--mee, 1)) translate(18px, -28px); }
+.plaats.l.metbeeld { transform: scale(var(--mee, 1)) translate(calc(-100% - 18px), -28px); }
+.ik { position: absolute; z-index: 5; transform: scale(var(--mee, 1)); transform-origin: 50% 46px; width: 30px; height: 30px; margin: -46px 0 0 -15px; border-radius: 50%; background: #e4dcc6; border: 2px solid #2b1b17; box-shadow: 0 0 0 2px #e8b830; overflow: hidden; pointer-events: none; animation: hup 0.5s ease-in-out infinite alternate; }
 .ik canvas { width: 34px; height: 34px; margin: -3px 0 0 -4px; image-rendering: pixelated; }
 .ik.links canvas { transform: scaleX(-1); }
 @keyframes hup { to { margin-top: -49px; } }
 .ik.schrik { animation-duration: 0.09s; box-shadow: 0 0 0 3px #d8343c; }
 /* staand is het beeld klein: de namen en spelden groter */
 html.staand .plaats { font-size: 11px; }
-html.staand .speld { transform: scale(1.4); transform-origin: 50% 100%; }
+html.staand .speld { transform: scale(calc(1.4 * var(--mee, 1))); }
 
 /* wie je onderweg tegenkomt (schermen/kaart/onderweg.js) */
 .wegportret { display: block; width: 52px; height: 52px; margin: 0 auto 4px; image-rendering: pixelated; background: #6a8a4a; border: 2px solid var(--goud); border-radius: 50%; }

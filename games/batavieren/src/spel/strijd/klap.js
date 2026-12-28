@@ -71,7 +71,7 @@ export function klap(g, ik, hij, ev, o) {
   if (focus) e.metFocus = focus;
   if (hij.open) e.open = true;
   hij.gestoord = true;                                    // geraakt (of geblokt): geen adem als hij verdedigt
-  let s = ((W.schade[0] + R() * (W.schade[1] - W.schade[0])) * maal + ik.kracht * 0.5 * (o.schot ? SCHIET.kracht : 1)) * schadeMaal(ik, o.kenmerken ?? [], W.delen) * terreinSchade(g, ik);
+  let s = ((W.schade[0] + R() * (W.schade[1] - W.schade[0])) * maal + ik.kracht * 0.5 * (o.schot ? SCHIET.kracht : 1)) * schadeMaal(ik, o.kenmerken ?? [], W.delen) * terreinSchade(g, ik) * (1 + (ik.brouw?.kracht ?? 0)) * (1 - (hij.brouw?.verdediging ?? 0));
   // waar valt de klap (waar je op mikte, anders toeval), en welk stuk pantser (of kleding) vangt hem op?
   e.zone = mik ?? kiesZone(R);
   if (mik) e.gemikt = true;

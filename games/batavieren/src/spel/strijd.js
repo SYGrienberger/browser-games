@@ -15,7 +15,7 @@
 //   uitdagen { erbij }   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
 //   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
-//   drink { hp } (een drankje)   offer { schade } (eigen leven gegeven voor een move)
+//   drink { hp, sta?, wat? } (een drankje; wat: uit je buidel, strijd/buidel.js)   steen { id } (een runensteen breekt; daarna de spreuk)   offer { schade } (eigen leven gegeven voor een move)
 //   vergiftigd { soort } en gif { soort, schade } (gif of brand: elke beurt leven kwijt)   los { wie, doel } (een maat bevrijdt je)
 //   zwak (in de armen geraakt)   mank (in de benen geraakt)
 //   truc { id, uit: laadt | raak | doorzien, tekst } (de truc van een verhaalvechter: strijd/truc.js)
@@ -66,6 +66,7 @@ import { VAARDIGHEDEN } from "./vaardigheden.js";
 import { vaardigheid } from "./strijd/motor.js";
 import { ACTIES } from "./strijd/acties.js";
 import { gifWerkt } from "./strijd/gif.js";
+import { uitBuidel, pakUitBuidel, brouwWerkt } from "./strijd/buidel.js";
 import { terreinBeurt, terreinNa, terreinRonde } from "./strijd/terreinwerk.js";
 export { BEZIELING, FOCUS, OPEN, RITME, ADEM, SAMEN, UITDAGEN } from "./strijd/getallen.js";
 export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst, heeftMoves, volVan, isBezield } from "./strijd/veld.js";
@@ -98,7 +99,7 @@ export function doe(g, actie) {
   }
   ik.verdedigt = false; ik.gestoord = false; delete ik.dekt;
   if (gifWerkt(g, ik, ev)) { if (!g.klaar) volgende(g, ev); return ev; }
-  terreinBeurt(g, ik, ev);
+  terreinBeurt(g, ik, ev); brouwWerkt(ik, ev);
   if (ik.verdoofd) {
     // verdoofd: deze beurt sla je over (wel wat op adem komen)
     ik.verdoofd = false; ik.sta = Math.min(ik.maxSta, ik.sta + 5);
@@ -114,6 +115,7 @@ export function doe(g, actie) {
   const type = o[a.type]?.mag ? a.type : "verdedig";
   g.mik = zone; g.treffers = 0; g.missers = 0;          // alleen voor deze actie (zie klap)
   if (VAARDIGHEDEN[type]) vaardigheid(g, ik, hij, ev, type);
+  else if (uitBuidel(type)) pakUitBuidel(g, ik, hij, ev, uitBuidel(type));
   else if (type === "help" || type === "dek") ACTIES[type](g, ik, g.s[o[type].doel], ev);
   else (ACTIES[type] ?? ACTIES[AANVALLEN[type] ? "aanval" : "verdedig"])(g, ik, hij, ev, type);
   // treffers op rij (een combo): een misser breekt de reeks, lopen of verdedigen niet

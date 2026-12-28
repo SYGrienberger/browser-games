@@ -21,8 +21,8 @@ export const VAKER = {
     vaker: true, wie: "voerman", titel: "EEN MARSKRAMER",
     tekst: ["Op zijn rug draagt hij een kast. In de kast zit een kleinere kast.", "\"Alles moet weg! Vooral van mijn rug!\""],
     opties: {
-      een: { tekst: "Koop een drankje", goud: -0.6, drank: 1, na: ["\"Goedkoper dan in het kamp. Vraag niet waarom.\""] },
-      drie: { tekst: "Koop er drie", goud: -1.5, drank: 3, na: ["\"Drie! Mijn knieën danken u.\""] },
+      een: { tekst: "Koop een drankje", goud: -3, drank: 1, na: ["\"Goedkoper dan in het kamp. Vraag niet waarom.\""] },
+      drie: { tekst: "Koop er drie", goud: -8, drank: 3, na: ["\"Drie! Mijn knieën danken u.\""] },
       door: { tekst: "Niks nodig", na: ["\"Niemand heeft iets nodig,\" zucht hij. \"Tot het regent.\""] },
     },
   },

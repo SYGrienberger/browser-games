@@ -29,6 +29,7 @@ Uitrusting: `&winkel=woud:smid`, `&pantser`, `&kapot`, `&romein`, `&deuk`, `&lan
 |---|---|
 | [De bedoeling](docs/bedoeling.md) | **Lees dit eerst**: het spel in gewone taal, het rondje, en waarom het zo werkt |
 | [De tocht](docs/tocht.md) | Kaarten, reizen, hinderlagen, wonden, genezen en doodgaan, met alle getallen om aan te draaien |
+| [Eten en dranken](docs/eten.md) | De koks, eten onderweg, dure dranken en runenstenen, met alle prijzen |
 | [De tutorial](docs/tutorial.md) | Welke tips een nieuwe speler krijgt, en hoe je er een toevoegt |
 | [Architectuur](docs/architectuur.md) | Mappen en modules, router, opslag, spel/ zonder graphics |
 | [Gevecht](docs/gevecht.md) | De motor, acties, wapens en pantser, graden, het publiek |

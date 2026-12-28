@@ -21,7 +21,7 @@ export const KLUSSEN = {
   heel: { soort: "hoe", doel: 1, icoon: "hart", tekst: "Win en houd driekwart van je leven over", telt: (uit) => uit.hp >= uit.maxHp * 0.75 },
   juich: { soort: "hoe", doel: 1, icoon: "duim", tekst: "Win terwijl het publiek juicht", telt: (uit) => uit.publiek >= 40 },
   vlug: { soort: "hoe", doel: 1, icoon: "ren", tekst: "Win binnen 12 ronden", telt: (uit) => uit.ronde <= 12 },
-  droog: { soort: "hoe", doel: 2, icoon: "fles", tekst: "Win 2 keer zonder drankje", telt: (uit, n, save) => uit.drank == null || uit.drank >= (save.tocht?.drank ?? 0) },
+  droog: { soort: "hoe", doel: 2, icoon: "fles", tekst: "Win 2 keer zonder drankje", telt: (uit, n, save) => !uit.gepakt && (uit.drank == null || uit.drank >= (save.tocht?.drank ?? 0)) },
   plek: { soort: "waar", doel: 2, icoon: "kaart", tekst: "Win 2 gevechten in {gebied}", telt: () => true },
 };
 export const SOORTEN = ["veel", "hoe", "waar"];

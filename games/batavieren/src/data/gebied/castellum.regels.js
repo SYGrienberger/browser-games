@@ -23,7 +23,7 @@ export default {
     wapens: ["gladius", "spatha", "pugio", "hasta", "pilum", "bijl", "knots"].map(ijzer),     // zoals bij de smid van dit gebied
     spullen: { pantser: [null, ijzer("malien"), ijzer("malien"), ijzer("lorica"), "wambuis"], helm: [null, ijzer("brons"), ijzer("brons"), ijzer("galea")], schild: [null, ijzer("rond"), ijzer("rond"), ijzer("scutum"), ijzer("scutum")] },
   },
-  prijzen: { bed: 300, drank: 30 },
+  prijzen: { bed: 300, maat: 30 },
   vrijOpen: (save) => v(save) >= 1,
   baan: (save, n) => (n === "vrij" ? 11 : [11, 11, 11, 13][n] ?? 11),
   tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : metMoves("castellum", n, LEGER[n]); },

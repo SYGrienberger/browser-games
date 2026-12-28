@@ -10,7 +10,7 @@
 //     opties: { id: { tekst, …gevolg, kans?, mis? } }     met kans (0..1): lukt het niet, dan geldt mis
 //   }
 // Een gevolg: { na: [regels], schuif (− Germaan, + Romein), goud, wond, drank, kist, val }
-//   goud    keer de prijs van een drankje in dit gebied; min = het kost je geld (en dan moet je het hebben)
+//   goud    keer de maat van dit gebied (prijzen.maat; een geneesdrank kost er vier); min = het kost je geld (en dan moet je het hebben)
 //   wond    deel van je leven eraf; min = je geneest zoveel
 //   drank   drankjes erbij of (min) eraf; kist: true = een dichte kist van dit gebied; val: true = hij valt je aan
 import { EENMALIG } from "./onderweg/eenmalig.js";

@@ -2,6 +2,7 @@
 import { wait, tween } from "../../../kern/dom.js";
 import { naarPose, lookTegen, loop_, GROND } from "../../../kern/podium.js";
 import { MAKKERS } from "../../../data/makkers.js";
+import { BUIDEL } from "../../../data/buidel.js";
 import { HULP } from "../../../spel/strijd/hulp.js";
 import { POSES, blendPose } from "../../../spel/figuur.js";
 import * as S from "../../../kern/geluid.js";
@@ -51,10 +52,20 @@ export async function offer(B, e) {
 export async function drink(B, e) {
   const f = B.F[e.wie];
   await naarPose(f, "borst", 220); S.speel("winst", { vol: 0.35, toon: 1.4 });
-  B.fx(f.x, GROND - 195, `+${e.hp} ♥`, "groen");
-  B.vonken(f.x, GROND - 120, ["#5fbf5a", "#d8343c", "#fff"], 16, 0.8);
+  const X = BUIDEL[e.wat], kleur = X ? Object.values(X.map) : ["#5fbf5a", "#d8343c"];
+  if (X) B.fx(f.x, GROND - 225, X.kort.toUpperCase(), "geel");
+  if (e.hp || e.sta) B.fx(f.x, GROND - 195, e.hp ? `+${e.hp} ♥` : `+${e.sta} ⚡`, "groen");
+  B.vonken(f.x, GROND - 120, [...kleur, "#fff"], X ? 26 : 16, 0.8);
   await wait(400);
   await naarPose(f, B.rustPose(e.wie), 300);
+}
+
+// een runensteen breekt; daarna komt de spreuk zelf
+export async function steen(B, e) {
+  const f = B.F[e.wie];
+  await naarPose(f, "borst", 200); S.speel("blok", { vol: 0.6, toon: 1.5 });
+  B.fx(f.x, GROND - 205, "RUNENSTEEN!", "geel"); B.vonken(f.x, GROND - 125, ["#c9cfd8", "#8a4ad8", "#fff"], 22, 0.9);
+  await wait(260);
 }
 
 // je makker schiet te hulp: hij rent van de kant het beeld in en weer weg

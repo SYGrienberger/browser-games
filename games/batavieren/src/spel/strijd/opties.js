@@ -8,6 +8,7 @@ import { vastIn } from "./terrein.js";
 import { VAARDIGHEDEN, bereikVan } from "../vaardigheden.js";
 import { motorVoor } from "./motor.js";
 import { hulpOptie } from "./hulp.js";
+import { buidelOpties } from "./buidel.js";
 
 // ---- wat mag er?
 // Welke acties mag strijder id nu doen, tegen doel (standaard de dichtstbijzijnde vijand)?
@@ -37,6 +38,7 @@ export function opties(g, id, doel, zone = null, vriend = null) {
     const over = ik.afkoel?.drink ?? 0;
     o.drink = { mag: ik.drank > 0 && !over && ik.hp < ik.maxHp, over, heeft: ik.drank, hp: Math.round(ik.maxHp * DRANK.deel), waarom: ik.drank <= 0 ? "Je drankjes zijn op" : over ? `Nog ${over} ${over === 1 ? "beurt" : "beurten"}` : "Je bent nog heel" };
   }
+  if (ik.buidel) Object.assign(o, buidelOpties(g, ik, hij, d));
   if (ik.hulp) o.hulp = hulpOptie(ik, hij);                 // je makker, één keer per gevecht
   if (ik.ploeg) {
     const h = teHelpen(g, ik, vriend), v = teDekken(g, ik, vriend), kh = k("help", SAMEN.help), kd = k("dek", SAMEN.dek);

@@ -38,6 +38,7 @@ De getallen staan in `TERREIN` (`src/spel/strijd/terrein.js`), wat het per beurt
 | Uitdagen | Het publiek schuift jouw kant op, en je krijgt tot 4 uithouding terug: hoe harder ze voor je juichen, hoe meer (`UITDAGEN` in `strijd/getallen.js`) |
 | Rusten | uithouding terug |
 | Drankje (`drink`) | 40% leven terug, kost je beurt, daarna 4 beurten wachten (`DRANK`); alleen op je tocht ([de tocht](tocht.md)) |
+| Buidel (`buidel:<id>`) | een dure drank of een runensteen, één keer te gebruiken; deelt het wachten met het drankje ([eten en dranken](eten.md)) |
 | Vaardigheid | van je wapen of een move (`VAARDIGHEDEN`) |
 | Dekken (`dek`) | verdedigen, en de eerste klap per beurt op je bondgenoot vang jij op |
 | Overeind helpen (`help`) | een gevallen bondgenoot staat weer op, één keer per gevecht |
@@ -112,7 +113,7 @@ Elk wapentype geeft een vaardigheid (`WAPENSOORTEN`): speer → doorsteek, zwaar
 - **Een move kan pas als je bezield bent** (`BEZIELING` in `strijd/getallen.js`): een balk van 5, die al je moves delen. Een beurt waarin je raak slaat of schiet geeft 1, met een voltreffer of een kritieke klap 2; een move zelf vult niets. Een move maakt de balk leeg. Mist hij helemaal, dan houd je 2 over. Spreukkunst en een amulet geven je een voorsprong op de balk, en bij 15 punten is hij 4 lang (`aanp.bezieling`, `volVan` in `strijd/veld.js`). Spreukkracht (`aanp.schade.spreuk`) maakt schade, gif en genezen van een spreuk sterker. Zo komt er een of twee keer per gevecht een, en die is dan ook raak (+12% trefkans) en hard. Een move lukt ook als je moe bent: hij kost dan de uithouding die je nog hebt. Een baas met `bezield: true` (Saturninus) begint met een volle balk. De vaardigheid van je wapen koelt gewoon af (`afkoel`). Op de stropop is de balk altijd vol.
 - **Een wond telt het hele gevecht** voor spreuken die harder slaan op wie brandt, bloedt, vergiftigd of bevroren is (`strijder.wonden`): tussen twee moves zitten te veel beurten.
 - **Trekken gaat nooit langs iemand heen**: hij stopt naast de eerste tegenstander. Anders lopen ze daarna van elkaar weg en eindigt het gevecht nooit.
-- **Je makker helpt**: loopt er een met je mee, dan staat hij één keer per gevecht bij Overig (`HULP` in `strijd/hulp.js`: brood, een schild, een bijl …). Het kost je beurt. Vecht hij zelf al mee, dan niet ([makkers](makkers.md)).
+- **Je makker helpt**: loopt er een met je mee, dan staat hij één keer per gevecht bij Speciaal (`HULP` in `strijd/hulp.js`: brood, een schild, een bijl …). Het kost je beurt. Vecht hij zelf al mee, dan niet ([makkers](makkers.md)).
 - **Elke move heeft een eigen level** en wordt sterker als je hem gebruikt ([progressie](progressie.md#hoe-het-werkt)).
 - **Tegenstanders vanaf gebied 4 hebben zelf moves** (`data/vijandmoves.js`): in het verhaal één, een baas twee, en in het vrije spel en Overleven een op de drie een spreuk. Voor hen gelden dezelfde regels als voor jou, ook wat ze ervoor moeten dragen. Je ziet ze voor het gevecht bij "Spreuken" en tijdens het gevecht als voornemen.
 
