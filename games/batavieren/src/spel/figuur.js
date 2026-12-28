@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { mat, metGlans, nummerDeel, GLANS_LAAG } from "./pixel.js";
 import { shade, box, cyl, ball, cone, joint, add, metStof } from "./figuur/bouw.js";
+import { meetLijf } from "./figuur/botsen.js";
 import { belt, snede } from "./figuur/passen.js";
 import { STIJL, BODY, bodyOf } from "./figuur/maten.js";
 import { POSES, applyPose } from "./figuur/houding.js";
@@ -69,7 +70,8 @@ export function buildFigure(look) {
   rig.root.updateMatrixWorld(true);
   const W = rig.weapon.children.length ? new THREE.Box3().setFromObject(rig.weapon).max.y - rig.weapon.getWorldPosition(new THREE.Vector3()).y : 0;
   rig.lengte = W / (STIJL.wapen * STIJL.schaal);          // van de hand tot de punt, voor de aanvallen
-  pakAfstand(rig, false);
+  pakAfstand(rig, false); if (rig.rokken.some((r) => r.userData.dekt)) for (const r of rig.rokken) r.visible = !!r.userData.dekt;      // onder een lang gewaad zie je de tuniek niet
+  rig.lijf = meetLijf(rig);      // hoe breed en diep hij is, met alles aan
   return nummer(rig);
 }
 

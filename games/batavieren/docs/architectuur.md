@@ -62,7 +62,7 @@ Alles hier werkt zonder graphics, zodat de server precies hetzelfde kan narekene
 | `reiziger.js`, `vete.js`, `prestaties.js`, `opnieuw.js` | De verkoper van moves, de vijand die terugkomt, titels, nieuw spel+ |
 | `raidtafel.js` | Het verloop van een raid of tweegevecht, zonder netwerk (zie server.md) |
 | `grootboek.js` | Welke delen van de save de server bijhoudt |
-| `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). Per soort: `kleding`, `pantser`, `kapsels`, `baarden`, `gezicht`, `wapens`, `afstand` (bogen en slingers, met `projectielen`); op `bouw` (vormen, kleuren, stoffen), `texturen`, `vormen`, `passen` (om het lijf), `maten` (`STIJL` en keuzes), `lichaam` en `houding` (`POSES`) |
+| `figuur.js`, `figuur/` | De 3D-pixelfiguren (three.js). Per soort: `kleding`, `pantser`, `kapsels`, `baarden`, `gezicht`, `wapens`, `afstand` (bogen en slingers, met `projectielen`); op `bouw` (vormen, kleuren, stoffen), `texturen`, `vormen`, `passen` (om het lijf), `maten` (`STIJL` en keuzes), `lichaam`, `houding` (`POSES`) en `botsen` (duwt na elke houding armen, wapen en schild uit het lijf en het pantser; het lijf zelf in `botsen/lijf`) |
 | `clan.js`, `wapenschild.js` | Wat je clan je geeft in een gevecht, en de keuzes voor zijn schild |
 | `dorp.js`, `dorp/` | Het clandorp in 3D, een bestand per gebouw |
 | `modellen.js`, `modellen/` | Andere lijven, een bestand per monster |

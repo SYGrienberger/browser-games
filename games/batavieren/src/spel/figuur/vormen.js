@@ -10,7 +10,7 @@ export function vorm(h, r, pts, seg) {
 }
 // rok: loopt uit en krijgt naar onderen toe plooien (vanaf: 1 = overal evenveel, voor de zoom)
 export function plooi(top, bot, len, vanaf = 0) {
-  const g = new THREE.CylinderGeometry(top, bot, len, 36, 3, true), p = g.attributes.position;
+  const g = new THREE.CylinderGeometry(top, bot, len, 40, vanaf ? 1 : Math.max(4, Math.round(len / 0.05)), true), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), t = vanaf || 0.5 - p.getY(i) / len, k = 1 + 0.06 * t * Math.sin(Math.atan2(x, z) * 8); p.setX(i, x * k); p.setZ(i, z * k); }
   g.computeVertexNormals(); return g;
 }

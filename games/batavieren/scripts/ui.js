@@ -1,6 +1,6 @@
 // npm run ui: opent alle schermen (scripts/ui/schermen.js) in een echte browser op vijf formaten en
 // zoekt naar wat er stuk kan zijn. Alles goed: dan zet hij de stempel die scripts/check.js wil zien.
-//   npm run ui                    alles (± tien minuten); commit daarna scripts/ui/stempel.json
+//   npm run ui                    alles (± zeven minuten); commit daarna scripts/ui/stempel.json
 //                                 (niets veranderd sinds de stempel: dan is hij meteen klaar; toch kijken: -- --toch)
 //   npm run ui -- tas,kamp        alleen deze schermen (zonder stempel)
 //   npm run ui -- tas staand      alleen op dit formaat: pc, liggend, staand, hoog of klein
@@ -11,9 +11,8 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { build, preview } from "vite";
 import { SCHERMEN } from "./ui/schermen.js";
-import { ANTWOORDEN } from "./ui/antwoorden.js";
 import { SPEL, leesUiStempel, uiAfdruk, uiRegels, zetUiStempel } from "./ui/regels.js";
-import { keur } from "./ui/keur.js";
+import { bekijk } from "./ui/bekijk.js";
 
 let pw;
 try { pw = createRequire(import.meta.url)("playwright"); }
@@ -41,44 +40,24 @@ const server = await preview({ ...bouw, preview: { port: 0 } });
 const basis = `http://localhost:${server.httpServer.address().port}/`;
 // elke werker zijn eigen browser: een browser tekent alles in één proces, dan staan de gevechten op elkaar te wachten
 const browsers = await Promise.all(Array.from({ length: WERKERS }, () => pw.chromium.launch()));
-// gevechten duren het langst: die eerst, dan staan er aan het eind geen werkers te wachten
-const werk = formaten.flatMap((f) => schermen.filter((s) => f !== "hoog" || formaat || SCHERMEN[s].includes("gevecht")).map((s) => [s, f])).sort((a, b) => SCHERMEN[b[0]].includes("gevecht") - SCHERMEN[a[0]].includes("gevecht")), fouten = [], traag = [];
+// De telefoons rechtop verschillen alleen in maat: die delen één bezoek (ui/bekijk.js), dat scheelt twee keer laden. Om de
+// beurt is een ander formaat het eerste, dan wordt elk formaat ook vers geladen. Liggend en pc krijgen een eigen bezoek:
+// daar bouwt het spel soms een ander scherm (isStaand, knoppenOnder).
+const fouten = [], traag = [], isGevecht = (s) => SCHERMEN[s].includes("gevecht"), isRechtop = (f) => FORMATEN[f].viewport.height > FORMATEN[f].viewport.width;
+const werk = schermen.flatMap((naam, i) => {
+  const l = formaten.filter((f) => f !== "hoog" || formaat || isGevecht(naam)), rechtop = l.filter(isRechtop), n = i % (rechtop.length || 1);
+  return [...l.filter((f) => !isRechtop(f)).map((f) => [f]), [...rechtop.slice(n), ...rechtop.slice(0, n)]].filter((x) => x.length).map((x) => ({ naam, formaten: x }));
+}).sort((a, b) => isGevecht(b.naam) - isGevecht(a.naam));     // gevechten duren het langst: die eerst, dan staan er aan het eind geen werkers te wachten
 
-async function bekijk(browser, naam, f, nogEens = false) {
-  const c = await browser.newContext({ ...FORMATEN[f], deviceScaleFactor: 1 }), p = await c.newPage(), mis = [];
-  try {
-    p.on("pageerror", (e) => mis.push(`fout in de code: ${e.message}`));
-    await p.route(/\/api\//, (r) => { const a = ANTWOORDEN.find(([re, , pagina]) => re.test(r.request().url()) && (!pagina || pagina.test(p.url()))); return a ? r.fulfill({ json: a[1] }) : r.fulfill({ status: 503, json: { fout: "geen server" } }); });
-    const [adres, ...stappen] = SCHERMEN[naam];
-    await p.goto(basis + adres);
-    await p.waitForSelector("#app > *", { timeout: 15_000 });
-    await p.waitForTimeout(700);
-    for (const stap of stappen) {
-      if (stap === "gevecht") {
-        const beurt = () => p.evaluate(() => /JOUW BEURT/.test(document.querySelector(".banner")?.textContent ?? "") && !document.querySelector(".stage.verborgen"));
-        const eind = Date.now() + 45_000;
-        while (!(await beurt())) { if (Date.now() > eind) throw new Error("je komt niet aan de beurt"); await p.keyboard.press("o"); await p.waitForTimeout(150); }
-      } else if (stap.startsWith("wacht:")) {
-        await p.waitForSelector(stap.slice(6), { timeout: 5000 });
-      } else if (stap.startsWith("klik:")) {
-        const k = p.locator(stap.slice(5)).locator("visible=true").first();
-        // staand bestaat een knop soms niet (het pult toont alles al)
-        if (await k.count()) await k.click({ timeout: 5000 }); else if (f === "pc") throw new Error(`${stap.slice(5)} staat niet in beeld`);
-      } else await p.keyboard.press(stap);
-      await p.waitForTimeout(300);
-    }
-    mis.push(...await p.evaluate(keur));
-    await p.screenshot({ path: path.join(UIT, `${naam}-${f}.png`) });
-  } catch (e) {
-    if (!nogEens && !mis.length && e.name === "TimeoutError") { await c.close(); traag.push([naam, f]); return; }
-    mis.push(`scherm niet te openen: ${e.message.split("\n")[0]}`);
+const kijk = (b, w, o) => bekijk(b, w, { basis, UIT, FORMATEN, ...o });
+await Promise.all(browsers.map(async (b) => {
+  while (werk.length) {
+    const w = werk.shift(), r = await kijk(b, w);
+    fouten.push(...r.fouten); traag.push(...r.traag); werk.unshift(...r.los);
   }
-  await c.close();
-  if (mis.length) fouten.push([naam, f, [...new Set(mis)]]);
-}
-await Promise.all(browsers.map(async (b) => { while (werk.length) await bekijk(b, ...werk.shift()); }));
+}));
 // niet op tijd open: dat kan de drukte zijn. Nog één keer, nu met twee tegelijk; lukt het weer niet, dan is het stuk.
-await Promise.all(browsers.slice(0, 2).map(async (b) => { while (traag.length) { const w = traag.shift(); console.log(`  ${w.join(" (")}) was te traag: nog een keer`); await bekijk(b, ...w, true); } }));
+await Promise.all(browsers.slice(0, 2).map(async (b) => { while (traag.length) { const w = traag.shift(); console.log(`  ${w.naam} (${w.formaten}) was te traag: nog een keer`); fouten.push(...(await kijk(b, w, { nogEens: true })).fouten); } }));
 await Promise.all(browsers.map((b) => b.close())); await new Promise((r) => server.httpServer.close(r));
 
 for (const r of vast) console.error(`✗ ${r}`);
