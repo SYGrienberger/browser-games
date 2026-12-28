@@ -10,6 +10,6 @@ export default maakGebied(regels, {
   einde: (save) => EINDES[eindeVan(save)],
   kamp: {
     bg: "/bg/vetera-kamp.webp", sfeer: "bos", x: 362, pop: [298, 236], naam: () => "VETERA · HET LEGERKAMP", kop: "WELKOM BIJ VETERA",
-    borden: { smid: [104, 94], training: [262, 110], kleermaker: [576, 88], restaurant: [434, 118] },
+    borden: { koopman: [182, 170], smid: [104, 94], training: [262, 110], kleermaker: [576, 88], restaurant: [434, 118] },
   },
 });

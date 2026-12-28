@@ -78,11 +78,11 @@ Twijfel je over een wijziging, leg hem dan naast deze drie vragen:
 | Moves | Zeldzaam: je leert ze van wie ze tegen je gebruikt, of koopt ze van een reiziger. Ze groeien mee als je ze gebruikt |
 | Verder op elke kaart | Vrij spel, overleven en een of twee missies, elk met een eigen icoon |
 | Logboek | Iedereen die je tegenkwam, en alles wat er gezegd en gekozen is: terug te lezen en te horen |
-| In elk kamp | Winkels, een kok met eten, dure dranken en je bed, training, stropop, kisten, vrienden en je clan |
+| In elk kamp | Winkels, een kok met eten, dure dranken en je bed, training, stropop, kisten (ook te koop), vrienden en je clan |
 | Verzamelen | 110 epische stukken in tien sets met setbonussen, en legendes die echt zeldzaam zijn, met een eigen scherm |
 | Elke dag | Het prikbord: drie klussen, en elke week een baas met een extra kist |
 | Op lange termijn | Prestaties met een titel, iemand die je onthoudt en terugkomt, en na het einde het verhaal opnieuw, zwaarder |
-| Samen | Zes raids: een baas op de kaart die je alleen met vrienden aankunt, zo vaak je wilt, met een eigen legendarisch stuk. Verder tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
+| Samen | Verschil in level maakt niet uit: iedereen vecht op het level van de sterkste. Zes raids: een baas op de kaart die je alleen met vrienden aankunt, zo vaak je wilt, met een eigen legendarisch stuk. Verder tweegevechten (als je Noviomagus hebt uitgespeeld), clanchat en clanoorlogen |
 
 ## Verder lezen
 

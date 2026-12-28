@@ -3,6 +3,7 @@
 import { save } from "../../kern/opslag.js";
 import { RAIDS } from "../../data/raids.js";
 import { legendeRij, meedoen, verzamel } from "../raid/oproep.js";
+import { GELIJK } from "../raid/niveau.js";
 import { knop, chip, kaartje, kaartjes, uitlegregel } from "../../ui/onderdelen.js";
 
 // open(): is er een raid? sub(): wat eronder staat. teken(P): vult het paneel.
@@ -12,7 +13,7 @@ export function raidbord(G) {
   function teken(P) {
     P.kop("RAIDS");
     let nr = 0; const cijfer = () => (++nr <= 9 ? String(nr) : null);    // sneltoetsen 1, 2, 3 …
-    P.vul(uitlegregel("Voor een raid heb je minstens één vriend nodig. Je begint met al je leven, en verliezen kost je niets."), kaartjes(
+    P.vul(uitlegregel(`Voor een raid heb je minstens één vriend nodig. ${GELIJK} Je begint met al je leven, en verliezen kost je niets.`), kaartjes(
       ...raids().map((R) => {
         const mag = R.open(save);
         return kaartje({ naam: `Raid: ${R.naam}`, klas: `raid${mag ? "" : " dicht"}`, tekst: mag ? R.tekst : "Nog dicht: kom verder in het verhaal.", inhoud: mag ? legendeRij(R.id) : null, voet: [

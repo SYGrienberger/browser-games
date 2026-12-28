@@ -9,6 +9,7 @@ import { podium, figuur, startLoop, lookSpeler } from "../kern/podium.js";
 import { verbind } from "../kern/raid.js";
 import { meevragen } from "./raid/meevragen.js";
 import { TAFELS as RAIDS } from "../data/raids.js";
+import { samenOp, metLevel } from "./raid/niveau.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, chip, lijstrij, kaartje, kaartjes, kaartvoet, uitlegregel } from "../ui/onderdelen.js";
 
 registreer("raid", async (lobby, gebiedId) => {
@@ -40,7 +41,7 @@ registreer("raid", async (lobby, gebiedId) => {
     bij(); clearInterval(klok); klok = setInterval(bij, 1000);
     P.vul(kaartjes(
       kaartje({ naam: "Uitdaging verstuurd", inhoud: wacht }),
-      ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "daagde uit" : "neemt aan", na: s.pid === ik ? chip("jij", "goud") : null })),
+      ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: metLevel(s, s.pid === T.host ? "daagde uit" : "neemt aan"), na: s.pid === ik ? chip("jij", "goud") : null })),
       kaartvoet( knop("Annuleren", terug, { icoon: "terug", toets: "backspace" }))));
   }
 
@@ -56,7 +57,8 @@ registreer("raid", async (lobby, gebiedId) => {
       kaartje({ naam: "Geef deze code door", inhoud: deelcode(lobby),
         tekst: "Je vrienden kiezen Raids in het kamp, of deze plek op de kaart, en typen de code bij Meedoen.",
         voet: [knop("Kopieer", () => navigator.clipboard?.writeText(lobby), { icoon: "rol", toets: "c" })] }),
-      ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: s.pid === T.host ? "maakte de raid" : "doet mee", na: s.pid === ik ? chip("jij", "goud") : null })),
+      ...T.spelers.map((s) => lijstrij({ tekst: s.naam, sub: metLevel(s, s.pid === T.host ? "maakte de raid" : "doet mee"), na: s.pid === ik ? chip("jij", "goud") : null })),
+      samenOp(T.spelers),
       T.spelers.length < R.max ? mee.kaart(T) : null,
       kaartvoet(
         host ? knop(genoeg ? "Begin de raid" : `Nog ${R.min - T.spelers.length} nodig`, () => v.start(), { hoofd: true, icoon: "zwaard", uit: !genoeg, toets: "enter" })

@@ -18,7 +18,7 @@ Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedo
 
 | Je wilt iets aan … | Begin bij |
 |---|---|
-| Spullen, stoffen, buit | `src/data/items/`, `stoffen.js`, `kisten.js` · [uitrusting.md](docs/uitrusting.md) |
+| Spullen, stoffen, buit | `src/data/items/`, `stoffen.js`, `kisten.js`, `koopman.js` · [uitrusting.md](docs/uitrusting.md) |
 | Hoe iets eruitziet (3D) | `src/spel/figuur/`, `src/spel/modellen/` |
 | Betoveringen, vaardigheden, gevecht | `src/spel/mods.js`, `vaardigheden.js`, `strijd.js` · [gevecht.md](docs/gevecht.md) |
 | Verhaal, keuzes, kampvuur, stemmen | `src/data/verhaal/`, `keuzes/`, `kampvuur/`, `node scripts/stemmen.js` · [wereld.md](docs/wereld.md) |

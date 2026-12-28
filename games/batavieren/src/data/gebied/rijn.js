@@ -9,6 +9,6 @@ export default maakGebied(regels, {
   einde: () => ({ titel: "DE DRAAK ZWIJGT", sub: "Hoofdstuk IX: Colonia" }),
   kamp: {
     bg: "/bg/rijn-kamp.webp", sfeer: "bos", x: 356, pop: [294, 238], naam: () => "OVER DE RIJN · BRUGGENHOOFD", kop: "WELKOM IN HET VRIJE LAND",
-    borden: { smid: [96, 96], training: [256, 112], kleermaker: [576, 96], restaurant: [446, 120] },
+    borden: { koopman: [176, 170], smid: [96, 96], training: [256, 112], kleermaker: [576, 96], restaurant: [446, 120] },
   },
 });

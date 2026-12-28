@@ -23,7 +23,7 @@ export default {
   kamp: {
     bg: "/bg/dorpje.webp", sfeer: "bos", x: 345, pop: [150, 302],
     naam: () => "HET DORPJE · AAN DE RIVIER", kop: "WELKOM IN HET DORPJE",
-    borden: { smid: [84, 146], training: [465, 140], kleermaker: [578, 128], restaurant: [263, 150] },
+    borden: { koopman: [176, 176], smid: [84, 146], training: [465, 140], kleermaker: [578, 128], restaurant: [263, 150] },
     // staand: welk stukje van het kamp de tegel van een plek toont (anders rond het bordje)
     beeld: { smid: [70, 180], training: [462, 185], kleermaker: [590, 170], restaurant: [263, 195] },
   },

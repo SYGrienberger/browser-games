@@ -19,7 +19,7 @@ export default {
   kamp: {
     bg: "/bg/stad1.webp", sfeer: "arena", x: 420, pop: [556, 302],
     naam: () => "NOVIOMAGUS · DE MARKT", kop: "WELKOM IN NOVIOMAGUS",
-    borden: { smid: [104, 150], training: [312, 140], kleermaker: [548, 118], restaurant: [412, 116] },
+    borden: { koopman: [208, 176], smid: [104, 150], training: [312, 140], kleermaker: [548, 118], restaurant: [412, 116] },
   },
   slot: "Versla eerst de baas van het woud.",
   bg: (n) => (n === 3 ? "/bg/arena2.webp" : "/bg/arena1.webp"),

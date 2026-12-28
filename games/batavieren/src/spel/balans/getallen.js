@@ -3,6 +3,8 @@ export const GROEI = 1.12;                 // per tier: schade en stevigheid
 export const MAX_BESCHERMING = 0.75;
 export const BESCHERMING_PER_TIER = 0.015; // procentpunt per tier
 export const BLOK_PER_TIER = 0.02, MAX_BLOK = 0.85;
+// Het leven dat pantser uit gebied T geeft; deel: welk stuk (een borststuk is 1).
+export const pantserLeven = (T, deel = 1) => Math.round(11 * 1.25 ** (T - 3) * deel);
 export const tierMaal = (T) => GROEI ** (T - 1);
 
 export const GEBIEDEN = ["Woud", "Noviomagus", "Castellum", "De Venen", "Brandend dorp", "De Kust", "Het Hoogland", "Over de Rijn", "Colonia", "Vetera"];

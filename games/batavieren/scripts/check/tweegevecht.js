@@ -1,5 +1,6 @@
 // Tweegevechten: een tafel met twee teams van één.
 import { faal, train } from "./hulp.js";
+import { geef } from "../../src/spel/inventaris.js";
 import { vulAan } from "../../src/spel/winkel.js";
 import { toeval } from "../../src/spel/toeval.js";
 import { kiesActie } from "../../src/spel/ai.js";
@@ -10,7 +11,8 @@ import { kiesActie } from "../../src/spel/ai.js";
   const { tafelRegels } = await import("../../src/data/modi/raid.regels.js");
   const { uitkomstVan } = await import("../../src/data/gevechten.js");
   const nee = (f, m) => { try { f(); faal(m); } catch (e) { if (!(e instanceof RT.Nee)) throw e; } };
-  const speler = (kr) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 4 } }); train(s, { kracht: kr, hp: 3, beh: 2 }); return s; };
+  // iedereen vecht op hetzelfde level (spel/gelijk.js): de sterkere is hier dus wie beter spul heeft
+  const speler = (kr, niveau = 0) => { const s = vulAan({ ch: { naam: "S", kapsel: "kort", haarkleur: 1, baard: "geen" }, voortgang: { woud: 4, noviomagus: 4 } }); train(s, { kracht: kr, hp: 3, beh: 2 }); s.aan.wapen = geef(s, "gladius", { niveau }).uid; s.aan.helm = geef(s, "brons", { niveau }).uid; return s; };
   let winA = 0, sterkWint = 0;
   for (let i = 0; i < 200; i++) {
     const T = RT.nieuweTafel("duel", "DUEL1", { alleen: ["u", "v"] });
@@ -19,7 +21,7 @@ import { kiesActie } from "../../src/spel/ai.js";
     if (RT.klaarVoorStart(T)) faal("een tweegevecht begint met één speler");
     RT.erbij(T, "v", "Uitgedaagde");
     if (!RT.klaarVoorStart(T)) faal("een tweegevecht begint niet als beide er zijn");
-    const sterk = i % 2 ? "u" : "v", saves = { u: speler(sterk === "u" ? 7 : 2), v: speler(sterk === "v" ? 7 : 2) };
+    const sterk = i % 2 ? "u" : "v", saves = { u: speler(3, sterk === "u" ? 5 : 0), v: speler(3, sterk === "v" ? 5 : 0) };
     const g = RT.begin(T, T.host, saves, 900 + i), r = toeval(i);
     if (T.ids.u !== "a" || T.ids.v !== "b" || g.s.a.team === g.s.b.team) faal("een tweegevecht heeft geen twee teams");
     if (g.s.a.besturing !== "speler" || g.s.b.besturing !== "speler") faal("in een tweegevecht zet de computer voor een speler");

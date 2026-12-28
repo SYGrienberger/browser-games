@@ -9,6 +9,6 @@ export default maakGebied(regels, {
   einde: (save) => (save.keuzes?.stam === "vrede" ? { titel: "VREDE OP DE BERG", sub: "Hoofdstuk VIII: Over de Rijn" } : { titel: "DE BERG BUIGT", sub: "Hoofdstuk VIII: Over de Rijn" }),
   kamp: {
     bg: "/bg/hoogland-kamp.webp", sfeer: "bos", x: 346, pop: [286, 236], naam: () => "HET HOOGLAND · WINTERKAMP", kop: "WELKOM IN HET HOOGLAND",
-    borden: { smid: [120, 82], training: [262, 108], kleermaker: [572, 104], restaurant: [424, 120], magie: [496, 170] },
+    borden: { koopman: [190, 170], smid: [120, 82], training: [262, 108], kleermaker: [572, 104], restaurant: [424, 120], magie: [496, 170] },
   },
 });

@@ -9,6 +9,7 @@ import { podium, figuur, startLoop, lookSpeler, lookTegen, wisselLook, GROND } f
 import { levelNu, vrijePunten } from "../spel/level.js";
 import { GEBIED } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
+import { KOOPMAN } from "../data/koopman.js";
 import { KOKS } from "../data/koks.js";
 import { MAGIE } from "../data/betovering.js";
 import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, levenshart, uitlegregel, menukaart, menuknoppen, plekken, tabs } from "../ui/onderdelen.js";
@@ -59,6 +60,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
     kleermaker: bordje(stage, WK.kleermaker?.bord ?? "KLEERMAAKSTER", K.borden.kleermaker, () => kies("kleermaker"), { icoon: "schaar", toets: "n" }),
     restaurant: K.borden.restaurant ? bordje(stage, WK.restaurant?.bord ?? "RESTAURANT", K.borden.restaurant, () => kies("restaurant"), { icoon: "kook", toets: "r" }) : null,
     magie: WK.magie && MAGIE[G.id]?.open(save) ? bordje(stage, WK.magie.bord, K.borden.magie, () => kies("magie"), { icoon: "druppel", toets: "z" }) : null,
+    koopman: bordje(stage, "KISTEN", K.borden.koopman, () => kies("koopman"), { icoon: "kist", toets: "v" }),
     training: bordje(stage, "TRAINING", K.borden.training, () => kies("training"), { icoon: "stropop", toets: "t" }),
   };
   // staand (telefoon rechtop) zijn de bordjes piepklein: daar staan dezelfde plekken als grote
@@ -67,7 +69,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   const rond = (doel) => { if (K.beeld?.[doel]) return K.beeld[doel]; const [x, y] = K.borden[doel]; return [x + 40, y + 60]; };
   const plekTegel = (doel, naam, sub, aan = false, tip = false) => {
     const w = WK[doel] ?? {}, binnen = w.verkoper && w.bg;
-    return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, tip, toets: { restaurant: "r", smid: "h", kleermaker: "n", training: "t", magie: "z" }[doel] });
+    return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, tip, toets: { restaurant: "r", smid: "h", kleermaker: "n", training: "t", magie: "z", koopman: "v" }[doel] });
   };
   const oefent = () => open === "training" || open === "oefenpop";
   const rij = plekken();
@@ -75,6 +77,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
     WK.smid?.verkoper && plekTegel("smid", WK.smid.titel, VERKOPERS[WK.smid.verkoper]?.naam),
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
     borden.magie && plekTegel("magie", WK.magie.titel, VERKOPERS[WK.magie.verkoper]?.naam),
+    plekTegel("koopman", "KISTEN TE KOOP", KOOPMAN.naam),
     plekTegel("training", "TRAINING", "En de oefenpop", oefent()),
     K.borden.restaurant && plekTegel("restaurant", WK.restaurant.titel, gewond() ? "Je bent gewond" : KOKS[G.id].naam, false, gewond()));
   ui.paneel.append(rij);
@@ -94,6 +97,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
 
   function kies(doel) {
     if (doel === "smid" || doel === "kleermaker" || doel === "magie") return WK[doel]?.verkoper ? ga("winkel", G.id, doel) : null;
+    if (doel === "koopman") return ga("koopman");
     if (doel === "restaurant") return ga("herberg", G.id, gewond() ? "slapen" : null);
     open = open === doel ? null : doel; teken();
   }

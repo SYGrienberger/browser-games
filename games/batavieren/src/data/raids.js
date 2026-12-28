@@ -11,7 +11,7 @@
 //   open(save)           vanaf wanneer je mee mag doen
 //   baan                 aantal vakken
 //   vijanden(n)          de vijanden bij n spelers (sterker met meer spelers)
-//   level                voor welk level hij bedoeld is. Is de groep gemiddeld verder, dan groeien de
+//   level                voor welk level hij bedoeld is. Is de sterkste verder, dan groeien de
 //                        vijanden voor een deel mee (raidOpzet: MEEGROEI), zodat het spannend blijft
 //   intro                regels voor de verteller aan het begin
 //   beloning             { goud, kist } per speler (goud: de eerste overwinning, daarna de helft; een kist elke keer)

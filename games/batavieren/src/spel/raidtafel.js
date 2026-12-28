@@ -2,7 +2,7 @@
 // omheen (één Durable Object per raid); scripts/check.js test hem los.
 //
 // Een tafel (T) is gewone data, zodat de server hem kan bewaren:
-//   { raid, lobby, fase: "lobby" | "gevecht" | "klaar", spelers: [{ pid, naam }], host,
+//   { raid, lobby, fase: "lobby" | "gevecht" | "klaar", spelers: [{ pid, naam, lv }], host,
 //     opzet, bron, log, ids: { pid: strijder-id }, tot (tijd waarop de speler aan zet moet zijn), uitkomst,
 //     los: [pid] (verbinding kwijt: korter wachten), weg: [pid] (weggelopen: de computer vecht voor hem) }
 // Het gevecht zelf (g) bewaren we niet: dat is altijd opnieuw te maken uit opzet en log.
@@ -34,12 +34,13 @@ export const isDuel = (T) => !!RAIDS[T.raid]?.duel;
 export const klaarVoorStart = (T) => isDuel(T) && T.fase === "lobby" && T.spelers.length === 2;
 
 // Iemand komt erbij (in de lobby). Een speler die er al is, mag gewoon terugkomen.
-export function erbij(T, pid, naam) {
+// lv: zijn level, zodat de lobby laat zien op welk level jullie samen vechten (spel/gelijk.js).
+export function erbij(T, pid, naam, lv = null) {
   if (T.spelers.some((s) => s.pid === pid)) return;
   if (T.fase !== "lobby") throw new Nee("Deze raid is al begonnen.");
   if (T.alleen && !T.alleen.includes(pid)) throw new Nee("Deze uitdaging is niet voor jou.");
   if (T.spelers.length >= RAIDS[T.raid].max) throw new Nee("Deze raid is vol.");
-  T.spelers.push({ pid, naam });
+  T.spelers.push({ pid, naam, lv });
   T.host ??= pid;
 }
 
@@ -144,4 +145,4 @@ export function stijlVan(T, pid) {
 // tot tot is, ook als zijn klok anders loopt. plannen: wat de vijanden van plan lijken (spel/ai.js).
 const plannen = (g) => Object.fromEntries(Object.values(g?.s ?? {}).filter((x) => x.plan && x.hp > 0).map((x) => [x.id, { toon: x.plan.toon, doel: x.plan.doel, zone: x.plan.zone }]));
 export const openbaar = (T, g = null, nu = Date.now()) => ({ nu, plannen: plannen(g), weg: (T.weg ?? []).map((p) => T.ids[p]),
-  raid: T.raid, duel: isDuel(T), lobby: T.lobby, fase: T.fase, host: T.host, spelers: T.spelers.map((s) => ({ pid: s.pid, naam: s.naam, id: T.ids?.[s.pid] ?? null })), tot: T.tot ?? null });
+  raid: T.raid, duel: isDuel(T), lobby: T.lobby, fase: T.fase, host: T.host, spelers: T.spelers.map((s) => ({ pid: s.pid, naam: s.naam, lv: s.lv ?? null, id: T.ids?.[s.pid] ?? null })), tot: T.tot ?? null });

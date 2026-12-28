@@ -125,6 +125,7 @@ else if (q.has("woud") && !q.has("kamp")) vecht("woud", woud);
 else if (q.has("strijder")) ga("strijder");
 else if (q.has("spullen")) ga("uitrusting");
 else if (q.has("kisten")) { save.kisten = ["woudkist", "woudkist", "legioenskist"]; ga("kisten", q.get("kisten") || null); }
+else if (q.has("koopman")) ga("koopman");
 else if (q.has("verzameling")) ga("verzameling", q.get("verzameling") || null);
 else if (q.has("logboek")) ga("logboek");
 else if (q.has("mv")) ga("moves", null, q.get("mv") || null);

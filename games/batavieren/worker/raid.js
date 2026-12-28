@@ -19,6 +19,7 @@
 //                             { type: "fout", tekst }
 import { erbij, eraf, begin, zet, openbaar, isDuel, klaarVoorStart, los, terug, loopWeg, Nee } from "../src/spel/raidtafel.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
+import { levelNu } from "../src/spel/level.js";
 import { KRETEN } from "../src/data/raids.js";
 import { metGrootboek } from "./scheidsrechter.js";
 import { leesCode, pidVan, roep, Fout } from "./gemeen.js";
@@ -98,11 +99,12 @@ export class Raid extends RaidTafel {
     catch (e) { if (e instanceof Fout) throw new Nee(e.message); throw e; }
     if (!data?.ch) throw new Nee("Bij deze code hoort nog geen strijder.");
     const pid = await pidVan(c.id);
-    if (T.fase === "lobby" && !tafelRegels(T.raid).magMee(metGrootboek(data, boek ?? {}))) throw new Nee("Zover ben je nog niet: deze raid is nog dicht voor jou.");
-    erbij(T, pid, data.ch.naam);
+    const save = metGrootboek(data, boek ?? {});
+    if (T.fase === "lobby" && !tafelRegels(T.raid).magMee(save)) throw new Nee("Zover ben je nog niet: deze raid is nog dicht voor jou.");
+    erbij(T, pid, data.ch.naam, levelNu(save));
     terug(T, pid);
     ws.serializeAttachment({ pid });
-    await this.ctx.storage.put(`speler:${pid}`, { id: c.id, data: metGrootboek(data, boek ?? {}) });
+    await this.ctx.storage.put(`speler:${pid}`, { id: c.id, data: save });
     await this.bewaar();
     if (T.fase === "lobby") {
       this.iedereen({ type: "lobby", tafel: openbaar(T) });

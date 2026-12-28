@@ -119,6 +119,17 @@ Je verdient een kist (de soort hoort bij het gebied, `gebied` in `data/kisten.js
 
 Welk gevecht een kist geeft, staat dus vast: `verdienKist` in de `verwerk`-functies, hetzelfde in spel en server. Verloren gevechten en tweegevechten geven niets. Je bewaart er hoogstens `MAX_KISTEN`; daarna krijg je er geen bij, en dat staat op het eindscherm (`data/gebied/kistregel.js`).
 
+### Kisten kopen
+
+De kistenkoopman staat in elk kamp (bordje Kisten, toets V): `data/koopman.js` (wat hij heeft, kansen, grens per dag), `spel/koopman.js` (prijs en loten, handeling `gok`), `schermen/koopman.js`.
+
+- Alles komt uit het gebied van dat kamp, ook wat de winkels verkopen, maar altijd met minstens één betovering. Nooit een legende: die verdien je met vechten.
+- De prijs is een aantal keer wat zo'n ding daar gemiddeld kost: 1,2 keer voor een gewone kist, 3 keer voor de pronkkist (30% episch).
+- Per dag drie gewone samen en één pronkkist (`PER_DAG`, geteld in `save.koopman`). Zo blijft vechten de moeite waard.
+- Verkopen wat erin zat levert altijd minder op dan de kist kostte (`scripts/check/koopman.js`).
+
+### Kisten openen
+
 - Openen: het scherm Kisten (`schermen/kisten.js`, via Spullen, of toets C in het kamp), met de kansen erbij. De kaart met wat erin zat: `schermen/kisten/openen.js`.
 - Iets bijzonders brengt bij verkoop meer op (`waard` in `ZELDZAAM`).
 - `spel/buit.js` loot: eerst `vast` (legendes), dan de zeldzaamheid (of zeker episch, bij pech), dan het ding, dan de betoveringen.

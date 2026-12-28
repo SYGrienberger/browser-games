@@ -9,6 +9,6 @@ export default maakGebied(regels, {
   einde: () => ({ titel: "ZOON VAN HARTWIG", sub: "Hoofdstuk VI: De Kust" }),
   kamp: {
     bg: "/bg/dorp-kamp.webp", sfeer: "bos", x: 390, pop: [292, 218], naam: () => "HET BRANDENDE DORP · LEGERKAMP", kop: "HET BRANDENDE DORP",
-    borden: { smid: [92, 96], training: [240, 116], kleermaker: [574, 90], restaurant: [432, 124] },
+    borden: { koopman: [166, 170], smid: [92, 96], training: [240, 116], kleermaker: [574, 90], restaurant: [432, 124] },
   },
 });

@@ -5,6 +5,7 @@
 // Prijs en eis volgen het gebied (TRAPPEN in trappen.js); de bonussen van kleren groeien mee, een kleren-bonus hier komt erbij.
 import { reeks } from "../reeks.js";
 import { TRAPPEN } from "./trappen.js";
+import { pantserLeven } from "../../../spel/balans/getallen.js";
 
 const LETTER = ["A", "B", "C"];
 // slot → [prijs ten opzichte van de smid, te verven als, bonus in gebied T]
@@ -14,7 +15,6 @@ const KLEREN = {
 };
 // wat een stuk van de smid er nog bij geeft (in gebied T, vanaf Castellum): vooral leven, en elk gebied een kwart meer dan het
 // vorige. Zo is nieuw pantser ook in je leven te zien. deel: hoeveel van het borststuk.
-export const pantserLeven = (T, deel = 1) => Math.round(11 * 1.25 ** (T - 3) * deel);
 const hp = (deel, rest = {}) => (T) => ({ hp: pantserLeven(T, deel), ...rest });
 const SMID = {
   "helm-A": hp(0.75), "helm-B": hp(0.85, { charisma: 1 }), "helm-C": hp(0.75), "borst-A": hp(1), "borst-B": hp(1.15), "borst-C": hp(1, { sta: 4 }), "schild-A": hp(1), "schild-B": hp(0.9), "schild-C": hp(0.8, { beh: 1 }),
