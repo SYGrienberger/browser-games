@@ -12,7 +12,7 @@
 // gebeurtenissen terug voor animaties en tekst, elk met wie (id) en waar nodig doel:
 //   herstel { wie, hp, sta }   lopen { van, naar, ren }   schop { raak, schade, van, naar, muur }   aanval { soort, raak, graad, schade,
 //   zone, stuk, crit, geblokt, deuk, geholpen? } (geholpen: je makker hield zijn schild ervoor; graad: mis, schampt, raak of voltreffer; raak is waar bij alles behalve mis)   pantserweg { plek, id, naam }   verdoofd   suf   verdedig
-//   uitdagen   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
+//   uitdagen { erbij }   rust { erbij }   publiek { publiek, delta, tekst }   ko { door, winnaar? }
 //   vaardigheid { id, naam } (daarna de klappen die hij geeft)   fase { naam, tekst } (een baas verandert)
 //   moe { schade } (uithouding kwijt)   tegenaanval { wie, doel } (daarna de klap die hij geeft)
 //   drink { hp } (een drankje)   offer { schade } (eigen leven gegeven voor een move)
@@ -67,7 +67,7 @@ import { vaardigheid } from "./strijd/motor.js";
 import { ACTIES } from "./strijd/acties.js";
 import { gifWerkt } from "./strijd/gif.js";
 import { terreinBeurt, terreinNa, terreinRonde } from "./strijd/terreinwerk.js";
-export { BEZIELING, FOCUS, OPEN, RITME, ADEM, SAMEN } from "./strijd/getallen.js";
+export { BEZIELING, FOCUS, OPEN, RITME, ADEM, SAMEN, UITDAGEN } from "./strijd/getallen.js";
 export { maakGevecht, strijders, overeind, vijanden, bondgenoten, aanZet, richting, afstand, dichtste, doelVan, teHelpen, teDekken, samenspel, gunst, heeftMoves, volVan, isBezield } from "./strijd/veld.js";
 export { trefkans, schopkans, schietkans } from "./strijd/kansen.js";
 export { opties } from "./strijd/opties.js";

@@ -22,7 +22,7 @@ export function podiumMenu(stage, acties = [], plek = null) {
     // het menu ligt over het hele scherm (gewone pixels), niet op het podium: zo blijft het leesbaar
     const ouder = stage.parentElement;
     kaart = menukaart(ouder, "MENU",
-      schakel("geluid", "Geluid"), schakel("stemmen", "Stemmen"), schakel("mooi", "Filmeffecten"),
+      schakel("geluid", "Geluid"), schakel("stemmen", "Stemmen"), schakel("ondertitels", "Tekst bij stemmen"), schakel("mooi", "Filmeffecten"),
       isApp && kanVolledig() ? instelrij("Volledig scherm", schakelaar(isVolledig, volledigScherm)) : null,   // telefoon of tablet waar dat kan
       isApp && volledigSchermUitleg() ? el("p", { className: "pauzeuitleg", textContent: volledigSchermUitleg() }) : null,
       menuknoppen(

@@ -13,6 +13,7 @@ import { knop, zet } from "../ui/onderdelen.js";
 import { gaVerder, leven } from "../kern/tocht.js";
 import { icoon } from "../ui/pixel.js";
 import { nieuwKarakter } from "./maker.js";
+import { meldNieuws } from "./nieuws.js";
 import { vulAan, lookUitrusting } from "../spel/winkel.js";
 import * as S from "../kern/geluid.js";
 
@@ -50,4 +51,5 @@ registreer("titel", () => {
   zet(ui.onder, menu);
   vulMet(app(), wrap);
   startLoop(() => figs);
+  meldNieuws(!save?.ch);
 });

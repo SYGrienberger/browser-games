@@ -2,4 +2,13 @@
   background: linear-gradient(transparent, #000b 38%); text-shadow: 1px 1px #000; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
 .verteller.aan { opacity: 1; }
 .verteller.stem2 { color: #ffe9a8; }
-.verteller i { display: inline-block; width: 0; height: 0; margin-left: 10px; border: 5px solid transparent; border-top: 6px solid #e8b830; border-bottom: 0; vertical-align: middle; animation: knipper 0.8s infinite alternate; }
+.verteller p i { display: inline-block; width: 0; height: 0; margin-left: 10px; border: 5px solid transparent; border-top: 6px solid #e8b830; border-bottom: 0; vertical-align: middle; animation: knipper 0.8s infinite alternate; }
+.verteller p { margin: 0; }
+.vstem { display: none; }
+/* je hoort hem: dan geen tekst, alleen dat er iemand praat */
+.verteller.gesproken { background: linear-gradient(transparent, #0009); min-height: 0; padding: 10px 40px 8px; }
+.verteller.gesproken p { display: none; }
+.verteller.gesproken .vstem { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.verteller.gesproken.aan .leesmee { pointer-events: auto; }
+.vstem b:empty { display: none; }
+html.staand .vstem { font-size: 20px; }

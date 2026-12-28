@@ -1,7 +1,7 @@
 // Wat elk verhaalgebied deelt: de regels die een tegenstander zegt nadat je hem voor het eerst verslaat, en het vrije spel.
 import { bewaar } from "../../kern/opslag.js";
 import { verder, uitslagDood } from "./afloop.js";
-import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
+import { buitTekst, erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
 import { doek } from "../../ui/onderdelen.js";
 import { ga } from "../../kern/schermen.js";
 import { wait, tween, ease } from "../../kern/dom.js";
@@ -61,11 +61,11 @@ export async function vrijIntro(ctx) {
 // (de beloning zelf: G.verwerk, zie gebied/beloning.js)
 export function vrijUitslag(ctx, gewonnen) {
   const { save, gebied: G } = ctx;
-  const r = G.verwerk(save, "vrij", ctx.uit), { buit, bonus, stand } = r;
+  const r = G.verwerk(save, "vrij", ctx.uit), { stand } = r;
   bewaar();
   if (!gewonnen) return uitslagDood(ctx);
   ctx.uitslag({
-    titel: "OVERWINNING!", r, sub: `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek` : ""} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
+    titel: "OVERWINNING!", r, sub: `${buitTekst(r)} · ${stand.w} vrije ${stand.w === 1 ? "overwinning" : "overwinningen"}${erbijTekst(r)}`, feest: 40,
     knoppen: [["⚔ Wie is de volgende?", () => ga("ontmoeting", G.id, "vrij"), true], verder(false), kistKnop(r, G.id), moveKnop(r, G.id)],
   });
 }

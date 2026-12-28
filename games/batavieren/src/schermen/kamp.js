@@ -15,7 +15,7 @@ import * as S from "../kern/geluid.js";
 import { clanWacht, wachtend, bijWachtend } from "../kern/oproepen.js";
 import { overMij, menuStaand } from "./kamp/overmij.js";
 import { isStaand } from "../kern/app.js";
-import { makkers, makkerTip } from "./kamp/makkers.js";
+import { makkerTip } from "./vuur/makker.js";
 import { makkersOpen } from "../spel/makkers.js";
 import { maatInKamp } from "./kamp/maat.js";
 import { maakTraining } from "../ui/training.js";
@@ -102,7 +102,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
     zet(ui.onder,
       knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, klas: "breed", titel: "Op pad: de kaart van het gebied", toets: "enter k" }),
       prikbordOpen(save) ? knop("Prikbord", () => kies("prikbord"), { icoon: "prikbord", stapel: true, aan: open === "prikbord", klas: `liggend${nieuweKlussen() ? " tip" : ""}`, titel: "Prikbord: de klussen van vandaag en de baas van de week", toets: "p" }) : null,
-      makkersOpen(save) ? knop("Makkers", () => kies("makkers"), { icoon: "vuur", stapel: true, aan: open === "makkers", klas: makkerTip(G) ? "tip" : "", titel: "Makkers: praten, spelen, en samen op pad", toets: "m" }) : null,
+      makkersOpen(save) ? knop("Makkers", () => ga("vuur"), { icoon: "vuur", stapel: true, klas: makkerTip(G) ? "tip" : "", titel: "Makkers: ga bij het kampvuur zitten om te praten, te spelen en samen op pad te gaan", toets: "m" }) : null,
       knop("Rusten", () => kies("rusten"), { icoon: "bed", stapel: true, aan: open === "rusten", klas: gewond ? "tip" : "", titel: `Rusten: leven ${hp}/${max}, je bed en drankjes`, toets: "r" }),
       knop("Oefenpop", () => kies("oefenpop"), { icoon: "pop", stapel: true, aan: open === "oefenpop", titel: "Oefenpop: test je wapens op een man van stro", toets: "o" }),
       knop("Training", () => kies("training"), { icoon: "vuist", stapel: true, aan: open === "training", klas: `liggend${vrijePunten(save) ? " tip" : ""}`, titel: `Training: level ${levelNu(save)}${puntTekst()}`, toets: "t" }),
@@ -124,7 +124,6 @@ registreer("kamp", (_gebied = null, deel = null) => {
     if (open === "prikbord") return prikbord(P, G.id, scherm, () => { tekenKop(); tekenBalk(); });
     if (open === "missies") return bord.teken(P);
     if (open === "rusten") return rusten(P, () => { tekenKop(); teken(); });
-    if (open === "makkers") return makkers(P, G, scherm, () => { tekenKop(); teken(); maat.bij(); });
     if (open === "oefenpop") return oefenpop(P, G, () => wisselLook(pop, lookTegen(popNu(G))));
     if (open === "restaurant") {
       P.kop(`${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN`);

@@ -1,5 +1,5 @@
-// Welke regels moeten nog ingesproken worden? Verzamelt elke gesproken regel (het verhaal van elk gebied, de keuzes en de
-// verkopers) met de stem die erbij hoort, en zet wat nog geen opname heeft in scripts/nog-inspreken.json.
+// Welke regels moeten nog ingesproken worden? Verzamelt elke gesproken regel (het verhaal van elk gebied, de keuzes, de
+// verkopers, je makkers, en iedereen die maar even voorbijkomt: data/bijstemmen.js) met de stem die erbij hoort, en zet wat nog geen opname heeft in scripts/nog-inspreken.json.
 //   node scripts/stemmen.js            schrijft de lijst
 // Een opname heet public/audio/stem/<hash van de tekst>.mp3 en staat in src/data/stemmen.json. scripts/check/verhaal.js
 // controleert dat de lijst klopt.
@@ -14,6 +14,8 @@ import { vuurRegels } from "../src/data/kampvuur.js";
 import { gesprekRegels } from "../src/data/gesprekken.js";
 import { lijnRegels } from "../src/data/verhaallijnen.js";
 import { kreetRegels } from "../src/data/kreten.js";
+import { kennisRegels } from "../src/data/kennismaking.js";
+import { bijRegels } from "../src/data/bijstemmen.js";
 import { KEUZES } from "../src/data/keuzes.js";
 import { VERKOPERS } from "../src/data/winkels.js";
 
@@ -32,6 +34,7 @@ export function alleRegels() {
   bij(vuurRegels()); bij(gesprekRegels()); bij(lijnRegels()); bij(kreetRegels());
   for (const K of Object.values(KEUZES)) bij(Object.values(K.opties).flatMap((o) => alle(o.na)).map(zegt(K.stem ?? null)));
   for (const V of Object.values(VERKOPERS)) bij(["welkom", "niks", "gekocht", "duur", "dag"].flatMap((k) => V[k]).map((tekst) => ({ stem: V.stem, tekst })));
+  bij(kennisRegels()); bij(bijRegels());
   return uit;
 }
 export function stand() {

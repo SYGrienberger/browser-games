@@ -20,7 +20,7 @@ registreer("maker", (opts = {}) => {
   heel ??= makeRenderer(240, 174, 2.76, 1.25);     // zelfde schaal als op het podium, met ruimte boven het hoofd
   dichtbij ??= makeRenderer(120, 87, 1.38, 1.38);   // bij gezicht en haar: twee keer zo dichtbij
   let yaw = 25, drag = null, kleding = !P, rig;
-  const canvas = el("canvas"), bord = el("div", { className: "naambord" });
+  const canvas = el("canvas", { title: "Sleep om te draaien" }), bord = el("div", { className: "naambord" });
   const preview = el("div", { className: P ? "preview bos" : "preview" }, bord, el("div", { className: "shadow" }), canvas);
   const standaard = vulAan({});
   const bouw = () => {
@@ -32,7 +32,7 @@ registreer("maker", (opts = {}) => {
   };
   canvas.onpointerdown = (e) => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = (e) => { if (drag !== null) { yaw += (e.clientX - drag) * 0.8; drag = e.clientX; } };
-  canvas.onpointerup = () => (drag = null);
+  canvas.onpointerup = canvas.onpointercancel = () => (drag = null);
 
   const sec = (t, ...k) => el("div", { className: "sec" }, el("b", { textContent: t.toUpperCase() }), ...k);
   const kies = (key) => (id) => { ch[key] = id; teken(); };
@@ -68,7 +68,7 @@ registreer("maker", (opts = {}) => {
   const terug = () => ga(P ? "titel" : save?.ch ? "kamp" : "titel");
   vulMet(app(), el("div", { className: "maker" }, kopbalk({ terug, titel: P ? "WIE BEN JIJ?" : "UITERLIJK", metGeld: !P }), preview, panel));
   let id;
-  const tick = () => { if (drag === null) yaw += tab === "gezicht" ? Math.cos(performance.now() / 1400) * 0.8 : 0.8;   // het gezicht blijft naar je toe
+  const tick = () => {   // hij staat stil terwijl je kiest; draaien doe je zelf, door te slepen
     rig.root.position.y = rig.hoog; (tab === "lichaam" ? heel : dichtbij).draw(rig.root, canvas, yaw); id = requestAnimationFrame(tick); };
   tick();
   bijVertrek(() => cancelAnimationFrame(id));

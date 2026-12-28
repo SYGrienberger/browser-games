@@ -1,0 +1,8 @@
+/* Wat is er nieuw (schermen/nieuws.js): in de stijl van Meer. */
+.nieuws { padding-bottom: 70px; }
+.nieuwsblok h3 { margin: 6px 0 10px; font: 12px/1.4 var(--font-pix); color: #e8b830; }
+.nieuwsblok ul { list-style: none; margin: 0; padding: 0; }
+.nieuwsblok li { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 15px; line-height: 1.35; color: #f3e6cc; border-top: 1px dashed #e8b83033; }
+.nieuwsblok li > .px { flex: none; width: 26px; height: 24px; object-fit: contain; }
+.nieuwsvoet { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(#1c121000, #1c1210 45%); }
+.nieuwsvoet > .knop { min-width: min(260px, 80vw); }

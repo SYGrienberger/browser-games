@@ -25,7 +25,7 @@ scripts/       inhoud.js (snelle keuring), snel.js (tussendoor), check.js (alles
 | `schermen.js` | De router: `registreer(naam, open)`, `ga(naam, ...args)`, `bijVertrek(f)` (opruimen), `hier()` (is dit scherm nog open?) |
 | `panelen.js` | `registreerPaneel(naam, maak)` en `paneel(naam)`: een hele pagina over het huidige scherm (Meer) |
 | `opslag.js` | De save (versie 5: `voortgang` per gebied, spullen als exemplaren, `vlaggen`, `overleven`), `migreer()`, `bewaar()`, `wolk` (exportcode en kopie op de server) |
-| `instellingen.js` | Geluid, stemmen, trillen, tips en filmeffecten (`mooi`): per apparaat, niet in de save |
+| `instellingen.js` | Geluid, stemmen, tekst bij stemmen (`ondertitels`), trillen, tips en filmeffecten (`mooi`): per apparaat, niet in de save |
 | `geluid.js` | Web Audio: effecten (`speel`), sfeer (`sfeer("bos"\|"arena")`), ingesproken regels (`zeg`). `public/audio/auw/1..20.mp3` zijn de kreten als jij geraakt wordt |
 | `podium.js` | Het 640×360 podium (geschaald), figuren, poses, portretjes |
 | `ruimte/` | De 3D-ruimte van een gevecht of een stuk verhaal: `lens` (waar een punt in beeld staat), `decor` (de platen rondom), `figuren` (iedereen in één beeld), `lucht` (wat er zweeft en waait), `zon` (het licht van de platen, de slagschaduwen en de gloed op de grond; `data/licht.js`), `vaart` (minder schaduwen op een traag toestel), `script` met `opkomst`, `weer` en `stukken/` (het draaiboek; zie gevecht.md en wereld.md) |
@@ -83,7 +83,8 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `lessen` (de tips), `ruimte` (van podiumpixels naar 3D), `regie` (de camera), `camera`, `toneelruimte` (dezelfde ruimte zonder gevecht), `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
 | `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn) |
-| `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `makkers`, `vuur`, `armpje`, `dobbel`, `prikbord`, `roem`, `aankomst`, `herinnering` (gemiste keuzes) |
+| `kamp/` | `rusten`, `oefenpop`, `raids`, `moves`, `maat` (wie er met je meeloopt), `prikbord`, `roem`, `aankomst`, `herinnering` (gemiste keuzes) |
+| `vuur/` | Het kampvuur: `kring` (jullie in 3D), `gesprek` (wat er gezegd wordt), `makker` (de kaart van één makker), `armpje`, `dobbel` |
 | `clan/` | `beeld` (het dorp op het podium), en per deel van de rail een bestand: `gebouw`, `chat`, `oorlog`, `kas`, `leden`, `logboek`, `instellen` (met `schildkeuze`), `zoeken`, `oprichten` |
 | `spelers/` | Andere spelers en praten: `rij`, `bord`, `look`, `praatvak`; voor ranglijst, vrienden en clan |
 | `logboek/` | `bladen` (de lijsten, een persoon, een stuk verhaal), `voorlezen` |
@@ -98,6 +99,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | `plaatsen.js` | De kaart binnen een gebied: plekken, wegen en wie waar vecht |
 | `hinderlaag.js`, `paden.js` | Wie je onderweg overvalt en hoe vaak; routes en afstanden |
 | `verhaal.js`, `keuzes.js`, `stemmen.json` | Alle verteltekst, de keuzes na een gevecht, en welke opnames er zijn |
+| `nieuws.js` | Wat er per ronde nieuw is, voor de spelers (`schermen/nieuws.js`) |
 | `uitleg.js`, `lessen.js` | De uitleg in Meer; de tips van de tutorial |
 | `tegenstanders.js`, `monsters.js` | Wie je tegenkomt |
 | `items.js`, `items/`, `spullen.js`, `stoffen.js`, `kisten.js`, `geschiedenis.js`, `winkels.js` | Spullen, buit en winkels (zie uitrusting.md) |

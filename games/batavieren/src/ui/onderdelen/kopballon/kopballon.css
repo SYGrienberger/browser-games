@@ -4,4 +4,11 @@
 .voornemen::after { content: ""; position: absolute; left: 50%; top: 100%; width: 5px; height: 5px; margin: 2px 0 0 -3px; border: 2px solid #2b1b17; border-radius: 50%; background: #f7ecd4; }
 .voornemen.dreig { background: #ffe1d8f0; border-color: #8a1e24; color: #8a1e24; }
 .stage.smal .voornemen { font-size: 12px; }
+/* een schreeuw: grote letters die trillen */
+.kreet.brul { z-index: 11; white-space: normal; width: max-content; max-width: 300px; padding: 0; text-align: center; font: 26px/1.15 var(--font-pix); color: #ffe04a; background: none; border: 0; text-transform: uppercase; animation: brulop 0.22s ease-out, brultril 0.09s 0.22s linear infinite;
+  text-shadow: 3px 0 #8a1e24, -3px 0 #8a1e24, 0 3px #8a1e24, 0 -3px #8a1e24, 2px 2px #8a1e24, -2px -2px #8a1e24, 2px -2px #8a1e24, -2px 2px #8a1e24, 0 6px #2b1b17; }
+.stage.smal .kreet.brul { font-size: 30px; }
+@keyframes brulop { from { scale: 0.2; rotate: -8deg; } 70% { scale: 1.35; rotate: 3deg; } }
+@keyframes brultril { 0% { translate: -2px 1px; rotate: -1.5deg; } 50% { translate: 2px -2px; rotate: 1.5deg; } 100% { translate: -1px 2px; rotate: -1deg; } }
+@media (prefers-reduced-motion: reduce) { .kreet.brul { animation: none; } }
 .kreet.lang { white-space: normal; width: max-content; max-width: 220px; }

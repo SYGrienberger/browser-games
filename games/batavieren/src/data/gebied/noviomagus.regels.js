@@ -3,7 +3,7 @@
 import { STAD } from "../verhaal.js";
 import { metMoves } from "../vijandmoves.js";
 import { vrijTegen } from "../vrijspel.js";
-import { verhaalVerwerk, vrijVerwerk, publiekBonus } from "./beloning.js";
+import { verhaalVerwerk, vrijVerwerk } from "./beloning.js";
 
 const koper = (id) => ({ id, stof: "koper" }), brons = (id) => ({ id, stof: "brons" });
 const v = (save) => save.voortgang.noviomagus;     // aantal verhaalgevechten gewonnen (STAD.length = kampioen)
@@ -30,8 +30,7 @@ export default {
   tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : metMoves("noviomagus", n, STAD[n]); },
   volgende: (save) => (v(save) < STAD.length ? v(save) : null),
   verwerk(save, n, uit) {
-    const bonus = publiekBonus(uit);
-    if (n === "vrij") return vrijVerwerk(this, save, uit.gewonnen, bonus);
-    return verhaalVerwerk(this, save, n, uit.gewonnen, { bonus, uit });
+    if (n === "vrij") return vrijVerwerk(this, save, uit);
+    return verhaalVerwerk(this, save, n, uit.gewonnen, { uit });
   },
 };

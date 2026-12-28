@@ -71,6 +71,7 @@
 | **Aankomstscène** | `aankomst(ctx)` in het gebied (zie `gebied/noviomagus.js`). |
 | **Verhaalregel of verkoper** | `data/verhaal.js` / `data/winkels.js`, plus een opname (`stemmen.json`), of zolang die er niet is een regel in `scripts/nog-inspreken.json` (`node scripts/stemmen.js` schrijft die). |
 | **Iets dat gebeurt bij een zin** | Regel in het bestand van het gebied in `data/draaiboek/`: `"stukje van de zin": [{ ding: "struik", … }]`. Een nieuw ding: een functie in `kern/ruimte/stukken/` en een regel in `STUKKEN`. Zie [het draaiboek](wereld.md#het-draaiboek-wat-je-ziet-bij-een-zin). |
+| **Het kampvuur van een gebied** | Regel in `VUURPLEK` (`data/vuurplek.js`): licht, zitplek en wat eromheen staat. De check vraagt er een voor elk gebied. |
 | **Mensen die staan te kijken** | Regel in `PUBLIEK` (`data/publiek.js`) bij de naam van de tegenstander, `vrij` of `missie:<id>`. Alleen als er op die plek echt mensen zijn. |
 | **Keuze na een gevecht** | Regel in `KEUZES` (`data/keuzes.js`). Na een uitdager van het woud of de arena speelt `zegNa` hem vanzelf af; in een eigen eindscène: `await maakKeuze(ctx, id)`. |
 | **Missie** | Regel in `MISSIES` (`data/missies.js`); een eigen icoon in `ui/pixel/missies.js`, en een plek ervoor in `data/plaatsen.js`; hij verschijnt op de kaart zodra `open(save)` waar is. |
@@ -97,5 +98,6 @@
 | **Eindscherm** | In een gebied of modus: `ctx.uitslag({ titel, r, sub, feest, knoppen })`; dat gebruikt `uitslagpaneel`. `r` is wat `verwerk()` teruggaf: een ding of kist daarin komt groot in beeld. Delen van `sub` scheid je met ` · `: elk een eigen regel. |
 | **Nieuw onderdeel** | Bestaat het al, of lijkt het ergens op? Kijk in de galerij (`?demo&galerij`). Zo niet: een eigen map in `ui/onderdelen/` ([stappen](ui.md#een-nieuw-onderdeel)). |
 | **Melding met een antwoord** | `melding({ naam, tekst, knoppen })`: een balkje boven elk scherm. |
+| **Wat er nieuw is** | Alles waar een speler iets van merkt: één zin in de bovenste ronde van `data/nieuws.js`, of een nieuwe ronde als die al live staat. Spelers zien hem één keer op het titelscherm, en later onder Meer. Bekijken: `?demo&nieuws`. |
 | **UI veranderd** | Aan het eind één keer `npm run ui`, bekijk `.ui/`, commit `scripts/ui/stempel.json` ([regels](ui.md#zo-blijft-het-heel)). |
 | **Sneltoets** | `{ toets }` op de knop en een regel in `SNELTOETSEN`. |

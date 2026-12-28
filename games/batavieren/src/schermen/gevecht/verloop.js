@@ -54,7 +54,7 @@ export function volgVerloop(B) {
       case "dek": return `${A} dekt ${C}`;
       case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;
       case "help": return `<b>${A} helpt ${C} overeind</b>`;
-      case "uitdagen": return B.publiek ? `${A} zweept het publiek op` : `${A} daagt uit`;
+      case "uitdagen": return `${A} ${B.publiek ? "zweept het publiek op" : "daagt uit"}${e.erbij ? `: +${e.erbij} uithouding` : ""}`;
       case "herstel": return e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
       case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
       case "verdoofd": return e.vast ? `${A} zit vast` : `${A} is verdoofd`;
