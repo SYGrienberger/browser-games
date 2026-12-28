@@ -26,7 +26,7 @@ Elke raidbaas heeft een eigen legende (`RAIDBUIT`) die je nergens anders vindt: 
 - **Setbonus**: bij 2, 4, 6 en 8 gedragen stukken (`SETS`, `spel/sets.js`). 2 is een beetje stat, 4 een speelstijl, 6 en 8 een bijzondere eigenschap uit `spel/mods/bijzonder.js`. Die eigenschappen loot je nooit als betovering.
 - **Epische kans**: ongeveer 10% per kist van een gebied, 11% van een raidbaas en 30% uit de kist van een grote raid. Heb je pech, dan zit er in elke 8e kist (raid: elke 3e) zeker iets episch: `zeker`, geteld in `save.pech` per soort kist. Je krijgt eerst wat je nog niet hebt.
 - **Legendarische kans**: 1 op 200 per kist van dat gebied, 1 op 50 uit een raidkist (`VONDSTKANS` in `data/kisten/gebieden.js`). Zonder grens: dit moet zeldzaam blijven.
-- **Verzameling** (`schermen/verzameling.js`, knop bij Kisten en Uitrusting): `save.gevonden` onthoudt wat je ooit had, ook als je het verkoopt. Een legendarisch stuk is geheim tot je het vindt. Waar iets te vinden is, volgt uit de data (`data/vondsten.js`).
+- **Verzameling** (`schermen/verzameling.js`, knop bij Kisten en Spullen): `save.gevonden` onthoudt wat je ooit had, ook als je het verkoopt. Een legendarisch stuk is geheim tot je het vindt. Waar iets te vinden is, volgt uit de data (`data/vondsten.js`).
 - `pech` en `gevonden` komen van de server (`VAN_SERVER`).
 
 Bekijken: `?demo&ver=rijn:4&kamp&set=runenzang` (elk gebied vanaf Castellum) en `?demo=4&kamp=noviomagus&verzameling`.
@@ -47,12 +47,12 @@ Bekijken: `?demo&ver=rijn:4&kamp&set=runenzang` (elk gebied vanaf Castellum) en 
 
 Alles uit de winkel is `gewoon`. Uit een kist krijgt een exemplaar zijn eigen zeldzaamheid (`goed`, `zeldzaam`), met betoveringen. `episch` en `legendarisch` zijn alleen stukken met een eigen naam.
 
-### Verbeteren (+1 tot +5)
+### Verbeteren (level 2 tot 6)
 
-De smid verbetert wapens, schilden en pantser, de kleermaakster kleren en sieraden: de afdeling Verbeteren (`schermen/winkel/smeden.js`), handeling `verbeter` (`spel/smeden.js`), getallen in `spel/niveau.js`.
+De smid verbetert wapens, schilden en pantser, de kleermaakster kleren en sieraden: de afdeling Verbeteren (`schermen/winkel/smeden.js`), handeling `verbeter` (`spel/smeden.js`), getallen in `spel/niveau.js`. In beeld heet niveau 0 level 1, en niveau 5 level 6.
 
 - Het lukt altijd. De stappen kosten 30, 50, 80, 120 en 170% van de prijs van het ding: samen vier en een half keer de prijs.
-- Een basiswapen op +5 is ongeveer zo goed als een los episch wapen. Epische stukken en legendes kunnen ook beter, maar zijn duurder. Een hele set wint daarna nog van basisspul op +5.
+- Een basiswapen op niveau 5 is ongeveer zo goed als een los episch wapen. Epische stukken en legendes kunnen ook beter, maar zijn duurder. Een hele set wint daarna nog van basisspul op niveau 5.
 - Bij verkoop krijg je er weinig van terug: je geld zit erin.
 - Het balansmodel speelt dit na in hoofdstuk 9 ([balans/README.md](balans/README.md)).  `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
 
@@ -96,12 +96,16 @@ Je verdient een kist (de soort hoort bij het gebied, `gebied` in `data/kisten.js
 
 Welk gevecht een kist geeft, staat dus vast: `verdienKist` in de `verwerk`-functies, hetzelfde in spel en server. Verloren gevechten en tweegevechten geven niets. Je bewaart er hoogstens `MAX_KISTEN`; daarna krijg je er geen bij, en dat staat op het eindscherm (`data/gebied/kistregel.js`).
 
-- Openen: het scherm Kisten (`schermen/kisten.js`, toets C in het kamp), met de kansen erbij. De kaart met wat erin zat: `schermen/kisten/openen.js`.
+- Openen: het scherm Kisten (`schermen/kisten.js`, via Spullen, of toets C in het kamp), met de kansen erbij. De kaart met wat erin zat: `schermen/kisten/openen.js`.
 - Iets bijzonders brengt bij verkoop meer op (`waard` in `ZELDZAAM`).
 - `spel/buit.js` loot: eerst `vast` (legendes), dan de zeldzaamheid (of zeker episch, bij pech), dan het ding, dan de betoveringen.
 - **Alleen de server loot**, met toeval dat niemand kent, bij de handeling `open`. Gebruik nooit de seed van het gevecht: die kent de speler al. Het spel wacht op het antwoord (`vraag` in `kern/handel.js`).
 - Kisten komen nooit uit de save van de speler (`VAN_SERVER` in `spel/grootboek.js`).
 
-## Het scherm Uitrusting
+## Het scherm Spullen
 
-Zoals een RPG-inventaris: de gedragen vakken om je strijder heen, in het paneel de tas als raster met filterknopjes per soort. Elk vakje toont de zeldzaamheid (rand, `zeldzaamVan`) en de belangrijkste waarde (`kernWaarde` in `ui/stats.js`). Het gekozen ding toont alle getallen, het verschil als je het aantrekt en een stukje geschiedenis. Verkopen doe je in de winkels.
+`schermen/uitrusting.js`, achter het kistje op het scherm Strijder. De gedragen vakken staan om je strijder heen, in het paneel zit de tas met filterknopjes per soort. Tik op een gedragen vak om alleen die plek te zien.
+
+- Elk vakje toont het **level** (`lvTekst`: niveau + 1), de zeldzaamheid (de rand) en een groene **+** of rode **−**: beter of slechter dan wat je draagt (`weger` in `ui/stats/weegt.js`). Die kijkt naar je hele strijder, dus met je punten en je sets erbij.
+- Het gekozen ding staat er kort, met wat er verandert. **Details** (`uitrusting/details.js`) zet alle getallen naast die van wat je nu draagt.
+- **Verkopen van spullen** (`uitrusting/verkopen.js`): aantikken wat weg mag, dan twee keer bevestigen. "Kies gewone slechtere" kiest nooit iets zeldzaams. Dezelfde handeling en prijs als in de winkel.

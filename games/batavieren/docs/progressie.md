@@ -52,7 +52,7 @@ In gebied 3 kost level 20 er maar 1,2: doorgaan loont dus altijd meer dan blijve
 | | vechtkunst | schop +3%, moves en blote handen +2% |
 | | charisma | +1 charisma |
 
-Verdelen doe je in het kamp bij **Training** (`ui/training.js`): met − en + maak je een voorstel, daarna bevestig je. Het is één handeling, `verdeel` (`spel/handelingen.js`), met de hele nieuwe verdeling.
+Verdelen doe je in het kamp. Snel: bij **Strijder** tik je op je level (`schermen/strijder/levelkaart.js`), alleen punten erbij. Met uitleg, mijlpalen en opnieuw verdelen: bij **Training** (`ui/training.js`), met − en + een voorstel en daarna bevestigen. Het is één handeling, `verdeel` (`spel/handelingen.js`), met de hele nieuwe verdeling.
 
 ## Soulpoints en respec
 

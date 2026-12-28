@@ -50,9 +50,12 @@ export const eerstTekst = (mist) => (mist.length ? `Eerst ${mist.map((m) => `${m
 
 // Een stukje geschiedenis bij een item (data/geschiedenis.js).
 export const historie = (it) => (it?.geschiedenis ? el("p", { className: "historie" }, icoon("rol", 2), el("span", { textContent: it.geschiedenis })) : null);
-// Wat het soort ding is: "Zeldzaam · Wapen (speer) · niveau 2".
+// Het level van een ding: 1, en een erbij voor elke stap bij de smid of kleermaakster (niveau.js).
+export const lvVan = (x) => (x?.niveau ?? 0) + 1;
+export const lvTekst = (x) => `Lv ${lvVan(x)}`;
+// Wat het soort ding is: "Zeldzaam · Wapen (speer) · Lv 3".
 const SOORTNAAM = { wapen: "Wapen", afstand: "Afstandswapen", schild: "Schild", helm: "Helm", pantser: "Borstpantser", armen: "Armen", benen: "Benen", boven: "Bovenkleding", onder: "Broek", schoenen: "Schoenen", mantel: "Mantel", sieraad: "Sieraad" };
-export const soortTekst = (x) => { const it = itemVan(x), w = waarden(x); return [zeldzaamVan(x).naam, `${SOORTNAAM[it.slot]}${w.wapen ? ` (${CAT[w.wapen.cat]})` : ""}`, x.niveau ? `niveau ${x.niveau}` : ""].filter(Boolean).join(" · "); };
+export const soortTekst = (x) => { const it = itemVan(x), w = waarden(x); return [zeldzaamVan(x).naam, `${SOORTNAAM[it.slot]}${w.wapen ? ` (${CAT[w.wapen.cat]})` : ""}`, isLeeg(it.id) ? "" : lvTekst(x)].filter(Boolean).join(" · "); };
 // De belangrijkste waarde van een exemplaar, kort, met een icoontje (tegels in de inventaris).
 const STATICOON = { hp: "hart", sta: "bliksem", kracht: "vuist", beh: "voet", charisma: "blij", spreuk: "vuur" };
 export function kernWaarde(x) {

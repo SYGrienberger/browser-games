@@ -3,8 +3,8 @@
 // en bevestigt dat onderaan; dan is het één handeling (verdeel, spel/handelingen.js). Haal je ergens
 // punten weg die er al stonden, dan is het een respec en staat de prijs op de knop.
 //
-//   const T = maakTraining(P, { save, extra, klaar })     P: een zijpaneel (ui/onderdelen.js)
-//   T.teken()        opnieuw tekenen;  extra(): wat er onder de stats komt;  klaar(r): na bevestigen
+//   const T = maakTraining(P, { save, boven, extra, klaar })     P: een zijpaneel (ui/onderdelen.js)
+//   T.teken()        opnieuw tekenen;  boven(): wat erboven komt;  extra(): wat er onder de stats komt;  klaar(r): na bevestigen
 import { el, vulMet } from "../kern/dom.js";
 import { bijVertrek } from "../kern/schermen.js";
 import { handel, Nee } from "../kern/handel.js";
@@ -19,7 +19,7 @@ const punten = (n) => `${n} ${n === 1 ? "punt" : "punten"}`;
 const tekstVan = (lijst) => lijst.map(aanpassingTekst).join(" · ");
 export const wachtTekst = (ms) => { const m = Math.max(1, Math.ceil(ms / 60_000)); return m >= 60 ? `${Math.floor(m / 60)} u ${m % 60} min` : `${m} min`; };
 
-export function maakTraining(P, { save, extra = () => [], klaar = () => {} }) {
+export function maakTraining(P, { save, boven = () => null, extra = () => [], klaar = () => {} }) {
   let plan = { ...save.punten }, fout = "";
   const soulchip = chip("", "soul");
   const zetSoul = () => {
@@ -73,6 +73,7 @@ export function maakTraining(P, { save, extra = () => [], klaar = () => {} }) {
     P.kop("TRAINING");
     zetSoul();
     P.vul(
+      boven(),
       levelBalk(save),
       el("div", { className: "trainkop" }, chip(n ? `${punten(n)} te verdelen` : "Alle punten verdeeld", n ? "goud" : ""), soulchip),
       uitlegregel(totaalPunten(save) ? "Elk level geeft een punt. Kies waar je beter in wordt; op 5, 10, 15, 20 en 25 krijg je iets extra's (★)." : "Win gevechten om een level hoger te komen. Elk level geeft een punt voor een van deze stats.", "skilluitleg"),

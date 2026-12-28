@@ -12,7 +12,7 @@
 // &vuur[=gebied] (het kampvuur met je makkers; &kennismaking: ze stellen zich nog voor),
 // &paneel=prikbord (met kamp: dat paneel open; &volledig: twee klussen af),
 // &set=id (alle acht stukken van die set aan, bv. zegetocht), &verzameling[=gebied] (het scherm Verzameling, met een deel gevonden),
-// &logboek (het scherm Logboek), &nieuws[=id] (het titelscherm met wat er nieuw is sinds die ronde),
+// &logboek (het scherm Logboek), &strijder (het scherm Strijder), &spullen (je tas), &nieuws[=id] (het titelscherm met wat er nieuw is sinds die ronde),
 // &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
 // &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
 // &ver=gebied:n (gebied 4 en verder: n gevechten gewonnen, met de spullen van daar; samen met &kamp, &gebied, &winkel, &tegen of &missie),
@@ -122,6 +122,8 @@ else if (q.has("missie")) { const m = q.get("missie") || "draak"; vecht(MISSIES[
 else if (q.has("overleven")) { if (+q.get("overleven") > 1) save.overleven.run = { golf: +q.get("overleven") }; vecht("noviomagus", { modus: "overleven" }); }
 else if (q.has("bos")) ga("gevecht", "woud", 0);
 else if (q.has("woud") && !q.has("kamp")) vecht("woud", woud);
+else if (q.has("strijder")) ga("strijder");
+else if (q.has("spullen")) ga("uitrusting");
 else if (q.has("kisten")) { save.kisten = ["woudkist", "woudkist", "legioenskist"]; ga("kisten", q.get("kisten") || null); }
 else if (q.has("verzameling")) ga("verzameling", q.get("verzameling") || null);
 else if (q.has("logboek")) ga("logboek");

@@ -82,14 +82,17 @@ export const SNELTOETSEN = [
     ["Tab ↵", "Elke andere knop: Tab tot hij oplicht, dan Enter"],
   ]],
   ["Kamp", [
-    ["↵ K", "Op pad: de kaart van het gebied"], ["R", "Herberg: eten, dranken en je bed"], ["O", "Oefenpop"], ["T", "Training"], ["M", "Je moves (bij Training)"], ["B", "Raids"],
-    ["H", "Smid"], ["N", "Kleermaakster"], ["Z", "Magiewinkel"], ["I", "Uitrusting"], ["C", "Kisten"], ["U", "Uiterlijk"], ["J", "Jouw strijder"], ["D", "Logboek"],
-    ["L", "Ranglijst"], ["F", "Vrienden"], ["G", "Clan"],
+    ["↵ K", "Op pad: de kaart van het gebied"], ["R", "Herberg: eten, dranken en je bed"], ["T", "Training"], ["O", "Oefenpop"], ["P", "Prikbord"], ["M", "Makkers, of je moves (bij Training)"],
+    ["H", "Smid"], ["N", "Kleermaakster"], ["Z", "Magiewinkel"], ["I", "Strijder"], ["C", "Kisten"], ["U", "Uiterlijk"], ["D", "Logboek"],
+    ["S", "Samen"], ["F", "Vrienden"], ["G", "Clan"], ["B", "Raids"], ["L", "Ranglijst"],
+  ]],
+  ["Strijder", [
+    ["I", "Je spullen"], ["L", "Je level en je punten"], ["D", "Details: al je getallen"], ["M", "Andere moves"], ["U", "Uiterlijk"],
   ]],
   ["Clan", [["1–5", "Dorp, kas, leden, logboek, instellingen"], ["A S D F", "Een gebouw bekijken"], ["↵", "Geven, bouwen of bewaren"]]],
   ["Kaart", [["↵", "Verder in het verhaal, of vechten"], ["1–9", "Naar een andere plek"], ["H", "Naar het kamp"], ["K", "De wereldkaart"], ["D", "Logboek"], ["R", "Weglopen of vluchten"], ["E", "Iets eten uit je knapzak"]]],
-  ["Winkel en uitrusting", [
-    ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Kopen, aantrekken"], ["V", "Verkopen"], ["R", "Repareren"],
+  ["Winkel en spullen", [
+    ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Kopen, aantrekken"], ["V", "Verkopen (winkel)"], ["X", "Verkopen (spullen)"], ["D", "Details van een ding"], ["R", "Repareren"],
     ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],
   ]],
   ["Gevecht", [

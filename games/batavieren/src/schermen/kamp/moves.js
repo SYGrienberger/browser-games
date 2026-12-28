@@ -15,7 +15,7 @@ export function moves(gebied) {
     gekozen.length ? chips(...gekozen.map((id) => { const goed = past(id, aan); return chip(`${VAARDIGHEDEN[id].naam} ${moveLevel(save, id)}`, goed ? "groen" : "rood", goed ? "Doet mee" : "Past niet bij wat je draagt"); })) : null,
     uitlegregel(geleerd.length ? `Je kent er ${geleerd.length}. Je neemt er hoogstens ${plekken(save)} mee.` : "Bijzondere aanvallen en spreuken, voor als je bezield bent. Ze zijn zeldzaam: je leert ze van een paar mensen onderweg.", "skilluitleg"),
     r ? uitlegregel(`${r.naam} zit in dit kamp, en verkoopt een move: ${VAARDIGHEDEN[r.move].naam}.`, "skilluitleg") : null,
-    knop("Kies je moves", () => ga("moves", gebied), { icoon: "vuur", klas: "vol", toets: "m" }),
+    knop("Kies je moves", () => ga("moves", gebied, null, "kamp"), { icoon: "vuur", klas: "vol", toets: "m" }),
   ];
 }
 // Ken je een move die nog mee kan, of zit er een reiziger? (de tip in het kamp)
