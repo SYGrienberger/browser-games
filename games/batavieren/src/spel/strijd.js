@@ -125,6 +125,7 @@ export function doe(g, actie) {
     bezield(ik, g.hard ? BEZIELING.hard : BEZIELING.raak);
     if (isBezield(ik) && !g.klaar) ev.push({ type: "bezield", wie: ik.id });
   }
+  haak(g, ik, "actie", { ev, type, hij });
   delete g.mik; delete g.treffers; delete g.missers; delete g.hard;
   // zwak of mank van een eerdere klap: na deze beurt is het over (wat in deze beurt gebeurde, blijft)
   for (const k of ["zwak", "mank"]) if (ik[k] != null && ik[k] < g.log.length) delete ik[k];

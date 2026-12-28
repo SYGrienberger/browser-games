@@ -66,16 +66,27 @@ Elke overwinning geeft een kist met 10% kans op de legende van die baas. Bij de 
 
 | Bestand | Rol |
 |---|---|
-| `data/raids.js` | De raids; de vijand groeit mee met het aantal spelers |
+| `data/raids.js` | De raids; de vijand groeit mee met het aantal spelers, en met het level van de sterkste |
 | `data/modi/raid.regels.js` | Opzet uit alle saves, beloning (`verwerk`) |
+| `spel/gelijk.js` | Iedereen op het level van de sterkste (hieronder) |
 | `spel/raidtafel.js` | Verloop zonder netwerk: lobby, beurt, klok (30 s per zet plus kijktijd voor wat er net gebeurde, daarna verdedig je) |
 | `schermen/raid/oproep.js` | De raidbaas op de kaart: zijn buit, en je vrienden verzamelen |
 | `worker/raid.js` | Durable Object `Raid` per code, WebSocket per speler (hibernation) |
 | `kern/raid.js`, `schermen/raid.js` | Verbinding en lobby; andere spelers hebben besturing `"afstand"` |
 
+- **Eén level**: iedereen vecht alsof hij het level van de sterkste heeft, alleen in dit gevecht; in een tweegevecht ook. Wie lager zit, krijgt punten bij, verdeeld zoals hij zelf verdeelt, en zijn wapen, pantser en schild tellen alsof ze uit het gebied van de sterkste komen (`verjong` in `achterstand.js`). Zeldzaamheid, stappen bij de smid, betoveringen en moves blijven van jezelf. Een raid moet je nog wel zelf open hebben. Getest in `scripts/check/gelijk.js`.
 - **Voornemens** gaan mee met de stand (`plannen`): alle spelers zien wat de vijand van plan is.
 - **Verbinding kwijt**: alleen je eigen beurt wordt korter. **Weg**: de computer speelt je strijder verder zolang er nog iemand is; kom je terug, dan krijg je hem weer.
 - **Kreten** (`roep`): alleen een nummer uit `KRETEN` (`data/raids.js`) gaat over de lijn, nooit vrije tekst, hooguit één per 1,5 s.
+
+### Samen overleven
+
+Een tafel op de raid-server (`raid: "golven"`): twee tot vier spelers, golf na golf, tot iedereen ligt. In elk kamp waar je het Woud hebt gehaald: Raids, Samen overleven.
+
+- `data/modi/samen.regels.js`: de vijanden per golf en de beloning. Hoe zwaar het is volgt uit het verste gebied van de spelers, de golf en hoeveel jullie zijn (`ZWAAR`).
+- `spel/golftafel.js`: na een gewonnen golf staat de tafel op `"tussen"`. Iedereen kiest een kracht (bericht `kracht`), hoogstens een minuut; wie niet kiest, krijgt er een door het lot. Je krachten en je leven gaan mee naar de volgende golf.
+- Verloren: goud per golf, per vijf golven een kist, en het record in `save.overleven.samen` (los van je eigen record).
+- Controle: `node scripts/check.js golven`. Kijken: `?demo&samen=lobby`, `kies` of `gekozen`.
 
 ## Tweegevechten
 

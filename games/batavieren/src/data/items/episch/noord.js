@@ -16,7 +16,7 @@ export const NOORD = [
       sieraad: ["", "Koord van de Poel", "Het zat om zijn nek. Vraag niet waarom.", "taai adem", { id: "torques" }],
     },
     los: [
-      ["heksenkies", "wapen", "knots-C", "Heksenkies", "Wiske zegt dat hij niet van haar is. Ze zegt het erg vaak.", "scherp gif", { id: "vleugel" }],
+      ["heksenkies", "wapen", "knots-C", "Heksenkies", "Wiske zegt dat hij niet van haar is. Ze zegt het erg vaak.", "scherp adem", { id: "vleugel" }],
       ["fluisterriet", "afstand", "werpspies", "Fluisterriet", "Je hoort alleen een zucht. Daarna hoor je iemand anders.", "koker zuiver"],
       ["kikkerleer", "schoenen", "", "Kikkerleren Laarzen", "Zeventig kikkers. Ze springen nog een beetje mee.", "vlug adem"],
     ],

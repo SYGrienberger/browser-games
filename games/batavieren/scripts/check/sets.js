@@ -5,14 +5,15 @@ import { BLADEN, bronVan } from "../../src/data/vondsten.js";
 import { KISTEN } from "../../src/data/kisten.js";
 import { ITEM } from "../../src/data/items.js";
 import { MODS } from "../../src/spel/mods.js";
+import { KUNSTEN } from "../../src/spel/mods/kunsten.js";
 import { STOFFEN } from "../../src/data/stoffen.js";
 import { loot, openKist, epischIn } from "../../src/spel/buit.js";
 import { setBonus, telSets, STAPPEN } from "../../src/spel/sets.js";
 import { vulAan, vechtwaarden } from "../../src/spel/winkel.js";
-import { geef, neem } from "../../src/spel/inventaris.js";
+import { geef, neem, waarden } from "../../src/spel/inventaris.js";
 import { aanpassingTekst } from "../../src/spel/kenmerken.js";
 import { eersteBoek, metGrootboek } from "../../src/spel/grootboek.js";
-import { maakStrijder } from "../../src/spel/regels.js";
+import { maakStrijder, schietWaarden } from "../../src/spel/regels.js";
 import { maakGevecht, doe } from "../../src/spel/strijd.js";
 import { haak } from "../../src/spel/mods.js";
 import { toeval } from "../../src/spel/toeval.js";
@@ -25,6 +26,18 @@ wil(new Set(EPISCH.map((i) => i.naam)).size === EPISCH.length && new Set(EPISCH.
 for (const it of EPISCH) {
   wil(!it.winkel && it.buit && it.tekst && it.mods.length >= 2 && STOFFEN[it.look.stof] && LAYERS[it.slot].items[it.look.id], `${it.id} is te koop, of mist tekst, model, stof of eigenschappen`);
   for (const m of it.mods) wil(MODS[m.id] && !/undefined|NaN/.test(MODS[m.id].tekst(m)), `${it.id}: mod ${m.id} klopt niet`);
+}
+{ // elk los episch stuk heeft een eigen truc, die iets doet in het gevecht (ook met een oud exemplaar)
+  const los = episch.filter((i) => !i.set), haken = ["beurt", "actie", "bijRaak", "bijGeraakt"];
+  wil(los.length === Object.keys(KUNSTEN).length && new Set(Object.values(KUNSTEN).map((K) => K.naam)).size === los.length, "niet elk los episch stuk heeft een eigen truc");
+  for (const it of los) {
+    const K = KUNSTEN[it.id]; wil(K && it.kunst && !/undefined|NaN/.test(K.tekst(it.kunst)) && haken.some((h) => K[h]), `${it.id}: zijn truc klopt niet`);
+    wil(waarden({ basis: it.id, mods: [] }).mods.some((m) => m.id === it.id), `${it.id}: een oud exemplaar mist zijn truc`);
+    const vuur = it.id === "fakkelregen" ? [{ id: "brandwond", kracht: 2 }] : [];
+    const loop = (mods) => { let gezien = 0; const af = Array.from({ length: 16 }, (_, i) => { const g = maakGevecht({ baan: 9, seed: i * 31 + 5, strijders: ["a", "b"].map((id, k) => maakStrijder({ id, team: id, naam: id, wapen: "gladius", hp: 60, sta: 60, kracht: 6, mods: [...vuur, ...(k ? [] : mods)], schiet: schietWaarden("boog"), x: k ? 6 : 2 })) }); let n = 0;
+      while (!g.klaar && n++ < 600) for (const e of doe(g, ["schiet", "zwaar", "normaal", "verdedig", "vooruit", "terug", "renvooruit", "renterug"][Math.floor(g.rnd() * 8)])) if (e.type === "mod" && e.mod === it.id) gezien++; return JSON.stringify(Object.values(g.s).map((x) => [x.hp, x.sta])); }); return { af: af.join(), gezien }; };
+    const met = loop([it.kunst]); wil(met.af !== loop([]).af && !/null|NaN/.test(met.af), `${it.id}: zijn truc doet niets, of maakt het gevecht stuk`);
+  }
 }
 for (const [id, S] of Object.entries(SETS)) {
   const st = EPISCH.filter((i) => i.set === id), aan = Object.fromEntries(st.map((i) => [i.slot, i.id]));

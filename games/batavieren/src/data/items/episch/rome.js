@@ -36,7 +36,7 @@ export const ROME = [
       sieraad: ["", "Krans van Goudblad", "Hij weegt niets. Je hoofd wordt er toch zwaar van.", "ontzag taai"],
     },
     los: [
-      ["lictorbijl", "wapen", "bijl-B", "Bijl uit de Bundel", "Zes stokken en een bijl. De stokken waren de waarschuwing.", "scherp beul"],
+      ["lictorbijl", "wapen", "bijl-B", "Bijl uit de Bundel", "Zes stokken en een bijl. De stokken waren de waarschuwing.", "taai ontzag"],
       ["scorpioensteek", "afstand", "kruisboog", "Scorpioensteek", "Hij stond op een muur, tot jij hem optilde. Nu staat hij waar jij staat.", "zuiver=6 koker"],
       ["triomflaarzen", "schoenen", "", "Laarzen van de Ereronde", "Rood, zoals alleen de winnaar ze draagt. Ze knellen, maar dat zie je niet.", "adem=12 ontzag=2"],
     ],

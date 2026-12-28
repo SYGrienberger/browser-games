@@ -39,11 +39,15 @@ export function loot(kist, rnd, heb = () => false, pech = 0) {
     return { basis: V.basis, zeldzaam: z, mods: structuredClone(V.mods ?? ITEM[V.basis].mods) ?? lootMods(ITEM[V.basis].slot, ZELDZAAM[z].mods, rnd) };
   }
   const zeldzaam = pech >= K.zeker - 1 ? "episch" : kies(Object.keys(K.kans), (z) => K.kans[z], rnd);
+  return vondst(zeldzaam, inKist(K), epischIn(K), rnd, heb);
+}
+// Eén ding van deze zeldzaamheid: episch uit de vaste stukken (eerst wat je nog niet hebt), anders iets gewoons met betoveringen.
+export function vondst(zeldzaam, gewoon, episch, rnd, heb = () => false) {
   if (zeldzaam === "episch") {
-    const alle = epischIn(K), nieuw = alle.filter((it) => !heb(it.id)), it = kies(nieuw.length ? nieuw : alle, () => 1, rnd);
+    const nieuw = episch.filter((it) => !heb(it.id)), it = kies(nieuw.length ? nieuw : episch, () => 1, rnd);
     return { basis: it.id, zeldzaam, mods: structuredClone(it.mods) };
   }
-  const it = kies(inKist(K), () => 1, rnd);
+  const it = kies(gewoon, () => 1, rnd);
   return { basis: it.id, zeldzaam, mods: lootMods(it.slot, ZELDZAAM[zeldzaam].mods, rnd) };
 }
 

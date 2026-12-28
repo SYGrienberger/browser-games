@@ -9,6 +9,6 @@ export default maakGebied(regels, {
   einde: () => ({ titel: "HET VEEN IS STIL", sub: "Hoofdstuk V: Het brandende dorp" }),
   kamp: {
     bg: "/bg/venen-kamp.webp", sfeer: "bos", x: 380, pop: [318, 236], naam: () => "DE VENEN · HET DROGE KAMP", kop: "WELKOM IN DE VENEN",
-    borden: { smid: [96, 118], training: [250, 122], kleermaker: [574, 112], restaurant: [434, 128], magie: [500, 176] },
+    borden: { koopman: [172, 176], smid: [96, 118], training: [250, 122], kleermaker: [574, 112], restaurant: [434, 128], magie: [500, 176] },
   },
 });

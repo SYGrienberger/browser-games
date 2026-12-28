@@ -9,6 +9,7 @@
 //   verkoop   { uid }
 //   verf      { uid, veld, waarde } een kleur of patroon (gratis)
 //   verbeter  { uid, gebied }     een stap beter bij de smid of kleermaakster (spel/smeden.js)
+//   extra     { uid, extra }      een extra kiezen op Lv 4 en Lv 6 (spel/extras.js)
 //   betover   { gebied, uid, spreuk }  een spreuk van Wiske of Gunna op een ding (spel/betoveren.js)
 //   draag     { slot, ref }         aantrekken: een uid uit je inventaris, of "niks" (LEEG)
 //             (kopen en aantrekken alleen als je genoeg punten hebt voor de eis van het item)
@@ -28,6 +29,7 @@
 //   prestatie { id }, titel { id }  een beloning ophalen, en hoe je genoemd wilt worden: spel/prestaties.js
 //
 //   open      { kist }              een kist openmaken (data/kisten.js); alleen de server mag loten
+//   gok       { kist }              een kist van de koopman kopen, die meteen opengaat (spel/koopman.js); ook de server
 //
 // nu: de tijd (voor de Soulpoints). De server gebruikt zijn eigen klok.
 // rnd: toeval, alleen voor handelingen in LOOT. Die doet het spel niet vast zelf, het wacht op de server
@@ -47,6 +49,7 @@ import { KAMPSPEL } from "./kampspel.js";
 import { TOVERHANDELINGEN } from "./betoveren.js";
 import { smeedHandelingen } from "./smeden.js";
 import { REIZIGERHANDELING } from "./reiziger.js";
+import { KOOPMANHANDELING } from "./koopman.js";
 import { OPNIEUW } from "./opnieuw.js";
 import { PRESTATIEHANDELINGEN } from "./prestaties.js";
 import { vulMoves, plekken } from "./moves.js";
@@ -72,7 +75,7 @@ function trekUit(save) {
 }
 
 export const HANDELINGEN = {
-  ...REISHANDELINGEN, ...PROVIANDHANDELINGEN, ...MAKKERHANDELINGEN, ...KAMPSPEL, ...REIZIGERHANDELING, ...OPNIEUW, ...PRESTATIEHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
+  ...REISHANDELINGEN, ...PROVIANDHANDELINGEN, ...MAKKERHANDELINGEN, ...KAMPSPEL, ...REIZIGERHANDELING, ...KOOPMANHANDELING, ...OPNIEUW, ...PRESTATIEHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
   koop(save, { basis, gebied }) {
     const it = ITEM[basis];
     if (!it?.winkel || it.buit || !(it.prijs > 0)) nee("Dat is niet te koop.");
@@ -144,7 +147,7 @@ export const HANDELINGEN = {
 };
 
 // Handelingen met toeval: alleen de server (of een spel zonder server) voert ze uit.
-export const LOOT = new Set(["open"]);
+export const LOOT = new Set(["open", "gok"]);
 
 export function handel(save, soort, args = {}, nu = Date.now(), rnd = null) {
   if (!Object.hasOwn(HANDELINGEN, soort)) nee("Onbekende handeling.");

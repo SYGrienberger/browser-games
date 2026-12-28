@@ -29,7 +29,7 @@ const naarLobby = (u) => ga("raid", u.lobby, kampVan(save));
 const nee = (u) => post("oproep/nee", { lobby: u.lobby }).catch(() => {});
 const SOORTEN = {
   duel: { tekst: () => "daagt je uit voor een tweegevecht!", ja: ["Vecht!", naarLobby], nee: ["Nee", nee] },
-  raid: { tekst: (u) => `vraagt je mee voor de raid: ${TAFELS[u.wat]?.naam ?? "een raid"}`, ja: ["Doe mee", naarLobby], nee: ["Nee", nee] },
+  raid: { tekst: (u) => (TAFELS[u.wat]?.golven ? "vraagt je mee om samen te overleven" : `vraagt je mee voor de raid: ${TAFELS[u.wat]?.naam ?? "een raid"}`), ja: ["Doe mee", naarLobby], nee: ["Nee", nee] },
   // later: het verzoek blijft staan in het scherm Vrienden (daar kun je ook nee zeggen)
   vriend: { tekst: () => "wil vrienden met je worden", ja: ["Bekijk", () => ga("vrienden", "kamp")], nee: ["Later", () => {}] },
   clan: { tekst: (u) => `nodigt je uit voor de clan ${u.clan}`, ja: ["Bekijk", () => ga("clan", "kamp", "zoeken")], nee: ["Later", () => {}] },

@@ -16,7 +16,7 @@ import { RAIDS } from "./raids.js";
 export const KLUSSEN = {
   winst: { soort: "veel", doel: 4, icoon: "lauwer", tekst: "Win 4 gevechten", telt: () => true },
   vrij: { soort: "veel", doel: 3, icoon: "zwaard", tekst: "Win 3 gevechten in vrij spel", telt: (uit, n) => n === "vrij" },
-  golven: { soort: "veel", doel: 3, icoon: "schild", tekst: "Versla 3 golven bij Overleven", telt: (uit, n) => n?.modus === "overleven" },
+  golven: { soort: "veel", doel: 3, icoon: "schild", tekst: "Versla 3 golven bij Overleven", telt: (uit, n) => n?.modus === "overleven" || n?.id === "golven" },
   missie: { soort: "veel", doel: 1, icoon: "rol", tekst: "Win een missie. Een oude mag ook", telt: (uit, n) => n?.modus === "missie", kan: (save) => Object.values(MISSIES).some((M) => M.open(save)) },
   heel: { soort: "hoe", doel: 1, icoon: "hart", tekst: "Win en houd driekwart van je leven over", telt: (uit) => uit.hp >= uit.maxHp * 0.75 },
   juich: { soort: "hoe", doel: 1, icoon: "duim", tekst: "Win terwijl het publiek juicht", telt: (uit) => uit.publiek >= 40 },

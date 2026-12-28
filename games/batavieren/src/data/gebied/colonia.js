@@ -9,6 +9,6 @@ export default maakGebied(regels, {
   einde: () => ({ titel: "HELD VAN COLONIA", sub: "Hoofdstuk X: Vetera" }),
   kamp: {
     bg: "/bg/colonia-kamp.webp", sfeer: "arena", x: 366, pop: [306, 234], naam: () => "COLONIA · DE RUITERSTALLEN", kop: "WELKOM IN COLONIA",
-    borden: { smid: [100, 84], training: [262, 112], kleermaker: [574, 96], restaurant: [450, 124] },
+    borden: { koopman: [180, 170], smid: [100, 84], training: [262, 112], kleermaker: [574, 96], restaurant: [450, 124] },
   },
 });

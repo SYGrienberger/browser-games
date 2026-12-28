@@ -10,7 +10,7 @@ import { legePrestaties } from "./prestaties.js";
 import { legeBand } from "./band.js";
 import { LIJNEN } from "../data/verhaallijnen.js";
 import { setBonus } from "./sets.js";
-import { teltVoor, verouder, gebiedNr } from "./achterstand.js";
+import { teltVoor, verouder, verjong, veroudert, nrVan, gebiedNr } from "./achterstand.js";
 import { exemplaar, itemVan, isWapen, waarden, pantserVanItem, heeft, glansVan, vulInventaris, verfVan } from "./inventaris.js";
 
 export { ITEMS, ITEM, TABS, VERF } from "../data/items.js";
@@ -29,6 +29,7 @@ export function vulAan(save) {
   save.kisten ??= [];         // dichte kisten (data/kisten.js)
   save.raids ??= {};          // raid → hoe vaak je hem won (data/modi/raid.regels.js)
   save.prikbord ??= { dag: 0, gebied: null, tel: {}, vol: 0, week: 0 };   // de klussen van vandaag (spel/prikbord.js)
+  save.koopman ??= { dag: 0, tel: {} };   // hoeveel kisten je vandaag kocht (spel/koopman.js)
   save.clan ??= null;         // wat je clan je geeft (spel/clan.js)
   vulTocht(save);             // waar je bent en hoe gewond je bent (spel/tocht.js)
   save.band = { ...legeBand(), ...save.band };   // je makkers (spel/makkers.js)
@@ -98,7 +99,8 @@ export function draagtNu(save, aan = save.aan) {
 // aanpassingen per kenmerk en wat je skill-levels opleveren. Geeft ook W (de wapenwaarden van
 // jouw exemplaar), mods en aanp (per kenmerk: kost, schade, kans) voor maakStrijder.
 // nr: het gebied (1 tot 10) waar je vecht; dan telt oud spul minder mee (achterstand.js).
-export function vechtwaarden(save, aan = save.aan, nr = null) {
+// erbij: zoveel gebieden later telt je spul (gelijk.js: samen op één niveau).
+export function vechtwaarden(save, aan = save.aan, nr = null, erbij = 0) {
   const s = { ...START.stats, blok: 0, slijt: 1, spreuk: 0, begin: 0, balk: 0 }, stukken = [], mods = [], c = draagtNu(save, aan);
   // vaardigheden: die van je wapen, plus de moves die je meeneemt en die bij je uitrusting passen
   const moves = gekozenMoves(save).filter((id) => past(id, c)), lijst = [...puntAanpassingen(save), ...setAanpassingen(moves), ...levelAanpassingen(save, moves), ...(LIJNEN[save.band?.draagt]?.aandenken.aanpassingen ?? [])];
@@ -107,6 +109,7 @@ export function vechtwaarden(save, aan = save.aan, nr = null) {
     const x = exemplaar(save, ref), w = waarden(x); if (!w) continue;
     const it = itemVan(x);
     verouder(w, teltVoor(x, it, nr));
+    if (erbij > 0 && veroudert(w)) verjong(w, slot, nrVan(it) ?? 1, erbij);
     for (const [k, v] of Object.entries(w.bonus)) lijst.push({ stat: k, plus: v });
     lijst.push(...w.aanpassingen);
     if (slot === "afstand") schiet = w.wapen;

@@ -5,6 +5,7 @@
 //   het telt voor 1 − STAP × achterstand ^ KROMME (nooit onder MIN)
 // Je bonussen (leven, uithouding), je sets en je betoveringen blijven altijd heel. Na een wijziging: npm run balans.
 import { TRAP } from "../data/spullen.js";
+import { GROEI, MAX_BESCHERMING, BESCHERMING_PER_TIER, MAX_BLOK, BLOK_PER_TIER, pantserLeven } from "./balans/getallen.js";
 
 export const OUD = { STAP: 0.09, KROMME: 1.5, MIN: 0.4, PER_NIVEAU: 0.1, BIJ: { episch: 0.25, legendarisch: 0.75, uniek: 0.75 } };
 const NR = Object.fromEntries(TRAP.map((t, i) => [t.id, i + 1]));
@@ -30,5 +31,22 @@ export function verouder(w, deel) {
     for (const k in w.pantser.weer) w.pantser.weer[k] = r2(w.pantser.weer[k] * deel);
     w.pantser.houdt = Math.max(1, Math.round(w.pantser.houdt * deel));
   }
+  return w;
+}
+
+// Het omgekeerde, voor samen vechten op één niveau (gelijk.js): de waarden alsof een ding uit gebied `van` er `erbij` gebieden
+// later vandaan komt. Dezelfde groei per gebied als het balansmodel. Past w aan.
+const LEVEN = { pantser: 1, schild: 1, helm: 0.75, armen: 0.4, benen: 0.4 };
+export function verjong(w, slot, van, erbij) {
+  const maal = GROEI ** erbij, bij = (k) => Math.min(MAX_BESCHERMING, k + BESCHERMING_PER_TIER * erbij);
+  if (w.wapen) w.wapen.schade = w.wapen.schade.map((v) => Math.round(v * maal));
+  if (w.blok != null) w.blok = r2(Math.min(w.blok, Math.max(1 - MAX_BLOK, w.blok - BLOK_PER_TIER * erbij)));
+  if (w.pantser?.houdt) {
+    for (const k of ["snij", "doorboor", "stomp"]) if (w.pantser.weer[k]) w.pantser.weer[k] = r2(Math.max(w.pantser.weer[k], bij(w.pantser.weer[k])));
+    w.pantser.houdt = Math.round(w.pantser.houdt * maal);
+  }
+  // leven: in verhouding (zo blijft verbeterd pantser beter); wat nog geen leven gaf (de eerste gebieden), krijgt het verschil
+  const deel = LEVEN[slot], hp = w.bonus.hp ?? 0;
+  if (deel) w.bonus.hp = Math.max(Math.round((hp * pantserLeven(van + erbij)) / pantserLeven(van)), hp + pantserLeven(van + erbij, deel) - pantserLeven(van, deel));
   return w;
 }

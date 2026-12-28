@@ -26,8 +26,10 @@ export const KRACHTEN = {
 const KEUS = 3;
 
 // Welke drie je na deze golf mag kiezen: volgt uit het grootboek, dus het spel en de server komen op hetzelfde uit.
-export function kansenNa(save, golf, heb = []) {
-  const rnd = toeval(hash(`kracht:${golf}:${save.winst}:${save.verlies}`)), over = Object.keys(KRACHTEN).filter((id) => !KRACHTEN[id].eens || !heb.includes(id));
+export const kansenNa = (save, golf, heb = []) => kansen(`kracht:${golf}:${save.winst}:${save.verlies}`, heb);
+// Drie verschillende, uit een vaste worp.
+export function kansen(worp, heb = []) {
+  const rnd = toeval(hash(worp)), over = Object.keys(KRACHTEN).filter((id) => !KRACHTEN[id].eens || !heb.includes(id));
   return Array.from({ length: KEUS }, () => over.splice(Math.floor(rnd() * over.length), 1)[0]);
 }
 export function geefKrachten(ik, heb = []) { for (const id of heb) KRACHTEN[id]?.pas(ik); }

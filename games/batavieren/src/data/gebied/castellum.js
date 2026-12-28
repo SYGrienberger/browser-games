@@ -23,7 +23,7 @@ export default {
   kamp: {
     bg: "/bg/castellum-kamp.webp", sfeer: "bos", x: 420, pop: [556, 302],
     naam: () => "CASTELLUM · HET LEGERKAMP", kop: "WELKOM IN CASTELLUM",
-    borden: { smid: [104, 150], training: [312, 140], kleermaker: [548, 118], restaurant: [412, 116] },
+    borden: { koopman: [208, 176], smid: [104, 150], training: [312, 140], kleermaker: [548, 118], restaurant: [412, 116] },
   },
   slot: "Word eerst kampioen van Noviomagus.",
   bg: (n) => `/bg/castellum-${["oefenveld", "hulptroepen", "wal", "hoofdkwartier"][n] ?? "oefenveld"}.webp`,

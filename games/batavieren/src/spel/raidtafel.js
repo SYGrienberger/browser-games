@@ -2,7 +2,7 @@
 // omheen (één Durable Object per raid); scripts/check.js test hem los.
 //
 // Een tafel (T) is gewone data, zodat de server hem kan bewaren:
-//   { raid, lobby, fase: "lobby" | "gevecht" | "klaar", spelers: [{ pid, naam }], host,
+//   { raid, lobby, fase: "lobby" | "gevecht" | "tussen" | "klaar", spelers: [{ pid, naam, lv }], host,
 //     opzet, bron, log, ids: { pid: strijder-id }, tot (tijd waarop de speler aan zet moet zijn), uitkomst,
 //     los: [pid] (verbinding kwijt: korter wachten), weg: [pid] (weggelopen: de computer vecht voor hem) }
 // Het gevecht zelf (g) bewaren we niet: dat is altijd opnieuw te maken uit opzet en log.
@@ -30,22 +30,24 @@ export const nieuweTafel = (raid, lobby, { alleen = null } = {}) => {
   return { raid, lobby, fase: "lobby", spelers: [], host: null, log: [], alleen };
 };
 export const isDuel = (T) => !!RAIDS[T.raid]?.duel;
+export const isGolven = (T) => !!RAIDS[T.raid]?.golven;       // samen overleven: wat er tussen de golven gebeurt, staat in golftafel.js
 // een tweegevecht begint vanzelf zodra beide spelers er zijn
 export const klaarVoorStart = (T) => isDuel(T) && T.fase === "lobby" && T.spelers.length === 2;
 
 // Iemand komt erbij (in de lobby). Een speler die er al is, mag gewoon terugkomen.
-export function erbij(T, pid, naam) {
+// lv: zijn level, zodat de lobby laat zien op welk level jullie samen vechten (spel/gelijk.js).
+export function erbij(T, pid, naam, lv = null) {
   if (T.spelers.some((s) => s.pid === pid)) return;
   if (T.fase !== "lobby") throw new Nee("Deze raid is al begonnen.");
   if (T.alleen && !T.alleen.includes(pid)) throw new Nee("Deze uitdaging is niet voor jou.");
   if (T.spelers.length >= RAIDS[T.raid].max) throw new Nee("Deze raid is vol.");
-  T.spelers.push({ pid, naam });
+  T.spelers.push({ pid, naam, lv });
   T.host ??= pid;
 }
 
-// Iemand gaat weg (alleen in de lobby; in een gevecht blijf je meedoen, de tijd loopt dan door).
+// Iemand gaat weg (alleen in de lobby of tussen twee golven; in een gevecht blijf je meedoen, de tijd loopt dan door).
 export function eraf(T, pid) {
-  if (T.fase !== "lobby") return;
+  if (T.fase !== "lobby" && T.fase !== "tussen") return;
   T.spelers = T.spelers.filter((s) => s.pid !== pid);
   if (T.host === pid) T.host = T.spelers[0]?.pid ?? null;
 }
@@ -55,8 +57,14 @@ export function begin(T, pid, saves, seed, nu = Date.now()) {
   if (T.fase !== "lobby") throw new Nee("De raid is al begonnen.");
   if (pid !== T.host) throw new Nee("Alleen wie de raid maakte, kan beginnen.");
   if (T.spelers.length < RAIDS[T.raid].min) throw new Nee(`Er zijn minstens ${RAIDS[T.raid].min} spelers nodig.`);
-  const { opzet, bron } = raidOpzet(T.raid, T.spelers.map((s) => saves[s.pid]), seed);
-  Object.assign(T, { fase: "gevecht", opzet, bron, log: [], ids: Object.fromEntries(T.spelers.map((s, i) => [s.pid, (isDuel(T) ? DUEL_IDS : SPELER_IDS)[i]])) });
+  if (isGolven(T)) T.run = { golf: 1, per: Object.fromEntries(T.spelers.map((s) => [s.pid, { krachten: [], hp: 1 }])) };
+  return opstellen(T, saves, seed, nu);
+}
+// Het gevecht klaarzetten (een raid, of de volgende golf) en laten beginnen.
+export function opstellen(T, saves, seed, nu) {
+  const run = T.run && { golf: T.run.golf, per: T.spelers.map((s) => T.run.per[s.pid]) };
+  const { opzet, bron, gebied } = raidOpzet(T.raid, T.spelers.map((s) => saves[s.pid]), seed, run);
+  Object.assign(T, { fase: "gevecht", gebied: gebied ?? RAIDS[T.raid].gebied, opzet, bron, log: [], ids: Object.fromEntries(T.spelers.map((s, i) => [s.pid, (isDuel(T) ? DUEL_IDS : SPELER_IDS)[i]])) });
   const g = gevechtVan(T);
   draai(T, g, nu, KIJK.begin);
   return g;
@@ -129,7 +137,7 @@ export function tijdOm(T, g, nu = Date.now()) {
 // Hoe het afliep voor speler pid (zijn team won of niet).
 export function uitkomstVoor(T, g, pid) {
   const team = T.opzet.strijders.find((x) => x.id === T.ids[pid])?.team, winnaar = T.uitkomst?.winnaar;
-  return { klaar: !!winnaar, gewonnen: !!winnaar && team === winnaar, deel: deelVan(g, team), opgegeven: T.uitkomst?.opgever === pid, ...daden(g, g.s[T.ids[pid]]) };
+  return { klaar: !!winnaar, gewonnen: !!winnaar && team === winnaar, deel: deelVan(g, team), opgegeven: T.uitkomst?.opgever === pid, ...(T.run ? { golf: T.run.golf } : {}), ...daden(g, g.s[T.ids[pid]]) };
 }
 
 // Hoe speler pid in dit gevecht speelde (voor zijn ghost: speelstijl.js). null: hij liep weg, de computer speelde.
@@ -144,4 +152,5 @@ export function stijlVan(T, pid) {
 // tot tot is, ook als zijn klok anders loopt. plannen: wat de vijanden van plan lijken (spel/ai.js).
 const plannen = (g) => Object.fromEntries(Object.values(g?.s ?? {}).filter((x) => x.plan && x.hp > 0).map((x) => [x.id, { toon: x.plan.toon, doel: x.plan.doel, zone: x.plan.zone }]));
 export const openbaar = (T, g = null, nu = Date.now()) => ({ nu, plannen: plannen(g), weg: (T.weg ?? []).map((p) => T.ids[p]),
-  raid: T.raid, duel: isDuel(T), lobby: T.lobby, fase: T.fase, host: T.host, spelers: T.spelers.map((s) => ({ pid: s.pid, naam: s.naam, id: T.ids?.[s.pid] ?? null })), tot: T.tot ?? null });
+  ...(T.run ? { golf: T.run.golf, per: T.run.per, keus: T.keus ?? null, gekozen: T.gekozen ?? null } : {}),
+  raid: T.raid, gebied: T.gebied ?? RAIDS[T.raid].gebied, duel: isDuel(T), lobby: T.lobby, fase: T.fase, host: T.host, spelers: T.spelers.map((s) => ({ pid: s.pid, naam: s.naam, lv: s.lv ?? null, id: T.ids?.[s.pid] ?? null })), tot: T.tot ?? null });

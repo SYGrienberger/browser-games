@@ -129,6 +129,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   const gewonnen = B.g.klaar === B.ik.team;
   // de uitkomst voor de beloning (G.verwerk); de server rekent hetzelfde na en houdt het bij
   B.ctx.uit = uitkomstVan(B.g, B.IK);
+  if (B.n?.golf) B.ctx.uit.golf = B.n.golf;                // samen overleven
   if (B.G.oefenen) return B.G.uitslag(B.ctx, gewonnen);     // de stropop: niets te verdienen
   // ervaring (data/ervaring.js), vóór de beloning: de server rekent hem in dezelfde volgorde
   B.toonXp(geefXp(save, xpUit(save, B.gebiedId, B.n, B.ctx.uit)));

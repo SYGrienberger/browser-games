@@ -17,7 +17,7 @@ export const BEGIN = [
     },
     los: [
       ["uilenroep", "afstand", "boog", "Uilenroep", "De pees klinkt als een uil. Muizen schrikken, Romeinen ook.", "koker zuiver"],
-      ["donderkei", "wapen", "knots-B", "Donderkei", "Een zwerfsteen aan een stok. Hij zwerft nu met jou mee.", "scherp eersteslag=20", { id: "keihamer", stof: "steen" }],
+      ["donderkei", "wapen", "knots-B", "Donderkei", "Een zwerfsteen aan een stok. Hij zwerft nu met jou mee.", "scherp eersteslag=10", { id: "keihamer", stof: "steen" }],
       ["sluipschoenen", "schoenen", "", "Sluipschoenen", "De zolen zijn van mos. Je hoort jezelf niet eens aankomen.", "vlug adem", { id: "windsels" }],
     ],
     legende: ["fenrirsketen", "sieraad", "", "Fenrirs Keten", "De goden bonden er een wolf mee vast. Hij is gebroken. Waar de wolf nu is, staat er niet bij.", "wrok taai=8 vlug", { id: "torques" }],

@@ -3,6 +3,7 @@
 // Een stap is een toets ("t"), een klik ("klik:.kn.aanval") of wachten op iets ("wacht:.detail"). gevecht: wacht tot je aan de beurt bent.
 import { KAMP, LANG } from "./schermen/adres.js";
 import { GEVECHTEN } from "./schermen/gevechten.js";
+import { SMEDEN } from "./schermen/smeden.js";
 
 export const SCHERMEN = {
   galerij: ["?demo&galerij"],
@@ -47,10 +48,14 @@ export const SCHERMEN = {
   "tas-kan-beter": [`${KAMP}&spullen&sterk&veel`],
   "tas-beste": [`${KAMP}&spullen&sterk&veel`, "b", "wacht:.detail"],
   "tas-oud": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel"],
+  "tas-kunst": ["?demo&ver=kust:2&aan=scheepsbel,strandjutters&spullen", "klik:.popkolom.rechts .cel", "d"],
   "tas-oud-details": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel", "d"],
   "ontmoeting-oud": ["?demo&ver=kust:2&tegen=2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
   verkopen: [`${KAMP}&spullen&romein&kist${LANG}`, "x", "klik:.trainknoppen .knop"],
   kisten: [`${KAMP}&kisten`],
+  koopman: [`${KAMP}&koopman`],
+  "koopman-arm": ["?demo&ver=vetera:5&kamp&goud=20&koopman"],
+  "koopman-open": [`${KAMP}&goud=9000&koopman`, "1", "wacht:.pauzekaart .detail"],
   moves: [`${KAMP}&romein&moves&mv=vuurbal`],
   "moves-ruil": [`${KAMP}&moves=speerdans,berserkergang,wintergreep&mv=bliksemschicht`],
   "moves-leeg": ["?demo&woud=2&kamp=woud&mv"],
@@ -65,12 +70,6 @@ export const SCHERMEN = {
   "tover-training": ["?demo&ver=venen:5&spreukkunst=19&kamp=venen", "t", "klik:.stapknop.plus[title='Spreukkunst: een punt erbij']"],
   "tover-gevecht": ["?demo=2&pop&spreukkunst=20&aan=venen-gewaad,venen-kap,venen-amulet&moves=vuurbal,gifkus,bliksemschicht,ijspegel", "gevecht"],
   "move-vuurbal": ["?demo=2&pop&aan=torques&moves=vuurbal", "gevecht"],
-  "winkel-beter": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)"],
-  // het smeedmoment: tijdens het hameren, daarna wat er beter werd, en een paar stappen verder (hij glanst)
-  "smeden": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],
-  "smeden-af": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
-  "smeden-glans": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop"],
-  "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
   verzameling: [`${KAMP}&verzameling`],
   "verzameling-stuk": [`${KAMP}&verzameling`, "klik:.tas .cel:nth-child(2)"],
   "verzameling-geheim": [`?demo&ver=dorp:4&kamp&verzameling=dorp`, "klik:.tas .cel:last-child"],
@@ -141,6 +140,9 @@ export const SCHERMEN = {
   "onderweg-gok": ["?demo=4&gebied=noviomagus&weg=dobbelaar&goud=20", "wacht:.pauzekaart"],
   "onderweg-na": ["?demo&ver=venen:3&gebied=venen&weg=marius", "wacht:.pauzekaart", "1", "wacht:.pauzekaart .chip"],
   kracht: ["?demo=4&krachten=4", "wacht:.pauzekaart"],
+  "samen-lobby": ["?demo=4&samen=lobby", "wacht:.zijpaneel .lijstrij"],
+  "samen-kies": ["?demo=4&samen=kies", "wacht:.zijpaneel .lijstrij"],
+  "samen-gekozen": ["?demo=4&samen=gekozen", "wacht:.zijpaneel .lijstrij"],
   "kracht-gekozen": ["?demo=4&krachten=4", "wacht:.pauzekaart", "2", "wacht:.zijpaneel"],
   stropop: ["?demo=2&pop=lorica", "gevecht"],
   meer: ["?demo&meer"],
@@ -166,6 +168,7 @@ export const SCHERMEN = {
   "clan-zoeken": ["?demo=4&clan=zoeken&zonder"],
   "clan-beginnen": ["?demo=4&clan=oprichten&zonder"],
   ...GEVECHTEN,
+  ...SMEDEN,
   prikbord: ["?demo=4&kamp&paneel=prikbord"],
   "kamp-ver": ["?demo&ver=vetera:5&kamp"],
   "prikbord-ver": ["?demo&ver=vetera:5&kamp&paneel=prikbord&volledig"],

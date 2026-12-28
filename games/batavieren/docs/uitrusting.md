@@ -24,6 +24,7 @@ Elke raidbaas heeft een eigen legende (`RAIDBUIT`) die je nergens anders vindt: 
 120 stukken met een eigen naam, die je alleen in kisten vindt: per gebied een set van acht, drie losse epische stukken en één legendarisch stuk (`data/items/episch/`, gebouwd door `bouw.js` daar).
 
 - **Setbonus**: bij 2, 4, 6 en 8 gedragen stukken (`SETS`, `spel/sets.js`). 2 is een beetje stat, 4 een speelstijl, 6 en 8 een bijzondere eigenschap uit `spel/mods/bijzonder.js`. Die eigenschappen loot je nooit als betovering.
+- **Eigen truc**: elk los episch stuk kan één ding dat niets anders kan (`KUNSTEN`, `spel/mods/kunsten.js`, met het id van het stuk). Je kunt erop spelen ("loop, dan is je volgende treffer harder") en je ziet hem in het gevecht. Hij hoort bij het item (`it.kunst`), dus ook wie het stuk al had, heeft hem.
 - **Epische kans**: ongeveer 10% per kist van een gebied, 11% van een raidbaas en 30% uit de kist van een grote raid. Heb je pech, dan zit er in elke 8e kist (raid: elke 3e) zeker iets episch: `zeker`, geteld in `save.pech` per soort kist. Je krijgt eerst wat je nog niet hebt.
 - **Legendarische kans**: 1 op 200 per kist van dat gebied, 1 op 50 uit een raidkist (`VONDSTKANS` in `data/kisten/gebieden.js`). Zonder grens: dit moet zeldzaam blijven.
 - **Verzameling** (`schermen/verzameling.js`, knop bij Kisten en Spullen): `save.gevonden` onthoudt wat je ooit had, ook als je het verkoopt. Een legendarisch stuk is geheim tot je het vindt. Waar iets te vinden is, volgt uit de data (`data/vondsten.js`).
@@ -54,9 +55,18 @@ De smid verbetert wapens, schilden en pantser, de kleermaakster kleren en sierad
 
 - Het lukt altijd. De stappen kosten 30, 50, 80, 120 en 170% van de prijs van het ding: samen vier en een half keer de prijs.
 - Per stap: 5% schade (samen minstens 1 erbij), 3% bescherming, 14% stevigheid, 4% minder schade door je schild, 10% leven. Je ziet dus elke stap verschil.
-- Een basiswapen op niveau 5 is ongeveer zo goed als een los episch wapen. Epische stukken en legendes kunnen ook beter, maar zijn duurder. Een hele set wint daarna nog van basisspul op niveau 5.
+- Een basiswapen op niveau 5 is ongeveer zo goed als een los episch wapen. Epische stukken en legendes kunnen ook beter, maar zijn duurder. Basisspul dat helemaal af is, wint van een hele set waar nog niets aan gedaan is: ook een set moet dus langs de smid.
 - Bij verkoop krijg je er weinig van terug: je geld zit erin.
 - Het balansmodel speelt dit na in hoofdstuk 9 ([balans/README.md](balans/README.md)).  `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
+
+### Een extra kiezen (Lv 4 en Lv 6)
+
+Op Lv 4 en op Lv 6 kiest de speler voor een wapen, schild of stuk pantser één van drie extra's: gratis en voorgoed. Kleren en sieraden hebben ze niet.
+
+- Alles staat in `spel/extras.js`: `EXTRAS` (wat hij doet) en `KEUS` (welke drie, per soort ding). Op het exemplaar staat `extra: [id, id]`, de handeling is `extra` (`spel/smeden.js`).
+- Wie iets al verder verbeterd had, mag alsnog kiezen: in de lijst staat dan "kies een extra".
+- De drie wegen ongeveer even zwaar: een strijder met tegen zonder zo'n extra wint 50 tot 56% (op alle stukken waar hij past). Let op bij leven dat elke beurt terugkomt: op vier stukken pantser tegelijk loopt dat uit de hand.
+- Een nieuwe extra: een regel in `EXTRAS`, hem in `KEUS` zetten, en `npm run balans`. `scripts/check/verbeteren.js` kijkt of hij op elk ding iets doet.
 
 ### Het smeedmoment
 
@@ -118,6 +128,17 @@ Je verdient een kist (de soort hoort bij het gebied, `gebied` in `data/kisten.js
 | Raid | elke keer dat je wint, als `beloning.kist` er staat |
 
 Welk gevecht een kist geeft, staat dus vast: `verdienKist` in de `verwerk`-functies, hetzelfde in spel en server. Verloren gevechten en tweegevechten geven niets. Je bewaart er hoogstens `MAX_KISTEN`; daarna krijg je er geen bij, en dat staat op het eindscherm (`data/gebied/kistregel.js`).
+
+### Kisten kopen
+
+De kistenkoopman staat in elk kamp (bordje Kisten, toets V): `data/koopman.js` (wat hij heeft, kansen, grens per dag), `spel/koopman.js` (prijs en loten, handeling `gok`), `schermen/koopman.js`.
+
+- Alles komt uit het gebied van dat kamp, ook wat de winkels verkopen, maar altijd met minstens één betovering. Nooit een legende: die verdien je met vechten.
+- De prijs is een aantal keer wat zo'n ding daar gemiddeld kost: 1,2 keer voor een gewone kist, 3 keer voor de pronkkist (30% episch).
+- Per dag drie gewone samen en één pronkkist (`PER_DAG`, geteld in `save.koopman`). Zo blijft vechten de moeite waard.
+- Verkopen wat erin zat levert altijd minder op dan de kist kostte (`scripts/check/koopman.js`).
+
+### Kisten openen
 
 - Openen: het scherm Kisten (`schermen/kisten.js`, via Spullen, of toets C in het kamp), met de kansen erbij. De kaart met wat erin zat: `schermen/kisten/openen.js`.
 - Iets bijzonders brengt bij verkoop meer op (`waard` in `ZELDZAAM`).

@@ -13,8 +13,8 @@ import { CLANS } from "./api/clans.js";
 import { CLANCHAT } from "./api/clanchat.js";
 import { CLANOORLOG, meldAanval } from "./api/clanoorlog.js";
 import { randomHex, leesCode, pidVan, Fout, roep, ranglijst, raidVan, nieuweLobby, sociaal, clanVan } from "./gemeen.js";
-import { raidRegels } from "../src/data/modi/raid.regels.js";
-import { RAIDS } from "../src/data/raids.js";
+import { tafelRegels } from "../src/data/modi/raid.regels.js";
+import { TAFELS } from "../src/data/raids.js";
 
 const MAX = 100_000;               // bytes; een save is een paar kB
 const PID = /^[0-9a-f]{12}$/, LOBBY = /^[A-Z0-9]{5}$/;
@@ -74,10 +74,10 @@ const ROUTES = {
   async "POST /api/raid"({ env, code, data, speler }) {
     code();
     const b = await data();
-    if (!Object.hasOwn(RAIDS, b?.raid)) throw new Fout(404, "Die raid bestaat niet.");
+    if (!Object.hasOwn(TAFELS, b?.raid) || TAFELS[b.raid].duel) throw new Fout(404, "Die raid bestaat niet.");
     const { data: save, boek } = await speler("raidSpeler");
     if (!save?.ch) throw new Fout(400, "Bij deze code hoort nog geen strijder.");
-    if (!raidRegels({ id: RAIDS[b.raid].gebied }, { id: b.raid }).magMee(metGrootboek(save, boek ?? {}))) throw new Fout(403, "Deze raid is nog dicht voor jou.");
+    if (!tafelRegels(b.raid).magMee(metGrootboek(save, boek ?? {}))) throw new Fout(403, "Deze raid is nog dicht voor jou.");
     return { lobby: await nieuweLobby(env, b.raid) };
   },
   async "GET /api/raid/*"({ req, env }, lobby) {

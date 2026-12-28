@@ -5,6 +5,15 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
+  { id: "2026-12-28-9", datum: "28 december 2026", titel: "Eigen trucs", regels: [
+    ["vrienden", "Nieuw bij Raids: samen overleven. Met twee tot vier vrienden houd je zoveel mogelijk golven vol."],
+    ["ster", "Elk los episch stuk heeft nu zijn eigen truc. Ook de stukken die je al had."],
+    ["hamer", "Bij de smid kies je op Lv 4 en Lv 6 een extra voor je wapen, schild en pantser. Ook als je daar al was."],
+  ] },
+  { id: "2026-12-28-8", datum: "28 december 2026", titel: "Kisten en vrienden", regels: [
+    ["kist", "In elk kamp verkoopt Felix Zonderbodem nu kisten. Jij kiest de soort, wat erin zit is een verrassing."],
+    ["vrienden", "In raids en tweegevechten vecht iedereen op het level van de sterkste. Vecht dus gerust met al je vrienden."],
+  ] },
   { id: "2026-12-28-7", datum: "28 december 2026", titel: "Je eerste move", regels: [
     ["schildstoot", "Lucius de Deserteur leert je nu al in het Woud je eerste move: de Schildstoot."],
     ["kaart", "Op de kaart zie je wie je nog een move kan leren. Versloeg je Lucius al? Ga dan terug."],

@@ -4,15 +4,16 @@
 import { RAIDS, TAFELS, DUEL } from "../raids.js";
 import { heeftVlag, zetVlag } from "../../spel/vlaggen.js";
 import { maakStrijder, tegenStrijder } from "../../spel/regels.js";
-import { vechtwaarden, heelAan, lookUitrusting } from "../../spel/winkel.js";
+import { heelAan, lookUitrusting } from "../../spel/winkel.js";
 import { HAIRCOLORS } from "../../spel/kleuren.js";
-import { levelNu } from "../../spel/level.js";
+import { hoogsteLevel, gelijkgetrokken } from "../../spel/gelijk.js";
 import { sterker } from "../missies.js";
 import { metClan } from "../../spel/clan.js";
 import { verdienKist } from "../../spel/buit.js";
 import { telWeekbaas } from "../../spel/prikbord.js";
 import { geef } from "../../spel/inventaris.js";
 import { KISTEN } from "../kisten.js";
+import { GOLVEN_ID, golvenOpzet, golvenRegels } from "./samen.regels.js";
 
 export const raidVlag = (id) => `raid:${id}`;
 // De legende van een raidbaas: { basis, kans, mods }. Hij zit soms in de kist; bij de ZEKER-ste overwinning krijg je hem zo mee.
@@ -28,26 +29,28 @@ export const spelerBron = (save) => ({
   uitrusting: lookUitrusting(save, heelAan(save)),
 });
 
-// Per level dat de groep gemiddeld boven het level van de raid zit: zoveel meer leven en kracht voor
-// de vijanden. Minder dan een groep er per level bij krijgt: sterker worden loont dus altijd.
+// Iedereen vecht op het level van de sterkste (spel/gelijk.js). Per level dat dat boven het level van de raid zit:
+// zoveel meer leven en kracht voor de vijanden. Minder dan een groep er per level bij krijgt: sterker worden loont dus altijd.
 export const MEEGROEI = { hp: 0.025, kracht: 0.1 };
 export function meegegroeid(R, saves) {
-  const extra = Math.max(0, saves.reduce((t, s) => t + levelNu(s), 0) / saves.length - R.level);
+  const extra = Math.max(0, hoogsteLevel(saves) - R.level);
   return R.vijanden(saves.length).map((V) => sterker(V, 1 + MEEGROEI.hp * extra, Math.round(MEEGROEI.kracht * extra)));
 }
 
 // De opzet van raid id met de saves van de spelers (in volgorde van binnenkomst): de spelers naast
 // elkaar links ("a", "a2" …), de vijanden rechts. Een tweegevecht: de eerste links ("a"), de
 // tweede rechts ("b"), allebei bestuurd door een speler.
-export function raidOpzet(id, saves, seed) {
+// run: alleen bij samen overleven (samen.regels.js: golvenOpzet).
+export function raidOpzet(id, saves, seed, run = null) {
   if (id === "duel") return duelOpzet(saves, seed);
+  if (id === GOLVEN_ID) return golvenOpzet(saves, seed, run);
   const R = RAIDS[id], n = saves.length, baan = R.baan;
-  const strijders = [], bron = {};
+  const strijders = [], bron = {}, gelijk = gelijkgetrokken(saves);
   saves.forEach((save, i) => {
     const sid = SPELER_IDS[i];
     bron[sid] = spelerBron(save);
     // ploeg: samen vechten (SAMEN in spel/strijd.js); een vlag, want de besturing is bij elke speler anders
-    strijders.push({ ...maakStrijder({ id: sid, team: "a", naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x: n - 1 - i + 1 }), ploeg: true });
+    strijders.push({ ...maakStrijder({ id: sid, team: "a", naam: save.ch.naam, besturing: "speler", ...gelijk[i].waarden, x: n - 1 - i + 1 }), ploeg: true });
   });
   meegegroeid(R, saves).forEach((V, i) => {
     const bid = i ? `b${i + 1}` : "b", grootte = V.grootte ?? 1;
@@ -58,10 +61,10 @@ export function raidOpzet(id, saves, seed) {
 }
 
 function duelOpzet([s1, s2], seed) {
-  const baan = DUEL.baan;
-  const strijder = (save, id, team, x) => maakStrijder({ id, team, naam: save.ch.naam, besturing: "speler", ...vechtwaarden(save, heelAan(save)), x });
+  const baan = DUEL.baan, [g1, g2] = gelijkgetrokken([s1, s2]);
+  const strijder = ({ save, waarden }, id, team, x) => maakStrijder({ id, team, naam: save.ch.naam, besturing: "speler", ...waarden, x });
   return {
-    opzet: { baan, seed, strijders: [strijder(s1, "a", "a", 1), strijder(s2, "b", "b", baan - 2)] },
+    opzet: { baan, seed, strijders: [strijder(g1, "a", "a", 1), strijder(g2, "b", "b", baan - 2)] },
     bron: { a: spelerBron(s1), b: { ...spelerBron(s2), intro: DUEL.intro } },
   };
 }
@@ -84,8 +87,8 @@ export function duelRegels(G) {
   };
 }
 
-// De regels van iets op een raidtafel (een raid of het tweegevecht).
-export const tafelRegels = (id) => (id === "duel" ? duelRegels({ id: DUEL.gebied }) : raidRegels({ id: TAFELS[id].gebied }, { id }));
+// De regels van iets op een raidtafel (een raid, samen overleven of het tweegevecht).
+export const tafelRegels = (id) => (id === "duel" ? duelRegels({ id: DUEL.gebied }) : id === GOLVEN_ID ? golvenRegels() : raidRegels({ id: TAFELS[id].gebied }, { id }));
 
 export function raidRegels(G, { id }) {
   const R = RAIDS[id];

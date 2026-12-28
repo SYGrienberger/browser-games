@@ -9,6 +9,6 @@ export default maakGebied(regels, {
   einde: () => ({ titel: "EB EN VLOED", sub: "Hoofdstuk VII: Het Hoogland" }),
   kamp: {
     bg: "/bg/kust-kamp.webp", sfeer: "bos", x: 352, pop: [294, 238], naam: () => "DE KUST · HET DUINKAMP", kop: "WELKOM AAN DE KUST",
-    borden: { smid: [104, 86], training: [262, 104], kleermaker: [574, 104], restaurant: [424, 118] },
+    borden: { koopman: [182, 170], smid: [104, 86], training: [262, 104], kleermaker: [574, 104], restaurant: [424, 118] },
   },
 });

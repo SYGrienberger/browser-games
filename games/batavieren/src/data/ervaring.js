@@ -31,7 +31,8 @@ export const gevechtenVoor = (L, nr) => Math.max(MIN_GEVECHTEN, PER_GRENS * KROM
 // Hoeveel een overwinning waard is, in gewone gevechten (vrij spel = 1). deel: hoeveel van het leven
 // van de vijand(en) eraf is.
 const missie = (save, id) => (missieGedaan(save, id) ? 1.5 : 2.5);
-const overleven = (save) => Math.min(1.5, 0.75 + 0.08 * golfVan(save));    // latere golven zijn zwaarder
+const golfWaarde = (golf) => Math.min(1.5, 0.75 + 0.08 * golf);              // latere golven zijn zwaarder
+const overleven = (save) => golfWaarde(golfVan(save));
 const raid = (save, id) => (heeftVlag(save, raidVlag(id)) ? 2 : 3);
 const DUEL_WAARDE = 0.75, OORLOG_WAARDE = 2, MAKKER_WAARDE = 2.5;
 
@@ -39,12 +40,12 @@ const DUEL_WAARDE = 0.75, OORLOG_WAARDE = 2, MAKKER_WAARDE = 2.5;
 // n: zoals in gevechten.js (een getal, "vrij" of { modus, id }); uit: van uitkomstVan().
 export function xpUit(save, gebiedId, n, uit) {
   if (uit.opgegeven || !uit.klaar) return 0;
-  const L = levelNu(save), deel = Math.max(0, Math.min(1, uit.deel ?? 0)), duel = n?.modus === "raid" && n.id === "duel", oorlog = n?.modus === "oorlog";
-  // een tweegevecht of een clanoorlog hoort bij het verste gebied waar je bent
-  const nr = duel || oorlog ? versteGebied(save).nr : REGELS[n?.modus === "raid" ? RAIDS[n.id].gebied : gebiedId].nr;
-  const gewoon = nodig(L) / gevechtenVoor(L, inRonde(save, n) || ((duel || oorlog) && rondeVan(save)) ? REGELS.vetera.nr : nr);
+  const L = levelNu(save), deel = Math.max(0, Math.min(1, uit.deel ?? 0)), duel = n?.modus === "raid" && n.id === "duel", oorlog = n?.modus === "oorlog", golven = n?.modus === "raid" && n.id === "golven";
+  // een tweegevecht, samen overleven of een clanoorlog hoort bij het verste gebied waar je bent
+  const nr = duel || oorlog || golven ? versteGebied(save).nr : REGELS[n?.modus === "raid" ? RAIDS[n.id].gebied : gebiedId].nr;
+  const gewoon = nodig(L) / gevechtenVoor(L, inRonde(save, n) || ((duel || oorlog || golven) && rondeVan(save)) ? REGELS.vetera.nr : nr);
   if (uit.gewonnen && Number.isInteger(n) && n === REGELS[gebiedId].stand(save)) return Math.max(Math.round(gewoon), xpOp(stand(save) + PER_VERHAAL) - (save.ervaring ?? 0));
-  const waarde = duel ? DUEL_WAARDE : oorlog ? OORLOG_WAARDE : n?.modus === "missie" ? missie(save, n.id) : n?.modus === "makker" ? MAKKER_WAARDE : n?.modus === "overleven" ? overleven(save) : n?.modus === "raid" ? raid(save, n.id) : n?.modus === "hinderlaag" ? (save.tocht.val?.vete ? HINDERLAAG.vete.xp : HINDERLAAG.xp) : 1;
+  const waarde = duel ? DUEL_WAARDE : golven ? golfWaarde(uit.golf ?? 1) : oorlog ? OORLOG_WAARDE : n?.modus === "missie" ? missie(save, n.id) : n?.modus === "makker" ? MAKKER_WAARDE : n?.modus === "overleven" ? overleven(save) : n?.modus === "raid" ? raid(save, n.id) : n?.modus === "hinderlaag" ? (save.tocht.val?.vete ? HINDERLAAG.vete.xp : HINDERLAAG.xp) : 1;
   // geeft de ander snel op in een tweegevecht, dan leer je er ook minder van
   return Math.round(gewoon * waarde * (!uit.gewonnen ? TROOST * deel : duel ? deel : 1) * (duel ? 1 : clanXp(save)));
 }

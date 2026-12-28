@@ -5,6 +5,7 @@
 // Berichten van een speler:   { type: "hallo", code }       eerste bericht: wie je bent (je exportcode)
 //                             { type: "start" }              de host begint
 //                             { type: "zet", actie }         je zet als je aan de beurt bent
+//                             { type: "kracht", id }         je kiest een kracht (samen overleven, tussen twee golven)
 //                             { type: "roep", i, doel? }     een kreet (KRETEN in data/raids.js)
 //                             { type: "weg" }                je verlaat de lobby (of het gevecht: de computer neemt je over)
 // Berichten naar de spelers:  { type: "lobby", tafel }       wie er zijn (bij elke wijziging)
@@ -18,7 +19,9 @@
 // die twee mogen erin, het begint vanzelf zodra ze er allebei zijn, en weglopen is opgeven.
 //                             { type: "fout", tekst }
 import { erbij, eraf, begin, zet, openbaar, isDuel, klaarVoorStart, los, terug, loopWeg, Nee } from "../src/spel/raidtafel.js";
+import { kiesKracht, iedereenKoos } from "../src/spel/golftafel.js";
 import { tafelRegels } from "../src/data/modi/raid.regels.js";
+import { levelNu } from "../src/spel/level.js";
 import { KRETEN } from "../src/data/raids.js";
 import { metGrootboek } from "./scheidsrechter.js";
 import { leesCode, pidVan, roep, Fout } from "./gemeen.js";
@@ -36,6 +39,7 @@ export class Raid extends RaidTafel {
       if (!wie.pid) return this.stuur(ws, { type: "fout", tekst: "Zeg eerst hallo." });
       if (m.type === "start") return await this.start(wie.pid);
       if (m.type === "zet") return await this.zet(wie.pid, m.actie);
+      if (m.type === "kracht") return await this.kracht(wie.pid, m.id);
       if (m.type === "roep") return this.roep(ws, wie, m);
       if (m.type === "weg") return await this.weg(ws, wie.pid);
     } catch (e) {
@@ -82,9 +86,10 @@ export class Raid extends RaidTafel {
       await this.bewaar();
       return this.verder(vanaf);
     }
-    if (T.fase !== "lobby") return;
+    if (T.fase !== "lobby" && T.fase !== "tussen") return;
     eraf(T, pid);
     await this.bewaar();
+    if (iedereenKoos(T)) return this.golf();
     if (!T.spelers.length) await this.afgelopen();
     this.iedereen({ type: "lobby", tafel: openbaar(T) });
   }
@@ -98,17 +103,23 @@ export class Raid extends RaidTafel {
     catch (e) { if (e instanceof Fout) throw new Nee(e.message); throw e; }
     if (!data?.ch) throw new Nee("Bij deze code hoort nog geen strijder.");
     const pid = await pidVan(c.id);
-    if (T.fase === "lobby" && !tafelRegels(T.raid).magMee(metGrootboek(data, boek ?? {}))) throw new Nee("Zover ben je nog niet: deze raid is nog dicht voor jou.");
-    erbij(T, pid, data.ch.naam);
+    const save = metGrootboek(data, boek ?? {});
+    if (T.fase === "lobby" && !tafelRegels(T.raid).magMee(save)) throw new Nee("Zover ben je nog niet: deze raid is nog dicht voor jou.");
+    erbij(T, pid, data.ch.naam, levelNu(save));
     terug(T, pid);
     ws.serializeAttachment({ pid });
-    await this.ctx.storage.put(`speler:${pid}`, { id: c.id, data: metGrootboek(data, boek ?? {}) });
+    await this.ctx.storage.put(`speler:${pid}`, { id: c.id, data: save });
     await this.bewaar();
     if (T.fase === "lobby") {
       this.iedereen({ type: "lobby", tafel: openbaar(T) });
       // een tweegevecht: zodra ze er allebei zijn, begint het (de uitdager is de "host")
       if (klaarVoorStart(T)) await this.start(T.host);
       return;
+    }
+    // tussen twee golven: de laatste klappen, en waar je uit kiest
+    if (T.fase === "tussen") {
+      this.stuur(ws, { type: "acties", vanaf: 0, acties: T.log, tafel: openbaar(T) });
+      return this.stuur(ws, { type: "lobby", tafel: openbaar(T) });
     }
     // terug in een lopend gevecht: alles vanaf het begin
     this.stuur(ws, { type: "start", tafel: openbaar(T), opzet: T.opzet, bron: T.bron, ik: T.ids[pid] ?? null });
@@ -117,16 +128,18 @@ export class Raid extends RaidTafel {
   }
 
   async start(pid) {
-    const T = this.T, saves = {};
-    for (const s of T.spelers) saves[s.pid] = (await this.ctx.storage.get(`speler:${s.pid}`))?.data;
-    this.g = begin(T, pid, saves, crypto.getRandomValues(new Uint32Array(1))[0]);
+    this.g = begin(this.T, pid, await this.saves(), this.seed());
     await this.bewaar();
     await this.afgelopen();
-    for (const ws of this.ctx.getWebSockets()) {
-      const p = ws.deserializeAttachment()?.pid; if (!p) continue;
-      this.stuur(ws, { type: "start", tafel: openbaar(T), opzet: T.opzet, bron: T.bron, ik: T.ids[p] ?? null });
-    }
-    await this.verder(0);
+    await this.begonnen();
+  }
+
+  // samen overleven: een kracht kiezen; koos iedereen, dan komt de volgende golf (raid/tafel.js)
+  async kracht(pid, id) {
+    kiesKracht(this.T, pid, id);
+    await this.bewaar();
+    if (iedereenKoos(this.T)) return this.golf();
+    this.iedereen({ type: "lobby", tafel: openbaar(this.T) });
   }
 
   async zet(pid, actie) {

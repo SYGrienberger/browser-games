@@ -12,10 +12,13 @@ import { handel, Nee } from "../../src/spel/handelingen.js";
 import { geef, verkoopPrijs, waarden } from "../../src/spel/inventaris.js";
 import { MAX_NIVEAU } from "../../src/spel/niveau.js";
 import { teVerbeteren, prijsVoor, eenBeter } from "../../src/spel/smeden.js";
+import { EXTRAS, keuzesVoor, openKeuze, inWoorden } from "../../src/spel/extras.js";
+import { ICON } from "../../src/ui/pixel.js";
 import { beterTekst } from "../../src/ui/stats/beter.js";
 import { eersteBoek, metGrootboek } from "../../src/spel/grootboek.js";
 import { vulAan, inWinkel } from "../../src/spel/winkel.js";
 
+const gezien = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 const wil = (waar, m) => { if (!waar) faal(`verbeteren: ${m}`); };
 const nieuw = (goud = 0) => vulAan({ v: 5, ch: { naam: "Test" }, verhaal: "klaar", voortgang: { woud: 4 }, vrij: {}, vlaggen: {}, goud });
 const mag = (s, soort, args) => { try { handel(s, soort, args); return true; } catch (e) { if (!(e instanceof Nee)) throw e; return false; } };
@@ -74,6 +77,21 @@ for (const it of ITEMS.filter((i) => teVerbeteren({ basis: i.id }))) {
   wil(!mag(arm, "verbeter", { uid: y.uid, gebied: "woud" }) && arm.goud === 5 && !y.niveau, "verbeteren lukt zonder geld");
   wil(!mag(s, "verbeter", { uid: "gladius", gebied: "woud" }) && !mag(s, "verbeter", { uid: "geen-schild", gebied: "woud" }), "je kunt iets verbeteren dat je niet hebt");
   wil(!mag(s, "verbeter", { uid: x.uid, gebied: "vetera" }), "je kunt bij een smid terecht waar je nog niet mag komen");
+}
+{ // een extra op Lv 4 en Lv 6: precies één uit drie, elke doet iets, en de server krijgt hetzelfde
+  const s = nieuw(), server = nieuw(), x = geef(s, "seax", { niveau: 3 }), y = geef(server, "seax", { niveau: 3 }), kies = (extra) => mag(s, "extra", { uid: x.uid, extra });
+  wil(openKeuze({ basis: "seax", niveau: 2 }) === null && !kies("genade") && !kies("bestaatniet"), "je kunt een extra kiezen die nog niet mag");
+  wil(kies("geslepen") && !kies("spits") && x.extra.length === 1, "je kunt op Lv 4 meer dan één extra kiezen");
+  handel(server, "extra", { uid: y.uid, extra: "geslepen" }); wil(JSON.stringify(server.inventaris) === JSON.stringify(s.inventaris), "spel en server kiezen iets anders");
+  x.niveau = 5; wil(kies("dief") && openKeuze(x) === null && !kies("dief"), "op Lv 6 kun je niet precies één extra kiezen");
+  const gebruikt = new Set();
+  for (const it of ITEMS.filter((i) => teVerbeteren({ basis: i.id }))) for (const [i, drie] of keuzesVoor(it.id).entries()) for (const id of drie) {
+    gebruikt.add(id);
+    const kaal = { uid: it.id, basis: it.id, niveau: 5, extra: i ? [null] : [] }, met = { ...kaal, extra: [...kaal.extra, id] }, E = inWoorden(met, id);
+    if (!gezien(waarden(kaal), waarden(met))) faal(`verbeteren: de extra ${id} doet niets op ${it.id}`);
+    wil(E.naam && ICON[E.icoon] && !/undefined|NaN/.test(E.tekst) && !/null|NaN/.test(JSON.stringify(waarden(met).mods)), `de extra ${id} klopt niet op ${it.id}`);
+  }
+  wil(gebruikt.size === Object.keys(EXTRAS).length, "er is een extra die je nergens kunt kiezen");
 }
 const zwaard = { uid: "castellum-zwaard-a", basis: "castellum-zwaard-a" };
 let som = 0; for (let x = zwaard, p; (p = prijsVoor(x)); x = eenBeter(x)) som += p;

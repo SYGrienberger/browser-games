@@ -16,7 +16,7 @@
 //   slot                           tekst op de kaart als het nog dicht is
 //   later                          true = staat al op de kaart, maar is nog niet speelbaar
 // Speelbare gebieden hebben ook:
-//   kamp { bg, sfeer, x, pop: [x, y] (de stropop), naam(save), kop, borden: { smid, training, kleermaker, restaurant: [x, y] } }
+//   kamp { bg, sfeer, x, pop: [x, y] (de stropop), naam(save), kop, borden: { smid, training, koopman, kleermaker, restaurant: [x, y] } }
 //        (de winkels zelf: data/winkels.js)
 //                                  het kamp van het gebied (schermen/kamp.js)
 //   verhaal, stand(save)           de vier mensen van het verhaal (data/verhaal.js) en hoeveel je er hebt verslagen
