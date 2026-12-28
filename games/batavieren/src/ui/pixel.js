@@ -77,6 +77,7 @@ export const ICON = {
   maan: ["..KKKK...", ".KYYYK...", "KYYKK....", "KYK......", "KYK......", "KYK......", "KYYKK....", ".KYYYK...", "..KKKK..."],
   poot: [".KK...KK.", ".KbK.KbK.", "..K...K..", "KK.....KK", "KbK.K.KbK", ".K.KbK.K.", "..KbbbK..", ".KbbbbbK.", ".KKKKKKK."],
   vaandel: ["KKKKKKKK.", "KRRRRRRK.", "KRRYRRRK.", "KRYYYRRK.", "KRRYRRRK.", "KRRRRRK..", "KRRRRK...", "KKKKK....", "K........", "K........"],
+  tas: ["...KKK...", "..KBKBK..", ".KKKKKKK.", "KBBBBBBBK", "KbBBBBBbK", "KKbbbbbKK", "KBKKYKKBK", "KBBBYBBBK", "KbBBBBBbK", ".KKKKKKK."],
   fles: ["..KKK..", "..KBK..", "..KWK..", ".KKWKK.", ".KRWRK.", "KRRRRRK", "KRWRRRK", "KrRRRrK", ".KKKKK."],
   pop: ["...KKK...", "..KGGGK..", "..KKGKK..", "KKKGGGKKK", "KGGGGGGGK", "KKKGOGKKK", "..KGGGK..", "..KGKGK..", "...KBK...", "..KKBKK.."],
   bed: ["K..........", "KBK........", "KBKWWKKKKKK", "KBKWWKRRRRK", "KBBBBBBBBBK", "KBKKKKKKKBK", "KK.......KK"],

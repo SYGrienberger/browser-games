@@ -27,7 +27,7 @@ Elk kamp heeft een voedselwinkel met een kok (`ga("herberg", gebied, deel)`, `sc
 
 - De **maat** (`prijzen.maat` van een gebied) is ongeveer een vijfde van wat een vrij gevecht daar oplevert. Eten rekent met de maat van zijn eigen gebied. Dranken en stenen rekenen met die van het verste gebied waar je al komt (`rijksteMaat`): teruglopen naar het woud maakt ze niet goedkoper.
 - Alles staat in `save.tocht` (`knapzak`, `buidel`, `maag`; de gewone geneesdrank is `drank`), dus in het grootboek.
-- In een gevecht heet de zet `buidel:<id>` (`spel/strijd/buidel.js`). Hij kost je beurt, en deelt het wachten (`DRANK.afkoel`) met de gewone geneesdrank. Van dezelfde soort drank telt de sterkste.
+- In een gevecht zit alles bij elkaar in één knop, **Tasje** (`schermen/gevecht/tas.js`), met de gewone geneesdrank bovenaan. De speler leest overal "tasje"; "tas" zijn je spullen. In de code heet het `buidel`: de zet is `buidel:<id>` (`spel/strijd/buidel.js`). Hij kost je beurt, en deelt het wachten (`DRANK.afkoel`) met de gewone geneesdrank. Van dezelfde soort drank telt de sterkste.
 - Geleend leven (volle maag, Reuzenhart) staat in `strijder.extra` en gaat er na het gevecht weer af.
 - Alleen in gevechten die `blijvend` zijn ([de tocht](tocht.md)): niet in raids, tweegevechten of bij de stropop.
 - De computer die voor jou speelt (inschatting, ghosts) gebruikt je buidel niet.

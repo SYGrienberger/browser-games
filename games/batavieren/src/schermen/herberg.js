@@ -55,8 +55,8 @@ registreer("herberg", (gebiedId, deel = null) => {
 
   const UITLEG = {
     eten: () => `Eten geneest je onderweg, en met een volle maag begin je je volgende gevecht met extra leven. In je knapzak: ${inKnapzak(save)}/${MAX_ETEN}.`,
-    dranken: () => `Peperduur, dus bewaar ze voor een baas waar je niet langs komt. Drinken kost je beurt. In je buidel: ${inBuidel(save)}/${MAX_BUIDEL}, en ${save.tocht.drank}/${MAX_DRANK} gewone.`,
-    stenen: () => `In elke steen zit één spreuk. Breek hem in een gevecht: je hoeft de spreuk niet te kennen. In je buidel: ${inBuidel(save)}/${MAX_BUIDEL}.`,
+    dranken: () => `Peperduur, dus bewaar ze voor een baas waar je niet langs komt. Drinken kost je beurt. In je tasje: ${inBuidel(save)}/${MAX_BUIDEL}, en ${save.tocht.drank}/${MAX_DRANK} gewone.`,
+    stenen: () => `In elke steen zit één spreuk. Breek hem in een gevecht: je hoeft de spreuk niet te kennen. In je tasje: ${inBuidel(save)}/${MAX_BUIDEL}.`,
   };
   const kaart = {
     eten: () => plus(knapzak(save), etenIn(gebiedId)).map((id) => { const E = ETEN[id], n = knapzak(save)[id], hap = smaakt(save, id);

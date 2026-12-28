@@ -6,7 +6,7 @@
 //   │   ⇇   ⇉                  (ZWAAR)            │
 //   │     ◀       ▶        (NORMAAL)              │
 //   │                    (SNEL)                   │
-//   └ [SCHOP] [VERDEDIG] [UITDAGEN] [RUST]        ┘
+//   └ [SCHOP] [VERDEDIG] [UITDAGEN] [RUST] [TASJE]  ┘
 //
 // Elke aanval staat er in één keer, met de kans en wat hij kost. maakPult() heeft dezelfde vorm
 // als maakHud() (ui/hud.js), zodat het gevecht ze allebei kan voeden: liggend zie je de HUD op het
@@ -17,7 +17,7 @@ import { bijVertrek } from "../kern/schermen.js";
 import { AANVALLEN } from "../spel/regels.js";
 import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
-import { doorzienTitel, kosten, OVERIG, overigIn, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
+import { doorzienTitel, kosten, SPECIAAL, tasWat, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
 import { schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
 import { toestanden, laadbalk } from "./hud/tekens.js";
 import { doelRij } from "./hud/doelrij.js";
@@ -27,7 +27,7 @@ import { doelRij } from "./hud/doelrij.js";
 const LOPEN = [["renterug", "Ren", "ren"], ["renvooruit", "Ren", "ren", true], ["terug", "Loop", "links"], ["vooruit", "Loop", "links", true]];
 
 export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep = false, rechts = false, veld = null, ruimte = null }) {
-  let magKiezen = false, opties = {};
+  let magKiezen = false, opties = {}, laag = false;
   const doe = (id) => () => { if (magKiezen && opties[id]?.mag) kies(id); };
 
   // ---- de stand: wie links staat (a) en wie rechts (b)
@@ -51,19 +51,20 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     return (K[id] = knop(tekst, doe(id), { icoon: ic, spiegel, stapel: true, klas: `p-${plek}${id.endsWith("vooruit") ? " naar" : ""}`, titel: LOOPTITEL[id] }));
   }));
   const aanval = el("div", { className: "paanval" }, ...Object.entries(AANVALLEN).map(([id, A]) => (K[id] = knop(A.naam.toUpperCase(), doe(id), { klas: `rond p-${id}`, sub: " " }))));
-  const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: id === "drink" || id === "buidel" ? "pil drank" : "pil", sub: " " }))));
+  const speciaal = el("div", { className: "pspeciaal" }, ...SPECIAAL.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: "pil", sub: " " }))),
+    K.tas = knop("TASJE", doe("tas"), { icoon: "tas", klas: "pil tasje", sub: " ", titel: "Je tasje: dranken en runenstenen" }));
   // te ver weg: dat staat er één keer, en lopen is dan wat opvalt (.ver in css/pult.css)
   const besturing = el("div", { className: "pbesturing" }, lopen, el("div", { className: "pslaan" }, el("p", { className: "pver" }, el("b", { textContent: "TE VER WEG" }), "Kom dichterbij om te slaan"), aanval));
   const M = mikRij(kies, "mik pmik"), D = doelRij(kies, "doelen pdoelen");
   // vaardigheden: per strijder anders (en een baas kan er onderweg bij krijgen), dus steeds opnieuw
   const vaardig = el("div", { className: "pvaardig" });
   let vaardigIds = "";
-  const knoppenVak = el("div", { className: "pknoppen" }, D.rij, M.rij, besturing, vaardig, overig);
+  const knoppenVak = el("div", { className: "pknoppen" }, D.rij, M.rij, besturing, vaardig, speciaal);
 
   const pult = el("div", { className: `pult pt-${thema} wacht${groep ? " groep" : ""}` }, el("div", { className: "pstand" }, Z.a.e, Z.b.e), el("div", { className: "pmidden" }, publiek, veldknop), knoppenVak);
   for (const t of ["click", "pointerdown"]) pult.addEventListener(t, (e) => e.stopPropagation());   // niet doortikken naar de verteller
   scherm.append(pult);
-  // Alles moet op het scherm passen, hoeveel moves en drankjes je ook hebt: past het niet, dan een trede krapper,
+  // Alles moet op het scherm passen, hoeveel moves je ook hebt: past het niet, dan een trede krapper,
   // en helpt ook dat niet, dan wordt het beeld erboven kleiner (ruimte(tekort)).
   const TREDEN = ["krap", "krapst"];
   function pas() {
@@ -93,8 +94,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       vulMet(vaardig, vs.map(([id, o]) => (K[id] = knop(o.kort ?? o.naam, doe(id), { icoon: o.icoon ?? "bliksem", klas: id === "schiet" ? "pil schiet" : "pil vaardig", sub: " ", titel: o.uitleg }))));
       for (const [id, o] of vs) if (o.move) K[id].append(laadbalk(o));
     }
-    const overigNu = Object.fromEntries(overigIn(opties).map((r) => [r[0], r[3]]));
-    K.drink.hidden = !opties.drink; K.buidel.hidden = !opties.buidel;
+    K.tas.hidden = !opties.tas; K.tas.classList.toggle("bezield", !!(magKiezen && opties.tas?.kan && laag));
     for (const [id, b] of Object.entries(K)) {
       const o = opties[id] ?? {}, small = b.querySelector("small");
       b.dataset.titel ??= b.title;
@@ -106,11 +106,11 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       else if (id === "schiet") { b.title = schietTitel(o); vulMet(small, `${schietKans(o)} · ${o.heeft}/${o.max}`); }
       else if (o.vaardigheid || SAMENDOEN.some((s) => s[0] === id)) vulMet(small, opmaak(o.mag ? (o.doet ? o.doet.toLowerCase() : `${o.kost}${px("bliksem", 1)}`) : o.move && o.balk < 1 ? `bezield ${o.telt}` : (o.waarom ?? "")));
       else {
-        const r = id === "drink" ? (o.mag ? `nog ${o.heeft}` : o.over ? `over ${o.over}` : o.heeft ? "nog heel" : "op") : (overigNu[id] ?? "").split(" als ")[0];   // alleen het getal: de knoppen zijn smal
+        const r = id === "tas" ? (opties.tas ? tasWat(o) : "") : (SPECIAAL.find((s) => s[0] === id)?.[3] ?? "").split(" als ")[0];   // alleen het getal: de knoppen zijn smal
         vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));
       }
     }
-    const nu = `${vaardigIds}|${opties.doelen?.length ?? 0}|${!!opties.drink}|${!!opties.buidel}|${ver}|${!!opties.schiet?.mag}`;
+    const nu = `${vaardigIds}|${opties.doelen?.length ?? 0}|${!!opties.tas}|${ver}|${!!opties.schiet?.mag}`;
     if (nu !== past) { past = nu; pas(); }
   }
 
@@ -119,6 +119,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     laag: pult,
     portret: (w) => Z[w].portret,
     bij(g) {
+      const mij = g[rechts ? "b" : "a"]; laag = mij.hp < mij.maxHp * 0.45;
       for (const w of ["a", "b"]) {
         const s = g[w], z = Z[w], T = toestanden(s), label = T.map((t) => t.tekst).join();
         if (z.staat.dataset.t !== label) { z.staat.dataset.t = label; vulMet(z.staat, T.slice(0, 2).map((t) => el("i", { className: t.klas, title: t.uitleg, textContent: t.tekst })), T.length > 2 ? el("i", { textContent: `+${T.length - 2}` }) : null); }
@@ -139,7 +140,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       pult.classList.toggle("wacht", !aan);
       vul();
     },
-    plek: (id) => (id === "mik" ? M.rij : AANVALLEN[id] ? aanval : K[id]),
+    plek: (id) => (id === "mik" ? M.rij : AANVALLEN[id] ? aanval : K[id === "drink" ? "tas" : id]),
     laatste(html) { vulMet(nieuws, opmaak(html)); },
     sluit() {},
     // na afloop: de knoppen van de uitslag (naar het kamp, nog een keer …) in plaats van de besturing

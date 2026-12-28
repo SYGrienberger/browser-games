@@ -74,7 +74,7 @@ export const PROVIANDHANDELINGEN = {
     kamp(save);
     const { dranken, stenen } = teKoop(save.tocht.gebied);
     if (![...dranken, ...stenen].includes(id)) nee("Dat verkopen ze hier niet.");
-    if (inBuidel(save) >= MAX_BUIDEL) nee("Je buidel is vol.");
+    if (inBuidel(save) >= MAX_BUIDEL) nee("Je tasje is vol.");
     const r = betaal(save, prijsBuidel(save, id)); erbij(save, "buidel", id);
     return r;
   },

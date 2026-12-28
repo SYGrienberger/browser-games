@@ -13,7 +13,7 @@ import * as S from "../../kern/geluid.js";
 export const gevaar = (doel) => { const k = Math.round(valKans(save, doel) * 100); return k ? `${k}% kans op een hinderlaag` : "Veilig"; };
 // Hoe je ervoor staat, bovenin het paneel.
 export const toestand = () => { const { hp, max } = levenNu(save), n = save.tocht.drank;
-  return [balk("Leven", hp / max, `${hp}/${max}`, "Je leven blijft zo tot je slaapt in een kamp, of iets eet."), chips(chip(`${n} ${n === 1 ? "drankje" : "drankjes"}`, n ? "groen" : "rood"), inBuidel(save) ? chip(`${inBuidel(save)} in je buidel`, "groen", "Dranken en runenstenen voor in een gevecht") : null, save.tocht.maag ? chip(`Volle maag: +${Math.round(max * save.tocht.maag)}`, "goud", "Zoveel extra leven in je volgende gevecht") : null)]; };
+  return [balk("Leven", hp / max, `${hp}/${max}`, "Je leven blijft zo tot je slaapt in een kamp, of iets eet."), chips(chip(`${n} ${n === 1 ? "drankje" : "drankjes"}`, n ? "groen" : "rood"), inBuidel(save) ? chip(`${inBuidel(save)} in je tasje`, "groen", "Dranken en runenstenen voor in een gevecht") : null, save.tocht.maag ? chip(`Volle maag: +${Math.round(max * save.tocht.maag)}`, "goud", "Zoveel extra leven in je volgende gevecht") : null)]; };
 export const regelLeven = () => { const n = save.tocht.drank; return `leven ${leven()} · ${n} ${n === 1 ? "drankje" : "drankjes"}`; };
 
 // doel: { naar } of { gebied }; punten: de route; aan(): je bent er.

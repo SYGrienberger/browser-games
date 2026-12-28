@@ -7,10 +7,11 @@
 export const NIEUWS = [
   { id: "2026-12-28-3", datum: "28 december 2026", titel: "De koks zijn open", regels: [
     ["kook", "Elk kamp heeft nu een kok. Je koopt er eten en dranken, en je bed staat er ook."],
-    ["publiek", "Alle tien de koks praten, elk met een eigen stem."],
+    ["geluid", "Alle tien de koks praten, elk met een eigen stem."],
     ["brood", "Elk gebied heeft zijn eigen gerechten, van gerookte haring tot licht aangebrand brood."],
     ["bout", "Eten doe je onderweg: het geneest je en geeft extra leven in je volgende gevecht."],
     ["fles", "Zes soorten dranken in drie sterktes. Peperduur, maar bij een baas helpen ze echt."],
+    ["tas", "In een gevecht heb je nu een tasje met al je dranken en stenen. Je moves en spreuken staan bij Speciaal."],
     ["munt", "De gewone geneesdrank is een stuk duurder geworden."],
     ["rune", "Breek een runensteen en je gebruikt één keer een spreuk die je niet kent."],
     ["kist", "Na een gewonnen gevecht vind je soms een drank of een runensteen."],

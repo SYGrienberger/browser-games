@@ -96,7 +96,7 @@ export function maakVerhaal(B) {
   function toonMoves(m) { if (m?.hoger.length) B.klusregels = [...(B.klusregels ?? []), ...m.hoger.map(({ id, level }) => chip(`${VAARDIGHEDEN[id].naam}: level ${level}`, "groen", levelTekst(level)))]; }
   // een latere ronde geeft meer (data/ronde.js)
   function toonExtra(x) { if (x) B.klusregels = [...(B.klusregels ?? []), chip(`Ronde ${rondeVan(save) + 1}: +${x.goud}${x.kist ? " en een kist uit Vetera" : ""}`, "goud")]; }
-  // er lag iets voor in je buidel (spel/proviand.js: vindIets)
-  function toonVondst(v) { if (v) B.klusregels = [...(B.klusregels ?? []), chip(v.vol ? `Gevonden, maar je buidel is vol: ${BUIDEL[v.id].naam}` : `Gevonden: ${BUIDEL[v.id].naam}`, v.vol ? "rood" : "groen", BUIDEL[v.id].tekst)]; }
+  // er lag iets voor in je tasje (spel/proviand.js: vindIets)
+  function toonVondst(v) { if (v) B.klusregels = [...(B.klusregels ?? []), chip(v.vol ? `Gevonden, maar je tasje is vol: ${BUIDEL[v.id].naam}` : `Gevonden: ${BUIDEL[v.id].naam}`, v.vol ? "rood" : "groen", BUIDEL[v.id].tekst)]; }
   Object.assign(B, { ctx, toonXp, toonKlussen, toonMoves, toonExtra, toonVondst });
 }
