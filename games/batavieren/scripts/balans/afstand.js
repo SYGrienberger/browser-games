@@ -16,6 +16,7 @@ import { trapVan } from "../../src/data/items/gebied/trappen.js";
 import { hangErbij } from "../../src/data/items/proef.js";
 import { reeks } from "../../src/data/items/reeks.js";
 import { verdeel } from "./verdeel.js";
+import { onthoud } from "../geheugen.js";
 
 export const EISEN = {
   min: 0.55, max: 0.68,   // zoveel wint wie er een bij heeft van een verder gelijke strijder zonder
@@ -34,7 +35,8 @@ function waardenMet(T, [wapen, v], afstand) {
 }
 // n gevechten van a (met) tegen b (zonder): winst, deel van de schade van ver, schoten en beurten per gevecht
 // tactiek (g) → actie van a, of null: laat de AI kiezen
-function meet(a, b, n, seed, tactiek = () => null) {
+const meet = (a, b, n, seed, tactiek = () => null) => onthoud([speel, tactiek], [a, b, seed], n, () => speel(a, b, n, seed, tactiek));
+function speel(a, b, n, seed, tactiek) {
   const r = { winst: 0, ver: 0, dicht: 0, schoten: 0, beurten: 0, n };
   for (let i = 0; i < n; i++) {
     seed = (seed * 16807) % 2147483647;

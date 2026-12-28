@@ -15,19 +15,21 @@
    | Regels van het gevecht (zones, graden, ren, schop, AI) | `src/spel/regels.js`, `strijd.js`, `ai.js` |
    | Het model en de spullen van gebied 1–10 | `src/spel/balans.js`, `src/data/spullen.js` |
 
-2. **Snel proberen** (schrijft niets, ±1 min):
+2. **Snel proberen**, zo vaak als je wilt (schrijft geen rapport of stempel, ±1 min; na een wijziging aan de motor zelf een paar minuten):
 
    ```bash
-   node games/batavieren/scripts/balans.js --snel
+   npm run snel
    ```
 
-3. **Volle run** (±10 min, op vier kernen):
+   Alleen één hoofdstuk: `node scripts/balans.js --moves --snel` (ook `--sets`, `--combis 5`, `--tover`).
+
+3. **Volle run**, één keer als alles af is (een paar getallen veranderd: ±1 tot 3 min; de motor veranderd: ±8 min, op vier kernen):
 
    ```bash
    npm run balans
    ```
 
-   Groen: `docs/balans/rapport.md`, `spullen.md` en `stempel.json` zijn bijgewerkt. Rood: lees de ✗-regels, pas aan, terug naar 2. Bij rood komt er geen stempel.
+   Groen: `docs/balans/rapport.md`, `spullen.md`, `uitslagen.json` en `stempel.json` zijn bijgewerkt. Rood: lees de ✗-regels, pas aan, terug naar 2. Bij rood komt er geen stempel.
 
 4. **Lees de diff van `rapport.md`**: die laat zien wat je wijziging met elke winstkans deed. Klopt dat met wat je bedoelde?
 
@@ -64,9 +66,16 @@ Een afwijking in hoofdstuk 6 die je (nog) niet oplost, zet je met een reden in `
 |---|---|
 | `npm run balans` | Alles, schrijft rapporten en stempel |
 | `node scripts/balans/stel.js <id>,<id>` | Zoekt hoe hard een move of spreuk moet zijn (zonder ids: allemaal, ongeveer tien minuten) en schrijft `spreuken/kracht.js`; daarna `npm run balans` |
-| `… balans.js --snel` | Minder duels, schrijft niets |
+| `… balans.js --snel` | Minder duels, schrijft geen rapport of stempel |
+| `GEHEUGEN=vers npm run balans` | Alles echt opnieuw spelen, zonder het geheugen |
 | `… balans.js --tier 7` | Het rapport voor een ander gebied, schrijft niets |
 | `… balans.js --spullen` | Alleen de tabel met alle spullen per gebied |
+
+## Waarom een tweede run zo snel is
+
+Een gevecht loopt met dezelfde strijders, seed en motor altijd hetzelfde. `scripts/geheugen.js` onthoudt daarom elke uitslag: alleen wat echt veranderd is, wordt opnieuw gespeeld. Verander je één zwaard, dan zijn dat de gevechten met dat zwaard; verander je een bestand van de motor (ook een move of spreuk), dan is het alles.
+
+`uitslagen.json` zijn de uitslagen van de laatste groene volle run, zodat een verse kopie van de repo niet op nul begint. Een conflict daarin los je niet met de hand op: kies een van de twee en draai `npm run balans`. In CI doet het geheugen niet mee.
 
 ## Hoe de stempel werkt
 

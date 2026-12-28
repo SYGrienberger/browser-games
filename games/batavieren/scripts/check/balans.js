@@ -1,5 +1,5 @@
 // Het balansmodel en de balansstempel.
-import { faal } from "./hulp.js";
+import { faal, oudeStempel } from "./hulp.js";
 
 // het balansmodel (src/spel/balans.js): een spiegelduel is eerlijk, beter spul of een hoger level wint
 // vaker, en de spullenlijst heeft per gebied drie stukken per categorie (de volle controle: scripts/balans.js)
@@ -20,5 +20,5 @@ import { faal } from "./hulp.js";
 {
   const { vingerafdruk, leesStempel } = await import("../balans/stempel.js");
   const st = leesStempel(), nu = await vingerafdruk();
-  if (st?.vingerafdruk !== nu) faal("balans: wapens, pantser, items of gevechtsregels zijn veranderd sinds de laatste balansrun. Draai `npm run balans` (docs/balans/README.md) en commit docs/balans/");
+  if (st?.vingerafdruk !== nu) oudeStempel("balans: wapens, pantser, items of gevechtsregels zijn veranderd sinds de laatste balansrun. Draai `npm run balans` (docs/balans/README.md) en commit docs/balans/");
 }

@@ -2,7 +2,7 @@
 
 1. Volg het recept. Geef niets dubbel op: wat ergens uit te halen is, staat er niet bij.
 2. `npm run inhoud` (een paar tellen): zegt per fout welk bestand wat mist.
-3. Klaar: `node scripts/check.js` (zo'n twintig tellen; één onderwerp: `node scripts/check.js level`). Recepten met ⚖ veranderen de balans: draai daarna ook `npm run balans` ([werkwijze](balans/README.md)).
+3. Tussendoor: `npm run snel` (één onderwerp: `node scripts/check.js level`). Klaar: `npm run check`. Recepten met ⚖ veranderen de balans: draai aan het eind ook één keer `npm run balans` ([werkwijze](balans/README.md)).
 
 ## Spullen
 
@@ -99,5 +99,5 @@
 | **Nieuw onderdeel** | Bestaat het al, of lijkt het ergens op? Kijk in de galerij (`?demo&galerij`). Zo niet: een eigen map in `ui/onderdelen/` ([stappen](ui.md#een-nieuw-onderdeel)). |
 | **Melding met een antwoord** | `melding({ naam, tekst, knoppen })`: een balkje boven elk scherm. |
 | **Wat er nieuw is** | Alles waar een speler iets van merkt: één zin in de bovenste ronde van `data/nieuws.js`, of een nieuwe ronde als die al live staat. Spelers zien hem één keer op het titelscherm, en later onder Meer. Bekijken: `?demo&nieuws`. |
-| **UI veranderd** | `npm run ui`, bekijk `.ui/`, commit `scripts/ui/stempel.json` ([regels](ui.md#zo-blijft-het-heel)). |
+| **UI veranderd** | Aan het eind één keer `npm run ui`, bekijk `.ui/`, commit `scripts/ui/stempel.json` ([regels](ui.md#zo-blijft-het-heel)). |
 | **Sneltoets** | `{ toets }` op de knop en een regel in `SNELTOETSEN`. |
