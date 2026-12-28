@@ -34,8 +34,8 @@ import "./schermen/gesprek.js";
 import "./schermen/clan.js";
 import "./schermen/raid.js";
 import { start as oproepen } from "./kern/oproepen.js";
-import { neemOver, bijVerplaatst } from "./kern/handel.js";
-import { weggelopen } from "./kern/scheidsrechter.js";
+import { neemOver, bijgewerkt, bijVerplaatst } from "./kern/handel.js";
+import { weggelopen, scheidsrechter } from "./kern/scheidsrechter.js";
 import { zetBericht, WEGGELOPEN, gaVerder, opnieuw } from "./kern/tocht.js";
 
 bijAnderScherm(() => overgang());
@@ -58,6 +58,7 @@ if (DEMO) import("./demo.js");   // ?demo: meteen ergens heen, zonder op te slaa
 else {
   const dood = weggelopen(); if (dood) zetBericht(WEGGELOPEN, dood);     // midden in een gevecht gestopt
   ga("titel");
-  wolk.ophalen().then((boek) => neemOver(boek));      // de stand van de server wint (kern/handel.js)
+  // eerst wat de server nog niet weet (je laatste gevecht), dan pas zijn stand: die wint (kern/handel.js)
+  scheidsrechter.inhalen().then(bijgewerkt).catch(() => {}).then(() => wolk.ophalen()).then((boek) => { if (neemOver(boek) && scherm() === "titel") ga("titel"); });
   oproepen();             // wie daagt je uit, vraagt je mee of wil vrienden worden (en: je bent online)
 }

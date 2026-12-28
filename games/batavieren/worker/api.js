@@ -50,6 +50,12 @@ const ROUTES = {
     if (b.n?.modus === "oorlog") throw new Fout(400, "Een aanval begint via de clanoorlog.");      // api/clanoorlog.js kiest de tegenstander
     return speler("begin", b.data, b.gebied, b.n, await clanVan(env, await pid()));
   },
+  // een gevecht zonder nummer, gespeeld toen wij er niet (op tijd) waren
+  async "POST /api/gevecht/na"({ env, ctx, code, data, speler, pid }) {
+    const c = code(), b = (await data()) ?? {}, r = await speler("na", b, c.id), wie = await pid();
+    ctx.waitUntil(werkBij(env, wie, r, b.lijst !== false).catch(() => {}));
+    return { uitkomst: r.uitkomst, boek: r.boek };
+  },
   async "POST /api/gevecht/klaar"({ env, ctx, code, data, speler, pid }) {
     const c = code(), b = (await data()) ?? {};
     const r = await speler("klaar", String(b.id ?? ""), b.acties, !!b.opgegeven, c.id);

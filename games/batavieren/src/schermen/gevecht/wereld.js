@@ -27,7 +27,7 @@ export function maakWereld(B) {
     if (B.G.stop) return B.G.stop();                 // de stropop: gewoon ophouden
     const dood = geefOp(save, B.gebiedId, B.n); bewaar(); vergeetGevecht();
     if (dood) zetBericht(OPGEGEVEN, dood);
-    scheidsrechter.klaar(B.scheids?.id, B.g.log, { opgegeven: true }).then((r) => neemOver(r?.boek));
+    scheidsrechter.klaar(B.scheids?.id, B.g.log, { opgegeven: true, los: B.los }).then((r) => neemOver(r?.boek));
     ga("kamp", B.gebiedId); };
   const { wrap, stage, onder: balk, scherm, zicht, pultRuimte } = podium(B.G.bg(B.n, B.save ?? save), { onder, ui: false, smal: 480,
     balk: { titel: B.G.titel?.(save, B.n, B.T) ?? (B.T.baas ? (B.G.baasTitel ?? "DE BAAS") : B.n === "vrij" ? "VRIJ SPEL" : `GEVECHT ${B.n + 1}`), sub: `tegen ${B.vijandData.length > 2 ? `${B.T.naam} en ${B.vijandData.length - 1} man` : B.vijandData.map((v) => v.naam).join(" en ")}` }, menu: () => [save.verhaal === "klaar" && !B.g.klaar ? [B.G.stop ? "Stoppen" : blijvend(B.gebiedId, B.n) && !B.vooraf ? "🏳 Opgeven (dat is doodgaan)" : "🏳 Opgeven", opgeven, true] : null] });

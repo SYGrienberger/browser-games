@@ -84,3 +84,26 @@ import { faal, opWeg } from "./hulp.js";
   if (af.boek.tocht.plek !== "kamp" || af.boek.tocht.wond !== 0 || af.boek.soul.n !== 9) faal("opgeven op je tocht is niet doodgaan");
   console.log(`  scheidsrechter: ${gelijk}/36 gevechten nagespeeld met dezelfde beloning als het spel`);
 }
+
+// ---- een nieuwe speler: de proloog telt bij de server, ook als hij hem niet uitdeelde, en wie vastzat komt los
+{
+  const { bouwOpzet, soortVan } = await import("../../src/data/gevechten.js");
+  const { begin, begonnen, beoordeel, herstelProloog, grootboekVan, metGrootboek } = await import("../../worker/scheidsrechter.js");
+  const { eersteBoek } = await import("../../src/spel/grootboek.js");
+  const { handel } = await import("../../src/spel/handelingen.js");
+  const data = vulAan({ v: 5, ch: { naam: "Nieuw" }, verhaal: "bos", voortgang: { woud: 1 }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } }), boek = eersteBoek(data);
+  const reist = (b, wat) => { try { handel(metGrootboek(data, b), "reis", { naar: "bosrand" }); } catch (e) { if (/waar je bent/.test(e.message)) faal(`${wat}: je mag niet op reis (${e.message})`); } if (b.verhaal !== "klaar") faal(`${wat}: het verhaal gaat niet verder`); };
+  try { begin(data, boek, "woud", 0, 1); } catch (e) { faal(`een nieuwe speler mag de proloog niet doen: ${e.message}`); }
+  let won = null;
+  for (let seed = 1; seed < 60 && !won; seed++) {
+    const g = maakGevecht(bouwOpzet(data, "woud", 0, seed).opzet), r = toeval(seed);
+    while (!g.klaar && g.log.length < 1500) { const x = g.s[g.beurt]; doe(g, x.besturing === "speler" ? kiesActie({ ...g, rndAi: r }, x.id) : kiesActie(g, x.id)); }
+    if (g.klaar === "a") won = { seed, log: g.log };
+  }
+  if (!won) faal("niemand wint de proloog");
+  else reist(beoordeel(begonnen(data, boek, "woud", 0, won.seed), boek, won.log).boek, "na de proloog zonder nummer van de server");
+  const vast = { ...boek, keuzes: { hrodulf: "lompen" } }, los = herstelProloog(vast, data);
+  if (!los) faal("een speler die vastzat na de proloog wordt niet hersteld"); else reist(los, "hersteld na de proloog");
+  if (herstelProloog(boek, data)) faal("de proloog wordt hersteld bij wie hem nog niet won");
+  if (los && soortVan("woud", 0).mag(metGrootboek(data, los))) faal("de proloog mag nog een keer");
+}
