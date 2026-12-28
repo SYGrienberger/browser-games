@@ -1,0 +1,11 @@
+.levenshart { display: inline-flex; align-items: center; gap: 0.5em; height: var(--knop); padding: 0 1em 0 0.6em; border: 3px solid var(--donker); border-radius: calc(var(--knop) / 2);
+  background: linear-gradient(90deg, #7a1e26 var(--vol), #24160f var(--vol)); box-shadow: inset 0 0 0 2px #d8343c77, 0 3px #0008; font: calc(var(--pix) * 1.1) var(--font-pix); color: #ffe3dc; text-shadow: 1px 1px #000; pointer-events: none; }
+.levenshart .px { height: calc(var(--knop) * 0.5); width: auto; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 #0008); }
+.levenshart small { font: inherit; font-size: 0.8em; opacity: 0.8; }
+.levenshart.laag { color: #ff9a8a; }
+.levenshart.laag .px { animation: hartklop 1s infinite; }
+@keyframes hartklop { 30% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .levenshart.laag .px { animation: none; } }
+html.staand .zone.links > .levenshart { flex: none; --knop: clamp(32px, 9.5vw, 40px); padding: 0 0.7em 0 0.45em; gap: 0.35em; }
+html.staand .zone.links > .levenshart small { display: none; }
+@media (max-width: 360px) { html.staand .zone.links > .levenshart { padding-right: 0.5em; } }

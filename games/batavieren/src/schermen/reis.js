@@ -6,9 +6,10 @@ import { save } from "../kern/opslag.js";
 import { PLEKKEN, KAART, paden, route } from "../data/kaart.js";
 import { GEBIED } from "../data/gebieden.js";
 import { gaVerder } from "../kern/tocht.js";
-import { zijpaneel, knop, terugKnop, titelbord, geld, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
+import { levenNu } from "../spel/reizen.js";
+import { zijpaneel, knop, terugKnop, titelbord, geld, levenshart, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
 import { kaartbeeld } from "./kaart/kaartbeeld.js";
-import { ga_op_reis, gevaar, regelLeven } from "./kaart/reis.js";
+import { ga_op_reis, gevaar, regelDrank } from "./kaart/reis.js";
 import * as S from "../kern/geluid.js";
 
 // bericht: waarom je de kaart opnieuw ziet (kern/tocht.js: opnieuw)
@@ -23,7 +24,7 @@ registreer("reis", (doel = null, bericht = null) => {
   const K = kaartbeeld({ ...KAART, x: PLEKKEN[hierben].x, y: PLEKKEN[hierben].y });
   for (const p of paden()) K.pad(p.punten, open(p.a) && open(p.b) ? "pad" : "pad dicht");
   for (const [id, P] of Object.entries(PLEKKEN)) K.speld({ x: P.x, y: P.y, naam: naam(id), kop: open(id) ? (klaar(id) ? "✓" : P.gebied) : "🔒", stand: open(id) ? (klaar(id) ? "klaar" : "open") : "dicht", links: P.x > KAART.breed - 180, kies: () => toon(id) });
-  zet(K.ui.links, terugKnop(gaVerder, "Terug naar waar je bent"), titelbord("GERMANIA INFERIOR", regelLeven()), geld(save));
+  zet(K.ui.links, terugKnop(gaVerder, "Terug naar waar je bent"), titelbord("GERMANIA INFERIOR", regelDrank()), levenshart(levenNu(save)), geld(save));
   let bezig = false, paneel = null;
 
   function toon(id) {

@@ -71,6 +71,7 @@ export const ICON = {
   kopie: ["KKKKK...", "KWWWK...", "KWKKKKKK", "KWKWWWWK", "KKKWWWWK", "..KWWWWK", "..KWWWWK", "..KKKKKK"],
   kist: [".KKKKKKKK.", "KBBBBBBBBK", "KbbbbbbbbK", "KKKKYYKKKK", "KBBBKKBBBK", "KBBBYYBBBK", "KbBBBBBBbK", "KbbbbbbbbK", "KKKKKKKKKK"],
   // ---- stats (spel/level.js)
+  stropop: ["...KKKKK...", "..KYYYYYK..", "..KYKYKYK..", "..KYYYYYK..", "KKKKBBBKKKK", "KYYYYYYYYYK", "KKKKGYGKKKK", "..KYYYYYK..", "..KBBBBBK..", "..KYGYGYK..", "...KKBKK...", "....KBK....", "....KKK...."],
   prikbord: ["KKKKKKKKKKK", "KBBBBBBBBBK", "KBPPPBRPPBK", "KBPKPBPPPBK", "KBPPPBPKPBK", "KBBBBBPPPBK", "KBYYYYBBBBK", "KBYKKYBBBBK", "KBBBBBBBBBK", "KKKKKKKKKKK", "..KBK.KBK..", "..KKK.KKK.."],
   ster: ["....K....", "...KYK...", "KKKKYKKKK", "KYYYYYYYK", ".KYYWYYK.", "..KYYYK..", ".KYYKYYK.", ".KYK.KYK.", ".KK...KK."],
   pijl: ["......KKKK", ".......KMK", "......KMMK", ".....BK.KK", "....BK....", "...BK.....", "RRBK......", "RBK.......", "RRR......."],

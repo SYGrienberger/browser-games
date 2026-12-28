@@ -7,6 +7,7 @@
 .tegel small { font: 600 min(calc(var(--tekst) * 0.78), 3.3vw)/1.2 var(--font-tekst); color: #f0d8a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tegel:active { transform: translateY(3px) scale(0.985); box-shadow: 0 0 0 #0009; }
 .tegel.on { border-color: var(--goud); box-shadow: 0 0 0 2px var(--goud), 0 3px 0 #0009; }
+.tegel.tip::after { content: ""; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; background: #f2c84a; border: 2px solid #2b1b17; border-radius: 50%; animation: tipklop 1.4s infinite; }
 .tegel.dicht .tbeeld { filter: grayscale(0.75) brightness(0.6); }
 .tegel .tstempel { position: absolute; top: 10px; right: -4px; transform: rotate(8deg); padding: 3px 8px; font: normal min(var(--pix), 3vw) var(--font-pix);
   color: #ffd8c8; background: #9a242c; border: 2px solid #2a1a10; box-shadow: 0 2px 0 #0008; }

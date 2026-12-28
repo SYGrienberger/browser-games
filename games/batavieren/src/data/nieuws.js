@@ -11,6 +11,7 @@ export const NIEUWS = [
     ["hamer", "Elke stap bij de smid doet veel meer, en je ziet hem hameren."],
     ["ster", "Ver verbeterde spullen gaan glanzen, en op het hoogste level gloeien ze."],
     ["pop", "Met Trek het beste aan draag je in één keer het beste uit je tas."],
+    ["voet", "In het kamp staat Op pad nu links en Strijder rechts. Je leven zie je als hartje naast je geld."],
     ["hart", "Pantser geeft meer leven, en episch pantser het meest."],
     ["pantser", "Oude wapens en oud pantser doen minder, hoe verder je reist. In je spullen zie je hoeveel ze nog waard zijn."],
     ["schild", "In het gevecht zie je hoeveel schade je pantser tegenhoudt."],

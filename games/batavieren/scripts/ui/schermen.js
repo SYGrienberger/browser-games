@@ -96,6 +96,7 @@ export const SCHERMEN = {
   "kamp-leger": ["?demo=4&castellum=4&kamp=castellum&level=20"],
   "smid-leger": ["?demo=4&castellum=4&winkel=castellum:smid"],
   "gebied-leger": [`?demo=4&castellum=4&gebied=castellum&level=20${LANG}`],
+  "kamp-gewond": ["?demo&ver=venen:5&kamp=venen&wond=90&goud=98100"],
   "kamp-venen": ["?demo&ver=venen:5&kamp=venen"],
   vuur: ["?demo&ver=venen:5&vuur=venen&band=5&mee=decimus", "wacht:.stage.ruimte"],
   "vuur-kust": ["?demo&ver=kust:5&vuur=kust&band=5", "wacht:.stage.ruimte"],

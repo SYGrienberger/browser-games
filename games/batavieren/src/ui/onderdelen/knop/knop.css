@@ -36,9 +36,8 @@ html.staand .ui > .onder > .knop:not(.hoofd) > .px { height: calc(var(--knop) * 
 html.staand .ui > .onder > .knop:not(.hoofd) > span { align-items: center; text-align: center; }
 html.staand .ui > .onder > .knop:not(.hoofd) small { font-size: min(calc(var(--tekst) * 0.75), 3vw); }
 html.staand .ui > .onder > .knop.stapel { flex: 1 1 15%; padding: 5px 2px; min-width: 0; min-height: calc(var(--knop) * 1.15); font: 700 min(var(--tekst), 2.75vw)/1.1 var(--font-tekst); }
-/* de ene knop die voorgaat: over de hele breedte, met het icoon ernaast */
-html.staand .ui > .onder > .knop.stapel.breed { flex: 1 1 100%; flex-direction: row; gap: 12px; min-height: calc(var(--knop) * 1.2); font: calc(var(--pix) * 1.25) var(--font-pix); }
-@media (max-height: 600px) { html.staand .ui > .onder > .knop.stapel.breed { min-height: calc(var(--knop) * 0.95); } }
+/* de ene knop die voorgaat: in dezelfde rij, maar breder */
+html.staand .ui > .onder > .knop.stapel.breed { flex-grow: 1.7; }
 html.staand .zone.rechts > .knop.stapel, html.staand .zone.links > .knop.stapel, html.staand .staandbalk .knop.stapel { min-width: var(--knop); padding: 3px 2px; font-size: clamp(9px, 2.6vw, 11px); }
 /* er is hier iets voor je te doen (punten te verdelen) */
 .knop.tip, .railknoppen button.tip { position: relative; }
