@@ -61,7 +61,7 @@ export const KUNSTEN = {
   ruiterstorm: klaarvoor("Rijden en schieten", "liep of rende je, dan doet je volgende schot 35% meer schade", (t) => LOOPT.includes(t), 1.35, "In galop!"),
   toga: { naam: "Veto", tekst: () => "één keer per gevecht: de eerste klap die meer dan een zesde van je leven kost, telt voor de helft", bijGeraakt: ({ e, ik, ev, m }) => { if (mem(ik).veto || e.schade <= ik.maxHp / 6) return; ik.mem.veto = true; maal(e, 0.5); zeg(ev, ik, m, "Veto!"); } },
   // ---- Vetera
-  lictorbijl: zware("Zes stokken", "elke zesde treffer komt de hele bundel neer: 35% meer schade", 6, 1.35, "De hele bundel!"),
+  lictorbijl: zware("Zes stokken", "elke zesde treffer komt de hele bundel neer: 50% meer schade", 6, 1.5, "De hele bundel!"),
   scorpioensteek: { naam: "De angel", tekst: (m) => `raak je hem van drie vakken of verder, dan bloedt hij: ${m.kracht} leven per beurt, 3 beurten lang`, bijRaak: ({ e, ik, doel, ev, m }) => { if ((e.schot?.vakken ?? 0) >= 3) vergiftig(doel, ik, 3, m.kracht, "bloed", ev); } },
   triomflaarzen: { naam: "Nog een rondje", tekst: () => "een kritieke treffer geeft je 12 uithouding terug", bijRaak: ({ e, ik, ev, m }) => { if (e.crit && adem(ik, 12)) zeg(ev, ik, m, "Nog een rondje!"); } },
 };
