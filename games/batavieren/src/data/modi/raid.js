@@ -8,9 +8,11 @@ import { itemVan } from "../../spel/inventaris.js";
 import { esc } from "../../kern/dom.js";
 import { erbijTekst, kistKnop, moveKnop } from "../gebied/kistregel.js";
 import { ga } from "../../kern/schermen.js";
+import { samen, isGolven } from "./samen.js";
 import { tafelRegels } from "./raid.regels.js";
 
 export function raid(G, n) {
+  if (isGolven(n)) return samen(G, n);
   const R = tafelRegels(n.id), duel = n.id === "duel";
   return {
     ...R,

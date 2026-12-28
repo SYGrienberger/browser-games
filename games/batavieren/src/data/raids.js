@@ -64,5 +64,11 @@ export const KRETEN = [
   { tekst: "Pak {doel}!", doel: true }, { tekst: "Help mij!" }, { tekst: "Ik dek je!" },
   { tekst: "Wacht, ik rust even" }, { tekst: "Goed gedaan!", duel: true }, { tekst: "Voor de Bataven!", duel: true }, { tekst: "Is dat alles?", duel: true, alleenDuel: true },
 ];
-// Alles wat op een raidtafel gespeeld wordt (worker/raid.js): de raids en het tweegevecht.
-export const TAFELS = { ...RAIDS, duel: DUEL };
+// Samen overleven: golf na golf met vrienden (modi/samen.regels.js). Hoort bij geen gebied: de golven groeien mee met de sterkste.
+export const GOLVEN = {
+  naam: "Samen overleven", gebied: "woud", icoon: "schild", min: 2, max: 4, baan: 11, golven: true,
+  tekst: "Golf na golf, met twee tot vier Bataven. Na elke golf kiest ieder een kracht. Elke golf die je haalt, is meteen verdiend.",
+  open: (save) => (save.ronde ?? 0) > 0 || (save.voortgang.woud ?? 0) >= 1,
+};
+// Alles wat op een raidtafel gespeeld wordt (worker/raid.js): de raids, samen overleven en het tweegevecht.
+export const TAFELS = { ...RAIDS, golven: GOLVEN, duel: DUEL };

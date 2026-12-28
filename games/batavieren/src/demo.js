@@ -1,5 +1,5 @@
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart (de wereldkaart), &gebied[=id] (de kaart van een gebied), &verhaal,
-// &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven, een missie of raid:id), &hinderlaag, &weg=id (een ontmoeting onderweg: data/onderweg.js), &krachten[=n] (overleven: kies na golf n een kracht), &pop[=pantser] (de stropop), &wond=…, &bed,
+// &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven, een missie of raid:id), &hinderlaag, &weg=id (een ontmoeting onderweg: data/onderweg.js), &krachten[=n] (overleven: kies na golf n een kracht), &samen=lobby|kies|gekozen (samen overleven: demo/samen.js), &pop[=pantser] (de stropop), &wond=…, &bed,
 // &herberg[=eten|dranken|stenen|slapen] (de voedselwinkel van het kamp), &buidel=heel2,steen-vuurbal en &knapzak=dorp-maal (die heb je bij je),
 // &les (de tips van de tutorial; anders staan die in de demo uit),
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &castellum=N (met demo=4: gevecht N in Castellum), &sterk (snel winnen), &meer,
@@ -108,6 +108,7 @@ else if (q.has("tegen")) ga("ontmoeting", ...daar(gebied, id(q.get("tegen"))));
 else if (q.has("hinderlaag")) { save.tocht.val = { gebied, doel: "kamp", nr: 3, vast: false, ...(save.vete ? { vete: true } : {}) }; gaVerder(); }
 else if (q.has("weg")) { save.tocht.weg = { id: q.get("weg") || "dobbelaar" }; ga("gebied"); }
 else if (q.has("krachten")) { const k = +q.get("krachten") || 1, heb = Object.keys(KRACHTEN).slice(0, k - 1); save.overleven.run = { golf: k + 1, wond: 0, krachten: heb, keuze: kansenNa(save, k, heb) }; ga("ontmoeting", ...daar(gebied, { modus: "overleven" })); }
+else if (q.has("samen")) (await import("./demo/samen.js")).toonSamen(gebied, q.get("samen"));
 else if (q.has("pop")) ga("gevecht", gebied, { modus: "stropop", pantser: q.get("pop") });
 else if (q.has("gebied")) ga("gebied");
 else if (q.has("verhaal")) ga("proloog");

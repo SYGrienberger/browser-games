@@ -13,6 +13,7 @@ import { verdienKist } from "../../spel/buit.js";
 import { telWeekbaas } from "../../spel/prikbord.js";
 import { geef } from "../../spel/inventaris.js";
 import { KISTEN } from "../kisten.js";
+import { GOLVEN_ID, golvenOpzet, golvenRegels } from "./samen.regels.js";
 
 export const raidVlag = (id) => `raid:${id}`;
 // De legende van een raidbaas: { basis, kans, mods }. Hij zit soms in de kist; bij de ZEKER-ste overwinning krijg je hem zo mee.
@@ -39,8 +40,10 @@ export function meegegroeid(R, saves) {
 // De opzet van raid id met de saves van de spelers (in volgorde van binnenkomst): de spelers naast
 // elkaar links ("a", "a2" …), de vijanden rechts. Een tweegevecht: de eerste links ("a"), de
 // tweede rechts ("b"), allebei bestuurd door een speler.
-export function raidOpzet(id, saves, seed) {
+// run: alleen bij samen overleven (samen.regels.js: golvenOpzet).
+export function raidOpzet(id, saves, seed, run = null) {
   if (id === "duel") return duelOpzet(saves, seed);
+  if (id === GOLVEN_ID) return golvenOpzet(saves, seed, run);
   const R = RAIDS[id], n = saves.length, baan = R.baan;
   const strijders = [], bron = {}, gelijk = gelijkgetrokken(saves);
   saves.forEach((save, i) => {
@@ -84,8 +87,8 @@ export function duelRegels(G) {
   };
 }
 
-// De regels van iets op een raidtafel (een raid of het tweegevecht).
-export const tafelRegels = (id) => (id === "duel" ? duelRegels({ id: DUEL.gebied }) : raidRegels({ id: TAFELS[id].gebied }, { id }));
+// De regels van iets op een raidtafel (een raid, samen overleven of het tweegevecht).
+export const tafelRegels = (id) => (id === "duel" ? duelRegels({ id: DUEL.gebied }) : id === GOLVEN_ID ? golvenRegels() : raidRegels({ id: TAFELS[id].gebied }, { id }));
 
 export function raidRegels(G, { id }) {
   const R = RAIDS[id];
