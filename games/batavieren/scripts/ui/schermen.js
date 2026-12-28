@@ -107,6 +107,7 @@ export const SCHERMEN = {
   "gevecht-hulp": ["?demo&ver=venen:5&band=5&mee&vrij=venen", "gevecht"],
   "gebied-rijn": ["?demo&ver=rijn:4&gebied=rijn"],
   "gebied-venen": ["?demo&ver=venen:5&gebied=venen"],
+  "gebied-heel": ["?demo&ver=venen:5&gebied=venen", "-", "-", "-", "-"],
   "ontmoeting-moe": ["?demo&woud=2&tegen=2&wond=15", "wacht:.overslaan", "o", "wacht:.zijpaneel", "Enter", "wacht:.pauzekaart"],
   "ontmoeting-raid": ["?demo&ver=venen:5&tegen=raid:moerwortel", "wacht:.zijpaneel"],
   "smid-vetera": ["?demo&ver=vetera:2&winkel=vetera:smid&goud=123456"],
