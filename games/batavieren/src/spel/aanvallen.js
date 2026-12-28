@@ -41,7 +41,7 @@ const LIJF = { handpalm: "handpalm", drukpunt: "drukpunt", wervelschop: "wervels
 
 // Hoger of lager mikken: dit komt bij de houding op (de uithaal krijgt er een deel van).
 const HOOGTE = {
-  steek: { hoofd: { R: -34, w: -5, lean: -3 }, armen: { R: -12, w: -2 }, romp: {}, benen: { R: 14, w: 12, lean: 10, zak: 1 } },
+  steek: { hoofd: { R: -34, w: -5, lean: -3 }, armen: { R: -12, w: -2 }, romp: {}, benen: { R: -4, w: 12, lean: 10, zak: 1 } },
   slag: { hoofd: { R: -30, w: -14, lean: -4 }, armen: { R: -10, w: -4 }, romp: {}, benen: { R: 18, w: 14, lean: 10, zak: 1 } },
   stoot: { hoofd: { R: -20, lean: -2 }, armen: { R: -6 }, romp: { R: 4 }, benen: { R: 26, lean: 16, zak: 1 } },
 };

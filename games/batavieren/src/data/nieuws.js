@@ -5,6 +5,10 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
+  { id: "2026-12-28-4", datum: "28 december 2026", titel: "Niets steekt er meer doorheen", regels: [
+    ["schild", "Armen en wapens gaan niet meer dwars door je pantser, je schild of je benen."],
+    ["helm", "Rokken en gewaden vallen nu netjes over je benen, ook als je uitvalt of schopt."],
+  ] },
   { id: "2026-12-28-3", datum: "28 december 2026", titel: "De koks zijn open", regels: [
     ["kook", "Elk kamp heeft nu een kok. Je koopt er eten en dranken, en je bed staat er ook."],
     ["geluid", "Alle tien de koks praten, elk met een eigen stem."],

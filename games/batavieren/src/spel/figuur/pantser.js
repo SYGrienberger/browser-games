@@ -2,7 +2,7 @@
 // Een model: <id>: { naam, build(rig, M, o) }; M = de maten van het lichaam, o = kleuren. Kleuren uit C,
 // dan werkt elke stof (data/stoffen.js) er vanzelf op.
 import { mat } from "../pixel.js";
-import { C, box, cyl, ball, cone, dome, add } from "./bouw.js";
+import { C, box, cyl, ball, cone, dome, add, doek } from "./bouw.js";
 import { mail, bands, studs, quilt, scales, furT } from "./texturen.js";
 import { shell, both, skirt, coverChest, helmgroep } from "./passen.js";
 
@@ -41,7 +41,7 @@ export const pantser = {
     gewaad: { naam: "Gewaad", build(rig, M, o) {
       rig.flags.armourK = 1.1;
       const m = mat(o.kleur ?? "#3a2c5a"), rand = mat(o.trim ?? C.gold); coverChest(rig); shell(rig.parts.torso, m, 1.1, 1.0); skirt(rig, m, 0.42, 1.55, o.trim ?? C.gold, 1.2);
-      both((k) => { add(rig[k].up, cyl(M.armR * 1.65, M.armR * 1.65, M.upper * 0.95, m, 0, -M.upper * 0.45, 0, 9)); add(rig[k].fo, cyl(M.armR * 1.35, M.armR * 2.1, M.fore * 0.75, m, 0, -M.fore * 0.36, 0, 9)); add(rig[k].fo, cyl(M.armR * 2.12, M.armR * 2.15, 0.025, rand, 0, -M.fore * 0.74, 0, 9)); });
+      both((k) => { add(rig[k].up, cyl(M.armR * 1.65, M.armR * 1.65, M.upper * 0.95, m, 0, -M.upper * 0.45, 0, 9)); doek(add(rig[k].fo, cyl(M.armR * 1.35, M.armR * 2.1, M.fore * 0.75, m, 0, -M.fore * 0.36, 0, 9))); doek(add(rig[k].fo, cyl(M.armR * 2.12, M.armR * 2.15, 0.025, rand, 0, -M.fore * 0.74, 0, 9))); });
       both((k) => add(rig[k].up, ball(M.armR * 1.72, m, 0, -0.01, 0, 10, 8), 1, 0.95, 1));
       rig.torso.add(box(0.045, M.torsoH * 0.85, 0.012, rand, 0, M.torsoH * 0.52, M.front(M.torsoH * 0.6) * 1.12)); rig.torso.add(ball(0.028, mat(o.steen ?? C.gold), 0, M.torsoH * 0.86, M.front(M.torsoH * 0.86) * 1.14, 8, 6));
     } },
@@ -122,7 +122,7 @@ export const helm = {
       add(h, dome(0.145, m), 1, 1.1, 1.1);
       h.add(box(0.1, 0.06, 0.12, m, 0, 0.09, 0.13)); h.add(box(0.06, 0.04, 0.04, d, 0, 0.08, 0.2)); h.add(box(0.03, 0.02, 0.02, mat(C.eye), 0, 0.09, 0.22));
       for (const s of [-1, 1]) { h.add(cone(0.035, 0.08, m, s * 0.07, 0.17, 0.03, 4)); h.add(box(0.02, 0.012, 0.01, mat(C.gold), s * 0.035, 0.105, 0.19)); for (let i = 0; i < 3; i++) h.add(cone(0.008, 0.025, mat(C.white), s * (0.03 - i * 0.012) + s * 0.004, 0.05, 0.19, 4).rotateX(Math.PI)); }
-      const nek = add(h, cyl(0.1, 0.15, 0.2, m, 0, -0.1, -0.05, 10), 1.05, 1, 0.75); nek.rotation.x = 0.25;
+      const nek = doek(add(h, cyl(0.1, 0.15, 0.2, m, 0, -0.1, -0.05, 10), 1.05, 1, 0.75)); nek.rotation.x = 0.25;
     } },
   },
 };

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { meebewegen } from "./passen.js";
 import { hangLos } from "./zwaai.js";
 import { STIJL } from "./maten.js";
+import { benen as benenVan, omgeving, duwArm, naastDeArm, kantelWapen, bovenDeGrond, zwenkVrij, handAanSteel, armStaven, wapenStaaf, duwSchild } from "./botsen.js";
 
 const D = Math.PI / 180;
 export const POSES = {
@@ -11,17 +12,17 @@ export const POSES = {
   klap:     { lean: -6, R: [-165, 8, -50, 0], L: [-30, 10, -70, 0], Rl: [-16, 8], Ll: [14, 6], w: -70, s: 25 },
   verdedig: { lean: -4, R: [-10, 10, -55, 0], L: [-60, 8, -45, 0], Rl: [-22, 18], Ll: [22, 16], w: 20, s: 0 },
   juich:    { lean: -6, R: [-175, 12, -10, 0], L: [-20, 25, -40, 0], Rl: [-6, 4], Ll: [6, 4], w: 0, s: 40 },
-  rust:     { lean: 0,  R: [-4, 6, -8, 0], L: [-4, 6, -8, 0], Rl: [-2, 2], Ll: [2, 2], w: 0, s: 90 },
+  rust:     { lean: 0,  R: [-4, 6, -8, 0], L: [-4, 6, -8, 0], Rl: [-2, 2], Ll: [2, 2], w: 30, s: 90 },
   // gevechtsanimaties
-  stoot_aan: { lean: -6, R: [-20, 12, -105, 0], L: [-45, 10, -60, 0], Rl: [-22, 10], Ll: [20, 8], w: 88, s: 20 },
+  stoot_aan: { lean: -6, R: [-20, 20, -85, 0], L: [-45, 10, -60, 0], Rl: [-22, 10], Ll: [20, 8], w: 88, s: 20 },
   slag:     { lean: 18, R: [-45, 8, -10, 0], L: [-25, 10, -70, 0], Rl: [-32, 16], Ll: [28, 10], w: 135, s: 25 },
   raak:     { lean: -16, R: [-5, 28, -40, 0], L: [-15, 25, -35, 0], Rl: [-4, 22], Ll: [18, 6], w: -15, s: 45 },
-  uitpuffen: { lean: 14, R: [-12, 10, -25, 0], L: [-12, 10, -25, 0], Rl: [-8, 10], Ll: [8, 10], w: 6, s: 70 },
-  schop:    { lean: -18, R: [-40, 30, -60, 0], L: [-50, 30, -50, 0], Rl: [-95, 12], Ll: [16, 14], w: 30, s: 30 },
+  uitpuffen: { lean: 14, R: [-12, 10, -25, 0], L: [-12, 10, -25, 0], Rl: [-8, 10], Ll: [8, 10], w: 36, s: 70 },
+  schop:    { lean: -18, R: [-40, 30, -60, 0], L: [-50, 30, -50, 0], Rl: [-72, 4], Ll: [16, 14], w: 30, s: 30 },
   zit:      { lean: 7,  R: [-38, 7, -48, 0], L: [-34, 7, -56, 0], Rl: [-74, 80], Ll: [-90, 84], w: 0, s: 90 },     // op een stronk bij het vuur
   zit_praat: { lean: 11, R: [-52, 16, -88, 0], L: [-34, 7, -56, 0], Rl: [-74, 80], Ll: [-90, 84], w: 0, s: 90 },
   duik:     { lean: 34, R: [-50, 14, -96, 0], L: [-58, 14, -92, 0], Rl: [-62, 88], Ll: [6, 78], w: 40, s: 20 },
-  borst:    { lean: -10, R: [-70, 30, -130, 0], L: [-75, 30, -125, 0], Rl: [-14, 6], Ll: [14, 6], w: 60, s: 60 },
+  borst:    { lean: -10, R: [-70, 34, -122, 0], L: [-68, 42, -118, 0], Rl: [-14, 6], Ll: [14, 6], w: 60, s: 15 },
 };
 // Mengt twee poses (t = 0..1) voor vloeiende overgangen.
 export function blendPose(a, b, t) {
@@ -73,6 +74,7 @@ function metAfstand(rig, p) {
   S.zet(p);
   if (S.sch) { rig.root.updateMatrixWorld(true); aim(S.sch, new THREE.Euler((p.kv ?? 0) * D, 0, 0), rig.root); }
   if (p.steun > 0) handNaar(rig, S.hand === "R" ? "L" : "R", rig.ver, S.greep(p), p.steun, p.zwenk ?? 0);
+  if (p.steun > 0) zwenkVrij(rig, S.hand === "R" ? "L" : "R", omgeving(rig));
 }
 // Zet een pose-object (zie POSES) op het model; dy tilt het hele figuur op (lopen, springen).
 export function applyPose(rig, p, dy = 0) {
@@ -100,11 +102,23 @@ export function applyPose(rig, p, dy = 0) {
   if (rig.losHaar) rig.losHaar.rotation.set(-rig.head.rotation.x, -rig.head.rotation.y, 0);   // lang haar blijft langs de rug hangen
   if (rig.zwaai) hangLos(rig, rig.zwaai);
   const benen = `${p.Rl[0]} ${p.Ll[0]} ${rig.zwaai?.voor.toFixed(2)}`;
-  if (rig.benen !== benen) { rig.benen = benen; for (const o of rig.rokken) meebewegen(rig, o); }
+  if (rig.benen !== benen) { rig.benen = benen; const b = benenVan(rig); rig.rokken.forEach((o, i) => meebewegen(rig, o, b, o.geometry.type === "BoxGeometry" ? 3 : i)); }
   rig.root.position.y = dy + (p.hop ?? 0) + (laag - vol) * rig.root.scale.y;
   rig.root.updateMatrixWorld(true);
-  if (rig.schiet?.inHand) return metAfstand(rig, p);
-  aim(rig.weapon, new THREE.Euler(p.w * D, (p.wy ?? 0) * D, 0, "YXZ"), rig.root);
-  if (p.twee > 0) handNaar(rig, "L", rig.weapon, [0, p.greep ?? 0, 0], p.twee);
+  // niets steekt door iets anders heen (botsen.js)
+  const om = omgeving(rig), hand = (k) => rig[k].sh.quaternion.clone().multiply(rig[k].el.quaternion).multiply(rig[k].hand.quaternion).invert();
+  if (rig.schiet?.inHand) { duwArm(rig, "R", om); duwArm(rig, "L", om); rig.root.updateMatrixWorld(true); return metAfstand(rig, p); }
+  const stand = om.terug.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p.w * D, (p.wy ?? 0) * D, 0, "YXZ"))), y = new THREE.Vector3(0, 1, 0).applyQuaternion(stand);
+  const naast = naastDeArm(rig, y), R = duwArm(rig, "R", om, y, naast), H = R.H.clone().add(naast), q = hand("R");
+  bovenDeGrond(rig, om, H, stand); y.copy(kantelWapen(rig, om, H, stand));
+  rig.weapon.quaternion.copy(q).multiply(stand); rig.weapon.position.copy(naast).applyQuaternion(q);
+  const los = { ...om, staven: [...om.staven, ...armStaven(rig, R, p.twee > 0 ? 0.5 : 1)] };
+  let links = null;
+  if (p.twee > 0 && rig.lijf.wapen) handAanSteel(rig, los, H, y, p.greep ?? 0, p.twee);
+  else if (rig.zwaai) { rig.zwaai.grip = 0; rig.zwaai.gripT = rig.zwaai.t; }
+  if (!(p.twee > 0 && rig.lijf.wapen)) links = duwArm(rig, "L", { ...los, staven: [...los.staven, ...wapenStaaf(rig, H, y)] });
+  rig.root.updateMatrixWorld(true);
   aim(rig.shield, new THREE.Euler(0, -p.s * D, 0), rig.root);
+  const n = new THREE.Vector3(Math.sin(-p.s * D), 0, Math.cos(p.s * D));
+  rig.shield.position.set(0, 0, links ? duwSchild(rig, om, links, n.clone().applyQuaternion(om.terug)) : 0).applyQuaternion(rig.shield.quaternion);
 }
