@@ -36,7 +36,7 @@ Gemaakt met een beeldmodel (gpt-image-2.5-sunburst, 16:9, hoge kwaliteit) en als
 
 ### Stemmen maken
 
-De stemmen komen van ElevenLabs. `node scripts/stemmen.js` schrijft op welke regels nog een opname missen (`scripts/nog-inspreken.json`). Neem per stem alle nieuwe regels in één keer op, met een pauze ertussen, en knip ze daarna los: zo klinkt iemand overal hetzelfde. Bewaar als mono mp3 van 64 kbit/s en luister of schrijf na of elke regel heel is.
+De stemmen komen van ElevenLabs. `node scripts/stemmen.js` schrijft op welke regels nog een opname missen (`scripts/nog-inspreken.json`). Neem per stem alle nieuwe regels in één keer op, met een pauze ertussen, en knip ze daarna los: zo klinkt iemand overal hetzelfde. Bewaar als mono mp3 van 64 kbit/s en luister of schrijf na of elke regel heel is. Pas op: laat je ElevenLabs een eigen opname uitschrijven, dan krijg je je invoertekst terug, en dat bewijst niets. Plak de opnames eerst aan elkaar tot een nieuw bestand; dat uitschrijven kost credits (ruim 5 per seconde), dus vraag eerst de prijs op.
 
 ## Je tocht
 

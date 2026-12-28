@@ -1,7 +1,7 @@
 // De voedselwinkel van een kamp (De Kookpot, De Taverne, De Rokerij …): eten, dranken, runenstenen, en slapen in je eigen bed.
 //   ga("herberg", gebiedId, deel)      deel: eten, dranken, stenen of slapen
 // Wat er te koop is en wat het doet: spel/proviand.js (je bed: spel/reizen.js). De koks: data/koks.js.
-import { app, vulMet, tween } from "../kern/dom.js";
+import { app, vulMet, tween, wait } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
 import { handel, Nee } from "../kern/handel.js";
@@ -9,18 +9,21 @@ import { podium, figuur, startLoop, naarPose, lookSpeler } from "../kern/podium.
 import { GEBIED } from "../data/gebieden.js";
 import { WINKELS } from "../data/winkels.js";
 import { KOKS } from "../data/koks.js";
+import { kokZegt } from "../data/kokpraat.js";
 import { ETEN, etenIn } from "../data/eten.js";
 import { BUIDEL, DRANKEN, TRAPNAAM } from "../data/buidel.js";
 import { inKamp, MAX_DRANK } from "../spel/tocht.js";
 import { levenNu, heeftBed, prijsBed } from "../spel/reizen.js";
 import { MAX_ETEN, MAX_BUIDEL, knapzak, buidel, inKnapzak, inBuidel, prijsEten, prijsDrank, prijsBuidel, teKoop, smaakt } from "../spel/proviand.js";
 import { icoon } from "../ui/pixel.js";
-import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, uitlegregel, kaartje, kaartjes, zweef } from "../ui/onderdelen.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, uitlegregel, kaartje, kaartjes, zweef, tekstballon } from "../ui/onderdelen.js";
 import { toestand } from "./kaart/reis.js";
 import { eetTekst } from "./kaart/knapzak.js";
 import * as S from "../kern/geluid.js";
 
 const DELEN = [{ id: "eten", kort: "Eten", icoon: "bout" }, { id: "dranken", kort: "Dranken", icoon: "fles" }, { id: "stenen", kort: "Stenen", naam: "Runenstenen", icoon: "rune" }, { id: "slapen", kort: "Slapen", icoon: "bed" }];
+
+const PRAAT = { koopeten: "gekocht", slaap: "slaap" };
 
 registreer("herberg", (gebiedId, deel = null) => {
   if (!inKamp(save) || save.tocht.gebied !== gebiedId) return ga("kamp");
@@ -28,6 +31,11 @@ registreer("herberg", (gebiedId, deel = null) => {
   S.sfeer(K.sfeer);
   const hij = figuur(stage, kok.look, 520, -30), ik = figuur(stage, lookSpeler(), 400, 34);
   startLoop(() => [hij, ik]);
+  // de kok praat (data/kokpraat.js): als je binnenkomt, eten koopt, gaat slapen en weggaat
+  const ballon = tekstballon(stage, [520, 142]);
+  let weg = false;
+  function zeg(soort) { const t = kokZegt(gebiedId, soort), klaar = S.zeg(t); ballon.zeg(t, undefined, klaar); klaar.then((ja) => ja && ballon.stil(600)); }
+  async function vertrek() { if (weg) return; weg = true; zeg("dag"); await wait(700); ga("kamp"); }
   const gewond = () => { const { hp, max } = levenNu(save); return hp < max; };
   let nu = deel ?? (gewond() ? "slapen" : "eten");
   const P = zijpaneel(scherm, { kant: "links" });
@@ -40,6 +48,7 @@ registreer("herberg", (gebiedId, deel = null) => {
   async function doe(soort, d, geluid, tekst = null) {
     let r; try { r = handel(soort, d); } catch (e) { if (!(e instanceof Nee)) throw e; zweef(stage, ik.x, 150, e.message, "grijs", 1200); return; }
     S.speel(geluid, { vol: 0.5 }); teken();
+    if (PRAAT[soort]) zeg(PRAAT[soort]);
     if (tekst) zweef(stage, ik.x, 150, tekst(r), "groen", 1400);
     await naarPose(ik, "juich", 220); await tween(200, (t) => { ik.dy = Math.sin(t * Math.PI) * 0.05; }); await naarPose(ik, "staan", 280);
   }
@@ -76,10 +85,11 @@ registreer("herberg", (gebiedId, deel = null) => {
     uitlegregel("Ga je dood, dan kost dat een Soulpoint (of een kwart van je geld als je er geen hebt) en word je hier wakker."));
   }
   function teken() {
-    zet(ui.links, terugKnop(() => ga("kamp"), "Terug naar het kamp"), titelbord(W.titel, kok.naam), geld(save));
+    zet(ui.links, terugKnop(vertrek, "Terug naar het kamp"), titelbord(W.titel, kok.naam), geld(save));
     zet(ui.rail, rail(DELEN.map((D) => ({ ...D, tip: D.id === "slapen" && gewond() })), nu, (id) => { nu = id; teken(); P.inhoud.scrollTop = 0; }));
     P.kop(DELEN.find((D) => D.id === nu).naam?.toUpperCase() ?? DELEN.find((D) => D.id === nu).kort.toUpperCase());
     if (nu === "slapen") tekenSlapen(); else tekenWaren();
   }
   teken();
+  zeg(save.goud < Math.min(...etenIn(gebiedId).map(prijsEten)) ? "duur" : "welkom");
 });

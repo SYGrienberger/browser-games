@@ -18,7 +18,8 @@ Elk kamp heeft een voedselwinkel met een kok (`ga("herberg", gebied, deel)`, `sc
 | Hoe hard een steen is | `STEENKRACHT` | 1,6 keer dezelfde spreuk als move |
 | Hoe vaak je iets vindt | `VONDST` in `spel/proviand.js` | na 8% van de gewonnen gevechten, meestal een steen |
 | Hoeveel je draagt | `MAX_ETEN`, `MAX_BUIDEL` | 6 en 6 |
-| Hoe de kok eruitziet | `data/koks.js` | een per gebied, nog zonder stem |
+| Hoe de kok eruitziet en klinkt | `data/koks.js` | een per gebied, elk met een eigen stem |
+| Wat de kok zegt | `data/kokpraat.js` | zes regels per kok; een nieuwe regel heeft een opname nodig ([stemmen maken](wereld.md#stemmen-maken)) |
 
 **Daarna altijd** `node scripts/check.js proviand dranken`. De tweede speelt drie bazen met en zonder dure dranken en laat zien wat ze schelen.
 
