@@ -46,11 +46,12 @@ function buidel(rig, M, id, n = 3) {
 const NAAST = -0.045;                     // de pijl ligt naast je hand, aan de kant van het beeld
 // Een boog: twee gebogen armen in het yz-vlak. h: halve lengte; bocht: hoe ver de punten naar achteren staan;
 // terug: de punten krullen naar voren (composiet).
-function boog(rig, M, { h, bocht, terug = 0, dik = 0.017, trek = 0.42 }) {
+// hout, hout2, eind: de kleuren; geeft { w, armen, dik } terug, dan hangt een stijl er het zijne aan (stijl/schieters.js)
+export function boog(rig, M, { h, bocht, terug = 0, dik = 0.017, trek = 0.42, hout = C.wood, hout2 = C.woodD, eind = C.gold }) {
   const w = rig.ver, armen = [1, -1].map((s) => {
     const arm = new THREE.Group(), N = 6, pt = (t) => new THREE.Vector3(0, s * h * t, -bocht * t * t + terug * Math.max(0, t - 0.7) * 3.3);
     for (let i = 0; i < N; i++) {
-      const a = pt(i / N), b = pt((i + 1) / N), r = dik * (1.15 - 0.6 * (i / N)), c = koord(r, i >= N - 1 && terug ? C.gold : i % 3 === 2 ? C.woodD : C.wood);
+      const a = pt(i / N), b = pt((i + 1) / N), r = dik * (1.15 - 0.6 * (i / N)), c = koord(r, i >= N - 1 && terug ? eind : i % 3 === 2 ? hout2 : hout);
       c.span(a.toArray(), b.toArray()); c.scale.x = 1.35; arm.add(c);
     }
     arm.punt = pt(1); arm.add(ball(dik * 0.9, mat(C.metal), ...arm.punt.toArray(), 5, 4)); w.add(arm); return arm;
@@ -71,18 +72,18 @@ function boog(rig, M, { h, bocht, terug = 0, dik = 0.017, trek = 0.42 }) {
       const l = projectiel.LENGTE.boog; lading.position.set(NAAST, 0.03, nok(t) + l / 2);
     },
   };
-  koker(rig, M, "boog");
+  koker(rig, M, "boog"); return { w, armen };
 }
 
 // Een kruisboog: kolf langs +z, de boog dwars voorop. trek 0 = gespannen, 1 = de pees is los.
-function kruisboog(rig, M, { lang = 0.72, breed = 0.36 } = {}) {
+export function kruisboog(rig, M, { lang = 0.72, breed = 0.36, hout = C.wood, hout2 = C.woodD, boogje = C.metal, eind = C.gold, dik = 0.02 } = {}) {
   const w = rig.ver, voor = lang * 0.62;
-  w.add(box(0.05, 0.06, lang, mat(C.wood), 0, 0, voor - lang / 2), box(0.055, 0.1, 0.16, mat(C.woodD), 0, -0.03, voor - lang + 0.06), box(0.022, 0.012, lang * 0.62, mat(C.metalD), 0, 0.035, voor - lang * 0.32));
+  w.add(box(0.05, 0.06, lang, mat(hout), 0, 0, voor - lang / 2), box(0.055, 0.1, 0.16, mat(hout2), 0, -0.03, voor - lang + 0.06), box(0.022, 0.012, lang * 0.62, mat(C.metalD), 0, 0.035, voor - lang * 0.32));
   w.add(box(0.06, 0.05, 0.05, mat(C.metal), 0, 0.03, 0.04), box(0.014, 0.075, 0.02, mat(C.metalD), 0, -0.06, 0.0));                    // noot en trekker
   const beugel = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.01, 4, 12), mat(C.metalD)); beugel.rotation.x = 90 * D; beugel.position.set(0, 0, voor + 0.05); w.add(beugel);
   const armen = [1, -1].map((s) => {
     const arm = new THREE.Group(), pt = (t) => [s * breed * t, 0, -0.09 * t * t];
-    for (let i = 0; i < 4; i++) { const c = koord(0.02 - i * 0.003, i === 3 ? C.gold : C.metal); c.span(pt(i / 4), pt((i + 1) / 4)); arm.add(c); }
+    for (let i = 0; i < 4; i++) { const c = koord(dik - i * 0.003, i === 3 ? eind : boogje); c.span(pt(i / 4), pt((i + 1) / 4)); arm.add(c); }
     arm.position.set(0, 0.025, voor - 0.03); arm.punt = new THREE.Vector3(...pt(1)); w.add(arm); return arm;
   });
   w.add(box(0.075, 0.075, 0.05, mat(C.leatherD), 0, 0.01, voor - 0.03));
@@ -97,12 +98,12 @@ function kruisboog(rig, M, { lang = 0.72, breed = 0.36 } = {}) {
       armen.forEach((arm, i) => { arm.rotation.y = (i ? -1 : 1) * (1 - t) * 16 * D; v.copy(arm.punt).applyEuler(arm.rotation).add(arm.position); pezen[i].span(v.toArray(), [0, 0.045, nok(t)]); });
     },
   };
-  koker(rig, M, "kruisboog", { h: 0.24, r: 0.055, steek: 0.1 });
+  koker(rig, M, "kruisboog", { h: 0.24, r: 0.055, steek: 0.1 }); return { w, armen, voor };
 }
 
 // Een slinger: twee koorden met een leren lap; hangt langs −y uit de hand.
-function slinger(rig, M) {
-  const w = rig.ver, L = 0.5, koorden = [koord(0.009, C.leather), koord(0.009, C.leatherD)], lap = groep(add2(ball(0.05, mat(C.leather), 0, 0, 0, 8, 6), 1.3, 0.55, 1));
+export function slinger(rig, M, { kleur = C.leather, kleur2 = C.leatherD } = {}) {
+  const w = rig.ver, L = 0.5, koorden = [koord(0.009, kleur), koord(0.009, kleur2)], lap = groep(add2(ball(0.05, mat(kleur), 0, 0, 0, 8, 6), 1.3, 0.55, 1));
   const lading = groep(projectiel("slinger")); lading.position.y = 0.015; lap.add(lading); w.add(...koorden, lap, cyl(0.016, 0.016, 0.06, mat(C.gold), 0, 0, 0, 6));
   rig.schiet = {
     hand: "R", lading, rust: [[M.waistR * 0.95, 0.03, -M.waistR * 0.35], [8, 0, 10], "kort"], greep: () => [0, -L + 0.03, 0],
@@ -113,7 +114,7 @@ function slinger(rig, M) {
       lap.rotation.z = los * 1.2;
     },
   };
-  buidel(rig, M, "slinger");
+  buidel(rig, M, "slinger"); return { w, lap };
 }
 const add2 = (o, x, y, z) => { o.scale.set(x, y, z); return o; };
 
@@ -146,7 +147,7 @@ export const afstand = {
     boog: { naam: "Boog", build: (rig, M) => boog(rig, M, { h: 0.62, bocht: 0.17 }) },
     hoornboog: { naam: "Hoornboog", build: (rig, M) => boog(rig, M, { h: 0.47, bocht: 0.24, terug: 0.17, dik: 0.021 }) },
     kruisboog: { naam: "Kruisboog", build: (rig, M) => kruisboog(rig, M) },
-    slinger: { naam: "Slinger", build: slinger },
+    slinger: { naam: "Slinger", build: (rig, M) => { slinger(rig, M); } },
     stokslinger: { naam: "Stokslinger", build: stokslinger },
     plumbata: { naam: "Plumbata", build: werp("plumbata", { lang: true }) },
     werpspies: { naam: "Werpspies", build: werp("werpspies", { lang: true }) },

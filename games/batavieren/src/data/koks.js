@@ -14,3 +14,4 @@ export const KOKS = {
   colonia: mens("Philo de Fijnproever", "Hannes", [5, 0, 1, 0], ["kort", "#2e2624"], "kort", { boven: ["tuniek", "#c9a03a", "#6a3f8a"], onder: ["lendendoek", "#e4dcc6"], schoenen: "sandalen" }),
   vetera: mens("Ultimus de Kok", "Achmed", [4, 1, 2, 2], ["kalend", "#6a6460"], "geen", { boven: ["tuniek", "#e4dcc6", "#8a1e24"], onder: ["broek", "#4a3a2a"], schoenen: "laarzen" }),
 };
+for (const [gebied, K] of Object.entries(KOKS)) K.look.streek = gebied;      // gekleed zoals daar (data/stijlen.js)

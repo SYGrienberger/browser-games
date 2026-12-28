@@ -17,6 +17,7 @@ export function keurItem(i) {
   const laag = LAYERS[i.slot];
   if (!laag) return [...uit, `item ${i.id}: slot "${i.slot}" is geen laag in spel/figuur.js`];
   if (!laag.items[i.look?.id]) fout(`look "${i.look?.id}" is geen model in de laag ${i.slot} (spel/figuur/)`);
+  if (i.look?.stijl && !laag.items[i.look.stijl]) fout(`stijl "${i.look.stijl}" is geen model in de laag ${i.slot} (spel/figuur/stijl/)`);
   if (i.look?.stof && !STOFFEN[i.look.stof]) fout(`stof "${i.look.stof}" staat niet in data/stoffen.js`);
   if (i.winkel && !Object.values(TABS).flat().some((t) => t.id === i.tab)) fout(`tab "${i.tab}" staat niet in TABS (data/items.js)`);
   if (!i.buit && !i.waar?.length) fout("ligt in geen enkele winkel (waar), en is geen buit");

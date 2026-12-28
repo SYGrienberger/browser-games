@@ -33,6 +33,7 @@ export const MAKKERS = {
     uitrusting: { ...plunje, onder: { id: "broek", kleur: "#4a3a2a" }, pantser: { id: "leer", stof: "ijzer" }, wapen: ijzer("bijl"), schild: { id: "rond", stof: "ijzer", patroon: "effen", kleur: "#2f5d8a", kleur2: "#e4dcc6" } }, stats: { ...mee, kracht: 8 },
   },
 };
+for (const T of Object.values(MAKKERS)) T.streek = "castellum";      // in legerplunje (data/stijlen.js)
 
 // Zonder keuze (een oude save) leeft Titus nog, en is Gerulf er niet bij.
 export const romein = (save) => (save.keuzes?.titus === "doden" ? "felix" : "titus");

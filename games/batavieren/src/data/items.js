@@ -7,7 +7,8 @@
 // look: wat de laag in figuur.js tekent; kleur: of je het mag verven
 // waar: in welke gebieden het te koop is, of bij buit te vinden (in het woud eenvoudig spul, in de stad Romeins)
 // tab: onder welk tabblad het in de winkel staat
-// look: { id, stof? }: id = een model (spel/figuur/), stof = waar het van gemaakt is (data/stoffen.js)
+// look: { id, stof?, stijl? }: id = de klasse (daar rekent het gevecht mee), stof = waar het van gemaakt is (data/stoffen.js),
+//               stijl = het model (spel/figuur/stijl/); weggelaten: die van zijn gebied (data/stijlen.js)
 // wapen / pantser: de vechtwaarden van dit item (velden: WAPENS en PANTSER in spel/regels.js). Weggelaten:
 //               die van zijn model. Een afstandswapen (slot afstand): AFSTANDSWAPENS. Zo kunnen honderd zwaarden hetzelfde model delen.
 // eis: hoeveel punten je in een stat nodig hebt om het te kopen of aan te trekken (spel/level.js), bv. { verdediging: 3 }
@@ -34,12 +35,16 @@ import { COLONIA } from "./items/gebied/colonia.js";
 import { VETERA } from "./items/gebied/vetera.js";
 import { BUIT } from "./items/buit.js";
 import { EPISCH } from "./items/episch.js";
+import { stijlkleren } from "./items/stijlkleren.js";
+import { stijlVanItem } from "./stijlen.js";
 
-export const ITEMS = [...SMID, ...AFSTAND, ...KLEERMAKER, ...TOVER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT, ...EPISCH];
+const VAST = [...SMID, ...AFSTAND, ...KLEERMAKER, ...TOVER, ...CASTELLUM, ...VENEN, ...DORP, ...KUST, ...HOOGLAND, ...RIJN, ...COLONIA, ...VETERA, ...BUIT, ...EPISCH];
+export const ITEMS = [...VAST, ...stijlkleren(VAST)];
 for (const i of ITEMS) {
   i.tab ??= i.slot;
   i.zeldzaam ??= "gewoon";
   i.geschiedenis ??= GESCHIEDENIS[i.id];
+  i.look.stijl ??= stijlVanItem(i) ?? i.look.id;
 }
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 // De afdelingen van een winkel (de rail rechts in beeld): id = item.tab, icoon uit ui/pixel.js.

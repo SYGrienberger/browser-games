@@ -36,13 +36,14 @@ Bekijken: `?demo&ver=rijn:4&kamp&set=runenzang` (elk gebied vanaf Castellum) en 
 `data/items.js` is de catalogus: naam, prijs, look, `waar` (in welke gebieden te koop, of bij `buit` te vinden), `tab`, eventueel `eis`, `bonus`, `aanpassingen`, `zwaar`, `uniek`. De items staan per soort in `data/items/`.
 
 - **Uiterlijk en waarden zijn los.** `look: { id, stof }` kiest een model en een stof (`data/stoffen.js`); `wapen` of `pantser` op het item zijn de waarden. Weggelaten: die van het model (`WAPENS`, `PANTSER`). Lees ze altijd met `wapenVanItem(it)` / `pantserVanItem(it)` of `waarden(x)`, nooit rechtstreeks op de look.
+- **Klasse, stof en stijl.** Een look heeft drie delen: `id` is de klasse (daar rekent en beweegt het gevecht mee), `stof` de kleur en `stijl` het model. Van elke soort zijn er minstens twintig verschillende modellen (`spel/figuur/stijl/`); `data/stijlen.js` zegt welk model in welk gebied hoort. Een item krijgt zijn stijl vanzelf van zijn gebied (`EIGEN` voor de uitzonderingen), een tegenstander, verkoper of kok van zijn `streek`, en in het vrije spel wordt er geloot uit wat daar gedragen wordt. Een stijl verandert nooit een waarde.
 - **Een heel gebied tegelijk**: `reeks()` (`data/items/reeks.js`) maakt 27 items met waarden uit het balansmodel. Alleen de negen gewone (A) zijn te koop.
 - **Afstandswapens** (`data/items/afstand.js`): drie per gebied, uit één tabel. De waarden komen van het model (`AFSTANDSWAPENS`) maal dezelfde groei per gebied als gewone wapens, prijs en eis uit `gebied/trappen.js`; alleen de schade groeit, nooit de munitie.
 
 ### Winkel of kist
 
 - **Toverkleding** (`data/items/tover.js`): vanaf Noviomagus per gebied een gewaad (borst), een kap (helm) en een amulet (sieraad), uit één tabel, bij de kleermaakster en in de kist van dat gebied. Ze geven spreukkracht (`bonus: { spreuk }`), vragen punten in spreukkunst, en houden driekwart tegen van licht pantser. De betovering Betoverd (`bezeten` in `spel/mods.js`) legt spreukkracht op kap, borst, mantel of sieraad; Wiske en Gunna verkopen hem.
-- **De winkels verkopen de basis**: vanaf gebied 3 van elke soort wapen en pantser één gewone, zonder extra's behalve leven, plus drie afstandswapens, drie stukken toverkleding en vijf kledingstukken. In het Woud en Noviomagus zijn het er een paar meer (twee speren, twee zwaarden).
+- **De winkels verkopen de basis**: vanaf gebied 3 van elke soort wapen en pantser één gewone, zonder extra's behalve leven, plus drie afstandswapens, drie stukken toverkleding en van elke soort kleding een paar snitten (de tweede staat in `data/items/stijlkleren.js`: zelfde prijs en waarden, ander model). In het Woud en Noviomagus zijn het er een paar meer (twee speren, twee zwaarden).
 - **De kisten hebben de rest**: de zware (B) en lichte (C) varianten, en wat bijzonders. Die hebben `buit: true`; `waar` zegt dan in de kisten van welk gebied ze zitten. Wat een speler al had, houdt hij.
 
 Alles uit de winkel is `gewoon`. Uit een kist krijgt een exemplaar zijn eigen zeldzaamheid (`goed`, `zeldzaam`), met betoveringen. `episch` en `legendarisch` zijn alleen stukken met een eigen naam.

@@ -38,9 +38,13 @@ export function meetLijf(rig) {
     romp: profiel(romp, rig.torso), hoofd: profiel(onder(rig.head, los), rig.head.parent),
     arm: { R: straal(onder(rig.R.fo, new Set([...los, rig.R.hand])), rig.R.fo), L: straal(onder(rig.L.fo, new Set([...los, rig.L.hand])), rig.L.fo) },
     boven: straal(onder(rig.R.up, new Set([...los, rig.R.fo])), rig.R.up),
+    been: [dikte(onder(rig.Rl.hip, new Set([rig.Rl.knee])), rig.Rl.hip, rig.M), dikte(onder(rig.Rl.knee, new Set([rig.Rl.foot])), rig.Rl.knee, rig.M)],
     wapen: w.isEmpty() ? null : { van: w.min.y * s, tot: w.max.y * s, breed: Math.min(0.25, Math.max(w.max.x, w.max.z, -w.min.x, -w.min.z)), dik: Math.max(0.02, Math.min(0.055, w.max.x, w.max.z)) }, schild: Math.max(0, ...onder(rig.shield, new Set()).map((m) => { const b = new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).getSize(V()); return Math.max(b.x, b.y, b.z) / 2; })),
   };
 }
+
+// hoe ver een been naar voren of opzij uitsteekt (een knieplaat, een wijde broekspijp): dan valt een rok daar ook overheen
+const dikte = (meshes, frame, M) => { let r = 0; for (const [a, b] of profiel(meshes, frame).values()) r = Math.max(r, a, b); return Math.min(r > M.legR * 1.4 ? r * 1.1 : r, M.legR * 2.1); };
 
 // Hoe diep punt p (met dikte r) in een ellipsenlijf zit; zet de weg eruit in uit.
 function inLijf(rij, p, r, uit, kant) {
@@ -72,10 +76,10 @@ export function diepst(om, p, r, kant) {
 
 // De benen als staven, in de maten van de heupen.
 export function benen(rig) {
-  const M = rig.M, uit = [], dik = M.legR * 1.35;
+  const M = rig.M, uit = [], dik = M.legR * 1.35, [boven, laag] = rig.lijf?.been ?? [0, 0];
   for (const k of ["Rl", "Ll"]) {
     const { hip, knee } = rig[k], a = hip.parent.position.clone(), b = V(0, -M.thigh, 0).applyQuaternion(hip.quaternion).add(a), c = V(0, -M.shin, 0).applyQuaternion(knee.quaternion).applyQuaternion(hip.quaternion).add(b);
-    uit.push([a, b, dik], [b, c, dik * 0.88]);
+    uit.push([a, b, Math.max(dik, boven)], [b, c, Math.max(dik * 0.88, laag)]);
   }
   return uit;
 }
