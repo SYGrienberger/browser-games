@@ -17,7 +17,7 @@ Turn-based 1-tegen-1 (en meer) gevechten op een baan van vakken, een publiek als
 | Tussendoor: alles wat nu nodig is | `npm run snel` |
 | Alles controleren (±25 s, de eerste keer ruim een minuut) | `node games/batavieren/scripts/check.js` |
 | Inhoud keuren (een paar tellen) | `npm run inhoud` |
-| Schermen nalopen (±10 minuten) | `npm run ui` |
+| Schermen nalopen (±7 minuten) | `npm run ui` |
 | Balans doorrekenen | `npm run balans` |
 
 **Demo** (slaat niets op): `?demo=0` (arena-gevecht 0, 1, 2…), `&kamp[=woud|noviomagus]`, `&vrij[=gebied]`, `&kaart[=gebied]` (wereld), `&gebied[=id]`, `&tegen=2` (ontmoeting; ook `vrij`, `overleven`, `rovers`), `&hinderlaag`, `&pop=lorica` (stropop), `&wond=30`, `&bed`, `&gevallen`, `&les` (de tips van de tutorial aan), `&meer`, `&verhaal` (proloog), `&bos` (eerste gevecht), `&woud=3` (de baas), `&sterk` (makkelijk winnen), `&veel` (honderden spullen in winkel en tas), `&galerij` (alle onderdelen), `&clan[=chat]` (ook `oorlog`), `&vergeten` (gemiste keuzes), `&band=9`, `&mee`, `&makker=titus:0`, `&vete`, `&roem`, `&ronde`. Alles: `src/demo.js`.
