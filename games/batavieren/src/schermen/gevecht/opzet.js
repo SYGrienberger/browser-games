@@ -55,5 +55,7 @@ export async function zetOp(actief, gebiedId, n, vooraf) {
   const publiek = publiekBij(gebiedId, n, T.naam, G.bg(n, save));
   const g = maakGevecht(opzet);
   const ik = g.s[IK];
-  return { actief, gebiedId, n, vooraf, G, publiek, meterNaam: (publiek?.wie ?? "Overwicht").toUpperCase(), aan, scheids, bron, IK, tegenIds, T, vijandData, BREED, g, ik };
+  // zonder server begonnen: zo kan hij het achteraf naspelen (kern/scheidsrechter.js: klaar)
+  const los = vooraf || scheids || G.oefenen ? null : { gebied: gebiedId, n, seed: g.seed };
+  return { actief, gebiedId, n, vooraf, G, publiek, meterNaam: (publiek?.wie ?? "Overwicht").toUpperCase(), aan, scheids, los, bron, IK, tegenIds, T, vijandData, BREED, g, ik };
 }

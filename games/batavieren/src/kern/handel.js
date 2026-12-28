@@ -6,6 +6,7 @@
 //   await vraag(soort, args)  een handeling met toeval (een kist): de server loot
 //   await bijgewerkt()   wacht tot de server alles heeft (voor een gevecht begint)
 //   neemOver(boek)       de stand van de server overnemen (ook na een gevecht, of bij het opstarten)
+//   meldLos(args)        een gevecht dat de server niet uitdeelde, in dezelfde rij (kern/scheidsrechter.js)
 //   bijVerplaatst(f)     f() als je daardoor ineens ergens anders bent: het scherm van nu klopt dan niet meer
 //
 // Zonder code of verbinding blijven de handelingen bewaard (localStorage) en gaan ze later mee.
@@ -16,7 +17,7 @@ import { save, bewaar, api, wolk, DEMO } from "./opslag.js";
 
 export { Nee };
 const MELDING = "batavieren-melding";      // een uitslag die nog niet bij de server is (kern/scheidsrechter.js)
-const RIJ = "batavieren-handelingen";
+const RIJ = "batavieren-handelingen", LOS = "los gevecht";
 const rij = () => { try { return JSON.parse(localStorage.getItem(RIJ)) ?? []; } catch { return []; } };
 const zetRij = (r) => (r.length ? localStorage.setItem(RIJ, JSON.stringify(r)) : localStorage.removeItem(RIJ));
 
@@ -25,6 +26,14 @@ export function handel(soort, args = {}) {
   bewaar();
   if (!DEMO) { zetRij([...rij(), { soort, args }]); stuur(); }
   return r;
+}
+
+// Een gevecht zonder nummer van de server: { gebied, n, seed, acties, opgegeven }. In de rij, dus na wat je ervoor
+// deed en vóór wat je erna doet; de server speelt het na (POST /api/gevecht/na).
+export function meldLos(args) {
+  if (DEMO) return Promise.resolve();
+  zetRij([...rij(), { soort: LOS, args }]);
+  return stuur();
 }
 
 // Een handeling met toeval (LOOT: een kist openen). De server loot, dus eerst wachten op zijn antwoord.
@@ -62,7 +71,7 @@ function stuur() {
       // afgekeurd: het spel deed het al wel, dus haal op hoe het echt zit (anders blijven ze uit de pas)
       if (!h && mis) { mis = false; boek = await api("spel", { code }).then((s) => s.boek, () => null); continue; }
       if (!h || !code) break;
-      try { ({ boek } = await api("handeling", { methode: "POST", code, data: h })); }
+      try { ({ boek } = await (h.soort === LOS ? api("gevecht/na", { methode: "POST", code, data: h.args }) : api("handeling", { methode: "POST", code, data: h }))); }
       catch (e) {
         // de server keurt hem af (422/404): weg ermee, zijn stand klopt (die halen we zo op). Anders (geen verbinding): later.
         if ([400, 404, 409, 422].includes(e.status)) { zetRij(rij().slice(1)); boek = null; mis = true; continue; }
@@ -91,6 +100,3 @@ export function neemOver(boek) {
   if (anders) { vulAan(save); bewaar(); if (waar() !== was) for (const f of verplaatst) f(); }
   return anders;
 }
-
-// bij het opstarten: wat er nog in de rij stond, alsnog sturen
-if (!DEMO) setTimeout(() => { if (rij().length) stuur(); }, 1500);
