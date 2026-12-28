@@ -14,8 +14,9 @@ export const NAMEN = ["Brinno", "Civilis", "Verax", "Flavus", "Gannascus", "Char
 export const nieuwKarakter = () => ({ naam: NAMEN[rnd(NAMEN.length)], huid: 2, lengte: 1, buik: 1, schouders: 1, kapsel: "knot", haarkleur: 3, baard: "kort" });
 
 let heel, dichtbij;
+// opts: { proloog } of { vanaf }: het scherm waar je terugkomt
 registreer("maker", (opts = {}) => {
-  const P = !!opts.proloog;
+  const P = !!opts.proloog, naar = opts.vanaf ?? "kamp";
   const ch = structuredClone((!P && save?.ch) || nieuwKarakter());
   heel ??= makeRenderer(240, 174, 2.76, 1.25);     // zelfde schaal als op het podium, met ruimte boven het hoofd
   dichtbij ??= makeRenderer(120, 87, 1.38, 1.38);   // bij gezicht en haar: twee keer zo dichtbij
@@ -56,16 +57,16 @@ registreer("maker", (opts = {}) => {
         knop(P ? "Dit ben ik" : "Klaar", klaar, { hoofd: true, icoon: "zwaard", toets: "enter" }),
         knop("Willekeurig", () => { Object.assign(ch, willekeurig(rnd, save)); teken(); }, { icoon: "dobbel", stapel: true, titel: "Kies een willekeurig uiterlijk", toets: "r" }),
         P ? null : knop(kleding ? "Kleren uit" : "Kleren aan", () => { kleding = !kleding; teken(); }, { icoon: "boven", stapel: true, aan: !kleding, titel: kleding ? "Zonder kleding bekijken" : "Met uitrusting bekijken", toets: "k" }),
-        save?.ch && !P ? knop("Annuleren", () => ga("kamp"), { klas: "annuleer", toets: "backspace" }) : null));
+        save?.ch && !P ? knop("Annuleren", () => ga(naar), { klas: "annuleer", toets: "backspace" }) : null));
     bouw();
   }
   function klaar() {
     if (!ch.naam) ch.naam = NAMEN[rnd(NAMEN.length)];
     if (P) { nieuweSave(ch); bewaar(); return ga("gevecht", "woud", 0); }
-    save.ch = ch; bewaar(); ga("kamp");
+    save.ch = ch; bewaar(); ga(naar);
   }
   teken();
-  const terug = () => ga(P ? "titel" : save?.ch ? "kamp" : "titel");
+  const terug = () => ga(P ? "titel" : save?.ch ? naar : "titel");
   vulMet(app(), el("div", { className: "maker" }, kopbalk({ terug, titel: P ? "WIE BEN JIJ?" : "UITERLIJK", metGeld: !P }), preview, panel));
   let id;
   const tick = () => { if (drag === null) yaw += tab === "gezicht" ? Math.cos(performance.now() / 1400) * 0.8 : 0.8;   // het gezicht blijft naar je toe

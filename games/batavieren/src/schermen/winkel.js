@@ -2,7 +2,7 @@
 // iets (met stem). Rechts de afdelingen, links de waren als ronddraaiende tegels; tik erop om
 // het te passen en te zien wat er verandert. Wat je koopt wordt een exemplaar in je inventaris
 // (spel/inventaris.js): je kunt het verkopen (voor een derde) en hetzelfde nog eens kopen. Verven
-// (afdeling Verf) is gratis en per exemplaar. Verbeteren (niveau +1 tot +5) kost geld: winkel/smeden.js.
+// (afdeling Verf) is gratis en per exemplaar. Verbeteren (Lv 2 tot 6) kost geld: winkel/smeden.js.
 // De ruimte zelf (verkoper, toonbank, stem): winkel/ruimte.js. Spreuken koop je in schermen/magie.js.
 // ga("winkel", gebiedId, "smid" | "kleermaker" | "magie")
 import { isApp } from "../kern/app.js";
@@ -21,7 +21,7 @@ import { handel, Nee } from "../kern/handel.js";
 import { schermToetsen } from "../kern/toetsen.js";
 import { WINKELS } from "../data/winkels.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, rail, chip, stalen, keuzes, waar, waren, kader, labelrij, bladzijden, bladVan, detail, detailtekst, hint } from "../ui/onderdelen.js";
-import { itemStats, historie, soortTekst, verschil, eisChip, eerstTekst } from "../ui/stats.js";
+import { itemStats, historie, soortTekst, verschil, eisChip, eerstTekst, lvVan } from "../ui/stats.js";
 import { toonStrijder, itemPlaatje } from "../ui/strijder.js";
 import * as S from "../kern/geluid.js";
 
@@ -49,7 +49,7 @@ registreer("winkel", (gebiedId, soort) => {
   const beter = maakSmederij({ save, gebied: gebiedId, soort, plaatje, doe, teken: () => { herbouw(); teken(); }, klaar: () => { bezoek.kocht = true; bewaar(); S.speel("munten"); zeg("gekocht"); R.blij(); } });
   const bord = titelbord(W.titel);
   zet(ui.links, terugKnop(R.vertrek, "Terug naar het kamp"), bord, geld(save));
-  ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
+  ui.rechts.prepend(knop("Details", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   vulMet(app(), wrap);
   // ← → (of ↑ ↓): het vorige of volgende ding in deze afdeling
   const blader = (d) => () => { if (tab === "verf") return; if (tab === "beter") { beter.blader(d); return; } const l = inWinkel(save, gebiedId, soort, tab), i = l.findIndex((x) => x.id === kies?.id); const n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesItem(l[n]); } };
@@ -93,7 +93,7 @@ registreer("winkel", (gebiedId, soort) => {
       heb && !aan && !eerst ? knop("Aantrekken", () => trekAan(it), { hoofd: true, toets: "enter" }) : null,
       !heb && !eerst ? knop(it.prijs ? `Kopen` : "Pakken", () => koop(it), { hoofd: true, icoon: it.prijs ? "munt" : null, sub: it.prijs ? `${it.prijs}` : null, klas: it.prijs > save.goud ? "teduur" : "", toets: "enter" }) : null,
       heb && it.prijs ? knop("Nog een", () => koop(it), { titel: `Nog een kopen (${it.prijs})`, sub: `${it.prijs}`, klas: it.prijs > save.goud ? "teduur" : "", toets: "+" }) : null,
-      teVerbeteren(x) && !x.los && prijsVoor(x) ? knop("Verbeteren", () => { naarAfdeling("beter"); beter.kies(x); }, { sub: `+${(x.niveau ?? 0) + 1}`, titel: `Een stap beter maken voor ${prijsVoor(x)} sestertii`, toets: "b" }) : null,
+      teVerbeteren(x) && !x.los && prijsVoor(x) ? knop("Verbeteren", () => { naarAfdeling("beter"); beter.kies(x); }, { sub: `naar Lv ${lvVan(x) + 1}`, titel: `Een stap beter maken voor ${prijsVoor(x)} sestertii`, toets: "b" }) : null,
       vp ? knop(zeker === x.uid ? "Zeker?" : "Verkopen", () => verkoopX(x), { sub: `+${vp}`, klas: zeker === x.uid ? "teduur" : "", titel: `Verkopen voor ${vp} goud`, toets: "v" }) : null,
     ];
     const z = x ?? exemplaar(save, it.id);

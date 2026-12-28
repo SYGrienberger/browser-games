@@ -1,7 +1,7 @@
 // Je moves (data/moves.js): bovenaan alles wat je kent, in één keer en met zijn level (met "mee" wat je meeneemt), dan de reiziger als hij
 // hier zit (spel/reiziger.js), en daaronder alles wat er bestaat in bladzijden: eerst de vechtkunsten, dan elke
 // spreukenschool. Wat je nog niet kent, is een schaduw; daarvan zie je wel wat hij doet en van wie je hem leert.
-// ga("moves", gebiedId, moveId, vanaf)   moveId: meteen openslaan; vanaf: waar je terugkomt ("kamp" of "uitrusting")
+// ga("moves", gebiedId, moveId, vanaf)   moveId: meteen openslaan; vanaf: waar je terugkomt ("strijder" of "kamp")
 import { app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
@@ -25,7 +25,7 @@ const BLADEN = [
 const bladMet = (m) => Math.max(0, BLADEN.findIndex((b) => b.some((M) => M.moves.includes(m))));
 const kleurVan = (V) => (SCHOLEN[V.school] ?? MOVESETS[V.set]).kleur;
 
-registreer("moves", (id = null, moveId = null, vanaf = "kamp") => {
+registreer("moves", (id = null, moveId = null, vanaf = "strijder") => {
   const G = GEBIED[id && GEBIED[id]?.kamp ? id : kampVan(save)], K = G.kamp, staand = document.documentElement.classList.contains("staand");
   const { wrap, stage, scherm, ui } = podium(K.bg);
   S.sfeer(K.sfeer);

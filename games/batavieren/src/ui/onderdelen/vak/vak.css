@@ -14,5 +14,8 @@ button.cel:hover { filter: brightness(1.25); } button.cel:active { transform: sc
 .celwaarde { position: absolute; left: 2px; bottom: 1px; display: flex; align-items: center; gap: 2px; font: 700 max(9px, calc(var(--tekst) * 0.62))/1 var(--font-tekst); color: #fff3d0; text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
 .celwaarde img { width: 9px; height: auto; image-rendering: pixelated; }
 .celniv { position: absolute; right: 3px; top: 2px; font: max(7px, calc(var(--pix) * 0.55)) var(--font-pix); color: var(--z); text-shadow: 1px 1px #000; }
+.celoordeel { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 1.3em; height: 1.3em; font: 700 calc(var(--tekst) * 0.88)/1 var(--font-tekst); border: 2px solid var(--donker); border-radius: 4px; }
+.celoordeel.plus { color: #14300c; background: #7fdc6a; } .celoordeel.min { color: #fff; background: #d9483d; }
+.celvink { position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(var(--tekst) * 1.7)/1 var(--font-tekst); color: var(--donker); background: #e8b830b0; }
 /* staand: je strijder in het midden van het beeld, links en rechts een blokje van 2×3 vakken */
 html.staand .tas { grid-template-columns: repeat(6, minmax(0, 1fr)); }

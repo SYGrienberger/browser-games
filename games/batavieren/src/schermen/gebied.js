@@ -14,7 +14,6 @@ import { levenNu } from "../spel/reizen.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder } from "../kern/tocht.js";
 import { zijpaneel, knop, titelbord, geld, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
-import { toonStrijder } from "../ui/strijder.js";
 import { kaartbeeld } from "./kaart/kaartbeeld.js";
 import { toonOnderweg } from "./kaart/onderweg.js";
 import { ga_op_reis, gevaar, regelLeven } from "./kaart/reis.js";
@@ -47,8 +46,7 @@ registreer("gebied", (bericht = null) => {
 
   zet(K.ui.links, titelbord(PLEKKEN[G.id].naam.toUpperCase(), regelLeven()), geld(save));
   zet(K.ui.onder,
-    knop("Strijder", () => toonStrijder(K.scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen en je uitrusting", toets: "j" }),
-    knop("Uitrusting", () => ga("uitrusting", G.id), { icoon: "helm", stapel: true, titel: "Uitrusting: al je spullen", toets: "i" }),
+    knop("Strijder", () => ga("strijder", G.id), { icoon: "helm", stapel: true, titel: "Jezelf: je spullen, je moves en je getallen", toets: "i j" }),
     knop("Wereld", () => ga("reis"), { icoon: "kaart", stapel: true, titel: "De wereldkaart: naar een ander gebied", toets: "k" }),
     knop("Logboek", () => ga("logboek", "gebied"), { icoon: "boek", stapel: true, titel: "Logboek: wie je tegenkwam en wat er gezegd is", toets: "d" }));
   let bezig = false, paneel = null;

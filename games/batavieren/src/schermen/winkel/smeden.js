@@ -22,11 +22,11 @@ export function maakSmederij({ save, gebied, soort, plaatje, doe, teken, klaar }
 
   function uitgelicht(x) {
     const it = ITEM[x.basis], prijs = prijsVoor(x), n = x.niveau ?? 0;
-    return detail({ naam: `${it.naam}${n ? ` +${n}` : ""}`, kleur: zeldzaamVan(x).kleur, titel: soortTekst(x), chips: [draagt(save, x) ? chip("draag je", "groen") : null],
+    return detail({ naam: `${it.naam}${n ? ` Lv ${n + 1}` : ""}`, kleur: zeldzaamVan(x).kleur, titel: soortTekst(x), chips: [draagt(save, x) ? chip("draag je", "groen") : null],
       knoppen: [prijs == null ? knop("Beter kan niet", null, { uit: true })
-        : knop(`Naar +${n + 1}`, () => { if (doe("verbeter", { uid: x.uid, gebied })) { teken(); klaar(); } }, { hoofd: true, icoon: "munt", sub: `${prijs}`, klas: prijs > save.goud ? "teduur" : "", toets: "enter" })] },
-    balk("Verbeterd", n / MAX_NIVEAU, `${n}/${MAX_NIVEAU}`, "Zoveel stappen beter is dit ding al"),
-    prijs == null ? null : detailtekst(`Stap ${n + 1}: ${beterTekst(x, eenBeter(x))}`), itemStats(x, save));
+        : knop(`Naar Lv ${n + 2}`, () => { if (doe("verbeter", { uid: x.uid, gebied })) { teken(); klaar(); } }, { hoofd: true, icoon: "munt", sub: `${prijs}`, klas: prijs > save.goud ? "teduur" : "", toets: "enter" })] },
+    balk("Level", (n + 1) / (MAX_NIVEAU + 1), `${n + 1}/${MAX_NIVEAU + 1}`, "Elke stap is een level erbij"),
+    prijs == null ? null : detailtekst(`Level ${n + 2}: ${beterTekst(x, eenBeter(x))}`), itemStats(x, save));
   }
   function vul(P) {
     const l = lijst(), x = l.find((i) => i.uid === uid) ?? l[0]; uid = x?.uid ?? null;
@@ -34,7 +34,7 @@ export function maakSmederij({ save, gebied, soort, plaatje, doe, teken, klaar }
     P.kop("VERBETEREN");
     P.vul(uitlegregel(UITLEG[soort]), l.length ? waren(...deel.map((i) => {
       const prijs = prijsVoor(i), n = i.niveau ?? 0;
-      return waar(ITEM[i.basis].naam, () => kies(i), { beeld: plaatje(i), kleur: zeldzaamVan(i).kleur, aan: draagt(save, i), gekozen: i.uid === uid, duur: prijs > save.goud, sub: prijs == null ? `+${n} · klaar` : `${n ? `+${n} · ` : ""}${prijs}` });
+      return waar(ITEM[i.basis].naam, () => kies(i), { beeld: plaatje(i), kleur: zeldzaamVan(i).kleur, aan: draagt(save, i), gekozen: i.uid === uid, duur: prijs > save.goud, sub: prijs == null ? `Lv ${n + 1} · klaar` : `Lv ${n + 1} · ${prijs}` });
     })) : hint("Je hebt nog niets dat hier beter kan."), bladbalk, x ? uitgelicht(x) : null);
   }
   return { vul, kies, blader };

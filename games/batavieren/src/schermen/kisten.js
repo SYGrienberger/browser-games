@@ -1,6 +1,6 @@
 // Je kisten: welke je hebt, hoe je er meer verdient en wat je kans is. Een kist openen gebeurt op een kaart
 // over het scherm (kisten/openen.js). Wat erin kan zitten staat in data/kisten.js; loten doet de server.
-// ga("kisten", gebiedId)
+// ga("kisten", gebiedId, vanaf)   vanaf: het scherm waar je terugkomt
 import { vulMet, app } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
@@ -20,14 +20,14 @@ const kort = (n) => (Number.isInteger(n) ? n : Math.round(n));
 const inTas = (id) => save.kisten.filter((k) => k === id).length;
 const openGebied = (id) => !!GEBIED[id]?.open(save);
 
-registreer("kisten", (id = null) => {
+registreer("kisten", (id = null, vanaf = "uitrusting") => {
   const G = GEBIED[id && GEBIED[id]?.kamp ? id : kampVan(save)], K = G.kamp;
   const { wrap, stage, scherm, ui } = podium(K.bg), staand = document.documentElement.classList.contains("staand");
   S.sfeer(K.sfeer);
   const ik = figuur(stage, lookSpeler(), staand ? 320 : 470, staand ? 0 : -20);
   startLoop(() => [ik]);
   const bord = titelbord("KISTEN", "");
-  zet(ui.links, terugKnop(() => ga("kamp", G.id), "Terug"), bord, geld(save));
+  zet(ui.links, terugKnop(() => ga(vanaf, G.id), "Terug"), bord, geld(save));
   ui.rechts.prepend(knop("Verzameling", () => ga("verzameling", G.id, "kisten"), { icoon: "ster", stapel: true, titel: "Alle epische en legendarische stukken", toets: "v" }));
   const P = zijpaneel(scherm, { kant: "links" });
   P.kop("JOUW KISTEN");
