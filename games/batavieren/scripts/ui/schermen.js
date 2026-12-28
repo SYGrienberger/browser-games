@@ -91,6 +91,7 @@ export const SCHERMEN = {
   kaart: ["?demo=2&kaart"],
   "kaart-dicht": ["?demo&woud=2&kaart=noviomagus"],
   gebied: ["?demo&woud=2&gebied"],
+  "gebied-les": ["?demo&woud=3&gebied"],
   "gebied-stad": [`?demo=4&gebied=noviomagus&wond=30${LANG}`],
   ontmoeting: ["?demo&woud=2&tegen=2&wond=15", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
   "kamp-leger": ["?demo=4&castellum=4&kamp=castellum&level=20"],

@@ -34,9 +34,11 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
 { // ---- leren: van een leermeester, als hij hem tegen je gebruikte en je won
   wil(!vulAan({}).moves.geleerd.length && !vulAan({ voortgang: { woud: 4 } }).moves.geleerd.length, "je kent een move zonder hem te leren");
   const s = vulAan({ voortgang: { woud: 3 } }), na = (o) => { const uit = { gewonnen: true, deed: {}, zag: [], ...o }; telGevecht(s, "woud", 3, uit, 0); return uit.moves; };
-  wil(moveBij(s, "woud", 3) === "berserkergang" && !moveBij(s, "woud", 2) && !moveBij(s, "woud", "vrij"), "moveBij wijst de verkeerde move aan");
-  wil(na({}).gemist === "berserkergang" && na({ gewonnen: false, zag: ["berserkergang"] }).geleerd === null && !s.moves.geleerd.length, "je leert een move die je niet zag, of terwijl je verloor");
-  wil(na({ zag: ["berserkergang"] }).geleerd === "berserkergang" && s.moves.geleerd.join() === "berserkergang" && !s.moves.gekozen.length, "je leert berserkergang niet van Gerulf, of hij gaat vanzelf mee");
+  wil(moveBij(s, "woud", 3) === "berserkergang" && moveBij(s, "woud", 2) === "schildstoot" && !moveBij(s, "woud", 1) && !moveBij(s, "woud", "vrij"), "moveBij wijst de verkeerde move aan");
+  { const e = vulAan({ voortgang: { woud: 2 } }), uit = { gewonnen: true, deed: {}, zag: [] }; telGevecht(e, "woud", 2, uit, 0); wil(uit.moves.geleerd === "schildstoot", "je allereerste move leer je niet altijd"); wil(past("schildstoot", draagtNu(e, e.aan)), "met je eerste move kun je niets: hij past niet bij waar je mee begint"); }
+  leer(s, "vuurbal");
+  wil(na({}).gemist === "berserkergang" && na({ gewonnen: false, zag: ["berserkergang"] }).geleerd === null && s.moves.geleerd.length === 1, "je leert een move die je niet zag, of terwijl je verloor");
+  wil(na({ zag: ["berserkergang"] }).geleerd === "berserkergang" && s.moves.geleerd.join() === "vuurbal,berserkergang" && !s.moves.gekozen.length, "je leert berserkergang niet van Gerulf, of hij gaat vanzelf mee");
   wil(!na({ zag: ["berserkergang"] }).geleerd, "een move is twee keer nieuw");
   wil(vulAan({ moves: { geleerd: ["vuurbal", "speerdans"], gekozen: ["vuurbal"] } }).moves.geleerd.length === 2, "een oude save raakt moves kwijt");
 }

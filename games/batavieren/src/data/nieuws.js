@@ -5,6 +5,10 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
+  { id: "2026-12-28-7", datum: "28 december 2026", titel: "Je eerste move", regels: [
+    ["schildstoot", "Lucius de Deserteur leert je nu al in het Woud je eerste move: de Schildstoot."],
+    ["kaart", "Op de kaart zie je wie je nog een move kan leren. Versloeg je Lucius al? Ga dan terug."],
+  ] },
   { id: "2026-12-28-6", datum: "28 december 2026", titel: "Beter spul, zwaardere strijd", regels: [
     ["zwaard", "De vijanden vanaf de Venen slaan harder en houden meer vol. Goede spullen maken nu echt het verschil."],
     ["kaart", "Je wordt onderweg veel minder vaak overvallen, en na een overval heb je een tijdje rust."],

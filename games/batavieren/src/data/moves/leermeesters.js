@@ -3,7 +3,7 @@
 // Alle andere moves verkoopt soms een reiziger, in een willekeurig kamp (spel/reiziger.js).
 //   LEERMEESTERS[gebied][n] = move       n: de hoeveelste van het verhaal; hij moet hem zelf kunnen (VERHAAL in ../vijandmoves.js)
 export const LEERMEESTERS = {
-  woud: { 3: "berserkergang" },
+  woud: { 2: "schildstoot", 3: "berserkergang" },
   noviomagus: { 3: "aardbeving" },
   castellum: { 1: "bloedhaal", 3: "stormram" },
   venen: { 2: "gifkus", 3: "wortelstrik" },

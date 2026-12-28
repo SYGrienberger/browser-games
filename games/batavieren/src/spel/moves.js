@@ -4,7 +4,7 @@
 // reiziger (spel/reiziger.js). Zo komt de server vanzelf op hetzelfde uit en is een move niet te vervalsen.
 //
 // Leren kan van een leermeester uit het verhaal (data/moves/leermeesters.js): hij moet de move in dit gevecht tegen je
-// gebruiken, en jij moet winnen. Elke move heeft een eigen level: hoe vaker je hem gebruikt, hoe harder hij aankomt en hoe
+// gebruiken, en jij moet winnen. Alleen je allereerste move leer je ook als hij hem niet liet zien. Elke move heeft een eigen level: hoe vaker je hem gebruikt, hoe harder hij aankomt en hoe
 // minder hij kost.
 import { MOVESETS, BRONNEN, SCHOLEN, MAX_GEKOZEN } from "../data/moves.js";
 import { LEERMEESTERS } from "../data/moves/leermeesters.js";
@@ -62,7 +62,7 @@ export function telMoves(save, gebied, n, uit) {
     const voor = moveLevel(save, id); save.moves.gebruikt[id] = (save.moves.gebruikt[id] ?? 0) + keer;
     if (moveLevel(save, id) > voor) hoger.push({ id, level: moveLevel(save, id) });
   }
-  const les = uit.gewonnen ? moveBij(save, gebied, n) : null, zag = !!les && !!uit.zag?.includes(les);
+  const les = uit.gewonnen ? moveBij(save, gebied, n) : null, zag = !!les && (!save.moves.geleerd.length || !!uit.zag?.includes(les));   // je allereerste move leer je altijd
   if (zag) leer(save, les);
   return { geleerd: zag ? les : null, gemist: les && !zag ? les : null, hoger };
 }
