@@ -4,6 +4,7 @@
 //
 //   node scripts/check.js               alles (voor je commit)
 //   node scripts/check.js level moves   alleen deze onderwerpen (terwijl je bezig bent)
+//   node scripts/check.js --tussendoor  een oude stempel (balans, schermen) is geen fout (scripts/snel.js)
 import fs from "node:fs";
 import os from "node:os";
 import { spawn } from "node:child_process";
@@ -11,7 +12,8 @@ import { fileURLToPath } from "node:url";
 
 const MAP = new URL("./check/", import.meta.url);
 const alle = fs.readdirSync(MAP).filter((f) => f.endsWith(".js") && f !== "hulp.js").map((f) => f.slice(0, -3)).sort();
-const gevraagd = process.argv.slice(2), vreemd = gevraagd.filter((n) => !alle.includes(n));
+if (process.argv.includes("--tussendoor")) process.env.TUSSENDOOR = "ja";
+const gevraagd = process.argv.slice(2).filter((n) => n !== "--tussendoor"), vreemd = gevraagd.filter((n) => !alle.includes(n));
 if (vreemd.length) { console.error(`Onbekend: ${vreemd.join(", ")}. Kies uit: ${alle.join(", ")}`); process.exit(1); }
 
 const draai = (naam) => new Promise((klaar) => {

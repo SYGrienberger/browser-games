@@ -4,11 +4,12 @@ Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedo
 
 ## Altijd
 
-- `node scripts/check.js` groen voor je commit (zo'n twintig tellen; bezig met één ding: `node scripts/check.js ui`).
+- **Tussendoor** alleen `npm run snel`: alle controles, en de snelle balans als er getallen veranderd zijn. Bezig met één ding: `node scripts/check.js moves`. UI: alleen de schermen die je aanraakt (`npm run ui -- tas,kamp`).
+- **Eén keer, als alles af is** en voor je pull request: de volle runs die `npm run snel` nog noemt (`npm run balans`, `npm run ui`), dan `npm run check`. Draai die niet na elke stap.
 - Geen grote bestanden: hoogstens 200 regels en 14 kB. Te groot → splitsen in een map ([hoe](docs/architectuur.md)).
-- Wapens, pantser, schilden, items of gevechtsregels aangeraakt → `npm run balans` en commit `docs/balans/`. Werkwijze: [docs/balans/README.md](docs/balans/README.md).
+- Wapens, pantser, schilden, items of gevechtsregels aangeraakt → aan het eind `npm run balans` en commit `docs/balans/`. Werkwijze: [docs/balans/README.md](docs/balans/README.md).
 - In `src/spel/` nooit `Math.random` voor iets dat de uitkomst bepaalt: `toeval.js`.
-- UI: alleen onderdelen uit `src/ui/onderdelen.js` (elk een eigen map met README), ook voor alles over het beeld heen. Lijkt iets op een onderdeel, geef dat een optie erbij; bouw het niet na. Inhoud met `el()`/`vulMet()`. Iets in de UI aangeraakt → `npm run ui`, bekijk de plaatjes in `.ui/` en commit `scripts/ui/stempel.json`. Regels: [docs/ui.md](docs/ui.md).
+- UI: alleen onderdelen uit `src/ui/onderdelen.js` (elk een eigen map met README), ook voor alles over het beeld heen. Lijkt iets op een onderdeel, geef dat een optie erbij; bouw het niet na. Inhoud met `el()`/`vulMet()`. Iets in de UI aangeraakt → aan het eind `npm run ui`, bekijk de plaatjes in `.ui/` en commit `scripts/ui/stempel.json`. Regels: [docs/ui.md](docs/ui.md).
 - Iets toevoegen: volg het recept in [docs/toevoegen.md](docs/toevoegen.md), en draai `npm run inhoud` na elke regel (een paar tellen).
 - Verandert er iets aan hoe het werkt, werk dan het document erover bij in dezelfde commit.
 - Merkt een speler iets van je wijziging? Zet er één zin over bovenaan in `src/data/nieuws.js`: spelers zien dat één keer, als "Wat is er nieuw".

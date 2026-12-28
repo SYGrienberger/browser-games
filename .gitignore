@@ -7,3 +7,5 @@ games/games/public/photos/
 games/*/dist/
 # plaatjes van npm run ui
 games/*/.ui/
+# uitslagen die de balans en de controles onthouden
+games/*/.geheugen/
