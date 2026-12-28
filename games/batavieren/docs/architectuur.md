@@ -82,7 +82,7 @@ Een scherm zet onderdelen neer en verbindt ze met het spel; opmaak en losse knop
 | Map | Stukken |
 |---|---|
 | `gevecht/` | `opzet` (wie vecht er), `wereld`, `besturing` (tikken en `TOETSEN`), `lessen` (de tips), `ruimte` (van podiumpixels naar 3D), `regie` (de camera), `camera`, `toneelruimte` (dezelfde ruimte zonder gevecht), `hud`, `effecten`, `raid`, `verloop`, `verhaal` (wat gebieden mogen gebruiken: `ctx`), `animaties/` (`ANIMATIES`: één functie per soort gebeurtenis). Ze delen één object `B`; wat erin zit, staat bovenin `opzet.js` |
-| `kaart/` | `kaartbeeld` (de schuivende kaart), `reis` (gevaar, onderweg zijn), `knapzak` (eten onderweg) |
+| `kaart/` | `kaartbeeld` (de kaart die je schuift en zoomt), `reis` (gevaar, onderweg zijn), `knapzak` (eten onderweg) |
 | `strijder/`, `uitrusting/` | `levelkaart` (punten uitdelen), `movekaart`; `details` (een ding naast wat je draagt), `verkopen` |
 | `kamp/` | `samen` (vrienden, clan, raids, ranglijst), `oefenpop`, `raids`, `moves`, `maat` (wie er met je meeloopt), `prikbord`, `roem`, `aankomst`, `herinnering` (gemiste keuzes) |
 | `vuur/` | Het kampvuur: `kring` (jullie in 3D), `gesprek` (wat er gezegd wordt), `makker` (de kaart van één makker), `armpje`, `dobbel` |

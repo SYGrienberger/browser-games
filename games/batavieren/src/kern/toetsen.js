@@ -90,7 +90,7 @@ export const SNELTOETSEN = [
     ["I", "Je spullen"], ["L", "Je level en je punten"], ["D", "Details: al je getallen"], ["M", "Andere moves"], ["U", "Uiterlijk"],
   ]],
   ["Clan", [["1–5", "Dorp, kas, leden, logboek, instellingen"], ["A S D F", "Een gebouw bekijken"], ["↵", "Geven, bouwen of bewaren"]]],
-  ["Kaart", [["↵", "Verder in het verhaal, of vechten"], ["1–9", "Naar een andere plek"], ["H", "Naar het kamp"], ["K", "De wereldkaart"], ["D", "Logboek"], ["R", "Weglopen of vluchten"], ["E", "Iets eten uit je knapzak"]]],
+  ["Kaart", [["↵", "Verder in het verhaal, of vechten"], ["1–9", "Naar een andere plek"], ["H", "Naar het kamp"], ["K", "De wereldkaart"], ["D", "Logboek"], ["R", "Weglopen of vluchten"], ["E", "Iets eten uit je knapzak"], ["+ −", "In- en uitzoomen"]]],
   ["Winkel en spullen", [
     ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Kopen, aantrekken"], ["V", "Verkopen (winkel)"], ["X", "Verkopen (spullen)"], ["D", "Details van een ding"], ["R", "Repareren"],
     ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],

@@ -37,7 +37,7 @@ flowchart TB
 | Waar ga ik verder? | `gaVerder()` in `kern/tocht.js`: hinderlaag, kamp of kaart |
 | De wereldkaart | `data/kaart.js`, `schermen/reis.js` |
 | De kaart van een gebied | `data/plaatsen.js`, `schermen/gebied.js` |
-| De kaart schuiven | `schermen/kaart/schuiven.js`: slepen, vegen (hij glijdt door) en scrollen; een tik op een speld blijft een tik |
+| De kaart schuiven en zoomen | `schermen/kaart/schuiven.js`: slepen, vegen (hij glijdt door), knijpen en scrollen (zoomt); de knopjes en grenzen in `kaartbeeld.js`. Uitzoomen kan tot de hele kaart erop past; een tik op een speld blijft een tik |
 | Onderweg | handeling `reis`; `schermen/kaart/reis.js` laat je lopen. Kan de reis niet, dan zie je de kaart opnieuw met de reden (`opnieuw()` in `kern/tocht.js`) |
 | Iemand onderweg | handeling `weg`; `data/onderweg.js`, `spel/onderweg.js`, `schermen/kaart/onderweg.js` |
 | Oog in oog | `schermen/ontmoeting.js`, `ui/vergelijk.js`. Eén oordeel met hoogstens drie verschillen; de rest achter Alle getallen. Mis je leven, dan waarschuwt hij eerst dat je niet geslapen hebt (niet bij een hinderlaag of midden in Overleven) |

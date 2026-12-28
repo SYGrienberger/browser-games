@@ -13,6 +13,7 @@ export const SPECIAAL = [["schop", "SCHOP", "voet", "duw 2 vakken"], ["verdedig"
 export const tasWat = (o) => (!o.heeft ? "leeg" : o.over ? `over ${o.over}` : `${o.heeft}×`);
 // Schieten met je afstandswapen (o.schiet in spel/strijd/opties.js): het icoon, en wat eronder staat: "62%" en "7/10".
 export const schietIcoon = (o) => (o.cat === "slinger" || o.cat === "stokslinger" ? "slinger" : o.cat === "werp" ? "speer" : "afstand");
+export const schietNaam = (o) => (o.cat === "werp" ? "GOOI" : "SCHIET");
 export const schietKans = (o) => (o.mag ? `${Math.round(o.kans * 100)}%` : o.over ? "spannen" : o.heeft <= 0 ? "op" : o.waarom.toLowerCase());
 export const schietTitel = (o) => `${o.naam}: schieten op waar je op mikt, nog ${o.heeft} van de ${o.max}${o.mag ? (o.dicht ? ". Hij staat naast je: je mikt slechter" : "") : `. ${o.waarom}`}`;
 // Alleen als je met bondgenoten vecht (SAMEN in spel/strijd.js), of als er een makker met je meeloopt (strijd/hulp.js): [id, tekst, icoon]; de naam komt erachter.

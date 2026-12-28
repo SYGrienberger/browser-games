@@ -18,7 +18,7 @@ import { AANVALLEN } from "../spel/regels.js";
 import { knop, meter, weegmeter } from "./onderdelen.js";
 import { px } from "./pixel.js";
 import { doorzienTitel, kosten, SPECIAAL, tasWat, SNELHEID, vaardigheden, mikRij, SAMENDOEN, samenDoen, samenTekst, zetGetal } from "./hud.js";
-import { schietIcoon, schietKans, schietTitel } from "./hud/keuzes.js";
+import { schietIcoon, schietNaam, schietKans, schietTitel } from "./hud/keuzes.js";
 import { toestanden, laadbalk } from "./hud/tekens.js";
 import { doelRij } from "./hud/doelrij.js";
 
@@ -86,7 +86,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     // in een ploeg staan dekken en helpen erbij (met de naam van wie)
     const vs = [...vaardigheden(opties), ...samenDoen(opties).map(([id, tekst, icoon]) => [id, { ...opties[id], naam: samenTekst(id, tekst, opties[id]), kort: null, icoon }])];
     // je afstandswapen vooraan in die rij: het is je tweede wapen
-    if (opties.schiet) vs.unshift(["schiet", { ...opties.schiet, naam: opties.schiet.cat === "werp" ? "GOOI" : "SCHIET", icoon: schietIcoon(opties.schiet), uitleg: schietTitel(opties.schiet) }]);
+    if (opties.schiet) vs.unshift(["schiet", { ...opties.schiet, naam: schietNaam(opties.schiet), icoon: schietIcoon(opties.schiet), uitleg: schietTitel(opties.schiet) }]);
     const ids = vs.map(([id, o]) => (SAMENDOEN.some((s) => s[0] === id) ? `${id}:${o.naam}` : id)).join();
     if (ids !== vaardigIds) {
       for (const id of vaardigIds.split(",").filter(Boolean)) delete K[id.split(":")[0]];
