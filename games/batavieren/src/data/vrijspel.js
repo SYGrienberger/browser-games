@@ -8,6 +8,7 @@
 //
 // save.vrij[gebied] = { w: overwinningen, p: gespeelde gevechten }. De tegenstander hangt alleen
 // af van het gebied en p: zo zie je op de kaart dezelfde tegenstander als waar je tegen vecht.
+import { stijlUit } from "./stijlen.js";
 import { VERF } from "../spel/winkel.js";
 import { AFSTAND } from "./items/afstand.js";
 import { toeval, hash } from "../spel/toeval.js";
@@ -58,8 +59,11 @@ export function maakTegen(G, w, p, titel = `Vrij spel · ronde ${p + 1}`) {
   // ook een eigen dobbelsteen: wat hij draagt om te schieten
   const A = AFSTAND.filter((x) => x.wapen && x.waar.includes(G.id)), a = toeval(hash(`afstand${G.id}`) + p * 7919);
   if (A.length && a() < AFSTAND_KANS) { const x = A[Math.floor(a() * A.length)]; uitrusting.afstand = { ...x.look, munitie: Math.ceil(x.wapen.munitie / 2) }; }
+  // en een voor de snit: alles wat hij draagt, komt uit dit gebied (data/stijlen.js)
+  const sn = toeval(hash(`stijl${G.id}`) + p * 7919);
+  for (const [slot, l] of Object.entries(uitrusting)) { const stijl = stijlUit(slot, l, G.id, sn()); if (stijl) l.stijl = stijl; }
   return {
-    naam: `${pak(N.voor)} ${pak(N.achter)}`, titel, vrij: true,
+    streek: G.id, naam: `${pak(N.voor)} ${pak(N.achter)}`, titel, vrij: true,
     ch: { huid: Math.floor(r() * 10), lengte: Math.floor(r() * 3), buik: Math.floor(r() * 3), schouders: Math.floor(r() * 3), ...gezicht },
     haar: { id: pak(KIES.haar), kleur: pak(HAIRCOLORS) }, baard: { id: pak(KIES.baard) },
     uitrusting,

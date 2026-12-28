@@ -151,3 +151,6 @@ export const STAD = [
 
 // de aankomst, de man op de voorste rij en het einde van dit gebied
 export { AANKOMST, PUBLIEKSMAN, STADEINDE } from "./verhaal/stad.js";
+// gekleed zoals het daar hoort (data/stijlen.js)
+for (const T of WOUD) if (T) T.streek = "woud";
+for (const T of STAD) T.streek = "noviomagus";

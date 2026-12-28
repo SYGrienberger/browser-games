@@ -29,19 +29,19 @@ import { OVERRIJNMISSIES } from "./missies/overrijn.js";
 export const lees = (v, save) => (typeof v === "function" ? v(save) : v);
 
 const rover = (naam, wapen, kleur, huid) => ({
-  naam, titel: "Struikrover", ch: { huid, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "lang", kleur: "#3a2a1a" }, baard: { id: "kort" },
+  naam, titel: "Struikrover", streek: "woud", ch: { huid, lengte: 1, buik: 1, schouders: 1 }, haar: { id: "lang", kleur: "#3a2a1a" }, baard: { id: "kort" },
   uitrusting: { boven: { id: "mouwloos", kleur, trim: "#3a2a1a" }, onder: { id: "broek", kleur: "#4a3a2a" }, schoenen: { id: "windsels" }, helm: { id: "kap" }, wapen: { id: wapen } },
   stats: { hp: 38, sta: 50, kracht: 3, beh: 3, pantser: 0, charisma: 1, blok: 0.75 },
 });
 export const legionair = (naam, wapen) => ({
-  naam, titel: "Legionair", ch: { huid: 3, lengte: 1, buik: 1, schouders: 2 }, haar: { id: "kort", kleur: "#2e2624" }, baard: { id: "stoppel" },
+  naam, titel: "Legionair", streek: "castellum", ch: { huid: 3, lengte: 1, buik: 1, schouders: 2 }, haar: { id: "kort", kleur: "#2e2624" }, baard: { id: "stoppel" },
   uitrusting: { boven: { id: "tuniek", kleur: "#b8323a", trim: "#e8b830" }, onder: { id: "lendendoek", kleur: "#e4dcc6" }, schoenen: { id: "sandalen" }, pantser: { id: "lorica" }, helm: { id: "galea" }, wapen: { id: wapen }, schild: { id: "scutum", kleur: "#c8323c", kleur2: "#e8b830" } },
   stats: { hp: 62, sta: 60, kracht: 5, beh: 5, pantser: 0, charisma: 2, blok: 0.3 },
 });
 // Dezelfde vijand met × leven en + kracht (tegen een ploeg: samen sta je sterker, SAMEN in spel/strijd.js).
 export const sterker = (V, hp, kracht = 0) => ({ ...V, stats: { ...V.stats, hp: Math.round(V.stats.hp * hp), kracht: V.stats.kracht + kracht } });
 const batavier = {
-  naam: "Hilde", titel: "Batavische strijdster", ch: { huid: 1, lengte: 1, buik: 0, schouders: 1 }, haar: { id: "vlecht", kleur: "#e8c060" }, baard: { id: "geen" },
+  naam: "Hilde", titel: "Batavische strijdster", streek: "woud", ch: { huid: 1, lengte: 1, buik: 0, schouders: 1 }, haar: { id: "vlecht", kleur: "#e8c060" }, baard: { id: "geen" },
   uitrusting: { boven: { id: "lang", kleur: "#3f8f46", trim: "#d9b44a" }, onder: { id: "ruit", kleur: "#d9b44a" }, schoenen: { id: "laarzen" }, pantser: { id: "wambuis" }, wapen: { id: "framea", stof: "brons" }, schild: { id: "rond", stof: "brons", patroon: "zon", kleur: "#3f8f46", kleur2: "#d9b44a" } },
   stats: { hp: 64, sta: 60, kracht: 5, beh: 5, pantser: 0, charisma: 3, blok: 0.45 },
 };
