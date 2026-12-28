@@ -7,14 +7,14 @@ Alles staat **in het beeld**, ook op een telefoon: je strijder blijft altijd zic
 Elk scherm op het podium heeft dezelfde zones, die `podium()` aanmaakt:
 
 ```
-┌ ui.links: terug, titelbord, geld …                 ui.rechts: strijder, menu ☰ ┐
+┌ ui.links: terug, titelbord, geld …                 ui.rechts: samen, menu ☰    ┐
 │ ui.paneel: paneel links of rechts van je strijder            ui.rail: afdelingen │
 └ ui.onder: actiebalk met grote knoppen (wijkt als er een paneel open is)          ┘
 ```
 
 ```js
 zet(ui.links, terugKnop(…), titelbord("ARMAMENTARIUM"), geld(save));
-ui.rechts.prepend(knop("Strijder", f, { icoon: "gezicht", stapel: true }));   // de menuknop staat er al
+ui.rechts.prepend(knop("Samen", f, { icoon: "vrienden", stapel: true }));   // de menuknop staat er al
 zet(ui.rail, rail(AFDELINGEN, actief, kies));
 zet(ui.onder, knop("Kaart", f, { icoon: "kaart", stapel: true }));
 ```
@@ -86,7 +86,9 @@ Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo b
 | `css/` | De basis, de maten en wat bij één scherm hoort; `css/index.css` bepaalt de volgorde. Regels voor een kleiner scherm staan bij het ding zelf |
 | `pixel.js` | Alle pixel-iconen als lijstjes letters; een nieuw icoon is één regel, daarna werkt `icoon("naam")` overal |
 | `stats.js` | Alle getallen in beeld: `itemStats`, `strijderStats` (▲▼ als je iets past), `uitrustingLijst`, `kernWaarde`, `verschil` (▲▼ met iets anders aan), `eisChip`, `eerstTekst` |
-| `strijder.js` | Het strijderscherm (`toonStrijder`) |
+| `stats/weegt.js` | De + of − op een ding in je tas: word je er als geheel beter van (`weger`)? Een schatting, de getallen staan bij Details |
+| `strijder.js` | Details: al je getallen, punten, moves en spullen (`toonStrijder`) |
+| `sleepdraai.js` | Je strijder op het podium ronddraaien door te slepen |
 | `training.js` | Punten verdelen in het kamp |
 | `vergelijk.js` | De ontmoeting: `verschillen` (de grootste verschillen, voor het `oordeel`) en `vergelijk` (al zijn getallen naast die van jou, achter Alle getallen) |
 | `sleepbaar.js` | Iets op het podium dat je zelf verplaatst (de schadeteller bij de stropop); de plek blijft bewaard per apparaat, staand en liggend apart |
@@ -116,13 +118,22 @@ Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op 
 - **Gevecht staand**: `podium(bg, { ui: false, balk, smal: 480 })` en het **pult**: levensbalken met wat er met je is (WOEDE, MANK, GIF), publiek met daarnaast de knop **Het veld**, lopen en rennen links, drie aanvallen als ronde knoppen rechts, onderin schoppen, verdedigen, uitdagen, rusten. Sta je te ver weg, dan staat dat er één keer: lopen wordt groot en goud, de aanvallen klein (`.ver`). Na afloop krijgt de uitslag het hele pult (`uitslagdeel`). HUD en pult worden samen gevoed (`samen()`), CSS toont de juiste: draaien midden in een gevecht kan.
 - **Het pult past altijd**, daar scrol je nooit. `pas()` in `pult.js` meet het: te veel knoppen, dan `.krap`, dan `.krapst`, en als het dan nog niet past wordt het beeld lager (`pultRuimte` in `kern/podium.js`). Gebruik hier dus geen schermhoogtes.
 - Staand in een ploeg staat jouw leven alleen op het pult; de borden boven de anderen zijn groter en zoeken een vrije plek (`naambord.js`).
-- Kamp staand: Op pad over de hele breedte (`klas: "breed"`), eronder hoogstens vijf knoppen. Strijder, Vrienden, Clan, Ranglijst en Uiterlijk staan in het menu (`menuStaand` in `kamp/overmij.js`), met een stip op de menuknop als er iets wacht.
+- Kamp staand: Op pad over de hele breedte (`klas: "breed"`), eronder Strijder, Rusten, Prikbord en Makkers. Vrienden, Clan, Raids en Ranglijst staan in het menu (`samenMenu` in `kamp/samen.js`), met een stip op de menuknop als er iets wacht.
 - `alleenStaand(e)` toont iets alleen rechtop, de klasse `.liggend` alleen liggend.
+
+## Kamp en Strijder: rustig houden
+
+- Onderin het kamp staan hoogstens vijf knoppen: Strijder, Rusten, Prikbord, Makkers en Op pad. Komt er iets bij, zet het dan op een plek die er al is:
+  - over **jezelf** (level, moves, spullen, uiterlijk): het scherm **Strijder** (`schermen/strijder.js`);
+  - met **andere spelers**: de knop **Samen** rechtsboven (`kamp/samen.js`);
+  - **oefenen**: het bord Training, met de tabs Training en Oefenpop.
+- Op Strijder staat alleen wat je steeds wilt zien. De rest zit achter een tik: je level (`strijder/levelkaart.js`), een move (`strijder/movekaart.js`), het kistje (Spullen) en **Details** (alle getallen).
+- Wat geen eigen knop meer heeft, houdt in het kamp zijn sneltoets (`schermToetsen` in `kamp.js`).
 
 ## Groot scherm
 
 - Het spel vult het venster op 16:9; maten in `cqh` met een hoge bovengrens (`html:not(.app) .wrap`).
-- Zijpanelen breder (50%, tas 54%), stats in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij stats de mijlpalen die je hebt.
+- Zijpanelen breder (50%, tas 52%), stats in drie kolommen, in de winkel altijd naam, vergelijking en beschrijving, bij stats de mijlpalen die je hebt.
 - Tekst alleen voor een groot scherm: class `alleenruim`.
 - `.verloop` (linksonder in een gevecht) houdt de laatste zeven gebeurtenissen bij; inklappen blijft bewaard (`batavieren-verloop`). Namen door `esc()`.
 

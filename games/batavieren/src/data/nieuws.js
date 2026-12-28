@@ -5,6 +5,13 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
+  { id: "2026-12-28-2", datum: "28 december 2026", titel: "Een rustig kamp", regels: [
+    ["helm", "Nieuw: Strijder. Daar vind je jezelf, je level, je moves en je spullen bij elkaar."],
+    ["kist", "In je spullen zie je meteen het level van een ding, en met + of − of het beter is dan wat je draagt."],
+    ["munt", "Spullen verkoop je nu overal, een heleboel tegelijk."],
+    ["schild", "Wil je de precieze cijfers? Die staan achter de knop Details."],
+    ["vrienden", "Vrienden, clan, raids en ranglijst zitten in het kamp achter Samen, of op een telefoon in het menu."],
+  ] },
   { id: "2026-12-28", datum: "28 december 2026", titel: "Samen om het vuur", regels: [
     ["vuur", "Elk gebied heeft een echt kampvuur, waar je je makkers ziet zitten."],
     ["vrienden", "Je makkers stellen zich aan je voor, de eerste keer bij het vuur."],

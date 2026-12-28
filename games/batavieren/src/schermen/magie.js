@@ -30,7 +30,7 @@ registreer("magie", (gebiedId) => {
   // wat je draagt eerst, dan het duurste
   const lijst = () => save.inventaris.filter((x) => past(spreuk, x)).sort((a, b) => aan(b) - aan(a) || ITEM[b.basis].prijs - ITEM[a.basis].prijs);
   zet(ui.links, terugKnop(R.vertrek, "Terug naar het kamp"), titelbord(W.titel), geld(save));
-  ui.rechts.prepend(knop("Strijder", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
+  ui.rechts.prepend(knop("Details", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));
   vulMet(app(), wrap);
   const blader = (d) => () => { const l = lijst(); if (!l.length) return; const i = (l.findIndex((x) => x.uid === kies) + d + l.length) % l.length; kies = l[i].uid; blad = Math.floor(i / PER); teken(); };
   schermToetsen({ arrowleft: blader(-1), arrowup: blader(-1), arrowright: blader(1), arrowdown: blader(1) });

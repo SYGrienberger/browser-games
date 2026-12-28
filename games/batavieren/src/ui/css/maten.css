@@ -20,7 +20,7 @@
 html:not(.app) .wrap {
   --knop: clamp(38px, 7cqh, 84px); --pix: clamp(9px, 1.6cqh, 19px); --tekst: clamp(13px, 2.3cqh, 26px);
   --gat: clamp(5px, 1.1cqh, 16px); --rand: clamp(6px, 1.5cqh, 22px); }
-html:not(.app) .zijpaneel.kist { width: 54cqw; }   /* de gedragen vakken beginnen op 56% (uitrusting.css: .popkolom) */
+html:not(.app) .zijpaneel.tasvak { width: 52cqw; }   /* de gedragen vakken staan links tot 45% (uitrusting.css: .popkolom) */
 html:not(.app) .skillgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* computer: het hele podium past in het venster */
 .podium:not(.met-onder) { max-width: calc((100dvh - 86px) * 16 / 9); }

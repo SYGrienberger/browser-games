@@ -25,6 +25,7 @@
 @import "../onderdelen/stattabel/stattabel.css";
 @import "../onderdelen/meter/meter.css";
 @import "../onderdelen/levelbalk/levelbalk.css";
+@import "../onderdelen/levelschild/levelschild.css";
 @import "../onderdelen/volksmeter/volksmeter.css";
 @import "../onderdelen/lijstrij/lijstrij.css";
 @import "../onderdelen/filterknoppen/filterknoppen.css";
@@ -65,6 +66,7 @@
 @import "./hud.css";
 @import "./strijder.css";
 @import "./uitrusting.css";
+@import "./strijderscherm.css";
 @import "./winkel.css";
 @import "./reis.css";
 @import "./menu.css";

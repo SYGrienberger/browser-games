@@ -1,0 +1,54 @@
+/* Het scherm Strijder en de kaarten erop (schermen/strijder.js en strijder/). */
+.stilbeeld .stage .bg { filter: brightness(0.55) saturate(0.8); }
+.stage.draaibaar { cursor: grab; touch-action: none; } .stage.draaibaar:active { cursor: grabbing; }
+.zijpaneel.kort { height: auto; max-height: 100%; align-self: center; }
+html:not(.app) .zijpaneel.kort { width: 44cqw; }
+.zijpaneel.kort .zpkop { display: none; }
+.zijpaneel.kort .zpinhoud { gap: calc(var(--gat) * 1.3); padding: calc(var(--gat) * 1.6); }
+/* over het beeld, naast je strijder */
+.bijmij { position: absolute; z-index: 24; pointer-events: none; left: var(--podium-l, 0px); top: calc(var(--podium-h) - var(--podium-b) * 0.5625); width: var(--podium-b); height: calc(var(--podium-b) * 0.5625); }
+.bijmij > * { position: absolute; }
+.bijmij :is(button) { pointer-events: auto; }
+.draaitip { left: 23.5%; top: 20%; transform: translateX(-50%); font: 600 var(--tekst) var(--font-tekst); color: #f0d8a8bb; white-space: nowrap; }
+.bijuiterlijk { left: 23.5%; bottom: 2.5%; transform: translateX(-50%); }
+.spullenkist { left: 34%; bottom: 13%; display: flex; flex-direction: column; align-items: center; padding: 0; background: none; border: 0; cursor: pointer; transition: transform 0.12s; }
+.spullenkist:hover { transform: translateY(-3px); }
+.spullenkist b { font: var(--pix) var(--font-pix); color: #ffe9a8; text-shadow: 2px 2px #000; }
+.spullenkist .chip { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; }
+/* je level, je getallen en je moves */
+.mijnlevel, .mijnmove { display: flex; align-items: center; gap: calc(var(--gat) * 1.2); width: 100%; color: var(--perkament); text-align: left; border: 2px solid #5a3a22; border-radius: 8px; cursor: pointer; }
+.mijnlevel { padding: var(--gat) calc(var(--gat) * 1.2); background: #3a2620; }
+.mijnlevel:hover, button.mijnmove:hover { filter: brightness(1.15); }
+.mijnlevel .levelbalk b { display: none; }
+.mijnlevel .chip.goud { color: #1e1410; background: var(--goud); }
+.mijntekst { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.mijntekst > b { font: 700 calc(var(--tekst) * 1.08)/1.15 var(--font-tekst); }
+.mijntekst > small { font: calc(var(--tekst) * 0.85) var(--font-tekst); color: #ff9a8a; }
+.mijngetallen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gat); }
+.mijngetallen > span { display: grid; grid-template-columns: auto auto; column-gap: 7px; align-items: center; font: var(--tekst)/1.1 var(--font-tekst); color: var(--perkament); }
+.mijngetallen .px { grid-row: span 2; height: calc(var(--knop) * 0.4); width: auto; image-rendering: pixelated; }
+.mijngetallen small { font-size: calc(var(--tekst) * 0.8); color: #c9b48e; }
+.mijngetallen .knop { padding: 0 0.9em; min-height: calc(var(--knop) * 0.8); }
+.mijnmoves { display: grid; gap: var(--gat); }
+.mijnmove { min-height: calc(var(--knop) * 1.15); padding: 5px calc(var(--gat) * 1.2); background: #1f1310; }
+.mijnmove > .px { height: calc(var(--knop) * 0.75); width: auto; image-rendering: pixelated; }
+.mijnmove.stil > .px { filter: grayscale(1) opacity(0.6); }
+.mijnmove.legeplek { justify-content: center; min-height: calc(var(--knop) * 0.8); font: var(--tekst) var(--font-tekst); color: #a08a68; border-style: dashed; cursor: default; }
+/* de kaart met je punten, en die van een move */
+.puntlijst { display: grid; gap: 3px; margin-top: var(--gat); }
+.puntrij { display: grid; grid-template-columns: 26px 1fr 34px auto; align-items: center; gap: 8px; min-height: calc(var(--knop) * 0.55); font: 600 var(--tekst) var(--font-tekst); color: var(--perkament); }
+.puntrij > .px { height: 20px; width: auto; max-width: 26px; object-fit: contain; image-rendering: pixelated; }
+.puntrij > b { text-align: right; color: var(--goud); } .puntrij.erbij > b { color: #7fdc6a; }
+.puntrij .knop { min-height: calc(var(--knop) * 0.66); min-width: calc(var(--knop) * 0.8); padding: 0; }
+.movebeeld { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 12px; }
+.movebeeld > .px { height: calc(var(--knop) * 1.5); width: auto; image-rendering: pixelated; }
+/* twee dingen naast elkaar (uitrusting/details.js) */
+.naastelkaar { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: var(--gat); padding: var(--gat); }
+.naastelkaar > .heelbreed { grid-column: 1 / -1; }
+html.staand .draaitip { left: 50%; top: 4%; }
+html.staand .bijuiterlijk { left: 4%; bottom: 5%; transform: none; }
+html.staand .spullenkist { left: auto; right: 5%; bottom: 4%; } html.staand .spullenkist .kistgroot > .px { height: 62px; }
+html.staand .zijpaneel.kort { align-self: flex-start; } html.staand .zijpaneel.kort .zpinhoud { gap: var(--gat); padding: var(--gat); }
+html.staand .naastelkaar { grid-template-columns: 1fr; }
+html.staand .mijngetallen { gap: 4px; } html.staand .mijngetallen > span { column-gap: 4px; } html.staand .mijngetallen .px { height: calc(var(--knop) * 0.3); }
+html.staand .mijngetallen .knop { padding: 0 0.45em; }
