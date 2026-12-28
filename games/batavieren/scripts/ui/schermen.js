@@ -3,6 +3,7 @@
 // Een stap is een toets ("t"), een klik ("klik:.kn.aanval") of wachten op iets ("wacht:.detail"). gevecht: wacht tot je aan de beurt bent.
 import { KAMP, LANG } from "./schermen/adres.js";
 import { GEVECHTEN } from "./schermen/gevechten.js";
+import { SMEDEN } from "./schermen/smeden.js";
 
 export const SCHERMEN = {
   galerij: ["?demo&galerij"],
@@ -69,15 +70,6 @@ export const SCHERMEN = {
   "tover-training": ["?demo&ver=venen:5&spreukkunst=19&kamp=venen", "t", "klik:.stapknop.plus[title='Spreukkunst: een punt erbij']"],
   "tover-gevecht": ["?demo=2&pop&spreukkunst=20&aan=venen-gewaad,venen-kap,venen-amulet&moves=vuurbal,gifkus,bliksemschicht,ijspegel", "gevecht"],
   "move-vuurbal": ["?demo=2&pop&aan=torques&moves=vuurbal", "gevecht"],
-  "winkel-beter": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)"],
-  // het smeedmoment: tijdens het hameren, daarna wat er beter werd, en een paar stappen verder (hij glanst)
-  "smeden": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],
-  "smeden-af": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
-  "smeden-glans": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop"],
-  // op Lv 4 kies je een extra; daarna staat hij eronder. En een ding dat al verder was en nog mag kiezen
-  "smeden-gekozen": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "1", "wacht:.smeedextra.koos"],
-  "smeden-lv6": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "1", "wacht:.smeedextra.koos", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop"],
-  "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
   verzameling: [`${KAMP}&verzameling`],
   "verzameling-stuk": [`${KAMP}&verzameling`, "klik:.tas .cel:nth-child(2)"],
   "verzameling-geheim": [`?demo&ver=dorp:4&kamp&verzameling=dorp`, "klik:.tas .cel:last-child"],
@@ -176,6 +168,7 @@ export const SCHERMEN = {
   "clan-zoeken": ["?demo=4&clan=zoeken&zonder"],
   "clan-beginnen": ["?demo=4&clan=oprichten&zonder"],
   ...GEVECHTEN,
+  ...SMEDEN,
   prikbord: ["?demo=4&kamp&paneel=prikbord"],
   "kamp-ver": ["?demo&ver=vetera:5&kamp"],
   "prikbord-ver": ["?demo&ver=vetera:5&kamp&paneel=prikbord&volledig"],

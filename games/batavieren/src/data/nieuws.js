@@ -8,7 +8,7 @@ export const NIEUWS = [
   { id: "2026-12-28-9", datum: "28 december 2026", titel: "Eigen trucs", regels: [
     ["vrienden", "Nieuw bij Raids: samen overleven. Met twee tot vier vrienden houd je zoveel mogelijk golven vol."],
     ["ster", "Elk los episch stuk heeft nu zijn eigen truc. Ook de stukken die je al had."],
-    ["hamer", "Bij de smid kies je op Lv 4 en Lv 6 een extra voor je wapen, schild of pantser. Had je dat level al? Dan mag je nu kiezen."],
+    ["hamer", "Bij de smid kies je op Lv 4 en Lv 6 een extra voor je wapen, schild en pantser. Ook als je daar al was."],
   ] },
   { id: "2026-12-28-8", datum: "28 december 2026", titel: "Kisten en vrienden", regels: [
     ["kist", "In elk kamp verkoopt Felix Zonderbodem nu kisten. Jij kiest de soort, wat erin zit is een verrassing."],
