@@ -9,11 +9,13 @@ import { ALLE_MOVES } from "../../src/spel/moves.js";
 import { KRACHT } from "../../src/spel/vaardigheden/spreuken/kracht.js";
 import { meetEen } from "./moves.js";
 import { verdeel } from "./verdeel.js";
+import { zonderGeheugen } from "../geheugen.js";
 
 const DOEL = 0.66, GRENS = [0.25, 6], KLAP = 3.5;      // KLAP: hoogstens voor een spreuk die slaat, anders ligt iemand er in één keer
 const IDS = ALLE_MOVES;
 // Twee punten, en dan steeds langs de lijn ertussen naar het doel; elke stap met meer gevechten.
 export function stelIn(i) {
+  zonderGeheugen();      // hij draait aan de kracht van een move terwijl de motor al geladen is
   const id = IDS[i], V = VAARDIGHEDEN[id], meet = (k, n) => { V.kracht = k; return { k, w: meetEen(id, n) }; };
   let a = meet(0.5, 300), b = meet(1.1, 300), beste = b;
   for (const n of [400, 700, 1000]) {

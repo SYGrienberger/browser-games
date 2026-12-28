@@ -1,6 +1,7 @@
 // npm run ui: opent alle schermen (scripts/ui/schermen.js) in een echte browser op vijf formaten en
 // zoekt naar wat er stuk kan zijn. Alles goed: dan zet hij de stempel die scripts/check.js wil zien.
 //   npm run ui                    alles (± tien minuten); commit daarna scripts/ui/stempel.json
+//                                 (niets veranderd sinds de stempel: dan is hij meteen klaar; toch kijken: -- --toch)
 //   npm run ui -- tas,kamp        alleen deze schermen (zonder stempel)
 //   npm run ui -- tas staand      alleen op dit formaat: pc, liggend, staand, hoog of klein
 // Van elk scherm staat een plaatje in games/batavieren/.ui/ (niet in git).
@@ -11,7 +12,7 @@ import { createRequire } from "node:module";
 import { build, preview } from "vite";
 import { SCHERMEN } from "./ui/schermen.js";
 import { ANTWOORDEN } from "./ui/antwoorden.js";
-import { SPEL, uiAfdruk, uiRegels, zetUiStempel } from "./ui/regels.js";
+import { SPEL, leesUiStempel, uiAfdruk, uiRegels, zetUiStempel } from "./ui/regels.js";
 import { keur } from "./ui/keur.js";
 
 let pw;
@@ -27,10 +28,11 @@ const FORMATEN = {
   klein: { ...pw.devices["iPhone SE"] },
 };
 const kies = (tekst, alles) => { const l = tekst ? tekst.split(",") : Object.keys(alles); for (const k of l) if (!alles[k]) { console.error(`Onbekend: ${k}. Kies uit ${Object.keys(alles).join(", ")}`); process.exit(1); } return l; };
-const [welk, formaat] = process.argv.slice(2);
+const [welk, formaat] = process.argv.slice(2).filter((a) => a !== "--toch");
 const schermen = kies(welk, SCHERMEN), formaten = kies(formaat, FORMATEN), alles = !welk && !formaat;
 
 const vast = uiRegels(), afdruk = uiAfdruk();
+if (alles && !vast.length && leesUiStempel() === afdruk && !process.argv.includes("--toch")) { console.log("OK: de schermen zijn niet veranderd sinds de laatste keuring (toch alles openen: npm run ui -- --toch)"); process.exit(0); }
 const UIT = path.join(SPEL, ".ui"); fs.mkdirSync(UIT, { recursive: true });
 // de gebouwde versie, zoals hij live gaat (en sneller dan de losse modules van de dev-server)
 const bouw = { configFile: path.join(SPEL, "vite.config.js"), logLevel: "error", build: { outDir: path.join(UIT, "bouw"), emptyOutDir: true } };

@@ -10,6 +10,7 @@ import { REGELS, bouwOpzet } from "../../../src/data/gevechten.js";
 import { TRAPPEN } from "../../../src/data/items/gebied/trappen.js";
 import { leer } from "../../../src/spel/moves.js";
 import { train, faal } from "../hulp.js";
+import { onthoud } from "../../geheugen.js";
 
 // De moves van een gewone speler: een uit het verhaal van gebied 3 en een van een reiziger, passend bij een zwaard en een schild,
 // en zo vaak gebruikt als je tot daar vecht (GEBRUIK per gebied). Wat de sterkste
@@ -35,13 +36,18 @@ export const aangekomen = (nr) => strijderVer(nr, 10 * nr - 7, nr - 1);
 export const halverwege = (nr) => strijderVer(nr, 10 * nr - 4, nr);
 
 export function kansVan(save, gebied, n, N = 150, vanaf = 0) {
-  let w = 0, beurten = 0;
+  // de seed staat los in de opzet: verder is elk gevecht van deze reeks gelijk
+  const r = onthoud([speel], [bouwOpzet(save, gebied, n).opzet, vanaf], N, () => speel(save, gebied, n, N, vanaf)) ?? { w: 0, beurten: 0, N };
+  kansVan.beurten = r.beurten / r.N;
+  return Math.round((r.w / r.N) * 100);
+}
+function speel(save, gebied, n, N, vanaf) {
+  let w = 0, beurten = 0, heel = true;
   for (let i = 0; i < N; i++) {
     const g = maakGevecht(bouwOpzet(save, gebied, n, 77 + (vanaf + i) * 7919).opzet);
     while (!g.klaar && g.log.length < 1500) { if (g.beurt === "a") beurten++; doe(g, kiesActie(g, g.beurt)); }
-    if (!g.klaar) faal(`${gebied}: gevecht ${JSON.stringify(n)} eindigt niet (poging ${vanaf + i}, met ${save.moves.gekozen})`);
+    if (!g.klaar) heel = false, faal(`${gebied}: gevecht ${JSON.stringify(n)} eindigt niet (poging ${vanaf + i}, met ${save.moves.gekozen})`);
     if (g.klaar === "a") w++;
   }
-  kansVan.beurten = beurten / N;
-  return Math.round((w / N) * 100);
+  return heel ? { w, beurten, N } : null;
 }

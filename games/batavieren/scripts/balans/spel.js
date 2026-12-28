@@ -12,6 +12,7 @@ import { STAT_IDS } from "../../src/spel/level.js";
 import { PLEKKEN } from "../../src/data/kaart.js";
 import { BEKEND } from "./bekend.js";
 import { verdeel } from "./verdeel.js";
+import { onthoud } from "../geheugen.js";
 
 export const SLOTS = ["wapen", "pantser", "helm", "armen", "benen", "schild"];
 export const PUNTEN = 3;                      // in elke stat: genoeg voor elke eis in de winkel
@@ -53,7 +54,8 @@ function waardenMet(kit) {
   for (const [slot, id] of Object.entries(kit)) s.aan[slot] = geef(s, id)?.uid ?? id;
   return vechtwaarden(s);
 }
-export function winst(a, b, n, seed) {
+export const winst = (a, b, n, seed) => onthoud([speel], [a, b, seed], n, () => speel(a, b, n, seed));
+function speel(a, b, n, seed) {
   let w = 0;
   for (let i = 0; i < n; i++) {
     seed = (seed * 16807) % 2147483647;

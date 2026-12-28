@@ -11,12 +11,12 @@ src/
 │              raid, clan, vrienden, gesprek, ranglijst, meer, galerij
 └─ ui/         bouwstenen voor schermen (zie ui.md)
 worker/        de server (zie server.md)
-scripts/       inhoud.js (snelle keuring), check.js (alles), ui.js (schermen), balans.js
+scripts/       inhoud.js (snelle keuring), snel.js (tussendoor), check.js (alles), ui.js (schermen), balans.js
 ```
 
 **Geen grote bestanden**: hoogstens 200 regels en 14 kB (`check.js bestanden`). Wordt `x.js` te groot, dan komen de stukken in een map `x/` ernaast en blijft `x.js` de ingang; wie hem gebruikt, merkt er niets van. Zo staan `spel/strijd/`, `spel/regels/`, `spel/balans/`, `ui/hud/`, `worker/raid/` en `scripts/*/` er al.
 
-`node scripts/check.js` draait elk bestand in `scripts/check/` in een eigen proces (samen zo'n twintig tellen). Eén onderwerp: `node scripts/check.js level`. Een nieuw onderwerp is een nieuw bestand.
+`node scripts/check.js` draait elk bestand in `scripts/check/` in een eigen proces (samen ±25 tellen, de eerste keer ruim een minuut). Eén onderwerp: `node scripts/check.js level`. Een nieuw onderwerp is een nieuw bestand.
 
 ## `src/kern/`
 

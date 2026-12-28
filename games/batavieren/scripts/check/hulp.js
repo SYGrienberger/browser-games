@@ -10,10 +10,13 @@ import { kiesActie } from "../../src/spel/ai.js";
 import { REGELS } from "../../src/data/gevechten.js";
 import { geef } from "../../src/spel/inventaris.js";
 import { plaatsBij } from "../../src/data/plaatsen.js";
+import { onthoud } from "../geheugen.js";
 
 let seed = 1;
 export const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 export const faal = (m) => { console.error("✗ " + m); process.exitCode = 1; };
+// een stempel die niet meer klopt: een fout, behalve tussendoor (scripts/snel.js)
+export const oudeStempel = (m) => (process.env.TUSSENDOOR ? console.log(`  ℹ ${m}`) : faal(m));
 // een speler (team a) en een gevecht tussen twee strijders, met een seed uit rnd (zelfde reeks elke keer)
 export const A = (o) => maakStrijder({ id: "a", team: "a", naam: "A", ...o });
 // een strijder met zoveel punten per stat (en het level dat daarbij hoort)
@@ -24,16 +27,23 @@ export const duel = (a, b, baan = 9) => maakGevecht({ strijders: [a, b], baan, s
 export function winkans(save, n, N = 1500, naakt = false, baan = 9) {
   const me = vechtwaarden(save, naakt ? {} : save.aan), t = typeof n === "object" ? n : n === "bos" ? bosman(save, (a) => lookUitrusting(save, a)) : typeof n === "string" ? woudTegen(+n.slice(5), save, (a) => lookUitrusting(save, a)) : STAD[n];
   if (n === "bos") Object.assign(me, { hp: Math.min(me.hp, PROLOOG_SPELER.hp), sta: Math.min(me.sta, PROLOOG_SPELER.sta) });
+  const wie = () => [A({ naam: "Speler", ...me, x: 1 }), tegenStrijder(t, { x: baan - 2 })];
+  const r = onthoud([speel, duel], [wie(), baan, seed], N, () => speel(wie, N, baan));
+  if (!r) { faal(`gevecht tegen ${t.naam} eindigt niet`); return 0; }
+  seed = r.seed;                  // het toeval gaat verder waar deze reeks ophield, ook als hij uit het geheugen komt
+  winkans.beurten = r.mijn / N;
+  return Math.round((r.winst / N) * 100);
+}
+function speel(wie, N, baan) {
   let winst = 0, mijn = 0;
   for (let i = 0; i < N; i++) {
-    const g = duel(A({ naam: "Speler", ...me, x: 1 }), tegenStrijder(t, { x: baan - 2 }), baan);
+    const g = duel(...wie(), baan);
     let stappen = 0;
     while (!g.klaar && stappen++ < 600) { if (g.beurt === "a") mijn++; doe(g, kiesActie(g, g.beurt)); }
-    if (!g.klaar) { faal(`gevecht tegen ${t.naam} eindigt niet`); return 0; }
+    if (!g.klaar) return null;
     if (g.klaar === "a") winst++;
   }
-  winkans.beurten = mijn / N;
-  return Math.round((winst / N) * 100);
+  return { winst, mijn, seed };
 }
 export const nieuw = vulAan({});
 export const geoefend = vulAan({}); Object.assign(geoefend.aan, { helm: "kap" }); train(geoefend, { kracht: 2 });
