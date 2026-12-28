@@ -136,7 +136,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   B.toonMoves(B.ctx.uit.moves); B.toonExtra(B.ctx.uit.extra);
   naGevecht(save, B.gebiedId, B.n, B.ctx.uit); bewaar();      // je wonden, of doodgaan (spel/tocht.js)
   vergeetGevecht();
-  const melding = scheidsrechter.klaar(B.scheids?.id, B.g.log);
+  const melding = scheidsrechter.klaar(B.scheids?.id, B.g.log, { los: B.los });
   // één keer overnemen: later is het een oude stand (zonder de keuze die je na het gevecht maakte)
   let over = null;
   B.ctx.gemeld = () => (over ??= melding.then((r) => { neemOver(r?.boek); }));

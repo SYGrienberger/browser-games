@@ -13,6 +13,7 @@ import { podium, portret, lookSpeler, BREED, HOOG } from "../../kern/podium.js";
 import { isApp, isStaand } from "../../kern/app.js";
 import { lengte } from "../../data/paden.js";
 import { drukknop, omroep } from "../../ui/onderdelen.js";
+import { schuiven } from "./schuiven.js";
 import { icoon } from "../../ui/pixel.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -49,16 +50,8 @@ export function kaartbeeld({ bg, breed, hoog, x, y }) {
   }
   camera(...naar(x, y)); zet(x, y);
 
-  // slepen (een tik op een speld blijft een tik)
-  let sleep = null;
-  raam.addEventListener("pointerdown", (e) => { sleep = { x: e.clientX, y: e.clientY, cx, cy, ver: false }; });
-  raam.addEventListener("pointermove", (e) => {
-    if (!sleep || !e.buttons) return;
-    const k = raam.getBoundingClientRect().width / zicht(), dx = (e.clientX - sleep.x) / k, dy = (e.clientY - sleep.y) / k;
-    if (Math.hypot(dx, dy) > 5) sleep.ver = true;
-    if (sleep.ver) { keer++; camera(sleep.cx - dx, sleep.cy - dy); }
-  });
-  raam.addEventListener("click", (e) => { if (sleep?.ver) { e.stopPropagation(); e.preventDefault(); } sleep = null; }, true);
+  // slepen, vegen en scrollen
+  schuiven(raam, { nu: () => [cx, cy], zet: camera, schaal: () => raam.getBoundingClientRect().width / zicht(), neem: () => ++keer, vanMij: (mijn) => mijn === keer });
 
   function pad(punten, klas = "pad") {
     const l = document.createElementNS(NS, "polyline");

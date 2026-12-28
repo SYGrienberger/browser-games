@@ -15,6 +15,7 @@ export default {
   verhaal: WOUD, herhaal: 1,                          // de proloog (0) speel je niet opnieuw
   stand: v, begin: 1,                                 // begin: save.voortgang van een nieuwe strijder (weggelaten: 0)
   open: () => true,
+  proloog: (save) => save.verhaal !== "klaar",          // zolang hij niet gewonnen is, mag gevecht 0 (de server vraagt het ook)
   klaar: (save) => v(save) >= WOUD.length,
   // vrij spel: vechters uit het woud, ongeveer zo sterk als Ansgar en Lucius
   vrij: {

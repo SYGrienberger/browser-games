@@ -64,7 +64,7 @@ export function soortVan(gebiedId, n) {
     ploeg: (save) => G.ploeg?.(save, n) ?? { vijanden: [G.tegen(save, n)] },
     baan: (save) => G.baan?.(save, n) ?? BAAN,
     // verhaal: tot en met het volgende gevecht (vanaf herhaal opnieuw); vrij spel: als het open is
-    mag: (save) => opPlek(save, gebiedId, n) && G.open(save) && (n === "vrij" ? G.vrijOpen(save) : n === G.stand(save) || (n < G.stand(save) && n >= (G.herhaal ?? 0))),
+    mag: (save) => opPlek(save, gebiedId, n) && G.open(save) && (n === "vrij" ? G.vrijOpen(save) : n === G.stand(save) || (n === 0 && !!G.proloog?.(save)) || (n < G.stand(save) && n >= (G.herhaal ?? 0))),
     verwerk: (save, uit) => G.verwerk(save, n, uit),
     opgeven: (save) => { if (n === "vrij") vrijStand(save, gebiedId).p++; },
   };

@@ -68,6 +68,24 @@ export function beoordeel(lopend, boek, acties, { opgegeven = false, nu = Date.n
   return { boek: grootboekVan(save), uitkomst, nieuw, stijl };
 }
 
+// Een gevecht dat de server niet uitdeelde (geen verbinding, of hij was te laat): achteraf naspelen met de seed van het
+// spel. Mag het volgens het grootboek, dan telt het gewoon mee. (De speler kent de seed ook bij een uitgedeeld gevecht.)
+export function begonnen(data, boek, gebied, n, seed, nu = Date.now()) {
+  if (!Number.isInteger(seed) || seed < 0 || seed >= 2 ** 32) throw new Ongeldig("Geen geldige seed.");
+  if (n?.modus === "oorlog") throw new Ongeldig("Een clanoorlog kan alleen met de server.");
+  return begin(data, boek, gebied, n, seed, nu).lopend;
+}
+
+// Tot eind 2026 kende de server de proloog niet: wie hem won, bleef hier voorgoed "in het bos" en mocht niet reizen.
+// Aan de keuze erna zie je dat hij gewonnen is: alsnog verwerken. Geeft het nieuwe grootboek, of null.
+export function herstelProloog(boek, data) {
+  if (boek?.verhaal !== "bos" || !boek.keuzes?.hrodulf || !data?.ch) return null;
+  const save = metGrootboek(data, boek), uit = { klaar: true, gewonnen: true, deel: 1 };
+  geefXp(save, xpUit(save, "woud", 0, uit));
+  soortVan("woud", 0).verwerk(save, uit);
+  return grootboekVan(save);
+}
+
 // Unieke items (ITEMS met uniek: true) bestaan maar één keer in de hele wereld: wie ze het
 // eerst verdient, krijgt ze. worker/speler.js houdt bij wie (claim); hier alleen welke het zijn.
 export const uniekeIn = (nieuw) => nieuw.filter((x) => ITEM[x.basis]?.uniek).map((x) => x.basis);

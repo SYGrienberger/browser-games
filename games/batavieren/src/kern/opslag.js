@@ -95,8 +95,10 @@ export const wolk = {
   status: "",            // "", "bezig", "ok", "offline"
   timer: null,
 
-  // Een code aanmaken (eenmalig) en meteen de voortgang uploaden.
-  async maakCode() {
+  // Een code aanmaken (eenmalig) en meteen de voortgang uploaden. Wie er tegelijk om vraagt, krijgt dezelfde.
+  bezig: null,
+  maakCode() { return (wolk.bezig ??= wolk.nieuweCode().finally(() => { wolk.bezig = null; })); },
+  async nieuweCode() {
     if (wolk.code()) return wolk.code();
     const { code } = await api("nieuw", { methode: "POST" });
     localStorage.setItem(CODE_KEY, code);

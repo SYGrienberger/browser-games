@@ -1,15 +1,15 @@
 // De server als scheidsrechter, vanuit het spel (de server zelf: worker/scheidsrechter.js).
 //
 //   start(gebied, n)  -> { id, opzet, bron } van de server, of null: dan speel je zonder (offline,
-//                        geen code, demo, of de server vindt dat je dit gevecht nog niet mag).
-//                        Het gevecht telt dan wel in je eigen save, maar niet op de ranglijst.
-//   klaar(id, log, { opgegeven })   meldt de uitslag; de server speelt het gevecht na.
+//                        demo, of de server vindt dat je dit gevecht nog niet mag).
+//   klaar(id, log, { opgegeven, los })   meldt de uitslag; de server speelt het gevecht na. Speelde je zonder
+//                        id, dan gaat los ({ gebied, n, seed }) mee in de rij van kern/handel.js: ook dat gevecht telt.
 //
 // Een melding die niet aankomt (verbinding weg), blijft bewaard en gaat mee bij het volgende
 // gevecht. Anders telt de server het open gevecht als opgegeven.
 import { api, wolk, save, bewaar, DEMO } from "./opslag.js";
 import { instelling } from "./instellingen.js";
-import { bijgewerkt, neemOver, eerstMelden } from "./handel.js";
+import { bijgewerkt, neemOver, eerstMelden, meldLos } from "./handel.js";
 import { geefOp } from "../data/gevechten.js";
 
 const OPEN = "batavieren-melding";
@@ -47,7 +47,7 @@ export function weggelopen() {
   vergeetGevecht();
   if (!g || !save?.tocht) return null;
   const dood = geefOp(save, g.gebied, g.n); bewaar();
-  scheidsrechter.klaar(g.id, [], { opgegeven: true }).then((r) => neemOver(r?.boek));
+  scheidsrechter.klaar(g.id, [], { opgegeven: true, los: { gebied: g.gebied, n: g.n, seed: 0 } }).then((r) => neemOver(r?.boek));
   return dood;
 }
 
@@ -57,12 +57,15 @@ export const scheidsrechter = {
   gemeld: () => laatste,
   // moet: zonder server is er geen gevecht (een clanoorlog). Dan wachten we langer, en een fout komt bij jou terug.
   async start(gebied, n, { moet = false } = {}) {
-    const code = wolk.code();
-    if (DEMO || !code || !save) { if (moet) throw new Error("Geen verbinding met de server."); return null; }
+    if (DEMO || !save) { if (moet) throw new Error("Geen verbinding met de server."); return null; }
     const ctrl = new AbortController(), klok = setTimeout(() => ctrl.abort(), moet ? WACHT_MOET : WACHT);
+    const hoogstens = (p) => Promise.race([p, new Promise((r) => setTimeout(r, WACHT))]);
     try {
+      // een nieuwe speler heeft nog geen code: zonder kent de server zijn eerste gevecht niet
+      if (!wolk.code()) await hoogstens(wolk.maakCode());
+      const code = wolk.code(); if (!code) throw new Error("Geen verbinding met de server.");
       // eerst wat er nog onderweg is: gekochte spullen, en de uitslag van een vorig gevecht
-      await Promise.race([bijgewerkt(), new Promise((r) => setTimeout(r, WACHT))]);
+      await hoogstens(bijgewerkt());
       await this.inhalen();
       const r = n?.modus === "oorlog" ? await api("clan/oorlog/gevecht", { methode: "POST", code, data: { gebied, tegen: n.tegen, data: save }, signaal: ctrl.signal })
         : await api("gevecht", { methode: "POST", code, data: { gebied, n, data: save }, signaal: ctrl.signal });
@@ -78,8 +81,8 @@ export const scheidsrechter = {
   },
   // stuurt de melding op de achtergrond; geeft { uitkomst, weg, boek } van de server (of null).
   // Neem boek pas over (neemOver) als het spel de uitslag zelf ook verwerkt heeft.
-  klaar(id, log, { opgegeven = false } = {}) {
-    if (!id) return Promise.resolve(null);
+  klaar(id, log, { opgegeven = false, los = null } = {}) {
+    if (!id) return (laatste = los ? meldLos({ ...los, acties: log, opgegeven }).then(() => null, () => null) : Promise.resolve(null));
     const m = { id, acties: log, opgegeven };
     localStorage.setItem(OPEN, JSON.stringify(m));
     return (laatste = stuur(m).catch(() => null));

@@ -15,6 +15,8 @@ export const NIEUWS = [
     ["pop", "Het schadescherm bij de oefenpop sleep je zelf naar een andere plek."],
     ["schaar", "Je strijder staat stil terwijl je zijn uiterlijk kiest."],
     ["vuist", "Armpje drukken kan één keer per makker per reis, en telt hooguit twee keer mee voor jullie band."],
+    ["kaart", "De kaarten schuiven soepel mee als je veegt, sleept of scrolt."],
+    ["ren", "Zat je vast na het begin van het verhaal? Dat is opgelost, en een gewonnen gevecht raakt niet meer kwijt."],
   ] },
   { id: "2026-12-27", datum: "27 december 2026", titel: "Publiek en spreuken", regels: [
     ["duim", "Er staat echt publiek om het veld. Ze juichen, joelen en schrikken van wat je doet."],
