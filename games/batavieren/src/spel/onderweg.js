@@ -28,8 +28,8 @@ export function kijkOnderweg(save) {
   t.weg = { id: uit[Math.floor(worp(save, "wie") * uit.length)] };
   return t.weg.id;
 }
-// Geld in de maat van dit gebied: 1 = een drankje.
-export const inGoud = (save, n) => Math.round(n * REGELS[save.tocht.gebied].prijzen.drank);
+// Geld in de maat van dit gebied (prijzen.maat): een vrij gevecht levert er ongeveer vijf op, een geneesdrank kost er vier.
+export const inGoud = (save, n) => Math.round(n * REGELS[save.tocht.gebied].prijzen.maat);
 // Wat het je hoe dan ook kan kosten (min in een gevolg, of verliezen met een gok), en waarom een optie nu niet kan.
 export const kost = (save, O) => inGoud(save, Math.max(0, -(O.goud ?? 0), O.inzet ?? 0));
 export const waaromNiet = (save, O) => (kost(save, O) > save.goud ? "Te weinig geld" : (O.drank ?? 0) < 0 && save.tocht.drank < -O.drank ? "Geen drankje" : O.drank > 0 && O.goud < 0 && save.tocht.drank >= MAX_DRANK ? "Je hebt er al genoeg" : null);

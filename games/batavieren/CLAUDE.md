@@ -24,6 +24,7 @@ Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedo
 | Je makkers: gesprekken, band, missies, hulp | `src/data/gesprekken/`, `verhaallijnen/`, `mening.js`, `src/spel/makkers.js` · [makkers.md](docs/makkers.md) |
 | Gebieden, bazen, missies, raids | `src/data/` · [wereld.md](docs/wereld.md) |
 | De kaart, reizen, hinderlagen, je leven, bed en drankjes | `src/data/plaatsen.js`, `kaart.js`, `hinderlaag.js`, `src/spel/tocht.js`, `reizen.js` · [tocht.md](docs/tocht.md) |
+| Eten, dranken, runenstenen en de koks | `src/data/eten.js`, `buidel.js`, `koks.js`, `src/spel/proviand.js`, `strijd/buidel.js` · [eten.md](docs/eten.md) |
 | De tips voor een nieuwe speler | `src/data/lessen.js`, `src/kern/les.js` · [tutorial.md](docs/tutorial.md) |
 | Level, moves, prestaties, nieuw spel+ | `src/spel/level.js`, `moves.js`, `prestaties.js`, `data/ronde.js` · [progressie.md](docs/progressie.md) |
 | Wat er nieuw is, voor de spelers | `src/data/nieuws.js`, `src/schermen/nieuws.js` · [toevoegen.md](docs/toevoegen.md) |

@@ -5,6 +5,15 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
+  { id: "2026-12-28-2", datum: "28 december 2026", titel: "De koks zijn open", regels: [
+    ["kook", "Elk kamp heeft nu een kok. Je koopt er eten en dranken, en je bed staat er ook."],
+    ["brood", "Elk gebied heeft zijn eigen gerechten, van gerookte haring tot licht aangebrand brood."],
+    ["bout", "Eten doe je onderweg: het geneest je en geeft extra leven in je volgende gevecht."],
+    ["fles", "Zes soorten dranken in drie sterktes. Peperduur, maar bij een baas helpen ze echt."],
+    ["munt", "De gewone geneesdrank is een stuk duurder geworden."],
+    ["rune", "Breek een runensteen en je gebruikt één keer een spreuk die je niet kent."],
+    ["kist", "Na een gewonnen gevecht vind je soms een drank of een runensteen."],
+  ] },
   { id: "2026-12-28", datum: "28 december 2026", titel: "Samen om het vuur", regels: [
     ["vuur", "Elk gebied heeft een echt kampvuur, waar je je makkers ziet zitten."],
     ["vrienden", "Je makkers stellen zich aan je voor, de eerste keer bij het vuur."],

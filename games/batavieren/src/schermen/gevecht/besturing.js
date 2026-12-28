@@ -5,10 +5,11 @@ import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
 import { opties, vijanden, doelVan, afstand, samenspel } from "../../spel/strijd.js";
 import { vaardigheden } from "../../ui/hud.js";
 import { bovensteLaag } from "../../ui/onderdelen.js";
+import { buidelOptie, openBuidel } from "./buidel.js";
 import { loopZet } from "../../ui/hud/keuzes.js";
 import * as S from "../../kern/geluid.js";
 
-const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", p: "drink", g: "dek", b: "hulp", h: "help", t: "schiet" };
+const TOETSEN = { q: "renterug", e: "renvooruit", f: "schop", a: "terug", arrowleft: "terug", d: "vooruit", arrowright: "vooruit", 1: "snel", 2: "normaal", 3: "zwaar", s: "verdedig", w: "uitdagen", r: "rust", p: "drink", i: "buidel", g: "dek", b: "hulp", h: "help", t: "schiet" };
 
 export function maakBesturing(B) {
   // je doelwit: wie je aanvalt of schopt (standaard de dichtstbijzijnde vijand)
@@ -17,9 +18,9 @@ export function maakBesturing(B) {
   Object.assign(B, { doel: doelVan(B.g, B.ik)?.id, gekozen: false, vriend: null, beurtVan: B.g.beurt, wachten: null });
   // waar je op mikt (spel/regels.js: ZONES); de rij bovenin de aanvallen zet hem (kies({ mik }))
   B.mik = "romp";
-  const kies = (a) => { if (a?.doel) return kiesDoel(a.doel); if (a?.mik) { B.mik = a.mik; if (B.wachten) knoppen(true); return; } B.wachten?.(a); };
+  const kies = (a) => { if (a?.doel) return kiesDoel(a.doel); if (a === "buidel") return B.wachten && openBuidel(B.scherm, nuOpties(), (k) => B.wachten?.(k)); if (a?.mik) { B.mik = a.mik; if (B.wachten) knoppen(true); return; } B.wachten?.(a); };
   const nuOpties = () => {
-    const o = { ...opties(B.g, B.IK, B.doel, B.mik, B.vriend), mik: B.mik };
+    const o = { ...opties(B.g, B.IK, B.doel, B.mik, B.vriend), mik: B.mik }; const vak = buidelOptie(o); if (vak) o.buidel = vak;
     if (B.ploeg) o.doelen = vijanden(B.g, B.ik).map((x) => ({ id: x.id, naam: x.naam, hp: x.hp, maxHp: x.maxHp, afstand: afstand(B.ik, x), ver: afstand(B.ik, x) > B.ik.W.bereik, samen: samenspel(B.g, B.ik, x), aan: x.id === B.doel }));
     return o;
   };
@@ -64,7 +65,7 @@ export function luister(B) {
     // 4, 5, 6 …: je vaardigheden, in de volgorde van de knoppen
     const o = opties(B.g, B.IK, B.doel, null, B.vriend), v = /^[4-9]$/.test(e.key) ? vaardigheden(o)[+e.key - 4]?.[0] : null;
     // lopen gaat in de richting van het scherm (sta je rechts, of kijk je van achteren, dan is links vooruit)
-    const a = v ?? loopZet(TOETSEN[e.key.toLowerCase()], (B.ik.team === "b") !== (B.ruimte.kant() < 0)); if (a && B.wachten && o[a]?.mag) { e.preventDefault(); B.wachten(a); }
+    const a = v ?? loopZet(TOETSEN[e.key.toLowerCase()], (B.ik.team === "b") !== (B.ruimte.kant() < 0)); if (a === "buidel" && buidelOptie(o)?.mag) return B.kies(a); if (a && B.wachten && o[a]?.mag) { e.preventDefault(); B.wachten(a); }
   };
   addEventListener("keydown", opToets);
   bijVertrek(() => removeEventListener("keydown", opToets));

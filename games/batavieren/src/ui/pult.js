@@ -51,7 +51,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
     return (K[id] = knop(tekst, doe(id), { icoon: ic, spiegel, stapel: true, klas: `p-${plek}${id.endsWith("vooruit") ? " naar" : ""}`, titel: LOOPTITEL[id] }));
   }));
   const aanval = el("div", { className: "paanval" }, ...Object.entries(AANVALLEN).map(([id, A]) => (K[id] = knop(A.naam.toUpperCase(), doe(id), { klas: `rond p-${id}`, sub: " " }))));
-  const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: id === "drink" ? "pil drank" : "pil", sub: " " }))));
+  const overig = el("div", { className: "poverig" }, ...OVERIG.map(([id, naam, ic]) => (K[id] = knop(naam, doe(id), { icoon: ic, klas: id === "drink" || id === "buidel" ? "pil drank" : "pil", sub: " " }))));
   // te ver weg: dat staat er één keer, en lopen is dan wat opvalt (.ver in css/pult.css)
   const besturing = el("div", { className: "pbesturing" }, lopen, el("div", { className: "pslaan" }, el("p", { className: "pver" }, el("b", { textContent: "TE VER WEG" }), "Kom dichterbij om te slaan"), aanval));
   const M = mikRij(kies, "mik pmik"), D = doelRij(kies, "doelen pdoelen");
@@ -94,7 +94,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
       for (const [id, o] of vs) if (o.move) K[id].append(laadbalk(o));
     }
     const overigNu = Object.fromEntries(overigIn(opties).map((r) => [r[0], r[3]]));
-    K.drink.hidden = !opties.drink;
+    K.drink.hidden = !opties.drink; K.buidel.hidden = !opties.buidel;
     for (const [id, b] of Object.entries(K)) {
       const o = opties[id] ?? {}, small = b.querySelector("small");
       b.dataset.titel ??= b.title;
@@ -110,7 +110,7 @@ export function maakPult(scherm, { thema, publiekNaam = "PUBLIEK", kies, groep =
         vulMet(small, opmaak(id === "schop" ? (o.mag ? `${Math.round(o.kans * 100)}% ${kosten(1, 1)}` : (o.waarom ?? "")) : r));
       }
     }
-    const nu = `${vaardigIds}|${opties.doelen?.length ?? 0}|${!!opties.drink}|${ver}|${!!opties.schiet?.mag}`;
+    const nu = `${vaardigIds}|${opties.doelen?.length ?? 0}|${!!opties.drink}|${!!opties.buidel}|${ver}|${!!opties.schiet?.mag}`;
     if (nu !== past) { past = nu; pas(); }
   }
 

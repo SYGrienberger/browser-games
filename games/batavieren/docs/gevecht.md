@@ -38,6 +38,7 @@ De getallen staan in `TERREIN` (`src/spel/strijd/terrein.js`), wat het per beurt
 | Uitdagen | Het publiek schuift jouw kant op, en je krijgt tot 4 uithouding terug: hoe harder ze voor je juichen, hoe meer (`UITDAGEN` in `strijd/getallen.js`) |
 | Rusten | uithouding terug |
 | Drankje (`drink`) | 40% leven terug, kost je beurt, daarna 4 beurten wachten (`DRANK`); alleen op je tocht ([de tocht](tocht.md)) |
+| Buidel (`buidel:<id>`) | een dure drank of een runensteen, één keer te gebruiken; deelt het wachten met het drankje ([eten en dranken](eten.md)) |
 | Vaardigheid | van je wapen of een move (`VAARDIGHEDEN`) |
 | Dekken (`dek`) | verdedigen, en de eerste klap per beurt op je bondgenoot vang jij op |
 | Overeind helpen (`help`) | een gevallen bondgenoot staat weer op, één keer per gevecht |

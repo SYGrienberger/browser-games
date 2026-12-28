@@ -29,7 +29,7 @@ const situatieVan = (ik, hij) => Object.keys(SITUATIES).find((s) => SITUATIES[s]
 const mikt = (type) => !!(AANVALLEN[type] || type === "schiet" || VAARDIGHEDEN[type]);
 const blootVan = (hij) => Object.keys(ZONES).filter((z) => !hij.stukken.some((p) => !p.vast && heel(p) && p.dekt[z] >= 0.5));
 // wat hij nu kan (helpen en dekken hangen aan je bondgenoten, niet aan je stijl)
-const kan = (o) => Object.keys(o).filter((t) => o[t]?.mag && t !== "help" && t !== "dek");
+const kan = (o) => Object.keys(o).filter((t) => o[t]?.mag && t !== "help" && t !== "dek" && !t.startsWith("buidel:"));
 const tel = (vak, sleutel, deed) => { const x = (vak[sleutel] ??= [0, 0]); x[1]++; if (deed) x[0]++; };
 
 export const leegStijl = () => ({ n: 0, s: {}, z: {} });

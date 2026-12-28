@@ -138,7 +138,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
       // je bent bezield: er kan een move
       K.aanval.classList.toggle("roept", !!aan && vaardigheden(o).some(([, x]) => x.move && x.mag));
       // er ligt iemand neer die je kunt helpen, of je kunt wel een drankje gebruiken: laat zien waar dat zit
-      K.overig.classList.toggle("roept", !!aan && (!!o?.help?.mag || !!o?.hulp?.mag && laag_() || (!!o?.drink?.mag && laag_())));
+      K.overig.classList.toggle("roept", !!aan && (!!o?.help?.mag || !!o?.hulp?.mag && laag_() || ((!!o?.drink?.mag || !!o?.buidel?.mag) && laag_())));
     },
     // waar een zet zit (voor een tip): de knop, of zijn regel als de lijst openstaat. Staan de aanvallen open, dan spreekt snel voor zich.
     plek(id) {
