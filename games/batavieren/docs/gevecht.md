@@ -35,7 +35,7 @@ De getallen staan in `TERREIN` (`src/spel/strijd/terrein.js`), wat het per beurt
 | Schieten (`schiet`) | met je afstandswapen, zolang je munitie hebt (`SCHIET`); zie [afstandswapens](#afstandswapens) |
 | Schoppen | duwt 2 vakken weg (`SCHOP`) |
 | Verdedigen | blokken met je schild; niet geraakt → je komt op adem |
-| Uitdagen | voor het publiek |
+| Uitdagen | Het publiek schuift jouw kant op, en je krijgt tot 4 uithouding terug: hoe harder ze voor je juichen, hoe meer (`UITDAGEN` in `strijd/getallen.js`) |
 | Rusten | uithouding terug |
 | Drankje (`drink`) | 40% leven terug, kost je beurt, daarna 4 beurten wachten (`DRANK`); alleen op je tocht ([de tocht](tocht.md)) |
 | Vaardigheid | van je wapen of een move (`VAARDIGHEDEN`) |
@@ -143,6 +143,8 @@ De derde speler: een meter van −100 tot +100. Treffers en combo's maken het bl
 Wie er **echt** staat te kijken, staat in `data/publiek.js`, per tegenstander: legionairs op het oefenveld, sjouwers op de kade, een stam die alleen kijkt. Alleen waar in het verhaal ook mensen zijn. In de Venen, het woud en bij de oefenpop staat dus niemand, en dan is er ook geen gejuich en geen confetti.
 
 - Ze staan in 3D achter of om het veld (`schermen/gevecht/publiek.js`) en reageren op de zet: juichen, joelen of schrikken als hun eigen held (`voor`) een klap krijgt. In een arena springen de geschilderde tribunes.
+- **Uitdagen** is een act (`schermen/gevecht/animaties/uitdagen.js`): hij gooit zijn armen open, stampt, en brult in grote letters. Elk mens heeft zijn eigen schreeuw (`public/audio/roep/`).
+- Win je met het publiek aan jouw kant, dan gooien ze geld: zoveel procent van je loon als de meter staat, dus een volle meter verdubbelt het (`gooitGeld` in `data/publiek.js`, `publiekBonus` in `data/gebied/beloning.js`).
 - De tekst in beeld komt van de motor, met hun naam erin (`publiekZin`). Geen losse sfeerzinnen: wat er staat, is wat er gebeurde.
 
 ## AI en bazen

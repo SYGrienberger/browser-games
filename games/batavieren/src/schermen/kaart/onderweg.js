@@ -6,7 +6,7 @@ import { handel, Nee } from "../../kern/handel.js";
 import { portret, lookTegen } from "../../kern/podium.js";
 import { GEZICHTEN } from "../../data/onderweg/gezichten.js";
 import { wegVan, waaromNiet, kost } from "../../spel/onderweg.js";
-import { menukaart, menuknoppen, knop, uitlegregel, chip, chips } from "../../ui/onderdelen.js";
+import { menukaart, menuknoppen, knop, spraak, zwijg, chip, chips } from "../../ui/onderdelen.js";
 import * as S from "../../kern/geluid.js";
 
 const drankjes = (n) => `${n} ${n === 1 ? "drankje" : "drankjes"}`;
@@ -29,9 +29,9 @@ export function toonOnderweg(scherm, verder) {
   const kies = (optie) => {
     try { uit = handel("weg", { optie }); } catch (e) { if (!(e instanceof Nee)) throw e; return L.sluit(); }
     S.speel(uit.val ? "grom" : uit.gelukt ? "winst" : "ritsel", { vol: 0.5 });
-    L.vul(gezicht, uit.na.map((t) => uitlegregel(t)), chips(...opbrengst(uit).filter(Boolean)), menuknoppen(knop(uit.val ? "Vechten" : "Verder", () => L.sluit(), { hoofd: true, icoon: uit.val ? "zwaard" : "voet", toets: "enter" })));
+    L.vul(gezicht, spraak(uit.na), chips(...opbrengst(uit).filter(Boolean)), menuknoppen(knop(uit.val ? "Vechten" : "Verder", () => L.sluit(), { hoofd: true, icoon: uit.val ? "zwaard" : "voet", toets: "enter" })));
   };
-  const L = menukaart(scherm, W.titel, gezicht, W.tekst.map((t) => uitlegregel(t)),
+  const L = menukaart(scherm, W.titel, gezicht, spraak(W.tekst),
     menuknoppen(...Object.entries(W.opties).map(([id, O], i) => knop(O.tekst, () => kies(id), { sub: voet(O), klas: "vol", uit: !!waaromNiet(save, O), toets: String(i + 1) }))));
-  L.bijSluiten(() => verder(uit));
+  L.bijSluiten(() => { zwijg(); verder(uit); });
 }

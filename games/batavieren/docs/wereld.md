@@ -46,7 +46,7 @@ De kaarten, reizen, hinderlagen, je leven, bed, drankjes en doodgaan: [tocht.md]
 
 - Elk gebied heeft vier mensen: drie of vier uitdagers en een baas (`data/verhaal.js`: `WOUD`, `STAD`; vanaf gebied 3 `data/verhaal/<gebied>.js`), elk met een eigen `stem`, een `intro` en `na`.
 - **Kampvuur** (`data/kampvuur.js`): vanaf gebied 4, na twee gevechten, per gebied met elke makker één gesprek, met een vraag aan jou. Alles over je makkers: [makkers.md](makkers.md).
-- Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. Nieuwe tekst die nog nagelezen moet worden, staat in `scripts/nog-inspreken.json` (`{ stem, tekst }`). `check.js verhaal` controleert dat elke regel een opname heeft of daarin staat.
+- Een gewijzigde regel heeft een nieuwe opname nodig (`public/audio/stem/<hash>.mp3`, zie `tekstSleutel` en `stemmen.json`); zonder opname is er alleen tekst. Mét opname is er juist **geen** tekst (behalve met `ondertitels` aan): wat iemand zegt, gaat dus altijd door `verteller`, `spraak` of een `tekstballon` met stem. De stemmen van voorbijgangers, rovers en jou staan in `data/bijstemmen.js`. Nieuwe tekst die nog nagelezen moet worden, staat in `scripts/nog-inspreken.json` (`{ stem, tekst }`). `check.js verhaal` controleert dat elke regel een opname heeft of daarin staat.
 - `tegenstanders.js`: de arena; na de laatste komen ze sterker terug. `monsters.js`: monsters en bazen die geen mens zijn (Smeul, de draak van de Veluwe, en in `monsters/` de vier raidbazen).
 
 ### Keuzes en de meter

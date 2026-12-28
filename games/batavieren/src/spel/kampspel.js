@@ -5,13 +5,14 @@
 //
 // Armpje drukken: vóór elke zet verraadt hij wat hij gaat doen (TEKENS, bij elke makker anders). Wie ze leert lezen, wint.
 //   duw wint van draai, draai wint van houd, houd wint van duw. Wie DREMPEL voor staat, wint; gelijk blijft gelijk.
-//   Eén keer per gebied telt een gewonnen potje voor jullie band.
+//   Eén potje per makker per reis. Winnen telt één keer per gebied voor jullie band, en per makker hoogstens ARM_TELT keer (data/mening.js).
 // Dobbelen: gooi zo vaak je durft. Elke steen telt op, maar bij een 1 ben je alles van deze beurt kwijt. Wie het eerst op DOEL
 //   staat, krijgt de inzet. Iedere makker speelt op zijn eigen manier (STIJL). Eén potje per reis.
 import { Nee } from "./nee.js";
 import { hash, toeval } from "./toeval.js";
 import { inHetKamp, plekOf } from "./makkers.js";
 import { REGELS } from "../data/gevechten.js";
+import { armTelt } from "../data/mening.js";
 
 const nee = (tekst) => { throw new Nee(tekst); };
 
@@ -40,6 +41,9 @@ export function armStand(plan, zetten) {
   return { stand, n, klaar: Math.abs(stand) >= DREMPEL || n >= RONDES ? (stand > 0 ? "jij" : "hij") : null };
 }
 
+// heeft hij er zin in? Na een potje is zijn arm moe tot je weer op pad bent geweest
+export const magArm = (save, wie) => save.band.arm[armSleutel(save, wie)]?.reis !== save.tocht.nr;
+
 // ---- dobbelen
 export const DOEL = 20;
 // stopt: vanaf zoveel in één beurt laat hij het erbij
@@ -67,11 +71,12 @@ export const KAMPSPEL = {
   arm(save, { wie, zetten }) {
     inHetKamp(save); plekOf(save, wie);
     if (!Array.isArray(zetten) || zetten.length > RONDES || zetten.some((z) => !Object.hasOwn(ZETTEN, z))) nee("Zo druk je geen armpje.");
+    if (!magArm(save, wie)) nee("Zijn arm is moe. Ga eerst op pad.");
     const { stand, klaar: wint } = armStand(armPlan(save, wie), zetten);
     if (!wint) nee("Het potje is nog niet klaar.");
-    const P = (save.band.arm[armSleutel(save, wie)] ??= { n: 0, won: false }), nieuw = wint === "jij" && !P.won;
-    P.n++; if (wint === "jij") P.won = true;
-    return { gewonnen: wint === "jij", stand, band: nieuw };
+    const P = (save.band.arm[armSleutel(save, wie)] ??= { n: 0, won: false }), had = armTelt(save, wie);
+    P.n++; P.reis = save.tocht.nr; if (wint === "jij") P.won = true;
+    return { gewonnen: wint === "jij", stand, band: armTelt(save, wie) > had };
   },
   dobbel(save, { doe, wie, inzet }) {
     inHetKamp(save);

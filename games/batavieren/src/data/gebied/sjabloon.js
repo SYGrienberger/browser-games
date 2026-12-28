@@ -3,7 +3,7 @@
 //   V          { aankomst, na: { n: scène na je eerste overwinning }, eind (na de baas) }
 //   bg         [per gevecht een achtergrond], of (n, save) => achtergrond; vrijBg: die van het vrije spel
 //   einde      (save) => { titel, sub } van het eindscherm na de baas
-import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
+import { buitTekst, erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
 import { verder, uitslagDood } from "./afloop.js";
 import { vrijIntro, vrijUitslag } from "./gemeen.js";
 import { speel } from "./scene.js";
@@ -35,7 +35,7 @@ export function maakGebied(regels, { V, bg, vrijBg = bg[0], einde, kamp, ...rest
         ctx.V.stop(); ctx.V.weg(); ctx.overslaan.remove();
       }
       const E = laatste && (r.eerste || r.einde) ? einde(save) : { titel: "OVERWINNING!" };
-      ctx.uitslag({ titel: E.titel, r, sub: `${E.sub ? `${E.sub} · ` : ""}+${r.buit} sestertii${r.einde ? ` · LEGENDARISCH: ${esc(itemVan(r.einde).naam)}` : ""}${erbijTekst(r)}`, feest: r.baas ? 120 : 60, knoppen: [verder(), kistKnop(r, regels.id), moveKnop(r, regels.id)] });
+      ctx.uitslag({ titel: E.titel, r, sub: `${E.sub ? `${E.sub} · ` : ""}${buitTekst(r)}${r.einde ? ` · LEGENDARISCH: ${esc(itemVan(r.einde).naam)}` : ""}${erbijTekst(r)}`, feest: r.baas ? 120 : 60, knoppen: [verder(), kistKnop(r, regels.id), moveKnop(r, regels.id)] });
     },
   };
 }

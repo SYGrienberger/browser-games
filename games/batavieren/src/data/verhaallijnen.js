@@ -1,4 +1,4 @@
-// De verhaallijnen van je makkers: drie missies elk, vanuit het kamp (schermen/kamp/makkers.js), in de modus "makker"
+// De verhaallijnen van je makkers: drie missies elk, vanuit het kamp (schermen/vuur/makker.js), in de modus "makker"
 // (data/modi/makker.js). Hij vraagt je mee als hij je genoeg vertrouwt (NODIG), en hij vecht mee. Ze zijn zo zwaar als het
 // gebied waar je kamp staat. Na de derde krijg je zijn aandenken: een klein voordeel, en je draagt er één tegelijk.
 //   naam, aandenken { naam, tekst, icoon, doet, aanpassingen (spel/kenmerken.js) }

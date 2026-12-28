@@ -1,13 +1,17 @@
-import { el } from "../../../kern/dom.js";
+import { el, vulMet } from "../../../kern/dom.js";
 import { bijVertrek } from "../../../kern/schermen.js";
+import { instelling } from "../../../kern/instellingen.js";
+import * as S from "../../../kern/geluid.js";
+import { praatgolf } from "../spraak/spraak.js";
 
 // Een tekstballon boven iemand die praat (de verkoper …). punt [x, y]: waar het staartje naar wijst,
 // in podiumpixels. De ballon blijft binnen het podium en schuift opzij voor een open zijpaneel, zodat
 // je de tekst altijd helemaal leest. zeg(tekst, ms) toont hem een tijdje; stil() haalt hem weg.
+// Met stem (de belofte van S.zeg) hoor je hem: dan staan er alleen bewegende streepjes in, en de tekst als het niet lukte.
 export function tekstballon(stage, [x, y], { breed = 220 } = {}) {
   const b = el("div", { className: "ballon" });
   stage.append(b);
-  let t = 0;
+  let t = 0, nr = 0;
   bijVertrek(() => clearTimeout(t));
   function plaats() {
     const S = stage.getBoundingClientRect(), k = S.width / 640 || 1;
@@ -25,8 +29,10 @@ export function tekstballon(stage, [x, y], { breed = 220 } = {}) {
   }
   return {
     el: b,
-    zeg(tekst, ms = 2200 + tekst.length * 45) {
-      b.textContent = tekst; b.classList.add("aan"); plaats();
+    zeg(tekst, ms = 2200 + tekst.length * 45, stem = null) {
+      const mijn = ++nr, hoor = stem && !instelling("ondertitels") && (S.kanSpreken(tekst) || S.kanSpreken(`"${tekst}"`));
+      if (hoor) { const g = praatgolf(); g.classList.add("praat"); vulMet(b, g); stem.then((ja) => { if (!ja && mijn === nr) { b.textContent = tekst; plaats(); } }); } else b.textContent = tekst;
+      b.classList.add("aan"); plaats();
       clearTimeout(t); t = setTimeout(() => b.classList.remove("aan"), ms);
     },
     stil(ms = 0) { clearTimeout(t); t = setTimeout(() => b.classList.remove("aan"), ms); },

@@ -69,7 +69,7 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
   const { begin, beoordeel } = await import("../../worker/scheidsrechter.js"), { soortVan } = await import("../../src/data/gevechten.js");
   let gelijk = 0, geleerd = 0; const gebruikt = new Set(), PAAR = [["wervelschop", "drukpunt"], ["speerdans", "schildstoot"], ["wintergreep", "ravenzwerm"], ["vuurbal", "zielendief"],
     ["bliksemschicht", "handpalm"], ["wolvenbeet", "bronwater"], ["meteoor", "harpoen"], ["gifkus", "steenhuid"]];    // een gevecht telt maar een of twee moves, dus veel verschillende paren
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 24; i++) {
     const data = vulAan({ v: 5, ch: { naam: "M" }, verhaal: "klaar", voortgang: { woud: 4, noviomagus: 3 }, vrij: {}, vlaggen: {}, overleven: { beste: 0, run: null } });
     for (const slot of ["mantel", "sieraad"]) data.aan[slot] = geef(data, ITEMS.find((x) => x.slot === slot && x.prijs).id).uid;
     opWeg(data, "noviomagus", 3); kies(data, PAAR[i % PAAR.length]); train(data, { kracht: 10, uithouding: 6, beh: 4 });
@@ -82,9 +82,9 @@ const kies = (s, gekozen) => { for (const id of gekozen) leer(s, id); handel(s, 
     const norm = (b) => JSON.stringify({ ...b, soul: null, vlaggen: Object.keys(b.vlaggen ?? {}).sort() });
     if (norm(beoordeel(lopend, bk, g.log).boek) === norm(gv(eigen))) gelijk++;
   }
-  wil(gelijk === 12, `scheidsrechter rekent gevechten met moves anders (${gelijk}/12)`);
-  wil(gebruikt.size >= 6, `in gevechten met moves worden er maar ${gebruikt.size} gebruikt (${[...gebruikt].join(", ")})`);
-  console.log(`  server en spel gelijk: ${gelijk}/12 · ${gebruikt.size} verschillende moves gebruikt · ${geleerd}× Aardbeving geleerd van Ursus`);
+  wil(gelijk === 24, `scheidsrechter rekent gevechten met moves anders (${gelijk}/24)`);
+  wil(gebruikt.size >= 8, `in gevechten met moves worden er maar ${gebruikt.size} gebruikt (${[...gebruikt].join(", ")})`);
+  console.log(`  server en spel gelijk: ${gelijk}/24 · ${gebruikt.size} verschillende moves gebruikt · ${geleerd}× Aardbeving geleerd van Ursus`);
 }
 { // ---- een monnik met blote handen is beter dan alleen vuisten, maar geen wondermiddel (de rest: npm run balans -- --moves)
   const nieuw = () => train(vulAan({ ch: { naam: "M" } }), { kracht: 2, beh: 2 }), kaal = nieuw(), monnik = nieuw();

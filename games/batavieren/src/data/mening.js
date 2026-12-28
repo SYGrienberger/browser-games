@@ -2,7 +2,7 @@
 // De Romein kijkt naar Romeinse keuzes, de Germaan naar Germaanse, en Decimus of je eerlijk bent en niemand voor
 // jou laat opdraaien. Puur: ook voor de server.
 // Jullie band is die mening, plus wat jullie samen meemaakten: je antwoorden bij het vuur (data/gesprekken.js), een gewonnen
-// potje armpje drukken en zijn eigen missies (data/verhaallijnen.js). Is die 0 of hoger, dan loopt hij met je mee en vecht hij
+// potje armpje drukken (hoogstens ARM_TELT keer) en zijn eigen missies (data/verhaallijnen.js). Is die 0 of hoger, dan loopt hij met je mee en vecht hij
 // in Vetera met je mee tegen Calvus.
 import { KEUZES } from "./keuzes.js";
 import { MAKKERS, romein, germaan } from "./makkers.js";
@@ -26,6 +26,10 @@ export function meningen(save) {
 }
 // ---- de band
 export const PLEKKEN = ["romein", "decimus", "germaan"];
+// zo vaak telt winnen met armpje drukken voor de band met één makker, in hoeveel gebieden je hem ook verslaat: vrienden word
+// je door te praten en door samen op pad te gaan
+export const ARM_TELT = 2;
+export const armTelt = (save, id) => Math.min(ARM_TELT, Object.entries(save.band?.arm ?? {}).filter(([s, P]) => P.won && s.split(":")[1] === id).length);
 export const makkerOp = (save, plek) => (plek === "romein" ? romein(save) : plek === "germaan" ? germaan(save) : "decimus");
 export const plekVan = (save, id) => PLEKKEN.find((p) => makkerOp(save, p) === id) ?? null;
 // per plek, van -3 tot ver boven de 9 (STAPPEN)
@@ -38,8 +42,7 @@ export function banden(save) {
     erbij(wie === "hij" ? plekVan(save, id) : wie);
   }
   for (const { id, optie } of Object.values(B.samen)) erbij(plekVan(save, ONDERLING[id]?.wie[optie === "a" ? 0 : 1]));
-  for (const [sleutel, P] of Object.entries(B.arm)) if (P.won) erbij(plekVan(save, sleutel.split(":")[1]));
-  for (const plek of PLEKKEN) uit[plek] += gedaan(save, makkerOp(save, plek));
+  for (const plek of PLEKKEN) uit[plek] += armTelt(save, makkerOp(save, plek)) + gedaan(save, makkerOp(save, plek));
   return uit;
 }
 export const bandMet = (save, id) => banden(save)[plekVan(save, id)] ?? -3;

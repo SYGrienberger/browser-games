@@ -1,0 +1,47 @@
+// Wat er nieuw is in het spel, voor wie al speelt: per ronde een paar korte zinnen (scherm: schermen/nieuws.js).
+// Je ziet het één keer, op het titelscherm, en later terug onder Meer. De nieuwste ronde staat bovenaan.
+//
+//   { id, datum, titel, regels: [[icoon, wat]] }
+//     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
+//     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
+export const NIEUWS = [
+  { id: "2026-12-28", datum: "28 december 2026", titel: "Samen om het vuur", regels: [
+    ["vuur", "Elk gebied heeft een echt kampvuur, waar je je makkers ziet zitten."],
+    ["vrienden", "Je makkers stellen zich aan je voor, de eerste keer bij het vuur."],
+    ["roep", "Gesprekken hoor je nu in plaats van dat je ze leest. Ook wie je onderweg tegenkomt, heeft een stem."],
+    ["boek", "Liever meelezen? Zet Tekst bij stemmen aan in het menu."],
+    ["gezicht", "Uitdagen is een echte act: je strijder brult, stampt en laat het publiek juichen."],
+    ["munt", "Win je met het publiek aan jouw kant, dan gooien ze geld. Met een volle meter verdien je dubbel."],
+    ["pop", "Het schadescherm bij de oefenpop sleep je zelf naar een andere plek."],
+    ["schaar", "Je strijder staat stil terwijl je zijn uiterlijk kiest."],
+    ["vuist", "Armpje drukken kan één keer per makker per reis, en telt hooguit twee keer mee voor jullie band."],
+    ["kaart", "De kaarten schuiven soepel mee als je veegt, sleept of scrolt."],
+    ["ren", "Zat je vast na het begin van het verhaal? Dat is opgelost, en een gewonnen gevecht raakt niet meer kwijt."],
+  ] },
+  { id: "2026-12-27", datum: "27 december 2026", titel: "Publiek en spreuken", regels: [
+    ["duim", "Er staat echt publiek om het veld. Ze juichen, joelen en schrikken van wat je doet."],
+    ["ster", "Moves en spreuken vragen een volle balk bezieling. Je verdient hem met rake klappen."],
+    ["boek", "Nieuw: Spreukkunst en toverkleding, die je spreuken sterker maken."],
+    ["zwaard", "Het veld laat per beurt zien wat elke move deed."],
+    ["maan", "Vechters staan in het licht van hun omgeving. Te druk? Filmeffecten kun je uitzetten."],
+  ] },
+  { id: "2026-12-26", datum: "26 december 2026", titel: "Vechten in 3D", regels: [
+    ["schild", "Gevechten zijn nu in 3D."],
+    ["rol", "Het verhaal gebeurt echt in beeld."],
+  ] },
+  { id: "2026-12-24", datum: "24 december 2026", titel: "Het logboek", regels: [
+    ["boek", "In het logboek vind je iedereen die je tegenkwam, met alles wat er gezegd is."],
+  ] },
+  { id: "2026-12-23", datum: "23 december 2026", titel: "Een veel grotere wereld", regels: [
+    ["kaart", "Acht nieuwe gebieden, van Castellum tot Vetera, met drie verschillende eindes."],
+    ["vrienden", "Je makkers hebben elk een eigen verhaal, met missies en een aandenken."],
+    ["bliksem", "Meer dan honderd moves en spreuken. Je leert ze van leermeesters en reizigers."],
+    ["afstand", "Bogen, slingers en werpwapens, naast je gewone wapen."],
+    ["hamer", "De smid en de kleermaakster maken je spullen sterker, tot +5."],
+    ["kist", "Tien epische sets, nieuwe legendes en een verzameling om vol te maken."],
+    ["prikbord", "Elke dag drie klussen op het prikbord, en elke week een raidbaas."],
+  ] },
+];
+
+// Wat iemand nog niet las. laatst: het id van de nieuwste ronde die hij zag. Zag hij er nog nooit een, dan alleen de nieuwste.
+export const ongelezen = (laatst) => (laatst ? NIEUWS.filter((N) => N.id > laatst) : NIEUWS.slice(0, 1));

@@ -20,11 +20,11 @@ export function maatInKamp(stage, K, figs) {
   return { bij, zeg(gevallen) {
     const soort = kampKreet(save, gevallen); bewaar();
     if (!wie || !soort) return;
-    const t = KRETEN[wie].kamp[soort]; bal ??= tekstballon(stage, [x, GROND - 176]); bal.zeg(t); S.zeg(`"${t}"`);
+    const t = KRETEN[wie].kamp[soort]; bal ??= tekstballon(stage, [x, GROND - 176]); bal.zeg(t, undefined, S.zeg(`"${t}"`));
   } };
 }
 // op reis: r is wat de reis opleverde (bij een hinderlaag of een ontmoeting houdt hij zijn mond)
 export function wegpraat(scherm, r) {
   const wie = hulpVan(save)?.id, t = wie && !r.val && !r.weg ? wegKreet(wie, save.tocht.nr) : null; if (!t) return;
-  tekstballon(scherm.querySelector(".stage") ?? scherm, [320, 96], { breed: 260 }).zeg(`${MAKKERS[wie].naam}: ${t}`); S.zeg(`"${t}"`);
+  tekstballon(scherm.querySelector(".stage") ?? scherm, [320, 96], { breed: 260 }).zeg(t, undefined, S.zeg(`"${t}"`));
 }

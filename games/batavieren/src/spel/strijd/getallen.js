@@ -23,3 +23,6 @@ export const SAMEN = { schade: 1.15, bereik: 2, help: 15, dek: 8, hp: 0.3, sta: 
 export const DEKKING = 0.25;
 // een drankje: welk deel van je leven je terugkrijgt, en hoeveel beurten later het volgende kan
 export const DRANK = { deel: 0.4, afkoel: 4 };
+// uitdagen: zoveel schuift het publiek (en 2 per punt charisma, en een beetje geluk), en zoveel uithouding krijg je terug:
+// sta altijd, en tot juich erbij als het hele publiek voor je juicht. Meer kan niet: dan worden de sterkste sets te sterk (npm run balans)
+export const UITDAGEN = { meter: 10, sta: 0, juich: 4 };
