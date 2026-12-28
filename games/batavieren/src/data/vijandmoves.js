@@ -15,7 +15,7 @@ import { WAPENS } from "../spel/regels.js";
 import { toeval, hash } from "../spel/toeval.js";
 
 export const VERHAAL = {
-  woud: [[], [], [], ["berserkergang"]],
+  woud: [[], [], ["schildstoot"], ["berserkergang"]],
   noviomagus: [[], [], [], ["aardbeving"]],
   castellum: [[], ["bloedhaal"], [], ["stormram"]],
   venen: [["dwaallicht"], ["stormram"], ["gifkus"], ["wortelstrik", "kikkerbad"], []],

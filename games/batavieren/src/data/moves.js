@@ -53,7 +53,7 @@ const THUIS = {
   handpalm: ["noviomagus", "Een stille broeder keek toe. Hij laat je zien wat een open hand kan."],
   vuurbal: ["noviomagus", "In de as ligt een kooltje dat niet uitgaat. Het luistert naar je."],
   aardbeving: ["noviomagus", "Zelfs de tribune schudde als Ursus sloeg. Nu bij jou ook."],
-  schildstoot: ["castellum", "Een schild is ook een wapen, zegt Servius, en spuugt een tand uit."],
+  schildstoot: ["woud", "Een schild is ook een wapen, zegt Lucius. Dat was het enige nuttige dat ze hem in het leger leerden."],
   bloedhaal: ["castellum", "Wulfric doet het nog één keer voor, heel langzaam, met zijn lange zwaard."],
   stormram: ["castellum", "Wie zo zwaar is, hoeft alleen maar te rennen."],
   pijlenregen: ["venen", "Pullo wijst omhoog. Daar kijkt nooit iemand."],

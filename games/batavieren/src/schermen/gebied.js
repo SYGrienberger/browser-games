@@ -11,6 +11,7 @@ import { raidZeges } from "../data/modi/raid.regels.js";
 import { missieGedaan } from "../data/modi/missie.regels.js";
 import { weekbaas } from "../spel/prikbord.js";
 import { levenNu } from "../spel/reizen.js";
+import { moveBij } from "../spel/moves.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder } from "../kern/tocht.js";
 import { zijpaneel, knop, titelbord, geld, levenshart, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
@@ -37,7 +38,7 @@ registreer("gebied", (bericht = null) => {
     const v = P(id).vecht;
     if (id === "kamp") return "Slapen, eten, kopen en oefenen";
     if (stand(id) === "nu") return "Hier gaat het verhaal verder";
-    if (stand(id) === "gehad") return `Verslagen: ${G.tegen(save, v).naam}`;
+    if (stand(id) === "gehad") return `Verslagen: ${G.tegen(save, v).naam}${moveBij(save, G.id, v) ? " · kan je nog een move leren" : ""}`;
     return v === "vrij" ? "Vrij spel" : v.modus === "overleven" ? `Overleven · record: golf ${save.overleven?.beste ?? 0}` : soort(id) === "raid" ? `${weekbaas(Date.now()) === v.id ? "Baas van de week" : "Raid met vrienden"}: ${RAIDS[v.id].naam}` : `${gedaan(id) ? "Missie volbracht" : "Missie"}: ${MISSIES[v.id].naam}`;
   };
   const weet = new Set([...bekend, "uit", ...Object.keys(L.kruis)]);
