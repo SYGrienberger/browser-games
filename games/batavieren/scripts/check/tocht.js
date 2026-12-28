@@ -11,7 +11,7 @@ import { xpUit } from "../../src/data/ervaring.js";
 import { REGELS, bouwOpzet, soortVan, uitkomstVan } from "../../src/data/gevechten.js";
 import { KAARTEN, plaatsBij, plaatsStand, routeIn } from "../../src/data/plaatsen.js";
 import { PLEKKEN, route } from "../../src/data/kaart.js";
-import { naGevecht, sterf, MAX_DRANK } from "../../src/spel/tocht.js";
+import { naGevecht, sterf, MAX_DRANK, RUSTIG } from "../../src/spel/tocht.js";
 import { levenNu, valKans, vluchtKans, heeftBed, prijsBed } from "../../src/spel/reizen.js";
 import { prijsDrank, prijsEten, smaakt } from "../../src/spel/proviand.js";
 import { geef } from "../../src/spel/inventaris.js";
@@ -35,12 +35,19 @@ for (const G of Object.values(REGELS)) G.verhaal.forEach((_, n) => { if (!(G.id 
   if (handel(s, "reis", { naar: "stroper" }).val) faal("je eerste reis is niet veilig");
   if (s.tocht.plek !== "stroper" || plaatsStand(s, "woud", "stroper") !== "nu") faal("je bent niet aangekomen");
   for (const [soort, m] of [["slaap", "slapen"], ["koopbed", "een bed kopen"], ["koopdrank", "drankjes kopen"]]) nee(() => handel(s, soort), `${m} kan buiten het kamp`);
-  if (!(valKans(s, { naar: "kamp" }) > 0.05)) faal("de tweede reis is zonder gevaar");
+  if (!(valKans(s, { naar: "kamp" }) > 0)) faal("de tweede reis is zonder gevaar");
+  // na een hinderlaag kom je drie reizen niemand tegen, daarna weer wel; en overvallen worden blijft een uitzondering
+  s.tocht.nr = 1; for (let i = 0; i < 2000 && !s.tocht.val; i++) { s.winst = i; handel(s, "reis", { naar: s.tocht.plek === "kamp" ? "stroper" : "kamp" }); }
+  if (!s.tocht.val) faal("er is nooit een hinderlaag"); else {
+    Object.assign(s.tocht, { val: null });
+    for (let i = 0; i < RUSTIG; i++) { const naar = s.tocht.plek === "kamp" ? "stroper" : "kamp"; if (valKans(s, { naar })) faal(`reis ${i + 1} na een hinderlaag is niet veilig`); handel(s, "reis", { naar }); }
+    if (!valKans(s, { naar: s.tocht.plek === "kamp" ? "stroper" : "kamp" })) faal("na een hinderlaag blijft het voor altijd veilig");
+  }
 }
 // de hinderlaag: de helft van de tijd kom je weg, en zit je vast dan moet je vechten
 {
   let vallen = 0, weg = 0, vast = 0, reizen = 0, kans = 0;
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 12000; i++) {
     const s = speler(); Object.assign(s, { winst: i }); Object.assign(s.tocht, { nr: 1 + (i % 9), plek: "kamp" });
     kans += valKans(s, { naar: "stroper" }); reizen++;
     if (!handel(s, "reis", { naar: "stroper" }).val) continue;

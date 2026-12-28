@@ -9,7 +9,7 @@
 //     knapzak, buidel, maag   eten, andere dranken en runenstenen, en een volle maag (spel/proviand.js)
 //     bed             { gebied: true }: in welke kampen je een bed hebt
 //     nr              de hoeveelste reis dit is (bepaalt het toeval)
-//     rust            net een hinderlaag gehad: de volgende reis is veiliger
+//     rust            zoveel reizen kom je zeker niemand tegen (na een hinderlaag of als je neerging; true in een oude save = 1)
 //     val             een hinderlaag waar je nu in zit: { gebied, doel, nr, vast, vete } (vast: vluchten mislukte; vete: spel/vete.js)
 //     weg, ontmoet    ontmoetingen onderweg: wie er op je antwoord wacht, en wat je eerder koos (spel/onderweg.js)
 //   }
@@ -19,9 +19,10 @@ import { toeval, hash } from "./toeval.js";
 import { geefUit } from "./level.js";
 
 export const MAX_DRANK = 5, BEGIN_DRANK = 1;
+export const RUSTIG = 3;                             // zoveel reizen laat iedereen je met rust na een hinderlaag
 export const DOOD = { soul: 1, goud: 0.25 };        // wat doodgaan kost: een Soulpoint, of (als je er geen hebt) zoveel van je geld
 
-export const beginTocht = (voortgang = {}) => ({ gebied: (voortgang?.woud ?? 0) >= 4 ? "noviomagus" : "woud", plek: "kamp", wond: 0, drank: BEGIN_DRANK, bed: {}, nr: 0, rust: false, val: null });
+export const beginTocht = (voortgang = {}) => ({ gebied: (voortgang?.woud ?? 0) >= 4 ? "noviomagus" : "woud", plek: "kamp", wond: 0, drank: BEGIN_DRANK, bed: {}, nr: 0, rust: 0, val: null });
 export const vulTocht = (save) => { save.tocht ??= beginTocht(save.voortgang); return save.tocht; };
 export const inKamp = (save) => save.tocht.plek === "kamp" && !save.tocht.val;
 
@@ -39,7 +40,7 @@ export const worp = (save, soort) => toeval(hash(`${soort}:${save.tocht.nr}:${sa
 // gebied. Geeft { soul } of { goud }: wat het kostte.
 export function sterf(save, nu = Date.now()) {
   const t = vulTocht(save);
-  Object.assign(t, { plek: "kamp", wond: 0, maag: 0, val: null, weg: null, rust: true });
+  Object.assign(t, { plek: "kamp", wond: 0, maag: 0, val: null, weg: null, rust: RUSTIG });
   if (geefUit(save, DOOD.soul, nu)) return { soul: DOOD.soul };
   const goud = Math.floor((save.goud ?? 0) * DOOD.goud);
   save.goud -= goud;
