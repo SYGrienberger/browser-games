@@ -12,7 +12,7 @@ export const NIEUWS = [
     ["bout", "Eten doe je onderweg: het geneest je en geeft extra leven in je volgende gevecht."],
     ["fles", "Zes soorten dranken in drie sterktes. Peperduur, maar bij een baas helpen ze echt."],
     ["tas", "In een gevecht heb je nu een tasje, met al je dranken en stenen bij elkaar."],
-    ["bliksem", "Je boog, je moves en je spreuken staan in een gevecht bij Speciaal."],
+    ["bliksem", "Je moves en spreuken staan in een gevecht bij Speciaal, je boog bij Aanval."],
     ["kaart", "Je kunt de kaarten in- en uitzoomen, tot je alles in één keer ziet."],
     ["munt", "De gewone geneesdrank is een stuk duurder geworden."],
     ["rune", "Breek een runensteen en je gebruikt één keer een spreuk die je niet kent."],

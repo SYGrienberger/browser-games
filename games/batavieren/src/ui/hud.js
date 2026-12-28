@@ -4,7 +4,7 @@
 // Leven en uithouding staan er altijd als getal bij (bv. 44/60).
 // De knoppen staan óp het podium (640×360), zodat het op een liggende telefoon past. Geef je een
 // knoplaag mee (de balk onder het podium op een computer), dan komen ze daar.
-// Links rennen en lopen, rechts AANVAL (klapt snel/normaal/zwaar open), SPECIAAL (je afstandswapen, je moves en spreuken, wat je met
+// Links rennen en lopen, rechts AANVAL (klapt snel/normaal/zwaar en je afstandswapen open), SPECIAAL (je moves en spreuken, wat je met
 // bondgenoten doet, en schop/verdedig/uitdagen/rust) en TASJE (dranken en stenen: schermen/gevecht/tas.js). Vaardigheden komen uit de opties van de
 // motor (o[id].vaardigheid), dus een nieuwe vaardigheid staat er vanzelf.
 // De losse stukken staan in ui/hud/: tekens, mikken, keuzes. Het pult (ui/pult.js) gebruikt die ook.
@@ -86,11 +86,11 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
   const M = mikRij(kies), D = doelRij(kies);
   function vulLijsten() {
     M.zet(opties.mik, opties.dekking, opties.dekkingVer); D.zet(opties.doelen);
+    const pijl = opties.schiet;             // je afstandswapen: ook een aanval, op waar je mikt; met je kans en je munitie
     vulMet(L.aanval, D.rij, M.rij, Object.entries(AANVALLEN).map(([id, A]) =>
-      regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : opties[id].straf ? " · DOORZIEN" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id], opties[id].straf ? { uitleg: doorzienTitel(opties[id]), klas: " doorzien" } : {})));
-    // je afstandswapen vooraan: je tweede wapen, met je kans en wat je nog aan munitie hebt
-    const pijl = opties.schiet;
-    vulMet(L.speciaal, pijl ? regel("schiet", schietNaam(pijl), px(schietIcoon(pijl), 1.1), `${schietKans(pijl)} · ${pijl.heeft}/${pijl.max}`, { ...pijl, waarom: `${schietKans(pijl)} · ${pijl.heeft}/${pijl.max}` }, { uitleg: schietTitel(pijl) }) : null, vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, klas: o.move && o.mag ? " bezield" : "", uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })),
+      regel(id, A.naam.toUpperCase() + (opties[id].combo ? " · COMBO" : opties[id].straf ? " · DOORZIEN" : ""), hout ? "" : px("vuist", 1.1), `${Math.round(opties[id].kans * 100)}% ${kosten(SNELHEID[id])}`, opties[id], opties[id].straf ? { uitleg: doorzienTitel(opties[id]), klas: " doorzien" } : {})),
+      pijl ? regel("schiet", schietNaam(pijl), px(schietIcoon(pijl), 1.1), `${schietKans(pijl)} · ${pijl.heeft}/${pijl.max}`, { ...pijl, waarom: `${schietKans(pijl)} · ${pijl.heeft}/${pijl.max}` }, { uitleg: schietTitel(pijl) }) : null);
+    vulMet(L.speciaal, vaardigheden(opties).map(([id, o], i) => regel(id, o.naam.toUpperCase(), px(o.icoon ?? "bliksem", 1.1), `${o.kost}${px("bliksem", 0.8)}`, o, { vaardig: true, klas: o.move && o.mag ? " bezield" : "", uitleg: o.uitleg ?? "Vaardigheid", toets: i < 6 ? String(4 + i) : null })),
       samenDoen(opties).map(([id, naam, icoon]) => regel(id, samenTekst(id, naam, opties[id]), px(icoon, 1.1), samenWat(id, opties[id]), opties[id], { vaardig: true })),
       ...SPECIAAL.map(([id, naam, icoon, rechts]) => regel(id, naam, px(icoon, 1.1), id === "schop" ? `${Math.round(opties.schop.kans * 100)}% ${kosten(1)}` : rechts, opties[id])));
   }
@@ -143,7 +143,7 @@ export function maakHud(stage, { thema, publiekNaam = "PUBLIEK", kies, knoplaag 
     plek(id) {
       if (id === "drink") return K.tas;
       if (K[id]) return K[id];
-      const m = AANVALLEN[id] || id === "mik" ? "aanval" : "speciaal";
+      const m = AANVALLEN[id] || id === "mik" || id === "schiet" ? "aanval" : "speciaal";
       return open !== m ? K[m] : id === "mik" ? M.rij : m === "aanval" ? null : L.speciaal.querySelector(`[data-id="${id}"]`);
     },
     sluit: () => toon(null),

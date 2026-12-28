@@ -154,6 +154,7 @@ export const SCHERMEN = {
   gevecht: [`?demo=2&romein${LANG}`, "gevecht"],
   aanval: ["?demo=2&romein&moves=stormram,wervelschop,drukpunt", "gevecht", "klik:.kn.aanval"],
   schieten: ["?demo=2&sterk&afstand=woud-afstand-a", "gevecht", "d", "gevecht"],
+  "schieten-aanval": ["?demo=2&sterk&afstand=woud-afstand-a", "gevecht", "d", "gevecht", "klik:.kn.aanval"],
   "schieten-woud": ["?demo&woud=1&moves=pijlenregen,handpalm&afstand=noviomagus-afstand-b", "gevecht"],
   "smid-bogen": ["?demo=2&winkel=noviomagus:smid", "4", "ArrowRight"],
   "tas-boog": [`${KAMP}&romein&kist&afstand=noviomagus-afstand-c&spullen`],
