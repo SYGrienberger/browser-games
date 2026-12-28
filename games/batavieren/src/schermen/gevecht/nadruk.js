@@ -7,7 +7,7 @@ import * as S from "../../kern/geluid.js";
 
 const STIL = { zwaar: 80, crit: 120, voltreffer: 120, slot: 230 };      // zo lang staat alles stil (ms)
 const UITHAAL = 0.55, TRAAG = 0.35, VAL = 0.5;             // slow motion: de uithaal, het moment na de klap en de val
-const STOOT = 0.13, DICHT = 0.2;                           // zoveel dichterbij: even bij een klap, en zolang de laatste klap duurt
+const STOOT = 0.13, DICHT = 0.2, BRUL = 0.12;                           // zoveel dichterbij: even bij een klap, en zolang de laatste klap duurt
 
 // De klap waar iemand van neergaat en het gevecht mee klaar is, in de gebeurtenissen van één zet (of niets: gif, vuur).
 export function beslissend(ev) {
@@ -33,6 +33,8 @@ export function maakNadruk(B) {
       const f = B.F[e.wie], d = B.F[e.doel];
       valt = false; zetTraag(UITHAAL); if (Math.abs(f.x - d.x) < 230) { wil = DICHT; B.regie.shot("slot", B.g.s[e.wie].team); }
     },
+    // iemand schreeuwt de ander uit (animaties/uitdagen.js): dichterbij zolang het duurt, met een stoot bij de schreeuw
+    brul(aan) { wil = aan ? BRUL : 0; if (aan) stoot = { t0: performance.now(), k: STOOT }; },
     valt() { valt = true; if (B.slotklap) zetTraag(VAL); },
     // hij ligt: alles gaat weer gewoon, en het publiek barst los (publiek.js)
     los() { zetTraag(1); wil = 0; },

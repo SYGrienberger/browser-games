@@ -24,6 +24,7 @@ import { geefXp } from "../spel/level.js";
 import { telGevecht } from "../spel/tellers.js";
 import { xpUit } from "../data/ervaring.js";
 import { RAIDS } from "../data/raids.js";
+import { ROEP } from "./gevecht/animaties/uitdagen.js";
 import { AUW } from "./gevecht/effecten.js";
 import { verteller } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
@@ -96,7 +97,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   startLoop(() => [], B.camera);
   B.V = verteller(B.stage, B.scherm);
   S.sfeer(B.G.sfeer);
-  S.vooraf(["zwaai", "pees", "zoef", "inslag", "vlam", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
+  S.vooraf(["zwaai", "pees", "zoef", "inslag", "vlam", "vuist", "snee", "blok", ...Array.from({ length: AUW }, (_, i) => `auw/${i + 1}`), ...ROEP.map((r) => `roep/${r.geluid}`), "grom", "ko", "ritsel", "juich", "boe", "ooh", "winst", "verlies"]);
   maakHudbalk(B);
   B.V.bij = B.script.regel; const roep = B.roep; B.roep = (t) => { roep(t); if (t && B.begonnen) B.script.kreet(t); };   // het verhaal gebeurt in 3D (data/draaiboek/)
   maakEffecten(B);

@@ -51,6 +51,8 @@
 @import "../onderdelen/kopballon/kopballon.css";
 @import "../onderdelen/zweef/zweef.css";
 @import "../onderdelen/omroep/omroep.css";
+@import "../onderdelen/spraak/spraak.css";
+@import "../onderdelen/naamkaart/naamkaart.css";
 @import "../onderdelen/verteller/verteller.css";
 @import "../onderdelen/doek/doek.css";
 @import "../onderdelen/vaandels/vaandels.css";
@@ -67,6 +69,7 @@
 @import "./reis.css";
 @import "./menu.css";
 @import "./meer.css";
+@import "./nieuws.css";
 @import "./app.css";
 @import "./spelers.css";
 @import "./gevecht.css";

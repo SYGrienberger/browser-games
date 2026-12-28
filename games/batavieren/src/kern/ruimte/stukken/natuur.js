@@ -38,6 +38,14 @@ export const NATUUR = {
     g.rotation.y = 0.25; g.userData.lang = true;
     return { g, leef(t, a) { const v = ligt ? 1 : min(1, a * 1.3); S.rotation.z = -(PI / 2) * v * v; S.position.y = 0.2 * v; } };
   },
+  // iets om op te zitten bij het vuur
+  zitplek({ soort = "stronk" } = {}) {
+    const g = groep();
+    if (soort === "steen") bol(g, "#6e7583", 0.36, 0, 0.14, 0, 1, 0.82); else if (soort === "kist") { doos(g, "#6a4426", 0.62, 0.4, 0.5, 0, 0.2, 0, 1); for (const x of [-0.22, 0.22]) doos(g, "#3a3a42", 0.05, 0.42, 0.52, x, 0.2, 0, 2); }
+    else if (soort === "stro") { doos(g, "#c9a040", 0.72, 0.4, 0.5, 0, 0.2, 0, 1); for (const x of [-0.2, 0.2]) doos(g, "#8a5a32", 0.04, 0.42, 0.52, x, 0.2, 0, 2); }
+    else { staaf(g, "#5a3f2a", 0.31, 0.4, 0, 0.2, 0, 1, 0.28); staaf(g, "#c9a070", 0.25, 0.03, 0, 0.4, 0, 2); }
+    return { g };
+  },
   // een steen rolt van achteren (van) naar voren
   rolsteen({ groot = 0.4, van = -4 } = {}) {
     const g = groep(), m = mesh(g, new THREE.DodecahedronGeometry(groot, 0), "#6e7583", 0, groot, 0, 1);

@@ -28,10 +28,9 @@ export function ruimte(gebiedId, soort) {
   let vorigePose = null, weggaan = false;
   async function zeg(soortRegel) {
     const t = regel(W.verkoper, soortRegel);
-    ballon.zeg(t);
     const pose = POSE[soortRegel];
     if (vorigePose !== pose) { vorigePose = pose; naarPose(npc, pose, 300).then(() => wait(900)).then(() => { naarPose(npc, "staan", 400); vorigePose = null; }); }
-    const klaar = S.zeg(t);
+    const klaar = S.zeg(t); ballon.zeg(t, undefined, klaar);
     klaar.then((ja) => ja && ballon.stil(900));
     return klaar;
   }

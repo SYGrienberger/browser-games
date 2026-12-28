@@ -13,6 +13,7 @@ export const STEMMING = {
   inspanning: { ogen: 0.75, brauw: [0.42, -0.5], mond: [3.6, 2.2, 2] },
   bang: { ogen: 1.4, brauw: [-0.42, 0.9], mond: [2.2, 2, 0] },
   juich: { ogen: 1, brauw: [-0.15, 0.9], mond: [4.4, 2.8, 1] },
+  brul: { ogen: 1.25, brauw: [0.5, -0.4], mond: [4.8, 4.2, 1] },
   neer: { ogen: 0, brauw: [0, 0.2], mond: [2.2, 1.4, 0] },
 };
 

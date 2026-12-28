@@ -1,8 +1,20 @@
-/* De teller bij de stropop (ui/hud/schadeteller.js): midden boven, in podiumpixels. */
-.schadeteller { position: absolute; z-index: 9; left: 50%; top: 58px; transform: translateX(-50%); width: 120px; padding: 5px 8px 6px; background: #1a100ce0; border: 2px solid #2b1b17; border-radius: 4px; box-shadow: 0 0 0 1px #e8b83066; font: 9px/1.35 var(--font-tekst); color: #e8dcc0; }
-.schadeteller > b { display: block; text-align: center; font: 7px var(--font-pix); color: #e8b830; margin-bottom: 3px; }
-.schadeteller dl { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 0; }
-.schadeteller dd { margin: 0; text-align: right; font-weight: 700; color: #fff; }
+/* De teller bij de stropop (ui/hud/schadeteller.js), in podiumpixels. --x en --y (ui/sleepbaar.js): 0 = tegen de ene rand, 1 = tegen de andere. */
+.schadeteller { position: absolute; z-index: 13; left: calc(var(--x, 0.5) * 100%); top: calc(var(--y, 0) * 100%); transform: translate(calc(var(--x, 0.5) * -100%), calc(var(--y, 0) * -100%)); width: 120px; padding: 0 8px 6px; background: #1a100ce0; border: 2px solid #2b1b17; border-radius: 4px; box-shadow: 0 0 0 1px #e8b83066; font: 9px/1.35 var(--font-tekst); color: #e8dcc0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.schadeteller.sleept, .schadeteller.sleept button { cursor: grabbing; }
+.schadeteller.sleept { box-shadow: 0 0 0 1px #e8b830, 0 6px 14px #000a; }
+.schadekop { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 0 4px; font: 7px var(--font-pix); color: #e8b830; background: none; border: 0; cursor: grab; touch-action: none; }
+.schadekop i { margin-left: auto; font-style: normal; font-size: 1.3em; }
+.schadeteller dl { margin: 0; }
+.schadeteller dl > div { display: flex; justify-content: space-between; gap: 8px; }
+.schadeteller dd { margin: 0; font-weight: 700; color: #fff; }
 .stoppen { display: block; width: 100%; margin-top: 5px; padding: 4px 0; font: 7px var(--font-pix); color: #f3e6cc; background: #5a3a28; border: 2px solid #2b1b17; border-radius: 3px; cursor: pointer; }
-html.staand .schadeteller { top: 6px; width: 170px; font-size: 14px; }
-html.staand .schadeteller > b, html.staand .stoppen { font-size: 11px; }
+/* dicht: één strook, zodat je op een telefoon het gevecht blijft zien */
+.schadeteller.dicht { display: flex; align-items: center; gap: 8px; width: max-content; padding: 0 4px 0 8px; }
+.schadeteller.dicht .schadekop { width: auto; padding: 7px 0; }
+.schadeteller.dicht dl { display: flex; gap: 8px; }
+.schadeteller.dicht dl > div { gap: 4px; }
+.schadeteller.dicht dd { min-width: 1.8em; }
+.schadeteller.dicht .stoppen { width: auto; margin: 3px 0; padding: 4px 6px; }
+html.staand .schadeteller { font-size: 14px; }
+html.staand .schadeteller:not(.dicht) { width: 170px; }
+html.staand .schadekop, html.staand .stoppen { font-size: 11px; }

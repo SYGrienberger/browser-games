@@ -1,10 +1,10 @@
 // Wat elke actie doet. Een nieuwe actie: hier een tak in ACTIES, en in opties.js wanneer het mag.
 import { kostVan, schadeMaal, kenmerkenVan } from "../kenmerken.js";
 import { SCHOP, AANVALLEN, REN, SCHIET } from "../regels.js";
-import { richting, schuifPubliek, ruimteVoor, ruimteAchter, afstand } from "./veld.js";
+import { richting, schuifPubliek, gunst, ruimteVoor, ruimteAchter, afstand } from "./veld.js";
 import { schopkans, meerFocus, trefkans, schietkans, voorspelbaar } from "./kansen.js";
 import { stoor } from "./truc.js";
-import { clamp, RITME, SAMEN, LOOP, DRANK } from "./getallen.js";
+import { clamp, RITME, SAMEN, LOOP, DRANK, UITDAGEN } from "./getallen.js";
 import { verlies, valt, klap } from "./klap.js";
 import { renNaar } from "./terrein.js";
 import { terreinMuur } from "./terreinwerk.js";
@@ -78,8 +78,11 @@ export const ACTIES = {
     schuifPubliek(g, ik, 20, ev, `${vriend.naam} staat weer op! Het publiek springt op!`);
   },
   uitdagen(g, ik, hij, ev) {
-    ev.push({ type: "uitdagen", wie: ik.id });
-    schuifPubliek(g, ik, 10 + ik.charisma * 2 + Math.round(g.rnd() * 6), ev, `${ik.naam} zweept het publiek op!`);
+    const e = { type: "uitdagen", wie: ik.id, erbij: 0 }, na = [];
+    schuifPubliek(g, ik, UITDAGEN.meter + ik.charisma * 2 + Math.round(g.rnd() * 6), na, `${ik.naam} zweept het publiek op!`);
+    // hoe harder ze juichen, hoe meer adem het je geeft
+    const voor = ik.sta; ik.sta = Math.min(ik.maxSta, ik.sta + Math.round(UITDAGEN.sta + UITDAGEN.juich * Math.max(0, gunst(g, ik)))); e.erbij = ik.sta - voor;
+    ev.push(e, ...na);
   },
   // een drankje: leven terug, voor een beurt; het volgende kan pas weer na DRANK.afkoel beurten
   drink(g, ik, hij, ev) {

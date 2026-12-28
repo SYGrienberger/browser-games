@@ -1,20 +1,10 @@
-// Wat een strijder doet of voelt zonder te slaan: verdedigen, rusten, uitdagen, dekken, verdoofd zijn … en het publiek.
-import { wait, tween, rnd } from "../../../kern/dom.js";
+// Wat een strijder doet of voelt zonder te slaan: verdedigen, rusten, dekken, verdoofd zijn … en het publiek. Uitdagen: uitdagen.js.
+import { wait, tween } from "../../../kern/dom.js";
 import { naarPose, lookTegen, loop_, GROND } from "../../../kern/podium.js";
 import { MAKKERS } from "../../../data/makkers.js";
 import { HULP } from "../../../spel/strijd/hulp.js";
 import { POSES, blendPose } from "../../../spel/figuur.js";
 import * as S from "../../../kern/geluid.js";
-
-const ROEP = ["Kom maar op!", "Voor de Bataven!", "Is dat alles, Romein?", "Hoor ze juichen!", "Noviomagus kijkt mee!"];
-
-export async function uitdagen(B, e) {
-  const f = B.F[e.wie]; B.fx(f.x, GROND - 190, `"${ROEP[rnd(ROEP.length)]}"`, "geel");
-  S.speel(B.luid ? "ooh" : "ritsel", { vol: 0.5 });
-  await naarPose(f, Math.random() < 0.5 ? "juich" : "borst", 260);
-  for (let i = 0; i < 2; i++) { await tween(160, (t) => { f.dy = Math.sin(t * Math.PI) * 0.07; }); }
-  await wait(200); await naarPose(f, B.rustPose(e.wie), 260);
-}
 
 export async function verdedig(B, e) {
   const f = B.F[e.wie];

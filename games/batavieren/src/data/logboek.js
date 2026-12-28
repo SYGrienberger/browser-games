@@ -16,7 +16,7 @@ import { PERSONEN, NAAMLOOS, idVan } from "./logboek/mensen.js";
 import { BEGIN } from "./logboek/begin.js";
 import { uitScene } from "./logboek/scene.js";
 import { toen, lijst } from "./logboek/regels.js";
-import { missies, vuur, makkermissies, onderweg } from "./logboek/erbij.js";
+import { missies, vuur, makkermissies, kennismakingen, onderweg } from "./logboek/erbij.js";
 
 function verhaal(save, G) {
   const g = G.id, B = BEGIN[g], V = VERHALEN[g], won = save.voortgang?.[g] ?? 0, uit = [];
@@ -34,7 +34,7 @@ function verhaal(save, G) {
 
 export function hoofdstukken(save) {
   const uit = Object.values(REGELS).sort((a, b) => a.nr - b.nr).map((G) => ({ id: G.id, naam: PLEKKEN[G.id].naam, stukken: [...verhaal(save, G), ...missies(save, G.id), ...vuur(save, G.id)] }));
-  uit.push({ id: "makkers", naam: "Je makkers", stukken: makkermissies(save) }, { id: "onderweg", naam: "Onderweg", stukken: onderweg(save) });
+  uit.push({ id: "makkers", naam: "Je makkers", stukken: [...kennismakingen(save), ...makkermissies(save)] }, { id: "onderweg", naam: "Onderweg", stukken: onderweg(save) });
   return uit.filter((H) => H.stukken.length);
 }
 

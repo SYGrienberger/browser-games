@@ -19,7 +19,7 @@ export const HULP = {
   tammo: { naam: "Struikelen", uitleg: "Tammo steekt zijn been uit: hij valt en slaat een beurt over. Hij verliest 30 uithouding, loopt mank en slaat slapper.", mag: (ik, hij) => !!hij, anders: "Er is niemand",
     doe: (M, ik, hij) => { M.suf(hij); M.moe(hij, 30); M.raakt(hij, "mank"); M.raakt(hij, "zwak"); } },
   ebbo: { naam: "Bijl", uitleg: "Ebbo gooit zijn bijl. Hij mist nooit.", mag: (ik, hij) => !!hij, anders: "Er is niemand",
-    doe(M, ik, hij, g, ev) { const e = ev.at(-1), n = Math.max(1, Math.round(Math.min(hij.maxHp * 0.15, ik.maxHp * 0.22))); e.schade = n; const na = []; verlies(g, hij, n, na); ev.push(...na); valt(g, ik, hij, ev); } },
+    doe(M, ik, hij, g, ev) { const e = ev.at(-1), n = Math.max(1, Math.round(Math.min(hij.maxHp * 0.18, ik.maxHp * 0.27))); e.schade = n; const na = []; verlies(g, hij, n, na); ev.push(...na); valt(g, ik, hij, ev); } },
 };
 export function hulpOptie(ik, hij) {
   const H = HULP[ik.hulp.id], mag = !ik.hulp.op && H.mag(ik, hij);

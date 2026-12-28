@@ -6,6 +6,6 @@ const PANELEN = {};
 export function registreerPaneel(naam, maak) { PANELEN[naam] = maak; }
 export function paneel(naam, ...args) {
   const L = overlaag(document.body, { klas: "paneellaag" });
-  L.el.append(PANELEN[naam]({ sluit: L.sluit }, ...args));
+  L.el.append(PANELEN[naam]({ sluit: L.sluit, bijSluiten: L.bijSluiten }, ...args));
   return L.sluit;
 }

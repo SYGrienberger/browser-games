@@ -36,7 +36,7 @@ export default {
   volgende: (save) => (v(save) < WOUD.length ? v(save) : null),
   // de proloog (n = 0): gewonnen = je kleren terug en het verhaal begint echt
   verwerk(save, n, uit) {
-    if (n === "vrij") return vrijVerwerk(this, save, uit.gewonnen);
+    if (n === "vrij") return vrijVerwerk(this, save, uit);
     if (n === 0) {
       if (!uit.gewonnen) return { buit: 0 };
       const T = this.tegen(save, 0);

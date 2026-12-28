@@ -28,5 +28,5 @@ export default {
   baan: (save, n) => (n === "vrij" ? 11 : [11, 11, 11, 13][n] ?? 11),
   tegen(save, n) { return n === "vrij" ? vrijTegen(save, this) : metMoves("castellum", n, LEGER[n]); },
   volgende: (save) => (v(save) < LEGER.length ? v(save) : null),
-  verwerk(save, n, uit) { return n === "vrij" ? vrijVerwerk(this, save, uit.gewonnen) : verhaalVerwerk(this, save, n, uit.gewonnen, { uit }); },
+  verwerk(save, n, uit) { return n === "vrij" ? vrijVerwerk(this, save, uit) : verhaalVerwerk(this, save, n, uit.gewonnen, { uit }); },
 };

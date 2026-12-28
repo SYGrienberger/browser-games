@@ -1,5 +1,5 @@
 // Je strijder groot in beeld, die je met de muis of je vinger kunt ronddraaien (en die vanzelf
-// langzaam draait als je niks doet). Gebruikt door de karaktermaker en het strijderscherm.
+// langzaam draait als je niks doet). Gebruikt door het strijderscherm.
 import { el } from "../kern/dom.js";
 import { bijVertrek } from "../kern/schermen.js";
 import { buildFigure, applyPose, makeRenderer, POSES } from "../spel/figuur.js";

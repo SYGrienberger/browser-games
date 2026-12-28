@@ -49,6 +49,8 @@ export * from "./onderdelen/kopballon/kopballon.js";
 export * from "./onderdelen/tekstwolk/tekstwolk.js";
 export * from "./onderdelen/zweef/zweef.js";
 export * from "./onderdelen/omroep/omroep.js";
+export * from "./onderdelen/spraak/spraak.js";
+export * from "./onderdelen/naamkaart/naamkaart.js";
 export * from "./onderdelen/verteller/verteller.js";
 export * from "./onderdelen/doek/doek.js";
 export * from "./onderdelen/vaandels/vaandels.js";

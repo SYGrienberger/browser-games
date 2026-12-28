@@ -28,7 +28,8 @@
 button.link { background: none; border: 0; box-shadow: none; padding: 12px 0 4px; font: 13px var(--font-tekst); color: #e8b830; text-decoration: underline; }
 .knop.gevaar { --kb: #2b1b17; color: #ff9a8a; border-color: #8a1e24; }
 html.staand .ui > .onder > .knop { flex: 1 1 40%; }
-html.staand .ui > .onder > .knop.hoofd:not(.stapel) { flex-basis: 100%; }
+html.staand .ui > .onder > .knop.hoofd:not(.stapel) { flex-basis: 100%; white-space: normal; text-align: center; }
+html.staand .ui > .onder > .knop.hoofd:not(.stapel) > span { align-items: center; }
 /* de kleine knoppen staand met drie naast elkaar: icoon boven de tekst */
 html.staand .ui > .onder > .knop:not(.hoofd) { flex: 1 1 28%; flex-direction: column; gap: 3px; padding: 5px 3px; min-width: 0; min-height: calc(var(--knop) * 1.1); font-size: min(var(--pix), 2.6vw); }
 html.staand .ui > .onder > .knop:not(.hoofd) > .px { height: calc(var(--knop) * 0.4); width: auto; }

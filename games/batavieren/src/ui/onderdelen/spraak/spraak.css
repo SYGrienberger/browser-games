@@ -1,0 +1,12 @@
+.praatgolf { display: inline-flex; align-items: center; gap: 0.2em; height: 1.4em; }
+.praatgolf > i { display: block; position: static; opacity: 1; width: 0.28em; height: 1.4em; margin: 0; border: 0; border-radius: 1px; background: #e8b830; transform: scaleY(0.25); }
+.praat > .spraakbalk .praatgolf i, .praatgolf.praat i { animation: praatgolf 0.42s ease-in-out infinite alternate; }
+.praatgolf i:nth-child(2) { animation-delay: -0.21s !important; }
+.praatgolf i:nth-child(3) { animation-delay: -0.33s !important; }
+@keyframes praatgolf { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+.leesmee { font: 600 0.9em/1 var(--font-tekst); color: #fff; background: #0008; border: 1px solid #fff6; border-radius: 1em; padding: 0.6em 1em; min-height: 2.6em; }
+.leesmee:hover { background: #fff3; }
+.spraakbalk { display: flex; align-items: center; justify-content: center; gap: 0.7em; min-height: 3.2em; font-size: var(--tekst); }
+.spraakbalk[hidden] { display: none; }
+.spraak { display: flex; flex-direction: column; gap: 0.5em; }
+.spraak > p { margin: 0; }
