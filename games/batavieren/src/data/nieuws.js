@@ -5,12 +5,25 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
-  { id: "2026-12-28-3", datum: "28 december 2026", titel: "Beter spul, zwaardere strijd", regels: [
+  { id: "2026-12-28-4", datum: "28 december 2026", titel: "Beter spul, zwaardere strijd", regels: [
     ["zwaard", "De vijanden vanaf de Venen slaan harder en houden meer vol. Goede spullen maken nu echt het verschil."],
     ["hamer", "Elke stap bij de smid doet veel meer."],
     ["hart", "Pantser geeft meer leven, en episch pantser het meest."],
     ["pantser", "Oude wapens en oud pantser doen minder, hoe verder je reist. In je spullen zie je hoeveel ze nog waard zijn."],
     ["schild", "In het gevecht zie je hoeveel schade je pantser tegenhoudt."],
+  ] },
+  { id: "2026-12-28-3", datum: "28 december 2026", titel: "De koks zijn open", regels: [
+    ["kook", "Elk kamp heeft nu een kok. Je koopt er eten en dranken, en je bed staat er ook."],
+    ["geluid", "Alle tien de koks praten, elk met een eigen stem."],
+    ["brood", "Elk gebied heeft zijn eigen gerechten, van gerookte haring tot licht aangebrand brood."],
+    ["bout", "Eten doe je onderweg: het geneest je en geeft extra leven in je volgende gevecht."],
+    ["fles", "Zes soorten dranken in drie sterktes. Peperduur, maar bij een baas helpen ze echt."],
+    ["tas", "In een gevecht heb je nu een tasje, met al je dranken en stenen bij elkaar."],
+    ["bliksem", "Je moves en spreuken staan in een gevecht bij Speciaal, je boog bij Aanval."],
+    ["kaart", "Je kunt de kaarten in- en uitzoomen, tot je alles in één keer ziet."],
+    ["munt", "De gewone geneesdrank is een stuk duurder geworden."],
+    ["rune", "Breek een runensteen en je gebruikt één keer een spreuk die je niet kent."],
+    ["kist", "Na een gewonnen gevecht vind je soms een drank of een runensteen."],
   ] },
   { id: "2026-12-28-2", datum: "28 december 2026", titel: "Een rustig kamp", regels: [
     ["helm", "Nieuw: Strijder. Daar vind je jezelf, je level, je moves en je spullen bij elkaar."],

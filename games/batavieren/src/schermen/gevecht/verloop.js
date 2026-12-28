@@ -1,5 +1,6 @@
 // Wat er precies gebeurde, in woorden: voor het verloop linksonder (ui/hud/verloop.js, computer), de laatste regel op het
 // pult (telefoon) en het venster "Het veld" (ui/hud/veld.js, B.toonVeld), dat alles per beurt bewaart.
+import { BUIDEL } from "../../data/buidel.js";
 import { TRUCS } from "../../spel/vaardigheden/trucs.js";
 import { HULP } from "../../spel/strijd/hulp.js";
 import { esc } from "../../kern/dom.js";
@@ -49,14 +50,15 @@ export function volgVerloop(B) {
       case "lopen": { const n = Math.abs(e.naar - e.van); return n ? `${A} ${e.ren ? "rent" : "loopt"} ${n} ${n === 1 ? "vak" : "vakken"}` : null; }
       case "verdedig": return `${A} verdedigt`;
       case "rust": return `${A} rust: +${e.erbij} uithouding`;
-      case "drink": return `${A} drinkt: +${e.hp} leven`;
+      case "drink": return e.wat ? `${A} drinkt <i>${esc(BUIDEL[e.wat].naam)}</i>${[e.hp && `: +${e.hp} leven`, e.sta && `: +${e.sta} uithouding`].filter(Boolean).join("")}` : `${A} drinkt: +${e.hp} leven`;
+      case "steen": return `${A} breekt een <b>runensteen</b>`;
       case "hulp": return `<b>${esc(e.naam)}</b>: ${esc(HULP[e.id].naam.toLowerCase())}${e.schade ? ` · ${C} <b>-${e.schade}</b>` : ""}`;
       case "offer": return `${A} geeft <b>${e.schade}</b> leven`;
       case "dek": return `${A} dekt ${C}`;
       case "opgevangen": return `<b>${A} vangt de klap voor ${C} op!</b>`;
       case "help": return `<b>${A} helpt ${C} overeind</b>`;
       case "uitdagen": return `${A} ${B.publiek ? "zweept het publiek op" : "daagt uit"}${e.erbij ? `: +${e.erbij} uithouding` : ""}`;
-      case "herstel": return e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
+      case "herstel": return e.brouw ? `${A} geneest: +${e.hp} leven` : e.adem ? `${A} werd niet geraakt en komt op adem: +${e.sta} uithouding` : `${A} komt op adem: ${[e.hp && `+${e.hp} leven`, e.sta && `+${e.sta} uithouding`].filter(Boolean).join(", ")}`;
       case "moe": return e.schade ? `${A} verliest ${e.schade} uithouding` : null;
       case "verdoofd": return e.vast ? `${A} zit vast` : `${A} is verdoofd`;
       case "zwak": return `${A} is in de arm geraakt: zijn volgende klap is slapper`;

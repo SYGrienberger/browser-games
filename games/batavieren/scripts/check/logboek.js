@@ -18,6 +18,7 @@ import { kreetRegels } from "../../src/data/kreten.js";
 import { KENNISMAKING } from "../../src/data/kennismaking.js";
 import { bijRegels } from "../../src/data/bijstemmen.js";
 import { VERKOPERS } from "../../src/data/winkels.js";
+import { kokRegels } from "../../src/data/kokpraat.js";
 import { EINDES, eindeVan } from "../../src/data/verhaal/eindes.js";
 import { alleGemist } from "../../src/spel/keuzes.js";
 import { alleRegels } from "../stemmen.js";
@@ -77,8 +78,8 @@ for (const id of Object.keys(KEUZES)) for (const o of Object.keys(KEUZES[id].opt
 for (const [naam, f] of saves) klopt(speler(LAATST, f), naam);
 for (const e of Object.keys(EINDES)) { const s = speler(LAATST, KANT.eerste); s.gevonden = [EINDES[e].item.basis]; klopt(s, `einde ${e}`); }
 
-// alles wat in het verhaal gezegd wordt, komt ergens terug (niet: praatjes bij het vuur, kreten in een gevecht, verkopers en wie je onderweg tegenkomt)
-const buiten = new Set([...vuurRegels(), ...gesprekRegels(), ...lijnRegels(), ...kreetRegels(), ...bijRegels()].map((r) => r.tekst));
+// alles wat in het verhaal gezegd wordt, komt ergens terug (niet: praatjes bij het vuur, kreten in een gevecht, verkopers, koks en wie je onderweg tegenkomt)
+const buiten = new Set([...vuurRegels(), ...gesprekRegels(), ...lijnRegels(), ...kreetRegels(), ...bijRegels(), ...kokRegels()].map((r) => r.tekst));
 for (const V of Object.values(VERKOPERS)) for (const k of ["welkom", "niks", "gekocht", "duur", "dag"]) for (const t of [V[k]].flat()) buiten.add(t);
 for (const t of [BOS.zwart, BOS.opnieuw].flat()) buiten.add(t);   // als je verliest
 const mist = [...stem.keys()].filter((t) => !buiten.has(t) && !gezien.has(t));

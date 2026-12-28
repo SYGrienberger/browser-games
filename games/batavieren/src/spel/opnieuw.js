@@ -11,7 +11,7 @@ export const OPNIEUW = {
   opnieuw(save) {
     if (!kanOpnieuw(save)) throw new Nee("Eerst het verhaal uit.");
     if (!inKamp(save)) throw new Nee("Dat kan alleen in een kamp.");
-    const { nr, drank } = save.tocht, B = save.band;
+    const { nr, drank, knapzak = {}, buidel = {} } = save.tocht, B = save.band;
     save.ronde = rondeVan(save) + 1;
     for (const G of Object.values(REGELS)) save.voortgang[G.id] = G.begin ?? 0;
     save.keuzes = {}; save.vete = null;
@@ -19,7 +19,7 @@ export const OPNIEUW = {
     for (const k of Object.keys(save.vlaggen)) if (/^(missie|makker):/.test(k)) delete save.vlaggen[k];
     if (save.overleven) save.overleven.run = null;
     save.moves.reiziger = null;
-    save.tocht = { ...beginTocht(save.voortgang), nr, drank };
+    save.tocht = { ...beginTocht(save.voortgang), nr, drank, knapzak, buidel };
     return { ronde: save.ronde };
   },
 };

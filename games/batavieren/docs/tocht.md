@@ -10,8 +10,9 @@ Reizen, hinderlagen, ontmoetingen onderweg, wonden, genezen en doodgaan. Waarom 
 | Sterkere overvallers | `HINDERLAAG.hp`, `.kracht` | 55% leven, 1 kracht minder dan vrij spel |
 | Vaker of minder vaak iemand onderweg | `WEG` in `spel/onderweg.js` | 22% van de reizen zonder hinderlaag; dezelfde pas na 5 reizen weer |
 | Vluchten makkelijker | `vluchtKans` in `spel/reizen.js` | 50%, ± 4% per punt verschil in behendigheid; altijd 15 tot 90% |
-| De prijs van een bed of drankje | `prijzen` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15, Castellum 300 en 30, daarna zie `gebied/niveau.js` |
-| Wat een drankje doet | `DRANK` in `spel/strijd/getallen.js` | 40% leven, daarna 4 beurten wachten |
+| De prijs van een bed, en de maat waarin al het andere rekent | `prijzen: { bed, maat }` in `data/gebied/<gebied>.regels.js` | Woud 25 en 8, Noviomagus 120 en 15, Castellum 300 en 30. Een vrij gevecht levert ongeveer vijf keer de maat op |
+| Eten, dranken en runenstenen | [eten.md](eten.md) | |
+| Wat een gewoon drankje doet | `DRANK` in `spel/strijd/getallen.js` | 40% leven, daarna 4 beurten wachten |
 | Hoeveel je er draagt | `MAX_DRANK`, `BEGIN_DRANK` in `spel/tocht.js` | 5, en je begint met 1 |
 | Wat doodgaan kost | `DOOD` in `spel/tocht.js` | 1 Soulpoint, of 25% van je geld als je er geen hebt |
 | Wat een missie oplevert | `beloning` in `data/missies/<gebied>.js` | ongeveer wat vier vrije overwinningen in dat gebied opleveren, met een kist of een wapen |
@@ -36,11 +37,11 @@ flowchart TB
 | Waar ga ik verder? | `gaVerder()` in `kern/tocht.js`: hinderlaag, kamp of kaart |
 | De wereldkaart | `data/kaart.js`, `schermen/reis.js` |
 | De kaart van een gebied | `data/plaatsen.js`, `schermen/gebied.js` |
-| De kaart schuiven | `schermen/kaart/schuiven.js`: slepen, vegen (hij glijdt door) en scrollen; een tik op een speld blijft een tik |
+| De kaart schuiven en zoomen | `schermen/kaart/schuiven.js`: slepen, vegen (hij glijdt door), knijpen en scrollen (zoomt); de knopjes en grenzen in `kaartbeeld.js`. Uitzoomen kan tot de hele kaart erop past; een tik op een speld blijft een tik |
 | Onderweg | handeling `reis`; `schermen/kaart/reis.js` laat je lopen. Kan de reis niet, dan zie je de kaart opnieuw met de reden (`opnieuw()` in `kern/tocht.js`) |
 | Iemand onderweg | handeling `weg`; `data/onderweg.js`, `spel/onderweg.js`, `schermen/kaart/onderweg.js` |
 | Oog in oog | `schermen/ontmoeting.js`, `ui/vergelijk.js`. Eén oordeel met hoogstens drie verschillen; de rest achter Alle getallen. Mis je leven, dan waarschuwt hij eerst dat je niet geslapen hebt (niet bij een hinderlaag of midden in Overleven) |
-| Slapen en kopen | handelingen `slaap`, `koopbed`, `koopdrank`; `schermen/kamp/rusten.js` |
+| Slapen, eten en drankjes kopen | handelingen `slaap`, `koopbed` (`spel/reizen.js`) en die van `spel/proviand.js`; `schermen/herberg.js` |
 | Na een gevecht | `naGevecht`: wonden en drankjes bij, of `sterf` |
 | De stropop | `data/modi/stropop.regels.js`, `schermen/kamp/oefenpop.js`, `ui/hud/schadeteller.js` |
 
@@ -67,7 +68,7 @@ flowchart TB
 ## Iemand onderweg erbij
 
 1. Een blok in `data/onderweg/eenmalig.js`, `vervolg.js` (met `als`) of `vaker.js`; de velden staan bovenin `data/onderweg.js`. Twee of drie opties, en minstens één die niets kost.
-2. Geld reken je in drankjes (`goud: 2` = twee keer de prijs van een drankje in dat gebied), zo klopt het overal.
+2. Geld reken je in de maat van het gebied (`goud: 2` = twee keer `prijzen.maat`; een geneesdrank kost er vier), zo klopt het overal.
 3. `node scripts/check.js onderweg`: voert elke keuze uit, rijk en arm.
 4. Bekijken: `?demo&gebied=woud&weg=<id>`. De teksten worden uitgesproken: de stem per gezicht staat in `data/bijstemmen.js`, en `node scripts/stemmen.js` zegt wat er nog opgenomen moet worden.
 

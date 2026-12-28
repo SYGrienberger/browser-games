@@ -1,7 +1,9 @@
 // Alle schermen die `npm run ui` opent: naam → [adres (zie src/demo.js), toetsen of klikken
 // om er te komen]. Een nieuw scherm of paneel? Zet het hier erbij.
 // Een stap is een toets ("t"), een klik ("klik:.kn.aanval") of wachten op iets ("wacht:.detail"). gevecht: wacht tot je aan de beurt bent.
-const KAMP = "?demo=4&kamp=noviomagus&level=12", LANG = "&naam=Wolfgang%20Wwwwww&goud=123456";
+import { KAMP, LANG } from "./schermen/adres.js";
+import { GEVECHTEN } from "./schermen/gevechten.js";
+
 export const SCHERMEN = {
   galerij: ["?demo&galerij"],
   titel: [""],
@@ -17,8 +19,14 @@ export const SCHERMEN = {
   training: [KAMP, "t"],
   respec: [`${KAMP}&sterk`, "t", "klik:.stapknop:not(.plus):enabled"],
   raids: [KAMP, "b"],
+  herberg: ["?demo&ver=dorp:3&kamp&herberg=eten&wond=60&knapzak=dorp-maal,kust-hap"],
+  "herberg-dranken": ["?demo&ver=hoogland:3&kamp&goud=9000&herberg=dranken&buidel=heel2,steen-vuurbal"],
+  "herberg-stenen": ["?demo&ver=vetera:3&kamp&herberg=stenen&buidel=steen-ravenzwerm"],
   rusten: ["?demo&woud=2&kamp=woud&wond=40", "r"],
   "rusten-bed": [`${KAMP}&bed&wond=20`, "r"],
+  knapzak: ["?demo&ver=kust:3&gebied=kust&wond=60&knapzak=kust-maal,dorp-hap", "e"],
+  "knapzak-gewond": ["?demo&ver=kust:3&tegen=3&wond=60&knapzak=kust-maal", "wacht:.overslaan", "o", "wacht:.zijpaneel", "Enter", "wacht:.pauzekaart"],
+  "gevecht-buidel": ["?demo&ver=kust:3&buidel=heel2,kracht2,steen-vuurbal,regen2,leven2,steen-levenslied", "gevecht", "i"],
   oefenpop: [KAMP, "o"],
   "kamp-gevallen": ["?demo&woud=2&kamp=woud&gevallen"],
   samen: [KAMP, "s"],
@@ -105,6 +113,7 @@ export const SCHERMEN = {
   "gevecht-hulp": ["?demo&ver=venen:5&band=5&mee&vrij=venen", "gevecht"],
   "gebied-rijn": ["?demo&ver=rijn:4&gebied=rijn"],
   "gebied-venen": ["?demo&ver=venen:5&gebied=venen"],
+  "gebied-heel": ["?demo&ver=venen:5&gebied=venen", "-", "-", "-", "-"],
   "ontmoeting-moe": ["?demo&woud=2&tegen=2&wond=15", "wacht:.overslaan", "o", "wacht:.zijpaneel", "Enter", "wacht:.pauzekaart"],
   "ontmoeting-raid": ["?demo&ver=venen:5&tegen=raid:moerwortel", "wacht:.zijpaneel"],
   "smid-vetera": ["?demo&ver=vetera:2&winkel=vetera:smid&goud=123456"],
@@ -148,30 +157,7 @@ export const SCHERMEN = {
   "clan-instellen": ["?demo=4&clan=instellen"],
   "clan-zoeken": ["?demo=4&clan=zoeken&zonder"],
   "clan-beginnen": ["?demo=4&clan=oprichten&zonder"],
-  gevecht: [`?demo=2&romein${LANG}`, "gevecht"],
-  aanval: ["?demo=2&romein&moves=stormram,wervelschop,drukpunt", "gevecht", "klik:.kn.aanval"],
-  schieten: ["?demo=2&sterk&afstand=woud-afstand-a", "gevecht", "d", "gevecht"],
-  "schieten-woud": ["?demo&woud=1&moves=pijlenregen,handpalm&afstand=noviomagus-afstand-b", "gevecht"],
-  "smid-bogen": ["?demo=2&winkel=noviomagus:smid", "4", "ArrowRight"],
-  "tas-boog": [`${KAMP}&romein&kist&afstand=noviomagus-afstand-c&spullen`],
-  overig: ["?demo=2", "gevecht", "klik:.kn.bijknop"],
-  woud: ["?demo&woud=1", "gevecht"],
-  doorzien: ["?demo=2&pop&sterk", "gevecht", "e", "gevecht", "d", "gevecht", "2", "gevecht", "2", "gevecht", "wacht:.knop.doorzien:visible, .kn.aanval:visible"],
-  groep: ["?demo&missie=rovers", "gevecht"],
-  "groep-aanval": ["?demo&missie=draak", "gevecht", "klik:.kn.aanval"],
-  "groep-baas": ["?demo&ver=venen:4", "gevecht"],
-  // alles tegelijk: een ploeg, vier moves, een boog, dekken en een drankje; daarna staan ze op een kluitje
-  // (na een zet geen raidbaas: zijn grote aanval gaat hooguit een twintigste seconde per beeld, en dat duurt zonder videokaart minuten)
-  "groep-vol": ["?demo&ver=venen:4&moves=vuurbal,bloedhaal,wortelstrik,harpoen&afstand=noviomagus-afstand-b", "gevecht"],
-  "groep-vol-dicht": ["?demo&ver=vetera:4&moves=vuurbal,bloedhaal,wortelstrik,harpoen&afstand=noviomagus-afstand-b", "gevecht", "e", "gevecht"],
-  veld: ["?demo&ver=vetera:4", "gevecht", "e", "gevecht", "l", "wacht:.veldvak"],
-  "veld-stand": ["?demo&ver=vetera:4", "gevecht", "e", "gevecht", "l", "wacht:.veldvak", "klik:.veldkop button:last-child"],
-  "groep-calvus": ["?demo&ver=vetera:4", "gevecht"],
-  "groep-leger": ["?demo=4&castellum=2&missie=zwaard&level=20", "gevecht"],
-  "terrein-vuur": ["?demo&ver=dorp:2", "gevecht"],
-  "terrein-rots": ["?demo&ver=hoogland:2", "gevecht", "klik:.terreinbord"],
-  "terrein-mist": ["?demo&ver=rijn:1&level=60", "gevecht", "r", "gevecht", "r", "wacht:.mistsluier.dicht", "gevecht"],
-  "terrein-uitleg": ["?demo&ver=vetera:1&tegen=1", "o", "o", "o", "o", "o", "o", "o", "o"],
+  ...GEVECHTEN,
   prikbord: ["?demo=4&kamp&paneel=prikbord"],
   "kamp-ver": ["?demo&ver=vetera:5&kamp"],
   "prikbord-ver": ["?demo&ver=vetera:5&kamp&paneel=prikbord&volledig"],

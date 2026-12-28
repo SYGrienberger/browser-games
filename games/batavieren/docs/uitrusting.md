@@ -2,7 +2,7 @@
 
 ## Winkels
 
-- `data/winkels.js`: per gebied een smid, kleermaakster en restaurant (nog dicht), met interieur (`public/bg/winkel/*.webp`), de plek van de toonbank en de verkoper.
+- `data/winkels.js`: per gebied een smid en kleermaakster, met interieur (`public/bg/winkel/*.webp`), de plek van de toonbank en de verkoper.
 - Elke verkoper heeft een uiterlijk en **15 ingesproken regels**: welkom (5), niks (3, als je de vorige keer niks kocht), gekocht (3), duur (2), dag (2). Elke regel is uniek: de opname hangt aan de tekst.
 - `schermen/winkel.js` (`ga("winkel", gebied, "smid" | "kleermaker")`): de verkoper staat achter de toonbank, een uitsnede van de achtergrond die over hem heen ligt.
 - Kopen: nog eens kopen kan (munt-knop). Verkopen: ongeveer een derde (twee keer tikken: "Zeker?").

@@ -13,11 +13,11 @@ import { truc } from "./truc.js";
 import { opTempo } from "../tempo.js";
 import { beslissend } from "../nadruk.js";
 import { uitdagen } from "./uitdagen.js";
-import { verdedig, rust, publiek, vaardigheid, herstel, offer, drink, hulp, moe, tegenaanval, dek, verdoofd, suf, verzwakt, mod } from "./acties.js";
+import { verdedig, rust, publiek, vaardigheid, herstel, offer, drink, steen, hulp, moe, tegenaanval, dek, verdoofd, suf, verzwakt, mod } from "./acties.js";
 
 const ANIMATIES = {
   aanval: (B, e) => (e.soort === "baas" ? baasklap(B, e) : isMoveKlap(B, e) ? moveKlap(B, e) : aanval(B, e)), lopen: moveLopen, schop, duw, opgevangen, help, fase, bezield, pantserweg: pantserWeg, ko,
-  verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : MOVEBEELD[e.id] ? beginMove(B, e) : vaardigheid(B, e)), herstel, offer, drink, hulp, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt, stil: verzwakt, versterkt: verzwakt, mod, truc,
+  verdedig, uitdagen, rust, publiek, vaardigheid: (B, e) => (VAARDIGHEDEN[e.id].baas ? baasaanval(B, e) : MOVEBEELD[e.id] ? beginMove(B, e) : vaardigheid(B, e)), herstel, offer, drink, steen, hulp, moe, tegenaanval, dek, verdoofd, suf, vergiftigd, gif, los, terrein, zwak: verzwakt, mank: verzwakt, stil: verzwakt, versterkt: verzwakt, mod, truc,
 };
 
 export const speel = (B, ev) => opTempo(() => beelden(B, ev)).finally(() => B.nadruk.gewoon());

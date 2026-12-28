@@ -22,6 +22,8 @@ import { winkans, inWoorden } from "../spel/inschatting.js";
 import { zijpaneel, menukaart, menuknoppen, knop, titelbord, uitlegregel, oordeel, chip, chips, kaartje, kaartjes, lijstrij, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
 import { vergelijk, verschillen } from "../ui/vergelijk.js";
 import { toestand, regelLeven } from "./kaart/reis.js";
+import { knapzakKnop, openKnapzak } from "./kaart/knapzak.js";
+import { inKnapzak } from "../spel/proviand.js";
 import { kiesKracht, krachtKeuze, krachtChips } from "./kaart/krachten.js";
 import { vulOproep, verzamel } from "./raid/oproep.js";
 import { icoon } from "../ui/pixel.js";
@@ -37,6 +39,7 @@ registreer("ontmoeting", async (gebiedId, n) => {
   const groot = (T.grootte ?? 1) > 1, F = { a: figuur(null, lookSpeler(), -60, 62) }, PLEK = { a: groot ? 180 : 225 };
   (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; F[id] = figuur(null, lookTegen(B), -140 - i * 60, 62); PLEK[id] = PLEK.a - 44 * (i + 1); });
   const zij = ploeg.vijanden.map((V, i) => { const id = i ? `b${i + 1}` : "b"; PLEK[id] = 415 + i * 50; F[id] = figuur(null, lookTegen(V), val ? 700 + i * 60 : PLEK[id], -62); return id; });
+  let eten = null;                                         // na het eten: alles opnieuw tekenen
   let alles = false;                                       // het blok met alle getallen staat open
   const R = maakToneelruimte({ stage, zicht, F, plek: (id) => PLEK[id] }), ik = F.a, ikX = PLEK.a;
   zet(ui.links, val ? null : terugKnop(weg, "Weglopen"), titelbord(val ? "HINDERLAAG" : naam.toUpperCase(), regelLeven()));
@@ -74,7 +77,7 @@ registreer("ontmoeting", async (gebiedId, n) => {
       ...verschillen(save, T, zij > 1 ? { naam: T.naam, hoogstens: 2 } : {})].filter(Boolean) });
   }
   function toon(bericht = null) {
-    const vast = val && save.tocht.val?.vast, O = oordeelNu();
+    const vast = val && save.tocht.val?.vast; let O = oordeelNu();
     const P = zijpaneel(scherm, { kant: "rechts", titel: `${naam.toUpperCase()}${ploeg.vijanden.length > 1 ? "" : ` · ${T.titel.toUpperCase()}`}` });
     const veld = TERREINEN[terreinBij(gebiedId, n)];
     const vul = () => P.vul(bericht ? uitlegregel(bericht) : null, O, chips(...beloningVan(save, gebiedId, n).map((b) => chip(b, "goud"))),
@@ -82,10 +85,13 @@ registreer("ontmoeting", async (gebiedId, n) => {
       toestand(), veld ? lijstrij({ voor: icoon(veld.icoon, 2), tekst: veld.naam, sub: `${veld.kort} ${veld.tip}` }) : null, T.buffs?.length ? kaartjes(...T.buffs.map((b) => kaartje({ naam: b.naam, tekst: b.door, voet: [chip(buffTekst(b), "rood")] }))) : null,
       alles ? stattabellen(...ploeg.vijanden.map((V) => vergelijk(save, V, ploeg.vijanden.length > 1))) : knop("Alle getallen", () => { alles = true; vul(); P.inhoud.querySelector(".statblokken").scrollIntoView({ block: "start", behavior: "smooth" }); }, { klas: "vol", icoon: "rol", titel: "Al zijn getallen naast die van jou", toets: "g" }));
     vul();
-    zet(ui.onder,
+    const gegeten = () => { O = oordeelNu(); vul(); zet(ui.links, terugKnop(weg, "Weglopen"), titelbord(naam.toUpperCase(), regelLeven())); tekenOnder(); };
+    const tekenOnder = () => zet(ui.onder,
       knop("Vechten", vecht, { hoofd: true, icoon: "zwaard", stapel: true, toets: "enter" }),
       val ? knop(vast ? "Geen uitweg" : `Vluchten ${Math.round(vluchtKans(save) * 100)}%`, () => vlucht(P), { icoon: "ren", stapel: true, uit: vast, titel: "Wegrennen: hoe behendiger jij bent (en hij niet), hoe vaker het lukt. Lukt het niet, dan moet je vechten.", toets: "r" })
-        : knop("Weglopen", weg, { icoon: "ren", stapel: true, titel: "Je bent er nog niet klaar voor. Hij wacht wel.", toets: "r" }));
+        : knop("Weglopen", weg, { icoon: "ren", stapel: true, titel: "Je bent er nog niet klaar voor. Hij wacht wel.", toets: "r" }),
+      val || !blijvend(gebiedId, n) ? null : knapzakKnop(scherm, gegeten));
+    tekenOnder(); eten = gegeten;
     const ren = metToets(scherm, "r");
     toonLes(val ? [vast ? null : ["hinderlaag", ren]] : [["stats", () => P.el.querySelector(".zpinhoud"), { kant: "links" }], ["weglopen", ren]]);
   }
@@ -94,9 +100,9 @@ registreer("ontmoeting", async (gebiedId, n) => {
   function vecht() {
     const { hp, max } = levenNu(save), door = () => ga("gevecht", gebiedId, n);
     if (hp >= max || val || !blijvend(gebiedId, n) || (n?.modus === "overleven" && save.overleven?.run)) return door();
-    menukaart(scherm, "NIET UITGERUST", uitlegregel(`Je hebt niet geslapen: je begint met ${hp} van de ${max} leven.`),
+    const L = menukaart(scherm, "NIET UITGERUST", uitlegregel(`Je hebt niet geslapen: je begint met ${hp} van de ${max} leven.`),
       uitlegregel(heeftBed(save) ? "In je bed in het kamp word je weer helemaal heel." : "Koop een bed in het kamp, dan word je daar weer helemaal heel."),
-      menuknoppen(knop("Nog niet vechten", weg, { hoofd: true, icoon: "ren", toets: "enter" }), knop("Toch vechten", door, { icoon: "zwaard", toets: "v" })));
+      menuknoppen(knop("Nog niet vechten", weg, { hoofd: true, icoon: "ren", toets: "enter" }), inKnapzak(save) ? knop("Eerst iets eten", () => { L.sluit(); openKnapzak(scherm, eten); }, { icoon: "bout", toets: "e" }) : null, knop("Toch vechten", door, { icoon: "zwaard", toets: "v" })));
   }
   async function vlucht(P) {
     let r; try { r = handel("vlucht"); } catch (e) { if (e instanceof Nee) return gaVerder(); throw e; }

@@ -1,5 +1,6 @@
 // ?demo: meteen ergens heen, zonder op te slaan. ?demo=N (arena-gevecht N), &kamp[=gebied], &vrij[=gebied], &kaart (de wereldkaart), &gebied[=id] (de kaart van een gebied), &verhaal,
 // &tegen=n (de ontmoeting met tegenstander n, of vrij, overleven, een missie of raid:id), &hinderlaag, &weg=id (een ontmoeting onderweg: data/onderweg.js), &krachten[=n] (overleven: kies na golf n een kracht), &pop[=pantser] (de stropop), &wond=…, &bed,
+// &herberg[=eten|dranken|stenen|slapen] (de voedselwinkel van het kamp), &buidel=heel2,steen-vuurbal en &knapzak=dorp-maal (die heb je bij je),
 // &les (de tips van de tutorial; anders staan die in de demo uit),
 // &bos (proloog-gevecht), &woud=N (gevecht N in het woud), &castellum=N (met demo=4: gevecht N in Castellum), &sterk (snel winnen), &meer,
 // &moves=vuurbal,speerdans (die moves meenemen; &moves zonder iets: alle moves geleerd) en &aan=castellum-schild-a,torques (die spullen aan), &mv[=move] (het scherm Moves),
@@ -98,6 +99,8 @@ const daar = (gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBi
 const vecht = (gebied, n) => ga("gevecht", ...daar(gebied, n));
 const gebied = [q.get("vuur"), verste, q.get("kamp"), q.get("kisten"), q.get("verzameling"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : q.has("castellum") ? "castellum" : "noviomagus");
 Object.assign(save.tocht, { gebied, wond: +q.get("wond") || 0, drank: 2, nr: 3, bed: q.has("bed") ? { [gebied]: true } : {} });
+const vak = (k) => Object.fromEntries((q.get(k) ?? "").split(",").filter(Boolean).map((x) => [x, 1]));
+Object.assign(save.tocht, { buidel: vak("buidel"), knapzak: vak("knapzak") });
 if (q.has("gevallen")) zetBericht(OPGEGEVEN, { soul: 1 });
 if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
 else if (q.has("kaart")) ga("reis", q.get("kaart") || null);
@@ -127,6 +130,7 @@ else if (q.has("logboek")) ga("logboek");
 else if (q.has("mv")) ga("moves", null, q.get("mv") || null);
 else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
 else if (q.has("vuur")) ga("vuur");
+else if (q.has("herberg")) ga("herberg", gebied, q.get("herberg") || null);
 else if (q.has("kamp")) ga("kamp", null, q.get("paneel"));
 else if (q.has("vrij")) vecht(q.get("vrij") || "noviomagus", "vrij");
 else if (q.has("castellum")) vecht("castellum", GEBIED.castellum.volgende(save) ?? 0);

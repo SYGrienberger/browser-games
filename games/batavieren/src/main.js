@@ -16,6 +16,7 @@ import "./schermen/maker.js";
 import "./schermen/titel.js";
 import "./schermen/proloog.js";
 import "./schermen/kamp.js";
+import "./schermen/herberg.js";
 import "./schermen/vuur.js";
 import "./schermen/winkel.js";
 import "./schermen/magie.js";

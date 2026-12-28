@@ -31,6 +31,7 @@ import { plaatsBij } from "./plaatsen.js";
 import { terreinBij } from "./terrein.js";
 import { voorRonde, voorRondePloeg } from "./ronde.js";
 import { hulpVan } from "./mening.js";
+import { proviandMee } from "../spel/proviand.js";
 
 export const REGELS = { woud, noviomagus, castellum, venen, dorp, kust, hoogland, rijn, colonia, vetera };
 
@@ -92,7 +93,7 @@ export function bouwOpzet(save, gebiedId, n, seed) {
   if (T.speler?.hp) ik.hp = ik.maxHp = Math.min(ik.maxHp, T.speler.hp);
   if (T.speler?.sta) ik.sta = ik.maxSta = Math.min(ik.maxSta, T.speler.sta);
   // op je tocht: je wonden en je drankjes gaan mee, en de makker die met je meeloopt
-  if (blijvend(gebiedId, n)) { ik.hp = hpVan(ik.maxHp, save.tocht?.wond); ik.drank = save.tocht?.drank ?? 0; const H = hulpVan(save, ploeg); if (H) ik.hulp = H; }
+  if (blijvend(gebiedId, n)) { ik.hp = hpVan(ik.maxHp, save.tocht?.wond); ik.drank = save.tocht?.drank ?? 0; proviandMee(save, ik); const H = hulpVan(save, ploeg); if (H) ik.hulp = H; }
   S.versterk?.(save, ik);                                 // overleven: de krachten van deze run
   const strijders = [ik], bron = {};
   (ploeg.bondgenoten ?? []).forEach((B, i) => { const id = `a${i + 2}`; bron[id] = B; strijders.push(tegenStrijder(B, { id, team: "a", x: Math.max(0, ikX - 1 - i) })); });
@@ -118,6 +119,6 @@ export function daden(g, ik) {
 // Hoe het gevecht afliep, voor verwerk() en xpUit(): gewonnen = jouw team ("a") staat als laatste;
 // deel (0..1) = hoeveel van het leven van de vijanden eraf is.
 export function uitkomstVan(g, id = "a") {
-  const ik = g.s[id];   // g.klaar: het team dat won (of nog niets); id: wie jij bent (in een tweegevecht ook "b")
-  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, ronde: g.ronde, hp: ik.hp, maxHp: ik.maxHp, ...(ik.drank != null ? { drank: ik.drank } : {}), deel: deelVan(g, ik.team), ...daden(g, ik) };
+  const ik = g.s[id], max = ik.maxHp - (ik.extra ?? 0);   // g.klaar: het team dat won (of nog niets); id: wie jij bent (in een tweegevecht ook "b"); max: zonder geleend leven
+  return { klaar: !!g.klaar, gewonnen: g.klaar === ik.team, publiek: g.publiek, ronde: g.ronde, hp: Math.min(ik.hp, max), maxHp: max, ...(ik.drank != null ? { drank: ik.drank } : {}), ...(ik.gepakt ? { gepakt: ik.gepakt } : {}), deel: deelVan(g, ik.team), ...daden(g, ik) };
 }

@@ -6,5 +6,5 @@ export default maakRegels({
   id: "dorp", nr: 5, na: ["venen", 5], lijst: DORP.lijst,
   banen: [11, 11, 11, 13],
   vrij: { namen: { voor: ["Rufio", "Brutus", "Vespa", "Galeo", "Tertius", "Naso", "Balbus", "Corvus", "Drusus", "Fuscus"], achter: ["Roetneus", "de Graaier", "Volle Zak", "uit de Achterhoede", "Zonder Schaamte", "de Fakkel", "Vette Vinger", "van de Brandwacht"] } },
-  prijzen: { bed: 640, drank: 65 },
+  prijzen: { bed: 640, maat: 65 },
 });

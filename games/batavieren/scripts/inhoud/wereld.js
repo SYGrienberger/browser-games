@@ -11,6 +11,9 @@ import { VAARDIGHEDEN } from "../../src/spel/vaardigheden.js";
 import { PLEKKEN, PADEN, KAART } from "../../src/data/kaart.js";
 import { KAARTEN, routeIn, plaatsBij } from "../../src/data/plaatsen.js";
 import { REGELS } from "../../src/data/gevechten.js";
+import { KOKS } from "../../src/data/koks.js";
+import { KOKPRAAT, KOKREGELS } from "../../src/data/kokpraat.js";
+import { GANGEN, etenIn } from "../../src/data/eten.js";
 import { WINKELS, VERKOPERS, REGELS as VERKOOPREGELS } from "../../src/data/winkels.js";
 import { MONSTERS } from "../../src/data/monsters.js";
 import { MAGIE } from "../../src/data/betovering.js";
@@ -41,7 +44,7 @@ export function keurKaarten(fout) {
     if (!K) { fout(`${waar} ontbreekt`); continue; }
     if (!bestaat(`../../public${K.bg}`)) fout(`${waar}: ${K.bg} ontbreekt in public/`);
     if (!K.plaatsen.kamp || !K.uit) { fout(`${waar} mist kamp of uit`); continue; }
-    if (!(G.prijzen?.bed > 0 && G.prijzen?.drank > 0)) fout(`gebied ${id} mist prijzen { bed, drank }`);
+    if (!(G.prijzen?.bed > 0 && G.prijzen?.maat > 0)) fout(`gebied ${id} mist prijzen { bed, maat }`);
     const punten = { ...K.plaatsen, ...K.kruis, uit: K.uit }, onbekend = K.paden.flatMap(([a, b]) => [a, b]).filter((p) => !punten[p]);
     if (onbekend.length) { fout(`${waar}: een pad gaat naar ${onbekend.join(", ")}, maar dat punt bestaat niet`); continue; }
     for (const [p, P] of Object.entries(punten)) {
@@ -75,7 +78,7 @@ export function keurGebieden(fout) {
     if (!bestaat(`../../src/data/gebied/${id}.js`) || !beeld.includes(`gebied/${id}.js`)) fout(`gebied ${id} mist zijn beeld: maak data/gebied/${id}.js en zet het in GEBIEDEN (data/gebieden.js)`);
     if (!WINKELS[id]) fout(`gebied ${id} heeft geen winkels (data/winkels.js)`);
     for (const [w, K] of Object.entries(WINKELS[id] ?? {})) {
-      if (K.dicht) continue;
+      if (w === "restaurant") { if (!KOKS[id]) fout(`gebied ${id} heeft geen kok (data/koks.js)`); if (!KOKS[id]?.stem || !KOKREGELS.every((r) => KOKPRAAT[id]?.[r]?.length)) fout(`de kok van ${id} heeft geen stem of mist regels (data/kokpraat.js)`); if (etenIn(id).length !== Object.keys(GANGEN).length) fout(`gebied ${id} heeft geen volle kaart (data/eten.js)`); continue; }
       if (!VERKOPERS[K.verkoper]) fout(`winkel ${id}:${w}: verkoper "${K.verkoper}" bestaat niet`);
       if (K.bg && !bestaat(`../../public${K.bg}`)) fout(`winkel ${id}:${w}: ${K.bg} ontbreekt in public/`);
       if (K.soort === "magie") { if (!MAGIE[id]?.spreuken.every((s) => MODS[s.id] && s.op.length && s.prijs > 0)) fout(`winkel ${id}:${w}: data/betovering.js klopt niet`); continue; }

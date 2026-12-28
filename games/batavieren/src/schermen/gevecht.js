@@ -133,7 +133,7 @@ registreer("gevecht", async (gebiedId, n, vooraf = null) => {
   // ervaring (data/ervaring.js), vóór de beloning: de server rekent hem in dezelfde volgorde
   B.toonXp(geefXp(save, xpUit(save, B.gebiedId, B.n, B.ctx.uit)));
   B.toonKlussen(telGevecht(save, B.n?.modus === "raid" ? RAIDS[B.n.id]?.gebied : B.gebiedId, B.n, B.ctx.uit, Date.now()));
-  B.toonMoves(B.ctx.uit.moves); B.toonExtra(B.ctx.uit.extra);
+  B.toonMoves(B.ctx.uit.moves); B.toonExtra(B.ctx.uit.extra); B.toonVondst(B.ctx.uit.vondst);
   naGevecht(save, B.gebiedId, B.n, B.ctx.uit); bewaar();      // je wonden, of doodgaan (spel/tocht.js)
   vergeetGevecht();
   const melding = scheidsrechter.klaar(B.scheids?.id, B.g.log, { los: B.los });
