@@ -1,5 +1,5 @@
 // Hoofdstuk 9: verbeteren bij de smid en de kleermaakster (spel/niveau.js), met de echte motor. Klopt de keuze waar je
-// je geld in steekt? Basisspullen op +5 horen ongeveer zo goed te zijn als epische stukken die je vond.
+// je geld in steekt? De extra's van Lv 4 en Lv 6 (spel/extras.js) tellen mee. Basisspullen op +5 horen ongeveer zo goed te zijn als epische stukken die je vond.
 import { p, pc, SNEL, tabel, eis } from "./schrijf.js";
 import { winst } from "./spel.js";
 import { GEBIEDEN } from "../../src/spel/balans.js";
@@ -11,10 +11,10 @@ import { gewoon, waardenMet, KERN } from "./sets.js";
 import { verdeel } from "./verdeel.js";
 
 export const SMEEDEISEN = {
-  een: [0.54, 0.72],       // alleen je wapen op +5, tegen dezelfde spullen zonder verbetering
-  alles: [0.7, 0.96],     // alles op +5, tegen dezelfde spullen zonder verbetering
-  episch: [0.28, 0.7],   // alles op +5, tegen een hele epische set zonder verbetering
-  later: [0.55, 0.9],     // alles op +5, tegen de basis van het volgende gebied (gelijk level)
+  een: [0.54, 0.77],       // alleen je wapen op +5, tegen dezelfde spullen zonder verbetering
+  alles: [0.7, 0.99],     // alles op +5, tegen dezelfde spullen zonder verbetering
+  episch: [0.28, 0.82],  // alles op +5, tegen een hele epische set zonder verbetering
+  later: [0.55, 0.95],    // alles op +5, tegen de basis van het volgende gebied (gelijk level)
 };
 const SOORTEN = Object.keys(SMEEDEISEN);
 const METINGEN = TRAP.flatMap((t, i) => SOORTEN.filter((s) => s !== "later" || (i > 1 && i < 9)).map((soort) => ({ soort, T: i + 1 })));

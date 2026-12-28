@@ -5,6 +5,7 @@ import { winst } from "./spel.js";
 import { GEBIEDEN, levelVoorGebied } from "../../src/spel/balans.js";
 import { vulAan, vechtwaarden } from "../../src/spel/winkel.js";
 import { geef, wapenVanItem } from "../../src/spel/inventaris.js";
+import { keuzesVoor } from "../../src/spel/extras.js";
 import { VECHTSTATS } from "./stats.js";
 import { ITEMS, ITEM } from "../../src/data/items.js";
 import { isTover } from "../../src/data/items/tover.js";
@@ -29,11 +30,13 @@ export function gewoon(gebied, slot, als) {
   const zelfde = lijst.filter((i) => (slot === "wapen" ? als && wapenVanItem(i).cat === wapenVanItem(als).cat : slot === "afstand" ? als && i.wapen.cat === als.wapen.cat : als && !!i.zwaar === !!als.zwaar));
   return (zelfde[0] ?? lijst[0])?.id;
 }
+// De extra's van de smid (spel/extras.js): voor elk stuk de volgende uit het rijtje, zodat ze allemaal meetellen.
+const extras = (id, n) => { const k = ITEM[id].slot.length % 3; return keuzesVoor(id).filter((_, i) => n >= [3, 5][i]).map((l) => l[k]); };
 // niveau: { slot: 0..5 } hoeveel stappen dat stuk verbeterd is
 export function waardenMet(T, kit, niveau = {}) {
   const s = vulAan({});
   for (const st of VECHTSTATS) s.punten[st] = Math.round(levelVoorGebied(T) / VECHTSTATS.length);
-  for (const [slot, id] of Object.entries(kit)) if (id) s.aan[slot] = geef(s, id, niveau[slot] ? { niveau: niveau[slot] } : {}).uid;
+  for (const [slot, id] of Object.entries(kit)) if (id) s.aan[slot] = geef(s, id, niveau[slot] ? { niveau: niveau[slot], extra: extras(id, niveau[slot]) } : {}).uid;
   return vechtwaarden(s);
 }
 // Wat er gemeten wordt: per set de helft en het geheel, en elk los stuk.

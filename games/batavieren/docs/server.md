@@ -79,6 +79,15 @@ Elke overwinning geeft een kist met 10% kans op de legende van die baas. Bij de 
 - **Verbinding kwijt**: alleen je eigen beurt wordt korter. **Weg**: de computer speelt je strijder verder zolang er nog iemand is; kom je terug, dan krijg je hem weer.
 - **Kreten** (`roep`): alleen een nummer uit `KRETEN` (`data/raids.js`) gaat over de lijn, nooit vrije tekst, hooguit één per 1,5 s.
 
+### Samen overleven
+
+Een tafel op de raid-server (`raid: "golven"`): twee tot vier spelers, golf na golf, tot iedereen ligt. In elk kamp waar je het Woud hebt gehaald: Raids, Samen overleven.
+
+- `data/modi/samen.regels.js`: de vijanden per golf en de beloning. Hoe zwaar het is volgt uit het verste gebied van de spelers, de golf en hoeveel jullie zijn (`ZWAAR`).
+- `spel/golftafel.js`: na een gewonnen golf staat de tafel op `"tussen"`. Iedereen kiest een kracht (bericht `kracht`), hoogstens een minuut; wie niet kiest, krijgt er een door het lot. Je krachten en je leven gaan mee naar de volgende golf.
+- Verloren: goud per golf, per vijf golven een kist, en het record in `save.overleven.samen` (los van je eigen record).
+- Controle: `node scripts/check.js golven`. Kijken: `?demo&samen=lobby`, `kies` of `gekozen`.
+
 ## Tweegevechten
 
 Live 1 tegen 1 met iemand die **online** is (groen bolletje op de ranglijst en bij je vrienden): **Uitdagen**, de ander krijgt een balkje (niet midden in een gevecht).

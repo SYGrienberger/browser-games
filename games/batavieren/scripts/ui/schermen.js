@@ -47,6 +47,7 @@ export const SCHERMEN = {
   "tas-kan-beter": [`${KAMP}&spullen&sterk&veel`],
   "tas-beste": [`${KAMP}&spullen&sterk&veel`, "b", "wacht:.detail"],
   "tas-oud": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel"],
+  "tas-kunst": ["?demo&ver=kust:2&aan=scheepsbel,strandjutters&spullen", "klik:.popkolom.rechts .cel", "d"],
   "tas-oud-details": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel", "d"],
   "ontmoeting-oud": ["?demo&ver=kust:2&tegen=2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
   verkopen: [`${KAMP}&spullen&romein&kist${LANG}`, "x", "klik:.trainknoppen .knop"],
@@ -73,6 +74,9 @@ export const SCHERMEN = {
   "smeden": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],
   "smeden-af": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
   "smeden-glans": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop"],
+  // op Lv 4 kies je een extra; daarna staat hij eronder. En een ding dat al verder was en nog mag kiezen
+  "smeden-gekozen": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "1", "wacht:.smeedextra.koos"],
+  "smeden-lv6": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "1", "wacht:.smeedextra.koos", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop"],
   "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
   verzameling: [`${KAMP}&verzameling`],
   "verzameling-stuk": [`${KAMP}&verzameling`, "klik:.tas .cel:nth-child(2)"],

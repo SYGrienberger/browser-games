@@ -1,12 +1,13 @@
 // De inventaris: wat je bezit, als losse exemplaren. Een exemplaar is één echt ding met een eigen
 // staat; de soort ervan (naam, prijs, look, waarden) staat in de catalogus (data/items.js).
 //
-//   { uid, basis, verf?, niveau?, zeldzaam?, mods? }
+//   { uid, basis, verf?, niveau?, extra?, zeldzaam?, mods? }
 //     uid       uniek in je inventaris. Het eerste exemplaar van een soort heet zoals de soort
 //               ("leer"), een volgend krijgt een volgnummer ("leer~3"): basisVan(uid) werkt altijd.
 //     basis     het item-id uit de catalogus
 //     verf      eigen kleuren (alleen wat je kunt verven), zie STANDAARD_VERF
 //     niveau    0..MAX_NIVEAU: verbeterd bij de smid of kleermaakster (niveau.js, smeden.js)
+//     extra     [id, id]: wat je bij de smid koos op Lv 4 en Lv 6 (extras.js)
 //     zeldzaam  zie ZELDZAAM; episch en legendarisch zijn vaste stukken met een eigen naam (data/items/episch/)
 //     mods      [{ id, ... }] eigenschappen uit spel/mods.js (betoverd, elementen …)
 //
@@ -18,6 +19,7 @@ import { ITEMS, ITEM } from "../data/items.js";
 import { WAPENS, PANTSER, schietWaarden } from "./regels.js";
 import { MODS } from "./mods.js";
 import { MAX_NIVEAU, maakSterker } from "./niveau.js";
+import { metExtras } from "./extras.js";
 
 // Hoe bijzonder een exemplaar is: de kleur van de naam, hoeveel mods erop passen (spel/buit.js loot ze) en
 // hoeveel keer zoveel het bij verkoop waard is.
@@ -131,16 +133,17 @@ export const pantserVanItem = (it) => (isWapen(it) ? null : it.pantser ?? PANTSE
 // betoveringen samen; de rest van het spel kijkt alleen hiernaar.
 //   bonus   statbonussen      blok   schild: deel dat doorkomt
 //   aanpassingen   per kenmerk (spel/kenmerken.js); een mod mag er een bij doen
-//   wapen   kopie van WAPENS (of AFSTANDSWAPENS, slot afstand)  pantser kopie van PANTSER (of null)   mods  de mods van het ding
+//   wapen   kopie van WAPENS (of AFSTANDSWAPENS, slot afstand)  pantser kopie van PANTSER (of null)   mods  de mods van het ding en zijn eigen truc (kunst)
 export function waarden(x) {
   const it = itemVan(x); if (!it) return null;
-  const w = { bonus: { ...it.bonus }, aanpassingen: [...(it.aanpassingen ?? [])], blok: it.blok, wapen: null, pantser: null, mods: x.mods ?? it.mods ?? [] };
+  const w = { bonus: { ...it.bonus }, aanpassingen: [...(it.aanpassingen ?? [])], blok: it.blok, wapen: null, pantser: null, mods: [...(x.mods ?? it.mods ?? []), ...(it.kunst ? [it.kunst] : [])] };
   if (isWapen(it) && it.id !== LEEG.afstand) { const W = wapenVanItem(it); w.wapen = { ...W, schade: [...W.schade], delen: { ...W.delen } }; }
   const P = pantserVanItem(it);
   if (P) w.pantser = { ...P, weer: { ...P.weer }, dekt: { ...P.dekt } };
   const n = Math.min(MAX_NIVEAU, x.niveau ?? 0);
   if (n && !isLeeg(it.id)) maakSterker(w, n);
-  for (const m of w.mods) MODS[m.id]?.pas?.(w, m);
+  metExtras(w, x);
+  for (const m of w.mods) if (!m.extra) MODS[m.id]?.pas?.(w, m);
   return w;
 }
 

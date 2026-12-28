@@ -9,6 +9,7 @@
 //   verkoop   { uid }
 //   verf      { uid, veld, waarde } een kleur of patroon (gratis)
 //   verbeter  { uid, gebied }     een stap beter bij de smid of kleermaakster (spel/smeden.js)
+//   extra     { uid, extra }      een extra kiezen op Lv 4 en Lv 6 (spel/extras.js)
 //   betover   { gebied, uid, spreuk }  een spreuk van Wiske of Gunna op een ding (spel/betoveren.js)
 //   draag     { slot, ref }         aantrekken: een uid uit je inventaris, of "niks" (LEEG)
 //             (kopen en aantrekken alleen als je genoeg punten hebt voor de eis van het item)

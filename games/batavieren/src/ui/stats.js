@@ -7,6 +7,7 @@ import { STATS, STAT_IDS, levelNu, puntenIn, eisTekst } from "../spel/level.js";
 import { MODS } from "../spel/mods.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
 import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/inventaris.js";
+import { extrasVan } from "../spel/extras.js";
 import { icoon } from "./pixel.js";
 import { setBlok, gedragenSets } from "./stats/sets.js";
 import { STATNAAM } from "./stats/beter.js";
@@ -28,9 +29,12 @@ export function itemStats(x, save) {
   const b = bonusTekst(w.bonus);
   if (b) rijen.push(bonusregel(b));
   // aanpassingen per kenmerk (spel/kenmerken.js): "Rennen kost 15% minder"
-  for (const a of w.aanpassingen ?? []) rijen.push(bonusregel(aanpassingTekst(a), "kenmerk"));
+  for (const a of w.aanpassingen ?? []) if (!a.extra) rijen.push(bonusregel(aanpassingTekst(a), "kenmerk"));
   // betoveringen (spel/mods.js)
-  for (const m of w.mods) if (MODS[m.id]) rijen.push(bonusregel(`✦ ${MODS[m.id].naam}: ${MODS[m.id].tekst(m)}`, "kenmerk"));
+  for (const m of w.mods) if (m === it.kunst) rijen.push(bonusregel(`Eigen truc: ${MODS[m.id].naam}. Dit doet hij: ${MODS[m.id].tekst(m)}`, "", { icoon: "ster" }));
+    else if (MODS[m.id] && !m.extra) rijen.push(bonusregel(`✦ ${MODS[m.id].naam}: ${MODS[m.id].tekst(m)}`, "kenmerk"));
+  // wat je bij de smid koos (spel/extras.js)
+  for (const E of extrasVan(x)) rijen.push(bonusregel(`Lv ${E.lv}, ${E.naam}: ${E.tekst}`, "", { icoon: E.icoon }));
   if (!rijen.length && !isLeeg(it.id)) rijen.push(bonusregel("Alleen voor de sier", "sier"));
   if (it.set) rijen.push(setBlok(it.set, save?.aan ?? {}));
   return el("div", { className: "istats" }, ...rijen);

@@ -12,7 +12,7 @@ export function besteAan(save) {
   const kan = save.inventaris.filter((x) => !eisMist(save, itemVan(x).eis).length);
   // van hetzelfde ding alleen het hoogste level zonder eigen betovering: honderden gelijke dingen hoef je niet te wegen
   const uniek = new Map();
-  for (const x of kan) { const k = `${x.basis}|${x.zeldzaam ?? ""}|${JSON.stringify(x.mods ?? 0)}`, y = uniek.get(k); if (!y || (x.niveau ?? 0) > (y.niveau ?? 0)) uniek.set(k, x); }
+  for (const x of kan) { const k = `${x.basis}|${x.zeldzaam ?? ""}|${JSON.stringify([x.mods ?? 0, x.extra ?? 0])}`, y = uniek.get(k); if (!y || (x.niveau ?? 0) > (y.niveau ?? 0)) uniek.set(k, x); }
   const lijst = [...uniek.values()], sets = new Map();
   for (const x of lijst) { const s = itemVan(x).set; if (s) sets.set(s, { ...sets.get(s), [itemVan(x).slot]: x.uid }); }
 

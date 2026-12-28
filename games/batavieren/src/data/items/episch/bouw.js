@@ -21,6 +21,8 @@ const KRACHT = {
   koker: () => 2, zuiver: () => 4, gif: (T) => 1 + r(T / 3), bloed: (T) => 1 + r(T * 0.8), brandwond: (T) => 2 + T, beul: () => 15, eersteslag: () => 40, wrok: () => 6, ritme: () => 10, triomf: () => 2,
   scherprechter: () => 15, bliksem: () => 40, onderstroom: () => 2, levensdief: () => 4, levensbron: (T) => 1 + r(T / 3), applaus: (T) => 2 + T, tweedeadem: () => 30, steenhuid: () => 1, kaatser: (T) => 1 + T,
 };
+// Elk los stuk heeft een eigen truc met zijn eigen id (spel/mods/kunsten.js). Hoeveel leven die kost, waar dat in zijn tekst staat:
+const KUNSTKRACHT = { heksenkies: 3, ovenstaaf: 4, scorpioensteek: 10 };
 const mods = (tekst, T) => tekst.split(" ").filter(Boolean).map((m) => { const [id, k] = m.split("="), kracht = k ? +k : KRACHT[id]?.(T); return { id, ...(kracht ? { kracht } : {}) }; });
 
 // slot → [tab, prijsfactor, stat van de eis, soort in het balansmodel]
@@ -51,7 +53,7 @@ export function vondst(gebied, T, { set: S, stukken, los, legende }) {
     set: { id: S.id, naam: S.naam, tekst: S.tekst, gebied, bonus },
     items: [
       ...Object.entries(stukken).map(([slot, x]) => ({ ...stuk(gebied, T, S, "episch", `${S.id}-${slot}`, [slot, ...x]), set: S.id })),
-      ...los.map(([id, ...x]) => stuk(gebied, T, S, "episch", id, x)),
+      ...los.map(([id, ...x]) => ({ ...stuk(gebied, T, S, "episch", id, x), kunst: { id, ...(KUNSTKRACHT[id] ? { kracht: KUNSTKRACHT[id] } : {}) } })),
       stuk(gebied, T, S, "legendarisch", legende[0], legende.slice(1)),
     ],
   };
