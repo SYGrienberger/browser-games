@@ -10,10 +10,10 @@ export const kunsten = {
     [1.0, { R: [-140, -28, -20, 0], w: 18, wy: -84, draai: -50, lean: -5, stap: 1, Rl: [-34, 20], Ll: [30, 6] }]] },
   // een knots: uit een sprong recht op de grond
   grondklap: { soort: "slag", vast: true, raak: 0.72, stop: 0.22, k: [
-    [0.3, { ...gevest, R: [-30, 14, -70, 0], w: 40, draai: 12, lean: 16, stap: -0.2, ...zak }, "uit"],
-    [0.54, { ...gevest, R: [-174, 6, -50, 0], w: -70, lean: -20, stap: 0.2, hop: 0.2, Rl: [-60, 90], Ll: [10, 84] }, "uit"],
-    [0.72, { ...gevest, R: [-48, 2, -6, 0], w: 132, lean: 44, stap: 0.5, Rl: [-84, 104], Ll: [30, 66] }, "hard"],
-    [1.1, { ...gevest, R: [-48, 2, -8, 0], w: 132, lean: 43, stap: 0.5, Rl: [-84, 104], Ll: [30, 66] }]] },
+    [0.3, { ...gevest, R: [-60, -38, -52, 0], w: 40, draai: 12, lean: 16, stap: -0.2, ...zak }, "uit"],
+    [0.54, { ...gevest, R: [-136, -38, -26, 0], w: -70, lean: -20, stap: 0.2, hop: 0.2, Rl: [-60, 90], Ll: [10, 84] }, "uit"],
+    [0.72, { ...gevest, R: [-61, -28, -8, 0], w: 118, lean: 44, stap: 0.5, Rl: [-84, 104], Ll: [30, 66] }, "hard"],
+    [1.1, { ...gevest, R: [-60, -28, -10, 0], w: 118, lean: 43, stap: 0.5, Rl: [-84, 104], Ll: [30, 66] }]] },
   // een schild: ingedoken achter de rand, dan met het hele gewicht erachter
   schildstoot: { soort: "stoot", hand: "L", raak: 0.42, stop: 0.12, k: [
     [0.26, { L: [-30, 6, -112, 0], R: [10, 26, -60, 0], s: 0, draai: -34, lean: 14, stap: -0.4, ...zak }, "uit"],

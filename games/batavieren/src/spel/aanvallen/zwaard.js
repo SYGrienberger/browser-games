@@ -17,10 +17,10 @@ export const zwaard = {
     [0.5, { R: [-150, 0, -18, 0], w: 0, wy: -15, draai: -26, lean: -9, stap: 1, hop: 0.03, Rl: [-14, 6], Ll: [16, 2] }, "uit"],
     [0.68, { R: [-152, 0, -20, 0], w: -6, wy: -15, draai: -26, lean: -8, stap: 1, Rl: [-14, 6], Ll: [16, 4] }]] },
   schuineHouw: { soort: "slag", raak: 0.6, stop: 0.11, k: [
-    [0.42, { ...gevest, R: [-150, 26, -72, 0], w: -45, wy: 40, draai: 32, lean: -10, stap: -0.3, Rl: [-6, 16] }, "uit"],
-    [0.6, { ...gevest, R: [-74, 4, -14, 0], w: 82, wy: 6, draai: -10, lean: 14, stap: 1, Rl: [-40, 34], Ll: [28, 8] }, "hard"],
-    [0.7, { ...gevest, R: [-44, -16, -20, 0], w: 116, wy: -35, draai: -36, lean: 22, stap: 1, Rl: [-42, 40], Ll: [30, 10] }, "uit"],
-    [0.9, { ...gevest, R: [-42, -16, -24, 0], w: 118, wy: -38, draai: -36, lean: 21, stap: 1, Rl: [-42, 40], Ll: [30, 10] }]] },
+    [0.42, { ...gevest, R: [-120, -40, -35, 0], w: -45, wy: 40, draai: 32, lean: -10, stap: -0.3, Rl: [-6, 16] }, "uit"],
+    [0.6, { ...gevest, R: [-72, -20, -6, 0], w: 82, wy: 6, draai: -10, lean: 14, stap: 1, Rl: [-40, 34], Ll: [28, 8] }, "hard"],
+    [0.7, { ...gevest, R: [-66, -32, -20, 0], w: 116, wy: -35, draai: -36, lean: 22, stap: 1, Rl: [-42, 40], Ll: [30, 10] }, "uit"],
+    [0.9, { ...gevest, R: [-62, -38, -21, 0], w: 118, wy: -38, draai: -36, lean: 21, stap: 1, Rl: [-42, 40], Ll: [30, 10] }]] },
   onderhands: { soort: "steek", raak: 0.38, stop: 0.06, k: [
     [0.26, { R: [48, 16, -50, 0], w: 100, draai: 26, lean: 12, stap: -0.2, ...zak }, "uit"],
     [0.38, { R: [-44, 4, -52, 0], w: 66, draai: -22, lean: 4, stap: 1, hop: 0.02, Rl: [-24, 14], Ll: [22, 4] }, "hard"],

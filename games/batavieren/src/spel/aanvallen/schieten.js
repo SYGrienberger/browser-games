@@ -14,10 +14,10 @@ export const SCHIETEN = {
   // pijl uit de koker, op de pees, spannen tot aan de kin, stil … en los; de pees trilt na
   boogschot: { momenten: { laad: 0.42, los: 1.12 }, zwiep: [], blijft: true, k: [
     [0.22, { L: [-42, 8, -34, 0], R: [-158, 26, -128, 0], v: 24, vz: -14, draai: 12, lean: 0, ...wijd }, "uit"],
-    [0.44, { L: [-52, 6, -26, 0], R: [-60, 20, -90, 0], ...vast, trek: 0, v: 26, vz: -10, draai: 22, lean: 5, ...wijd }],
-    [0.56, { L: [-60, 4, -20, 0], R: [-60, 20, -90, 0], ...vast, trek: 0.06, v: 16, vz: -6, draai: 26, lean: 3, ...wijd }],
-    [0.92, { L: [-90, -6, -3, 0], R: [-70, 30, -120, 0], ...vast, trek: 1, v: -4, draai: 52, lean: -4, ...door }, "uit"],
-    [1.12, { L: [-90, -6, -3, 0], R: [-70, 30, -120, 0], ...vast, trek: 1.05, v: -3, draai: 54, lean: -5, ...door }],
+    [0.44, { L: [-66, 14, -14, 0], R: [-60, 20, -90, 0], ...vast, trek: 0, v: 26, vz: -10, draai: 22, lean: 5, ...wijd }],
+    [0.56, { L: [-70, 8, -12, 0], R: [-60, 20, -90, 0], ...vast, trek: 0.06, v: 16, vz: -6, draai: 26, lean: 3, ...wijd }],
+    [0.92, { L: [-90, -6, -3, 0], R: [-70, 30, -120, 0], ...vast, trek: 0.76, v: -4, draai: 52, lean: -4, ...door }, "uit"],
+    [1.12, { L: [-90, -6, -3, 0], R: [-70, 30, -120, 0], ...vast, trek: 0.8, v: -3, draai: 54, lean: -5, ...door }],
     [1.15, { L: [-92, -6, -2, 0], R: [-74, 52, -118, 0], steun: 0, trek: -0.14, v: -7, draai: 56, lean: -6, ...door }, "hard"],
     [1.2, { L: [-91, -6, -2, 0], R: [-72, 62, -104, 0], trek: 0.09, v: -5, draai: 56, lean: -6, ...door }],
     [1.26, { L: [-90, -6, -3, 0], R: [-70, 64, -96, 0], trek: -0.05, v: -2, draai: 55, lean: -5, ...door }],
@@ -31,7 +31,7 @@ export const SCHIETEN = {
     [0.77, { R: [-60, 26, -124, 0], steun: 1, v: -13, trek: 1, draai: 36, lean: -7, ...door }, "hard"],
     [1.0, { R: [-64, 22, -114, 0], steun: 1, v: 0, trek: 1, draai: 28, lean: 3, ...door }],
     [1.24, { R: [-46, 12, -26, 0], steun: 1, pees: 1, v: 84, trek: 1, draai: 0, lean: 40, Rl: [-46, 62], Ll: [6, 44] }],
-    [1.58, { R: [-30, 14, -58, 0], steun: 1, pees: 1, v: 86, trek: 0, draai: 0, lean: 16, Rl: [-36, 40], Ll: [6, 26] }, "uit"],
+    [1.58, { R: [-42, 16, -52, 0], steun: 1, pees: 1, v: 86, trek: 0, draai: 0, lean: 16, Rl: [-36, 40], Ll: [6, 26] }, "uit"],
     [1.8, { R: [-32, 14, -70, 0], steun: 1, v: 46, trek: 0, draai: 6, lean: 8, ...wijd }],
     [2.0, { R: [-34, 14, -86, 0], steun: 1, v: 30, trek: 0, draai: 8, lean: 3, ...wijd }]] },
   // steen in de lap, drie keer rond boven het hoofd, steeds sneller, en op het juiste moment één koord loslaten

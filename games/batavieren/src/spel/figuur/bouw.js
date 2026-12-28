@@ -37,3 +37,5 @@ export const cone = (r, h, m, x, y, z, seg = 8) => mesh(new THREE.ConeGeometry(r
 export const dome = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.5), m);
 export const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
 export const add = (parent, o, sx = 1, sy = 1, sz = 1) => { o.scale.set(sx, sy, sz); parent.add(o); return o; };
+// Slappe stof (een wijde mouw, een nekvel): geeft mee, dus figuur/botsen.js houdt er niets voor uit de weg.
+export const doek = (o) => { o.userData.doek = true; return o; };
