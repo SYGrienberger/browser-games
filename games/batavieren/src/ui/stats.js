@@ -2,7 +2,7 @@
 // Een nieuwe stat? Zet hem in WAPENS/PANTSER (spel/regels.js) en voeg hier één regel toe.
 import { el } from "../kern/dom.js";
 import { WAPENS, ZONES, SOORTEN, bescherming, beschermingPerZone, munitieTekst, SCHIET } from "../spel/regels.js";
-import { vechtwaarden, heelAan } from "../spel/winkel.js";
+import { vechtwaarden, heelAan, nrNu } from "../spel/winkel.js";
 import { STATS, STAT_IDS, levelNu, puntenIn, eisTekst } from "../spel/level.js";
 import { MODS } from "../spel/mods.js";
 import { aanpassingTekst, kenmerkenVan, kostMaal } from "../spel/kenmerken.js";
@@ -10,6 +10,7 @@ import { exemplaar, itemVan, waarden, isLeeg, zeldzaamVan } from "../spel/invent
 import { icoon } from "./pixel.js";
 import { setBlok, gedragenSets } from "./stats/sets.js";
 import { STATNAAM } from "./stats/beter.js";
+import { oudTekst, OUD_UITLEG } from "./stats/oud.js";
 import { pct, CAT, delenTekst, zonesTekst, wapenRijen, schietRijen, pantserRijen } from "./stats/rijen.js";
 import { balk, chip, bonusregel, stattabel, stattabellen } from "./onderdelen.js";
 
@@ -19,7 +20,8 @@ export const bonusTekst = (b = {}) => Object.entries(b).map(([k, v]) => `${v > 0
 // Alle getallen van een exemplaar (of een item uit de catalogus): wapen, schild, pantser of kleding.
 export function itemStats(x, save) {
   if (!x?.basis) x = exemplaar(save, x?.id);           // een item uit de catalogus
-  const it = itemVan(x), w = waarden(x), rijen = [];
+  const it = itemVan(x), w = waarden(x), rijen = [], oud = oudTekst(x, save);
+  if (oud) rijen.push(bonusregel(oud, "oud", { icoon: "hamer", uitleg: OUD_UITLEG }));
   if (w.wapen) rijen.push(...(it.slot === "afstand" ? schietRijen : wapenRijen)(w.wapen));
   else if (it.slot === "schild") rijen.push(balk("Blokt", 1 - w.blok, pct(1 - w.blok), "Hoeveel schade het tegenhoudt als je verdedigt."));
   if (w.pantser) rijen.push(...pantserRijen(w.pantser));
@@ -72,7 +74,7 @@ export function kernWaarde(x) {
 
 // Alles van je strijder, in blokken (lichaam, wapen, verdediging). straks: een andere uitrusting om mee te vergelijken (▲▼).
 export function strijderStats(save, { aan = heelAan(save), straks = null } = {}) {
-  const nu = vechtwaarden(save, aan), na = straks ? vechtwaarden(save, straks) : nu;
+  const nu = vechtwaarden(save, aan, nrNu(save)), na = straks ? vechtwaarden(save, straks, nrNu(save)) : nu;
   const W0 = nu.W ?? WAPENS[nu.wapen], W = na.W ?? WAPENS[na.wapen], b0 = bescherming(nu.stukken), b1 = bescherming(na.stukken);
   // beter (▲) of slechter (▼) dan nu; omgekeerd: minder is beter
   const rij = (label, a, b, fmt = (v) => v, omgekeerd = false, uitleg = "") => [label, fmt(b), { uitleg, beter: a === b ? null : b > a !== omgekeerd }];

@@ -93,6 +93,7 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
   | Wat het tegenhoudt | Σ deel × bescherming × (1 − door); een voltreffer gaat er half doorheen |
   | Slijtage per treffer | ruwe schade × `breek` × graad (schampt ½, voltreffer 1¼) × pantserdracht |
   | Op 0 | het stuk ligt eraf tot het eind van het gevecht (`pantserweg`) |
+  | In beeld | wat het stuk tegenhield (`e.gered`): "PANTSER 14" bij de klap, en het totaal op het eindscherm |
 
 - Onder de helft en onder een kwart van zijn stevigheid deukt het zichtbaar (`e.deuk`). Na het gevecht is alles weer heel.
 - Kleding (`vast`) beschermt een beetje en slijt niet.

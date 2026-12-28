@@ -52,9 +52,23 @@ Alles uit de winkel is `gewoon`. Uit een kist krijgt een exemplaar zijn eigen ze
 De smid verbetert wapens, schilden en pantser, de kleermaakster kleren en sieraden: de afdeling Verbeteren (`schermen/winkel/smeden.js`), handeling `verbeter` (`spel/smeden.js`), getallen in `spel/niveau.js`. In beeld heet niveau 0 level 1, en niveau 5 level 6.
 
 - Het lukt altijd. De stappen kosten 30, 50, 80, 120 en 170% van de prijs van het ding: samen vier en een half keer de prijs.
+- Per stap: 5% schade (samen minstens 1 erbij), 3% bescherming, 14% stevigheid, 4% minder schade door je schild, 10% leven. Je ziet dus elke stap verschil.
 - Een basiswapen op niveau 5 is ongeveer zo goed als een los episch wapen. Epische stukken en legendes kunnen ook beter, maar zijn duurder. Een hele set wint daarna nog van basisspul op niveau 5.
 - Bij verkoop krijg je er weinig van terug: je geld zit erin.
 - Het balansmodel speelt dit na in hoofdstuk 9 ([balans/README.md](balans/README.md)).  `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
+
+### Leven op pantser
+
+Helm, borst, armen, benen en schild geven vanaf Castellum leven, elk gebied een kwart meer (`pantserLeven` in `data/items/gebied/bouw.js`). Episch pantser geeft 30% meer, een legende 50%.
+
+### Oud spul
+
+Een wapen, schild of stuk pantser uit een eerder gebied telt minder mee: schade, bescherming, stevigheid en blokken gaan omlaag (`spel/achterstand.js`). Leven, bonussen, sets en betoveringen blijven heel.
+
+- Eén gebied terug kost 9%, twee een kwart, drie bijna de helft. Vijf stappen bij de smid schelen een half gebied, episch een kwart en legendarisch driekwart.
+- Alleen op je tocht (`blijvend` in `spel/tocht.js`): niet in een raid, een tweegevecht of bij de stropop.
+- De schermen rekenen met het gebied waar je nu bent (`nrNu`), dus de + en − in je tas kloppen met het gevecht. De tekst "Oud spul" komt uit `ui/stats/oud.js`.
+- Een item zonder `waar` of `vondst` (een legende achter een missie) heeft `tier`: het nummer van zijn gebied. `check.js achterstand` controleert dat.
 
 ### De trap: waar spullen van gemaakt zijn
 
@@ -71,7 +85,7 @@ Elk gebied heeft een eigen materiaal, dat bij je rang in het verhaal past: `TRAP
 - `save.aan`: per slot de `uid` van wat je draagt. "Niks" is geen exemplaar: daar staat het item-id (`LEEG`). Gratis spul heb je altijd.
 - Elk exemplaar heeft eigen kleuren (`verf`). Pantser dat in een gevecht kapot gaat, is daarna weer heel.
 - Er passen `MAX_TAS` spullen in je tas (kopen en kisten openen stopt daar; een beloning krijg je altijd).
-- **`waarden(x)`** in `spel/inventaris.js` is de enige plek waar de waarden van een exemplaar ontstaan: catalogus + `niveau` (+8% schade en weerstand per niveau) + `mods`.
+- **`waarden(x)`** in `spel/inventaris.js` is de enige plek waar de waarden van een exemplaar ontstaan: catalogus + `niveau` (`spel/niveau.js`) + `mods`.
 - Oude saves (v3: `bezit`, `slijt`, één `verf`) worden bij het laden exemplaren (`naarExemplaren`).
 
 ## Mods

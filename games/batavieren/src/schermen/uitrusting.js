@@ -17,6 +17,7 @@ import { GEBIED, kampVan } from "../data/gebieden.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, chip, filterknoppen, bladzijden, bladVan, vak, vakken, detail, hint } from "../ui/onderdelen.js";
 import { soortTekst, kernWaarde, verschil, eisChip, eerstTekst, lvTekst } from "../ui/stats.js";
 import { weger } from "../ui/stats/weegt.js";
+import { oudTekst, OUD_UITLEG } from "../ui/stats/oud.js";
 import { itemPlaatje } from "../ui/strijder.js";
 import { sleepdraai } from "../ui/sleepdraai.js";
 import { vlieg } from "../ui/vlieg.js";
@@ -111,7 +112,7 @@ registreer("uitrusting", (id = null) => {
       !aan && !mist.length ? knop("Aantrekken", () => trekAan(x), { hoofd: true, toets: "enter" }) : null,
       !aan && mist.length ? knop(eerstTekst(mist), null, { uit: true }) : null,
       knop("Details", () => toonDetails(scherm, save, x, plaatje), { titel: "Alle getallen, naast wat je nu draagt", toets: "d" }),
-    ].filter(Boolean), chips: [aan ? chip("draag je", "groen") : null, mist.length ? eisChip(it.eis, mist) : null] },
+    ].filter(Boolean), chips: [aan ? chip("draag je", "groen") : null, oudTekst(x, save) ? chip(oudTekst(x, save), "rood", OUD_UITLEG) : null, mist.length ? eisChip(it.eis, mist) : null] },
     aan ? null : verschil(save, { ...save.aan, [it.slot]: x.uid }));
   }
   function trekAan(x) {

@@ -5,6 +5,13 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
+  { id: "2026-12-28-3", datum: "28 december 2026", titel: "Beter spul, zwaardere strijd", regels: [
+    ["zwaard", "De vijanden vanaf de Venen slaan harder en houden meer vol. Goede spullen maken nu echt het verschil."],
+    ["hamer", "Elke stap bij de smid doet veel meer."],
+    ["hart", "Pantser geeft meer leven, en episch pantser het meest."],
+    ["pantser", "Oude wapens en oud pantser doen minder, hoe verder je reist. In je spullen zie je hoeveel ze nog waard zijn."],
+    ["schild", "In het gevecht zie je hoeveel schade je pantser tegenhoudt."],
+  ] },
   { id: "2026-12-28-2", datum: "28 december 2026", titel: "Een rustig kamp", regels: [
     ["helm", "Nieuw: Strijder. Daar vind je jezelf, je level, je moves en je spullen bij elkaar."],
     ["kist", "In je spullen zie je meteen het level van een ding, en met + of − of het beter is dan wat je draagt."],

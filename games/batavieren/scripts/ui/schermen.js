@@ -35,6 +35,10 @@ export const SCHERMEN = {
   "tas-gekozen": [`${KAMP}&spullen&romein&kist`, "ArrowRight"],
   "tas-plek": [`${KAMP}&spullen&romein&kist`, "klik:.popkolom.rechts .cel"],
   "tas-details": [`${KAMP}&spullen&romein&kist`, "ArrowRight", "d"],
+  // spullen uit gebied 3 in gebied 6: ze tellen nog maar voor een deel
+  "tas-oud": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel"],
+  "tas-oud-details": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel", "d"],
+  "ontmoeting-oud": ["?demo&ver=kust:2&tegen=2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
   verkopen: [`${KAMP}&spullen&romein&kist${LANG}`, "x", "klik:.trainknoppen .knop"],
   kisten: [`${KAMP}&kisten`],
   moves: [`${KAMP}&romein&moves&mv=vuurbal`],

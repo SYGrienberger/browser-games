@@ -8,7 +8,7 @@ import { TRAPPEN } from "./gebied/trappen.js";
 const EIS = { wapen: "aanval", schild: "verdediging", helm: "pantserdracht" };
 const TRAP = { 2: { prijs: 200, eis: 3 }, ...TRAPPEN };
 const legende = (nr, id, slot, tab, naam, look, tekst, rest) => ({
-  id, slot, tab, winkel: null, waar: [], buit: true, zeldzaam: "legendarisch", naam, prijs: Math.round(TRAP[nr].prijs * 1.6 / 10) * 10,
+  id, slot, tab, winkel: null, waar: [], tier: nr, buit: true, zeldzaam: "legendarisch", naam, prijs: Math.round(TRAP[nr].prijs * 1.6 / 10) * 10,
   ...(EIS[slot] ? { eis: { [EIS[slot]]: TRAP[nr].eis } } : {}), look, tekst, ...rest,
 });
 const wapen = (nr, id, cat, v, naam, look, tekst, bonus) => legende(nr, id, "wapen", cat === "bijl" ? "knots" : cat, naam, look, tekst, { bonus, wapen: wapenWaarden(cat, v, nr + 1, naam) });

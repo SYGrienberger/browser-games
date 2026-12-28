@@ -11,10 +11,10 @@ import { gewoon, waardenMet, KERN } from "./sets.js";
 import { verdeel } from "./verdeel.js";
 
 export const SMEEDEISEN = {
-  een: [0.5, 0.64],       // alleen je wapen op +5, tegen dezelfde spullen zonder verbetering
-  alles: [0.66, 0.9],     // alles op +5, tegen dezelfde spullen zonder verbetering
-  episch: [0.28, 0.62],   // alles op +5, tegen een hele epische set zonder verbetering
-  later: [0.45, 0.82],     // alles op +5, tegen de basis van het volgende gebied (gelijk level)
+  een: [0.54, 0.72],       // alleen je wapen op +5, tegen dezelfde spullen zonder verbetering
+  alles: [0.7, 0.96],     // alles op +5, tegen dezelfde spullen zonder verbetering
+  episch: [0.28, 0.7],   // alles op +5, tegen een hele epische set zonder verbetering
+  later: [0.55, 0.9],     // alles op +5, tegen de basis van het volgende gebied (gelijk level)
 };
 const SOORTEN = Object.keys(SMEEDEISEN);
 const METINGEN = TRAP.flatMap((t, i) => SOORTEN.filter((s) => s !== "later" || (i > 1 && i < 9)).map((soort) => ({ soort, T: i + 1 })));

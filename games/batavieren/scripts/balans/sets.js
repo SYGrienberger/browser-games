@@ -13,8 +13,8 @@ import { EPISCH, SETS } from "../../src/data/items/episch.js";
 import { verdeel } from "./verdeel.js";
 
 export const SETEISEN = {
-  half: [0.53, 0.74],     // vier stukken van een set tegen winkelspul
-  heel: [0.62, 0.86],     // de hele set
+  half: [0.55, 0.82],     // vier stukken van een set tegen winkelspul
+  heel: [0.72, 0.93],     // de hele set
   stap: 0.03,             // zoveel wint de hele set minstens vaker dan de halve
   los: [0.47, 0.66],      // één los episch stuk
   legende: [0.52, 0.72],  // één legendarisch stuk

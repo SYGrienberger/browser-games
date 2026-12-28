@@ -3,7 +3,7 @@ import { wait, tween, ease } from "../../../kern/dom.js";
 import { tril } from "../../../kern/instellingen.js";
 import { naarPose, GROND } from "../../../kern/podium.js";
 import { richting } from "../../../spel/strijd.js";
-import { gevolg } from "./treffer.js";
+import { gevolg, gered } from "./treffer.js";
 import { schiet } from "./schot.js";
 import { aanvalVan } from "../../../spel/aanvallen.js";
 import { maakSlag } from "../../../kern/slag.js";
@@ -53,7 +53,7 @@ async function vuur(B, e) {
     if (e.graad === "voltreffer") B.fx(d.x, GROND - 215, "VOLTREFFER!", "geel");
     else if (e.graad === "schampt") B.fx(d.x, GROND - 205, "SCHAMPT", "grijs");
     if (B.benIk(e.doel)) { S.speel(auw(), { vol: 0.9 }); tril(90); }
-    if (e.deuk) deuk(B, e.doel, e);
+    gered(B, e); if (e.deuk) deuk(B, e.doel, e);
     await naarPose(d, "raak", 120);
   } else { B.fx(d.x, GROND - 185, "ONTWIJKT", "grijs"); if (e.focus) B.fx(f.x, GROND - 205, `WOEDE ${e.focus}`, "geel"); }
   B.hudBij();
