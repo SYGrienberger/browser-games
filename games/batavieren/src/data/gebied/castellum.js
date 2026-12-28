@@ -6,7 +6,7 @@ import { LEGER, AANKOMST_LEGER, GESTOLEN, DIEF, ODO, EED } from "../verhaal/cast
 import { MAKKERS, romein, germaan, dief } from "../makkers.js";
 import regels from "./castellum.regels.js";
 import { legionair } from "../missies.js";
-import { erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
+import { buitTekst, erbijTekst, kistKnop, moveKnop } from "./kistregel.js";
 import { verder, uitslagDood } from "./afloop.js";
 import { zegNa, maakKeuze, anderToneel, vrijIntro, vrijUitslag } from "./gemeen.js";
 import { bewaar } from "../../kern/opslag.js";
@@ -60,7 +60,7 @@ export default {
     if (r.baas) return eed(ctx, r);
     if (!gewonnen) return uitslagDood(ctx);
     if (r.eerste) await [() => zegNa(ctx, GESTOLEN), nachtDief, nachtOdo][n](ctx);
-    ctx.uitslag({ titel: "OVERWINNING!", r, sub: `+${r.buit} sestertii${erbijTekst(r)}`, feest: 60, knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")] });
+    ctx.uitslag({ titel: "OVERWINNING!", r, sub: `${buitTekst(r)}${erbijTekst(r)}`, feest: 60, knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")] });
   },
 };
 
@@ -123,7 +123,7 @@ async function eed(ctx, r) {
   if (EED.slot[K.dief]) await V.zeg(EED.slot[K.dief]);
   klaar(ctx);
   ctx.uitslag({
-    titel: "SOLDAAT VAN ROME", r, sub: `Hoofdstuk IV: De Venen · +${r.buit} sestertii${erbijTekst(r)}`, feest: 120,
+    titel: "SOLDAAT VAN ROME", r, sub: `Hoofdstuk IV: De Venen · ${buitTekst(r)}${erbijTekst(r)}`, feest: 120,
     knoppen: [verder(), kistKnop(r, "castellum"), moveKnop(r, "castellum")],
   });
 }

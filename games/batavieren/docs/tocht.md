@@ -69,7 +69,7 @@ flowchart TB
 1. Een blok in `data/onderweg/eenmalig.js`, `vervolg.js` (met `als`) of `vaker.js`; de velden staan bovenin `data/onderweg.js`. Twee of drie opties, en minstens één die niets kost.
 2. Geld reken je in drankjes (`goud: 2` = twee keer de prijs van een drankje in dat gebied), zo klopt het overal.
 3. `node scripts/check.js onderweg`: voert elke keuze uit, rijk en arm.
-4. Bekijken: `?demo&gebied=woud&weg=<id>`. De teksten hebben geen stem.
+4. Bekijken: `?demo&gebied=woud&weg=<id>`. De teksten worden uitgesproken: de stem per gezicht staat in `data/bijstemmen.js`, en `node scripts/stemmen.js` zegt wat er nog opgenomen moet worden.
 
 ## Uitproberen
 

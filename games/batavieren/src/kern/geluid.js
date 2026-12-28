@@ -54,6 +54,7 @@ export async function speel(naam, { vol = 1, toon = 1, wacht = false } = {}) {
 
 // Een verhaalregel uitspreken. Geeft een belofte die klaar is als de stem uitgesproken is
 // (of meteen, als er geen opname is of het geluid uit staat).
+export const kanSpreken = (tekst) => STEM.has(tekstSleutel(tekst)) && !!klaar() && instelling("stemmen");   // hoor je hem straks echt?
 export async function zeg(tekst) {
   stil();
   const k = tekstSleutel(tekst);

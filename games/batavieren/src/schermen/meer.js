@@ -2,13 +2,14 @@
 // uitleg en opnieuw beginnen. Romeinse stijl: rode vaandels met gouden randen.
 import { el, app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
-import { registreerPaneel } from "../kern/panelen.js";
+import { registreerPaneel, paneel } from "../kern/panelen.js";
 import { save, wolk, wis, leesCode } from "../kern/opslag.js";
 import { instelling, zet, tril } from "../kern/instellingen.js";
 import { portret, lookSpeler } from "../kern/podium.js";
 import { GEBIEDEN, ranglijstOpen } from "../data/gebieden.js";
 import { PLEKKEN } from "../data/kaart.js";
 import { UITLEG } from "../data/uitleg.js";
+import { NIEUWS } from "../data/nieuws.js";
 import { kopbalk } from "../ui/kopbalk.js";
 import { knop, linkknop, lijstrij, schakelaar, invoer, statusregel, icoon } from "../ui/onderdelen.js";
 import { SNELTOETSEN } from "../kern/toetsen.js";
@@ -91,6 +92,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
   pagina.append(blok("INSTELLINGEN",
     schakel("geluid", "geluid", "Geluid", "Klappen, publiek en sfeer"),
     schakel("stemmen", "roep", "Stemmen", "De verteller en de personages"),
+    schakel("ondertitels", "boek", "Tekst bij stemmen", "Lees mee met wat er gezegd wordt"),
     schakel("trillen", "tril", "Trillen", "Als je geraakt wordt (telefoon)"),
     schakel("mooi", "vuur", "Filmeffecten", "Gloed, kleur per gebied, spiegelend water en wapperende mantels. Uit is rustiger en zuiniger"),
     schakel("tips", "rol", "Tips", "Uitleg als je iets voor het eerst doet. Weer aan: alles komt nog eens langs"),
@@ -99,6 +101,7 @@ function maakMeer({ terug, venster = false, naar = null }) {
   // ---- uitleg en opnieuw beginnen
   const uitleg = el("div", { className: "uitleg verborgen" }, UITLEG.map(([t, u]) => el("p", {}, el("b", {}, t), u)));
   pagina.append(blok("SPEL",
+    rij("ster", "Wat is er nieuw", `${NIEUWS[0].titel} · ${NIEUWS[0].datum}`, () => paneel("nieuws")),
     rij("rol", "Uitleg", "Hoe werkt een gevecht?", () => uitleg.classList.toggle("verborgen")), uitleg,
     save?.ch ? rij("vuur", "Opnieuw beginnen", "Nieuwe strijder op dit apparaat", () => {
       if (!confirm("Weet je het zeker? Je strijder op dit apparaat verdwijnt. Heb je je exportcode bewaard, dan kun je hem later nog terughalen.")) return;

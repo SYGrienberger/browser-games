@@ -12,6 +12,8 @@ const clanTekst = (r) => (r?.clan ? ` · +${r.clan.goud} van ${esc(r.clan.naam)}
 const soort = (id) => (VAARDIGHEDEN[id].school ? "spreuk" : "move");
 const moveTekst = ({ les } = {}) => (les?.geleerd ? ` · NIEUWE ${soort(les.geleerd).toUpperCase()}: ${VAARDIGHEDEN[les.geleerd].naam}. ${BRONNEN[les.geleerd].les}`
   : les?.gemist ? ` · Hij liet zijn ${soort(les.gemist)} ${VAARDIGHEDEN[les.gemist].naam} niet zien. Vecht nog eens tegen hem, dan leer je hem misschien.` : "");
+// het geld zelf, en apart wat het publiek erbij gooide
+export const buitTekst = ({ buit, bonus = 0 }) => `+${buit - bonus} sestertii${bonus ? ` · +${bonus} van het publiek!` : ""}`;
 export const erbijTekst = (r) => clanTekst(r) + kistTekst(r) + moveTekst(r ?? {});
 export const kistKnop = (r, gebied) => (r?.kist ? ["🎁 Open je kist", () => ga("kisten", gebied)] : null);
 export const moveKnop = (r, gebied) => (r?.les?.geleerd ? ["⚔ Bekijk je moves", () => ga("moves", gebied, r.les.geleerd)] : null);

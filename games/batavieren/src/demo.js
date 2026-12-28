@@ -8,9 +8,10 @@
 // &band=n (zo goed zijn je makkers met je), &mee[=romein|decimus|germaan] (hij loopt mee), &makker=titus:0 (een missie uit zijn verhaal),
 // &vete[=keer] (iemand zoekt je; met &hinderlaag is hij het), &roem (prestaties), &ronde[=n] (nieuw spel+), &reiziger=move (hij verkoopt die in dit kamp), &geoefend (je moves hebben al levels),
 // &afstand=<item-id> (dat afstandswapen aan, bv. woud-afstand-a),
+// &vuur[=gebied] (het kampvuur met je makkers; &kennismaking: ze stellen zich nog voor),
 // &paneel=prikbord (met kamp: dat paneel open; &volledig: twee klussen af),
 // &set=id (alle acht stukken van die set aan, bv. zegetocht), &verzameling[=gebied] (het scherm Verzameling, met een deel gevonden),
-// &logboek (het scherm Logboek), &strijder (het scherm Strijder), &spullen (je tas),
+// &logboek (het scherm Logboek), &strijder (het scherm Strijder), &spullen (je tas), &nieuws[=id] (het titelscherm met wat er nieuw is sinds die ronde),
 // &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
 // &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
 // &ver=gebied:n (gebied 4 en verder: n gevechten gewonnen, met de spullen van daar; samen met &kamp, &gebied, &winkel, &tegen of &missie),
@@ -31,11 +32,13 @@ import { save, zetSave, migreer } from "./kern/opslag.js";
 import { alleGemist, meter } from "./spel/keuzes.js";
 import { GEBIED } from "./data/gebieden.js";
 import { klussen, dagVan } from "./spel/prikbord.js";
-import { PLEKKEN, makkerOp, banden } from "./data/mening.js";
+import { maakVrienden } from "./data/proefvrienden.js";
+import { MAKKERS } from "./data/makkers.js";
 import { KEUZES } from "./data/keuzes.js";
 import { plaatsBij } from "./data/plaatsen.js";
 import { gaVerder, zetBericht, OPGEGEVEN } from "./kern/tocht.js";
 import { nieuwKarakter } from "./schermen/maker.js";
+import { zet } from "./kern/instellingen.js";
 
 const q = new URLSearchParams(location.search);
 const woud = q.has("woud") ? +q.get("woud") : q.has("bos") || q.has("verhaal") ? 1 : 4;
@@ -74,6 +77,7 @@ if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of alle
   save.keuzes[id] = Object.keys(O).sort((a, b) => wens * ((O[b].schuif ?? 0) - (O[a].schuif ?? 0)))[0];
 }
 save.gezien = q.has("aankomst") ? {} : { ...Object.fromEntries(Object.keys(GEBIED).map((g) => [g, true])) };
+if (!q.has("kennismaking")) save.gezien.makkers = Object.fromEntries(Object.keys(MAKKERS).map((id) => [id, true]));
 if (q.has("veel")) {
   const r = toeval(3), veel = proefspullen(), mods = [{ id: "scherp", kracht: 2 }, { id: "vurig" }, { id: "dorst" }]; hangErbij(veel);
   while (save.inventaris.length < MAX_TAS) {
@@ -81,7 +85,7 @@ if (q.has("veel")) {
     geef(save, it.id, r() < 0.2 ? { zeldzaam: "legendarisch", mods: it.slot === "wapen" ? mods : [] } : {});
   }
 }
-if (q.has("band")) for (const g of Object.keys(GEBIED)) for (const p of PLEKKEN) if (+q.get("band") > banden(save)[p]) save.band.arm[`${g}:${makkerOp(save, p)}`] = { n: 1, won: true };
+if (q.has("band")) maakVrienden(save, +q.get("band"));
 if (q.has("geoefend")) for (const [i, id] of save.moves.geleerd.entries()) save.moves.gebruikt[id] = 68 >> i;
 if (q.has("reiziger")) save.moves.reiziger = { deel: 0, gebied: verste || "noviomagus", move: q.get("reiziger") || "meteoor", wie: 2 };
 if (q.has("vete")) save.vete = { gebied: verste || "noviomagus", p: 3, naam: "Tullio de Trage", keer: +q.get("vete") || 1, nr: 0 };
@@ -92,7 +96,7 @@ if (q.has("mee")) save.band.mee = q.get("mee") || "romein";
 const id = (v) => (v === "vrij" ? "vrij" : v === "overleven" ? { modus: "overleven" } : v.startsWith("raid:") && RAIDS[v.slice(5)] ? { modus: "raid", id: v.slice(5) } : MISSIES[v] ? { modus: "missie", id: v } : +v || 0);
 const daar = (gebied, n) => { Object.assign(save.tocht, { gebied, plek: plaatsBij(gebied, n) ?? "kamp", nr: 3 }); return [gebied, n]; };
 const vecht = (gebied, n) => ga("gevecht", ...daar(gebied, n));
-const gebied = [verste, q.get("kamp"), q.get("kisten"), q.get("verzameling"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : q.has("castellum") ? "castellum" : "noviomagus");
+const gebied = [q.get("vuur"), verste, q.get("kamp"), q.get("kisten"), q.get("verzameling"), q.get("gebied")].find((g) => g) || (woud < 4 ? "woud" : q.has("castellum") ? "castellum" : "noviomagus");
 Object.assign(save.tocht, { gebied, wond: +q.get("wond") || 0, drank: 2, nr: 3, bed: q.has("bed") ? { [gebied]: true } : {} });
 if (q.has("gevallen")) zetBericht(OPGEGEVEN, { soul: 1 });
 if (q.has("galerij")) import("./schermen/galerij.js").then(() => ga("galerij", q.get("galerij")));
@@ -104,6 +108,7 @@ else if (q.has("krachten")) { const k = +q.get("krachten") || 1, heb = Object.ke
 else if (q.has("pop")) ga("gevecht", gebied, { modus: "stropop", pantser: q.get("pop") });
 else if (q.has("gebied")) ga("gebied");
 else if (q.has("verhaal")) ga("proloog");
+else if (q.has("nieuws")) { zet("nieuws", q.get("nieuws") || null); ga("titel"); }
 else if (q.has("meer")) ga("meer", "kamp");
 else if (q.has("ranglijst")) ga("ranglijst");
 else if (q.has("vrienden")) ga("vrienden", "kamp", q.get("vrienden") || undefined);
@@ -121,6 +126,7 @@ else if (q.has("verzameling")) ga("verzameling", q.get("verzameling") || null);
 else if (q.has("logboek")) ga("logboek");
 else if (q.has("mv")) ga("moves", null, q.get("mv") || null);
 else if (q.has("winkel")) ga("winkel", ...(q.get("winkel") || "woud:smid").split(":"));
+else if (q.has("vuur")) ga("vuur");
 else if (q.has("kamp")) ga("kamp", null, q.get("paneel"));
 else if (q.has("vrij")) vecht(q.get("vrij") || "noviomagus", "vrij");
 else if (q.has("castellum")) vecht("castellum", GEBIED.castellum.volgende(save) ?? 0);

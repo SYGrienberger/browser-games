@@ -2,28 +2,23 @@
 import { MAKKERS } from "../../src/data/makkers.js";
 import { VRAGEN, ONDERLING, samenAan, leesRegel } from "../../src/data/gesprekken.js";
 import { KAMPVUUR, bijVuur } from "../../src/data/kampvuur.js";
-import { banden, meningen, makkerOp, PLEKKEN, bijVetera } from "../../src/data/mening.js";
+import { banden, meningen, PLEKKEN, bijVetera, ARM_TELT } from "../../src/data/mening.js";
 import { LIJNEN, NODIG, gedaan } from "../../src/data/verhaallijnen.js";
 import { KRETEN } from "../../src/data/kreten.js";
 import { volgendeVan } from "../../src/data/modi/makker.regels.js";
-import { soortVan, bouwOpzet, REGELS } from "../../src/data/gevechten.js";
+import { soortVan, REGELS } from "../../src/data/gevechten.js";
 import { handel, Nee } from "../../src/spel/handelingen.js";
 import { HULP } from "../../src/spel/strijd/hulp.js";
-import { maakGevecht, doe, opties } from "../../src/spel/strijd.js";
 import { TEKENS, WINT, STIJL, armPlan, inzetten } from "../../src/spel/kampspel.js";
 import { vechtwaarden } from "../../src/spel/winkel.js";
-import { halverwege, kansVan } from "./hulp/ver.js";
+import { kansVan } from "./hulp/ver.js";
 import { ICON } from "../../src/ui/pixel.js";
+import { met, vrienden, KEUS } from "./hulp/makker.js";
 import { faal } from "./hulp.js";
 import fs from "node:fs";
 
 const nee = (f, m) => { try { f(); } catch (e) { if (e instanceof Nee) return; throw e; } faal(m); };
 const PLEK = { titus: "romein", felix: "romein", decimus: "decimus", gerulf: "germaan", tammo: "germaan", ebbo: "germaan" };
-// een save met deze makkers, in het kamp van gebied nr
-const KEUS = { titus: {}, felix: { titus: "doden" }, decimus: {}, gerulf: { gerulf: "laten" }, tammo: {}, ebbo: { dief: "verraden" } };
-const met = (wie, nr = 5) => { const s = halverwege(nr); Object.assign(s.keuzes, KEUS[wie]); s.voortgang[s.tocht.gebied] = 3; return s; };
-const vrienden = (s, n = 12) => { for (const g of Object.keys(REGELS)) for (const p of PLEKKEN) if (banden(s)[p] < n) s.band.arm[`${g}:${makkerOp(s, p)}`] = { n: 1, won: true }; return s; };
-
 // ---- de teksten: elke makker, elk gebied, en wie er meeluistert is iemand anders
 const teksten = new Set();
 for (const id of Object.keys(MAKKERS)) {
@@ -66,8 +61,13 @@ for (const r of ["titus", "felix"]) for (const d of ["gerulf", "tammo", "ebbo"])
 function wint(s, wie) { return armPlan(s, wie).slice(0, 3).map((hij) => Object.keys(WINT).find((z) => WINT[z] === hij)); }
 {
   const s = met("titus"), voor = banden(s).romein; nee(() => handel(s, "arm", { wie: "titus", zetten: ["duw"] }), "een half potje telt");
-  for (let i = 0; i < 3; i++) if (!handel(s, "arm", { wie: "titus", zetten: wint(s, "titus") }).gewonnen) faal("goed lezen wint niet");
+  const potje = () => handel(s, "arm", { wie: "titus", zetten: wint(s, "titus") });
+  if (!potje().gewonnen) faal("goed lezen wint niet"); nee(potje, "je drukt twee keer achter elkaar armpje");
+  for (let i = 0; i < 3; i++) { s.tocht.nr++; if (potje().band) faal("de band groeit twee keer in één gebied"); }
   if (banden(s).romein !== voor + 1) faal("armpje drukken telt vaker dan één keer per gebied");
+  // alle gebieden af met alleen armpje drukken: dan word je geen vrienden voor het leven
+  for (const g of Object.keys(REGELS)) for (let i = 0; i < 3; i++) { s.tocht.nr++; s.tocht.gebied = g; potje(); }
+  if (banden(s).romein !== voor + ARM_TELT) faal(`met armpje drukken alleen groeit de band van ${voor} naar ${banden(s).romein}`);
   const uit = {};
   for (const id of Object.keys(STIJL)) for (const stop of [6, 8]) {
     let w = 0; const N = 600;
@@ -105,18 +105,4 @@ function wint(s, wie) { return armPlan(s, wie).slice(0, 3).map((hij) => Object.k
     }
     console.log(`  het verhaal van ${id}: ${regel.join(" · ")}% (gebied 4, 6, 8, 10)`);
   }
-}
-// ---- hulp: één keer, en hij doet iets
-for (const id of Object.keys(HULP)) {
-  const s = vrienden(met(id)); handel(s, "mee", { wie: id }); s.tocht.wond = 40;
-  const g = maakGevecht(bouwOpzet(s, "dorp", "vrij", 7).opzet), voor = JSON.stringify([g.s.a, g.s.b]); if (g.s.a.hulp?.id !== id) { faal(`${id} loopt niet mee`); continue; }
-  g.s.a.sta -= 20; const ev = doe(g, "hulp"); if (ev[0]?.type !== "hulp" && !ev.some((e) => e.type === "hulp") || voor === JSON.stringify([g.s.a, g.s.b])) faal(`de hulp van ${id} doet niets`);
-  if (opties(g, "a").hulp.mag) faal(`${id} helpt twee keer`);
-  if (bouwOpzet(s, "dorp", { modus: "stropop" }, 1).opzet.strijders[0].hulp) faal("je makker helpt tegen de stropop");
-}
-{ // wat een makker die meeloopt waard is
-  const uit = Object.keys(HULP).map((id) => { const s = vrienden(met(id, 6)), z = kansVan(s, "kust", 3, 1500); handel(s, "mee", { wie: id }); return [id, kansVan(s, "kust", 3, 1500) - z]; });    // 700 was te weinig: dan schommelt het verschil met 3 punten
-  for (const [k, v] of uit) if (v < 1) faal(`de hulp van ${k} is de beurt niet waard die hij kost (${v} punten winkans)`);
-  console.log(`  hulp van een makker: ${uit.map(([k, v]) => `${k} ${v >= 0 ? "+" : ""}${v}`).join(", ")} punten winkans`);
-  for (const [k, v] of uit) if (v < -3 || v > 22) faal(`de hulp van ${k} is ${v} punten waard`);
 }

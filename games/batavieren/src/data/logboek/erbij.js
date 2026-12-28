@@ -5,6 +5,7 @@ import { KAMPVUUR } from "../kampvuur.js";
 import { vraagVan, terugOp, ONDERLING, leesRegel } from "../gesprekken.js";
 import { LIJNEN, makkerVlag } from "../verhaallijnen.js";
 import { MAKKERS } from "../makkers.js";
+import { KENNISMAKING } from "../kennismaking.js";
 import { ONDERWEG } from "../onderweg.js";
 import { heeftVlag } from "../../spel/vlaggen.js";
 import { v, jij, lijst } from "./regels.js";
@@ -31,6 +32,10 @@ export function vuur(save, gebied) {
 
 export const makkermissies = (save) => Object.entries(LIJNEN).flatMap(([id, L]) => L.delen.flatMap((D, i) => (heeftVlag(save, makkerVlag(id, i))
   ? [{ id: `makker:${id}:${i}`, soort: "missie", titel: D.naam, met: id, regels: [...lijst(id, [D.tekst]), ...[...D.intro, ...D.klaar].map(v)] }] : [])));
+
+// Hoe ze zich aan je voorstelden, de eerste keer bij het vuur.
+export const kennismakingen = (save) => Object.entries(KENNISMAKING).filter(([id]) => save.gezien?.makkers?.[id]).map(([id, K]) => ({
+  id: `kennis:${id}`, soort: "vuur", titel: `${MAKKERS[id].naam} stelt zich voor`, met: id, regels: lijst(id, K.regels) }));
 
 // Alleen wie je één keer tegenkomt: van de rest weet de save niet wat je koos. Was het een gok, dan ook niet hoe het afliep.
 export const onderweg = (save) => Object.entries(save.tocht?.ontmoet ?? {}).flatMap(([id, optie]) => {

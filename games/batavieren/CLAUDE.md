@@ -11,6 +11,7 @@ Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedo
 - UI: alleen onderdelen uit `src/ui/onderdelen.js` (elk een eigen map met README), ook voor alles over het beeld heen. Lijkt iets op een onderdeel, geef dat een optie erbij; bouw het niet na. Inhoud met `el()`/`vulMet()`. Iets in de UI aangeraakt → `npm run ui`, bekijk de plaatjes in `.ui/` en commit `scripts/ui/stempel.json`. Regels: [docs/ui.md](docs/ui.md).
 - Iets toevoegen: volg het recept in [docs/toevoegen.md](docs/toevoegen.md), en draai `npm run inhoud` na elke regel (een paar tellen).
 - Verandert er iets aan hoe het werkt, werk dan het document erover bij in dezelfde commit.
+- Merkt een speler iets van je wijziging? Zet er één zin over bovenaan in `src/data/nieuws.js`: spelers zien dat één keer, als "Wat is er nieuw".
 
 ## Waar het staat
 
@@ -25,6 +26,7 @@ Nederlands: code, commentaar, commits en docs. Wat het spel wil zijn: [docs/bedo
 | De kaart, reizen, hinderlagen, je leven, bed en drankjes | `src/data/plaatsen.js`, `kaart.js`, `hinderlaag.js`, `src/spel/tocht.js`, `reizen.js` · [tocht.md](docs/tocht.md) |
 | De tips voor een nieuwe speler | `src/data/lessen.js`, `src/kern/les.js` · [tutorial.md](docs/tutorial.md) |
 | Level, moves, prestaties, nieuw spel+ | `src/spel/level.js`, `moves.js`, `prestaties.js`, `data/ronde.js` · [progressie.md](docs/progressie.md) |
+| Wat er nieuw is, voor de spelers | `src/data/nieuws.js`, `src/schermen/nieuws.js` · [toevoegen.md](docs/toevoegen.md) |
 | Schermen en knoppen | `src/schermen/`, `src/ui/onderdelen/` · [ui.md](docs/ui.md) |
 | De server | `worker/api.js` · [server.md](docs/server.md) |
 | Vrienden, berichten, clanchat, online, uitdagen | `worker/sociaal/`, `src/kern/oproepen.js` · [server.md](docs/server.md) |

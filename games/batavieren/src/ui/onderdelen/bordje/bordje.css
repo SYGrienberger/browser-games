@@ -3,5 +3,7 @@
 .bord:hover, .bord.on { background: #b8323a; color: #fff; }
 .bord.bord-icoon { padding: 3px 5px 2px; line-height: 0; }
 .bord.bord-icoon img { display: block; }
+.bord.tip { background: #a86a14; color: #fff; }
+.bord.tip::before { content: "! "; color: #ffe98a; }
 .bord.dicht { background: #4a3a30; color: #c9b48e; }
 .bord.dicht::before { content: "✕ "; color: #ff6a5a; }

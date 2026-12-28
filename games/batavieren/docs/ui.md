@@ -51,7 +51,7 @@ Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?
 | Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
 | Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `wijzer` (een tip bij een knop), `uitslagpaneel` |
 | Een gesprek | `tekstwolk`, `wolken` |
-| Op het podium | `indeling` (de zones zelf), `bordje`, `tekstballon`, `kopballon`, `zweef`, `deeltjes`, `omroep`, `verteller`, `doek`, `vaandels` (de namen aan het begin van een gevecht), `overgang` (van scherm naar scherm) |
+| Op het podium | `indeling` (de zones zelf), `bordje`, `tekstballon`, `kopballon`, `zweef`, `deeltjes`, `omroep`, `verteller`, `spraak` (tekst die je hoort in plaats van leest), `naamkaart`, `doek`, `vaandels` (de namen aan het begin van een gevecht), `overgang` (van scherm naar scherm) |
 
 ### Een nieuw onderdeel
 
@@ -91,6 +91,7 @@ Een lijst die met de inhoud meegroeit (winkel, tas) gaat door `bladzijden`: zo b
 | `sleepdraai.js` | Je strijder op het podium ronddraaien door te slepen |
 | `training.js` | Punten verdelen in het kamp |
 | `vergelijk.js` | De ontmoeting: `verschillen` (de grootste verschillen, voor het `oordeel`) en `vergelijk` (al zijn getallen naast die van jou, achter Alle getallen) |
+| `sleepbaar.js` | Iets op het podium dat je zelf verplaatst (de schadeteller bij de stropop); de plek blijft bewaard per apparaat, staand en liggend apart |
 | `telop.js` | Een getal dat oploopt (`telOp`); muntjes die naar je geld vliegen: `muntjes` bij het onderdeel `geld` |
 | `vlieg.js` | Een plaatje vliegt van de ene plek naar de andere (wat je aantrekt) |
 | `draaifiguur.js`, `draaitafel.js` | Ronddraaien van een strijder of los item (`buildItem` in `figuur.js`) |

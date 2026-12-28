@@ -9,4 +9,6 @@ b.op(F[id].x, y, [x0, x1]);                                      // elk beeld: v
 p.zeg("ZWARE KLAP"); p.zeg(null);                                // tonen en verbergen
 ```
 
+`klas: "brul"`: een schreeuw in grote trillende letters (uitdagen). `klas: "lang"`: een zin die mag afbreken.
+
 Praat iemand een hele zin en staat hij stil (de verkoper): gebruik `tekstballon`.

@@ -2,7 +2,7 @@
 //   kern/      router (schermen), opslag + exportcode, instellingen, geluid, podium, verteller
 //   spel/      regels van een gevecht, winkel en uitrusting, de 3D-pixelfiguren
 //   data/      verhaal, tegenstanders, reiskaart en de gebieden (data/gebieden.js)
-//   schermen/  titel, proloog, maker, kamp, winkel, strijder, uitrusting, kisten, verzameling, logboek, moves, reis (wereldkaart), gebied (kaart van een gebied), ontmoeting, gevecht, meer, ranglijst, vrienden, gesprek, clan, raid (lobby), galerij (alleen in de demo)
+//   schermen/  titel, proloog, maker, kamp, winkel, strijder, uitrusting, kisten, verzameling, logboek, moves, reis (wereldkaart), gebied (kaart van een gebied), ontmoeting, gevecht, meer, nieuws, ranglijst, vrienden, gesprek, clan, raid (lobby), galerij (alleen in de demo)
 //   ui/        de UI: vaste indeling en onderdelen (onderdelen.js, css/), pixel-iconen, HUD, strijder
 import "./kern/verhuizing.js";   // eerst: voortgang van het oude adres (arena.grienberger.net) overnemen
 import "./kern/app.js";       // telefoon of tablet: als app op het hele scherm
@@ -16,6 +16,7 @@ import "./schermen/maker.js";
 import "./schermen/titel.js";
 import "./schermen/proloog.js";
 import "./schermen/kamp.js";
+import "./schermen/vuur.js";
 import "./schermen/winkel.js";
 import "./schermen/magie.js";
 import "./schermen/strijder.js";
@@ -29,6 +30,7 @@ import "./schermen/gebied.js";
 import "./schermen/ontmoeting.js";
 import "./schermen/gevecht.js";
 import "./schermen/meer.js";
+import "./schermen/nieuws.js";
 import "./schermen/ranglijst.js";
 import "./schermen/vrienden.js";
 import "./schermen/gesprek.js";

@@ -51,6 +51,11 @@ export function publiekBij(gebied, n, naam, bg = "") {
   return (n?.modus === "missie" ? P[`missie:${n.id}`] : n?.modus ? null : P[n === "vrij" ? "vrij" : naam]) ?? null;
 }
 
+// Gooit het publiek van dit gevecht geld (data/gebied/beloning.js)? De server kent de platen niet: vandaar de lijst van
+// gevechten in een arena. Wie alleen stil toekijkt, gooit niets.
+const IN_ARENA = { noviomagus: () => true, colonia: (n) => n === "vrij" || n === 3 };
+export const gooitGeld = (gebied, n, naam) => { const P = IN_ARENA[gebied]?.(n) ? ARENA : publiekBij(gebied, n, naam); return !!P && !P.stil; };
+
 const SCHRIK = ["schrikt", "kreunt", "valt stil"];
 // Wat er in beeld komt als de meter schuift: de tekst van de motor, met wie er echt staat te kijken. Kijkt er niemand
 // (of zijn ze stil), dan blijft over wat er gebeurde: "Raak! Het publiek juicht." wordt "Raak!".

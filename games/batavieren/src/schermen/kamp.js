@@ -16,7 +16,7 @@ import { bijWachtend } from "../kern/oproepen.js";
 import { schermToetsen } from "../kern/toetsen.js";
 import { samenKnop, samenMenu, samenToetsen, samenWacht } from "./kamp/samen.js";
 import { isStaand } from "../kern/app.js";
-import { makkers, makkerTip } from "./kamp/makkers.js";
+import { makkerTip } from "./vuur/makker.js";
 import { makkersOpen } from "../spel/makkers.js";
 import { maatInKamp } from "./kamp/maat.js";
 import { maakTraining } from "../ui/training.js";
@@ -102,7 +102,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
       knop("Strijder", () => ga("strijder", G.id), { icoon: "helm", stapel: true, klas: vrijePunten(save) || save.kisten.length ? "tip" : "", titel: "Jezelf: je spullen, je moves, je punten en je uiterlijk", toets: "i j" }),
       knop("Rusten", () => kies("rusten"), { icoon: "bed", stapel: true, aan: open === "rusten", klas: gewond ? "tip" : "", titel: `Rusten: leven ${hp}/${max}, je bed en drankjes`, toets: "r" }),
       prikbordOpen(save) ? knop("Prikbord", () => kies("prikbord"), { icoon: "prikbord", stapel: true, aan: open === "prikbord", klas: nieuweKlussen() ? "tip" : "", titel: "Prikbord: de klussen van vandaag en de baas van de week", toets: "p" }) : null,
-      makkersOpen(save) ? knop("Makkers", () => kies("makkers"), { icoon: "vuur", stapel: true, aan: open === "makkers", klas: makkerTip(G) ? "tip" : "", titel: "Makkers: praten, spelen, en samen op pad", toets: "m" }) : null,
+      makkersOpen(save) ? knop("Makkers", () => ga("vuur"), { icoon: "vuur", stapel: true, klas: makkerTip(G) ? "tip" : "", titel: "Makkers: ga bij het kampvuur zitten om te praten, te spelen en samen op pad te gaan", toets: "m" }) : null,
       knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, klas: "breed", titel: "Op pad: de kaart van het gebied", toets: "enter k" }));
   }
   function teken() {
@@ -115,7 +115,6 @@ registreer("kamp", (_gebied = null, deel = null) => {
     if (open === "prikbord") return prikbord(P, G.id, scherm, () => { tekenKop(); tekenBalk(); });
     if (open === "missies") return bord.teken(P);
     if (open === "rusten") return rusten(P, () => { tekenKop(); teken(); });
-    if (open === "makkers") return makkers(P, G, scherm, () => { tekenKop(); teken(); maat.bij(); });
     if (open === "oefenpop") return oefenpop(P, G, () => wisselLook(pop, lookTegen(popNu(G))), oefentabs);
     if (open === "restaurant") {
       P.kop(`${WK.restaurant?.titel ?? "HET RESTAURANT"} · GESLOTEN`);
