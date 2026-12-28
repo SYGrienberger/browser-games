@@ -76,6 +76,9 @@ const RIJ = {
   ],
 };
 
+// id → zijn tweelingstuk (scripts/check/verbeteren.js telt ze apart in de winkel)
+export const TWEELING = Object.fromEntries(Object.values(RIJ).flat().map(([id, als]) => [id, als]));
+
 // catalogus: de items die er al zijn; het tweelingstuk staat daarbij
 export function stijlkleren(catalogus) {
   const per = Object.fromEntries(catalogus.map((i) => [i.id, i]));

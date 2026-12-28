@@ -1,5 +1,6 @@
 // Winkel en smid: de winkels verkopen alleen de basis, en verbeteren kost elke stap meer, doet altijd iets en levert
 // bij verkoop nooit winst op. Hoe sterk het maakt, meet scripts/balans/smeden.js.
+import { TWEELING } from "../../src/data/items/stijlkleren.js";
 import { faal } from "./hulp.js";
 import { REGELS } from "../../src/data/gevechten.js";
 import { STAT_IDS } from "../../src/spel/level.js";
@@ -22,13 +23,18 @@ const mag = (s, soort, args) => { try { handel(s, soort, args); return true; } c
 // een strijder die overal mag komen, alles kan betalen en overal punten genoeg voor heeft
 const rijk = () => Object.assign(nieuw(1e6), { voortgang: Object.fromEntries(Object.values(REGELS).map((G) => [G.id, G.verhaal.length])), punten: Object.fromEntries(STAT_IDS.map((k) => [k, 50])) });
 
+// de tweede snit van een kledingstuk (data/items/stijlkleren.js) kost en geeft precies hetzelfde als de eerste
+for (const [id, als] of Object.entries(TWEELING)) {
+  const [A, B] = [id, als].map((x) => ITEMS.find((it) => it.id === x)), telt = (it) => JSON.stringify([it.slot, it.look.id, it.prijs, it.bonus, it.eis, it.pantser, it.aanpassingen, it.mods]);
+  wil(telt(A) === telt(B), `${id} hoort evenveel te kosten en te geven als ${als}`);
+}
 // de winkels: per soort één basisstuk (in de eerste twee gebieden hoogstens twee van een soort zwaard of speer)
 let meeste = 0;
 for (const [i, { id: gebied }] of TRAP.entries()) {
-  const koop = ITEMS.filter((it) => it.winkel && it.prijs > 0 && !it.buit && it.waar.includes(gebied)), smid = koop.filter((it) => it.winkel === "smid" && it.slot !== "afstand");
+  const koop = ITEMS.filter((it) => it.winkel && it.prijs > 0 && !it.buit && it.waar.includes(gebied)), smid = koop.filter((it) => it.winkel === "smid" && it.slot !== "afstand"), basis = koop.filter((it) => !TWEELING[it.id]);
   meeste = Math.max(meeste, koop.length);
   if (i >= 2) {
-    wil(smid.length === 9 && koop.length === 20, `${gebied} verkoopt ${koop.length} dingen, waarvan ${smid.length} wapens en pantser: hoort 20 en 9`);
+    wil(smid.length === 9 && basis.length === 20, `${gebied} verkoopt ${basis.length} dingen, waarvan ${smid.length} wapens en pantser: hoort 20 en 9`);
     for (const it of smid) wil(Object.keys(it.bonus ?? {}).every((k) => k === "hp" || k === "sta") && !it.aanpassingen && !it.mods, `${it.id} is te koop en geeft meer dan leven of uithouding`);
   }
   for (const it of koop) wil(mag(rijk(), "koop", { basis: it.id, gebied }), `${it.id} staat in de winkel maar kun je niet kopen`);
