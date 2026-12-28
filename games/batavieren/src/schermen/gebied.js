@@ -13,11 +13,11 @@ import { weekbaas } from "../spel/prikbord.js";
 import { levenNu } from "../spel/reizen.js";
 import { toonLes, metToets } from "../kern/les.js";
 import { gaVerder } from "../kern/tocht.js";
-import { zijpaneel, knop, titelbord, geld, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
+import { zijpaneel, knop, titelbord, geld, levenshart, uitlegregel, kopje, zet } from "../ui/onderdelen.js";
 import { kaartbeeld } from "./kaart/kaartbeeld.js";
 import { toonOnderweg } from "./kaart/onderweg.js";
 import { knapzakKnop } from "./kaart/knapzak.js";
-import { ga_op_reis, gevaar, regelLeven } from "./kaart/reis.js";
+import { ga_op_reis, gevaar, regelDrank } from "./kaart/reis.js";
 import * as S from "../kern/geluid.js";
 
 const KOP = { vrij: "⚔", overleven: "∞" };
@@ -45,12 +45,12 @@ registreer("gebied", (bericht = null) => {
   for (const id of bekend) K.speld({ x: P(id).x, y: P(id).y, naam: P(id).naam, kop: id === "kamp" ? "⛺" : gedaan(id) ? "✓" : stand(id) === "nu" ? "?" : KOP[soort(id) ?? P(id).vecht], icoon: beeld(id), af: gedaan(id) || (soort(id) === "raid" && raidZeges(save, P(id).vecht.id) > 0), stand: soort(id) === "raid" ? "raid" : id === "kamp" ? "thuis" : gedaan(id) ? "klaar" : stand(id) === "nu" ? "open" : "doen", links: P(id).label === "l", kies: () => toon(id) });
   K.speld({ ...L.uit, naam: "Naar de wereldkaart", kop: "↗", stand: "uit", links: L.uit.x > L.breed / 2, kies: () => ga("reis") });
 
-  const tekenBalk = () => { zet(K.ui.links, titelbord(PLEKKEN[G.id].naam.toUpperCase(), regelLeven()), geld(save));
+  const tekenBalk = () => { zet(K.ui.links, titelbord(PLEKKEN[G.id].naam.toUpperCase(), regelDrank()), levenshart(levenNu(save)), geld(save));
   zet(K.ui.onder,
-    knapzakKnop(K.scherm, tekenBalk),
-    knop("Strijder", () => ga("strijder", G.id), { icoon: "helm", stapel: true, titel: "Jezelf: je spullen, je moves en je getallen", toets: "i j" }),
     knop("Wereld", () => ga("reis"), { icoon: "kaart", stapel: true, titel: "De wereldkaart: naar een ander gebied", toets: "k" }),
-    knop("Logboek", () => ga("logboek", "gebied"), { icoon: "boek", stapel: true, titel: "Logboek: wie je tegenkwam en wat er gezegd is", toets: "d" })); };
+    knapzakKnop(K.scherm, tekenBalk),
+    knop("Logboek", () => ga("logboek", "gebied"), { icoon: "boek", stapel: true, titel: "Logboek: wie je tegenkwam en wat er gezegd is", toets: "d" }),
+    knop("Strijder", () => ga("strijder", G.id), { icoon: "helm", stapel: true, titel: "Jezelf: je spullen, je moves en je getallen", toets: "i j" })); };
   tekenBalk();
   let bezig = false, paneel = null;
   const nieuwPaneel = (titel, sluit) => { paneel?.weg(); paneel = zijpaneel(K.scherm, { kant: "rechts", titel: titel.toUpperCase(), sluit }); };

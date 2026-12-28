@@ -72,7 +72,7 @@ export function maakVerhaal(B) {
       // twee keer dezelfde inhoud: op de kaart, en staand in het pult
       const ding = r?.einde ?? r?.item, kist = r?.kist && !r.kist.vol ? KISTEN[r.kist.id] : null;
       const deel = () => ({ titel, sub, goed: B.g.klaar === B.ik.team, beeld: ding ? itemPlaatje(save)(ding, { maat: "groot", snel: 2.4 }) : kist ? kistbeeld({ kleuren: kist.kleuren }) : null,
-        chips: [balk(), B.xpBalkje?.(), B.klusregels ? chips(...B.klusregels.map((k) => k.cloneNode(true))) : null] });
+        chips: [balk(), B.xpBalkje?.(), B.klusregels ? chips(...B.klusregels.map((k) => k.cloneNode(true))) : null, B.gered >= 10 ? chips(chip(`Je pantser hield ${B.gered} schade tegen`, "groen")) : null] });
       B.schuif = isStaand() ? 0 : 145;                    // de camera zet wie er won rechts naast de kaart
       uitslagpaneel(B.stage, { ...deel(), pult: true, links: true, knoppen: kn.map(([tekst, actie, hoofd]) => [tekst, actie, hoofd, toets(tekst, hoofd)]) });
       B.H.uitslag(kn, uitslagdeel(deel()));

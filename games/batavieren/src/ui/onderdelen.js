@@ -33,6 +33,8 @@ export * from "./onderdelen/waar/waar.js";
 export * from "./onderdelen/itemplaatje/itemplaatje.js";
 export * from "./onderdelen/detail/detail.js";
 export * from "./onderdelen/kistbeeld/kistbeeld.js";
+export * from "./onderdelen/levenshart/levenshart.js";
+export * from "./onderdelen/smeedstuk/smeedstuk.js";
 export * from "./onderdelen/wapenschild/wapenschild.js";
 export * from "./onderdelen/krachtmeting/krachtmeting.js";
 export * from "./onderdelen/oordeel/oordeel.js";

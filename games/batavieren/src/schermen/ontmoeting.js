@@ -19,9 +19,9 @@ import { toonLes, metToets } from "../kern/les.js";
 import { vluchtKans, levenNu, heeftBed } from "../spel/reizen.js";
 import { blijvend } from "../spel/tocht.js";
 import { winkans, inWoorden } from "../spel/inschatting.js";
-import { zijpaneel, menukaart, menuknoppen, knop, titelbord, uitlegregel, oordeel, chip, chips, kaartje, kaartjes, lijstrij, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
+import { zijpaneel, menukaart, menuknoppen, knop, titelbord, levenshart, uitlegregel, oordeel, chip, chips, kaartje, kaartjes, lijstrij, stattabellen, verteller, overslaanKnop, zet, terugKnop } from "../ui/onderdelen.js";
 import { vergelijk, verschillen } from "../ui/vergelijk.js";
-import { toestand, regelLeven } from "./kaart/reis.js";
+import { toestand, regelDrank } from "./kaart/reis.js";
 import { knapzakKnop, openKnapzak } from "./kaart/knapzak.js";
 import { inKnapzak } from "../spel/proviand.js";
 import { kiesKracht, krachtKeuze, krachtChips } from "./kaart/krachten.js";
@@ -42,7 +42,7 @@ registreer("ontmoeting", async (gebiedId, n) => {
   let eten = null;                                         // na het eten: alles opnieuw tekenen
   let alles = false;                                       // het blok met alle getallen staat open
   const R = maakToneelruimte({ stage, zicht, F, plek: (id) => PLEK[id] }), ik = F.a, ikX = PLEK.a;
-  zet(ui.links, val ? null : terugKnop(weg, "Weglopen"), titelbord(val ? "HINDERLAAG" : naam.toUpperCase(), regelLeven()));
+  zet(ui.links, val ? null : terugKnop(weg, "Weglopen"), titelbord(val ? "HINDERLAAG" : naam.toUpperCase(), regelDrank()), levenshart(levenNu(save)));
   vulMet(app(), wrap);
   const verhaal = (val ? !save.tocht.val?.vast : n?.modus !== "raid" && !alVerteld(gebiedId, n)) && T.intro?.length ? T.intro : [];
   R.script.bereid(verhaal);                                // wie uit de struiken komt, zit daar nu nog
@@ -85,7 +85,7 @@ registreer("ontmoeting", async (gebiedId, n) => {
       toestand(), veld ? lijstrij({ voor: icoon(veld.icoon, 2), tekst: veld.naam, sub: `${veld.kort} ${veld.tip}` }) : null, T.buffs?.length ? kaartjes(...T.buffs.map((b) => kaartje({ naam: b.naam, tekst: b.door, voet: [chip(buffTekst(b), "rood")] }))) : null,
       alles ? stattabellen(...ploeg.vijanden.map((V) => vergelijk(save, V, ploeg.vijanden.length > 1))) : knop("Alle getallen", () => { alles = true; vul(); P.inhoud.querySelector(".statblokken").scrollIntoView({ block: "start", behavior: "smooth" }); }, { klas: "vol", icoon: "rol", titel: "Al zijn getallen naast die van jou", toets: "g" }));
     vul();
-    const gegeten = () => { O = oordeelNu(); vul(); zet(ui.links, terugKnop(weg, "Weglopen"), titelbord(naam.toUpperCase(), regelLeven())); tekenOnder(); };
+    const gegeten = () => { O = oordeelNu(); vul(); zet(ui.links, terugKnop(weg, "Weglopen"), titelbord(naam.toUpperCase(), regelDrank()), levenshart(levenNu(save))); tekenOnder(); };
     const tekenOnder = () => zet(ui.onder,
       knop("Vechten", vecht, { hoofd: true, icoon: "zwaard", stapel: true, toets: "enter" }),
       val ? knop(vast ? "Geen uitweg" : `Vluchten ${Math.round(vluchtKans(save) * 100)}%`, () => vlucht(P), { icoon: "ren", stapel: true, uit: vast, titel: "Wegrennen: hoe behendiger jij bent (en hij niet), hoe vaker het lukt. Lukt het niet, dan moet je vechten.", toets: "r" })

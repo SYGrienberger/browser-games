@@ -13,6 +13,15 @@ export const hoogte = (zone) => ({ hoofd: 148, benen: 48 }[zone] ?? 112);
 export const neerAfstand = (f) => { if (f.rig.schiet?.inHand) pakAfstand(f.rig, false); };
 
 // klank: het geluid van een treffer; ontwijk: de houding als hij mist, stap: hoe ver hij dan opzij gaat.
+// Wat je pantser tegenhield (e.gered): het getal onder de schade, met vonken van metaal. Hoe meer het scheelt, hoe harder het klinkt.
+export function gered(B, e) {
+  if (!(e.gered >= 3) || !B.F[e.doel]) return;
+  const x = B.F[e.doel].x, deel = e.gered / (e.gered + e.schade);
+  B.fx(x, GROND - 160, `PANTSER ${e.gered}`, B.benIk(e.doel) ? "groen" : "grijs");
+  B.vonken(x, GROND - hoogte(e.zone), ["#fff", "#c3cbd4", "#7d8794"], Math.round(4 + 12 * deel), 1);
+  if (deel > 0.35) S.speel("inslag", { vol: 0.25 + 0.5 * deel, toon: 1.5 });
+}
+
 export async function gevolg(B, e, { dir, zone, klank = "snee", ontwijk = "raak", stap = 18 }) {
   const f = B.F[e.wie], d = B.F[e.doel], hx = d.x - dir * 14, hy = GROND - hoogte(zone);
   B.nadruk.klap(e);
@@ -33,7 +42,7 @@ export async function gevolg(B, e, { dir, zone, klank = "snee", ontwijk = "raak"
     B.vonken(hx, hy, schampt ? ["#fff", "#c3cbd4"] : ["#fff", "#ffd84a", "#ff8a4a"], e.crit ? 22 : vol ? 18 : schampt ? 6 : 12, e.crit ? 1.6 : vol ? 1.3 : schampt ? 0.7 : 1);
     const spoor = !e.schot && f.look.wapen?.spoor; if (spoor && !schampt) B.vonken(hx, hy, [spoor, "#fff"], 9, 1.3);   // een zeldzaam wapen vonkt in zijn kleur
     if (e.soort === "zwaar" || e.crit || vol) B.schud();
-    if (e.deuk) deuk(B, e.doel, e);
+    gered(B, e); if (e.deuk) deuk(B, e.doel, e);
     const dx0 = d.x;
     naarPose(d, "raak", 90);
     await tween(160, (t) => { d.x = dx0 + dir * 14 * Math.sin(t * Math.PI * 0.5); });
@@ -45,7 +54,7 @@ export async function gevolg(B, e, { dir, zone, klank = "snee", ontwijk = "raak"
     if (B.benIk(e.doel)) tril(30);
     B.vonken(hx, hy, ["#fff", "#c3cbd4", "#ffd84a"], 10, 0.8);
     B.fx(d.x, GROND - 185, `-${e.schade}`, "rood"); B.fx(d.x, GROND - 205, "GEBLOKT", "grijs");
-    if (e.deuk) deuk(B, e.doel, e);
+    gered(B, e); if (e.deuk) deuk(B, e.doel, e);
     await wait(200);
   } else {
     B.fx(d.x, GROND - 185, "MIS", "grijs");

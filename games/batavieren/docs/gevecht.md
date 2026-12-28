@@ -94,6 +94,7 @@ Alleen voor een team met `ploeg: true` (spelers met bondgenoten: missies en raid
   | Wat het tegenhoudt | Σ deel × bescherming × (1 − door); een voltreffer gaat er half doorheen |
   | Slijtage per treffer | ruwe schade × `breek` × graad (schampt ½, voltreffer 1¼) × pantserdracht |
   | Op 0 | het stuk ligt eraf tot het eind van het gevecht (`pantserweg`) |
+  | In beeld | wat het stuk tegenhield (`e.gered`): "PANTSER 14" bij de klap, en het totaal op het eindscherm |
 
 - Onder de helft en onder een kwart van zijn stevigheid deukt het zichtbaar (`e.deuk`). Na het gevecht is alles weer heel.
 - Kleding (`vast`) beschermt een beetje en slijt niet.
@@ -180,7 +181,7 @@ De motor rekent met vakken op één lijn; alleen het beeld is 3D. Niets hiervan 
 - **Tekenwerk**: wat per pixel van het hele beeld rekent, is het duurst, niet het aantal onderdelen van een figuur. Omtrek, randlicht en gloed tekenen daarom alleen de vakken waar iets staat (`kern/ruimte/vakken.js`; een vorm die zichzelf verandert zet `frustumCulled = false`, dan telt het hele beeld), en het decor zoekt op één vel met alle vier de platen en hun gloed (`velVan` in `decor.js`).
 - **Gezichten** (`spel/figuur/mimiek.js`, `schermen/gevecht/mimiek.js`): `f.stemming` is een regel uit `STEMMING` (pijn, inspanning, bang, juich, neer). Knipperen doet iedereen vanzelf. Dit staat altijd aan.
 - **Nadruk** (`schermen/gevecht/nadruk.js`): bij een zware klap, een kritieke treffer of een voltreffer staat alles heel even stil en schiet de camera naar voren. De klap die het gevecht beslist, gaat in slow motion tot de verliezer ligt. De klok daarvoor zit in `kern/dom.js` (`houdStil`, `zetTraag`): gebruik `tween` en `wait`, dan doet een nieuwe animatie vanzelf mee.
-- **Zeldzaam spul** (`glansVan` in `spel/inventaris.js`): episch en legendarisch glanst in zijn eigen kleur, en vanaf zeldzaam trekt een zwaai een spoor in die kleur.
+- **Zeldzaam spul** (`glansVan` in `spel/inventaris.js`): episch en legendarisch glanst in zijn eigen kleur, en vanaf zeldzaam trekt een zwaai een spoor in die kleur. Elk ding gaat glanzen op Lv 4 en gloeien op Lv 6 bij de smid.
 - **Minder beweging** (instelling van het apparaat): geen lucht, geen stof, geen schuddende of schietende camera en geen vaandels die dichtslaan. Stilstaan en slow motion blijven.
 - **Meer mensen** staan in een halve kring om hun tegenstander (`KRING`, `f.z` in meters). Wie toeslaat, stapt naar het vlak van zijn doelwit. Wie voor de hoofdrolspelers staat, wordt doorzichtig.
 - **De regie** (`regie.js`) kiest per moment een shot (`SHOTS`): laag bij een baas, over de schouder van een schutter, om de winnaar heen. Zelf draaien kan altijd en gaat zes tellen voor; met de knop AUTO/ZELF gaat de regie uit (instelling `regie`; wie zijn apparaat om minder beweging vraagt, begint met ZELF).

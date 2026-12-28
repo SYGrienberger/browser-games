@@ -12,7 +12,7 @@ export const BAASRAIDS = {
   moerwortel: {
     naam: "Moerwortel", gebied: "venen", icoon: "veenreus", bg: "/bg/venen-poel.webp", level: 40, min: 2, max: 4, baan: 13,
     tekst: "De veenreus is teruggegroeid. Neem een bijl mee: wie vastzit in zijn wortels, moet losgehakt worden.",
-    open: klaar("venen", 5), vijanden: baas("moerwortel", 4, 3.9, -4, -1),
+    open: klaar("venen", 5), vijanden: baas("moerwortel", 4, 4.1, -4, 1),
     intro: ["Je had hem verslagen. Maar onkruid, daar kom je nooit van af.", "Moerwortel trekt zich uit de poel. Dit keer heeft hij wortels tot in de hemel."],
     beloning: { goud: 700, kist: "moerkist" },
   },
@@ -33,7 +33,7 @@ export const BAASRAIDS = {
   magusanus: {
     naam: "Magusanus", gebied: "vetera", icoon: "donder", bg: "/bg/vetera-tempel.webp", level: 100, min: 2, max: 4, baan: 15,
     tekst: "De god van de Bataven wil weten of zijn volk nog kan vechten. Ga niet naast elkaar staan: zijn bliksem springt over.",
-    open: klaar("vetera", 5), vijanden: baas("magusanus", 10, 3.5, -7, -8),
+    open: klaar("vetera", 5), vijanden: baas("magusanus", 10, 3.7, -7, -5),
     intro: ["Het beeld in de tempel is weg. Er staan alleen nog twee voetafdrukken in het marmer.", "\"Bataven,\" zegt de donder. \"Laat eens zien.\""],
     beloning: { goud: 6500, kist: "godenkist" },
   },

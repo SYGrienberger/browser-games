@@ -56,7 +56,6 @@ const [verste, verN] = (q.get("ver") ?? "").split(":"), ver = verste ? Object.fr
 zetSave(migreer({ v: 3, ch: { ...nieuwKarakter(), naam: "Sjoerd" }, goud: q.has("bos") || q.has("verhaal") ? 0 : 400, verhaal: q.has("bos") || q.has("verhaal") ? "bos" : "klaar", voortgang: { woud, noviomagus: +(q.get("demo") || 0), castellum: +(q.get("castellum") || 0), ...ver }, bezit, slijt }));
 Object.assign(save.aan, aan);
 if (q.has("kist")) { const x = save.inventaris.find((x) => x.basis === "mantel"); x.verf.kleur = "#b8323a"; save.inventaris.push({ uid: "seax~gl", basis: "seax", niveau: 2, zeldzaam: "zeldzaam" }); }
-if (q.has("aan")) for (const it of ITEMS.filter((i) => q.get("aan").split(",").includes(i.id))) save.aan[it.slot] = geef(save, it.id).uid;
 if (q.has("afstand")) save.aan.afstand = geef(save, q.get("afstand") || "woud-afstand-a").uid;
 if (q.has("spreukkunst")) Object.assign(save, { ervaring: XP_VOOR[40], punten: { spreukkunst: +q.get("spreukkunst") || 10 } });
 if (q.has("moves")) { const mee = q.get("moves").split(",").filter(Boolean); for (const id of mee.length ? mee : ALLE_MOVES) leer(save, id); save.moves.gekozen = mee.slice(0, plekken(save)); }
@@ -66,6 +65,7 @@ if (verste && !q.has("spreukkunst")) {
   const nr = GEBIED[verste].nr, e = 10 * nr - 4; Object.assign(save, { ervaring: XP_VOOR[e], punten: { aanval: 12, verdediging: 12, pantserdracht: 12, kracht: Math.min(25, nr * 2), gezondheid: Math.min(25, nr * 2), behendigheid: nr * 2 } });
   for (const [slot, x] of [["pantser", "borst-a"], ["helm", "helm-a"], ["wapen", "zwaard-a"], ["schild", "schild-a"], ["armen", "armen-a"], ["benen", "benen-a"]]) save.aan[slot] = geef(save, `${verste}-${x}`).uid;
 }
+if (q.has("aan")) for (const it of ITEMS.filter((i) => q.get("aan").split(",").includes(i.id))) save.aan[it.slot] = geef(save, it.id).uid;
 if (q.has("set")) for (const it of ITEMS.filter((i) => i.set === q.get("set"))) save.aan[it.slot] = geef(save, it.id, { zeldzaam: it.zeldzaam, mods: it.mods }).uid;
 if (q.has("verzameling")) save.gevonden = ITEMS.filter((it, i) => it.zeldzaam === "episch" && i % 3).map((it) => it.id);
 if (q.has("volledig")) { const L = klussen(save, Date.now()); save.prikbord = { dag: dagVan(Date.now()), gebied: verste || "noviomagus", tel: { [L[0].id]: L[0].doel, [L[1].id]: L[1].doel }, vol: 3, week: 0 }; }

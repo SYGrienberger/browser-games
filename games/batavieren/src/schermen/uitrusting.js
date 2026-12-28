@@ -1,6 +1,6 @@
 // Je spullen (het kistje op het scherm Strijder): je strijder met om zich heen de vakken van wat hij draagt, en in het paneel
 // je tas. Elk vakje toont in één oogopslag het level, hoe bijzonder het is (de rand) en of het beter (+) of slechter (−) is
-// dan wat je nu draagt (ui/stats/weegt.js). Tik op een gedragen vak om alleen die plek te zien. Onder de tas het gekozen
+// dan wat je nu draagt (ui/stats/weegt.js). Alles in één keer: uitrusting/beste.js. Tik op een gedragen vak om alleen die plek te zien. Onder de tas het gekozen
 // ding, kort; alle getallen staan achter Details (uitrusting/details.js). Verkopen: uitrusting/verkopen.js.
 // ga("uitrusting", gebiedId)
 import { el, app, vulMet, wait } from "../kern/dom.js";
@@ -17,6 +17,7 @@ import { GEBIED, kampVan } from "../data/gebieden.js";
 import { zijpaneel, zet, knop, terugKnop, titelbord, geld, chip, filterknoppen, bladzijden, bladVan, vak, vakken, detail, hint } from "../ui/onderdelen.js";
 import { soortTekst, kernWaarde, verschil, eisChip, eerstTekst, lvTekst } from "../ui/stats.js";
 import { weger } from "../ui/stats/weegt.js";
+import { oudTekst, OUD_UITLEG } from "../ui/stats/oud.js";
 import { itemPlaatje } from "../ui/strijder.js";
 import { sleepdraai } from "../ui/sleepdraai.js";
 import { vlieg } from "../ui/vlieg.js";
@@ -24,6 +25,7 @@ import { icoon } from "../ui/pixel.js";
 import * as S from "../kern/geluid.js";
 import { toonDetails } from "./uitrusting/details.js";
 import { maakVerkopen } from "./uitrusting/verkopen.js";
+import { maakBeste } from "./uitrusting/beste.js";
 
 // De gedragen vakken: links van je strijder (bescherming en opsmuk), rechts (wapen en kleding).
 const LINKS = ["helm", "pantser", "armen", "benen", "mantel", "sieraad"];
@@ -50,6 +52,7 @@ registreer("uitrusting", (id = null) => {
   // plek: alleen deze plek (een tik op een gedragen vak); verkoopt: je kiest wat weg mag
   let filter = "alles", plek = null, kies = null, pas = null, blad = 0, verkoopt = false, weegt = null;
   const P = zijpaneel(scherm, { kant: "rechts" }), V = maakVerkopen({ save, teken: () => teken() });
+  const beste = maakBeste({ save, gedaan: (nieuw) => { kies = pas = null; blad = 0; S.speel("ritsel", { vol: 0.6 }); if (nieuw.length) { S.speel("munten", { vol: 0.35, toon: 1.3 }); naarPose(ik, "juich", 200).then(() => naarPose(ik, "staan", 600)); } herbouw(); teken(); toonKeus(); } });
   P.el.classList.add("tasvak");
   const herbouw = () => wisselLook(ik, lookSpeler(save, heelAan(save, pas ? { ...save.aan, [itemVan(pas).slot]: pas.uid } : save.aan)));
   const bord = titelbord("SPULLEN", ""), stop = () => { verkoopt = false; V.leeg(); blad = 0; teken(); };
@@ -81,7 +84,7 @@ registreer("uitrusting", (id = null) => {
   }
 
   function teken() {
-    weegt = weger(save);
+    weegt = weger(save); beste.kijk();
     const lijst = tas();
     bord.bij(verkoopt ? "VERKOPEN" : "SPULLEN", `${save.inventaris.length} spullen`);
     zet(pop, el("div", { className: "popkolom links" }, ...LINKS.map(gedragenVak)), el("div", { className: "popkolom rechts" }, ...RECHTS.map(gedragenVak)));
@@ -91,15 +94,16 @@ registreer("uitrusting", (id = null) => {
     while (cellen.length < PER) cellen.push(vak({ leeg: true }));
     P.vul(
       filterknoppen(FILTERS, plek ? null : filter, (f) => { filter = f; plek = null; blad = 0; pas = null; kies = null; herbouw(); teken(); }),
-      vakken(...cellen), balk,
+      verkoopt ? null : beste.knop(), vakken(...cellen), balk,
       verkoopt ? V.knoppen(lijst, weegt) : [
-        kies ? uitgelicht(kies) : hint(lijst.length ? "Tik iets aan om het te bekijken en te passen." : "Hier zit niks van deze soort in je tas. De smid en de kleermaakster verkopen meer."),
+        kies ? uitgelicht(kies) : beste.uitslag() ?? hint(lijst.length ? "Tik iets aan om het te bekijken en te passen." : "Hier zit niks van deze soort in je tas. De smid en de kleermaakster verkopen meer."),
         knop("Verkopen van spullen", () => { verkoopt = true; kies = pas = null; blad = 0; herbouw(); teken(); }, { icoon: "munt", toets: "x" })]);
   }
   // ← → (of ↑ ↓): het vorige of volgende ding in je tas
   const blader = (d) => () => { if (verkoopt) return; const l = tas(), i = l.findIndex((x) => x.uid === kies?.uid), n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesX(l[n]); } };
   schermToetsen({ arrowleft: blader(-1), arrowup: blader(-1), arrowright: blader(1), arrowdown: blader(1) });
-  function kiesX(x) { kies = x; pas = draagt(x) ? null : x; herbouw(); teken(); P.inhoud.querySelector(".kistdetail")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  function kiesX(x) { beste.leeg(); kies = x; pas = draagt(x) ? null : x; herbouw(); teken(); toonKeus(); }
+  function toonKeus() { P.inhoud.querySelector(".detail")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 
   // het gekozen ding, kort: wat het is, wat er verandert, en wat je ermee kunt
   function uitgelicht(x) {
@@ -111,7 +115,7 @@ registreer("uitrusting", (id = null) => {
       !aan && !mist.length ? knop("Aantrekken", () => trekAan(x), { hoofd: true, toets: "enter" }) : null,
       !aan && mist.length ? knop(eerstTekst(mist), null, { uit: true }) : null,
       knop("Details", () => toonDetails(scherm, save, x, plaatje), { titel: "Alle getallen, naast wat je nu draagt", toets: "d" }),
-    ].filter(Boolean), chips: [aan ? chip("draag je", "groen") : null, mist.length ? eisChip(it.eis, mist) : null] },
+    ].filter(Boolean), chips: [aan ? chip("draag je", "groen") : null, oudTekst(x, save) ? chip(oudTekst(x, save), "rood", OUD_UITLEG) : null, mist.length ? eisChip(it.eis, mist) : null] },
     aan ? null : verschil(save, { ...save.aan, [it.slot]: x.uid }));
   }
   function trekAan(x) {

@@ -37,13 +37,15 @@ Elk gebied verwacht een level: `L = 10·T − 5` (woud 5, Noviomagus 15, … Vet
 | Leven | `60 · (1 + 4% · (Gezondheid − 1))` |
 | Uithouding | `60 · (1 + 1% · (Uithouding − 1))` |
 | Kosten van een klap | `basis · (1 + gewicht) · (1 + 1% · (level − 1))` |
-| Wapenschade | `basis · variant · 1,12^(T−1) · zeldzaam · (1 + 8% · smid)` |
+| Wapenschade | `basis · variant · 1,12^(T−1) · zeldzaam · (1 + 5% · smid)` (elke stap minstens 1 erbij) |
 | Schade van een schot | `modelschade · groei van het gebied + 60% van de krachtbonus van een klap`; munitie en bereik groeien niet |
 | Schade van een klap | `wapenschade · (1 + 0,8% · (Kracht − 1)) · aanval · zone · graad · krit · open · publiek` |
 | Trefkans | `aanval + 0,25% · (Aanval − Behendigheid ander) + zone + 8% · woede + 5% wissel + 15% open − 15% verdedigt − voorspelbaar − gewicht`, tussen 10% en 95% |
 | Bescherming pantser | `basis + 1,5 procentpunt · (T − 1)`, max 75% |
 | Stevigheid pantser | `S · 1,12^(T−1) · zeldzaam · (1 + 1% · (Pantserdracht − 1))` |
 | Blok schild | `basis + 2 procentpunt · (T − 1)`, max 85% |
+
+In het spel zelf doen de smid (`PER` in `spel/niveau.js`), leven op pantser en de korting op oud spul er nog iets bovenop: zie [uitrusting.md](../uitrusting.md#oud-spul). De kracht van de vijanden vanaf de Venen staat los in `RIJ` (`data/gebied/niveau.js`).
 
 ## Waarom deze getallen
 

@@ -1,7 +1,8 @@
 // De afdeling "Verbeteren" van een winkel: de smid maakt je wapens, schilden en pantser sterker, de kleermaakster je
 // kleren en sieraden (spel/smeden.js). Links je spullen, wat je draagt eerst; eronder wat de volgende stap verandert.
-//   maakSmederij({ save, soort, plaatje, doe, teken, klaar }) → { vul(P), kies(x), blader(d) }
+//   maakSmederij({ save, soort, plaatje, doe, teken, klaar, scherm, stage }) → { vul(P), kies(x), blader(d) }
 //     doe(handeling, args) → gelukt?    klaar(): na een geslaagde stap (geluid, stem)
+// Het smeden zelf is een kaart over het scherm: winkel/smeedkaart.js.
 import { ITEM } from "../../spel/winkel.js";
 import { MAX_NIVEAU } from "../../spel/niveau.js";
 import { winkelVoor, teVerbeteren, prijsVoor, eenBeter } from "../../spel/smeden.js";
@@ -9,22 +10,24 @@ import { zeldzaamVan, draagt } from "../../spel/inventaris.js";
 import { knop, chip, waar, waren, bladzijden, detail, detailtekst, uitlegregel, hint, balk } from "../../ui/onderdelen.js";
 import { itemStats, soortTekst } from "../../ui/stats.js";
 import { beterTekst } from "../../ui/stats/beter.js";
+import { smeedKaart } from "./smeedkaart.js";
 
 const PER = 8;
-const UITLEG = { smid: "De smid maakt je wapens en pantser sterker. Het lukt altijd, maar elke stap is duurder dan de vorige.", kleermaker: "Dubbel gestikt en beter gevoerd. Het lukt altijd, maar elke stap is duurder dan de vorige." };
+const UITLEG = { smid: "De smid maakt je wapens en pantser sterker. Het lukt altijd, maar elke stap is duurder. Vanaf Lv 4 glanst het, op Lv 6 gloeit het.", kleermaker: "Dubbel gestikt en beter gevoerd. Het lukt altijd, maar elke stap is duurder. Vanaf Lv 4 glanst het, op Lv 6 gloeit het." };
 
-export function maakSmederij({ save, gebied, soort, plaatje, doe, teken, klaar }) {
+export function maakSmederij({ save, gebied, soort, plaatje, doe, teken, klaar, scherm, stage }) {
   let uid = null, blad = 0;
   const lijst = () => save.inventaris.filter((x) => teVerbeteren(x) && winkelVoor(x) === soort)
     .sort((a, b) => draagt(save, b) - draagt(save, a) || ITEM[b.basis].prijs - ITEM[a.basis].prijs);
   const kies = (x) => { const l = lijst(); uid = x.uid; blad = Math.max(0, Math.floor(l.findIndex((i) => i.uid === uid) / PER)); teken(); };
   const blader = (d) => { const l = lijst(); if (l.length) kies(l[(l.findIndex((x) => x.uid === uid) + d + l.length) % l.length]); };
 
+  const smeed = (x) => smeedKaart({ scherm, stage, save, soort, plaatje, x, teken, klaar, stap: () => doe("verbeter", { uid: x.uid, gebied }) });
   function uitgelicht(x) {
     const it = ITEM[x.basis], prijs = prijsVoor(x), n = x.niveau ?? 0;
     return detail({ naam: `${it.naam}${n ? ` Lv ${n + 1}` : ""}`, kleur: zeldzaamVan(x).kleur, titel: soortTekst(x), chips: [draagt(save, x) ? chip("draag je", "groen") : null],
       knoppen: [prijs == null ? knop("Beter kan niet", null, { uit: true })
-        : knop(`Naar Lv ${n + 2}`, () => { if (doe("verbeter", { uid: x.uid, gebied })) { teken(); klaar(); } }, { hoofd: true, icoon: "munt", sub: `${prijs}`, klas: prijs > save.goud ? "teduur" : "", toets: "enter" })] },
+        : knop(`Naar Lv ${n + 2}`, () => smeed(x), { hoofd: true, icoon: "munt", sub: `${prijs}`, klas: prijs > save.goud ? "teduur" : "", toets: "enter" })] },
     balk("Level", (n + 1) / (MAX_NIVEAU + 1), `${n + 1}/${MAX_NIVEAU + 1}`, "Elke stap is een level erbij"),
     prijs == null ? null : detailtekst(`Level ${n + 2}: ${beterTekst(x, eenBeter(x))}`), itemStats(x, save));
   }

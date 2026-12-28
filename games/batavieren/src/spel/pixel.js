@@ -56,20 +56,20 @@ const TINT = `
     for (int i = 0; i < 4; i++) { if (i >= lampn) break; vec3 L = lampp[i] - plek; float a = length(L), d = dot(N, L / a) * .5 + .5; bij += lampk[i] * (d > .74 ? 1. : d > .56 ? .55 : d > .4 ? .2 : .07) / (1. + floor(max(a * a, 8.)) / 9.); }
     bij /= max(1., max(bij.r, max(bij.g, bij.b)) / .95);      // vlak bij een lamp blijft hij zijn eigen kleur houden
     c = min(c * t * k + (c * .8 + .12) * bij, 1.) * helder;
-    if (glanst > .5) {                                   // zeldzaam spul gloeit zacht in zijn kleur, en af en toe loopt er een streep licht overheen
+    if (glanst > 0.) {                                   // zeldzaam spul gloeit zacht in zijn kleur, en af en toe loopt er een streep licht overheen
       float r = N.z < .55 ? .34 : .14, s = fract(hoog * .45 + plek.x * .25 - tijd * .32); r += tijd > 0. ? .08 * sin(tijd * 2.4) : 0.; if (tijd > 0. && s > .93) r = .75;
-      c = mix(c, glans, r);
+      c = mix(c, glans, min(r * glanst, .85));
     }
     gl_FragColor = vec4(mix(c, vec3(1.), flits), id);
   }`;
 
 const mats = new Map();
-export function mat(color, map, side, glans = null) {
-  const key = color + (map ? map.uuid : "") + (side ?? "") + (glans ?? "");
+export function mat(color, map, side, glans = null, gloei = 1) {
+  const key = color + (map ? map.uuid : "") + (side ?? "") + (glans ? glans + gloei : "");
   if (!mats.has(key)) {
     const m = new THREE.ShaderMaterial({
       side: side ?? THREE.FrontSide, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader: TINT,
-      uniforms: { kleur: { value: kleurVan(color) }, glans: { value: kleurVan(glans ?? "#ffffff") }, glanst: { value: glans ? 1 : 0 }, tijd: TIJD, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER, flits: FLITS, helder: DONKER, van: LICHT.van, koel: LICHT.koel, warm: LICHT.warm, kleurig: LICHT.kleurig, lampp: LICHT.lampp, lampk: LICHT.lampk, lampn: LICHT.lampn },
+      uniforms: { kleur: { value: kleurVan(color) }, glans: { value: kleurVan(glans ?? "#ffffff") }, glanst: { value: glans ? gloei : 0 }, tijd: TIJD, map: { value: map ?? null }, heeft: { value: map ? 1 : 0 }, herhaal: { value: map ? map.repeat : new THREE.Vector2(1, 1) }, id: { value: 0 }, onder: ONDER, flits: FLITS, helder: DONKER, van: LICHT.van, koel: LICHT.koel, warm: LICHT.warm, kleurig: LICHT.kleurig, lampp: LICHT.lampp, lampk: LICHT.lampk, lampn: LICHT.lampn },
     });
     m.userData = { kleur: color, map: map ?? null, nr: mats.size % 24 };
     mats.set(key, m);
@@ -77,8 +77,8 @@ export function mat(color, map, side, glans = null) {
   return mats.get(key);
 }
 
-// Dezelfde stof, met een glans in deze kleur.
-export const metGlans = (m, glans) => mat(m.userData.kleur, m.userData.map, m.side, glans);
+// Dezelfde stof, met een glans in deze kleur (gloei: hoe sterk).
+export const metGlans = (m, glans, gloei) => mat(m.userData.kleur, m.userData.map, m.side, glans, gloei);
 
 // Geeft alles in g het nummer van een lichaamsdeel (1 t/m 9). Samen met de stof bepaalt dat waar een
 // binnenlijn komt. Roep eerst het grote deel aan en daarna wat eraan vastzit: het laatste nummer telt.

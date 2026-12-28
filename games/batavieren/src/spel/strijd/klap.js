@@ -80,6 +80,7 @@ export function klap(g, ik, hij, ev, o) {
   const ruw = s;                                          // wat er op het pantser terechtkomt (slijtage)
   // het stuk houdt een deel tegen (een voltreffer gaat er half doorheen), dan de vaste pantserwaarde
   s = s * (1 - (st ? vangtOp(st, W) * (G?.pantser ?? 1) : 0)) - hij.pantser;
+  const door = s > 0 ? s / ruw : 1;                       // welk deel er doorkwam: de rest hield je pantser tegen (e.gered)
   s *= (1 + 0.3 * Math.max(0, gunst(g, ik))) * (G?.maal ?? 1);
   if (e.open) s *= OPEN.schade;
   if (samenspel(g, ik, hij)) { s *= SAMEN.schade; e.samen = true; }
@@ -95,6 +96,7 @@ export function klap(g, ik, hij, ev, o) {
   if (hij.verdedigt && !o.geenBlok) { e.geblokt = true; s *= 1 - (1 - hij.blok) * (1 - W.schild); }
   if (hij.afgedekt) { delete hij.afgedekt; s *= DEKKING; e.geholpen = true; }      // je makker houdt zijn schild voor je (hulp.js)
   e.schade = Math.max(1, Math.round(s));
+  if (st && !st.vast && door < 1) e.gered = Math.round(s / door - s);
   // eigenschappen van de uitrusting mogen de schade nog aanpassen (e.schade) of iets extra's doen
   haak(g, ik, "bijRaak", { e, ev, doel: hij, met: o.schot ? "afstand" : "wapen" });
   haak(g, hij, "bijGeraakt", { e, ev, aanvaller: ik });

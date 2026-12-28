@@ -93,7 +93,7 @@ export const SNELTOETSEN = [
   ["Kaart", [["↵", "Verder in het verhaal, of vechten"], ["1–9", "Naar een andere plek"], ["H", "Naar het kamp"], ["K", "De wereldkaart"], ["D", "Logboek"], ["R", "Weglopen of vluchten"], ["E", "Iets eten uit je knapzak"], ["+ −", "In- en uitzoomen"]]],
   ["Winkel en spullen", [
     ["1–9", "Afdelingen, lijsten en filters"], ["↵", "Kopen, aantrekken"], ["V", "Verkopen (winkel)"], ["X", "Verkopen (spullen)"], ["D", "Details van een ding"], ["R", "Repareren"],
-    ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["H", "Naar het kamp"],
+    ["+", "Nog een kopen"], ["U", "Uittrekken (uitrusting) of uitdagen (ranglijst)"], ["B", "Trek het beste aan (uitrusting)"], ["H", "Naar het kamp"],
   ]],
   ["Gevecht", [
     ["A D ← →", "Een stap terug of vooruit"], ["Q E", "Rennen (tot 3 vakken)"], ["1 2 3", "Snel, normaal, zwaar aanvallen"],

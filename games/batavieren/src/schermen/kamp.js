@@ -1,6 +1,6 @@
 // Het kamp van een gebied: houten bordjes naar de smid en de kleermaakster (die hebben elk een
 // eigen winkel met een verkoper: schermen/winkel.js), de herberg met een kok en je bed (schermen/herberg.js) en de training (met de
-// oefenpop). Onderin alleen wat je steeds nodig hebt: Strijder (schermen/strijder.js), de herberg, het prikbord, je makkers en Op pad. Vechten doe je niet hier maar op pad (schermen/gebied.js); alleen raids beginnen hier.
+// oefenpop). Onderin alleen wat je steeds nodig hebt: links Op pad, dan het prikbord en je makkers, en rechts Strijder (schermen/strijder.js). Vechten doe je niet hier maar op pad (schermen/gebied.js); alleen raids beginnen hier.
 // Elk gebied heeft zijn eigen kamp (gebied.kamp: achtergrond, plek van de bordjes, naam).
 import { app, vulMet } from "../kern/dom.js";
 import { registreer, ga, hier, bijVertrek } from "../kern/schermen.js";
@@ -11,7 +11,7 @@ import { GEBIED } from "../data/gebieden.js";
 import { WINKELS, VERKOPERS } from "../data/winkels.js";
 import { KOKS } from "../data/koks.js";
 import { MAGIE } from "../data/betovering.js";
-import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, uitlegregel, menukaart, menuknoppen, plekken, tabs } from "../ui/onderdelen.js";
+import { zijpaneel, bordje, tegel, zweef, knop, zet, titelbord, geld, levenshart, uitlegregel, menukaart, menuknoppen, plekken, tabs } from "../ui/onderdelen.js";
 import * as S from "../kern/geluid.js";
 import { bijWachtend } from "../kern/oproepen.js";
 import { schermToetsen } from "../kern/toetsen.js";
@@ -29,7 +29,7 @@ import { inKamp } from "../spel/tocht.js";
 import { plaatNaam } from "../data/rondom.js";
 import { levenNu, heeftBed, prijsBed } from "../spel/reizen.js";
 import { toonLes, metToets } from "../kern/les.js";
-import { gaVerder, pakBericht, leven } from "../kern/tocht.js";
+import { gaVerder, pakBericht } from "../kern/tocht.js";
 import { doodTekst } from "../data/gebied/afloop.js";
 import { moves, moveVrij } from "./kamp/moves.js";
 import { aankomst } from "./kamp/aankomst.js";
@@ -51,6 +51,7 @@ registreer("kamp", (_gebied = null, deel = null) => {
   const kant = K.x < 320 ? "rechts" : "links";
   const bord = raidbord(G), raids = () => (bord.open() ? { sub: bord.sub, f: () => kies("missies") } : null);
   let open = deel, P = null;
+  const gewond = () => { const { hp, max } = levenNu(save); return hp < max; };      // dan wijst de herberg zich aan: daar slaap je
 
   // houten bordjes in het kamp
   const borden = {
@@ -58,15 +59,15 @@ registreer("kamp", (_gebied = null, deel = null) => {
     kleermaker: bordje(stage, WK.kleermaker?.bord ?? "KLEERMAAKSTER", K.borden.kleermaker, () => kies("kleermaker"), { icoon: "schaar", toets: "n" }),
     restaurant: K.borden.restaurant ? bordje(stage, WK.restaurant?.bord ?? "RESTAURANT", K.borden.restaurant, () => kies("restaurant"), { icoon: "kook", toets: "r" }) : null,
     magie: WK.magie && MAGIE[G.id]?.open(save) ? bordje(stage, WK.magie.bord, K.borden.magie, () => kies("magie"), { icoon: "druppel", toets: "z" }) : null,
-    training: bordje(stage, "TRAINING", K.borden.training, () => kies("training"), { toets: "t" }),
+    training: bordje(stage, "TRAINING", K.borden.training, () => kies("training"), { icoon: "stropop", toets: "t" }),
   };
   // staand (telefoon rechtop) zijn de bordjes piepklein: daar staan dezelfde plekken als grote
   // tegels onder het beeld (in landschap verborgen, zie .plekken in ui/css/staand.css)
   // winkels tonen hun interieur; training een uitsnede van het kamp rond het bordje
   const rond = (doel) => { if (K.beeld?.[doel]) return K.beeld[doel]; const [x, y] = K.borden[doel]; return [x + 40, y + 60]; };
-  const plekTegel = (doel, naam, sub, aan = false) => {
+  const plekTegel = (doel, naam, sub, aan = false, tip = false) => {
     const w = WK[doel] ?? {}, binnen = w.verkoper && w.bg;
-    return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, toets: { restaurant: "r", smid: "h", kleermaker: "n", training: "t", magie: "z" }[doel] });
+    return tegel(naam, () => kies(doel), { beeld: binnen ? w.bg : K.bg, focus: binnen ? null : rond(doel), sub, aan, tip, toets: { restaurant: "r", smid: "h", kleermaker: "n", training: "t", magie: "z" }[doel] });
   };
   const oefent = () => open === "training" || open === "oefenpop";
   const rij = plekken();
@@ -75,12 +76,12 @@ registreer("kamp", (_gebied = null, deel = null) => {
     WK.kleermaker?.verkoper && plekTegel("kleermaker", WK.kleermaker.titel, VERKOPERS[WK.kleermaker.verkoper]?.naam),
     borden.magie && plekTegel("magie", WK.magie.titel, VERKOPERS[WK.magie.verkoper]?.naam),
     plekTegel("training", "TRAINING", "En de oefenpop", oefent()),
-    K.borden.restaurant && plekTegel("restaurant", WK.restaurant.titel, KOKS[G.id].naam));
+    K.borden.restaurant && plekTegel("restaurant", WK.restaurant.titel, gewond() ? "Je bent gewond" : KOKS[G.id].naam, false, gewond()));
   ui.paneel.append(rij);
   const fxK = (tekst, kleur, x = f.x, y = GROND - 190) => zweef(stage, x, y, tekst, kleur, 1400);
   // vaste indeling (ui/onderdelen.js): linksboven waar je bent en je geld, rechtsboven je strijder
   // en het menu, onderin wat je hier kunt doen
-  const tekenKop = () => zet(ui.links, titelbord(`${K.naam(save)}${rondeVan(save) ? ` · RONDE ${rondeVan(save) + 1}` : ""}`, `${titelVan(save)} · Level ${levelNu(save)} · leven ${leven()}`), geld(save));
+  const tekenKop = () => zet(ui.links, titelbord(`${K.naam(save)}${rondeVan(save) ? ` · RONDE ${rondeVan(save) + 1}` : ""}`, `${titelVan(save)} · Level ${levelNu(save)}`), levenshart(levenNu(save)), geld(save));
   tekenKop();
   ui.rechts.prepend(samenKnop(scherm, raids()));
   bijVertrek(bijWachtend(() => tipSamen()));
@@ -93,17 +94,16 @@ registreer("kamp", (_gebied = null, deel = null) => {
 
   function kies(doel) {
     if (doel === "smid" || doel === "kleermaker" || doel === "magie") return WK[doel]?.verkoper ? ga("winkel", G.id, doel) : null;
-    if (doel === "restaurant") return ga("herberg", G.id);
+    if (doel === "restaurant") return ga("herberg", G.id, gewond() ? "slapen" : null);
     open = open === doel ? null : doel; teken();
   }
   function tekenBalk() {
-    const { hp, max } = levenNu(save), gewond = hp < max;
+    borden.restaurant?.classList.toggle("tip", gewond());
     zet(ui.onder,
-      knop("Strijder", () => ga("strijder", G.id), { icoon: "helm", stapel: true, klas: vrijePunten(save) || save.kisten.length ? "tip" : "", titel: "Jezelf: je spullen, je moves, je punten en je uiterlijk", toets: "i j" }),
-      knop("Herberg", () => ga("herberg", G.id, gewond ? "slapen" : null), { icoon: "kook", stapel: true, klas: gewond ? "tip" : "", titel: `Herberg: eten, dranken en je bed. Je leven: ${hp}/${max}`, toets: "r" }),
+      knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, klas: "breed", titel: "Op pad: de kaart van het gebied", toets: "enter k" }),
       prikbordOpen(save) ? knop("Prikbord", () => kies("prikbord"), { icoon: "prikbord", stapel: true, aan: open === "prikbord", klas: nieuweKlussen() ? "tip" : "", titel: "Prikbord: de klussen van vandaag en de baas van de week", toets: "p" }) : null,
       makkersOpen(save) ? knop("Makkers", () => ga("vuur"), { icoon: "vuur", stapel: true, klas: makkerTip(G) ? "tip" : "", titel: "Makkers: ga bij het kampvuur zitten om te praten, te spelen en samen op pad te gaan", toets: "m" }) : null,
-      knop("Op pad", () => ga("gebied"), { hoofd: true, icoon: "kaart", stapel: true, klas: "breed", titel: "Op pad: de kaart van het gebied", toets: "enter k" }));
+      knop("Strijder", () => ga("strijder", G.id), { icoon: "helm", stapel: true, klas: vrijePunten(save) || save.kisten.length ? "tip" : "", titel: "Jezelf: je spullen, je moves, je punten en je uiterlijk", toets: "i j" }));
   }
   function teken() {
     for (const [k, b] of Object.entries(borden)) b?.classList.toggle("on", k === open || (k === "training" && oefent()));

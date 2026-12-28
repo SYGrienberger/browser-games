@@ -34,7 +34,7 @@ Alle maten komen uit een paar variabelen in `ui/css/maten.css` (`--knop`, `--pix
 | Een bestand is hoogstens 200 regels en 14 kB | `check.js bestanden` |
 | Elk scherm ziet er goed uit op computer, telefoon liggend, staand en heel klein; een gevecht ook op een hoge telefoon | `npm run ui` |
 
-**UI aangeraakt? Bekijk tussendoor alleen die schermen** (`npm run ui -- tas,kamp staand`), **en draai aan het eind één keer `npm run ui`** (±7 minuten; is er niets veranderd, dan is hij meteen klaar) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, knoppen die buiten beeld of achter iets anders liggen, en borden in een gevecht die over elkaar vallen. Een scherm dat niet op tijd opent, krijgt aan het eind één nieuwe kans zonder drukte ernaast. Het spel loopt daarbij tien keer zo snel en tekent minder beelden (`scripts/ui/klok.js`), en de telefoons rechtop delen één bezoek (`scripts/ui/bekijk.js`). Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar.
+**UI aangeraakt? Bekijk tussendoor alleen die schermen** (`npm run ui -- tas,kamp staand`), **en draai aan het eind één keer `npm run ui`** (±7 minuten; is er niets veranderd, dan is hij meteen klaar) en commit `scripts/ui/stempel.json`. Hij opent alle schermen uit `scripts/ui/schermen.js` (de gevechten staan in `schermen/gevechten.js`) in een echte browser en zoekt naar fouten in de code, "null" in beeld, tekst die afbreekt, uitsteekt of te klein is, knoppen die buiten beeld of achter iets anders liggen, en borden in een gevecht die over elkaar vallen. Een scherm dat niet op tijd opent, krijgt aan het eind één nieuwe kans zonder drukte ernaast. Het spel loopt daarbij tien keer zo snel en tekent minder beelden (`scripts/ui/klok.js`), en de telefoons rechtop delen één bezoek (`scripts/ui/bekijk.js`). Zonder verse stempel is `check.js ui` rood. Plaatjes staan daarna in `.ui/`: kijk er zelf ook naar.
 
 Nieuw scherm of paneel: zet het in `scripts/ui/schermen.js`; vraagt het iets aan de server, dan een antwoord in `scripts/ui/antwoorden.js`. Een bug die `npm run ui` niet zag: leer hem die eerst (`scripts/ui/keur.js`), los hem dan op.
 
@@ -46,8 +46,8 @@ Wat zoek je? Kijk in de galerij hoe het eruitziet (`?demo&galerij`, of één: `?
 |---|---|
 | Knoppen | `knop` (ook `terugKnop`, `overslaanKnop`, `linkknop`, en `drukknop` als basis), `menuknop`, `tegel` (ook `plekken`) |
 | Kiezen en instellen | `keuzes` (ook `tabs`, `stalen`), `filterknoppen`, `rail`, `schakelaar`, `stapper`, `invoer`, `instelrij`, `bladzijden` |
-| Laten zien hoe het staat | `titelbord`, `geld`, `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `volksmeter` (Germaan of Romein), `stattabel`, `statusregel`, `sterren`, `krachtmeting` (twee partijen en hun stand), `oordeel` (één uitspraak met de paar dingen die tellen) |
-| Een ding | `itemplaatje`, `kistbeeld` (een schatkist), `vak` (tas), `waar` (winkel), `detail` (het gekozen ding), `wapenschild` (het schild van een clan) |
+| Laten zien hoe het staat | `titelbord`, `geld`, `levenshart` (je leven als hartje naast je geld), `chip`, `balk`, `meter` (blijft bijwerken), `levelbalk`, `volksmeter` (Germaan of Romein), `stattabel`, `statusregel`, `sterren`, `krachtmeting` (twee partijen en hun stand), `oordeel` (één uitspraak met de paar dingen die tellen) |
+| Een ding | `itemplaatje`, `kistbeeld` (een schatkist), `smeedstuk` (een ding bij de smid, met hamer en wat er beter werd), `vak` (tas), `waar` (winkel), `detail` (het gekozen ding), `wapenschild` (het schild van een clan) |
 | Lijsten en tekst | `kaartje`, `lijstrij`, `kader` (ook `plakvoet`), `raster`, `tekst` |
 | Panelen en lagen | `zijpaneel`, `overlaag` (de basis), `venster`, `menukaart`, `melding`, `wijzer` (een tip bij een knop), `uitslagpaneel` |
 | Een gesprek | `tekstwolk`, `wolken` |
@@ -118,12 +118,12 @@ Met meer dan één vijand kies je op vier manieren: tik op hem in het beeld, op 
 - **Gevecht staand**: `podium(bg, { ui: false, balk, smal: 480 })` en het **pult**: levensbalken met wat er met je is (WOEDE, MANK, GIF), publiek met daarnaast de knop **Het veld**, lopen en rennen links, drie aanvallen als ronde knoppen rechts, onderin schoppen, verdedigen, uitdagen, rusten. Sta je te ver weg, dan staat dat er één keer: lopen wordt groot en goud, de aanvallen klein (`.ver`). Na afloop krijgt de uitslag het hele pult (`uitslagdeel`). HUD en pult worden samen gevoed (`samen()`), CSS toont de juiste: draaien midden in een gevecht kan.
 - **Het pult past altijd**, daar scrol je nooit. `pas()` in `pult.js` meet het: te veel knoppen, dan `.krap`, dan `.krapst`, en als het dan nog niet past wordt het beeld lager (`pultRuimte` in `kern/podium.js`). Gebruik hier dus geen schermhoogtes.
 - Staand in een ploeg staat jouw leven alleen op het pult; de borden boven de anderen zijn groter en zoeken een vrije plek (`naambord.js`).
-- Kamp staand: Op pad over de hele breedte (`klas: "breed"`), eronder Strijder, Herberg, Prikbord en Makkers. Vrienden, Clan, Raids en Ranglijst staan in het menu (`samenMenu` in `kamp/samen.js`), met een stip op de menuknop als er iets wacht.
+- Kamp staand: één rij, met Op pad links en breder (`klas: "breed"`). Vrienden, Clan, Raids en Ranglijst staan in het menu (`samenMenu` in `kamp/samen.js`), met een stip op de menuknop als er iets wacht.
 - `alleenStaand(e)` toont iets alleen rechtop, de klasse `.liggend` alleen liggend.
 
 ## Kamp en Strijder: rustig houden
 
-- Onderin het kamp staan hoogstens vijf knoppen: Strijder, Herberg, Prikbord, Makkers en Op pad. Komt er iets bij, zet het dan op een plek die er al is:
+- Onderin het kamp staan hoogstens vier knoppen: Op pad, Prikbord, Makkers en Strijder. De weg vooruit (Op pad, op de gebiedskaart Wereld) staat altijd links, Strijder altijd rechts. De herberg is een bordje in het kamp (staand een tegel), met een stip als je gewond bent. Komt er iets bij, zet het dan op een plek die er al is:
   - over **jezelf** (level, moves, spullen, uiterlijk): het scherm **Strijder** (`schermen/strijder.js`);
   - met **andere spelers**: de knop **Samen** rechtsboven (`kamp/samen.js`);
   - **oefenen**: het bord Training, met de tabs Training en Oefenpop.

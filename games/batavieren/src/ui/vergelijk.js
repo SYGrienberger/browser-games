@@ -1,9 +1,10 @@
 // De getallen van een tegenstander naast die van jou (schermen/ontmoeting.js). ▲: jij bent daar beter in.
 import { tegenStrijder, bescherming } from "../spel/regels.js";
-import { vechtwaarden } from "../spel/winkel.js";
+import { vechtwaarden, nrNu } from "../spel/winkel.js";
 import { VAARDIGHEDEN } from "../spel/vaardigheden.js";
 import { TRUCS } from "../spel/vaardigheden/trucs.js";
 import { hpVan } from "../spel/tocht.js";
+import { oudGedragen } from "./stats/oud.js";
 import { stattabel } from "./onderdelen.js";
 
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -11,7 +12,7 @@ const slag = (s, W) => [W.schade[0] + s.kracht * 0.5, W.schade[1] + s.kracht * 0
 const dik = (stukken) => { const b = bescherming(stukken); return Math.round((b.snij + b.doorboor + b.stomp) / 3); };
 
 export function vergelijk(save, V, metNaam = false) {
-  const ik = vechtwaarden(save), hij = tegenStrijder(V, { x: 0 }), ikW = ik.W, hp = hpVan(ik.hp, save.tocht.wond);
+  const ik = vechtwaarden(save, save.aan, nrNu(save)), hij = tegenStrijder(V, { x: 0 }), ikW = ik.W, hp = hpVan(ik.hp, save.tocht.wond);
   const rij = (label, zijn, mijn, fmt = (v) => v, uitleg = "") => [label, `${fmt(zijn)}  (jij ${fmt(mijn)})`, { uitleg, beter: zijn === mijn ? null : mijn > zijn }];
   const s = slag(hij, hij.W), m = slag(ik, ikW), alle = hij.vaardigheden.filter((v) => !TRUCS[v]).map((v) => VAARDIGHEDEN[v]).filter(Boolean), toovert = alle.filter((X) => X.set === "spreuk"), kan = alle.filter((X) => X.set !== "spreuk");
   const lijst = (naam, l) => (l.length ? [[naam, l.map((X) => X.naam).join(", "), { uitleg: l.map((X) => X.uitleg).filter(Boolean).join(" ") }]] : []);
@@ -30,7 +31,7 @@ export function vergelijk(save, V, metNaam = false) {
 // De paar verschillen die het meest tellen, voor het oordeel bij de ontmoeting: [{ tekst, sub, beter }], de grootste
 // eerst. Elke regel weegt mee met hoeveel het scheelt; wat bijna gelijk is, blijft weg (alle getallen: vergelijk).
 export function verschillen(save, V, { naam = "Hij", hoogstens = 3 } = {}) {
-  const ik = vechtwaarden(save), hij = tegenStrijder(V, { x: 0 }), hp = hpVan(ik.hp, save.tocht.wond);
+  const ik = vechtwaarden(save, save.aan, nrNu(save)), hij = tegenStrijder(V, { x: 0 }), hp = hpVan(ik.hp, save.tocht.wond);
   const m = slag(ik, ik.W), z = slag(hij, hij.W), r = (a, b) => Math.log(Math.max(1, a) / Math.max(1, b)), vak = (n) => (n === 1 ? "1 vak" : `${n} vakken`);
   const L = [
     [r(hp, hij.hp), ["Jij kunt meer hebben", `${naam} kan meer hebben`], `${hij.hp} leven, jij ${hp}`],
@@ -41,6 +42,7 @@ export function verschillen(save, V, { naam = "Hij", hoogstens = 3 } = {}) {
     [r(ik.sta, hij.sta) * 0.5, ["Jij wordt minder snel moe", `${naam} wordt minder snel moe`], `${hij.sta} uithouding, jij ${ik.sta}`],
   ];
   const T = TRUCS[hij.truc], punten = L.filter(([w]) => Math.abs(w) >= 0.05).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).slice(0, hoogstens).map(([w, t, sub]) => ({ tekst: t[w > 0 ? 0 : 1], sub, beter: w > 0 }));
+  const oud = oudGedragen(save); if (oud) punten.push(oud);
   if (T) punten.push(save.gezien?.[`truc:${T.id}`] ? { tekst: T.naam, sub: T.tegen } : { tekst: `${naam} heeft een truc`, sub: "Let op wat hij van plan is." });
   return punten;
 }

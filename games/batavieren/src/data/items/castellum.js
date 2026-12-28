@@ -1,6 +1,7 @@
 // Gebied 3, Castellum: legerijzer. De smid heeft een hele reeks (getallen uit het balansmodel, namen uit
 // data/spullen.js); hier staat wat elk stuk zegt, en wat de kwartiermeester aan kleding heeft.
 import { reeks } from "./reeks.js";
+import { bonusVan } from "./gebied/bouw.js";
 
 const C = ["castellum"], ijzer = (id) => ({ id, stof: "ijzer" });
 const LEGERSMID = reeks({
@@ -18,21 +19,21 @@ const LEGERSMID = reeks({
     "bijl-A": { tekst: "Overdag bouw je er een brug mee. Daarna verdedig je hem." },
     "bijl-B": { tekst: "Bijl en houweel ineen. Graaft greppels, en vult ze ook." },
     "bijl-C": { wapen: { schade: [9, 14], krit: 0.12 }, tekst: "Licht en snel. Gooien mag nog niet van de wapenmeester: hij wil hem terug." },
-    "helm-A": { bonus: { hp: 9 }, tekst: "De eenvoudige helm van de hulptroepen. Zonder kam: die moet je verdienen." },
-    "helm-B": { bonus: { hp: 11, charisma: 1 }, tekst: "Met nekplaat, wangkleppen en kam. Je hoort bevelen iets slechter. Dat is ook bescherming." },
-    "helm-C": { bonus: { hp: 9 }, tekst: "Vilt en leer, voor onder een helm. Of in plaats van." },
-    "borst-A": { bonus: { hp: 9 }, look: ijzer("malien"), tekst: "Dertigduizend ringetjes. De wapenmeester heeft ze geteld." },
-    "borst-B": { tekst: "IJzeren banden met leren riemen. Hiermee sta je op elke muur in het hele rijk." },
-    "borst-C": { bonus: { hp: 9, sta: 4 }, tekst: "Dik gestikt linnen. Knotsen haten het, en in de zomer jij ook." },
-    "armen-A": { tekst: "Leren platen voor je zwaardarm." },
-    "armen-B": { tekst: "IJzeren schubben van schouder tot pols. Knarst als je salueert." },
-    "armen-C": { tekst: "Dikke wol onder je tuniek. Niemand die het ziet." },
-    "benen-A": { tekst: "Leer met ijzeren strips. Voor wie nog moet marcheren." },
-    "benen-B": { tekst: "Gepoetste scheenplaten. Je kunt je eigen kin erin zien." },
-    "benen-C": { tekst: "Een Germaanse uitvinding: een broek. Rome lacht erom, tot het vriest." },
-    "schild-A": { bonus: { hp: 10 }, tekst: "Plat en ovaal, met een ijzeren knop. Het schild van de hulptroepen." },
-    "schild-B": { bonus: { hp: 12 }, tekst: "Je halve lijf erachter, en de andere helft past ook wel." },
-    "schild-C": { bonus: { hp: 9, beh: 1 }, tekst: "Klein en rond, van de ruiterij. Je blijft er snel mee." },
+    "helm-A": { bonus: bonusVan("helm-A", 3), tekst: "De eenvoudige helm van de hulptroepen. Zonder kam: die moet je verdienen." },
+    "helm-B": { bonus: bonusVan("helm-B", 3), tekst: "Met nekplaat, wangkleppen en kam. Je hoort bevelen iets slechter. Dat is ook bescherming." },
+    "helm-C": { bonus: bonusVan("helm-C", 3), tekst: "Vilt en leer, voor onder een helm. Of in plaats van." },
+    "borst-A": { bonus: bonusVan("borst-A", 3), look: ijzer("malien"), tekst: "Dertigduizend ringetjes. De wapenmeester heeft ze geteld." },
+    "borst-B": { bonus: bonusVan("borst-B", 3), tekst: "IJzeren banden met leren riemen. Hiermee sta je op elke muur in het hele rijk." },
+    "borst-C": { bonus: bonusVan("borst-C", 3), tekst: "Dik gestikt linnen. Knotsen haten het, en in de zomer jij ook." },
+    "armen-A": { bonus: bonusVan("armen-A", 3), tekst: "Leren platen voor je zwaardarm." },
+    "armen-B": { bonus: bonusVan("armen-B", 3), tekst: "IJzeren schubben van schouder tot pols. Knarst als je salueert." },
+    "armen-C": { bonus: bonusVan("armen-C", 3), tekst: "Dikke wol onder je tuniek. Niemand die het ziet." },
+    "benen-A": { bonus: bonusVan("benen-A", 3), tekst: "Leer met ijzeren strips. Voor wie nog moet marcheren." },
+    "benen-B": { bonus: bonusVan("benen-B", 3), tekst: "Gepoetste scheenplaten. Je kunt je eigen kin erin zien." },
+    "benen-C": { bonus: bonusVan("benen-C", 3), tekst: "Een Germaanse uitvinding: een broek. Rome lacht erom, tot het vriest." },
+    "schild-A": { bonus: bonusVan("schild-A", 3), tekst: "Plat en ovaal, met een ijzeren knop. Het schild van de hulptroepen." },
+    "schild-B": { bonus: bonusVan("schild-B", 3), tekst: "Je halve lijf erachter, en de andere helft past ook wel." },
+    "schild-C": { bonus: bonusVan("schild-C", 3), tekst: "Klein en rond, van de ruiterij. Je blijft er snel mee." },
   },
 });
 // bij de kwartiermeester

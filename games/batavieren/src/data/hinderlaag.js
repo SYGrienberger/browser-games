@@ -7,7 +7,7 @@ import { maakTegen, vrijStand } from "./vrijspel.js";
 
 export const HINDERLAAG = {
   // [vast, per pixel op de kaart, hoogstens]
-  gebied: [0.06, 0.00035, 0.35], wereld: [0.2, 0.0003, 0.5],
+  gebied: [0.02, 0.00012, 0.12], wereld: [0.06, 0.0001, 0.18],      // gemiddeld zo'n 9% en 16%: een verrassing, geen tol
   hp: 0.55, kracht: -1, beloning: 0.6, xp: 0.6,      // × leven, + kracht, × de beloning en ervaring van vrij spel
   wraak: { vanaf: 40, om: 3 },                       // zit je meter zo ver aan een kant, dan is elke derde overvaller iemand die daar boos om is
   vete: { hp: [1.6, 0.2], kracht: 2, max: 3, loon: 3, xp: 1.5 },   // iemand die je al eens versloeg (spel/vete.js): × leven [vast, per keer], + kracht per keer (hoogstens max keer), × beloning

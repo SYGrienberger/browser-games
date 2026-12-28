@@ -10,6 +10,7 @@ import { PX_PER_M } from "../../../spel/pixel.js";
 import { VAARDIGHEDEN } from "../../../spel/vaardigheden.js";
 import { auw } from "../effecten.js";
 import { deuk } from "./toestand.js";
+import { gered } from "./treffer.js";
 import * as S from "../../../kern/geluid.js";
 
 const GELUID = { moerwortel: 0.6, wadworm: 0.8, nidhogg: 0.7, magusanus: 0.9 };
@@ -59,7 +60,7 @@ export async function baasklap(B, e) {
   if (B.benIk(e.doel)) { S.speel(auw(), { vol: 0.9 }); tril(80); } else S.speel("grom", { vol: 0.6 });
   B.fx(d.x, GROND - 185, `-${e.schade}`, e.crit || e.graad === "voltreffer" ? "geel" : "rood");
   if (e.geblokt) B.fx(d.x, GROND - 205, "GEBLOKT", "grijs");
-  if (e.deuk) deuk(B, e.doel, e);
+  gered(B, e); if (e.deuk) deuk(B, e.doel, e);
   await naarPose(d, "raak", 120); B.hudBij(); await wait(180);
   if (B.g.s[e.doel].hp > 0) await naarPose(d, B.rustPose(e.doel), 220);
 }

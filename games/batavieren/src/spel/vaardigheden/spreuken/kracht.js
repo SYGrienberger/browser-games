@@ -18,6 +18,6 @@ export const KRACHT = {
   mededrank: 4.06, achtbenig: 2.92, drakenbloed: 1.71, bessengang: 1.99, runeketen: 2.12, zonnestraal: 3.5,
   jupiter: 2.22, mars: 1.26, arend: 1.72, zegel: 1.98, venus: 2.01, sterrenregen: 2.5,
   spiegel: 1.06, morgenrood: 3.01, vulkaan: 1.57, nachtmes: 2.24, schaduwbeeld: 4.91, noodlot: 1.14,
-  tempelvloek: 1.65, zwartgat: 3.5, slangenbeet: 1.58, ommekeer: 2.22, godenhamer: 3.5, tijdzand: 2.78,
+  tempelvloek: 1.65, zwartgat: 3.5, slangenbeet: 1.58, ommekeer: 2.22, godenhamer: 3.5, tijdzand: 2.29,
   laatstewoord: 1.21, handpalm: 1.65, wervelschop: 1.01, drukpunt: 2.05, vuistenregen: 1.02, ijzerenadem: 2.2,
 };

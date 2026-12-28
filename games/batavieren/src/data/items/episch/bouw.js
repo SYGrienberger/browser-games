@@ -28,7 +28,7 @@ const SLOT = {
   wapen: ["", 1, "aanval"], afstand: ["afstand", 1, "behendigheid"], schild: ["schild", 0.7, "verdediging"], helm: ["helm", 0.7, "pantserdracht"], pantser: ["pantser", 1.2, "pantserdracht", "borst"],
   armen: ["leden", 0.5, "pantserdracht"], benen: ["leden", 0.5, "pantserdracht"], mantel: ["mantel", 0.6], sieraad: ["sieraad", 0.7], schoenen: ["schoenen", 0.42], boven: ["boven", 0.3], onder: ["onder", 0.3],
 };
-const BONUS = { armen: (T) => ({ hp: T }), benen: (T) => ({ hp: T }), mantel: (T) => ({ hp: 2 * T, charisma: 1 }), sieraad: (T) => ({ hp: T, charisma: 3 }), schoenen: (T) => ({ sta: 7 + T }), boven: (T) => ({ sta: T + 2 }), onder: (T) => ({ sta: T + 1, beh: 1 }) };
+const BONUS = { mantel: (T) => ({ hp: 2 * T, charisma: 1 }), sieraad: (T) => ({ hp: T, charisma: 3 }), schoenen: (T) => ({ sta: 7 + T }), boven: (T) => ({ sta: T + 2 }), onder: (T) => ({ sta: T + 1, beh: 1 }) };
 
 function stuk(gebied, T, S, rang, id, [slot, soort, naam, tekst, m, look]) {
   const { prijs, eis } = trapVan(T), t = (T > 1 ? T + 1 : 1.5) + (rang === "legendarisch"), [tab, maal, stat, plek = slot] = SLOT[slot], [cat, v = "A"] = soort.split("-");
@@ -40,6 +40,8 @@ function stuk(gebied, T, S, rang, id, [slot, soort, naam, tekst, m, look]) {
   else if (slot === "afstand") it.wapen = schietWaarden(cat, tierMaal(trapVan(T).sterk), { naam });
   else if (slot === "schild") { it.blok = r((1 - schildVan(v, t).blok) * 100) / 100; it.bonus = bonusVan(`schild-${v}`, T); }
   else { if (stat) { it.pantser = pantserWaarden(plek, v, t, naam); if (v === "B") it.zwaar = true; } it.bonus = BONUS[slot]?.(T) ?? bonusVan(`${plek}-${v}`, T); }
+  // bijzonder pantser geeft ook meer leven dan dat van de smid
+  if (stat && slot !== "wapen" && it.bonus?.hp) it.bonus = { ...it.bonus, hp: r(it.bonus.hp * (rang === "legendarisch" ? 1.5 : 1.3)) };
   return it;
 }
 

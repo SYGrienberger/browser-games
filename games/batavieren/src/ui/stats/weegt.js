@@ -2,7 +2,7 @@
 // wat je draagt (hoe hard je slaat × hoe lang je blijft staan), zodat ook je punten en je sets meetellen. Het is een
 // schatting voor in beeld; de precieze getallen staan bij Details. Geen scherm nodig: de check leest dit ook.
 import { WAPENS, bescherming } from "../../spel/regels.js";
-import { vechtwaarden, heelAan } from "../../spel/winkel.js";
+import { vechtwaarden, heelAan, nrNu } from "../../spel/winkel.js";
 import { gekozenMoves } from "../../spel/moves.js";
 import { VAARDIGHEDEN } from "../../spel/vaardigheden.js";
 import { exemplaar, itemVan, waarden } from "../../spel/inventaris.js";
@@ -11,7 +11,7 @@ import { exemplaar, itemVan, waarden } from "../../spel/inventaris.js";
 const tovert = (save) => gekozenMoves(save).some((id) => VAARDIGHEDEN[id]?.set === "spreuk");
 const midden = ([a, b]) => (a + b) / 2;
 export function gewicht(save, aan = save.aan) {
-  const v = vechtwaarden(save, heelAan(save, aan)), W = v.W ?? WAPENS[v.wapen], b = bescherming(v.stukken);
+  const v = vechtwaarden(save, heelAan(save, aan), nrNu(save)), W = v.W ?? WAPENS[v.wapen], b = bescherming(v.stukken);
   const dicht = (b.snij + b.doorboor + b.stomp) / 300;
   const slaan = (midden(W.schade) + v.kracht * 0.5) * (1 + 0.6 * W.krit + W.verdoof) * (1 + 0.15 * W.door + 0.02 * W.breek + 0.1 * W.schild) * (W.bereik === 2 ? 1.05 : 1) * (1 + 0.02 * v.beh);
   const staan = (v.hp / (1 - Math.min(0.9, dicht * 0.8))) * (1 + 0.02 * v.beh) * (1 + 0.25 * (1 - v.blok));

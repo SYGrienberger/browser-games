@@ -9,6 +9,7 @@
 @import "../onderdelen/menuknop/menuknop.css";
 @import "../onderdelen/titelbord/titelbord.css";
 @import "../onderdelen/geld/geld.css";
+@import "../onderdelen/levenshart/levenshart.css";
 @import "../onderdelen/chip/chip.css";
 @import "../onderdelen/rail/rail.css";
 @import "../onderdelen/zijpaneel/zijpaneel.css";
@@ -35,6 +36,7 @@
 @import "../onderdelen/itemplaatje/itemplaatje.css";
 @import "../onderdelen/detail/detail.css";
 @import "../onderdelen/kistbeeld/kistbeeld.css";
+@import "../onderdelen/smeedstuk/smeedstuk.css";
 @import "../onderdelen/wapenschild/wapenschild.css";
 @import "../onderdelen/krachtmeting/krachtmeting.css";
 @import "../onderdelen/oordeel/oordeel.css";

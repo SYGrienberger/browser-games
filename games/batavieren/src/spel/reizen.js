@@ -19,7 +19,7 @@ import { kijkReiziger } from "./reiziger.js";
 import { kijkOnderweg, kiesWeg } from "./onderweg.js";
 import { veteWacht } from "./vete.js";
 import { voorRonde } from "../data/ronde.js";
-import { inKamp, worp, hpVan } from "./tocht.js";
+import { inKamp, worp, hpVan, RUSTIG } from "./tocht.js";
 
 const nee = (tekst) => { throw new Nee(tekst); };
 const klem = (x, min, max) => Math.max(min, Math.min(max, x));
@@ -29,11 +29,11 @@ export const levenNu = (save) => { const max = vechtwaarden(save).hp; return { h
 export const heeftBed = (save, gebied = save.tocht.gebied) => !!save.tocht.bed[gebied];
 export const prijsBed = (gebied) => REGELS[gebied].prijzen.bed;
 
-// De kans op een hinderlaag (0..1) als je nu gaat: verder is gevaarlijker, en net overvallen iets minder.
+// De kans op een hinderlaag (0..1) als je nu gaat: verder is gevaarlijker, en vlak na een hinderlaag is het veilig.
 export function valKans(save, { naar, gebied }) {
-  const t = save.tocht; if (t.nr === 0) return 0;           // je eerste reis is altijd veilig
+  const t = save.tocht; if (t.nr === 0 || t.rust) return 0;           // je eerste reis is altijd veilig
   const H = HINDERLAAG, kans = gebied ? klem(H.wereld[0] + afstand(t.gebied, gebied) * H.wereld[1], 0, H.wereld[2]) : klem(H.gebied[0] + afstandIn(t.gebied, t.plek, naar) * H.gebied[1], 0, H.gebied[2]);
-  return Math.round(kans * (t.rust ? 0.5 : 1) * 100) / 100;
+  return Math.round(kans * 100) / 100;
 }
 // De kans dat je wegkomt uit de hinderlaag waar je nu in zit: jouw behendigheid tegen die van hem.
 export const vluchtKans = (save) => klem(Math.round((0.5 + 0.04 * (vechtwaarden(save).beh - voorRonde(save, save.tocht.gebied, { modus: "hinderlaag" }, overvaller(save)).stats.beh)) * 100) / 100, 0.15, 0.9);
@@ -63,7 +63,7 @@ export const REISHANDELINGEN = {
     }
     const kans = valKans(save, { naar, gebied }), val = worp(save, "val") < kans;
     const doel = { gebied: gebied ?? t.gebied, doel: gebied ? "kamp" : naar };
-    t.nr++; t.rust = false;
+    t.nr++; t.rust = val ? RUSTIG : Math.max(0, (t.rust ?? 0) - 1);
     t.weg = null;
     if (val) t.val = { ...doel, nr: t.nr, vast: false, ...(veteWacht(save) ? { vete: true } : {}) }; else { kom(save, doel); kijkOnderweg(save); }
     kijkReiziger(save);
@@ -75,7 +75,7 @@ export const REISHANDELINGEN = {
     if (!t.val) nee("Er is niemand om voor te vluchten.");
     if (t.val.vast) nee("Je kunt geen kant meer op.");
     const kans = vluchtKans(save), gelukt = worp(save, "vlucht") < kans;
-    if (gelukt) { if (t.val.vete) save.vete.nr = t.nr; kom(save, t.val); t.rust = true; } else t.val.vast = true;
+    if (gelukt) { if (t.val.vete) save.vete.nr = t.nr; kom(save, t.val); } else t.val.vast = true;
     return { gelukt, kans };
   },
   slaap(save) {

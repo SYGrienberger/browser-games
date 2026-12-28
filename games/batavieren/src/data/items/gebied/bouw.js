@@ -12,9 +12,14 @@ const KLEREN = {
   boven: [0.3, "boven", (T) => ({ sta: T })], onder: [0.3, "onder", (T) => ({ sta: T - 1, beh: 1 })], schoenen: [0.42, null, (T) => ({ sta: 6 + T })],
   mantel: [0.6, "mantel", (T) => ({ hp: 2 * T, charisma: 1 })], sieraad: [0.7, null, (T) => ({ hp: T, charisma: 3 })],
 };
-// wat een stuk van de smid er nog bij geeft (in gebied T): dezelfde stukken als het ijzer van Castellum, en het groeit mee
-const hp = (n, rest = {}) => (T) => ({ hp: n + 3 * (T - 3), ...rest });
-const SMID = { "helm-A": hp(9), "helm-B": hp(11, { charisma: 1 }), "helm-C": hp(9), "borst-A": hp(9), "borst-B": hp(11), "borst-C": hp(9, { sta: 4 }), "schild-A": hp(15), "schild-B": hp(12), "schild-C": hp(9, { beh: 1 }) };
+// wat een stuk van de smid er nog bij geeft (in gebied T, vanaf Castellum): vooral leven, en elk gebied een kwart meer dan het
+// vorige. Zo is nieuw pantser ook in je leven te zien. deel: hoeveel van het borststuk.
+export const pantserLeven = (T, deel = 1) => Math.round(11 * 1.25 ** (T - 3) * deel);
+const hp = (deel, rest = {}) => (T) => ({ hp: pantserLeven(T, deel), ...rest });
+const SMID = {
+  "helm-A": hp(0.75), "helm-B": hp(0.85, { charisma: 1 }), "helm-C": hp(0.75), "borst-A": hp(1), "borst-B": hp(1.15), "borst-C": hp(1, { sta: 4 }), "schild-A": hp(1), "schild-B": hp(0.9), "schild-C": hp(0.8, { beh: 1 }),
+  "armen-A": hp(0.4), "armen-B": hp(0.5), "armen-C": hp(0.4), "benen-A": hp(0.4), "benen-B": hp(0.5), "benen-C": hp(0.4),
+};
 // het model rekent zwaarden en kleine bijlen te licht voor het echte gevecht: die slaan zoveel harder
 export const SLAG = { "zwaard-A": 1.16, "zwaard-B": 1.19, "zwaard-C": 1.09, "knots-B": 0.97, "bijl-A": 1.07, "bijl-C": 1.17 };
 export const bonusVan = (soort, T) => SMID[soort]?.(T) ?? {};

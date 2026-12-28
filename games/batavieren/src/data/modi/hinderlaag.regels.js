@@ -18,7 +18,7 @@ export function hinderlaagRegels(G) {
       // de vete is voorbij: van hem krijg je ook een kist
       const kist = val?.vete ? verdienKist(save, kistVan(G.id)) : null, vete = val?.vete ? save.vete.naam : null;
       if (vete) save.vete = null;
-      if (val) { kom(save, val); save.tocht.rust = true; }
+      if (val) kom(save, val);
       return { buit, kist, vete };
     }),
   };

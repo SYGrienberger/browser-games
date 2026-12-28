@@ -26,6 +26,10 @@ function kans(nr, buidel, n = N) {
 for (const [nr, trap] of [[4, 2], [7, 3], [10, 3]]) {
   const los = kans(nr, []), per = Object.keys(DRANKEN).map((d) => [`${d}${trap}`, kans(nr, [`${d}${trap}`])]), alles = kans(nr, ["leven", "kracht", "heel"].map((d) => d + trap)), steen = kans(nr, ["steen-vuurbal"], N);
   console.log(`  baas van gebied ${nr}, net aangekomen: ${los}% zonder, ${per.map(([d, k]) => `${d} ${k}%`).join(", ")}, een steen ${steen}%, drie dranken samen ${alles}%`);
-  for (const [d, k] of per) if (k < los - 4) faal(`proviand: met ${d} win je minder vaak dan zonder (${k}% om ${los}%)`);
+  // lijkt een drank te schaden, dan kan dat toeval zijn (160 gevechten schommelt een procent of 6): meet die met veel meer na
+  for (const [d, k] of per) if (k < los - 4) {
+    const na = kans(nr, [d], 1200), zonder = kans(nr, [], 1200);
+    if (na < zonder - 4) faal(`proviand: met ${d} win je minder vaak dan zonder (${na}% om ${zonder}%)`);
+  }
   if (alles < los + 20) faal(`proviand: drie dure dranken schelen te weinig bij de baas van gebied ${nr}`);
 }
