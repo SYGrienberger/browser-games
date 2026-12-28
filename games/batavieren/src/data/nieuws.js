@@ -5,7 +5,7 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
-  { id: "2026-12-28-5", datum: "28 december 2026", titel: "Beter spul, zwaardere strijd", regels: [
+  { id: "2026-12-28-6", datum: "28 december 2026", titel: "Beter spul, zwaardere strijd", regels: [
     ["zwaard", "De vijanden vanaf de Venen slaan harder en houden meer vol. Goede spullen maken nu echt het verschil."],
     ["kaart", "Je wordt onderweg veel minder vaak overvallen, en na een overval heb je een tijdje rust."],
     ["hamer", "Elke stap bij de smid doet veel meer, en je ziet hem hameren."],
@@ -15,6 +15,12 @@ export const NIEUWS = [
     ["hart", "Pantser geeft meer leven, en episch pantser het meest."],
     ["pantser", "Oude wapens en oud pantser doen minder, hoe verder je reist. In je spullen zie je hoeveel ze nog waard zijn."],
     ["schild", "In het gevecht zie je hoeveel schade je pantser tegenhoudt."],
+  ] },
+  { id: "2026-12-28-5", datum: "28 december 2026", titel: "Elk gebied zijn eigen stijl", regels: [
+    ["helm", "Van elke soort kleding, pantser en wapen zijn er nu minstens twintig echt verschillende modellen."],
+    ["kaart", "In elk gebied zie je er anders uit: riet en mos in de Venen, schubben aan de Kust, bont in het Hoogland."],
+    ["zwaard", "Ook je tegenstanders, de verkopers en de koks dragen wat bij hun streek hoort."],
+    ["boven", "Bij de kleermakers hangen nieuwe kleren, even duur en even sterk als de oude."],
   ] },
   { id: "2026-12-28-4", datum: "28 december 2026", titel: "Niets steekt er meer doorheen", regels: [
     ["schild", "Armen en wapens gaan niet meer dwars door je pantser, je schild of je benen."],

@@ -25,7 +25,7 @@ export function toonOnderweg(scherm, verder) {
   const W = wegVan(save); if (!W) return verder(null);
   let uit = null;
   const gezicht = W.wie ? el("canvas", { className: "wegportret" }) : null;
-  if (gezicht) portret(gezicht, lookTegen({ naam: W.titel, ...GEZICHTEN[W.wie] }), 20);
+  if (gezicht) portret(gezicht, lookTegen({ naam: W.titel, streek: save.tocht?.gebied, ...GEZICHTEN[W.wie] }), 20);
   const kies = (optie) => {
     try { uit = handel("weg", { optie }); } catch (e) { if (!(e instanceof Nee)) throw e; return L.sluit(); }
     S.speel(uit.val ? "grom" : uit.gelukt ? "winst" : "ritsel", { vol: 0.5 });

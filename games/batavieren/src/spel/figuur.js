@@ -16,6 +16,8 @@ import { baard } from "./figuur/baarden.js";
 import { wapen, schild } from "./figuur/wapens.js";
 import { afstand, pakAfstand } from "./figuur/afstand.js";
 import { projectiel } from "./figuur/projectielen.js";
+import { STIJLEN } from "./figuur/stijl/index.js";
+import { stijlVan, streekVan, streekVanLook } from "../data/stijlen.js";
 
 export { makeRenderer, gloed } from "./pixel.js";
 export { shade } from "./figuur/bouw.js";
@@ -25,8 +27,10 @@ export * from "./figuur/houding.js";
 export { pakAfstand, zetMunitie } from "./figuur/afstand.js";
 export { VLUCHT, spoorVan } from "./figuur/projectielen.js";
 
-// Elke laag: { label, kleur, items: { id: { naam, build(rig, M, o) } } }.
+// Elke laag: { label, kleur, items: { id: { naam, build(rig, M, o) } } }. De gewone modellen (een per klasse) staan in hun
+// eigen bestand; de stijlen (figuur/stijl/) komen erbij, met als: de klasse waar ze bij horen.
 export const LAYERS = { onder, schoenen, boven, pantser, armen, benen, mantel, sieraad, helm, haar, baard, wapen, schild, afstand };
+for (const [slot, items] of Object.entries(STIJLEN)) for (const [id, m] of Object.entries(items)) { if (LAYERS[slot].items[id]) throw new Error(`stijl ${slot} ${id} bestaat al`); LAYERS[slot].items[id] = m; }
 // Volgorde: van binnen naar buiten.
 export const ORDER = ["onder", "schoenen", "benen", "boven", "pantser", "armen", "mantel", "sieraad", "helm", "haar", "baard", "wapen", "schild", "afstand"];
 
@@ -42,6 +46,10 @@ function beschadig(lijst, k) {
   });
 }
 
+// Het model van één look: zijn eigen stijl, anders die van de streek (data/stijlen.js), anders het gewone model van zijn klasse.
+const modelVan = (slot, sel, streek) => { const I = LAYERS[slot].items; return I[sel.stijl] ?? I[stijlVan(slot, sel, streekVan(sel.stof) ?? streek)] ?? I[sel.id] ?? Object.values(I)[0]; };
+const kleurenVan = (L, sel) => ({ kleur: sel.kleur ?? L.kleur, kleur2: sel.kleur2 ?? L.kleur2, trim: sel.trim ?? "#d9b44a", steen: sel.steen, patroon: sel.patroon });
+
 // De nummers voor de binnenlijnen (zie pixel.js).
 function nummer(rig) {
   [[rig.hips, 9], [rig.torso, 1], [rig.head, 2], [rig.R.sh, 3], [rig.L.sh, 4], [rig.Rl.hip, 5], [rig.Ll.hip, 6], [rig.weapon, 7], [rig.shield, 8], [rig.ver, 7], [rig.koker, 8]].forEach(([g, nr]) => nummerDeel(g, nr));
@@ -50,13 +58,12 @@ function nummer(rig) {
 
 export function buildFigure(look) {
   const P = { ...BODY, ...(look.ch ? bodyOf(look.ch) : look.body), hair: look.haar?.kleur };
-  const rig = buildBody(P);
+  const rig = buildBody(P), streek = streekVanLook(look);
   for (const slot of ORDER) {
     const L = LAYERS[slot], sel = look[slot] ?? {};
-    const item = L.items[sel.id] ?? Object.values(L.items)[0];
-    const o = { kleur: sel.kleur ?? L.kleur, kleur2: sel.kleur2 ?? L.kleur2, trim: sel.trim ?? "#d9b44a", patroon: sel.patroon };
+    const item = modelVan(slot, sel, streek), o = kleurenVan(L, sel);
     if (slot === "baard") o.kleur = look.haar?.kleur ?? LAYERS.haar.kleur;
-    if (slot === "helm") rig.flags.kop = sel.id;
+    if (slot === "helm") rig.flags.kop = item.als ?? sel.id;
     const voor = sel.schade > 0 || sel.glans ? new Set(meshes(rig.root)) : null;
     if (slot === "haar" && rig.flags.helm) onderHelm(rig, item, o); else metStof(sel.stof, () => item.build(rig, rig.M, o));
     if (voor) {
@@ -87,8 +94,7 @@ export function buildItem(slot, sel = {}) {
   const P = { ...BODY }, rig = buildBody(P);
   applyPose(rig, POSES.staan);
   const lichaam = new Set(meshes(rig.root));
-  const L = LAYERS[slot], item = L.items[sel.id] ?? Object.values(L.items)[0];
-  const o = { kleur: sel.kleur ?? L.kleur, kleur2: sel.kleur2 ?? L.kleur2, trim: sel.trim ?? "#d9b44a", patroon: sel.patroon };
+  const L = LAYERS[slot], item = modelVan(slot, sel), o = kleurenVan(L, sel);
   if (slot === "baard") o.kleur = sel.kleur ?? LAYERS.haar.kleur;
   metStof(sel.stof, () => item.build(rig, rig.M, o));
   if (slot === "pantser" && rig.flags.belt) belt(rig, true, rig.flags.armourK ?? 1);
@@ -98,8 +104,8 @@ export function buildItem(slot, sel = {}) {
   if (slot === "wapen" || slot === "schild") { const g = slot === "wapen" ? rig.weapon : rig.shield; g.removeFromParent(); g.rotation.set(0, slot === "schild" ? Math.PI : 0, 0); g.position.set(0, 0, 0); const r = new THREE.Group(); r.add(g); rig.root = r; }
   // een afstandswapen geladen en van opzij
   if (slot === "afstand" && rig.schiet) {
-    const g = rig.ver, r = new THREE.Group(); pakAfstand(rig, true); rig.schiet.lading.visible = true; rig.schiet.zet({ trek: g.children.length && sel.id.endsWith("boog") && sel.id !== "kruisboog" ? 0.35 : 0 });
-    g.removeFromParent(); g.position.set(0, 0, 0); g.rotation.set(...(sel.id === "kruisboog" ? [0.6, -0.9, 0] : [0, Math.PI / 2, 0]), "YXZ"); r.add(g); rig.root = r;
+    const g = rig.ver, r = new THREE.Group(), soort = item.als ?? sel.id; pakAfstand(rig, true); rig.schiet.lading.visible = true; rig.schiet.zet({ trek: g.children.length && soort.endsWith("boog") && soort !== "kruisboog" ? 0.35 : 0 });
+    g.removeFromParent(); g.position.set(0, 0, 0); g.rotation.set(...(soort === "kruisboog" ? [0.6, -0.9, 0] : [0, Math.PI / 2, 0]), "YXZ"); r.add(g); rig.root = r;
   }
   const doos = () => {
     rig.root.updateMatrixWorld(true);

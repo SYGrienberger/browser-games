@@ -121,6 +121,7 @@ export const WINKELS = {
     restaurant: eten("LAATSTE MAAL", "HET LAATSTE MAAL"),
   },
 };
+for (const [gebied, W] of Object.entries(WINKELS)) for (const { verkoper } of Object.values(W)) if (verkoper) VERKOPERS[verkoper].look.streek ??= gebied;      // gekleed zoals daar (data/stijlen.js)
 
 export const REGELS = ["welkom", "niks", "gekocht", "duur", "dag"];
 
