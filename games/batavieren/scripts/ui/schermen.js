@@ -44,6 +44,8 @@ export const SCHERMEN = {
   "tas-plek": [`${KAMP}&spullen&romein&kist`, "klik:.popkolom.rechts .cel"],
   "tas-details": [`${KAMP}&spullen&romein&kist`, "ArrowRight", "d"],
   // spullen uit gebied 3 in gebied 6: ze tellen nog maar voor een deel
+  "tas-kan-beter": [`${KAMP}&spullen&sterk&veel`],
+  "tas-beste": [`${KAMP}&spullen&sterk&veel`, "b", "wacht:.detail"],
   "tas-oud": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel"],
   "tas-oud-details": ["?demo&ver=kust:2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a&spullen", "klik:.popkolom.links .cel", "d"],
   "ontmoeting-oud": ["?demo&ver=kust:2&tegen=2&aan=castellum-zwaard-a,castellum-borst-a,castellum-helm-a,castellum-schild-a,castellum-armen-a,castellum-benen-a", "wacht:.overslaan", "o", "wacht:.zijpaneel"],
@@ -63,8 +65,12 @@ export const SCHERMEN = {
   "tover-training": ["?demo&ver=venen:5&spreukkunst=19&kamp=venen", "t", "klik:.stapknop.plus[title='Spreukkunst: een punt erbij']"],
   "tover-gevecht": ["?demo=2&pop&spreukkunst=20&aan=venen-gewaad,venen-kap,venen-amulet&moves=vuurbal,gifkus,bliksemschicht,ijspegel", "gevecht"],
   "move-vuurbal": ["?demo=2&pop&aan=torques&moves=vuurbal", "gevecht"],
-  "winkel-beter": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "Enter"],
-  "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],
+  "winkel-beter": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)"],
+  // het smeedmoment: tijdens het hameren, daarna wat er beter werd, en een paar stappen verder (hij glanst)
+  "smeden": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter"],
+  "smeden-af": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
+  "smeden-glans": ["?demo&ver=vetera:4&winkel=vetera:smid&goud=999999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop", "Enter", "wacht:.smeedstuk.af .knop"],
+  "winkel-beter-kleer": ["?demo&ver=vetera:4&set=zegetocht&winkel=vetera:kleermaker&goud=99999", "klik:.railknoppen button:nth-last-child(2)", "Enter", "wacht:.smeedstuk.af .knop"],
   verzameling: [`${KAMP}&verzameling`],
   "verzameling-stuk": [`${KAMP}&verzameling`, "klik:.tas .cel:nth-child(2)"],
   "verzameling-geheim": [`?demo&ver=dorp:4&kamp&verzameling=dorp`, "klik:.tas .cel:last-child"],

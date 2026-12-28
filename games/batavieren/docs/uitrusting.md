@@ -57,6 +57,14 @@ De smid verbetert wapens, schilden en pantser, de kleermaakster kleren en sierad
 - Bij verkoop krijg je er weinig van terug: je geld zit erin.
 - Het balansmodel speelt dit na in hoofdstuk 9 ([balans/README.md](balans/README.md)).  `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
 
+### Het smeedmoment
+
+Een stap zetten opent een kaart (`schermen/winkel/smeedkaart.js`, onderdeel `smeedstuk`): drie klappen met vonken, dan het level en elk getal van oud naar nieuw (`beterRegels` in `ui/stats/beter.js`). Vanaf die kaart zet je meteen de volgende stap; een tik slaat het hameren over. Op Lv 4 gaat een ding glanzen, op Lv 6 gloeien (`glansVan` in `spel/inventaris.js`).
+
+### Trek het beste aan
+
+Boven je tas, als er iets beters in zit. `besteAan(save)` (`ui/stats/beste.js`) kiest per plek met hetzelfde oordeel als de + en −, probeert ook elke hele set, neemt alleen wat je mag dragen en laat elke move werken die nu werkt. Met Terug draag je weer wat je had. `check.js beste` bewaakt dat.
+
 ### Leven op pantser
 
 Helm, borst, armen, benen en schild geven vanaf Castellum leven, elk gebied een kwart meer (`pantserLeven` in `data/items/gebied/bouw.js`). Episch pantser geeft 30% meer, een legende 50%.

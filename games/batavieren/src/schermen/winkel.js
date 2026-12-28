@@ -46,7 +46,7 @@ registreer("winkel", (gebiedId, soort) => {
   const herbouw = () => wisselLook(ik, lookSpeler(save, pas ? heelAan(save, { ...save.aan, [pas.slot]: refVan(pas) }) : heelAan(save)));
   const P = zijpaneel(scherm, { kant: "links" });
   const plaatje = itemPlaatje(save);
-  const beter = maakSmederij({ save, gebied: gebiedId, soort, plaatje, doe, teken: () => { herbouw(); teken(); }, klaar: () => { bezoek.kocht = true; bewaar(); S.speel("munten"); zeg("gekocht"); R.blij(); } });
+  const beter = maakSmederij({ scherm, stage: R.stage, save, gebied: gebiedId, soort, plaatje, doe, teken: () => { herbouw(); teken(); }, klaar: () => { bezoek.kocht = true; bewaar(); S.speel("munten"); zeg("gekocht"); R.blij(); } });
   const bord = titelbord(W.titel);
   zet(ui.links, terugKnop(R.vertrek, "Terug naar het kamp"), bord, geld(save));
   ui.rechts.prepend(knop("Details", () => toonStrijder(scherm, save), { icoon: "gezicht", stapel: true, titel: "Jouw strijder: alle getallen", toets: "j" }));

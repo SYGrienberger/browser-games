@@ -84,8 +84,15 @@ export const draagt = (save, x) => save.aan[itemVan(x)?.slot] === x.uid;
 export function geef(save, basis, extra) { const x = maakExemplaar(save, basis, extra); save.inventaris.push(x); onthoud(save, basis); return x; }
 // De verzameling (schermen/verzameling.js): welke epische en legendarische stukken je ooit vond, ook als je ze verkocht.
 // Hoe je het aan iemand ziet (figuur.js, kern/slag.js): episch en legendarisch gloeien, en vanaf zeldzaam laat een zwaai een
-// spoor in die kleur achter.
-export const glansVan = (x) => { const s = x?.zeldzaam ?? itemVan(x)?.zeldzaam, kleur = ZELDZAAM[s]?.kleur; return { ...(["zeldzaam", "episch", "legendarisch"].includes(s) ? { spoor: kleur } : {}), ...(isBijzonder({ zeldzaam: s }) ? { glans: kleur } : {}) }; };
+// spoor in die kleur achter. Bij de smid gaat elk ding glanzen (Lv 4) en gloeien (Lv 6). gloei: hoe sterk; onder 1 straalt het niet.
+export const GLANST = 3, GLOEIT = MAX_NIVEAU, SMEEDGLANS = "#ffe0a0";
+export function glansVan(x) {
+  const soort = x?.zeldzaam ?? itemVan(x)?.zeldzaam, Z = ZELDZAAM[soort], n = x?.niveau ?? 0, uit = {};
+  if (["zeldzaam", "episch", "legendarisch"].includes(soort)) uit.spoor = Z.kleur;
+  if (isBijzonder({ zeldzaam: soort })) { uit.glans = Z.kleur; if (n >= GLOEIT) uit.gloei = 1.4; }
+  else if (n >= GLANST && !isLeeg(x.basis)) { uit.glans = Z?.mods ? Z.kleur : SMEEDGLANS; uit.gloei = n >= GLOEIT ? 1 : 0.5; }
+  return uit;
+}
 export const isBijzonder = (it) => it?.zeldzaam === "episch" || it?.zeldzaam === "legendarisch";
 const onthoud = (save, basis) => { if (isBijzonder(ITEM[basis]) && !(save.gevonden ??= []).includes(basis)) save.gevonden.push(basis); };
 // Weg uit je inventaris (verkocht); droeg je het, dan draag je nu het standaardding.

@@ -7,7 +7,9 @@
 export const NIEUWS = [
   { id: "2026-12-28-5", datum: "28 december 2026", titel: "Beter spul, zwaardere strijd", regels: [
     ["zwaard", "De vijanden vanaf de Venen slaan harder en houden meer vol. Goede spullen maken nu echt het verschil."],
-    ["hamer", "Elke stap bij de smid doet veel meer."],
+    ["hamer", "Elke stap bij de smid doet veel meer, en je ziet hem hameren."],
+    ["ster", "Ver verbeterde spullen gaan glanzen, en op het hoogste level gloeien ze."],
+    ["pop", "Met Trek het beste aan draag je in één keer het beste uit je tas."],
     ["hart", "Pantser geeft meer leven, en episch pantser het meest."],
     ["pantser", "Oude wapens en oud pantser doen minder, hoe verder je reist. In je spullen zie je hoeveel ze nog waard zijn."],
     ["schild", "In het gevecht zie je hoeveel schade je pantser tegenhoudt."],
