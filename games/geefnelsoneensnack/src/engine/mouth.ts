@@ -1,29 +1,31 @@
-import { LMAX, MOUTH } from './constants';
+import { JAW, LMAX } from './constants';
 
-const RX = 62;
+const COL = 2;   // column width in photo pixels
+// Depths below the upper lip (photo px) where the jaw's pull is sampled: it rises over the open mouth, holds over
+// the chin and fades out towards the neck.
+const KNOTS = [0, 16, 32, 48, 64, JAW.lip, JAW.chin, JAW.chin + 22, JAW.chin + 45, JAW.chin + 68, JAW.fade];
+
+const smooth = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+/** How much of the jaw's movement a point this far below the upper lip follows (0 above the lip, 1 on the chin). */
+const pull = (d: number) => (d <= JAW.lip ? smooth(d / JAW.lip) : 1 - smooth((d - JAW.chin) / (JAW.fade - JAW.chin)));
+
 /**
- * The cartoon mouth, a sticker over the photo: the photo itself is never deformed. `lift` LMAX is shut, 0 a hungry
- * smile, below 0 wide open.
+ * Nelson's own mouth moves: the lower jaw of the photo is pulled up (chewing, shut at `lift` LMAX) or down (wider
+ * than the photo, `lift` below 0). Columns of the photo are restretched between the upper lip and the neck; the
+ * part above the upper lip never moves.
  */
-export function drawMouth(ctx: CanvasRenderingContext2D, lift: number) {
-  const open = Math.max(0, (LMAX - lift) / LMAX), h = 6 + 40 * open; // jaw drop below the upper lip
-  ctx.save();
-  ctx.translate(MOUTH.x, MOUTH.y);
-  ctx.rotate(MOUTH.tilt);
-  ctx.lineJoin = 'round';
-  // sticker: a drawn beard patch with a white cut-out edge, growing along with the jaw
-  const bottom = Math.max(56, h + 6);
-  const patch = () => { ctx.beginPath(); ctx.ellipse(0, 0, 84, 50, 0, Math.PI, 0); ctx.ellipse(0, 0, 84, bottom, 0, 0, Math.PI); ctx.closePath(); };
-  patch(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 16; ctx.stroke();
-  patch(); ctx.fillStyle = '#6B4023'; ctx.fill(); ctx.strokeStyle = '#141617'; ctx.lineWidth = 5; ctx.stroke();
-  // mouth: a flat upper lip and a bowl that drops
-  const top = -26;
-  const bowl = () => { ctx.beginPath(); ctx.moveTo(-RX, top); ctx.quadraticCurveTo(0, top - 10, RX, top); ctx.bezierCurveTo(RX, top + h * 1.45, -RX, top + h * 1.45, -RX, top); ctx.closePath(); };
-  bowl(); ctx.fillStyle = '#5A1414'; ctx.fill();
-  ctx.save(); bowl(); ctx.clip();
-  ctx.fillStyle = '#F0707C'; ctx.beginPath(); ctx.ellipse(0, top + h * 1.15, 36, h * 0.45, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillRect(-RX, top - 12, RX * 2, 12 + Math.min(14, h * 0.4));
-  ctx.restore();
-  bowl(); ctx.strokeStyle = '#D9606A'; ctx.lineWidth = 13; ctx.stroke();
-  ctx.restore();
+export function drawJaw(ctx: CanvasRenderingContext2D, img: HTMLImageElement, lift: number) {
+  const up = Math.max(-JAW.open, Math.min(JAW.shut, (lift / LMAX) * JAW.shut)); // + moves the jaw up
+  if (Math.abs(up) < 0.3) return;
+  for (let x = JAW.x - JAW.w; x < JAW.x + JAW.w; x += COL) {
+    const cx = x + COL / 2, side = 1 - smooth((Math.abs(cx - JAW.x) - JAW.core) / (JAW.w - JAW.core));
+    if (side <= 0.001) continue;
+    const top = JAW.lipY + JAW.slope * (cx - JAW.x), move = up * side;
+    for (let i = 0; i < KNOTS.length - 1; i++) {
+      const a = KNOTS[i], b = KNOTS[i + 1];
+      const da = top + a - move * pull(a), db = top + b - move * pull(b);
+      // +0.5 overlaps the neighbour so no seams show between strips
+      ctx.drawImage(img, x, top + a, COL, b - a, x, da, COL + 0.5, db - da + 0.5);
+    }
+  }
 }

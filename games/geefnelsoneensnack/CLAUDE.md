@@ -47,4 +47,4 @@ Mark a known limit with a one-line comment: `// shortcut: <the limit>, <when to 
 
 ## The photo
 
-`public/nelson.jpg` is a photo of a real person: never deform or repaint it. Everything that moves is drawn on top as an obvious cartoon (`src/engine/mouth.ts`, `costume.ts`).
+`public/nelson.jpg` is a photo of a real person. Only his lower jaw moves (`src/engine/mouth.ts`, calibrated by `JAW` in `constants.ts`): chewing and opening, nothing else. Never repaint the photo or change his face in other ways; anything more is drawn on top as an obvious cartoon (`costume.ts`).

@@ -11,7 +11,7 @@ shared    the game rules (game.ts) and API types, shared by the site and the wor
 public    the photo (nelson.jpg) and the recorded voice lines (stem/)
 ```
 
-The photo is never deformed: the moving mouth is a cartoon sticker drawn over it (`src/engine/mouth.ts`, position in `constants.ts`), like the costumes (`costume.ts`).
+His own mouth chews: the lower jaw of the photo is stretched up and down (`src/engine/mouth.ts`, calibration `JAW` in `constants.ts`). Costumes are drawn on top (`costume.ts`).
 
 ## Run (from the root of the repo)
 
