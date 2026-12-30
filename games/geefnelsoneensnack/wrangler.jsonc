@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Moet gelijk zijn aan de mapnaam: de game komt op geefnelsoneensnack.grienberger.net
+  "name": "geefnelsoneensnack",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-11-01",
+  // React + Vite: wrangler bouwt eerst (vanuit de root van de repo) en deployt dan dist/.
+  "build": { "command": "npx vite build --config games/geefnelsoneensnack/vite.config.js" },
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  // Board: de ranglijst en de saves, één object voor iedereen.
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }],
+  "routes": [{ "pattern": "geefnelsoneensnack.grienberger.net", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
