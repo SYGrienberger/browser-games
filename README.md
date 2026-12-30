@@ -8,6 +8,7 @@ Elke map in `games/` is een eigen spel. Het draait als eigen Cloudflare Worker o
 | `games/account` | https://account.grienberger.net | Accounts: voortgang van alle games op al je apparaten (niet op het overzicht) |
 | `games/pubquiz` | https://pubquiz.grienberger.net | Pubquiz voor op de tv met telefoons (zie hieronder) |
 | `games/prik` | https://prik.grienberger.net | Prik Nederland: plekken zoeken op de satellietkaart (overgenomen uit de repo Prik-nederland) |
+| `games/geefnelsoneensnack` | https://geefnelsoneensnack.grienberger.net | Geef Nelson een snack: idle clicker, frituur voeren aan Nelson (React + Vite, overgenomen uit geefleoneensnack) |
 | `games/regex` | https://regex.grienberger.net | RegExpress: leer reguliere expressies met treinen (React + Vite) |
 | `games/batavieren` | https://batavieren.grienberger.net | Batavieren: maak een Batavier en vecht je van het woud naar de arena van Noviomagus (Vite + three.js, 3D-figuren getekend als pixel-art) |
 | `games/arena` | https://arena.grienberger.net | Oud adres van Batavieren: stuurt door en bewaart de exportcodes van toen (verborgen in het overzicht) |
