@@ -1,6 +1,6 @@
 import { LMAX, MOUTH } from './constants';
 import { drawChampion, drawCostume } from './costume';
-import { drawMouth } from './mouth';
+import { drawJaw } from './mouth';
 
 interface Dot { x: number; y: number; vx: number; vy: number; r: number; col: string }
 interface Smear { x: number; y: number; r: number; col: string; until: number }
@@ -9,7 +9,7 @@ const SMEAR_MS = 20_000; // sauce wipes itself off after a while
 const CHEW_MS = 360, HOT_CHEW_MS = 180;
 const FOCUS = { x: 0.5, y: 0.5 }; // keep his mouth in view when the photo is cropped; matches object-position in index.css
 
-/** Owns the canvas, the drawn mouth and the particles. Lives outside React so frames never trigger renders. */
+/** Owns the canvas, the moving jaw and the particles. Lives outside React so frames never trigger renders. */
 export class CanvasController {
   private ctx: CanvasRenderingContext2D;
   private animId = 0;
@@ -123,7 +123,7 @@ export class CanvasController {
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(img, 0, 0);
 
-    drawMouth(ctx, lift);
+    drawJaw(ctx, img, lift);
     drawCostume(ctx, this.tier);
     drawChampion(ctx, this.medal);
 
@@ -131,7 +131,7 @@ export class CanvasController {
     for (const s of this.smears) {
       ctx.fillStyle = s.col;
       ctx.beginPath();
-      ctx.arc(s.x, s.y - lift * 0.4, s.r, 0, 7);
+      ctx.arc(s.x, s.y - (lift / LMAX) * 60, s.r, 0, 7);
       ctx.fill();
     }
     for (const c of this.crumbs) {

@@ -5,6 +5,11 @@ export interface Note { v: number; date: string; title?: string; intro?: string;
 
 export const NOTES: Note[] = [
   {
+    v: 21, date: '30 december 2026', items: [
+      ['Nelson kauwt zelf', 'Geen getekende mond meer: Nelson kauwt nu met zijn eigen mond. Smakelijk.'],
+    ],
+  },
+  {
     v: 20, date: '17 december 2026', title: 'Oud & Nieuw', intro: 'Van 28 december tot en met 1 januari staat de oliebollenkraam bij Nelson.', items: [
       ['Gouden oliebollen', 'Gouden kroketten zijn oliebollen en komen vaker. In het eerste halfuur van het nieuwe jaar is er vuurwerk: dan komen ze vier keer zo vaak.'],
       ['Oliebollenkraam', 'Bij Upgrades liggen vijf lekkernijen, van oliebol tot kinderchampagne, elk +5% productie tot je volgende dieet. Alleen te koop met Oud & Nieuw.'],
