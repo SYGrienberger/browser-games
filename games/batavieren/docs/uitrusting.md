@@ -27,6 +27,7 @@ Elke raidbaas heeft een eigen legende (`RAIDBUIT`) die je nergens anders vindt: 
 - **Eigen truc**: elk los episch stuk kan één ding dat niets anders kan (`KUNSTEN`, `spel/mods/kunsten.js`, met het id van het stuk). Je kunt erop spelen ("loop, dan is je volgende treffer harder") en je ziet hem in het gevecht. Hij hoort bij het item (`it.kunst`), dus ook wie het stuk al had, heeft hem.
 - **Epische kans**: ongeveer 10% per kist van een gebied, 11% van een raidbaas en 30% uit de kist van een grote raid. Heb je pech, dan zit er in elke 8e kist (raid: elke 3e) zeker iets episch: `zeker`, geteld in `save.pech` per soort kist. Je krijgt eerst wat je nog niet hebt.
 - **Legendarische kans**: 1 op 200 per kist van dat gebied, 1 op 50 uit een raidkist (`VONDSTKANS` in `data/kisten/gebieden.js`). Zonder grens: dit moet zeldzaam blijven.
+- **Inruilen** (`schermen/kisten/ruilen.js`, handeling `ruil` in `spel/slopen.js`): in de Verzameling lever je drie epische stukken in voor een setstuk dat je zelf kiest. Ze moeten uit het gebied van die set komen of van later, en je mag ze niet dragen. Losse stukken en legendes krijg je zo niet.
 - **Verzameling** (`schermen/verzameling.js`, knop bij Kisten en Spullen): `save.gevonden` onthoudt wat je ooit had, ook als je het verkoopt. Een legendarisch stuk is geheim tot je het vindt. Waar iets te vinden is, volgt uit de data (`data/vondsten.js`).
 - `pech` en `gevonden` komen van de server (`VAN_SERVER`).
 
@@ -57,6 +58,7 @@ De smid verbetert wapens, schilden en pantser, de kleermaakster kleren en sierad
 - Per stap: 5% schade (samen minstens 1 erbij), 3% bescherming, 14% stevigheid, 4% minder schade door je schild, 10% leven. Je ziet dus elke stap verschil.
 - Een basiswapen op niveau 5 is ongeveer zo goed als een los episch wapen. Epische stukken en legendes kunnen ook beter, maar zijn duurder. Basisspul dat helemaal af is, wint van een hele set waar nog niets aan gedaan is: ook een set moet dus langs de smid.
 - Bij verkoop krijg je er weinig van terug: je geld zit erin.
+- **Schroot** (`spel/slopen.js`, `save.schroot`, in het grootboek): een ding slopen (handeling `sloop`) geeft anderhalf keer de verkoopprijs. Een stap betaal je vanzelf tot de helft met schroot (`betaling` in `smeden.js`). Verkopen geeft minder, maar geld kun je overal voor gebruiken: dat is de keuze. Kopen of verbeteren om te slopen loont nooit (`scripts/check/slopen.js`).
 - Het balansmodel speelt dit na in hoofdstuk 9 ([balans/README.md](balans/README.md)).  `data/geschiedenis.js` geeft per item een of twee zinnen echte geschiedenis.
 
 ### Een extra kiezen (Lv 4 en Lv 6)
@@ -152,4 +154,4 @@ De kistenkoopman staat in elk kamp (bordje Kisten, toets V): `data/koopman.js` (
 
 - Elk vakje toont het **level** (`lvTekst`: niveau + 1), de zeldzaamheid (de rand) en een groene **+** of rode **−**: beter of slechter dan wat je draagt (`weger` in `ui/stats/weegt.js`). Die kijkt naar je hele strijder, dus met je punten en je sets erbij.
 - Het gekozen ding staat er kort, met wat er verandert. **Details** (`uitrusting/details.js`) zet alle getallen naast die van wat je nu draagt.
-- **Verkopen van spullen** (`uitrusting/verkopen.js`): aantikken wat weg mag, dan twee keer bevestigen. "Kies gewone slechtere" kiest nooit iets zeldzaams. Dezelfde handeling en prijs als in de winkel.
+- **Verkopen of slopen** (`uitrusting/verkopen.js`): aantikken wat weg mag, dan kiezen tussen geld en schroot, en twee keer bevestigen. "Kies gewone slechtere" kiest nooit iets zeldzaams. Dezelfde handeling en prijs als in de winkel.

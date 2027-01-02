@@ -13,7 +13,7 @@
 // &paneel=prikbord (met kamp: dat paneel open; &volledig: twee klussen af),
 // &set=id (alle acht stukken van die set aan, bv. zegetocht), &verzameling[=gebied] (het scherm Verzameling, met een deel gevonden),
 // &logboek (het scherm Logboek), &strijder (het scherm Strijder), &spullen (je tas), &nieuws[=id] (het titelscherm met wat er nieuw is sinds die ronde),
-// &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…,
+// &kisten (het scherm Kisten, met drie dichte kisten), &galerij (alle UI-onderdelen in elke stand), &galerij=knop (alleen dat onderdeel), &naam=…, &goud=…, &schroot=…, &ruil (negen losse epische stukken in je tas),
 // &ranglijst, &vrienden[=toevoegen], &gesprek=pid, &clan[=deel], &aankomst (met kamp=noviomagus: de aankomst in de stad), &romein (lorica, galea, manica, ocreae, gladius, scutum), &deuk (lorica half kapot), &lang (lange strijder),
 // &ver=gebied:n (gebied 4 en verder: n gevechten gewonnen, met de spullen van daar; samen met &kamp, &gebied, &winkel, &tegen of &missie),
 // &kant=germaan|romein|midden (welke kant je steeds koos: voor het einde, de meter en de hinderlagen),
@@ -71,6 +71,8 @@ if (q.has("verzameling")) save.gevonden = ITEMS.filter((it, i) => it.zeldzaam ==
 if (q.has("volledig")) { const L = klussen(save, Date.now()); save.prikbord = { dag: dagVan(Date.now()), gebied: verste || "noviomagus", tel: { [L[0].id]: L[0].doel, [L[1].id]: L[1].doel }, vol: 3, week: 0 }; }
 if (q.has("lang")) save.ch.lengte = 2;
 if (q.has("naam")) save.ch.naam = q.get("naam").slice(0, 16);
+if (q.has("schroot")) save.schroot = +q.get("schroot") || 0;
+if (q.has("ruil")) for (const it of ITEMS.filter((i) => i.zeldzaam === "episch" && !i.set).slice(0, 9)) geef(save, it.id, { mods: it.mods, niveau: it.prijs % 3 });
 if (q.has("goud")) save.goud = +q.get("goud") || 0;
 if (!["vergeten", "bos", "verhaal"].some((k) => q.has(k))) for (const id of alleGemist(save)) {
   // de kant op die je vroeg (midden: steeds terug naar nul); anders de eerste optie

@@ -1,7 +1,7 @@
 // Je spullen (het kistje op het scherm Strijder): je strijder met om zich heen de vakken van wat hij draagt, en in het paneel
 // je tas. Elk vakje toont in één oogopslag het level, hoe bijzonder het is (de rand) en of het beter (+) of slechter (−) is
 // dan wat je nu draagt (ui/stats/weegt.js). Alles in één keer: uitrusting/beste.js. Tik op een gedragen vak om alleen die plek te zien. Onder de tas het gekozen
-// ding, kort; alle getallen staan achter Details (uitrusting/details.js). Verkopen: uitrusting/verkopen.js.
+// ding, kort; alle getallen staan achter Details (uitrusting/details.js). Verkopen en slopen: uitrusting/verkopen.js.
 // ga("uitrusting", gebiedId)
 import { el, app, vulMet, wait } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
@@ -86,7 +86,7 @@ registreer("uitrusting", (id = null) => {
   function teken() {
     weegt = weger(save); beste.kijk();
     const lijst = tas();
-    bord.bij(verkoopt ? "VERKOPEN" : "SPULLEN", `${save.inventaris.length} spullen`);
+    bord.bij(verkoopt ? "OPRUIMEN" : "SPULLEN", `${save.inventaris.length} spullen`);
     zet(pop, el("div", { className: "popkolom links" }, ...LINKS.map(gedragenVak)), el("div", { className: "popkolom rechts" }, ...RECHTS.map(gedragenVak)));
     P.kop(verkoopt ? "TIK AAN WAT WEG MAG" : plek ? `JE SPULLEN · ${SLOT[plek][1].toUpperCase()}` : "JE SPULLEN");
     const { deel, balk } = bladzijden(lijst, PER, blad, (n) => { blad = n; teken(); });
@@ -97,7 +97,7 @@ registreer("uitrusting", (id = null) => {
       verkoopt ? null : beste.knop(), vakken(...cellen), balk,
       verkoopt ? V.knoppen(lijst, weegt) : [
         kies ? uitgelicht(kies) : beste.uitslag() ?? hint(lijst.length ? "Tik iets aan om het te bekijken en te passen." : "Hier zit niks van deze soort in je tas. De smid en de kleermaakster verkopen meer."),
-        knop("Verkopen van spullen", () => { verkoopt = true; kies = pas = null; blad = 0; herbouw(); teken(); }, { icoon: "munt", toets: "x" })]);
+        knop("Verkopen of slopen", () => { verkoopt = true; kies = pas = null; blad = 0; herbouw(); teken(); }, { icoon: "munt", toets: "x" })]);
   }
   // ← → (of ↑ ↓): het vorige of volgende ding in je tas
   const blader = (d) => () => { if (verkoopt) return; const l = tas(), i = l.findIndex((x) => x.uid === kies?.uid), n = (i + d + l.length) % l.length; if (l.length) { blad = bladVan(n, PER); kiesX(l[n]); } };

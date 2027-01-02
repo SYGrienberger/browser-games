@@ -4,12 +4,14 @@
 import { app, vulMet } from "../kern/dom.js";
 import { registreer, ga } from "../kern/schermen.js";
 import { save } from "../kern/opslag.js";
-import { podium, figuur, startLoop, lookSpeler } from "../kern/podium.js";
+import { podium, figuur, startLoop, naarPose, wisselLook, lookSpeler } from "../kern/podium.js";
 import { GEBIED, kampVan } from "../data/gebieden.js";
 import { BLADEN, AANTAL, bronVan } from "../data/vondsten.js";
 import { SETS } from "../spel/sets.js";
 import { ZELDZAAM } from "../spel/inventaris.js";
-import { zijpaneel, zet, terugKnop, titelbord, chip, chips, bladzijden, vak, vakken, detail, detailtekst, uitlegregel, kopje, itemplaatje, icoon } from "../ui/onderdelen.js";
+import { RUIL, teRuilen, inTeLeveren } from "../spel/slopen.js";
+import { ruilKaart } from "./kisten/ruilen.js";
+import { zijpaneel, zet, knop, terugKnop, titelbord, chip, chips, bladzijden, vak, vakken, detail, detailtekst, uitlegregel, kopje, itemplaatje, icoon } from "../ui/onderdelen.js";
 import { itemStats, soortTekst } from "../ui/stats.js";
 import { setBlok } from "../ui/stats/sets.js";
 import * as S from "../kern/geluid.js";
@@ -34,7 +36,10 @@ registreer("verzameling", (id = null, vanaf = "kisten") => {
   function uitgelicht(it) {
     const ja = heb(it), geheim = !ja && it.zeldzaam === "legendarisch", z = ZELDZAAM[it.zeldzaam], bron = uitlegregel(`Te vinden: ${bronVan(it)}`);
     if (geheim) return detail({ naam: "???", kleur: z.kleur, sub: "Legendarisch · nog niet gevonden" }, bron, detailtekst("Niemand vertelt je wat het is. Dat zie je pas als je het in je handen hebt."));
-    return detail({ naam: it.naam, kleur: z.kleur, sub: `${soortTekst({ basis: it.id })}${ja ? "" : " · nog niet gevonden"}`, beeld: itemplaatje(it.slot, it.look, { maat: "groot", snel: 1.6 }) }, detailtekst(it.tekst), bron, itemStats({ basis: it.id }));
+    const heeftNu = save.inventaris.some((x) => x.basis === it.id), genoeg = inTeLeveren(save, it).length;
+    const ruil = teRuilen(it) ? knop(genoeg < RUIL ? `Inruilen ${genoeg}/${RUIL}` : "Inruilen", () => ruilKaart({ scherm, stage, it, bij: () => { wisselLook(ik, lookSpeler()); teken(); }, juich: () => naarPose(ik, "juich", 300).then(() => naarPose(ik, "staan", 900)) }),
+      { hoofd: genoeg >= RUIL && !heeftNu, uit: genoeg < RUIL, icoon: "ster", titel: `Lever ${RUIL} epische stukken in, uit dit gebied of van later`, toets: "r" }) : null;
+    return detail({ naam: it.naam, kleur: z.kleur, knoppen: [ruil].filter(Boolean), chips: [heeftNu ? chip("heb je nu", "groen") : null], sub: `${soortTekst({ basis: it.id })}${ja ? "" : " · nog niet gevonden"}`, beeld: itemplaatje(it.slot, it.look, { maat: "groot", snel: 1.6 }) }, detailtekst(it.tekst), bron, itemStats({ basis: it.id }));
   }
   function teken() {
     const { deel: [B], balk } = bladzijden(BLADEN, 1, blad, (n) => { blad = n; kies = null; teken(); });
@@ -45,7 +50,7 @@ registreer("verzameling", (id = null, vanaf = "kisten") => {
       B.set ? kopje(SETS[B.set].naam) : null,
       B.set ? uitlegregel(SETS[B.set].tekst) : uitlegregel("Deze liggen niet zomaar in een kist. Ze horen bij een baas, een missie of een keuze."),
       B.set ? setBlok(B.set, save.aan, "Je draagt") : null,
-      B.set ? uitlegregel("Je vindt ze in de kisten van dit gebied. Een kist geeft eerst wat je nog niet hebt.") : null);
+      B.set ? uitlegregel("Je vindt ze in de kisten van dit gebied. Een kist geeft eerst wat je nog niet hebt. Of ruil drie epische stukken in voor het setstuk dat jij wilt.") : null);
   }
   teken();
 });

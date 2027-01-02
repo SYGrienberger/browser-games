@@ -5,6 +5,10 @@
 //     id      de datum, jjjj-mm-dd (twee op één dag: -2 erachter); verander hem nooit meer
 //     wat     één zin over wat de speler merkt, niet over hoe het gemaakt is
 export const NIEUWS = [
+  { id: "2027-01-02", datum: "2 januari 2027", titel: "Niets voor niets", regels: [
+    ["hamer", "Je kunt oude spullen nu slopen. Met het schroot betaal je tot de helft van een stap bij de smid."],
+    ["ster", "Ruil in de Verzameling drie epische stukken voor een stuk van een set dat je zelf kiest."],
+  ] },
   { id: "2026-12-28-9", datum: "28 december 2026", titel: "Eigen trucs", regels: [
     ["vrienden", "Nieuw bij Raids: samen overleven. Met twee tot vier vrienden houd je zoveel mogelijk golven vol."],
     ["ster", "Elk los episch stuk heeft nu zijn eigen truc. Ook de stukken die je al had."],

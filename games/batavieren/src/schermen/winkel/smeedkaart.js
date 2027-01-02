@@ -6,7 +6,7 @@ import { menukaart, menuknoppen, knop, smeedstuk, confetti, uitlegregel } from "
 import { beterRegels } from "../../ui/stats/beter.js";
 import { stilBeeld } from "../../ui/telop.js";
 import { exemplaar, itemVan, zeldzaamVan, glansVan, isBijzonder, GLANST, GLOEIT } from "../../spel/inventaris.js";
-import { prijsVoor } from "../../spel/smeden.js";
+import { betaling } from "../../spel/smeden.js";
 import { openKeuze, inWoorden } from "../../spel/extras.js";
 import { wait } from "../../kern/dom.js";
 import * as S from "../../kern/geluid.js";
@@ -16,6 +16,9 @@ const WERK = {
   smid: { kop: "OP HET AAMBEELD", icoon: "hamer", vonken: ["#fff", "#ffd84a", "#ff8a2a"], klap: (i) => S.speel("inslag", { vol: 0.45 + i * 0.12, toon: 1.35 + i * 0.12 }) },
   kleermaker: { kop: "ONDER DE NAALD", icoon: "schaar", vonken: ["#fff", "#e8b830", "#b8323a"], klap: (i) => S.speel("ritsel", { vol: 0.5, toon: 1.1 + i * 0.15 }) },
 };
+
+// Wat een stap kost, op de knop: "520", of "260 + 260 schroot".
+export const betaalTekst = (B) => (B.schroot ? `${B.goud} + ${B.schroot} schroot` : `${B.goud}`);
 
 export function smeedKaart({ scherm, stage, save, soort, plaatje, x: { uid }, stap, kies, teken, klaar }) {
   const W = WERK[soort], nu = () => exemplaar(save, uid), eerst = { ...nu() };   // steeds opnieuw opzoeken: de server kan je tas vervangen
@@ -51,9 +54,9 @@ export function smeedKaart({ scherm, stage, save, soort, plaatje, x: { uid }, st
       const E = inWoorden(x, id);
       return knop(E.naam, () => { if (!kies(id)) return; S.speel("winst", { vol: 0.5 }); teken(); A.koos(`${E.naam}: ${E.tekst}`); verder(A); }, { icoon: E.icoon, sub: E.tekst, toets: `${i + 1}` });
     }));
-    const n = x.niveau, prijs = prijsVoor(x), kan = prijs != null && prijs <= save.goud;
+    const n = x.niveau, B = betaling(save, x), kan = !!B && B.goud <= save.goud;
     voet(
-      prijs == null ? null : knop(`Naar Lv ${n + 2}`, () => { const was = { ...nu() }; if (stap()) toon(was); }, { hoofd: kan, uit: !kan, icoon: "munt", sub: `${prijs}`, titel: kan ? "Meteen nog een stap" : "Daar heb je het geld niet voor", toets: kan ? "enter" : null }),
+      !B ? null : knop(`Naar Lv ${n + 2}`, () => { const was = { ...nu() }; if (stap()) toon(was); }, { hoofd: kan, uit: !kan, icoon: "munt", sub: betaalTekst(B), titel: kan ? "Meteen nog een stap" : "Daar heb je het geld niet voor", toets: kan ? "enter" : null }),
       knop("Klaar", L.sluit, { hoofd: !kan, toets: kan ? "k" : "enter" }));
   }
   if (!keus) { toon(eerst); return; }

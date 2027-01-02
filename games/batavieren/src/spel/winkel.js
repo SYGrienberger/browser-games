@@ -30,6 +30,7 @@ export function vulAan(save) {
   save.raids ??= {};          // raid → hoe vaak je hem won (data/modi/raid.regels.js)
   save.prikbord ??= { dag: 0, gebied: null, tel: {}, vol: 0, week: 0 };   // de klussen van vandaag (spel/prikbord.js)
   save.koopman ??= { dag: 0, tel: {} };   // hoeveel kisten je vandaag kocht (spel/koopman.js)
+  save.schroot ??= 0;         // van gesloopte spullen, voor de smid (spel/slopen.js)
   save.clan ??= null;         // wat je clan je geeft (spel/clan.js)
   vulTocht(save);             // waar je bent en hoe gewond je bent (spel/tocht.js)
   save.band = { ...legeBand(), ...save.band };   // je makkers (spel/makkers.js)
