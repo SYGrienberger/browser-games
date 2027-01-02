@@ -37,7 +37,7 @@ registreer("verzameling", (id = null, vanaf = "kisten") => {
     const ja = heb(it), geheim = !ja && it.zeldzaam === "legendarisch", z = ZELDZAAM[it.zeldzaam], bron = uitlegregel(`Te vinden: ${bronVan(it)}`);
     if (geheim) return detail({ naam: "???", kleur: z.kleur, sub: "Legendarisch · nog niet gevonden" }, bron, detailtekst("Niemand vertelt je wat het is. Dat zie je pas als je het in je handen hebt."));
     const heeftNu = save.inventaris.some((x) => x.basis === it.id), genoeg = inTeLeveren(save, it).length;
-    const ruil = teRuilen(it) ? knop(genoeg < RUIL ? `Inruilen: ${genoeg} van ${RUIL} episch` : "Inruilen", () => ruilKaart({ scherm, stage, it, bij: () => { wisselLook(ik, lookSpeler()); teken(); }, juich: () => naarPose(ik, "juich", 300).then(() => naarPose(ik, "staan", 900)) }),
+    const ruil = teRuilen(it) ? knop(genoeg < RUIL ? `Inruilen ${genoeg}/${RUIL}` : "Inruilen", () => ruilKaart({ scherm, stage, it, bij: () => { wisselLook(ik, lookSpeler()); teken(); }, juich: () => naarPose(ik, "juich", 300).then(() => naarPose(ik, "staan", 900)) }),
       { hoofd: genoeg >= RUIL && !heeftNu, uit: genoeg < RUIL, icoon: "ster", titel: `Lever ${RUIL} epische stukken in, uit dit gebied of van later`, toets: "r" }) : null;
     return detail({ naam: it.naam, kleur: z.kleur, knoppen: [ruil].filter(Boolean), chips: [heeftNu ? chip("heb je nu", "groen") : null], sub: `${soortTekst({ basis: it.id })}${ja ? "" : " · nog niet gevonden"}`, beeld: itemplaatje(it.slot, it.look, { maat: "groot", snel: 1.6 }) }, detailtekst(it.tekst), bron, itemStats({ basis: it.id }));
   }
