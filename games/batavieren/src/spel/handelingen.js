@@ -7,6 +7,8 @@
 //
 //   koop      { basis, gebied }     kopen bij de smid of kleermaakster (en meteen aantrekken)
 //   verkoop   { uid }
+//   sloop     { uid }              tot schroot maken, voor de smid (spel/slopen.js)
+//   ruil      { basis, uids }      drie epische stukken voor een setstuk naar keuze (spel/slopen.js)
 //   verf      { uid, veld, waarde } een kleur of patroon (gratis)
 //   verbeter  { uid, gebied }     een stap beter bij de smid of kleermaakster (spel/smeden.js)
 //   extra     { uid, extra }      een extra kiezen op Lv 4 en Lv 6 (spel/extras.js)
@@ -49,6 +51,7 @@ import { KAMPSPEL } from "./kampspel.js";
 import { TOVERHANDELINGEN } from "./betoveren.js";
 import { smeedHandelingen } from "./smeden.js";
 import { REIZIGERHANDELING } from "./reiziger.js";
+import { SLOOPHANDELINGEN } from "./slopen.js";
 import { KOOPMANHANDELING } from "./koopman.js";
 import { OPNIEUW } from "./opnieuw.js";
 import { PRESTATIEHANDELINGEN } from "./prestaties.js";
@@ -75,7 +78,7 @@ function trekUit(save) {
 }
 
 export const HANDELINGEN = {
-  ...REISHANDELINGEN, ...PROVIANDHANDELINGEN, ...MAKKERHANDELINGEN, ...KAMPSPEL, ...REIZIGERHANDELING, ...KOOPMANHANDELING, ...OPNIEUW, ...PRESTATIEHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
+  ...REISHANDELINGEN, ...PROVIANDHANDELINGEN, ...MAKKERHANDELINGEN, ...KAMPSPEL, ...REIZIGERHANDELING, ...KOOPMANHANDELING, ...SLOOPHANDELINGEN, ...OPNIEUW, ...PRESTATIEHANDELINGEN, ...TOVERHANDELINGEN, ...smeedHandelingen(isOpen),
   koop(save, { basis, gebied }) {
     const it = ITEM[basis];
     if (!it?.winkel || it.buit || !(it.prijs > 0)) nee("Dat is niet te koop.");

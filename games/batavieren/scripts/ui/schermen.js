@@ -72,6 +72,11 @@ export const SCHERMEN = {
   "move-vuurbal": ["?demo=2&pop&aan=torques&moves=vuurbal", "gevecht"],
   verzameling: [`${KAMP}&verzameling`],
   "verzameling-stuk": [`${KAMP}&verzameling`, "klik:.tas .cel:nth-child(2)"],
+  // drie epische stukken inruilen voor een setstuk: de knop, de keuze en wat je krijgt
+  "ruil-knop": [`${KAMP}&verzameling=woud&ruil`, "klik:.tas .cel:nth-child(3)"],
+  "ruil-kies": [`${KAMP}&verzameling=woud&ruil`, "klik:.tas .cel:nth-child(3)", "r", "wacht:.pauzekaart .cel"],
+  "ruil-klaar": [`${KAMP}&verzameling=woud&ruil`, "klik:.tas .cel:nth-child(3)", "r", "wacht:.pauzekaart .cel", "Enter", "Enter", "wacht:.pauzekaart .detail"],
+  "tas-sloop": [`${KAMP}&spullen&romein&kist&ruil`, "x", "klik:.tas .cel:nth-child(1)", "klik:.tas .cel:nth-child(2)"],
   "verzameling-geheim": [`?demo&ver=dorp:4&kamp&verzameling=dorp`, "klik:.tas .cel:last-child"],
   logboek: ["?demo&ver=kust:3&kamp&logboek"],
   "logboek-mens": ["?demo&ver=kust:3&kamp&logboek", "klik:.zijpaneel .lijstrij:nth-of-type(4)"],
